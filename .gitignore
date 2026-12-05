@@ -213,3 +213,7 @@ __pycache__/
 /Assets/Shaders/ShaderPack.txt*
 /Assets/Shaders/TerrainTex(Delete)*
 /Assets/Shaders/Lava/LavaRiver.prefab*
+
+# Phase 2b streaming prototype: regenerable (FPSKitBatch.BuildDesertStreamPatch), large, never committed
+/Assets/FPSKit_Generated/Stream/
+/Assets/FPSKit_Generated/Stream.meta

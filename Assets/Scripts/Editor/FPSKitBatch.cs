@@ -567,6 +567,35 @@ namespace FPSKit.EditorTools
         /// <summary>The open world in a district: no clock, solo host up, population capped, death respawns at a cost, leaving banks and saves.</summary>
         public static void VerifyWorldFlow() => FPSKitWorldFlowTest.VerifyWorldFlow();
 
+        /// <summary>CONTINUE through a full quit: session A (deaths around an autosave, then quit), in its own process.</summary>
+        public static void VerifyContinueA() => FPSKitContinueTest.SessionA();
+
+        /// <summary>CONTINUE through a full quit: session B (relaunch, CONTINUE from the menu), in a new process after A.</summary>
+        public static void VerifyContinueB() => FPSKitContinueTest.SessionB();
+
+        /// <summary>Puts back his save and wallet if a continue test was cut short.</summary>
+        public static void RestoreContinueBackup() { FPSKitContinueTest.Restore(); EditorApplication.Exit(0); }
+
+        /// <summary>Phase 2b prototype: cuts a 2 x 2 patch of 256 m tiles from the saved desert into Assets/FPSKit_Generated/Stream (-fpskitPatch "x,z").</summary>
+        public static void BuildDesertStreamPatch()
+        {
+            var patch = new Vector2(-256f, -256f);
+            string arg = ReadArg("-fpskitPatch");
+            if (!string.IsNullOrEmpty(arg))
+            {
+                var parts = arg.Split(',');
+                patch = new Vector2(float.Parse(parts[0], System.Globalization.CultureInfo.InvariantCulture), float.Parse(parts[1], System.Globalization.CultureInfo.InvariantCulture));
+            }
+            try { FPSKitStreamSlice.Build(patch); EditorApplication.Exit(0); }
+            catch (System.Exception e) { Debug.LogError($"[FPSKitBatch] FAILED: {e}"); EditorApplication.Exit(1); }
+        }
+
+        /// <summary>Walks the streamed patch: every edge and the corner both ways, save/reload, a return trip after an origin shift.</summary>
+        public static void VerifyDesertStream() => FPSKitStreamTest.VerifyStream();
+
+        /// <summary>The same walk on the whole desert, for the memory and frame-time comparison.</summary>
+        public static void MeasureDesertBaseline() => FPSKitStreamTest.MeasureBaseline();
+
         /// <summary>
         /// Opens every built arena and asks who fights in it: its own roster rather than
         /// every archetype in the project, its own zone's enemy in it, and no two arenas

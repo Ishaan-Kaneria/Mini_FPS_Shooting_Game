@@ -31,7 +31,7 @@ public class WorldDirector : MonoBehaviour
     [Tooltip("How far from a saved position a walkable spot may be found. Further than this and the player starts at the way in instead.")]
     public float placeSearch = 3f;
 
-    /// <summary>The district's way in: where the scene put the player before anything moved them.</summary>
+    /// <summary>The district's way in, in true world coordinates (<see cref="WorldStreamer.ToTrue"/>): where the scene put the player before anything moved them.</summary>
     public Vector3 StartPoint { get; private set; }
     public float StartYaw { get; private set; }
 
@@ -65,7 +65,7 @@ public class WorldDirector : MonoBehaviour
         var root = _motor != null ? _motor.transform : player != null ? player.transform : null;
         if (root != null)
         {
-            StartPoint = root.position;
+            StartPoint = WorldStreamer.ToTrue(root.position);
             StartYaw = root.eulerAngles.y;
         }
 
@@ -80,6 +80,13 @@ public class WorldDirector : MonoBehaviour
         // The scene went without passing through LeaveWorld (the app closed, a test unloaded it): keep what we can.
         if (WorldSession.Active) SaveNow(bank: true);
         Instance = null;
+    }
+
+    // Quitting (and leaving play mode in the editor) comes here before any object is destroyed, so the GameDirector
+    // holding the carried cash still exists; OnDestroy's order across objects is not defined.
+    void OnApplicationQuit()
+    {
+        if (WorldSession.Active) SaveNow(bank: true);
     }
 
     void OnApplicationPause(bool paused)
@@ -104,8 +111,12 @@ public class WorldDirector : MonoBehaviour
         var state = WorldSave.Current;
         if (_motor == null || !state.hasPosition || state.district != WorldSession.District) return;
 
-        if (NavMesh.SamplePosition(state.position, out var hit, placeSearch, NavMesh.AllAreas))
+        // Saved in true coordinates; the origin may have moved since (a streamed district shifts it).
+        if (NavMesh.SamplePosition(WorldStreamer.ToLocal(state.position), out var hit, placeSearch, NavMesh.AllAreas))
+        {
             _motor.Teleport(hit.position + Vector3.up * 0.05f, state.yaw);
+            if (WorldStreamer.Instance != null) WorldStreamer.Instance.HoldHere();
+        }
     }
 
     /// <summary>Writes where the player is (and, with <paramref name="bank"/>, banks the cash they carry).</summary>
@@ -116,7 +127,7 @@ public class WorldDirector : MonoBehaviour
         if (_motor != null && !Respawning && (_health == null || !_health.IsDead))
         {
             state.hasPosition = true;
-            state.position = _motor.transform.position;
+            state.position = WorldStreamer.ToTrue(_motor.transform.position);
             state.yaw = _motor.transform.eulerAngles.y;
         }
         if (bank) WorldSession.BankCarried(_director != null ? _director : GameDirector.Instance, 0f);
@@ -167,7 +178,8 @@ public class WorldDirector : MonoBehaviour
     void MoveToStart()
     {
         if (DrivableCar.Driving != null) DrivableCar.Driving.ForceOut();
-        if (_motor != null) _motor.Teleport(StartPoint, StartYaw);
+        if (_motor != null) _motor.Teleport(WorldStreamer.ToLocal(StartPoint), StartYaw);
+        if (WorldStreamer.Instance != null) WorldStreamer.Instance.HoldHere();
         if (_health != null) _health.ResetHealth();
         var level = FindAnyObjectByType<LevelManager>();
         if (level != null) level.ClearForRespawn();

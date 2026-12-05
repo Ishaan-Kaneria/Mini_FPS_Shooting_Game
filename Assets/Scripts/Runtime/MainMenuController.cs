@@ -447,11 +447,7 @@ public class MainMenuController : MonoBehaviour
     void Select(ArenaCatalog.Entry entry, bool remember)
     {
         if (entry == null) return;
-        if (!Campaign.ArenaUnlocked(campaign, entry.ProgressKey))
-        {
-            Report($"{entry.Label} is locked. {Campaign.LockNote(campaign, entry.ProgressKey)}");
-            return;
-        }
+        // Every district is open in the world: travel and story open places now, not stars (PHASE1_DESIGN section 2).
         _selected = entry;
         foreach (var card in _cards) if (card != null) card.Selected = card.Entry == entry;
         if (remember)
@@ -486,9 +482,23 @@ public class MainMenuController : MonoBehaviour
 
     public void PlayMission()
     {
-        if (_selected == null || mission == null) return;
-        if (ShowOpeningFirst(_selected, launch: true)) return;
-        Launch(_selected, mission.LevelIndex);
+        if (_selected == null) return;
+        EnterWorld(_selected);
+    }
+
+    /// <summary>The card's button: the district as open world. The one place the world's scene load begins.</summary>
+    public void EnterWorld(ArenaCatalog.Entry entry)
+    {
+        if (entry == null || string.IsNullOrWhiteSpace(entry.sceneName)) return;
+        if (!Application.CanStreamedLevelBeLoaded(entry.sceneName))
+        {
+            Report($"{entry.sceneName} is not in Build Settings, so it cannot be loaded.");
+            return;
+        }
+        WorldSession.Enter(entry.sceneName, entry.Label);
+        GameSession.ChooseArena(entry.sceneName, entry.Label);
+        PlayerMotor.InputEnabled = true;
+        SceneManager.LoadScene(entry.sceneName);
     }
 
     /// <summary>ALL LEVELS: opens an arena's ladder, after its opening if unread.</summary>

@@ -749,6 +749,13 @@ public class HUDController : MonoBehaviour
             return;
         }
 
+        if (levelManager.IsWorld)
+        {
+            // The open world: no target and no clock.
+            objectiveText.text = $"{killed} KILLED";
+            return;
+        }
+
         string time = $"{clock / 60}:{clock % 60:00}";
 
         if (levelManager.TimeRemaining <= clockWarningTime)

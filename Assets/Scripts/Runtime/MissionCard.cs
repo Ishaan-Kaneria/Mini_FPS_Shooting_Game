@@ -70,6 +70,11 @@ public class MissionCard : MonoBehaviour
         if (stripe != null) stripe.color = entry != null ? t.StripeFor(entry.sceneName) : t.border;
         if (arenaText != null) arenaText.text = entry != null ? entry.Label.ToUpperInvariant() : "NO ARENA";
 
+        // Levels are out of the game's flow (Docs/PHASE1_DESIGN.md): the card offers the district as open world.
+        BindWorld(entry);
+        return;
+
+#pragma warning disable CS0162 // the level card below stays until the level code is removed (phase 9)
         if (level == null)
         {
             if (levelText != null) levelText.text = "";
@@ -124,6 +129,37 @@ public class MissionCard : MonoBehaviour
         {
             playButton.interactable = true;
             if (playButton.label != null) playButton.label.text = LevelProgress.StarsIn(entry.ProgressKey, LevelIndex) > 0 ? "REPLAY MISSION" : "PLAY MISSION";
+        }
+    }
+
+#pragma warning restore CS0162
+
+    /// <summary>
+    /// The district as the open world: no level, no clock, no stars. Says whether pressing the button continues
+    /// a saved visit here or arrives at the way in, and what a death costs.
+    /// </summary>
+    void BindWorld(ArenaCatalog.Entry entry)
+    {
+        var t = UITheme.Active;
+        string accent = "#" + ColorUtility.ToHtmlStringRGB(t.accent);
+        var state = WorldSave.Current;
+        bool resume = entry != null && state.hasPosition && state.district == entry.sceneName;
+
+        if (levelText != null) levelText.text = $"FREE ROAM  /  <color={accent}>{(resume ? "CONTINUE" : "NEW ARRIVAL")}</color>";
+        if (objectiveText != null)
+            objectiveText.text = "Hunt Red Static. No clock: the district hardens the longer you fight in it. " +
+                                 $"Dying costs {Mathf.RoundToInt(WorldSession.DeathCashShare * 100f)}% of the cash you carry.";
+        if (enemiesText != null) enemiesText.text = t.Tabular(WorldSave.DistrictFor(entry != null ? entry.sceneName : "").kills.ToString(), heading: false) + (_compact ? "" : " KILLED HERE");
+        if (timeText != null) timeText.text = "NO CLOCK";
+        if (difficultyText != null) { difficultyText.text = "OPEN WORLD"; difficultyText.color = t.textSecondary; }
+        foreach (var bar in difficultyBars) if (bar != null) bar.color = t.border;
+        if (coinsText != null) coinsText.text = "WALLET " + t.Tabular(Wallet.Format(Wallet.Balance));
+        if (starsText != null) starsText.text = $"{t.Tabular(state.deaths.ToString())} DEATHS";
+        if (levelsButton != null) levelsButton.gameObject.SetActive(false);
+        if (playButton != null)
+        {
+            playButton.interactable = entry != null;
+            if (playButton.label != null) playButton.label.text = resume ? "CONTINUE" : "ENTER WORLD";
         }
     }
 

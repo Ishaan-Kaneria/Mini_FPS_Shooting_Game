@@ -564,6 +564,9 @@ namespace FPSKit.EditorTools
         /// </summary>
         public static void VerifyObjectives() => FPSKitObjectiveTest.VerifyObjectives();
 
+        /// <summary>The open world in a district: no clock, solo host up, population capped, death respawns at a cost, leaving banks and saves.</summary>
+        public static void VerifyWorldFlow() => FPSKitWorldFlowTest.VerifyWorldFlow();
+
         /// <summary>
         /// Opens every built arena and asks who fights in it: its own roster rather than
         /// every archetype in the project, its own zone's enemy in it, and no two arenas

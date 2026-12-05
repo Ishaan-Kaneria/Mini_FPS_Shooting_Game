@@ -1,8 +1,12 @@
 # CLAUDE.md
 
-Level-based FPS, **Unity 6000.6.0f1**, **URP 17.6.0**. Seven arenas played as a campaign
-(Warehouse, Snowbound, Desert, Rooftop, Fairground, Mars, The Auger House), with 32 levels in
-each arena. A level = fixed enemy roster + strict clock + objective + 1-3 stars.
+Open-world FPS in the making, **Unity 6000.6.0f1**, **URP 17.6.0**. The direction is
+`Docs/VISION_2200.md` (year 2200+, blind sound-hunting people, kill the Sovereign, co-op with
+betrayal); the plan is `Docs/PHASE1_DESIGN.md`. The seven arenas (Warehouse, Snowbound, Desert,
+Rooftop, Fairground, Mars, The Auger House) are now **districts played as open world** from the
+menu. The level code (32 levels per arena: roster + strict clock + objective + stars) still runs
+when a scene is played without the world session (editor Play, tests, the HUD editor) and goes
+in phase 9.
 
 The long-form history behind every rule below (the bugs, the measurements, the reports) is in
 `Docs/DESIGN_NOTES.md`, with the same section names. Read the relevant section before
@@ -82,9 +86,24 @@ Campaign order lives only in `FPSKitCampaign.ZoneOrder`; difficulty keys off tha
 - Sprint works in any direction and from standstill; the key alone runs forward
   (`SprintDrivesForward`, based on the key being *held*, applied after `EvaluateSprint`).
 
+## Open world (phase 2a)
+
+- `WorldSession` (static: in the world or not, district, banking, death cost), `WorldSave` (one versioned JSON
+  in persistentDataPath, cached and cleared in its hook; atomic write; a bad file is kept as `.bad`),
+  `WorldDirector` (added by LevelManager in world mode: placement from the save, autosave, respawn),
+  `LevelManager.World.cs` (population: no clock, no ending; target = share of `maxAliveAtOnce` + wanted stars;
+  rung on the district's ladder = kills there / `worldKillsPerRung`; rests between groups).
+- **Nothing ends the world but leaving.** A death respawns at the district's way in. Never call `Finish` in world mode.
+- Coins in the world are carried (`GameDirector.CoinsEarned`) and banked only through `WorldSession.BankCarried`
+  at safe points: autosave, leaving, the pause menu's return (no loss), death (`DeathCashShare` lost).
+- **Single player is a host.** `NetSession.StartSolo` runs a Netcode for GameObjects host on the loopback; anything
+  that decides an outcome asks `NetSession.IsAuthority` (true with no network). Scene management is off.
+- The menu's mission card enters the world (`MainMenuController.EnterWorld`); every district is open; ALL LEVELS is hidden.
+- Check: `FPSKitBatch.VerifyWorldFlow` (borrows and restores his real save and wallet).
+
 ## Gameplay invariants
 
-- **The clock always ends a level.** Never require an empty arena; no objective may change what
+- **The clock always ends a level** (level mode only; the world has none). Never require an empty arena; no objective may change what
   ends a level (only what scores). The leash (`IsLost`) discards lost/unreachable enemies with no
   score and queues one replacement each.
 - Spawns require a complete `NavMesh.CalculatePath` to the (snapped) player. Builders keep
@@ -288,7 +307,7 @@ Campaign order lives only in `FPSKitCampaign.ZoneOrder`; difficulty keys off tha
 
 Use the `verify` skill. Checks run via `Tools/unity-batch.sh FPSKitBatch.<Verify*>`:
 Controls, Replay, Levels, Store, Combat, Wounds, Bomb, Flow, Terrain, Reach, Zone, Devices, Statics,
-Objectives, Rosters, Touch, HudLayout, SaveRename; UI kit gallery via `FPSKitUIKit.VerifyGallery`.
+Objectives, Rosters, Touch, HudLayout, SaveRename, WorldFlow; UI kit gallery via `FPSKitUIKit.VerifyGallery`.
 A play-mode test measuring speed must set `Time.captureDeltaTime = 1f/60f`. Tests that exist
 to prove a rule must fail with the rule deleted (hence public `ControlSettings.CanRead`,
 `DeviceProfile.FormFor`). If `VerifyReach` fails by more than a few percent, read the reported

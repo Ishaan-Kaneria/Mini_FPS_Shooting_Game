@@ -4,13 +4,14 @@ Updated 2026-12-06. Keep under about 60 lines; history goes in git and `DECISION
 
 ## Current milestone
 
-**M1 done** (results below). Next: M1.5 (network foundation) after his approval of `MULTIPLAYER.md`,
-and G1 (generation framework) after his approval of the generation section of `WORLD_ARCHITECTURE.md`.
+**M1.25 asset optimisation**: audit done (`ASSET_OPTIMIZATION.md` "Findings"); the pilot plan awaits his go-ahead.
+**M1.5 network foundation** approved (2026-12-06), next to build. G1 after M1.25's policies.
 
 ## Done and verified
 
 - Phase 2a: districts play as open world (`VerifyWorldFlow`).
 - CONTINUE through a full quit (two processes, `Tools/continue-test.sh`): position, deaths, wallet persist; his save restored.
+- M1.25 audit tool `FPSKitBatch.AuditAssetCost` (read-only) and first findings.
 - M0: docs reorganised (CLAUDE.md 332 -> 203 lines, every rule kept, subsystem rules in `Docs/rules/`).
 - M1 slicer: the 2 x 2 patch now cuts (prefab instances crossing an edge are unpacked in the copy only);
   7,274 objects moved into four tiles; terrain seams 0.000 cm on all four shared edges.
@@ -52,12 +53,12 @@ a player build; Android not measured yet.
 
 ## Pending decisions (his)
 
-- `MULTIPLAYER.md` "Decisions" (portable characters, co-op sleep, reconnect grace, Relay project).
-- `WORLD_ARCHITECTURE.md` generation proposal (128 m cells, ownership, storage per 1 km block).
+- `ASSET_OPTIMIZATION.md` pilot plan; the 2.3 GB of unreferenced packs.
+- `MULTIPLAYER.md` "Decisions" (co-op sleep, reconnect grace, Relay project).
 - `ECONOMY.md`: currency names; old coins' conversion rate.
 - His Android phone's details (model, RAM, chip).
 - What to do with groups A-E above.
 
 ## Next step
 
-On his approval: M1.5 (network foundation) and G1 (generation framework); G1 includes a light-tile streaming retest.
+M1.5 two-process prototype; the M1.25 pilot on his go-ahead (one heavy Unity job at a time).

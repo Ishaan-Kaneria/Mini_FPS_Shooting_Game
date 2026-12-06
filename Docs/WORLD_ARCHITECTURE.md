@@ -1,6 +1,7 @@
 # World architecture
 
-Status: approved direction (2026-12-06); the generation section is a **proposal for review**. What is built is marked
+Status: approved 2026-12-06, including the generation section (128 m cells, 256 m tiles, arbitrary bounds, deterministic,
+parallel, resumable, stable ids). What is built is marked
 **(built)**. Multiplayer specifics: `MULTIPLAYER.md`. Characters: `CHARACTERS.md`. Money: `ECONOMY.md`.
 
 ## Coordinates and grids
@@ -14,10 +15,10 @@ Status: approved direction (2026-12-06); the generation section is a **proposal 
 |---|---|---|---|
 | Generation cell | **128 m** | 196 x 196 = 38,416 | deterministic generation, regeneration, dependencies |
 | Streaming tile | 256 m (= 2 x 2 cells) | 98 x 98 = 9,604 | what a client loads and unloads |
-| Storage block | 1,024 m (= 4 x 4 tiles) | 25 x 25 = 625 | Addressables groups, manifest files |
+| Storage region | 1,024 m (= 4 x 4 tiles = 8 x 8 cells) | 25 x 25 = 625 (24.5 used) | Addressables groups, manifest files |
 
 - The grid covers 25,088 m; the playable 25,000 m is centred in it, leaving a 44 m band each side that is sea or an
-  impassable ridge (generated, never playable). Ids: cell `C_098_131`, tile `T_049_065`, block `B_12_16`.
+  impassable ridge (generated, never playable). Ids: cell `C_098_131`, tile `T_049_065`, region `R_12_16`.
 - Only cells and tiles with content get output. Open sea and empty wild land are generated at runtime from the seed
   (instanced vegetation) and stored as nothing.
 
@@ -67,7 +68,7 @@ any size) maps to the set of cells it touches, plus the owner cells of features 
 
 ### Dependency graph and metadata
 
-Per cell, per stage, a record (kept in one manifest file per storage block, never 38,416 files): cell id, true
+Per cell, per stage, a record (kept in one manifest file per storage region, never 38,416 files): cell id, true
 bounds, generator version, input hashes (layers read, neighbour outputs read), seed, output references, status
 (pending, running, done, failed), validation result, timestamp. A cell stage is **stale** when its version or any input
 hash differs from the record. Regenerating a region = mark its cells (and the owners of features crossing it) stale,
@@ -95,15 +96,24 @@ the material; no geometry stage reads a texture, so nothing else is stale.
 - Pipeline: plan cells in parallel -> apply on the main thread in batches -> next stage. Worker count is a setting,
   capped by the existing heat guard (`Tools/unity-batch.sh` pins Unity to 8 threads and pauses when hot).
 
+### Storage regions: 1,024 m, not 1,000 m (to be confirmed by measurement)
+
+1,024 m holds exactly 4 x 4 tiles and 8 x 8 cells, so no tile or cell is split between two regions and a tile's bundle
+lives in one region. 1,000 m would cut 256 m tiles (3.9 per side) and 128 m cells (7.8), so a tile's content would be
+packed in up to four regions, and a regeneration would rewrite up to four bundles. Before it is final, G4 measures
+packaging overhead on the Kesar area: bundle count, bytes of bundle headers and catalog per region, load time of one
+tile at region sizes 512 m, 1,024 m and 2,048 m (a phone opens fewer, larger files; a regeneration rewrites less with
+smaller ones).
+
 ### Storage and publishing
 
 - Generated base world (deterministic, regenerable) and runtime persistent changes (the save) are separate. A save holds
   deltas keyed by EntityId; regeneration that keeps an id keeps every delta on it.
 - Output per tile: one prefab-free content asset (meshes merged by material per tile, instance lists for repeated
-  props), one collision set, one navmesh data, one probe set. Addressables group per storage block (16 tiles), a
-  bundle per block and content kind, so a phone opens a few hundred bundles, not tens of thousands of files.
+  props), one collision set, one navmesh data, one probe set. Addressables group per storage region (16 tiles), a
+  bundle per region and content kind, so a phone opens a few hundred bundles, not tens of thousands of files.
 - **Publish only valid output:** a run writes to a staging folder, validates (seams, connectivity, ids unique, nothing
-  owned deleted), then swaps per block. Failure keeps the previous valid output. Checkpoint = the manifest itself:
+  owned deleted), then swaps per region. Failure keeps the previous valid output. Checkpoint = the manifest itself:
   resume skips every cell already done with matching hashes; failed cells are retried; cancel stops between cells.
 - A regeneration that would delete an entity someone owns (property, a player-changed object) is refused at validation
   until a rule is chosen (move, refund, keep as ruin).
@@ -115,7 +125,7 @@ the material; no geometry stage reads a texture, so nothing else is stale.
 | `FPSKitSceneBuilder` destroys and rebuilds each arena's whole scene | new pipeline writes per-cell output; arena builders stay as they are |
 | The town plan draws from one sequential `System.Random(_theme.randomSeed)`: order matters (hence the rule "new randomness never draws from `b.rng`") | seeds derived per cell/entity; much of the town already uses position-seeded `LayoutSeed(...)`, which carries over |
 | 58 static fields across 30 town files (15,670 lines): shared mutable state, not thread-safe | a per-cell context object; statics only for constants |
-| One scene of about 76 MB (desert) as the only storage unit | per-tile content assets in per-block bundles |
+| One scene of about 76 MB (desert) as the only storage unit | per-tile content assets in per-region bundles |
 | Whole-scene bakes: navmesh + `SealTownIslands`, light probes, APV, reflection probes (APV about 9 min on CPU) | per-tile navmesh with border overlap and a graph-level connectivity check; per-tile probes; APV not used on the streamed world (Low tier cannot use it anyway) |
 | No Jobs or Burst anywhere | numeric stages as Burst jobs |
 

@@ -596,6 +596,13 @@ namespace FPSKit.EditorTools
         /// <summary>The same walk on the whole desert, for the memory and frame-time comparison.</summary>
         public static void MeasureDesertBaseline() => FPSKitStreamTest.MeasureBaseline();
 
+        /// <summary>M1.25: read-only project-wide asset cost audit (Build/AssetCost/summary.md + CSVs). Changes nothing.</summary>
+        public static void AuditAssetCost()
+        {
+            try { FPSKitAssetCostAudit.Run(); EditorApplication.Exit(0); }
+            catch (System.Exception e) { Debug.LogException(e); EditorApplication.Exit(1); }
+        }
+
         /// <summary>
         /// Opens every built arena and asks who fights in it: its own roster rather than
         /// every archetype in the project, its own zone's enemy in it, and no two arenas

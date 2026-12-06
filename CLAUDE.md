@@ -20,6 +20,8 @@ changing a system it covers. Where anything disagrees with a generic Unity skill
 - `Docs/WORLD_ARCHITECTURE.md`: grid, coordinates, data layers, streaming, save v2.
 - `Docs/MULTIPLAYER.md`: identities, authority, origin per client, the hard cases.
 - `Docs/CHARACTERS.md`: player/NPC records, simulation tiers, Humanity, relationships. `Docs/ECONOMY.md`: money, ledger, death costs.
+- `Docs/ASSET_OPTIMIZATION.md`: **project-wide asset budgets and import policies (core requirement: 4 GB phones, integrated GPUs)**.
+  Every new or generated asset meets them; never resize source textures destructively, never bulk-change imports outside a measured pilot.
 - `Docs/rules/`: subsystem rules moved out of this file (COMBAT_AND_BODY, VEHICLES_AND_GLASS, ARENAS, UI).
 - `Docs/DESERT_*.md`: the desert town's own notes (Kesar's base). `Docs/PHASE1_DESIGN.md`, `VISION_2200.md`: superseded, kept for history.
 

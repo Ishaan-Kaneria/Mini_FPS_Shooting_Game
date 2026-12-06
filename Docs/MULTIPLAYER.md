@@ -1,7 +1,7 @@
 # Multiplayer architecture
 
-Status: **proposal for Ishaan's review** (2026-12-06). Nothing here is built beyond the solo host (`NetSession`). M1.5
-(`ROADMAP.md`) implements the first slice only after he approves this.
+Status: **direction approved 2026-12-06**; M1.5 (`ROADMAP.md`) builds the first slice. Nothing here is built beyond the
+solo host (`NetSession`) yet.
 
 ## Goals and scope
 
@@ -41,11 +41,13 @@ Status: **proposal for Ishaan's review** (2026-12-06). Nothing here is built bey
 | Driving a vehicle | the driver's client (NGO ownership) | host validates; returns to host if the driver leaves |
 | UI, settings, streaming, rendering, floating origin | each client | never sent |
 
-**Player data vs world data.** Portable with the character (his 2026-12-05 answer: guests keep money and skills):
-identity and appearance, body and fitness, skills and abilities, inventory, personal money accounts, licences.
-World-bound (stays in the host's world): position there, property there, relationships with that world's NPCs,
-criminal history there, story progress there. In a dedicated-server world the character is **server-held** (no
-import), which is the anti-cheat answer for anything bigger than friends.
+**Player data vs world data (his decision 2026-12-06).** For now **money, property, employment and world progress
+belong to the world** they were earned in: a character's accounts, homes, jobs, relationships, criminal history and
+story progress in a friend's world stay in that world, and the player finds them there again next time. Portable
+progression (taking skills or money between worlds) is reviewed separately later; until then nothing crosses worlds
+except the player's identity (PlayerId) and appearance. Nothing may be duplicated by a reconnect or a world transfer:
+money, property, inventory and NPCs all live in exactly one world save, and every change to them is a host transaction
+with an id. A dedicated-server world holds its characters on the server.
 
 ## Coordinates and the floating origin
 
@@ -87,8 +89,8 @@ player sees "busy" or joins a group conversation where the NPC supports it. Memo
 pair** (NPC, CharacterId): helping her mother is remembered for the one who helped. Gifts and payments are host requests.
 
 **Host disconnection.** NGO host mode has no host migration, so the session ends for everyone. Guests return to their
-menu with their portable character as of the last checkpoint: the host pushes each guest's portable state at every
-autosave and on a graceful exit, so a guest loses at most one autosave interval in someone else's world. The host's
+menu; their progress in that world is whatever the host saved at its last autosave, which they find again on their next
+visit. The host's
 world is saved on the host. Dedicated servers remove this case.
 
 **Joining an existing world.** Join by Relay join code (private). Connection approval carries PlayerId, game version,
@@ -102,8 +104,8 @@ CharacterId, position and state. After the grace period it is saved and removed;
 Pending requests are idempotent, so a purchase resent after reconnecting never charges twice.
 
 **Offline vs online progression.** One character model. Offline, the player's own machine is the host of their own
-world, so the same rules apply. Portable state travels between worlds (private co-op trusts friends); a revision counter
-decides which copy is newer. World-bound state never leaves its world. Server-held characters on dedicated servers.
+world, so the same rules apply. For now each world keeps its own progress (above); a portable layer, if he approves one
+later, would carry a revision counter so the newer copy wins and nothing is counted twice.
 
 **Shared world time and sleeping.** One clock on the host. Time only accelerates when **every** connected player agrees
 (all in a bed, or a vote). Sleeping alone in co-op restores energy over a short real-time rest without skipping the
@@ -142,8 +144,7 @@ loopback, over a small test scene plus the desert stream patch. Passes when:
 
 ## Decisions for Ishaan
 
-1. Portable characters for private co-op (Valheim-style: guests keep money and skills, a friend could edit their save),
-   server-held characters on dedicated servers. Agree?
+1. ~~Portable characters~~: decided 2026-12-06, progress stays with its world for now; portability reviewed later.
 2. Sleep in co-op: time skips only when everyone sleeps. Agree?
 3. Reconnect grace: 3 minutes, body frozen and safe. Agree?
 4. Relay needs his Unity Cloud project linked (Multiplayer Services package added then). M1.5 does not need it.

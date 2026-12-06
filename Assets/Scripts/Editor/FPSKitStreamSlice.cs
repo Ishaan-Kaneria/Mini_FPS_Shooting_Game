@@ -58,7 +58,7 @@ namespace FPSKit.EditorTools
         class Plan
         {
             public readonly Dictionary<Transform, int> assigned = new Dictionary<Transform, int>();
-            public int spanning, pinnedByType, pinnedByRef, pinnedByShear, outside;
+            public int spanning, pinnedByType, pinnedByRef, pinnedByShear, pinnedByPrefab, unpacked, outside;
             public readonly List<(string name, float size)> spanningList = new List<(string, float)>();
         }
 
@@ -114,6 +114,8 @@ namespace FPSKit.EditorTools
                 var parent = node.parent;
                 int sibling = node.GetSiblingIndex();
                 node.SetParent(null, true);
+                // A node Unity would not unparent (still inside a prefab instance) stays where it is, whole.
+                if (node.parent != null) { plan.assigned.Remove(node); plan.pinnedByPrefab++; continue; }
                 if (!SameMatrix(before, node.localToWorldMatrix))
                 {
                     node.SetParent(parent, true);
@@ -174,7 +176,7 @@ namespace FPSKit.EditorTools
                 }
             log.AppendLine($"\nLeft in the base: {plan.spanning} nodes crossing a tile edge, {plan.pinnedByType} pinned by what they are " +
                            $"(people, cars, loose props, pickups, systems), {plan.pinnedByRef} pinned by references across scenes, " +
-                           $"{plan.pinnedByShear} by a shearing parent; {plan.outside} roots wholly outside the patch.");
+                           $"{plan.pinnedByShear} by a shearing parent, {plan.pinnedByPrefab} held by a prefab; {plan.unpacked} prefab instances unpacked; {plan.outside} roots wholly outside the patch.");
             log.AppendLine($"Static batching cleared on {unbatched} objects.");
             log.AppendLine("Largest edge-crossing nodes left in the base:");
             foreach (var s in plan.spanningList.OrderByDescending(s => s.size).Take(15)) log.AppendLine($"  {s.size:0} m  {s.name}");
@@ -310,6 +312,14 @@ namespace FPSKit.EditorTools
                 if (node.childCount == 0) { plan.assigned[node] = CellOfPoint(p, patchMin); return; }
             }
             else if (pinnedHere && node.childCount == 0) { plan.pinnedByType++; return; }
+
+            // About to judge the children one by one: a prefab instance's children cannot leave it, so the instance is
+            // unpacked first. Only in the base copy (saved to a new path); the desert's own scene is never saved.
+            if (PrefabUtility.IsOutermostPrefabInstanceRoot(node.gameObject))
+            {
+                PrefabUtility.UnpackPrefabInstance(node.gameObject, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+                plan.unpacked++;
+            }
 
             if (pinnedHere) plan.pinnedByType++;
             else if (node.GetComponent<Renderer>() != null || node.GetComponent<Collider>() != null)

@@ -1,3 +1,5 @@
+> **Superseded 2026-12-06** by `GAME_VISION.md`, `WORLD_ARCHITECTURE.md`, `MULTIPLAYER.md` and `STORY.md`. Kept for history (code comments cite it).
+
 # Phase 1 design: from levels to one streamed world
 
 Design pass for `Docs/VISION_2200.md`, written 2026-12-05. No code yet. Each section says what

@@ -1,3 +1,5 @@
+> **Superseded 2026-12-06** by `GAME_VISION.md`, `WORLD_ARCHITECTURE.md`, `MULTIPLAYER.md` and `STORY.md`. Kept for history (code comments cite it).
+
 # Vision 2200: brief for Claude Code
 
 Paste this into a Claude Code session (or point it at this file) to start the rework.

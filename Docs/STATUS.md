@@ -1,42 +1,46 @@
 # Development status
 
-Updated 2026-12-06. Keep under about 60 lines; history goes in git and `DECISIONS.md`.
+Updated 2026-12-07. Keep under about 60 lines; history goes in git and `DECISIONS.md`.
 
 ## Current milestone
 
 **M1.25 asset optimisation**: audit done (`ASSET_OPTIMIZATION.md` "Findings"); the pilot plan awaits his go-ahead.
 **M1.5 network foundation** approved (2026-12-06), next to build. G1 after M1.25's policies.
+**First playable Android build: built and verified, not yet on a phone** (5c02b1ee): Menu + Industrial Warehouse with
+touch controls, 207 MB, arm64 + armv7, Android 8+, debug-signed, 16 KB aligned, `Build/Cloud/android-play-20261207/`.
 
 ## Done and verified
 
 - Phase 2a: districts play as open world (`VerifyWorldFlow`).
 - CONTINUE through a full quit (two processes, `Tools/continue-test.sh`): position, deaths, wallet persist; his save restored.
 - M1.25 audit tool `FPSKitBatch.AuditAssetCost` (read-only) and first findings.
+- 2026-12-07: stream scene registration (`VerifySceneRegistry`, 83fafc83); git discard guard (4a48be16); offline
+  networking loopback-only and self-only, INTERNET accepted (3f5241b4); save-on-exit fix (f5a67113); Studio restart
+  recovery, proven by a real restart (036b7034). Statics check passes (672008dc).
 - M0: docs reorganised (CLAUDE.md 332 -> 203 lines, every rule kept, subsystem rules in `Docs/rules/`).
 - M1 slicer: the 2 x 2 patch now cuts (prefab instances crossing an edge are unpacked in the copy only);
   7,274 objects moved into four tiles; terrain seams 0.000 cm on all four shared edges.
 
-**M1 streaming walk: PASSED** (`VerifyDesertStream`, editor play mode, 2026-12-06). All four shared edges and both
-corners crossed both ways at 8 m/s: no ground missing, no falls, 0.00 cm seams, no tile loaded twice, every tile came
-back with the same collider count, no enemy in a tile, pickups/money/kills unchanged. Save + reload: back within 0.00 m
-(ground ready in about 10 s). Return trip after 7 origin shifts: T00 reloaded 0.0 cm from its true place, save + reload
-exact. His wallet (4764) and save restored after every run.
+**M1 streaming walk: PASSED** (`VerifyDesertStream`, 2026-12-06; again 2026-12-07 on the Studio, plus the integrated
+walk with director, autosaves and population live). All edges and corners both ways: 0 no-ground frames, 0 falls,
+0.00 cm seams, no tile twice, equal collider counts, save/reload and the return after 7 origin shifts exact; tile
+ask-to-active 0.86-1.51 s (CPU-only Studio, not game performance). His wallet and save restored after every run.
 
-| Same routes | Longest frame | Peak resident (walk) | Peak Unity alloc | Wall time |
-|---|---|---|---|---|
-| Whole desert (baseline, on mains) | **74.6 ms** | 3.90 GB | 1.95 GB | 8.5 min |
-| 2 x 2 streamed patch (mostly on battery) | **948.8 ms** | 5.04 GB | 2.54 GB | 24.4 min |
+| Same routes (laptop, 2026-12-06) | Longest frame | Peak resident | Peak Unity alloc |
+|---|---|---|---|
+| Whole desert (baseline) | **74.6 ms** | 3.90 GB | 1.95 GB |
+| 2 x 2 streamed patch | **948.8 ms** | 5.04 GB | 2.54 GB |
 
-**Reading:** the streaming *mechanics* work; streaming a *cut-up monolithic scene* does not pay. The base scene still
-holds most of the town (4,405 nodes pinned by type, 2,838 by cross-scene references, roads spanning tiles) and grew
-to 158 MB because crossing prefabs were unpacked; each tile is a 27-34 MB scene of 2,800-7,000 objects, and activating
-one on the main thread is the 0.4-0.95 s hitch. Production tiles must be few objects (meshes merged per tile,
-instanced props, time-sliced activation): the per-tile content design in `WORLD_ARCHITECTURE.md`. Editor numbers, not
-a player build; Android not measured yet.
+**Reading:** the mechanics work; streaming a *cut-up monolithic scene* does not pay (the base still holds most of the
+town; each tile is 2,800-7,000 objects, and activating one is the 0.4-0.95 s hitch). Production tiles must be few
+objects (merged meshes, instancing, time-sliced activation): `WORLD_ARCHITECTURE.md`. Android not measured yet.
 
 ## Known issues
 
-- `VerifyStatics` fails on old SpikeMarkers + UIFocusRing.Corners (pre-existing).
+- The free Studio stops after about 4 h; jobs resume on its next start, but it must be started (page or SSH).
+- The first stop lost files written shortly before it (Gradle transforms, moved aside to `Backups/`): finish
+  writing before the 4 h mark. The network traffic audit (`MULTIPLAYER.md`) is not run yet: no Data Safety answers.
+- The git guard also matches command text inside `git commit -m`; write such messages to a file (`-F`).
 - TMP logs "spriteSheet of TMP_SpriteAsset doesn't exist" in batch runs (the glyph atlas is among the pre-existing changes).
 - The patch base scene is 158 MB (unpacked prefabs); a test bed only, git-ignored.
 - `BuildingApproval/` (1.4 GB) and `Assets/Art/DesertMixedUse` (320 MB) are untracked and not git-ignored.
@@ -57,8 +61,10 @@ a player build; Android not measured yet.
 - `MULTIPLAYER.md` "Decisions" (co-op sleep, reconnect grace, Relay project).
 - `ECONOMY.md`: currency names; old coins' conversion rate.
 - His Android phone's details (model, RAM, chip).
+- Authoring cell size: 100 m (2026-12-07 brief) or 128 m (DECISIONS 2026-12-06).
 - What to do with groups A-E above.
 
 ## Next step
 
-M1.5 two-process prototype; the M1.25 pilot on his go-ahead (one heavy Unity job at a time).
+His play-test of the phone APK; then M1.5 two-process prototype; the M1.25 pilot on his go-ahead (one heavy Unity
+job at a time).

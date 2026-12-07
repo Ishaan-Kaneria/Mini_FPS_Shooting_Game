@@ -83,6 +83,12 @@ public class WorldStreamer : MonoBehaviour
     /// <summary>True while the player is held because the ground under them is not loaded.</summary>
     public bool Holding { get; private set; }
 
+    /// <summary>Seconds from asking for the last tile to it arriving in place (the async load plus its activation frame).</summary>
+    public float LastLoadSeconds { get; private set; }
+
+    /// <summary>Tiles that have arrived since the district loaded.</summary>
+    public int LoadsCompleted { get; private set; }
+
     /// <summary>Raised after a tile has loaded and been put in place, and after one has unloaded.</summary>
     public event Action<string, bool> TileChanged;
 
@@ -92,6 +98,7 @@ public class WorldStreamer : MonoBehaviour
     readonly Dictionary<string, Scene> _loaded = new Dictionary<string, Scene>();
     readonly HashSet<string> _busy = new HashSet<string>();
     AsyncOperation _op;
+    float _opStartedAt;
     string _opScene;
     bool _opLoading;
 
@@ -206,6 +213,7 @@ public class WorldStreamer : MonoBehaviour
                 return;
             }
             _op = SceneManager.LoadSceneAsync(best.scene, LoadSceneMode.Additive);
+            _opStartedAt = Time.realtimeSinceStartup;
             _opScene = best.scene;
             _opLoading = true;
             _busy.Add(best.scene);
@@ -252,6 +260,8 @@ public class WorldStreamer : MonoBehaviour
             foreach (var root in scene.GetRootGameObjects()) root.transform.position -= Origin;
 
         _loaded[scene.name] = scene;
+        LastLoadSeconds = Time.realtimeSinceStartup - _opStartedAt;
+        LoadsCompleted++;
         Physics.SyncTransforms();
         ConnectTerrains();
         TileChanged?.Invoke(scene.name, true);

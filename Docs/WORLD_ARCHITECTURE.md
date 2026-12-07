@@ -182,7 +182,7 @@ the persistent world base). Every tile is found through a generated manifest and
 
 | Unit | Size | Role |
 |---|---|---|
-| Authoring cell | 100 m (his pick) | generation, ownership, seeds, dirty tracking |
+| Authoring cell | 100 m (as specified in the 2026-12-07 brief; `DECISIONS.md` records 128 m from 2026-12-06: his call) | generation, ownership, seeds, dirty tracking |
 | Runtime tile | 256 m, subject to benchmarks | what loads and unloads |
 | Storage region | from measurement (512 / 1,024 / 2,048 m) | one Addressables group; its bundles |
 

@@ -42,7 +42,9 @@ namespace FPSKit.EditorTools
         const double HardTimeout = 4200.0;
 
         static IEnumerator _run;
-        static bool _prototype;
+        static bool _prototype, _integrated;
+        static int _autosaves, _rayOnlyMisses;
+        static DateTime _saveStamp;
         static double _startedAt;
         static readonly List<string> Errors = new List<string>();
         static readonly List<string> Notes = new List<string>();
@@ -55,19 +57,32 @@ namespace FPSKit.EditorTools
         static float _capture;
 
         // ------------------------------------------------------------------ entry points
-        public static void VerifyStream() => Start(prototype: true);
-        public static void MeasureBaseline() => Start(prototype: false);
+        public static void VerifyStream() => Start(prototype: true, integrated: false);
+        /// <summary>The same walk with the world running as played: population on, autosave every 20 s (each checked).</summary>
+        public static void VerifyStreamIntegrated() => Start(prototype: true, integrated: true);
+        public static void MeasureBaseline() => Start(prototype: false, integrated: false);
 
-        static void Start(bool prototype)
+        static void Start(bool prototype, bool integrated)
         {
             try
             {
                 _prototype = prototype;
+                _integrated = integrated;
+                _autosaves = 0;
+                _rayOnlyMisses = 0;
+                _loads.Clear();
+                _loadSeconds.Clear();
+                _tileColliders.Clear();
+                _tilePickups.Clear();
                 string scene = prototype ? FPSKitStreamSlice.BasePath : BaselineScene;
                 if (!File.Exists(scene)) throw new Exception($"{scene} does not exist{(prototype ? ": run FPSKitBatch.BuildDesertStreamPatch first" : "")}");
                 Errors.Clear();
                 Notes.Clear();
                 Log.Clear();
+                // The streamer loads tiles by name, so they must be in Build Settings for this run (FPSKitSceneRegistry;
+                // removed again in Detach). Register checks the patch first and fails in seconds if anything is missing or
+                // stale. Before 2026-12-07 a missing registration only showed as "ground not ready in 30 s".
+                if (prototype) FPSKitSceneRegistry.Register();
                 EditorSceneManager.OpenScene(scene, OpenSceneMode.Single);
                 Borrow();
                 SaveMigration.Apply();
@@ -152,7 +167,33 @@ namespace FPSKit.EditorTools
             var h = PlayerHealth();
             h.maxHealth = 1e7f;
             h.ResetHealth();
-            Quiet();
+            if (_integrated) Integrate(); else Quiet();
+        }
+
+        /// <summary>The integrated run: the population stays on and the world autosaves every 20 s, so saves land mid-crossing.</summary>
+        static void Integrate()
+        {
+            var wd = WorldDirector.Instance;
+            if (wd == null) return;
+            wd.autosaveInterval = 20f;
+            typeof(WorldDirector).GetField("_nextAutosave", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
+                ?.SetValue(wd, Time.time + 20f);
+            _saveStamp = File.Exists(WorldSave.FilePath) ? File.GetLastWriteTimeUtc(WorldSave.FilePath) : DateTime.MinValue;
+        }
+
+        /// <summary>An autosave just written: its position must be the player's true position (within a second of sprinting).</summary>
+        static void CheckAutosave(string where)
+        {
+            if (!_integrated || !File.Exists(WorldSave.FilePath)) return;
+            var stamp = File.GetLastWriteTimeUtc(WorldSave.FilePath);
+            if (stamp == _saveStamp) return;
+            _saveStamp = stamp;
+            _autosaves++;
+            var saved = WorldSave.Load();
+            if (saved == null) { Errors.Add($"{where}: an autosave could not be read back"); return; }
+            var at = WorldStreamer.ToTrue(Motor().transform.position);
+            float off = new Vector2(saved.position.x - at.x, saved.position.z - at.z).magnitude;
+            if (off > 10f) Errors.Add($"{where}: an autosave stored {Fmt(saved.position)} while the player stood at true {Fmt(at)} ({off:0.0} m)");
         }
 
         /// <summary>
@@ -212,6 +253,14 @@ namespace FPSKit.EditorTools
             // ---- the return trip after an origin shift
             foreach (var x in ReturnTrip(patch)) yield return x;
             Log.AppendLine($"  tile loads seen: {string.Join(", ", _loads.Select(k => $"{k.Key} x{k.Value}"))}");
+            foreach (var tileTimes in _loadSeconds.OrderBy(e => e.Key))
+            {
+                var secs = tileTimes.Value.OrderBy(x => x).ToList();
+                _tileColliders.TryGetValue(tileTimes.Key, out int tileCols);
+                _tilePickups.TryGetValue(tileTimes.Key, out int tilePicks);
+                Log.AppendLine($"    {tileTimes.Key}: {secs.Count} loads, ask-to-active {secs[0]:0.00} / {secs[secs.Count / 2]:0.00} / {secs[secs.Count - 1]:0.00} s (min / median / max); " +
+                               $"{tileCols} colliders and {tilePicks} pickups on every arrival");
+            }
         }
 
         // ================================================================== one crossing
@@ -294,11 +343,18 @@ namespace FPSKit.EditorTools
                 }
 
                 if (!checks) continue;
+                if (_integrated) { PlayerHealth().Heal(1e6f); CheckAutosave(c.name); }
 
                 // Ground under him, unless he is being held for a tile.
                 if (streamer == null || !streamer.Holding)
                 {
-                    if (!GroundUnder(pos)) { noGround++; firstNoGround ??= Describe(); }
+                    bool sphere = GroundUnder(pos);
+                    if (!sphere) { noGround++; firstNoGround ??= Describe() + " | " + NearbyColliders(pos); }
+                    else if (!RayUnder(pos))
+                    {
+                        // The first run's single centre ray: what the sphere stands on that the ray misses.
+                        if (_rayOnlyMisses++ < 5) Notes.Add($"{c.name}: centre ray finds nothing at {Describe()}, the controller-wide sphere does: {SphereHitDetail(pos)}");
+                    }
                     if (pos.y < Mathf.Min(corners.Min(k => WorldStreamer.ToLocal(k).y)) - 4f) fallen++;
                 }
 
@@ -327,10 +383,23 @@ namespace FPSKit.EditorTools
             if (fallen > 0) Errors.Add($"{c.name}: the player fell ({fallen} frames below the route)");
             if (worstEdge > 0.01f) Errors.Add($"{c.name}: tiles' terrains differ by {worstEdge * 100f:0.0} cm at a shared edge");
             int nowCarried = director != null ? director.CoinsEarned : 0;
-            if (nowCarried != carried || Wallet.Balance != wallet) Errors.Add($"{c.name}: money changed in a crossing (carried {carried}->{nowCarried}, wallet {wallet}->{Wallet.Balance})");
-            if (level != null && level.Killed != kills) Errors.Add($"{c.name}: kills changed in a crossing ({kills}->{level.Killed})");
-            int nowPickups = Pickups();
-            if (nowPickups != pickups) Errors.Add($"{c.name}: pickups in the world went {pickups}->{nowPickups} (a reward duplicated or lost by streaming)");
+            int nowKills = level != null ? level.Killed : 0;
+            if (_integrated)
+            {
+                // The world runs: kills and rewards may come, autosaves bank carried coins. Money is never lost (he cannot die
+                // here) and never appears without a kill or a pickup taken.
+                int before = carried + wallet, after = nowCarried + Wallet.Balance;
+                if (after < before) Errors.Add($"{c.name}: money went down in a crossing ({before}->{after}, carried + wallet)");
+                if (after > before && nowKills == kills && Pickups() >= pickups) Errors.Add($"{c.name}: money appeared with no kill or pickup ({before}->{after})");
+                if (after != before || nowKills != kills) Notes.Add($"{c.name}: the world ran: kills {kills}->{nowKills}, carried + wallet {before}->{after}");
+            }
+            else
+            {
+                if (nowCarried != carried || Wallet.Balance != wallet) Errors.Add($"{c.name}: money changed in a crossing (carried {carried}->{nowCarried}, wallet {wallet}->{Wallet.Balance})");
+                if (level != null && nowKills != kills) Errors.Add($"{c.name}: kills changed in a crossing ({kills}->{nowKills})");
+                int nowPickups = Pickups();
+                if (nowPickups != pickups) Errors.Add($"{c.name}: pickups in the world went {pickups}->{nowPickups} (a reward duplicated or lost by streaming)");
+            }
         }
 
         // ================================================================== save, reload, origin shift
@@ -342,11 +411,20 @@ namespace FPSKit.EditorTools
             var saved = WorldSave.Load();
             int wallet = Wallet.Balance;
             double t0 = Time.realtimeSinceStartupAsDouble;
+            // The ground wait, taken apart: when the base scene arrives, when each tile arrives, when the hold lets go.
+            var timeline = new List<string>();
+            UnityEngine.Events.UnityAction<Scene, LoadSceneMode> onLoad = (sc, m) =>
+                timeline.Add($"{sc.name} in at {Time.realtimeSinceStartupAsDouble - t0:0.00} s" +
+                             (WorldStreamer.Instance != null && sc.name.StartsWith("DesertStream_T") ? $" ({WorldStreamer.Instance.LastLoadSeconds:0.00} s from asking)" : ""));
+            SceneManager.sceneLoaded += onLoad;
             EditorSceneManager.LoadSceneInPlayMode(FPSKitStreamSlice.BasePath, new LoadSceneParameters(LoadSceneMode.Single));
             for (int i = 0; i < 10; i++) yield return null;
-            foreach (var x in Ready(30.0)) yield return x;
+            try { foreach (var x in Ready(30.0)) yield return x; }
+            finally { SceneManager.sceneLoaded -= onLoad; }
             double ready = Time.realtimeSinceStartupAsDouble - t0;
-            Quiet();
+            timeline.Add($"hold released at {ready:0.00} s");
+            Log.AppendLine($"  ground wait after reload {label}: {string.Join("; ", timeline)}");
+            if (_integrated) Integrate(); else Quiet();
             for (int i = 0; i < 120; i++) yield return null;   // two seconds standing: a fall would show
 
             WorldStreamer.Instance.TileChanged += OnTile;
@@ -404,15 +482,29 @@ namespace FPSKit.EditorTools
         // ================================================================== checks
 
         static readonly Dictionary<string, int> _loads = new Dictionary<string, int>();
+        // Per tile: seconds from asking to in place (async load + activation), as WorldStreamer measures it. Reported, not judged:
+        // a load is only a fault if the player outran it, which the no-ground and fall counts catch.
+        static readonly Dictionary<string, List<float>> _loadSeconds = new Dictionary<string, List<float>>();
         static readonly Dictionary<string, int> _tileColliders = new Dictionary<string, int>();
+        static readonly Dictionary<string, int> _tilePickups = new Dictionary<string, int>();
 
         static void OnTile(string scene, bool loaded)
         {
             if (!loaded) return;
             _loads.TryGetValue(scene, out int n);
             _loads[scene] = n + 1;
+            var streamer = WorldStreamer.Instance;
+            if (streamer != null)
+            {
+                if (!_loadSeconds.TryGetValue(scene, out var loadTimes)) _loadSeconds[scene] = loadTimes = new List<float>();
+                loadTimes.Add(streamer.LastLoadSeconds);
+            }
             var s = SceneManager.GetSceneByName(scene);
             int colliders = s.IsValid() ? s.GetRootGameObjects().Sum(r => r.GetComponentsInChildren<Collider>(true).Length) : -1;
+            int pickups = s.IsValid() ? s.GetRootGameObjects().Sum(r => r.GetComponentsInChildren<Pickup>(true).Length + r.GetComponentsInChildren<GunPickup>(true).Length) : -1;
+            if (_tilePickups.TryGetValue(scene, out int firstPickups) && firstPickups != pickups)
+                Errors.Add($"{scene} arrived with {pickups} pickups, {firstPickups} the first time (a reward duplicated or lost by streaming)");
+            else _tilePickups[scene] = pickups;
             if (_tileColliders.TryGetValue(scene, out int first))
             {
                 if (first != colliders) Errors.Add($"{scene} arrived with {colliders} colliders, {first} the first time");
@@ -439,6 +531,37 @@ namespace FPSKit.EditorTools
             foreach (var hit in Physics.SphereCastAll(pos + Vector3.up * 1.2f, r, Vector3.down, 4f, ~0, QueryTriggerInteraction.Ignore))
                 if (!hit.collider.transform.IsChildOf(motor.transform)) return true;
             return false;
+        }
+
+        static bool RayUnder(Vector3 pos)
+        {
+            var motor = Motor();
+            foreach (var hit in Physics.RaycastAll(pos + Vector3.up * 1.2f, Vector3.down, 4f, ~0, QueryTriggerInteraction.Ignore))
+                if (!hit.collider.transform.IsChildOf(motor.transform)) return true;
+            return false;
+        }
+
+        static string SphereHitDetail(Vector3 pos)
+        {
+            var motor = Motor();
+            var cc = motor.GetComponent<CharacterController>();
+            float r = cc != null ? cc.radius * 0.9f : 0.3f;
+            foreach (var hit in Physics.SphereCastAll(pos + Vector3.up * 1.2f, r, Vector3.down, 4f, ~0, QueryTriggerInteraction.Ignore))
+            {
+                if (hit.collider.transform.IsChildOf(motor.transform)) continue;
+                var flat = new Vector2(hit.point.x - pos.x, hit.point.z - pos.z).magnitude;
+                return $"{hit.collider.GetType().Name} '{hit.collider.name}' in {hit.collider.gameObject.scene.name}, touched {flat:0.00} m to the side, {pos.y - hit.point.y:0.00} m below the feet";
+            }
+            return "(nothing)";
+        }
+
+        static string NearbyColliders(Vector3 pos)
+        {
+            var motor = Motor();
+            var near = Physics.OverlapSphere(pos, 3f, ~0, QueryTriggerInteraction.Ignore).Where(k => !k.transform.IsChildOf(motor.transform)).Take(6)
+                .Select(k => $"{k.GetType().Name} '{k.name}' ({k.gameObject.scene.name})").ToArray();
+            var st = WorldStreamer.Instance;
+            return $"colliders within 3 m: {(near.Length > 0 ? string.Join(", ", near) : "none")}; tiles loaded: {(st != null ? string.Join(" ", st.LoadedTiles) : "-")}";
         }
 
         /// <summary>The loaded tiles' terrains against each other along every shared edge, in metres.</summary>
@@ -532,15 +655,48 @@ namespace FPSKit.EditorTools
         /// <summary>Until the player is not held for a tile (or there is no streamer), at most <paramref name="seconds"/>.</summary>
         static IEnumerable<object> Ready(double seconds)
         {
-            double until = Time.realtimeSinceStartupAsDouble + seconds;
+            double start = Time.realtimeSinceStartupAsDouble, until = start + seconds;
             while (Time.realtimeSinceStartupAsDouble < until)
             {
-                var st = WorldStreamer.Instance;
-                var m = UnityEngine.Object.FindAnyObjectByType<PlayerMotor>();
-                if (m != null && WorldDirector.Instance != null && (st == null || !st.Holding)) yield break;
+                if (IsReady()) yield break;
                 yield return null;
             }
-            throw new Exception($"the ground under the player was not ready in {seconds:0} s");
+            // Still a failure at the limit, as before. Before failing, keep watching (at most 120 s more) only to say *why*: which
+            // condition was unmet, what the streamer had loaded, and when, if ever, the ground did become ready (2026-12-07: on the
+            // cloud machine this failed with no detail, and a slower machine and a hold that never releases need different fixes).
+            string atLimit = ReadyState(start);
+            double watchUntil = Time.realtimeSinceStartupAsDouble + 120.0;
+            double readyAt = -1;
+            int frames = 0;
+            while (Time.realtimeSinceStartupAsDouble < watchUntil)
+            {
+                if (IsReady()) { readyAt = Time.realtimeSinceStartupAsDouble - start; break; }
+                frames++;
+                yield return null;
+            }
+            throw new Exception($"the ground under the player was not ready in {seconds:0} s. At the limit: {atLimit}. " +
+                (readyAt >= 0 ? $"It became ready at {readyAt:0.0} s ({ReadyState(start)})."
+                              : $"Still not ready {Time.realtimeSinceStartupAsDouble - start:0} s in, after {frames} more frames: {ReadyState(start)}."));
+        }
+
+        static bool IsReady()
+        {
+            var st = WorldStreamer.Instance;
+            return UnityEngine.Object.FindAnyObjectByType<PlayerMotor>() != null && WorldDirector.Instance != null && (st == null || !st.Holding);
+        }
+
+        static string ReadyState(double start)
+        {
+            var st = WorldStreamer.Instance;
+            var motor = UnityEngine.Object.FindAnyObjectByType<PlayerMotor>();
+            string s = $"t={Time.realtimeSinceStartupAsDouble - start:0.0} s, game time {Time.timeSinceLevelLoad:0.0} s, player {(motor != null ? "present" : "MISSING")}, " +
+                       $"world director {(WorldDirector.Instance != null ? "present" : "MISSING")}";
+            if (st == null) return s + ", no streamer";
+            Vector3 truePos = motor != null ? motor.transform.position + st.Origin : Vector3.zero;
+            var under = st.tiles.FirstOrDefault(t => t.Contains(truePos));
+            return s + $", streamer holding={st.Holding}, tile under the player {(under != null ? under.scene : "none")} " +
+                   $"(loaded={(under != null && st.IsLoaded(under.scene))}), loaded tiles [{string.Join(" ", st.LoadedTiles)}], " +
+                   $"loads completed {st.LoadsCompleted}, last load {st.LastLoadSeconds:0.0} s, scenes open {SceneManager.sceneCount}";
         }
 
         static IEnumerable<object> Iter(IEnumerator e) { while (e.MoveNext()) yield return e.Current; }
@@ -625,16 +781,23 @@ namespace FPSKit.EditorTools
             }
             GiveBack();
             FPSKitPlayMode.RestoreStartScene();
+            FPSKitSceneRegistry.Unregister();
         }
 
         static void Finish()
         {
             Detach();
             Directory.CreateDirectory(ReportDir);
-            string file = $"{ReportDir}/{(_prototype ? "stream" : "baseline")}.txt";
+            if (_prototype && _integrated)
+            {
+                if (_autosaves == 0) Errors.Add("integrated: no autosave happened during the walk");
+                Log.AppendLine($"  integrated: {_autosaves} autosaves landed during crossings, each checked against the player's true position");
+            }
+            if (_prototype) Log.AppendLine($"  frames where only the controller-wide sphere found ground (the first run's centre ray would have missed): {_rayOnlyMisses}");
+            string file = $"{ReportDir}/{(_prototype ? (_integrated ? "stream_integrated" : "stream") : "baseline")}.txt";
             var problems = new StringBuilder();
             foreach (var e in Errors) problems.Append($"\n  - {e}");
-            string verdict = !_prototype ? "desert baseline measured" : Errors.Count > 0 ? $"verify desert stream FAILED:{problems}" : "verify desert stream passed";
+            string verdict = !_prototype ? "desert baseline measured" : Errors.Count > 0 ? $"verify desert stream{(_integrated ? " (integrated)" : "")} FAILED:{problems}" : $"verify desert stream{(_integrated ? " (integrated)" : "")} passed";
             if (!_prototype && Errors.Count > 0) verdict += $" (with problems:{problems})";
             if (Notes.Count > 0) Log.AppendLine("Notes (not streaming faults):\n  " + string.Join("\n  ", Notes));
             File.WriteAllText(file, verdict + "\n" + Log);

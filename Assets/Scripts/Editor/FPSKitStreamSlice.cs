@@ -184,10 +184,8 @@ namespace FPSKit.EditorTools
             // ---- save: five new scenes, never the source
             EditorSceneManager.SaveScene(source, BasePath);
             for (int i = 0; i < 2; i++) for (int j = 0; j < 2; j++) EditorSceneManager.SaveScene(tiles[i, j], TilePath(i, j));
-            var scenes = EditorBuildSettings.scenes.Where(s => !s.path.StartsWith(OutDir)).ToList();
-            scenes.Add(new EditorBuildSettingsScene(BasePath, true));
-            for (int i = 0; i < 2; i++) for (int j = 0; j < 2; j++) scenes.Add(new EditorBuildSettingsScene(TilePath(i, j), true));
-            EditorBuildSettings.scenes = scenes.ToArray();
+            // Not registered in Build Settings here: these scenes are git-ignored output and Build Settings is tracked, so a
+            // registration kept there is lost to any checkout (2026-12-06). FPSKitSceneRegistry registers them where they are used.
             AssetDatabase.SaveAssets();
 
             File.WriteAllText($"{OutDir}/manifest.txt", log.ToString());

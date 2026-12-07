@@ -57,6 +57,8 @@ changing a system it covers. Where anything disagrees with a generic Unity skill
   that writes them; `BuildAllThemes` runs all arenas in one process.
 - Shared builder helpers must gate on the layout mode (e.g. river hole only for `openZone`).
 - `NoEntry` volumes must not inherit scale/shear; put them on an unscaled object.
+- Git-ignored generated scenes (the stream patch) are never kept in the tracked Build Settings: `FPSKitSceneRegistry` registers
+  them for the run that uses them and hands the list back; a pre-build check refuses a base without its tiles (`VerifySceneRegistry`).
 - Retuned colours leave orphan materials; `FPSKitPrune` / `FPSKitBatch.PruneMaterials -fpskitApply`.
 - Previews and store renders need a graphics device: `UNITY_GRAPHICS=1 Tools/unity-batch.sh
   FPSKitBatch.BuildDashboard`, else headless writes blank fallbacks. Render through
@@ -188,7 +190,7 @@ Campaign order lives only in `FPSKitCampaign.ZoneOrder`; difficulty keys off tha
 
 Use the `verify` skill. Checks run via `Tools/unity-batch.sh FPSKitBatch.<Verify*>`:
 Controls, Replay, Levels, Store, Combat, Wounds, Bomb, Flow, Terrain, Reach, Zone, Devices, Statics,
-Objectives, Rosters, Touch, HudLayout, SaveRename, WorldFlow; UI kit gallery via `FPSKitUIKit.VerifyGallery`.
+Objectives, Rosters, Touch, HudLayout, SaveRename, WorldFlow, SceneRegistry; UI kit gallery via `FPSKitUIKit.VerifyGallery`.
 CONTINUE through a full quit: `Tools/continue-test.sh` (two processes). Streaming: `BuildDesertStreamPatch`, then
 `VerifyDesertStream` (and `MeasureDesertBaseline` for the whole desert), each in its own process.
 A play-mode test measuring speed must set `Time.captureDeltaTime = 1f/60f`. Tests that exist

@@ -80,6 +80,9 @@ namespace FPSKit.EditorTools
             EditorApplication.Exit(code);
         }
 
+        /// <summary>The scene list a build uses for a set name (read-only; VerifySceneRegistry checks it).</summary>
+        public static string[] ScenesFor(string set) => Scenes(set);
+
         static string[] Scenes(string set)
         {
             switch (set)

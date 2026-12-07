@@ -592,6 +592,10 @@ namespace FPSKit.EditorTools
 
         /// <summary>Walks the streamed patch: every edge and the corner both ways, save/reload, a return trip after an origin shift.</summary>
         public static void VerifyDesertStream() => FPSKitStreamTest.VerifyStream();
+        public static void VerifyDesertStreamIntegrated() => FPSKitStreamTest.VerifyStreamIntegrated();
+
+        /// <summary>Build Settings registration of the git-ignored stream patch and the pre-build scene check (FPSKitSceneRegistry).</summary>
+        public static void VerifySceneRegistry() => Run(FPSKitSceneRegistry.Verify);
 
         /// <summary>The same walk on the whole desert, for the memory and frame-time comparison.</summary>
         public static void MeasureDesertBaseline() => FPSKitStreamTest.MeasureBaseline();

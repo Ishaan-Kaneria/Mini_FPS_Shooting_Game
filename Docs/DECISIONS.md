@@ -18,3 +18,4 @@ One line each, newest last. Detail lives in the doc named.
 - 2026-12-06 Generation approved: 128 m cells, 256 m tiles, arbitrary bounds, deterministic, parallel, resumable, stable ids; 1,024 m storage regions to be confirmed by measured packaging overhead. `WORLD_ARCHITECTURE.md`
 - 2026-12-06 M1.5 approved. Money, property, jobs and world progress stay with their world for now; portable progression reviewed later. `MULTIPLAYER.md`
 - 2026-12-06 Asset optimisation is a core, project-wide requirement: milestone M1.25 before production generation (audit, reversible pilot, then policies). `ASSET_OPTIMIZATION.md`
+- 2026-12-07 Generated scenes are never kept in the tracked Build Settings (`FPSKitSceneRegistry`); long term, tiles load through Addressables from generated manifests (proposal, no migration yet). `WORLD_ARCHITECTURE.md`

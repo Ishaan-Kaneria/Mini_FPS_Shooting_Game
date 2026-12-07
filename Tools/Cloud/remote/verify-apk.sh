@@ -37,7 +37,10 @@ echo "$B" | grep -q "^launchable-activity" || bad "no launchable activity (it wo
 # What it runs on: native libraries per ABI, and the size of each.
 echo "native libraries:"
 unzip -l "$APK" 'lib/*' 2>/dev/null | awk '$4 ~ /^lib\// {split($4,p,"/"); s[p[2]]+=$1; n[p[2]]++} END {for (a in s) printf "  %-12s %3d files %6.1f MB\n", a, n[a], s[a]/1048576}'
-unzip -l "$APK" 'lib/arm64-v8a/*' 2>/dev/null | grep -q libunity.so || bad "no arm64-v8a libunity.so: it will not run on current 64-bit phones"
+# Listing read first: `unzip | grep -q` fails under pipefail when grep stops early and unzip gets SIGPIPE (2026-12-07,
+# a false "no libunity.so" on an APK that had it).
+arm64=$(unzip -l "$APK" 'lib/arm64-v8a/*' 2>/dev/null)
+grep -q 'lib/arm64-v8a/libunity.so' <<< "$arm64" || bad "no arm64-v8a libunity.so: it will not run on current 64-bit phones"
 
 # Where the size goes.
 echo "largest entries:"

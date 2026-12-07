@@ -55,6 +55,7 @@ namespace FPSKit.EditorTools
 
         /// <summary>Build a sideloadable APK instead of the AAB Play wants.</summary>
         private const string ApkArg = "-fpskitApk";
+        private const string DistrictsArg = "-fpskitDistricts";
 
         /// <summary>Prefixes for the throwaway scene copies that carry the touch layer.</summary>
         private const string WebStagingTag = "_WebGLStaging_";
@@ -1088,8 +1089,21 @@ namespace FPSKit.EditorTools
         {
             var scenes = new List<string> { menuScene };
 
+            // -fpskitDistricts "Industrial Warehouse,Night Rooftop": only these (the first playable phone build, 2026-12-07,
+            // packs one small district, never the whole world). Absent: every district, as before. Unknown names fail.
+            var only = new List<string>();
+            foreach (string part in (ReadArg(DistrictsArg) ?? "").Split(','))
+            {
+                string n = part.Trim();
+                if (n.Length == 0) continue;
+                if (Array.IndexOf(FPSKitThemes.Names, n) < 0)
+                    throw new Exception($"{DistrictsArg}: no district named \"{n}\" (known: {string.Join(", ", FPSKitThemes.Names)})");
+                only.Add(n);
+            }
+
             foreach (string themeName in FPSKitThemes.Names)
             {
+                if (only.Count > 0 && !only.Contains(themeName)) continue;
                 string bare = themeName.Replace(" ", "");
                 string source = $"Assets/FPSKit_Generated/Scenes/{bare}.unity";
 
@@ -1134,6 +1148,7 @@ namespace FPSKit.EditorTools
         ///   ... -fpskitApk                     sideloadable APK instead of an AAB
         ///   ... -fpskitAppId com.you.game      overrides the application id
         ///   ... -fpskitVersion 1.1.0 -fpskitVersionCode 4
+        ///   ... -fpskitDistricts "Industrial Warehouse"   only these districts (default: all)
         ///
         /// Ships the dashboard and every arena through <see cref="StageTouchScenes"/>,
         /// which is not optional on a phone: without it the game has no controls at all.

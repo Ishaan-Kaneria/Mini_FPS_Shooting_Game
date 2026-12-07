@@ -356,11 +356,14 @@ public class MainMenuController : MonoBehaviour
 
         foreach (var entry in InCampaignOrder())
         {
-            var card = Instantiate(cardTemplate, cardParent);
-            card.gameObject.SetActive(true);
-
             bool loadable = Application.CanStreamedLevelBeLoaded(entry.sceneName);
             if (!loadable) missing++;
+            // A player build made with some districts only (the first phone build, 2026-12-07) shows just those: a card
+            // that can never open is not shown to a player. The editor keeps it, disabled, as a reminder to build it.
+            if (!loadable && !Application.isEditor) continue;
+
+            var card = Instantiate(cardTemplate, cardParent);
+            card.gameObject.SetActive(true);
             bool open = Campaign.ArenaUnlocked(campaign, entry.ProgressKey);
 
             var captured = entry;
@@ -383,7 +386,7 @@ public class MainMenuController : MonoBehaviour
 
         if (campaign == null)
             Report("This dashboard has no campaign asset, so every arena is open and the story is not being told. Run FPSKit > Build Dashboard.");
-        if (missing > 0)
+        if (missing > 0 && Application.isEditor)   // a developer note: never on a player's screen
             Report($"{missing} arena(s) are not in Build Settings and cannot be loaded. Rebuild them with FPSKit > Build Scene > Build ALL Themes.");
     }
 

@@ -102,6 +102,33 @@ unsigned/debug-signed cloud APKs, release signing on the laptop (`FPSKIT_*` env 
 `Tools/Cloud/remote/install-android.sh` (approved 2026-12-06: exact versions, official sources, free), plus CMake 3.22.1, which
 the build requires and Hub's module list omits.
 
+**First Android build (2026-12-07, menu only, `cloud-build.sh android`): passed, 123 min cold** (texture re-import for
+Android, shaders for Vulkan and GLES3, IL2CPP for two ABIs); the Library grew 5.9 -> 16 GB and keeps all of it, so later
+Android builds are incremental. Output: `Builds/<job>/FPSKit.apk` (report `Reports/<job>.json`). Check it with
+`bash ~/FPSKitCloud/bin/verify-apk.sh <apk>`: size, ABIs, SDK levels, permissions against the allowed list (INTERNET,
+ACCESS_NETWORK_STATE, the app's own receiver permission; anything else fails), signature, 4-byte and 16 KB alignment. The
+first APK: 140 MB, arm64-v8a + armeabi-v7a, minSdk 26, targetSdk 36, debug-signed (v2), aligned. That build is the
+toolchain proof, not a playable phone build: the playable one goes through `FPSKitBatch`'s Android path (touch layer on
+staged scene copies, signing, SDK levels).
+
+## Recovery after a Studio restart
+
+The Studio can stop by itself: 2026-12-07 it stopped at 06:44, four minutes after a two-hour build finished and about four
+hours after it was started (cause not recorded; possibly a free-tier session limit), and started again only when an SSH
+connection woke it at 06:54. Everything on `/teamspace/studios/this_studio` survives; only the running Unity step is lost.
+
+- `fpskit-job.sh interrupted` lists jobs cut off by a restart; `fpskit-job.sh resume <id>` starts the rest of one (same
+  kind, arguments and settings, from the first step with no result; the two jobs point at each other; serialised by a lock).
+- Jobs started with `FPSKIT_AUTO_RESUME=1` (every chain job) are resumed automatically: `~/.lightning_studio/on_start.sh`
+  calls `bin/on-start-recover.sh` (installed by `remote/install-on-start.sh`, removed with `--remove`), which waits two
+  minutes, runs `fpskit-job.sh recover`, then `chain-after.sh resume` for every chain without a report. Log:
+  `Jobs/recover.log`. The Studio still has to be started: a stopped Studio does nothing until something wakes it.
+- Chains (`remote/chain-after.sh`): every finished stage leaves `Reports/<chain>/stage_<name>`, so a resumed chain skips them
+  and follows a resumed job to its end. `chain-after.sh pending` lists unfinished chains.
+- Scripts in `bin/` are replaced by rename, never rewritten in place, so a chain reading its script is never corrupted.
+- Tested 2026-12-07 on a throwaway folder (a fake Unity): a cut-off chain resumed from its stage, a job cut off after 4 of
+  6 steps resumed with the last 2, a second resume refused, the start-up script resumed an auto-resume job.
+
 ## Measured
 
 (Append, don't overwrite. Studio = free 4 vCPU; the VM also runs Lightning services outside our container: whole-VM CPU

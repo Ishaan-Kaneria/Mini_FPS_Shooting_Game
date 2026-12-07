@@ -11,6 +11,9 @@
 #   fpskit-job.sh list [n]                        the newest n jobs, one line each
 #   fpskit-job.sh logs <id> [lines]               the lines that matter from each step's Unity log, never the whole log
 #   fpskit-job.sh stop <id>                       cancels that job only (its own process tree), TERM then KILL after 60 s
+#   fpskit-job.sh interrupted                     jobs cut off by a Studio restart and not yet resumed
+#   fpskit-job.sh resume <id>                     the rest of an interrupted job, same arguments and settings
+#   fpskit-job.sh recover                         resume every interrupted job started with FPSKIT_AUTO_RESUME=1 (on_start.sh)
 #
 # Exit codes of start: 0 started, 3 another job holds the lock, 4 preflight refused, 2 usage.
 set -uo pipefail
@@ -65,6 +68,23 @@ preflight() {
   return $ok
 }
 
+# A stream walk needs the git-ignored patch, which the Studio builds itself (it is never synced). Refused here in seconds, not
+# after Unity has started, unless an earlier step of the same job builds it. The walk re-checks in detail (FPSKitSceneRegistry).
+stream_preflight() {
+  local built=0 m f
+  for m in "$@"; do
+    case "$m" in
+      *BuildDesertStreamPatch) built=1 ;;
+      *VerifyDesertStream*|*VerifySceneRegistry)
+        [ $built = 1 ] && continue
+        for f in Base T00 T01 T10 T11; do
+          [ -f "$PROJECT/Assets/FPSKit_Generated/Stream/DesertStream_$f.unity" ] || {
+            echo "REFUSED: $m needs the stream patch (DesertStream_$f.unity missing): put FPSKitBatch.BuildDesertStreamPatch first"; return 1; }
+        done ;;
+    esac
+  done
+}
+
 lock_held() { ! flock -n "$LOCK" true 2>/dev/null; }
 
 start() {
@@ -75,6 +95,7 @@ start() {
   [ $# -gt 0 ] && shift
   args=("$@")
   [ ${#methods[@]} -gt 0 ] || { echo "no Unity method given"; exit 2; }
+  stream_preflight "${methods[@]}" || exit 4
   if lock_held; then
     echo "BUSY: job $(cat "$JOBS/current" 2>/dev/null || echo '?') holds the Unity lock; one heavy job at a time"; exit 3
   fi
@@ -84,6 +105,10 @@ start() {
   printf '%s\n' "${methods[@]}" > "$d/methods"
   : > "$d/args"; for a in "${args[@]}"; do a="${a//@JOB@/$id}"; a="${a//@ROOT@/$ROOT}"; printf '%s\n' "$a" >> "$d/args"; done
   echo "$kind" > "$d/kind"; boot_id > "$d/boot_id"; now > "$d/created"; echo queued > "$d/status"
+  # Settings kept with the job, so `resume` runs the rest exactly as it would have run (2026-12-07).
+  { echo "FPSKIT_KEEP_GOING=${FPSKIT_KEEP_GOING:-0}"; echo "FPSKIT_STEP_TIMEOUT=${FPSKIT_STEP_TIMEOUT:-$STEP_TIMEOUT}"
+    echo "FPSKIT_AUTO_RESUME=${FPSKIT_AUTO_RESUME:-0}"; } > "$d/env"
+  [ -n "${FPSKIT_RESUMED_FROM:-}" ] && echo "$FPSKIT_RESUMED_FROM" > "$d/resumed_from"
   setsid nohup bash "$0" _run "$id" > "$d/runner.log" 2>&1 < /dev/null &
   echo "$!" > "$d/runner.pid"
   echo "$id"
@@ -185,10 +210,53 @@ status_line() {
   fi
   local s; s=$(kv "$id" started "$(kv "$id" created 0)")
   local e; e=$(kv "$id" ended "$(now)")
+  [ -f "$d/resumed_by" ] && st="$st, resumed as $(kv "$id" resumed_by)"
+  [ -f "$d/resumed_from" ] && st="$st (resumes $(kv "$id" resumed_from))"
   printf '%s  %-10s %4d min  %s\n' "$id" "$st" $(( (e - s) / 60 )) "$( [ "$st" = running ] && cut -d' ' -f2 "$d/current_step" 2>/dev/null | sed 's/FPSKit.EditorTools.//')"
 }
 
 newest() { ls -1 "$JOBS" | grep -E '^[0-9]{8}-' | sort | tail -n "${1:-1}"; }
+
+# ------------------------------------------------------------------ recovery after a Studio restart (2026-12-07)
+# The Studio can stop on its own (2026-12-07: at 06:44, 4 min after a 2 h build, cause not recorded). Job state is on
+# the persistent disk, so nothing is lost but the step that was running. Commands:
+#   interrupted                list jobs that were running when the Studio stopped and have not been resumed
+#   resume <id>                start a new job with the same kind, arguments and settings, from the first step that has
+#                              no result (steps already passed or failed keep their results in the old job)
+#   recover                    resume every interrupted job that was started with FPSKIT_AUTO_RESUME=1, oldest first,
+#                              one at a time (run by ~/.lightning_studio/on_start.sh; log in Jobs/recover.log)
+is_interrupted() {
+  local id="$1" st; st=$(kv "$id" status)
+  [ "$st" = running ] || [ "$st" = queued ] || return 1
+  [ -f "$JOBS/$id/resumed_by" ] && return 1
+  [ "$(kv "$id" boot_id)" != "$(boot_id)" ] || ! kill -0 "$(kv "$id" runner.pid 0)" 2>/dev/null
+}
+interrupted() { for id in $(newest 200); do is_interrupted "$id" && echo "$id"; done; }
+resume() {
+  local id="${1:?usage: resume <job id>}"; local d="$JOBS/$1"
+  [ -d "$d" ] || { echo "no job $id"; return 1; }
+  exec 8>"$JOBS/resume.lock"; flock 8   # on_start's recover and a chain may both try: one resumes, the other sees it done
+  is_interrupted "$id" || { echo "job $id is not interrupted ($(kv "$id" status)); nothing to resume"; return 1; }
+  mapfile -t methods < "$d/methods"; mapfile -t args < "$d/args"
+  local done_n; done_n=$(cut -d'|' -f1 "$d/steps" 2>/dev/null | sort -u | grep -c . || true)   # a retried step has two lines
+  local rest=("${methods[@]:$done_n}")
+  if [ ${#rest[@]} -eq 0 ]; then echo interrupted-finished > "$d/status"; now > "$d/ended"; echo "job $id had finished every step"; return 0; fi
+  local new
+  new=$( set -a; [ -f "$d/env" ] && . "$d/env"; set +a; FPSKIT_RESUMED_FROM="$id" start "$(kv "$id" kind job)" "${rest[@]}" -- "${args[@]}" ) || { echo "$new"; return 3; }
+  new=$(echo "$new" | tail -1)
+  echo interrupted > "$d/status"; now > "$d/ended"; echo "$new" > "$d/resumed_by"
+  echo "resumed $id as $new: ${#rest[@]} of ${#methods[@]} steps (from $(echo "${rest[0]}" | sed 's/FPSKit.EditorTools.//'))"
+}
+recover() {
+  local id
+  for id in $(interrupted); do
+    if [ "$(grep -s '^FPSKIT_AUTO_RESUME=' "$JOBS/$id/env" | cut -d= -f2)" = 1 ]; then
+      while lock_held; do sleep 60; done
+      echo "$(date -u +%F' '%H:%M) $(resume "$id")"
+      sleep 20   # let the new job take the lock before the next is considered
+    else echo "$(date -u +%F' '%H:%M) $id interrupted, not auto-resumed (resume it with: fpskit-job.sh resume $id)"; fi
+  done
+}
 
 case "${1:-}" in
   preflight) preflight ;;
@@ -198,6 +266,9 @@ case "${1:-}" in
           st=$(kv "$id" status); [ "$st" != running ] && [ "$st" != queued ] && [ -f "$JOBS/$id/summary.txt" ] && cat "$JOBS/$id/summary.txt"
           exit 0 ;;
   list) for id in $(newest "${2:-10}"); do status_line "$id"; done ;;
+  interrupted) interrupted ;;
+  resume) shift; resume "$@" ;;
+  recover) recover ;;
   logs) id="${2:?id}"; lines="${3:-25}"
         for log in "$LOGS/$id"-*.log; do [ -f "$log" ] || continue
           echo "== $(basename "$log") ($(du -h "$log" | cut -f1))"

@@ -60,8 +60,12 @@ mb() { awk -v b="$1" 'BEGIN {printf "%.1f MB", b / 1048576}'; }
 
 # Install the runner and record the run before printing anything (a reader closing the pipe early must not skip these).
 if [ "$DRY" = 0 ]; then
-  # The job runner, and the newest five sync backups.
-  cloud "install -m 755 $REMOTE_ROOT/Project/Tools/Cloud/remote/fpskit-job.sh $REMOTE_ROOT/bin/fpskit-job.sh;
+  # The Studio-side scripts, and the newest five sync backups. Each is written beside the old one and renamed over it, so a
+  # chain or runner that is part-way through reading its script keeps the old copy (bash reads scripts as it goes).
+  cloud "for t in fpskit-job.sh chain-after.sh verify-apk.sh on-start-recover.sh install-on-start.sh; do
+           [ -f $REMOTE_ROOT/Project/Tools/Cloud/remote/\$t ] || continue
+           install -m 755 $REMOTE_ROOT/Project/Tools/Cloud/remote/\$t $REMOTE_ROOT/bin/.\$t.new && mv -f $REMOTE_ROOT/bin/.\$t.new $REMOTE_ROOT/bin/\$t
+         done;
          ls -1d $REMOTE_ROOT/Backups/sync-* 2>/dev/null | sort | head -n -5 | xargs -r rm -rf"
   [ -f "$LOCAL_OUT/sync-history.csv" ] || echo "time,seconds,new,changed,changed_mb,removed,sent_mb" > "$LOCAL_OUT/sync-history.csv"
   echo "$TS,$secs,$new,$upd,$(awk -v b="$bytes" 'BEGIN {printf "%.1f", b / 1048576}'),$del,$(awk -v b="${sent:-0}" 'BEGIN {printf "%.1f", b / 1048576}')" >> "$LOCAL_OUT/sync-history.csv"

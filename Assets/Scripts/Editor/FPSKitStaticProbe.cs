@@ -88,6 +88,19 @@ namespace FPSKit.EditorTools
             ("PerfProbe", "Views",
              "a readonly table of the Fairground's measuring viewpoints, declared once and " +
              "only read by the perf build's runner"),
+
+            // 2026-12-07, checked by reading every use (and VerifyReplay, two sessions back to back, passes): WalkProbe's
+            // private nested SpikeMarkers reads these three only through Array.IndexOf and Any; nothing can write them.
+            ("SpikeMarkers", "Wanted",
+             "a readonly table of profiler marker names a slow frame is put down to, declared once and only read"),
+            ("SpikeMarkers", "Ignored",
+             "a readonly table of profiler marker names skipped as frame scaffolding, declared once and only read"),
+            ("SpikeMarkers", "Idle",
+             "a readonly table of profiler marker names that mean waiting, declared once and only read"),
+
+            ("UIFocusRing", "Corners",
+             "a four-slot scratch buffer: GetWorldCorners overwrites all four entries immediately before the only " +
+             "read, on the main thread, so nothing in it outlives the frame (kept to avoid a per-frame allocation)"),
         };
 
         // ==================================================================

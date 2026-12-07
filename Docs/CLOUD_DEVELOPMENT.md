@@ -52,6 +52,12 @@ the Studio are moved into `Backups/`, never deleted outright. Refuses while a jo
 **Refuses while any file under Assets/Packages/ProjectSettings is an unresolved Git LFS pointer** (exit 6; restore with
 `git lfs checkout <path>`). The one found (`Glyphs Atlas.png`, the TMP glyph sprite sheet) broke eight checks on the fresh
 Studio Library; restored from the local LFS store 2026-12-07 (SHA-256 = its LFS oid, `.meta` and GUID unchanged).
+Also sent: **`UserSettings/Search.index`** (287 bytes; relative roots `Assets`, `Packages`, no paths, names or tokens; the
+same on any machine). Without it the editor throws in `SearchDatabase.GetDefaultSearchDatabase` at every start-up, which the
+play-mode checks count as a failure. Unity writes it only from the Search onboarding wizard of an interactive editor, so a
+fresh machine never gets it. `Search.settings` (the Search window's UI preferences) is not needed and is not sent.
+**Not sent:** `Assets/FPSKit_Generated/Stream/` (git-ignored, about 290 MB; the Studio builds its own with
+`BuildDesertStreamPatch`, and excluded paths are never removed by `--delete`).
 
 ## Jobs and safety
 

@@ -37,7 +37,13 @@ FLAGS=(-rlt --relative --partial --delete --backup "--backup-dir=$REMOTE_ROOT/Ba
 
 t0=$(date +%s)
 set +e
-nice -n 10 rsync "${FLAGS[@]}" Assets Packages ProjectSettings Tools "$FPSKIT_CLOUD_HOST:$REMOTE_ROOT/Project/" > "$LIST" 2> "$LIST.err"
+# Unity Search's default index definition: without it the editor throws in SearchDatabase.GetDefaultSearchDatabase on every
+# start-up, and the play-mode checks count that exception as a failure (2026-12-07). Unity creates it only through the Search onboarding wizard of an interactive editor; batch mode never does, so a fresh
+# machine never gets it (2026-12-07: dozens of batch runs on the Studio, still absent). Search.settings, the window's UI
+# preferences, is not needed and stays home. Index: 287 bytes, relative roots only, no paths or names;
+# the rest of UserSettings/ stays on the laptop.
+EXTRA=(); for f in UserSettings/Search.index; do [ -f "$f" ] && EXTRA+=("$f"); done
+nice -n 10 rsync "${FLAGS[@]}" Assets Packages ProjectSettings Tools "${EXTRA[@]}" "$FPSKIT_CLOUD_HOST:$REMOTE_ROOT/Project/" > "$LIST" 2> "$LIST.err"
 rc=$?
 set -e
 secs=$(( $(date +%s) - t0 ))

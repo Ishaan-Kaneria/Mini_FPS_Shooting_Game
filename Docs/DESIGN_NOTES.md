@@ -288,10 +288,14 @@ re-deriving:
   player's coins, stars and purchases — the data stays in their IndexedDB and the game
   looks somewhere else for it. Only `applicationIdentifier.Android` was changed, which is
   per-platform and touches nothing on the web.
-- **No INTERNET permission.** The game has no network code at all, so `ConfigureAndroid`
-  sets `forceInternetPermission = false`. Unity adds it by default; a permission in the
-  manifest is something a player is shown and something the Data Safety form has to
-  answer for.
+- **INTERNET permission: superseded 2026-12-07.** Until Phase 2a the game had no network
+  code, so `ConfigureAndroid` sets `forceInternetPermission = false`. Phase 2a made single player
+  a Netcode host on the loopback (2026-12-05), and Android requires INTERNET for any socket, even
+  127.0.0.1, so Unity adds it anyway; the first cloud APK (2026-12-07) carried it. His decision
+  (option A): accept it, for co-op and the loopback host, with offline play kept on the device:
+  loopback-only and self-only approval (`NetSession`, checked by `VerifyWorldFlow`), online only from
+  an explicit choice, no analytics/ads SDKs, Data Safety answered from a measured traffic audit.
+  `verify-apk.sh` allows INTERNET and ACCESS_NETWORK_STATE and fails on anything else unexpected.
 
 Signing comes from `FPSKIT_KEYSTORE`, `FPSKIT_KEYSTORE_PASS`, `FPSKIT_KEY_ALIAS` and
 `FPSKIT_KEY_PASS` in the environment and never from the repository — this repo is public,

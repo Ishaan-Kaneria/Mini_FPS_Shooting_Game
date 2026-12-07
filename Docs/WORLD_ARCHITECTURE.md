@@ -231,7 +231,8 @@ The streamer's hold, hysteresis, origin shift and navmesh re-add do not change.
 **Platforms.**
 - One Addressables profile and catalog per platform. Texture and mesh import overrides per platform
   (`ASSET_OPTIMIZATION.md`). LZ4 bundles for runtime loads.
-- **Local catalogs only:** remote content delivery would need the INTERNET permission, which the game does not take.
+- **Local catalogs only:** the game must play fully offline, and offline play makes no outside requests
+  (`MULTIPLAYER.md` "Network and privacy"), so content never comes from a remote catalog.
 - On Android, large regions go through Play Asset Delivery (install-time or fast-follow packs), still local.
 
 **Steps (not started; each one measured before the next):**

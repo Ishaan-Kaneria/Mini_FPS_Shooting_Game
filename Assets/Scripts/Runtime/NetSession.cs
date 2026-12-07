@@ -80,8 +80,13 @@ public static class NetSession
             _made = nm;
         }
 
+        // Offline play never leaves the device (2026-12-07, his rule): listen on the loopback only, so no other device can
+        // reach it, and approve no connection but the host's own, so no other app on this device can join either.
+        // Online play starts only from an explicit multiplayer choice, through its own entry point, never from here.
         if (nm.NetworkConfig.NetworkTransport is UnityTransport utp)
-            utp.SetConnectionData("127.0.0.1", SoloPort, "127.0.0.1");
+            utp.SetConnectionData(Loopback, SoloPort, Loopback);
+        nm.NetworkConfig.ConnectionApproval = true;
+        nm.ConnectionApprovalCallback = ApproveOnlySelf;
 
         bool started;
         try { started = nm.StartHost(); }
@@ -97,6 +102,18 @@ public static class NetSession
             Stop();
         }
         return started;
+    }
+
+    /// <summary>The only address the solo host binds and listens on.</summary>
+    public const string Loopback = "127.0.0.1";
+
+    /// <summary>The solo host admits its own player and nobody else (another app on the device included).</summary>
+    public static void ApproveOnlySelf(NetworkManager.ConnectionApprovalRequest request, NetworkManager.ConnectionApprovalResponse response)
+    {
+        response.Approved = request.ClientNetworkId == NetworkManager.ServerClientId;
+        response.CreatePlayerObject = false;
+        response.Pending = false;
+        if (!response.Approved) response.Reason = "single player: this game is not open to other connections";
     }
 
     /// <summary>Stops whatever is running and destroys the NetworkManager this class made.</summary>

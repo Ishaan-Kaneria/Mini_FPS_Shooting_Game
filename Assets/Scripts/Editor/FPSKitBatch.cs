@@ -1222,10 +1222,9 @@ namespace FPSKit.EditorTools
             // the sensible choice.
             PlayerSettings.Android.targetSdkVersion = (AndroidSdkVersions)TargetSdk;
 
-            // The game has no network code of any kind, so it must not ask for the
-            // network. Unity adds INTERNET by default; a permission in the manifest is
-            // something a player is shown and something the Data Safety form has to
-            // answer for, and "we do not use it" is not an answer.
+            // Not forced on: the app's INTERNET permission comes from its networking itself (single player is a loopback
+            // host, co-op later), accepted 2026-12-07 (Docs/MULTIPLAYER.md "Network and privacy"). Offline play never
+            // leaves the device; Tools/Cloud/remote/verify-apk.sh fails on any permission beyond the allowed list.
             PlayerSettings.Android.forceInternetPermission = false;
             PlayerSettings.Android.forceSDCardPermission = false;
 
@@ -1250,7 +1249,7 @@ namespace FPSKit.EditorTools
             Debug.Log($"[FPSKitBatch] Android: id \"{id}\", version " +
                       $"{PlayerSettings.bundleVersion} (code {PlayerSettings.Android.bundleVersionCode}), " +
                       $"minSdk {MinSdk}, targetSdk {TargetSdk}, IL2CPP, ARMv7+ARM64, " +
-                      $"{(apk ? "APK" : "AAB")}, no INTERNET permission");
+                      $"{(apk ? "APK" : "AAB")}, permissions checked after the build by verify-apk.sh");
         }
 
         /// <summary>Android 8.0. Below this the 64-bit and IL2CPP story stops being worth it.</summary>

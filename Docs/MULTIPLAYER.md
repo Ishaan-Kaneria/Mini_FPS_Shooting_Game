@@ -128,6 +128,36 @@ Each region gets its own tier-3 crowd budget; the host's total budget is capped 
 regions (two regions = two smaller crowds, not two full ones). Tier 1-2 NPCs run on scheduled events everywhere at
 almost no cost. Reported for every co-op test: host simulation ms per frame, host memory, and each client's frame time.
 
+## Network and privacy (decided 2026-12-07)
+
+The Android app requests INTERNET (his option A): single player is a host on the loopback, Android needs the permission
+for any socket, and co-op needs it anyway. In exchange, these hold permanently:
+
+1. **Single player works with no Wi-Fi, no mobile data and no connection at all**, from the first launch. If the
+   loopback host cannot start, the game plays on with no network (`NetSession.StartSolo` already falls back).
+2. **Offline needs no sign-in, no external server, no cloud service**: no Unity Authentication, Relay, Lobby, Cloud
+   Save or Remote Config on the offline path, ever.
+3. **Offline stays on the device**: the solo host binds and listens on `127.0.0.1` only and approves no connection but
+   its own (another app on the same phone included). `VerifyWorldFlow` checks all three.
+4. **Online starts only when the player picks multiplayer** (host or join), through its own entry point. Nothing on
+   the offline path opens a non-loopback socket or a web request.
+5. **Saves stay per world**: economy, inventory, property and progression belong to their world (decision 2026-12-06);
+   going online never rewrites the offline world's save.
+6. **No analytics, telemetry, advertising or attribution SDKs**, and no other outside requests. All Unity Cloud
+   services are off in `UnityConnectSettings` (analytics, crash and performance reporting, ads, purchasing, Insights),
+   checked 2026-12-07; the only web-request code is in editor tools, which never ship.
+7. **Google Play Data Safety is answered from measured traffic, never assumed.** The audit:
+   - a player build run with the network removed (Linux: `unshare -n`; Android: airplane mode), playing the menu, the
+     world, a save and a reload: it must work exactly as with a network;
+   - the same run with the network present, every outgoing connection and DNS lookup recorded (Linux: `strace -f -e
+     trace=network` and `tcpdump`; Android: the device's own network log, or a capture through a PC hotspot);
+   - expected result offline: only `127.0.0.1:47777`. Anything else is found, explained and removed before declaring;
+   - repeated for every release that adds a package or a network feature, and for the first online build (Relay, the
+     friend code) once multiplayer exists.
+
+`verify-apk.sh` allows INTERNET and ACCESS_NETWORK_STATE (Unity's own network-state check) and the app's internal
+`DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`; any other permission fails the check until it is reviewed and added there.
+
 ## M1.5, the first slice (after approval)
 
 Two separate processes (a small Linux test build: host + client, `-batchmode`, separate profile folders) on the

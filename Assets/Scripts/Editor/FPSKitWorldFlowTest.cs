@@ -102,6 +102,16 @@ namespace FPSKit.EditorTools
                         Expect(m.TimeLimit <= 0f, $"the world has a clock ({m.TimeLimit:0}s)");
                         Expect(NetSession.Running, "the single-player host did not start");
                         Expect(NetSession.IsAuthority, "this machine is not the authority in single player");
+                        // Offline stays on the device: bound and listening on the loopback only, approving nobody but itself.
+                        var utp = Unity.Netcode.NetworkManager.Singleton?.NetworkConfig.NetworkTransport as Unity.Netcode.Transports.UTP.UnityTransport;
+                        Expect(utp != null && utp.ConnectionData.Address == NetSession.Loopback && utp.ConnectionData.ServerListenAddress == NetSession.Loopback,
+                               $"the single-player host is not loopback-only (address {utp?.ConnectionData.Address}, listening on {utp?.ConnectionData.ServerListenAddress})");
+                        Expect(Unity.Netcode.NetworkManager.Singleton != null && Unity.Netcode.NetworkManager.Singleton.NetworkConfig.ConnectionApproval,
+                               "the single-player host approves connections without checking them");
+                        var probeReq = new Unity.Netcode.NetworkManager.ConnectionApprovalRequest { ClientNetworkId = 7 };
+                        var probeResp = new Unity.Netcode.NetworkManager.ConnectionApprovalResponse();
+                        NetSession.ApproveOnlySelf(probeReq, probeResp);
+                        Expect(!probeResp.Approved, "the single-player host would admit another connection");
                         Notes.Append($"\n  host up: {NetSession.Running}, players {NetSession.PlayerCount}, target {m.WorldTarget}");
                         Wait(14.0, Phase.Populate);
                         return;

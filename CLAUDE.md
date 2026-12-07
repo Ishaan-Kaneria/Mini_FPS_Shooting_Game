@@ -182,7 +182,11 @@ Campaign order lives only in `FPSKitCampaign.ZoneOrder`; difficulty keys off tha
 - WebGL uses the `PROJECT:FPSKit` template. Touch layer is added to staged scene copies
   (`StageTouchScenes`) for WebGL and Android, never to the real scenes.
 - **Never change `companyName` or `productName`** (orphans every web save). Android app id is
-  validated by `ResolveApplicationId`. No INTERNET permission. Signing only from `FPSKIT_*` env
+  validated by `ResolveApplicationId`. **INTERNET is allowed (2026-12-07, for co-op and the loopback host); offline play
+  never leaves the device**: no Wi-Fi/data needed, no sign-in or server, the solo host binds `127.0.0.1` and approves only
+  itself (`VerifyWorldFlow` checks it), online starts only from an explicit multiplayer choice, no analytics/telemetry/ads
+  SDKs or other requests. Any other permission is a failure in `verify-apk.sh`. Data Safety answers come from a measured
+  traffic audit (`MULTIPLAYER.md` "Network and privacy"), never assumed. Signing only from `FPSKIT_*` env
   vars; never commit keystores. `targetSdkVersion` is explicit.
 - Quality: three tiers, chosen once then the player's. Low render scale stays 1.0.
 

@@ -203,6 +203,19 @@ extents before changing anything.
 Judge realism by `FPSKitBatch.AuditRealism`, never a screenshot alone; unsure is UNCERTAIN. Every downloaded asset goes in
 `LICENSES.md`. Details: `Docs/rules/ARENAS.md` "Realism".
 
+## Git safety and caches
+
+- **Never discard or overwrite uncommitted work** (git checkout/restore/reset --hard/clean/stash drop/switch -f) without first
+  inspecting the affected files (`git status --short`, `git diff`) and preserving them (copy, a patch in `Build/backups/`, or
+  a kept stash). Enforced by `Tools/hooks/guard-git-discard.py` (PreToolUse hook in `.claude/settings.json`): it blocks
+  these commands; rerun with `FPSKIT_PRESERVED=<backup>` and the user confirms.
+- Tracked files never depend on git-ignored output (see `FPSKitSceneRegistry` above); a checkout must never break a check.
+- **Keep the incremental Library and shader caches**, local and on the Studio: never delete `Library/` (except the
+  no-sound corruption case, with Unity closed), never use `-forceReimport` or cache-clearing flags, never sync Library.
+  A cold Studio rebuild costs 14.8 min of import plus 40 min of shaders.
+- Validate dependencies before expensive work: stream walks refuse in seconds without a ready patch
+  (`CheckStreamPatch`, the Studio runner's stream preflight); builds refuse a bad scene list before compiling.
+
 ## Conventions
 
 - Tags/layers are provisioned in `EnsureProjectTagsAndLayers()` only.

@@ -409,6 +409,22 @@ namespace FPSKit.EditorTools
             var wd = WorldDirector.Instance ?? throw new Exception("no WorldDirector");
             wd.SaveNow(bank: true);
             var saved = WorldSave.Load();
+            // Unloading destroys the streamer and the director in an order Unity does not define; the director's last save
+            // comes from its OnDestroy. Once the origin has moved, force the worst order on purpose (streamer first): the
+            // save must still be in true coordinates (2026-12-07: it was local, and the reload came back 219.59 m away).
+            var streamerNow = WorldStreamer.Instance;
+            if (streamerNow != null && streamerNow.Origin.sqrMagnitude > 1f)
+            {
+                var originNow = streamerNow.Origin;
+                UnityEngine.Object.Destroy(streamerNow);
+                yield return null;
+                wd.SaveNow(bank: false);
+                var savedAfter = WorldSave.Load().position;
+                if (Vector3.Distance(savedAfter, saved.position) > 0.01f)
+                    Errors.Add($"save {label} with the streamer destroyed first: saved {Fmt(savedAfter)} instead of {Fmt(saved.position)} (origin {Fmt(originNow)})");
+                Log.AppendLine($"  save {label} with the streamer destroyed first (origin {Fmt(originNow)}): {Fmt(savedAfter)}, " +
+                               $"{Vector3.Distance(savedAfter, saved.position):0.00} m from the true spot");
+            }
             int wallet = Wallet.Balance;
             double t0 = Time.realtimeSinceStartupAsDouble;
             // The ground wait, taken apart: when the base scene arrives, when each tile arrives, when the hold lets go.

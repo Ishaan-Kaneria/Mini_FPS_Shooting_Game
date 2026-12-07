@@ -43,6 +43,7 @@ public class WorldDirector : MonoBehaviour
 
     PlayerMotor _motor;
     Health _health;
+    WorldStreamer _streamer;   // this district's streamer, kept past its destruction: see TrueOf
     GameDirector _director;
     float _nextAutosave;
 
@@ -65,7 +66,7 @@ public class WorldDirector : MonoBehaviour
         var root = _motor != null ? _motor.transform : player != null ? player.transform : null;
         if (root != null)
         {
-            StartPoint = WorldStreamer.ToTrue(root.position);
+            StartPoint = TrueOf(root.position);
             StartYaw = root.eulerAngles.y;
         }
 
@@ -119,6 +120,19 @@ public class WorldDirector : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// True world coordinates of a local position. Not <see cref="WorldStreamer.ToTrue"/> alone: when the scene unloads,
+    /// Unity may destroy the streamer before this director (the order is not defined), its OnDestroy clears
+    /// <see cref="WorldStreamer.Instance"/>, and ToTrue would hand back the local position for <see cref="OnDestroy"/>'s
+    /// save to store as true (2026-12-07: a reload after 7 origin shifts came back 219.59 m away, the origin's offset).
+    /// The destroyed component's Origin is a plain C# value and still readable.
+    /// </summary>
+    Vector3 TrueOf(Vector3 local)
+    {
+        if (WorldStreamer.Instance != null) _streamer = WorldStreamer.Instance;
+        return (object)_streamer != null ? local + _streamer.Origin : local;
+    }
+
     /// <summary>Writes where the player is (and, with <paramref name="bank"/>, banks the cash they carry).</summary>
     public void SaveNow(bool bank)
     {
@@ -127,7 +141,7 @@ public class WorldDirector : MonoBehaviour
         if (_motor != null && !Respawning && (_health == null || !_health.IsDead))
         {
             state.hasPosition = true;
-            state.position = WorldStreamer.ToTrue(_motor.transform.position);
+            state.position = TrueOf(_motor.transform.position);
             state.yaw = _motor.transform.eulerAngles.y;
         }
         if (bank) WorldSession.BankCarried(_director != null ? _director : GameDirector.Instance, 0f);

@@ -48,7 +48,7 @@ Feasible, with Burst, Collections and Mathematics **already installed** (no new 
 
 | | 128 m | 100 m |
 |---|---|---|
-| Fits the 256 m tile | exactly 2 x 2 | 2.56 per side: cells straddle tiles, one tile depends on up to 9 cells |
+| Fits the 256 m tile | exactly 2 x 2 | 2.56 per side: cells straddle tiles, one tile depends on 9 to 16 cells |
 | Fits height samples (8 m) | 16 per cell, edges shared exactly | 12.5 per cell: edges fall between samples |
 | Fits the playable 25 km | 196 cells, 44 m band | exactly 250 cells |
 | 100 x 100 m user region | touches 1-4 cells | touches 1-4 cells |
@@ -151,6 +151,94 @@ across 1/2/4 workers and shuffled order).
   load time (a car at 40 m/s needs about 300 m).
 - Terrain and objects stream independently. **Unity Terrain vs a mesh-chunk terrain is decided by measurement** (M5):
   draw calls, memory, CPU and GPU time on PC and the phone, for the same 3 x 3 km.
+
+## Scene registration (built, 2026-12-07)
+
+`WorldStreamer` loads tiles with `SceneManager.LoadSceneAsync(name)`, which needs each tile in Build Settings. The 2 x 2
+patch scenes are git-ignored tool output, but `ProjectSettings/EditorBuildSettings.asset` is tracked. The slicer wrote
+the tiles into it once; restoring that file with `git checkout` (2026-12-06) dropped them, and the walk then failed
+only as "ground not ready in 30 s", with the streamer's "not in Build Settings" error lower down the log. No build
+script removed them: all four writers (`FPSKitMenuBuilder.RegisterAsFirstScene`, `FPSKitSceneBuilder.SaveSceneAndRegister`,
+`FPSKitTownRoomScenes.Register`, the slicer) keep entries they do not own, and player builds (`FPSKitCloudBuild`, the
+batch builds) pass explicit scene lists and never write Build Settings.
+
+Fix (`FPSKitSceneRegistry`):
+- The tracked file never holds generated scenes. The slicer no longer writes it.
+- The stream tests borrow the registration for their run and hand back the exact previous list at the end. Play
+  mode on the stream base by hand does the same. The previous list is kept in `SessionState`, not a static.
+- A `BuildPlayerProcessor` checks every player build's own scene list before it starts. It refuses a listed scene
+  that is not on disk, and a stream base without all four tiles. A menu-only build passes and touches nothing.
+- `FPSKitBatch.VerifySceneRegistry` proves the rule, the hook registration and an exact round trip, on disk too.
+
+This is right for five scenes and wrong for thousands. The production path is below.
+
+## Addressables streaming (proposal, 2026-12-07; not migrated)
+
+Goal: no hand-kept or generated Build Settings list for world content. Build Settings hold only boot scenes (menu,
+the persistent world base). Every tile is found through a generated manifest and loaded through Addressables
+(5.0.0, already installed).
+
+**Units.**
+
+| Unit | Size | Role |
+|---|---|---|
+| Authoring cell | 100 m (his pick) | generation, ownership, seeds, dirty tracking |
+| Runtime tile | 256 m, subject to benchmarks | what loads and unloads |
+| Storage region | from measurement (512 / 1,024 / 2,048 m) | one Addressables group; its bundles |
+
+- 100 m cells do not divide 256 m tiles. A tile reads 3 or 4 cells per side, so 9 to 16 cells; a changed cell dirties
+  1 to 4 tiles. That is the cost of 100 m over the 128 m compared above. It is bounded and costs only rebuild time,
+  never a seam.
+- Cells are an authoring unit only and are never packaged, so a cell straddling a tile or region edge is harmless.
+- Height samples at 4 m: 4 divides both 100 and 256, so every cell edge and tile edge falls on a sample and seams stay
+  exact by construction. 8 m does not divide 100.
+
+**Tile manifest (generated, never hand-edited).** One file per region. Per tile:
+- id (x, z) and true bounds;
+- the Addressables key;
+- the content hash, built from the hashes of the cell outputs it read plus the packer version;
+- the region (bundle) it lives in;
+- bytes per platform;
+- validation status (seams, ids unique, nothing owned deleted).
+
+`WorldStreamer` reads the manifest instead of its serialised `tiles[]`, behind one interface, `ITileSource`:
+- `BuildSettingsTileSource`: today's loader, kept for the prototype;
+- `AddressablesTileSource`: `Addressables.LoadSceneAsync(key, Additive)`, release on unload.
+
+The streamer's hold, hysteresis, origin shift and navmesh re-add do not change.
+
+**Incremental rebuild.**
+- Changed inputs mark cells stale. Stale cells mark the tiles that read them, and only those tiles are repacked.
+- Addressables builds a content update from its content state file, so only bundles holding changed tiles are rewritten.
+- Region size trades bundle count (a phone opens fewer, larger files) against how much one change rewrites. Measure
+  it, don't pick it.
+
+**Validation before a build.**
+- Every manifest key resolves in the catalog for that platform.
+- No world tile is in Build Settings.
+- Every tile's content hash matches its bundle.
+- The pre-build hook above grows into this.
+
+**Multiplayer (see `MULTIPLAYER.md`).**
+- Each client streams around its own player with its own origin. Player locations are independent.
+- The host needs collision and navmesh around every player, so it loads full tiles round itself and a light layer
+  (ground, collision, navmesh, no art) round each remote player. Measure the memory of that light layer on a 4 GB phone
+  host before promising 8 players far apart.
+- Persistent world state is server-authoritative and separate from tiles: deltas keyed by `EntityId` in the host's
+  save. A tile applies the deltas for its entities when it loads; changes in unloaded tiles wait in the save.
+  Loading never decides an outcome.
+
+**Platforms.**
+- One Addressables profile and catalog per platform. Texture and mesh import overrides per platform
+  (`ASSET_OPTIMIZATION.md`). LZ4 bundles for runtime loads.
+- **Local catalogs only:** remote content delivery would need the INTERNET permission, which the game does not take.
+- On Android, large regions go through Play Asset Delivery (install-time or fast-follow packs), still local.
+
+**Steps (not started; each one measured before the next):**
+1. Make the four patch tiles Addressable. Generate their manifest from the slicer. Add `ITileSource`. Run
+   `VerifyDesertStream` through both sources: load time, hitches, memory, catalog and bundle bytes.
+2. G4 region benchmark (packaging overhead at three region sizes) on the Kesar prototype.
+3. The incremental pipeline above writes tiles and manifests directly. The slicer and the Build Settings path retire.
 
 ## Simulation and time (summary; detail in `CHARACTERS.md`)
 

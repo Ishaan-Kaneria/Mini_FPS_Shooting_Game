@@ -1,0 +1,216 @@
+#!/usr/bin/env bash
+# Runs on the Lightning Studio, never on the laptop. Installed to ~/FPSKitCloud/bin/ by Tools/Cloud/cloud-sync.sh and driven
+# through Tools/Cloud/cloud-*.sh (Docs/CLOUD_DEVELOPMENT.md). One Unity job at a time against ~/FPSKitCloud/Project.
+#
+#   fpskit-job.sh preflight                       disk, memory, other Unity editors; exit 0 = a job may start
+#   fpskit-job.sh start <kind> <Method>... [-- <unity args>]
+#                                                 detached job, survives the SSH connection; prints the job id.
+#                                                 Each Method is one Unity process, run in order; the first failure stops the job.
+#                                                 @JOB@ and @ROOT@ in the Unity args become the job id and the root folder.
+#   fpskit-job.sh status [id]                     one line (default: the newest job)
+#   fpskit-job.sh list [n]                        the newest n jobs, one line each
+#   fpskit-job.sh logs <id> [lines]               the lines that matter from each step's Unity log, never the whole log
+#   fpskit-job.sh stop <id>                       cancels that job only (its own process tree), TERM then KILL after 60 s
+#
+# Exit codes of start: 0 started, 3 another job holds the lock, 4 preflight refused, 2 usage.
+set -uo pipefail
+ROOT="${FPSKIT_ROOT:-$HOME/FPSKitCloud}"
+UNITY="${FPSKIT_UNITY:-$HOME/UnityCloud/Editor/Unity}"
+PROJECT="$ROOT/Project"
+JOBS="$ROOT/Jobs"
+LOGS="$ROOT/Logs"
+LOCK="$JOBS/unity.lock"
+MIN_DISK_GB="${FPSKIT_MIN_DISK_GB:-25}"
+MIN_MEM_GB="${FPSKIT_MIN_MEM_GB:-5}"
+STEP_TIMEOUT="${FPSKIT_STEP_TIMEOUT:-14400}"      # 4 h per Unity process, then it is ended as hung
+SAMPLE_EVERY=5
+mkdir -p "$JOBS" "$LOGS" "$ROOT/Builds" "$ROOT/Reports" "$ROOT/Artifacts" "$ROOT/Backups"
+
+# Every process under a pid, the pid first. Unity leaves the job's session/process group, so groups are not enough.
+tree() { local p; for p in "$@"; do echo "$p"; tree $(pgrep -P "$p" || true); done; }
+boot_id() { cat /proc/sys/kernel/random/boot_id; }
+now() { date +%s; }
+kv() { [ -f "$JOBS/$1/$2" ] && cat "$JOBS/$1/$2" || echo "${3:-}"; }
+
+# Memory the job may still use: the container's limit minus what it holds, or MemAvailable, whichever is smaller.
+mem_free_mb() {
+  local avail lim cur
+  avail=$(awk '/MemAvailable/ {print int($2/1024)}' /proc/meminfo)
+  lim=$(cat /sys/fs/cgroup/memory.max 2>/dev/null || echo max)
+  cur=$(cat /sys/fs/cgroup/memory.current 2>/dev/null || echo 0)
+  if [ "$lim" != "max" ]; then
+    # Page cache counts in memory.current but is given back under pressure: count inactive file pages as free.
+    local inact; inact=$(awk '/^inactive_file/ {print $2}' /sys/fs/cgroup/memory.stat 2>/dev/null || echo 0)
+    local c=$(( (lim - cur + inact) / 1048576 ))
+    [ "$c" -lt "$avail" ] && avail=$c
+  fi
+  echo "$avail"
+}
+# Bytes read and written by this container since boot (cgroup io.stat): "read write". The LVM volume and its disk report
+# the same traffic, so the largest line is taken, not the sum.
+io_total() { awk '{for (i = 2; i <= NF; i++) {split($i, kv, "="); if (kv[1] == "rbytes" && kv[2] + 0 > r) r = kv[2] + 0; if (kv[1] == "wbytes" && kv[2] + 0 > w) w = kv[2] + 0}} END {print r + 0, w + 0}' /sys/fs/cgroup/io.stat 2>/dev/null || echo "0 0"; }
+disk_free_gb() { df -P -BG "$ROOT" | awk 'NR==2 {gsub("G","",$4); print $4}'; }
+# Unity editors (not their helpers) on this machine, any project: one licence seat, one editor at a time.
+editors() { pgrep -af 'Editor/Unity( |$)' 2>/dev/null | grep -vE 'AssetImportWorker|Licensing|ShaderCompiler|UnityPackageManager|pgrep' || true; }
+
+preflight() {
+  local ok=0 d m e
+  d=$(disk_free_gb); m=$(mem_free_mb); e=$(editors)
+  echo "disk free ${d} GB (need ${MIN_DISK_GB}), memory free ${m} MB (need $((MIN_MEM_GB * 1024))), cpus $(nproc), load $(cut -d' ' -f1-3 /proc/loadavg)"
+  [ -x "$UNITY" ] || { echo "REFUSED: Unity not found at $UNITY"; ok=1; }
+  [ -d "$PROJECT/Assets" ] || { echo "REFUSED: no project at $PROJECT (run Tools/Cloud/cloud-sync.sh first)"; ok=1; }
+  [ "$d" -ge "$MIN_DISK_GB" ] || { echo "REFUSED: low disk"; ok=1; }
+  [ "$m" -ge $((MIN_MEM_GB * 1024)) ] || { echo "REFUSED: low memory"; ok=1; }
+  if [ -n "$e" ]; then echo "REFUSED: a Unity editor is already running here (one seat, one editor):"; echo "$e" | cut -c1-160; ok=1; fi
+  return $ok
+}
+
+lock_held() { ! flock -n "$LOCK" true 2>/dev/null; }
+
+start() {
+  [ $# -ge 2 ] || { echo "usage: start <kind> <Method>... [-- args]"; exit 2; }
+  local kind="$1"; shift
+  local methods=() args=()
+  while [ $# -gt 0 ] && [ "$1" != "--" ]; do methods+=("$1"); shift; done
+  [ $# -gt 0 ] && shift
+  args=("$@")
+  [ ${#methods[@]} -gt 0 ] || { echo "no Unity method given"; exit 2; }
+  if lock_held; then
+    echo "BUSY: job $(cat "$JOBS/current" 2>/dev/null || echo '?') holds the Unity lock; one heavy job at a time"; exit 3
+  fi
+  preflight || exit 4
+  local id; id="$(date +%Y%m%d-%H%M%S)-$kind"
+  local d="$JOBS/$id"; mkdir -p "$d"
+  printf '%s\n' "${methods[@]}" > "$d/methods"
+  : > "$d/args"; for a in "${args[@]}"; do a="${a//@JOB@/$id}"; a="${a//@ROOT@/$ROOT}"; printf '%s\n' "$a" >> "$d/args"; done
+  echo "$kind" > "$d/kind"; boot_id > "$d/boot_id"; now > "$d/created"; echo queued > "$d/status"
+  setsid nohup bash "$0" _run "$id" > "$d/runner.log" 2>&1 < /dev/null &
+  echo "$!" > "$d/runner.pid"
+  echo "$id"
+}
+
+sampler() {   # <job dir>: one line per SAMPLE_EVERY s until the job ends
+  # Two CPU figures: ours (this container's cgroup, % of all its cpus) and the whole VM's (/proc/stat), which also counts
+  # Lightning's own services outside the container (measured 2026-12-06: VM 62% busy while we used 7%).
+  local d="$1" prev_t prev_i prev_u t i u ncpu; ncpu=$(nproc)
+  read -r _ a b c idle w x y z _ < /proc/stat; prev_t=$((a+b+c+idle+w+x+y+z)); prev_i=$((idle+w))
+  prev_u=$(awk '/usage_usec/ {print $2}' /sys/fs/cgroup/cpu.stat); local pt; pt=$(date +%s%N)
+  echo "epoch,our_cpu_pct,vm_cpu_busy_pct,container_anon_mb,job_rss_mb,disk_free_gb" > "$d/usage.csv"
+  while [ -f "$d/sampling" ]; do
+    sleep "$SAMPLE_EVERY"
+    read -r _ a b c idle w x y z _ < /proc/stat; t=$((a+b+c+idle+w+x+y+z)); i=$((idle+w))
+    local busy=0; [ $((t - prev_t)) -gt 0 ] && busy=$(( 100 * ((t - prev_t) - (i - prev_i)) / (t - prev_t) ))
+    prev_t=$t; prev_i=$i
+    u=$(awk '/usage_usec/ {print $2}' /sys/fs/cgroup/cpu.stat); local nt; nt=$(date +%s%N)
+    local ours=$(( (u - prev_u) * 100000 / ((nt - pt) * ncpu) )); prev_u=$u; pt=$nt
+    local sid rss=0; sid=$(cat "$d/unity.pgid" 2>/dev/null || true)
+    [ -n "$sid" ] && rss=$(ps -o rss= -p "$(tree "$sid" | paste -sd,)" 2>/dev/null | awk '{s+=$1} END {print int(s/1024)}')
+    # Anonymous memory (what the processes really hold); memory.current also counts file cache, which is given back.
+    local cg; cg=$(awk '/^anon / {print int($2/1048576)}' /sys/fs/cgroup/memory.stat 2>/dev/null || echo 0)
+    echo "$(now),$ours,$busy,$cg,${rss:-0},$(disk_free_gb)" >> "$d/usage.csv"
+    now > "$d/heartbeat"
+  done
+}
+
+classify() {  # <log> <exit>: passed | transient | licence | compile | failed
+  local log="$1" code="$2"
+  [ "$code" = 0 ] && { echo passed; return; }
+  if grep -aqE "Scripts have compiler errors|error CS[0-9]+" "$log" 2>/dev/null; then echo compile; return; fi
+  if grep -aqiE "No valid Unity Editor license|License is not active|licen[cs]e.*(expired|invalid|revoked)" "$log" 2>/dev/null; then echo licence; return; fi
+  if grep -aqE "Timed-out waiting for HandshakeResponse|Failed to connect to (the )?Licensing|LicensingClient.*(timed out|failed to start)|Unable to start (the )?Unity Package Manager|Package Manager .*(timed out|connection refused)" "$log" 2>/dev/null; then echo transient; return; fi
+  echo failed
+}
+
+_run() {
+  local id="$1"; local d="$JOBS/$1"
+  exec 9>"$LOCK"
+  if ! flock -n 9; then echo refused-busy > "$d/status"; now > "$d/ended"; return 3; fi
+  echo "$id" > "$JOBS/current"
+  echo running > "$d/status"; now > "$d/started"; touch "$d/sampling"
+  cd "$PROJECT"            # every tool writes Build/... relative to the working directory
+  io_total > "$d/io_start"
+  sampler "$d" & local sp=$!
+  mapfile -t methods < "$d/methods"; mapfile -t args < "$d/args"
+  local overall=passed n=0
+  : > "$d/steps"
+  for m in "${methods[@]}"; do
+    n=$((n + 1))
+    [ -f "$d/cancel" ] && { overall=cancelled; break; }
+    case "$m" in FPSKit.EditorTools.*) ;; FPSKit*) m="FPSKit.EditorTools.$m" ;; esac
+    local attempt=0 cls code t0 log
+    while :; do
+      attempt=$((attempt + 1)); log="$LOGS/$id-$n.log"; echo "$n $m" > "$d/current_step"
+      t0=$(now)
+      setsid timeout --signal=TERM --kill-after=120 "$STEP_TIMEOUT" \
+        "$UNITY" -batchmode -nographics -projectPath "$PROJECT" -executeMethod "$m" -logFile "$log" "${args[@]}" < /dev/null > /dev/null 2>&1 &
+      local up=$!; echo "$up" > "$d/unity.pgid"
+      wait "$up"; code=$?
+      rm -f "$d/unity.pgid"
+      cls=$(classify "$log" "$code")
+      [ "$code" = 124 ] && cls=timeout
+      [ -f "$d/cancel" ] && cls=cancelled
+      echo "$n|$m|exit $code|$cls|$(( $(now) - t0 )) s|attempt $attempt" >> "$d/steps"
+      # Bounded retry: transient licensing / package-manager start-up failures only, once. Never a compile or build failure.
+      if [ "$cls" = transient ] && [ "$attempt" -lt 2 ]; then sleep 30; continue; fi
+      break
+    done
+    if [ "$cls" != passed ]; then
+      # FPSKIT_KEEP_GOING=1 (test suites): later independent checks still run; never after a compile or licence failure.
+      if [ "${FPSKIT_KEEP_GOING:-0}" = 1 ] && [ "$cls" != compile ] && [ "$cls" != licence ] && [ "$cls" != cancelled ]; then overall=failed; continue; fi
+      overall="$cls"; break
+    fi
+  done
+  rm -f "$d/sampling"; wait "$sp" 2>/dev/null
+  io_total > "$d/io_end"
+  echo "$overall" > "$d/status"; now > "$d/ended"
+  summarise "$id" > "$d/summary.txt"
+  rm -f "$JOBS/current"
+}
+
+summarise() {
+  local id="$1"; local d="$JOBS/$1"
+  local s e; s=$(kv "$id" started 0); e=$(kv "$id" ended "$(now)")
+  echo "job $id: $(kv "$id" status) in $(( e - s )) s"
+  sed 's/|/  /g' "$d/steps" 2>/dev/null
+  [ -f "$d/usage.csv" ] && awk -F, 'NR>1 {n++; c+=$2; if($2>pc)pc=$2; v+=$3; if($4>pm)pm=$4; if($5>pr)pr=$5; if(NR==2)d0=$6; d1=$6} END {if(n) printf "our cpu avg %d%% peak %d%% of %d cpus (whole VM avg %d%%), container anon memory peak %d MB, Unity tree RSS peak %d MB, disk free %s -> %s GB (%d samples)\n", c/n, pc, '"$(nproc)"', v/n, pm, pr, d0, d1, n}' "$d/usage.csv"
+  [ -f "$d/io_start" ] && [ -f "$d/io_end" ] && echo "$(cat "$d/io_start") $(cat "$d/io_end")" | awk '{printf "disk read %.2f GB, written %.2f GB\n", ($3 - $1) / 1073741824, ($4 - $2) / 1073741824}'
+  du -sh "$PROJECT/Library" 2>/dev/null | awk '{print "Library " $1}'
+}
+
+status_line() {
+  local id="$1" d="$JOBS/$1" st; st=$(kv "$id" status '?')
+  if [ "$st" = running ] || [ "$st" = queued ]; then
+    if [ "$(kv "$id" boot_id)" != "$(boot_id)" ]; then st="interrupted (the Studio restarted)";
+    elif ! kill -0 "$(kv "$id" runner.pid 0)" 2>/dev/null; then st="interrupted (runner gone)"; fi
+  fi
+  local s; s=$(kv "$id" started "$(kv "$id" created 0)")
+  local e; e=$(kv "$id" ended "$(now)")
+  printf '%s  %-10s %4d min  %s\n' "$id" "$st" $(( (e - s) / 60 )) "$( [ "$st" = running ] && cut -d' ' -f2 "$d/current_step" 2>/dev/null | sed 's/FPSKit.EditorTools.//')"
+}
+
+newest() { ls -1 "$JOBS" | grep -E '^[0-9]{8}-' | sort | tail -n "${1:-1}"; }
+
+case "${1:-}" in
+  preflight) preflight ;;
+  start) shift; start "$@" ;;
+  _run) shift; _run "$@" ;;
+  status) id="${2:-$(newest)}"; [ -n "$id" ] && [ -d "$JOBS/$id" ] || { echo "no jobs"; exit 1; }; status_line "$id"
+          st=$(kv "$id" status); [ "$st" != running ] && [ "$st" != queued ] && [ -f "$JOBS/$id/summary.txt" ] && cat "$JOBS/$id/summary.txt"
+          exit 0 ;;
+  list) for id in $(newest "${2:-10}"); do status_line "$id"; done ;;
+  logs) id="${2:?id}"; lines="${3:-25}"
+        for log in "$LOGS/$id"-*.log; do [ -f "$log" ] || continue
+          echo "== $(basename "$log") ($(du -h "$log" | cut -f1))"
+          grep -anE "error CS[0-9]+|\[FPSKitBatch\]|\[FPSKit\]|FAILED|Aborting|Scripts have compiler errors|Build (succeeded|failed)|Exiting batchmode|Exception:|[Ll]icen[cs]e (error|is not)|No valid Unity|out of memory|Killed" "$log" | cut -c1-220 | tail -n "$lines"
+        done ;;
+  stop) id="${2:?id}"; d="$JOBS/$id"; [ -d "$d" ] || { echo "no job $id"; exit 1; }
+        touch "$d/cancel"
+        pg=$(cat "$d/unity.pgid" 2>/dev/null || true)
+        if [ -n "$pg" ] && kill -0 "$pg" 2>/dev/null; then
+          pids=$(tree "$pg"); kill -TERM $pids 2>/dev/null
+          for _ in $(seq 60); do kill -0 $pids 2>/dev/null || break; sleep 1; done
+          kill -KILL $pids 2>/dev/null
+          echo "stopped job $id (process group $pg)"
+        else echo "job $id: no Unity process running; marked cancelled"; fi ;;
+  *) sed -n '2,16p' "$0"; exit 2 ;;
+esac

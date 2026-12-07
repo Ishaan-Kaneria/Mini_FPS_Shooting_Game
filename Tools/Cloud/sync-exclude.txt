@@ -1,0 +1,35 @@
+# rsync exclusions for Tools/Cloud/cloud-sync.sh (laptop -> Studio). One pattern per line; see Docs/CLOUD_DEVELOPMENT.md.
+# Only Assets/, Packages/, ProjectSettings/ and Tools/ are sent at all, so Library/, Temp/, Logs/, obj/, Build/, UserSettings/,
+# .git/, the IDE files and personal saves (outside the project, in ~/.config/unity3d) never leave the laptop.
+
+# Secrets, wherever they appear
+*.keystore
+*.jks
+*.ulf
+*.pem
+*.p12
+.env
+.env.*
+**/cloud.local.conf
+**/*credential*
+**/*secret*
+
+# Editor and OS junk
+.DS_Store
+*.tmp
+mono_crash*
+
+# Unused asset packs (Docs/optimisation/ARCHIVE_RECOMMENDATION.md): in no build, referenced by no asset or script (checked
+# 2026-12-06: none of their GUIDs appears in any text asset outside the pack). Left on the laptop; not copied, not imported.
+# Rowlan's heightmaps are read only by Tools/town/make_backdrop.py, which runs on the laptop.
+/Assets/Rowlan/
+/Assets/Rowlan.meta
+/Assets/AllSkyFree/
+/Assets/AllSkyFree.meta
+/Assets/Screenshots/
+/Assets/Screenshots.meta
+
+# Laptop-only tools: phone-video mocap (591 MB, its own Python venv), Python caches
+/Tools/mocap/
+**/.venv/
+**/__pycache__/

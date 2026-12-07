@@ -22,6 +22,9 @@ changing a system it covers. Where anything disagrees with a generic Unity skill
 - `Docs/CHARACTERS.md`: player/NPC records, simulation tiers, Humanity, relationships. `Docs/ECONOMY.md`: money, ledger, death costs.
 - `Docs/ASSET_OPTIMIZATION.md`: **project-wide asset budgets and import policies (core requirement: 4 GB phones, integrated GPUs)**.
   Every new or generated asset meets them; never resize source textures destructively, never bulk-change imports outside a measured pilot.
+- `Docs/CLOUD_DEVELOPMENT.md`: **heavy headless Unity work (compile, import, builds, Verify*, generation) runs on the
+  Lightning Studio via `Tools/Cloud/` (sync -> job id -> `cloud-wait.sh` in the background -> `cloud-logs.sh`/`cloud-fetch.sh`)**.
+  Graphics, screenshots, bakes, FPS and device benchmarks stay on the laptop. Never fall back to a heavy local job silently.
 - `Docs/rules/`: subsystem rules moved out of this file (COMBAT_AND_BODY, VEHICLES_AND_GLASS, ARENAS, UI).
 - `Docs/DESERT_*.md`: the desert town's own notes (Kesar's base). `Docs/PHASE1_DESIGN.md`, `VISION_2200.md`: superseded, kept for history.
 

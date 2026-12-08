@@ -1,11 +1,12 @@
 # Development status
 
-Updated 2026-12-07. Keep under about 60 lines; history goes in git and `DECISIONS.md`.
+Updated 2026-12-08. Keep under about 60 lines; history goes in git and `DECISIONS.md`.
 
 ## Current milestone
 
 **M1.25 asset optimisation**: audit done (`ASSET_OPTIMIZATION.md` "Findings"); the pilot plan awaits his go-ahead.
-**M1.5 network foundation** approved (2026-12-06), next to build. G1 after M1.25's policies.
+**M1.5 network foundation: built, verified on a clean loopback, one known issue under packet loss** (d2d80bed); see
+`MULTIPLAYER.md` "Results". G1 after M1.25's policies.
 **First playable Android build: built and verified, not yet on a phone** (5c02b1ee): Menu + Industrial Warehouse with
 touch controls, 207 MB, arm64 + armv7, Android 8+, debug-signed, 16 KB aligned, `Build/Cloud/android-play-20261207/`.
 
@@ -17,6 +18,9 @@ touch controls, 207 MB, arm64 + armv7, Android 8+, debug-signed, 16 KB aligned, 
 - 2026-12-07: stream scene registration (`VerifySceneRegistry`, 83fafc83); git discard guard (4a48be16); offline
   networking loopback-only and self-only, INTERNET accepted (3f5241b4); save-on-exit fix (f5a67113); Studio restart
   recovery, proven by a real restart (036b7034). Statics check passes (672008dc).
+- 2026-12-08 M1.5 (d2d80bed, 9dc0e015): host-authoritative co-op (2-8, loopback only), purchase race (one owner, one
+  charge, safe resends after reconnect and host restart): clean net test 57/57 in four runs. Offline single player
+  re-verified (WorldFlow, CONTINUE A/B). Studio runner: shell steps, licence check for a changed machine id.
 - M0: docs reorganised (CLAUDE.md 332 -> 203 lines, every rule kept, subsystem rules in `Docs/rules/`).
 - M1 slicer: the 2 x 2 patch now cuts (prefab instances crossing an edge are unpacked in the copy only);
   7,274 objects moved into four tiles; terrain seams 0.000 cm on all four shared edges.
@@ -36,6 +40,15 @@ town; each tile is 2,800-7,000 objects, and activating one is the 0.4-0.95 s hit
 objects (merged meshes, instancing, time-sliced activation): `WORLD_ARCHITECTURE.md`. Android not measured yet.
 
 ## Known issues
+
+- **M1.5 under 5% loss:** 3 of 5 lossy net-test runs fail on connection handling (connect, reconnect, lost goodbye),
+  never on a purchase outcome. Cause not found yet (`MULTIPLAYER.md` "Results").
+- Checks failing in the full Studio run, none touching M1.5 code (baseline without M1.5 not yet run):
+  MeleeRules (A4 wall), Blends (6 cuts under 0.07 s), Town ("does not hold together"); KickView and the UI Gallery need
+  a graphics device. MeleeMotion failed once, passed once. VerifyWalkways hangs on exit after a native crash.
+- Linux player smoke test: boots offline, quits cleanly, but logs URP Bloom/DoF shaders stripped from the build.
+- The Studio's Unity licence is bound to its machine id; a Lightning image change needs the seat freed and the
+  licence added again (`CLOUD_DEVELOPMENT.md` "Licence after a restart").
 
 - The free Studio stops after about 4 h; jobs resume on its next start, but it must be started (page or SSH).
 - The first stop lost files written shortly before it (Gradle transforms, moved aside to `Backups/`): finish
@@ -66,5 +79,5 @@ objects (merged meshes, instancing, time-sliced activation): `WORLD_ARCHITECTURE
 
 ## Next step
 
-His play-test of the phone APK; then M1.5 two-process prototype; the M1.25 pilot on his go-ahead (one heavy Unity
+His play-test of the phone APK; the M1.5 lossy connection issue; the M1.25 pilot on his go-ahead (one heavy Unity
 job at a time).

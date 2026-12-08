@@ -195,7 +195,10 @@ Campaign order lives only in `FPSKitCampaign.ZoneOrder`; difficulty keys off tha
 Use the `verify` skill. Checks run via `Tools/unity-batch.sh FPSKitBatch.<Verify*>`:
 Controls, Replay, Levels, Store, Combat, Wounds, Bomb, Flow, Terrain, Reach, Zone, Devices, Statics,
 Objectives, Rosters, Touch, HudLayout, SaveRename, WorldFlow, SceneRegistry; UI kit gallery via `FPSKitUIKit.VerifyGallery`.
-CONTINUE through a full quit: `Tools/continue-test.sh` (two processes). Streaming: `BuildDesertStreamPatch`, then
+CONTINUE through a full quit: `Tools/continue-test.sh` (two processes). Co-op (M1.5): `FPSKitBatch.BuildNetTest`, then
+`Tools/net-test.sh [--lossy]` (six player processes on the loopback, own HOME each; on the Studio as `sh:` job steps). A Linux
+player: `Tools/smoke-linux.sh <FPSKit.x86_64>` (boots headless, no sockets, clean quit). `Tools/quick-compile.sh` is a
+seconds-long local compile check before a Studio round, not a substitute for `CompileCheck`. Streaming: `BuildDesertStreamPatch`, then
 `VerifyDesertStream` (and `MeasureDesertBaseline` for the whole desert), each in its own process.
 A play-mode test measuring speed must set `Time.captureDeltaTime = 1f/60f`. Tests that exist
 to prove a rule must fail with the rule deleted (hence public `ControlSettings.CanRead`,

@@ -158,19 +158,134 @@ for any socket, and co-op needs it anyway. In exchange, these hold permanently:
 `verify-apk.sh` allows INTERNET and ACCESS_NETWORK_STATE (Unity's own network-state check) and the app's internal
 `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`; any other permission fails the check until it is reviewed and added there.
 
-## M1.5, the first slice (after approval)
+## M1.5, the first slice (built 2026-12-07)
 
-Two separate processes (a small Linux test build: host + client, `-batchmode`, separate profile folders) on the
-loopback, over a small test scene plus the desert stream patch. Passes when:
-1. Both connect; each has its own PlayerId and CharacterId (no fixed record number), from separate profile files.
-2. Each moves independently; positions match on both ends in true coordinates, including after an origin shift on
-   one client only.
-3. Shared state: a door or light changed by one is seen by the other; one shared NPC has the same CharacterId on both.
-4. Finances: each has its own account; a purchase by one changes only theirs; two simultaneous purchases of one item:
-   exactly one succeeds; a resent request charges nothing.
-5. The client is killed and restarted: it rejoins as the same character, same place, same balance.
-6. A client tries to change shared state directly: refused.
-7. Offline single player still passes `VerifyWorldFlow` and the CONTINUE test.
+The criteria approved for M1.5 (unchanged): two separate processes on the loopback; each its own PlayerId and
+CharacterId from its own profile file; independent movement agreeing in true coordinates, including across an origin
+shift on one machine only; shared state (a door, a light, one shared NPC with one CharacterId); separate accounts, one
+winner for one item, a resent request charging nothing; a killed client rejoining as the same character, same place,
+same balance; direct changes refused; offline single player still passing `VerifyWorldFlow` and CONTINUE.
+
+### What is built
+
+| Piece | File | What it does |
+| --- | --- | --- |
+| Identities, true positions | `NetIds.cs` | `pl_`/`ch_`/`wd_`/`rq_` + 32 hex ids; PlayerId in `player.json` of the profile folder (atomic write, a bad file kept as `.bad`); `WorldPos` = 256 m tile (two shorts) + offset, `INetworkSerializable` |
+| The host's world | `CoopWorld.cs` | one JSON file per world (`coop_world.json`, atomic): roster PlayerId -> CharacterId, positions, accounts, XP, NPCs, shared state, stock, one-time rewards, and the ledger of decided requests. Plain C#: no rendering, no Netcode |
+| The session | `CoopSession.cs` | Netcode for GameObjects with named messages only (no NetworkObjects, no NetworkTransform, no scene management); connection approval; proxies; host validation; save |
+| Host streams for remote players | `WorldStreamer.ExtraAnchors` | tiles load and stay round every anchor as round the player; empty in single player (no change there); the origin still follows only this machine's player |
+| Two-process test | `NetProbe.cs`, `FPSKitNetTest.cs`, `Tools/net-test.sh`, `Tools/net-proxy.py` | the test player, its generated scenes, the runner, the lossy relay |
+
+**Connecting.** A client puts `PlayerId|version` in its connection request. The host refuses, before any connection or
+character exists: no or malformed identity, an invalid PlayerId, another game version, the host's own PlayerId, a full
+world (8). Approved, the connection is bound to the CharacterId the world holds for that PlayerId (made on first join).
+Both ends set `ConnectionApproval` (it is part of Netcode's config hash: a mismatch is refused as "different config").
+A newer connection of a PlayerId already connected (a killed game back before its old connection timed out) replaces
+the old one: one character per person, never two. Nothing a client sends names its own character; the host takes it
+from the connection.
+
+**Moving.** Each machine sends its own player's `WorldPos` and facing 20 times a second (unreliable sequenced); the host
+sends everyone's (the NPCs too) back the same way, stamped with its own time. The host refuses a move faster than
+`MaxSpeed` (60 m/s, the car flat out with margin) plus 2 m, and anything outside the basin, unless it granted that
+teleport (a `tpreq`, granted for 5 s within 2 m); a refused move leaves the character where it was and puts the client
+back (`correct`, at most twice a second). Proxies (a capsule, no collider) are interpolated 0.1 s behind and placed
+from true coordinates every frame with `WorldStreamer.ToLocal`, so an origin shift on either machine never moves them.
+
+**State, money, rewards.** Clients ask; only the host changes anything. Shared keys are `door:*` and `light:*` only.
+Purchases and reward claims carry a request id (`rq_` + 32 hex) and are decided once by `CoopWorld` (refuse, charge,
+grant), even across a host restart; the same id again gets the first answer prefixed `repeat:` and changes nothing; an
+id that belongs to another character is refused. A one-time reward goes to its first claimer, ever. Each character's
+account and XP live in the host's world file, never in the client's wallet or PlayerPrefs.
+
+**Leaving.** A client that leaves (or drops) stays in the world, dormant, where it stood. The host closing the world
+sends `bye`, disconnects each client with the reason, marks everyone dormant and saves; a client hearing it (or losing
+the host) cleans up by itself (`HostLost`, `LostReason`). Reliable messages go as `ReliableFragmentedSequenced` (same
+ordered pipeline as `ReliableSequenced` in Unity Transport, without Netcode's 1.3 KB limit).
+
+**Offline.** Untouched: single player still starts `NetSession.StartSolo` (loopback host that approves only itself);
+`CoopSession` starts only when asked for, and in M1.5 listens on 127.0.0.1 only.
+
+**Limits the host enforces (review of 2026-12-08).** A teleport is granted only to one of the world's places
+(`CoopWorld.places`, within 5 m; the slice seeds the start and one test station), so it cannot be used to get round
+the speed check. Item, reward and state names longer than 64 characters are refused and never recorded. A request id
+answers only the action it was decided for. Requests (buy, claim, state, teleport) are rate-limited per character (a
+burst of 20, then 10 a second; over it they are dropped unrecorded, and the client hears so once a second), so a client
+cannot grow the world file or the host's memory by looping; the host's refusal and report lists are capped. A facing
+that is not a number is refused like a bad position. Limited stock is property: a sale of the last one records its
+owner (`CoopWorld.property`) in the same save as the charge. Every answer, refusals included, carries the request id
+as sent and the character's real balance.
+
+**Trust.** The PlayerId is a bearer secret: whoever presents it is that player. It never leaves its own machine except
+in its own connection request (the host sends only CharacterIds), which is enough among friends on the loopback or a
+LAN, not for Relay: an account or a per-world key is needed before online play (deferred with Relay).
+
+### Feature status
+
+| Feature | Status |
+| --- | --- |
+| Two-player (up to 8) host and client, approval, version check, full world | **implemented**, tested |
+| PlayerId / CharacterId / WorldId, ownership by connection | **implemented**, tested |
+| Proxies spawned and removed, movement and facing, interpolation | **implemented**, tested (capsules, no bodies or animation) |
+| True coordinates across origin shifts, each machine its own streaming; host streams round remote players | **implemented**, tested on the flat test patch (not yet in a district) |
+| Shared state (doors, lights), one shared host-owned NPC | **implemented**, tested (one test NPC walking a square; no NPC simulation) |
+| Accounts, purchases, one-time rewards, XP, property, ledger, retries, rate limits | **implemented**, tested (test items and prices, not the game's store) |
+| Disconnect, SIGKILL and rejoin, stale connection replaced, host close and restart, clean leave | **implemented**, tested |
+| Speed and teleport validation with corrections | **implemented**, tested (no anti-cheat beyond that) |
+| Offline single player untouched (solo loopback host) | **kept**, `VerifyWorldFlow`, CONTINUE |
+| Co-op in a real district (Industrial Warehouse), the menu's co-op choice, handover from the solo host | **deferred** (next slice) |
+| Player bodies, weapons, combat, damage, enemies and the wanted level in co-op | **deferred** |
+| The game's own wallet/store in co-op (the slice uses the world's accounts) | **partial**: accounts live in `CoopWorld`; the store and `Wallet` are not wired to it |
+| Reconnect grace (body frozen and safe), sleep in co-op | **deferred**, his decisions 2 and 3 |
+| LAN, Relay, friend code, authentication | **deferred**, decision 4 |
+| Network traffic audit, Data Safety answers | **deferred** (before any store release) |
+| Message size limits beyond the transport's own | **partial**: names and reports capped; one huge message is bounded only by the transport |
+
+### Tests
+
+`FPSKitBatch.BuildNetTest` builds a small headless Linux player (`Build/NetTest/FPSKitNetTest.x86_64`) from generated,
+git-ignored scenes (`Assets/FPSKit_Generated/NetTest/`: an empty start scene and a 2 x 2 patch of flat 256 m tiles),
+passed to the build directly, never in the tracked Build Settings. Flat tiles rather than the desert patch: the checks
+are about streaming and the origin, not the desert, and the patch costs 160 MB and minutes per process.
+`Tools/net-test.sh [--lossy]` runs it as six processes, each with its own HOME and profile folder (no real save or
+wallet is ever touched), all on 127.0.0.1:
+
+1. host 1 + client A: identities and ownership (1a, 1b), proxies spawned, simultaneous movement and turning compared
+   sample by sample both ways (2a-2d), streaming and a client-only origin shift (2e, 2f), door/light/NPC (3a-3d),
+   money (4a-4c), rewards and progression (5a-5c), refused requests (6);
+2. client A killed with SIGKILL; a client of another version refused at the door (8, 8c); client B (same profile)
+   rejoins as the same character (7a, 7b); host 1 closes the world, client B cleans up (10a, 10c, 10d); host 1 opens
+   and closes the world twice more in the same process (10b);
+3. host 2 (a new process on the same world file) + client C: the reload (9a), the rejoin (9b), a request decided before
+   the restart sent again (9c), a deliberate leave (9d);
+4. the purchase race: race host 3 and two race clients (each its own profile) buy four one-of-a-kind cars, one round
+   each (R1-R4): A decided as the requests arrive (both clients told "go" in the same host frame); B held until both
+   arrived and decided in one host frame in arrival order; C the same in **reverse** arrival order (the later arrival
+   must win); D the host's own purchase first and both clients' in the same frame. Each round: one sale, one owner,
+   exactly one charge of the price across all buyers, the stock at 0, each client told "bought" or "sold" with the
+   host's balance. Then both clients reconnect and resend all four requests (R5: all repeats, nothing charged), the
+   world file is read back in the same process (R6), and race host 4, a new process, reloads it (R7) while both clients
+   reconnect by themselves and resend everything again (R8: repeats, owners and balances unchanged) and leave (R9).
+   The host decides on one thread, so "simultaneous" means at most "decided in the same host frame": B to D make that
+   happen on purpose with a test-only hold on the host (`CoopSession.HoldItem`, settable by host code only).
+
+The runner adds its own checks (every process ended as expected, nothing left running or listening, the host listened
+on the loopback only), samples each process's memory every second, and records round-trip times. `--lossy` puts
+`Tools/net-proxy.py` between clients and host: 80 +- 20 ms each way and 5% loss each way, seeded.
+
+On the Studio: `fpskit-job.sh start nettest FPSKitBatch.BuildNetTest "sh:Tools/net-test.sh" "sh:Tools/net-test.sh --lossy" -- -buildTarget Linux64`
+(shell steps, Docs/CLOUD_DEVELOPMENT.md). Reports: `Build/NetTest/runs/<time>[-lossy]/summary.txt` in the Studio's
+project copy. If a run is cut off, the next run first ends the processes of the cut-off run (its pid file, matched by
+the player's executable) and refuses if anything else holds ports 47790/47791.
+
+**Results (2026-12-08, Studio).** Clean runs: 57/57 checks in all four runs (race R1-R9 included). Lossy runs: 2 of 5
+passed 57/57; 3 failed on **connection handling under loss**, never on a purchase outcome (R1-R4 passed in every run
+that reached them). Symptoms, from the `[CoopTrace]` lines (`CoopSession.Trace`, on in the test only):
+- a first connection closed from the client end 0.4 s after it connected, before approval (the client never welcomed);
+- a reconnect (R5) whose client kept running, neither welcomed nor refused, for 70 s;
+- the host's goodbye lost, then the restarted host never reached (R8);
+- a client drawing a third proxy where two were expected (2-spawn'); a version refusal arriving as a plain close (8c).
+**Open (known issue):** first suspect the relay's jitter reordering packets during the transport handshake; then
+Netcode's own connect and disconnect timeouts. The checks stay as they are until the cause is found.
 
 ## Decisions for Ishaan
 

@@ -598,6 +598,9 @@ namespace FPSKit.EditorTools
         /// <summary>Build Settings registration of the git-ignored stream patch and the pre-build scene check (FPSKitSceneRegistry).</summary>
         public static void VerifySceneRegistry() => Run(FPSKitSceneRegistry.Verify);
 
+        /// <summary>M1.5: the small headless Linux player that Tools/net-test.sh runs as hosts and clients (FPSKitNetTest).</summary>
+        public static void BuildNetTest() => Run(FPSKitNetTest.Build);
+
         /// <summary>The same walk on the whole desert, for the memory and frame-time comparison.</summary>
         public static void MeasureDesertBaseline() => FPSKitStreamTest.MeasureBaseline();
 

@@ -89,6 +89,21 @@ public class WorldStreamer : MonoBehaviour
     /// <summary>Tiles that have arrived since the district loaded.</summary>
     public int LoadsCompleted { get; private set; }
 
+    /// <summary>
+    /// More places, true coordinates, whose tiles load and stay as the player's own do (M1.5: a co-op host keeps the
+    /// world real round every remote player, <see cref="CoopSession"/>). Empty in single player, so nothing changes there.
+    /// The origin still follows this machine's own player only.
+    /// </summary>
+    public readonly List<Vector3> ExtraAnchors = new List<Vector3>();
+
+    /// <summary>Ground distance from the nearest place whose tiles are wanted: the player, or any extra anchor.</summary>
+    float WantedDistance(Tile t, Vector3 playerTrue)
+    {
+        float d = t.DistanceTo(playerTrue);
+        foreach (var a in ExtraAnchors) d = Mathf.Min(d, t.DistanceTo(a));
+        return d;
+    }
+
     /// <summary>Raised after a tile has loaded and been put in place, and after one has unloaded.</summary>
     public event Action<string, bool> TileChanged;
 
@@ -201,7 +216,7 @@ public class WorldStreamer : MonoBehaviour
         foreach (var t in tiles)
         {
             if (t == null || string.IsNullOrEmpty(t.scene) || _loaded.ContainsKey(t.scene) || _busy.Contains(t.scene)) continue;
-            float d = t.DistanceTo(truePos);
+            float d = WantedDistance(t, truePos);
             if (d <= loadRadius && d < bestDistance) { best = t; bestDistance = d; }
         }
         if (best != null)
@@ -223,7 +238,7 @@ public class WorldStreamer : MonoBehaviour
         foreach (var t in tiles)
         {
             if (t == null || !_loaded.TryGetValue(t.scene, out var scene)) continue;
-            if (t.DistanceTo(truePos) <= Mathf.Max(unloadRadius, loadRadius + 1f)) continue;
+            if (WantedDistance(t, truePos) <= Mathf.Max(unloadRadius, loadRadius + 1f)) continue;
             _loaded.Remove(t.scene);
             _op = SceneManager.UnloadSceneAsync(scene);
             _opScene = t.scene;

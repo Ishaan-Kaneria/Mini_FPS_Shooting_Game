@@ -220,3 +220,7 @@ __pycache__/
 
 # Cloud build machine: the SSH destination stays on this laptop (Docs/CLOUD_DEVELOPMENT.md)
 Tools/Cloud/cloud.local.conf
+
+# M1.5 net test scenes: regenerable (FPSKitBatch.BuildNetTest), passed to its build directly, never committed
+/Assets/FPSKit_Generated/NetTest/
+/Assets/FPSKit_Generated/NetTest.meta

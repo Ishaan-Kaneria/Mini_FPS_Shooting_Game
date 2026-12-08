@@ -10,6 +10,8 @@ setsid nohup bash -c '
   sleep 120
   {
     echo "== $(date -u +%F" "%H:%M) Studio started (boot $(cat /proc/sys/kernel/random/boot_id))"
+    # A new machine id after a restart leaves the Unity activation stale: say so once and resume nothing (it would only fail).
+    if ! bash "'"$ROOT"'/bin/fpskit-job.sh" licence-check; then echo "nothing resumed until the licence is added again"; exit 0; fi
     bash "'"$ROOT"'/bin/fpskit-job.sh" recover
     for c in $(bash "'"$ROOT"'/bin/chain-after.sh" pending 2>/dev/null); do bash "'"$ROOT"'/bin/chain-after.sh" resume "$c"; done
   } >> "'"$ROOT"'/Jobs/recover.log" 2>&1

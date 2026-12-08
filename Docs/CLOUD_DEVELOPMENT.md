@@ -26,6 +26,14 @@ Xvfb `:99` + Fluxbox + noVNC exist for the occasional look, only through the pri
 | `Tools/Cloud/cloud-logs.sh [id]` | the lines that matter from each Unity log (never the whole log) + summary |
 | `Tools/Cloud/cloud-fetch.sh [id] [--no-build]` | build, report, logs, samples -> `Build/Cloud/<id>/` (git-ignored) |
 | `Tools/Cloud/cloud-stop.sh <id>` | cancels that job's own process tree only |
+| `Tools/quick-compile.sh [--editor]` | not a cloud command: a seconds-long compile of `Assets/Scripts` on the laptop with the compiler bundled in the installed editor (no Unity process, no import, no lock). Catches C# mistakes before a Studio round; does not replace `CompileCheck` |
+
+**Shell steps.** A job step written `sh:<command>` runs `bash -c <command>` in the Studio's project copy instead of a Unity
+method: same lock, timeout, log (`Logs/<job>-<n>.log`), keep-going and resume rules, `FPSKIT_JOB` and `FPSKIT_ROOT` set,
+exit 0 passes; Unity args are not passed to it. Used for the M1.5 net tests and the Linux smoke test, which run the
+player builds a previous step made. Settings such as `FPSKIT_KEEP_GOING=1 FPSKIT_AUTO_RESUME=1` are read by
+`fpskit-job.sh start` on the Studio (`cloud-unity.sh` passes none), so a job that needs them is started over SSH:
+`FPSKIT_KEEP_GOING=1 FPSKIT_AUTO_RESUME=1 ~/FPSKitCloud/bin/fpskit-job.sh start nettest FPSKitBatch.BuildNetTest "sh:Tools/net-test.sh" -- -buildTarget Linux64`.
 
 The SSH destination lives in `Tools/Cloud/cloud.local.conf` (git-ignored; `FPSKIT_CLOUD_HOST=<user>@ssh.lightning.ai`) or the
 environment; the key stays in `~/.ssh`. Connections are shared for 10 min. SSH from Claude Code needs the sandbox off.
@@ -67,8 +75,13 @@ fresh machine never gets it. `Search.settings` (the Search window's UI preferenc
   the laptop (`FPSKIT_CLOUD_ALLOW_LOCAL_EDITOR=1` overrides, only if the licence allows it). Licensing is never bypassed.
 - Jobs run detached (`setsid nohup`), survive SSH drops, and are found again by id. A job whose runner died or whose Studio
   restarted reads `interrupted`. 4 h limit per Unity process (`FPSKIT_STEP_TIMEOUT`).
-- **Retries:** once, after 30 s, only for transient licensing-client or package-manager start-up failures. Compile errors,
-  build failures, licence errors, timeouts: never retried; the job stops at the first failure.
+- **Retries:** once, after 30 s, only for transient licensing-client or package-manager start-up failures (a licence
+  refusal counts as transient only while the activation still matches this machine). Compile errors, build failures, a
+  stale licence, timeouts: never retried. A job stops at the first failure; with `FPSKIT_KEEP_GOING=1` (test suites) later
+  checks still run, except after a compile error, a licence failure or a start-up failure that survived its retry. A retry
+  writes its own log (`<job>-<step>.a2.log`), so the first attempt's error is kept.
+- **Licence check** before every job (`fpskit-job.sh licence-check`): refuses with the reason when the Unity activation is
+  missing or belongs to another machine id (see "Licence after a restart").
 - Cancel = TERM to the job's own process tree (Unity leaves its session, so groups are not used), KILL after 60 s. Nothing else is ever killed.
 - **Studio unreachable** (asleep, stopped, no network): scripts say so (exit 255) and stop. Heavy work is **never** moved back
   to the laptop automatically; the laptop's heat guard (`Tools/unity-batch.sh`, `Tools/heat.sh`) is unchanged for local runs.
@@ -128,6 +141,34 @@ connection woke it at 06:54. Everything on `/teamspace/studios/this_studio` surv
 - Scripts in `bin/` are replaced by rename, never rewritten in place, so a chain reading its script is never corrupted.
 - Tested 2026-12-07 on a throwaway folder (a fake Unity): a cut-off chain resumed from its stage, a job cut off after 4 of
   6 steps resumed with the last 2, a second resume refused, the start-up script resumed an auto-resume job.
+
+## Licence after a restart
+
+**What happened (2026-12-08).** After a restart every Unity run failed in 2 s with "No valid Unity Editor license"; the
+licensing client logged `Legacy.MachineBinding1: License value (59fe5902...) != Current context (890a0f5f...)`. The Student
+licence is a serial activation, bound to `/etc/machine-id`, and the Studio came back with a different machine id. Re-signing
+in to the Hub was not enough ("serial number has reached maximum license activations"): the old activation still held the
+seat. Ishaan freed it in his Unity account, the licence was added again in the Hub, and the compile check passed (103 s).
+
+**Why the id changes.** The Studio's root filesystem is an overlay rebuilt from Lightning's image at a restart; only
+`/teamspace/studios/this_studio` persists. `/etc/machine-id` lives in the image (its date, 2026-12-07 13:34, is neither the
+licence activation nor this boot), so most likely Lightning updated the image and the next restart brought the new id. Not
+every restart changes it (several on 2026-12-07 did not). Machine facts are recorded in `Reports/machine-<time>.txt`, and
+`Jobs/recover.log` prints the id at each start, so the next change is dated.
+
+**Prevention: what is possible on the free machine.**
+- **Not done, ever:** writing the old value back into `/etc/machine-id` (or faking any other hardware value). That would get
+  round Unity's licence binding, which is not allowed.
+- **Done: detect early and say why.** The licence check refuses a job with the reason and the fix; `on-start-recover.sh`
+  checks first and resumes nothing while the activation is stale (otherwise a resumed suite fails every step in seconds).
+- **Done: a two-minute fix path.** `bin/desktop-up.sh` starts Xvfb, Fluxbox, x11vnc and noVNC bound to 127.0.0.1 with the
+  Hub on display :99; from the laptop, `ssh -N -L 127.0.0.1:6080:127.0.0.1:6080 <host>` (its own connection, not the shared
+  control socket) and open `http://localhost:6080/vnc.html`. Then: free the old seat in the Unity account (id.unity.com),
+  Hub > Settings > Licenses > Add license, run `fpskit-job.sh licence-check`.
+- **Possible, needs Ishaan's approval (changes his licence):** returning the activation before a planned stop
+  (`Unity -batchmode -quit -returnlicense`). It would not help an unannounced stop (the 4-hour limit), and the Studio has no
+  stop hook, so it covers only stops we start ourselves.
+- **Not on the free plan:** floating or build-server licences (paid), a machine with a fixed identity (paid).
 
 ## Measured
 

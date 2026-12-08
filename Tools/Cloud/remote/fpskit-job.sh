@@ -7,12 +7,16 @@
 #                                                 detached job, survives the SSH connection; prints the job id.
 #                                                 Each Method is one Unity process, run in order; the first failure stops the job.
 #                                                 @JOB@ and @ROOT@ in the Unity args become the job id and the root folder.
+#                                                 A Method written sh:<command> is a shell step instead (no Unity, no Unity
+#                                                 args): run by bash in the project folder with FPSKIT_JOB and FPSKIT_ROOT
+#                                                 set, logged and timed like the others; exit 0 passes (M1.5 net tests).
 #   fpskit-job.sh status [id]                     one line (default: the newest job)
 #   fpskit-job.sh list [n]                        the newest n jobs, one line each
 #   fpskit-job.sh logs <id> [lines]               the lines that matter from each step's Unity log, never the whole log
 #   fpskit-job.sh stop <id>                       cancels that job only (its own process tree), TERM then KILL after 60 s
 #   fpskit-job.sh interrupted                     jobs cut off by a Studio restart and not yet resumed
 #   fpskit-job.sh resume <id>                     the rest of an interrupted job, same arguments and settings
+#   fpskit-job.sh licence-check                   is the Unity licence activated for this machine? exit 0 yes, 5 no
 #   fpskit-job.sh recover                         resume every interrupted job started with FPSKIT_AUTO_RESUME=1 (on_start.sh)
 #
 # Exit codes of start: 0 started, 3 another job holds the lock, 4 preflight refused, 2 usage.
@@ -55,6 +59,21 @@ io_total() { awk '{for (i = 2; i <= NF; i++) {split($i, kv, "="); if (kv[1] == "
 disk_free_gb() { df -P -BG "$ROOT" | awk 'NR==2 {gsub("G","",$4); print $4}'; }
 # Unity editors (not their helpers) on this machine, any project: one licence seat, one editor at a time.
 editors() { pgrep -af 'Editor/Unity( |$)' 2>/dev/null | grep -vE 'AssetImportWorker|Licensing|ShaderCompiler|UnityPackageManager|pgrep' || true; }
+
+# The Studio's Unity licence (a serial activation) is bound to /etc/machine-id. Lightning sometimes starts the Studio in a
+# new container system with a new machine id (2026-12-08: 59fe5902... -> 890a0f5f...); the activation then no longer
+# matches and every Unity run fails. Never "fixed" by changing the machine id (that would get round the licensing): the
+# old seat is freed in his Unity account and the licence added again in the Hub (Docs/CLOUD_DEVELOPMENT.md "Licence").
+LICENCE_FILE="${FPSKIT_LICENCE_FILE:-$HOME/.config/unity3d/Unity/licenses/UnityEntitlementLicense.xml}"
+licence_check() {
+  local id; id="$(cat /etc/machine-id 2>/dev/null)"
+  if [ ! -s "$LICENCE_FILE" ]; then echo "LICENCE: no Unity licence on this machine (machine id $id): add it in the Hub"; return 5; fi
+  if [ -z "$id" ] || ! grep -q "$id" "$LICENCE_FILE"; then
+    echo "LICENCE: the Unity licence was activated on another machine; this Studio's machine id is now $id. Free the old seat in the Unity account, then Hub > Settings > Licenses > Add license (private desktop: bin/desktop-up.sh + an SSH tunnel)"
+    return 5
+  fi
+  echo "licence: activated for this machine ($id)"
+}
 
 preflight() {
   local ok=0 d m e
@@ -100,6 +119,7 @@ start() {
     echo "BUSY: job $(cat "$JOBS/current" 2>/dev/null || echo '?') holds the Unity lock; one heavy job at a time"; exit 3
   fi
   preflight || exit 4
+  licence_check > /dev/null || { licence_check; exit 4; }
   local id; id="$(date +%Y%m%d-%H%M%S)-$kind"
   local d="$JOBS/$id"; mkdir -p "$d"
   printf '%s\n' "${methods[@]}" > "$d/methods"
@@ -141,7 +161,13 @@ classify() {  # <log> <exit>: passed | transient | licence | compile | failed
   local log="$1" code="$2"
   [ "$code" = 0 ] && { echo passed; return; }
   if grep -aqE "Scripts have compiler errors|error CS[0-9]+" "$log" 2>/dev/null; then echo compile; return; fi
-  if grep -aqiE "No valid Unity Editor license|License is not active|licen[cs]e.*(expired|invalid|revoked)" "$log" 2>/dev/null; then echo licence; return; fi
+  # "Access token is unavailable" is in every Unity log, passing ones too: never a reason on its own. A licence refusal is
+  # a stale activation when this machine's id is not in the licence file (Lightning moved the Studio to a new container
+  # system, 2026-12-08): that ends the job. With the activation still matching, it is the licensing client not ready yet
+  # just after a start: transient, retried once 30 s later.
+  if grep -aqiE "No valid Unity Editor license|License is not active|licen[cs]e.*(expired|invalid|revoked)" "$log" 2>/dev/null; then
+    if licence_check > /dev/null; then echo transient; else echo licence; fi; return
+  fi
   if grep -aqE "Timed-out waiting for HandshakeResponse|Failed to connect to (the )?Licensing|LicensingClient.*(timed out|failed to start)|Unable to start (the )?Unity Package Manager|Package Manager .*(timed out|connection refused)" "$log" 2>/dev/null; then echo transient; return; fi
   echo failed
 }
@@ -161,17 +187,23 @@ _run() {
   for m in "${methods[@]}"; do
     n=$((n + 1))
     [ -f "$d/cancel" ] && { overall=cancelled; break; }
-    case "$m" in FPSKit.EditorTools.*) ;; FPSKit*) m="FPSKit.EditorTools.$m" ;; esac
+    case "$m" in sh:*) ;; FPSKit.EditorTools.*) ;; FPSKit*) m="FPSKit.EditorTools.$m" ;; esac
     local attempt=0 cls code t0 log
     while :; do
-      attempt=$((attempt + 1)); log="$LOGS/$id-$n.log"; echo "$n $m" > "$d/current_step"
+      attempt=$((attempt + 1)); log="$LOGS/$id-$n.log"; [ "$attempt" -gt 1 ] && log="$LOGS/$id-$n.a$attempt.log"   # keep attempt 1's log
+      echo "$n $m" > "$d/current_step"
       t0=$(now)
-      setsid timeout --signal=TERM --kill-after=120 "$STEP_TIMEOUT" \
-        "$UNITY" -batchmode -nographics -projectPath "$PROJECT" -executeMethod "$m" -logFile "$log" "${args[@]}" < /dev/null > /dev/null 2>&1 &
+      if [ "${m#sh:}" != "$m" ]; then
+        FPSKIT_JOB="$id" FPSKIT_ROOT="$ROOT" setsid timeout --signal=TERM --kill-after=120 "$STEP_TIMEOUT" \
+          bash -c "${m#sh:}" < /dev/null > "$log" 2>&1 &
+      else
+        setsid timeout --signal=TERM --kill-after=120 "$STEP_TIMEOUT" \
+          "$UNITY" -batchmode -nographics -projectPath "$PROJECT" -executeMethod "$m" -logFile "$log" "${args[@]}" < /dev/null > /dev/null 2>&1 &
+      fi
       local up=$!; echo "$up" > "$d/unity.pgid"
       wait "$up"; code=$?
       rm -f "$d/unity.pgid"
-      cls=$(classify "$log" "$code")
+      if [ "${m#sh:}" != "$m" ]; then cls=passed; [ "$code" = 0 ] || cls=failed; else cls=$(classify "$log" "$code"); fi
       [ "$code" = 124 ] && cls=timeout
       [ -f "$d/cancel" ] && cls=cancelled
       echo "$n|$m|exit $code|$cls|$(( $(now) - t0 )) s|attempt $attempt" >> "$d/steps"
@@ -181,7 +213,8 @@ _run() {
     done
     if [ "$cls" != passed ]; then
       # FPSKIT_KEEP_GOING=1 (test suites): later independent checks still run; never after a compile or licence failure.
-      if [ "${FPSKIT_KEEP_GOING:-0}" = 1 ] && [ "$cls" != compile ] && [ "$cls" != licence ] && [ "$cls" != cancelled ]; then overall=failed; continue; fi
+      # A start-up failure still there after its retry (licensing, package manager) would fail every later step the same way.
+      if [ "${FPSKIT_KEEP_GOING:-0}" = 1 ] && [ "$cls" != compile ] && [ "$cls" != licence ] && [ "$cls" != transient ] && [ "$cls" != cancelled ]; then overall=failed; continue; fi
       overall="$cls"; break
     fi
   done
@@ -260,6 +293,7 @@ recover() {
 
 case "${1:-}" in
   preflight) preflight ;;
+  licence-check) licence_check ;;
   start) shift; start "$@" ;;
   _run) shift; _run "$@" ;;
   status) id="${2:-$(newest)}"; [ -n "$id" ] && [ -d "$JOBS/$id" ] || { echo "no jobs"; exit 1; }; status_line "$id"

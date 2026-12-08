@@ -38,3 +38,11 @@ mono_crash*
 # a sync neither re-uploads the laptop's copy over the Studio's nor removes it (2026-12-07).
 /Assets/FPSKit_Generated/Stream/
 /Assets/FPSKit_Generated/Stream.meta
+
+# Left behind by an interrupted local Performance Testing run (it writes them before a run and deletes them after); in
+# Resources they would ship inside every build. Never sent (2026-12-07).
+/Assets/Resources/PerformanceTestRun*
+
+# M1.5 net test scenes: git-ignored output the Studio generates itself (FPSKitBatch.BuildNetTest).
+/Assets/FPSKit_Generated/NetTest/
+/Assets/FPSKit_Generated/NetTest.meta

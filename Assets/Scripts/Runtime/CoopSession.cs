@@ -174,6 +174,7 @@ public class CoopSession : MonoBehaviour
         Transport = utp;
         HostLost = false;
         LostReason = "";
+        _cleanupPending = false;                          // nothing queued by a previous manager acts on this one
         return nm;
     }
 
@@ -185,8 +186,8 @@ public class CoopSession : MonoBehaviour
         World = CoopWorld.LoadOrCreate(worldFolder);
         var nm = MakeManager(Loopback, port);
         nm.ConnectionApprovalCallback = Approve;
-        nm.OnClientConnectedCallback += OnClientConnected;
-        nm.OnClientDisconnectCallback += OnClientDisconnected;
+        nm.OnClientConnectedCallback += id => { if (Current(nm, "connect", id)) OnClientConnected(id); };
+        nm.OnClientDisconnectCallback += id => { if (Current(nm, "disconnect", id)) OnClientDisconnected(id); };
         bool ok;
         try { ok = nm.StartHost(); }
         catch (Exception e) { Debug.LogWarning($"[CoopSession] host did not start: {e.Message}"); ok = false; }
@@ -203,16 +204,66 @@ public class CoopSession : MonoBehaviour
         return true;
     }
 
+    /// <summary>
+    /// A connection attempt that has not connected after this long is abandoned and made again on a fresh transport
+    /// connection. Unity Transport (Unity 6.6, package 6.6.0) can strand a client for good: when the host's connection
+    /// accept is lost and another host packet (a heartbeat) arrives before the client's own retry, its fallback completes
+    /// the client's outgoing connection as an *incoming* one (IsLocal is set only by the accept), and a client driver,
+    /// which is not listening, disconnects incoming connections at once. The client then gets no connect and no disconnect
+    /// event, ever (2026-12-10, relay trace of seed 701). A normal connect takes under a second even at 160 ms round trip.
+    /// </summary>
+    public const float ConnectStallSeconds = 6f;
+    /// <summary>Fresh attempts before the client gives up and reports the host unreachable.</summary>
+    public const int ConnectAttempts = 4;
+    string _dialAddress, _dialVersion;
+    ushort _dialPort;
+    int _dialAttempt;
+    double _dialStarted;
+    /// <summary>Connection attempts abandoned by the stall watchdog in this session (tests read it).</summary>
+    public int StalledAttempts { get; private set; }
+    /// <summary>Transport connection attempts made for the current join, the first included (tests read it).</summary>
+    public int DialCount { get; private set; }
+    /// <summary>The last join: attempts it took and seconds from its first attempt to the welcome (-1 before one).</summary>
+    public int JoinAttempts { get; private set; }
+    public double JoinSeconds { get; private set; } = -1;
+    /// <summary>Events from an abandoned attempt's manager that were ignored (tests read it).</summary>
+    public int StaleEventsIgnored { get; private set; }
+    double _joinStarted;
+    bool _refused;
+
+    /// <summary>
+    /// An abandoned attempt's manager lives on for a second (its shutdown flushes): its late connect or disconnect must not
+    /// act on the session, or an old attempt's disconnect would tear down the new, good connection.
+    /// </summary>
+    bool Current(NetworkManager from, string what, ulong id)
+    {
+        if (from == Net) return true;
+        StaleEventsIgnored++;
+        T($"ignored a late {what} ({id}) from an abandoned attempt's manager");
+        return false;
+    }
+
     /// <summary>Joins a host. <paramref name="versionOverride"/> is for tests (a client of another version).</summary>
     public bool StartClient(string address, ushort port, string versionOverride = null)
     {
         if (Running) return false;
+        _dialAddress = address; _dialPort = port; _dialVersion = versionOverride; _dialAttempt = 1;
+        DialCount = 0; _refused = false; _joinStarted = Now;
+        return Dial();
+    }
+
+    bool Dial()
+    {
+        string address = _dialAddress; ushort port = _dialPort; string versionOverride = _dialVersion;
+        _dialStarted = Now;
+        DialCount++;
         PlayerId = NetIds.PlayerId();
         var nm = MakeManager(address, port);
         nm.NetworkConfig.ConnectionData = Encoding.UTF8.GetBytes(PlayerId + "|" + (versionOverride ?? Application.version));
-        nm.OnClientDisconnectCallback += OnClientDisconnected;
+        nm.OnClientConnectedCallback += id => { if (Current(nm, "connect", id)) OnClientConnected(id); };
+        nm.OnClientDisconnectCallback += id => { if (Current(nm, "disconnect", id)) OnClientDisconnected(id); };
         bool ok;
-        T($"client start towards {address}:{port}");
+        T($"client start towards {address}:{port} (attempt {_dialAttempt})");
         try { ok = nm.StartClient(); }
         catch (Exception e) { Debug.LogWarning($"[CoopSession] client did not start: {e.Message}"); ok = false; }
         if (!ok) { Stop(); return false; }
@@ -239,12 +290,13 @@ public class CoopSession : MonoBehaviour
             foreach (var c in World.Players) c.dormant = true;
             World.Save();
         }
-        if (Net != null)
+        var old = Net;
+        Net = null;                                       // first: the old manager's shutdown events are then stale (Current)
+        if (old != null)
         {
-            if (Net.IsListening) Net.Shutdown();          // queued messages (the bye) are flushed first
-            Destroy(Net.gameObject, 1f);                  // after the shutdown has run
+            if (old.IsListening) old.Shutdown();          // queued messages (the bye) are flushed first
+            Destroy(old.gameObject, 1f);                  // after the shutdown has run
         }
-        Net = null;
         Transport = null;
         World = null;
         foreach (var r in Remotes.Values) if (r.proxy != null) Destroy(r.proxy);
@@ -382,6 +434,8 @@ public class CoopSession : MonoBehaviour
             // The client side: the host is gone (or refused us). Cleaned up in Update, outside Netcode's callback.
             HostLost = true;
             if (string.IsNullOrEmpty(LostReason)) LostReason = string.IsNullOrEmpty(Net.DisconnectReason) ? "disconnected" : Net.DisconnectReason;
+            // A reason from the host's approval (not a transport event) is a refusal: final, never retried.
+            if (!Welcomed && !string.IsNullOrEmpty(Net.DisconnectReason) && !Net.DisconnectReason.StartsWith("[Disconnect Event]")) _refused = true;
             _cleanupPending = true;
             return;
         }
@@ -622,11 +676,18 @@ public class CoopSession : MonoBehaviour
         r.ReadValueSafe(out long bal); r.ReadValueSafe(out int xp); r.ReadValueSafe(out string npc); r.ReadValueSafe(out bool returning);
         WorldId = world; CharacterId = ch; WelcomePosition = at; WelcomeYaw = yaw; Balance = bal; Xp = xp; NpcId = npc; Returning = returning;
         if (Avatar != null) Avatar.SetPositionAndRotation(at.Local, Quaternion.Euler(0f, yaw, 0f));
+        if (Remotes.TryGetValue(ch, out var self)) { if (self.proxy != null) Destroy(self.proxy); Remotes.Remove(ch); }   // never a proxy of itself
+        JoinAttempts = DialCount; JoinSeconds = Now - _joinStarted;
+        T($"welcomed after {JoinSeconds:0.00} s on attempt {JoinAttempts} (stalled attempts so far {StalledAttempts})");
         Welcomed = true;
     }
 
     void OnPoses(ulong id, FastBufferReader r)
     {
+        // Poses are unreliable, the welcome is reliable: with delay and loss together the welcome's resend arrives a round
+        // trip after poses that already list this client. Before the welcome this client cannot tell itself from the
+        // others, and drew itself as a stranger that never went away (2026-12-08 condition matrix). Nothing before it.
+        if (!Welcomed) return;
         r.ReadValueSafe(out double hostTime); r.ReadValueSafe(out int n);
         if (n < 0 || n > 4096) return;
         var seen = new Dictionary<string, Vector3>();
@@ -648,16 +709,11 @@ public class CoopSession : MonoBehaviour
         }
         SeenHistory.Add(new KeyValuePair<double, Dictionary<string, Vector3>>(hostTime, seen));
         if (SeenHistory.Count > HistoryLength) SeenHistory.RemoveAt(0);
-        if (Remotes.TryGetValue(ch, out var self)) { if (self.proxy != null) Destroy(self.proxy); Remotes.Remove(ch); }   // never a proxy of itself
     }
 
     void Remember(string ch, WorldPos p, float yaw, double now)
     {
         if (!Remotes.TryGetValue(ch, out var rem)) Remotes[ch] = rem = new Remote { characterId = ch };
-        // Poses are unreliable, the welcome is reliable: with delay and loss together the welcome's resend arrives a round
-        // trip after poses that already list this client. Before the welcome this client cannot tell itself from the
-        // others, and drew itself as a stranger that never went away (2026-12-08 condition matrix). Nothing before it.
-        if (!Welcomed) return;
         rem.pos = p;
         rem.yaw = yaw;
         rem.snaps.Add(new Snap { at = now, truePos = p.True, yaw = yaw });
@@ -690,6 +746,23 @@ public class CoopSession : MonoBehaviour
     {
         if (_cleanupPending) { _cleanupPending = false; string why = LostReason; Stop(); HostLost = true; LostReason = why; return; }
         if (!Running) return;
+        if (!Net.IsServer && !Net.IsConnectedClient && !HostLost && !_refused && Now - _dialStarted > ConnectStallSeconds)
+        {
+            // Stalled: no connect and no disconnect (see ConnectStallSeconds). A fresh attempt, or give up.
+            StalledAttempts++;
+            int attempt = _dialAttempt;
+            T($"connection attempt {attempt} stalled after {ConnectStallSeconds} s with no event: {(attempt < ConnectAttempts ? "trying again" : "giving up")}");
+            var (address, port, version) = (_dialAddress, _dialPort, _dialVersion);
+            Stop("connection attempt stalled");
+            if (attempt < ConnectAttempts && !_refused)
+            {
+                _dialAddress = address; _dialPort = port; _dialVersion = version; _dialAttempt = attempt + 1;
+                if (Dial()) return;
+            }
+            HostLost = true;
+            LostReason = $"could not reach the host ({attempt} attempts)";
+            return;
+        }
         double now = Now;
         if (IsHost) HostTick(now);
         PlaceProxies(now);

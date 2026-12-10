@@ -114,6 +114,8 @@ public class NetProbe : MonoBehaviour
         Application.runInBackground = true;
         if (_role == "host") yield return _phase == "2" ? Host2() : _phase == "3" ? RaceHost() : _phase == "4" ? RaceHost2() : Host1();
         else if (_role == "badclient") yield return BadClient();
+        else if (_role == "unreachable") yield return Unreachable();
+        else if (_role == "cancel") yield return CancelJoin();
         else if (_phase == "R") yield return RaceClient();
         else yield return Client();
     }
@@ -681,6 +683,44 @@ public class NetProbe : MonoBehaviour
         if (!_s.StartClient(CoopSession.Loopback, _dial, versionOverride: "0.0.0-another-version")) { Line("FAIL 8c: the client did not start"); Quit(2); yield break; }
         yield return Until(() => _s.HostLost || _s.Welcomed, 30f);
         Check("8c", _s.HostLost && !_s.Welcomed && _s.LostReason.Contains("version"), $"a client of another version was turned away at the door: \"{_s.LostReason}\"");
+        int dials = _s.DialCount;
+        yield return new WaitForSecondsRealtime(2f * CoopSession.ConnectStallSeconds);
+        Check("8d", !_s.Welcomed && !_s.Running && _s.DialCount == dials,
+              $"a refusal stays refused: no redial in the {2f * CoopSession.ConnectStallSeconds:0} s after it (dials {dials} -> {_s.DialCount}, running {_s.Running}, welcomed {_s.Welcomed})");
+        Line("END");
+        Quit(_lines.Any(l => l.StartsWith("FAIL")) ? 1 : 0);
+    }
+
+    /// <summary>Dials a port where nothing listens: the stall watchdog must give up at its limit, then stay quiet.</summary>
+    IEnumerator Unreachable()
+    {
+        Setup(CoopWorld.SpawnTrue);
+        float t0 = Time.realtimeSinceStartup;
+        if (!_s.StartClient(CoopSession.Loopback, _dial)) { Line("FAIL W1: the client did not start"); Quit(2); yield break; }
+        float limit = CoopSession.ConnectStallSeconds * CoopSession.ConnectAttempts;
+        yield return Until(() => _s.HostLost || _s.Welcomed, limit + 15f);
+        float took = Time.realtimeSinceStartup - t0;
+        Check("W1", _s.HostLost && !_s.Welcomed && _s.LostReason.Contains("could not reach") && _s.DialCount == CoopSession.ConnectAttempts &&
+                    _s.StalledAttempts == CoopSession.ConnectAttempts,
+              $"an unreachable host: gave up after {_s.DialCount} attempts ({_s.StalledAttempts} stalled) in {took:0.0} s (limit {CoopSession.ConnectAttempts} x {CoopSession.ConnectStallSeconds} s): \"{_s.LostReason}\"");
+        int dials = _s.DialCount;
+        yield return new WaitForSecondsRealtime(2f * CoopSession.ConnectStallSeconds);
+        Check("W1b", _s.DialCount == dials && !_s.Running, $"after giving up nothing redials: dials {dials} -> {_s.DialCount}, running {_s.Running}");
+        Line($"late events ignored from abandoned attempts: {_s.StaleEventsIgnored}");
+        Line("END");
+        Quit(_lines.Any(l => l.StartsWith("FAIL")) ? 1 : 0);
+    }
+
+    /// <summary>Starts a join that cannot complete, then cancels it: no later attempt may follow.</summary>
+    IEnumerator CancelJoin()
+    {
+        Setup(CoopWorld.SpawnTrue);
+        if (!_s.StartClient(CoopSession.Loopback, _dial)) { Line("FAIL W2: the client did not start"); Quit(2); yield break; }
+        yield return new WaitForSecondsRealtime(3f);
+        _s.Leave();
+        yield return new WaitForSecondsRealtime(2f * CoopSession.ConnectStallSeconds + 2f);
+        Check("W2", _s.DialCount == 1 && _s.StalledAttempts == 0 && !_s.Running && !_s.Welcomed,
+              $"a cancelled join stays cancelled: dials {_s.DialCount}, stalled {_s.StalledAttempts}, running {_s.Running} in the {2f * CoopSession.ConnectStallSeconds + 2f:0} s after cancelling");
         Line("END");
         Quit(_lines.Any(l => l.StartsWith("FAIL")) ? 1 : 0);
     }

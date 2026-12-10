@@ -33,7 +33,7 @@ while [ $# -gt 0 ]; do
     *) echo "usage: $0 [--lossy | --relay \"<options>\"] [--seed N] [--tag NAME] [--bin <player>] [--out <folder>]"; exit 2 ;;
   esac; shift
 done
-PORT=47790; RELAY=47791
+PORT=47790; RELAY=47791; NOHOST=47799   # NOHOST: nothing ever listens there (the unreachable-host and cancelled-join checks)
 DIAL=$PORT; [ $LOSSY = 1 ] && DIAL=$RELAY
 [ -x "$BIN" ] || { echo "net-test: no test player at $BIN (run FPSKitBatch.BuildNetTest first)"; exit 2; }
 STAMP="$(date -u +%Y%m%d-%H%M%S)"
@@ -111,6 +111,9 @@ start host1 "$OUT/host" -fpskitnet host -fpskitnetphase 1
 waitfor 90 "host 1 to come up" grep -q "host up" "$OUT/host1.txt" 2>/dev/null
 LISTEN="$(ss -Hlunp 2>/dev/null | grep ":$PORT " || true)"
 say "listening on $PORT: ${LISTEN:-nothing}"
+# The stall watchdog's end conditions, beside the main run (direct, never through the relay: nothing listens on NOHOST).
+start unreachable "$OUT/unreachable" -fpskitnet unreachable -fpskitnetport $NOHOST
+start cancel "$OUT/cancel" -fpskitnet cancel -fpskitnetport $NOHOST
 start clientA "$OUT/client" -fpskitnet client -fpskitnetphase A -fpskitnetport $DIAL
 waitfor 300 "client A to finish phase A" test -f "$OUT/client/phaseA.done"
 alive clientA && { kill -9 "${PID[clientA]}"; wait "${PID[clientA]}" 2>/dev/null; CODE[clientA]=sigkill; say "client A killed with SIGKILL"; }
@@ -134,6 +137,8 @@ start host4 "$OUT/race" -fpskitnet host -fpskitnetphase 4
 reap r1 240
 reap r2 60
 reap host4 120
+reap unreachable 120
+reap cancel 60
 T1=$(date +%s)
 
 if [ -n "${PID[relay]:-}" ]; then kill -TERM "${PID[relay]}" 2>/dev/null; wait "${PID[relay]}" 2>/dev/null; fi
@@ -145,15 +150,15 @@ LEFT=""; while read -r pid role; do [ -d "/proc/$pid" ] && LEFT="$LEFT $role:$pi
 PORTS="$(ss -Hlun 2>/dev/null | grep -E ":($PORT|$RELAY) " || true)"
 {
   echo "M1.5 net test $STAMP$([ $LOSSY = 1 ] && echo ' (lossy: 80 +- 20 ms, 5% loss each way)'), $((T1 - T0)) s"
-  for f in host1 clientA bad clientB host2 clientC host3 r1 r2 host4; do
+  for f in host1 clientA bad clientB host2 clientC host3 r1 r2 host4 unreachable cancel; do
     [ -f "$OUT/$f.txt" ] || { echo "FAIL run: no report from $f"; continue; }
     sed "s/^/[$f] /" "$OUT/$f.txt" | grep -E "^\[$f\] (PASS|FAIL)"
   done
-  for r in host1:0 bad:0 clientB:0 host2:0 clientC:0 clientA:sigkill host3:0 r1:0 r2:0 host4:0; do
+  for r in host1:0 bad:0 clientB:0 host2:0 clientC:0 clientA:sigkill host3:0 r1:0 r2:0 host4:0 unreachable:0 cancel:0; do
     role="${r%%:*}"; want="${r#*:}"; got="${CODE[$role]:-not run}"
     [ "$got" = "$want" ] && echo "PASS run-$role: ended as expected ($got)" || echo "FAIL run-$role: ended with '$got', expected '$want'"
   done
-  for f in host1 bad clientB host2 clientC host3 r1 r2 host4; do grep -q "^END" "$OUT/$f.txt" 2>/dev/null || echo "FAIL run-end-$f: no END line (did not finish its steps)"; done
+  for f in host1 bad clientB host2 clientC host3 r1 r2 host4 unreachable cancel; do grep -q "^END" "$OUT/$f.txt" 2>/dev/null || echo "FAIL run-end-$f: no END line (did not finish its steps)"; done
   [ -z "$LEFT" ] && echo "PASS run-cleanup: no test process left running" || echo "FAIL run-cleanup: still running:$LEFT"
   [ -z "$PORTS" ] && echo "PASS run-ports: nothing left listening on $PORT/$RELAY" || echo "FAIL run-ports: still bound: $PORTS"
   case "$LISTEN" in *127.0.0.1:$PORT*|"") ;; *) echo "FAIL run-loopback: the host listened beyond the loopback: $LISTEN" ;; esac
@@ -165,5 +170,12 @@ PORTS="$(ss -Hlun 2>/dev/null | grep -E ":($PORT|$RELAY) " || true)"
 : > "$PIDFILE"
 P=$(grep -c "^PASS" "$SUMMARY"); F=$(grep -c "^FAIL\|\] FAIL" "$SUMMARY"); C=$(grep -c "\] PASS" "$SUMMARY")
 echo "checks: $((P + C)) passed, $F failed" >> "$SUMMARY"
+# Joins (information, not checks): attempts and time to connect per join, every stalled attempt the watchdog abandoned,
+# and every late event from an abandoned attempt that was ignored. A passing run may never exercise the watchdog.
+for f in clientA clientB clientC bad r1 r2 unreachable cancel; do
+  [ -f "$OUT/$f.log" ] || continue
+  grep -a "\[CoopTrace\]" "$OUT/$f.log" | grep -E "client start|welcomed after|stalled|ignored a late" | sed "s/^/join [$f] /"
+done >> "$SUMMARY"
+echo "joins: $(grep -c "welcomed after" "$SUMMARY") welcomed, $(grep -c "] .*stalled after" "$SUMMARY") stalled attempts abandoned, $(grep -c "ignored a late" "$SUMMARY") late events ignored" >> "$SUMMARY"
 cat "$SUMMARY"
 [ "$F" = 0 ] && [ $((P + C)) -gt 0 ]

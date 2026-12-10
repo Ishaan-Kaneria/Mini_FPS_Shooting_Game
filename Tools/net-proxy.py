@@ -20,8 +20,15 @@ def main():
     ap.add_argument("--delay-ms", type=float, default=80.0, help="one-way delay, each direction")
     ap.add_argument("--jitter-ms", type=float, default=20.0, help="uniform +- around the delay")
     ap.add_argument("--loss", type=float, default=0.05, help="fraction of packets dropped, each direction")
+    ap.add_argument("--fifo", action="store_true", help="never reorder: a packet leaves no earlier than the one before it "
+                    "(same client, same direction), so jitter only varies the delay")
+    ap.add_argument("--reorder", type=float, default=0.0, help="fraction of packets held back by --reorder-ms, so later "
+                    "ones overtake them (reordering without jitter)")
+    ap.add_argument("--reorder-ms", type=float, default=30.0)
     ap.add_argument("--seed", type=int, default=1507)
     ap.add_argument("--stats", default="")
+    ap.add_argument("--trace", default="", help="write every Unity Transport control packet (connection request and "
+                    "accept, disconnect, MTU) with its direction, client port, token and fate; data and heartbeats are counted only")
     a = ap.parse_args()
     rng = random.Random(a.seed)
 
@@ -32,26 +39,59 @@ def main():
     owner = {}          # upstream socket -> client address
     queue = []          # (due, n, socket, payload, address)
     n = 0
-    stats = {"up_in": 0, "up_drop": 0, "down_in": 0, "down_drop": 0, "clients": 0}
+    stats = {"up_in": 0, "up_drop": 0, "down_in": 0, "down_drop": 0, "clients": 0, "held": 0}
+    last_due = {}       # (socket, address) -> when the previous packet on that path leaves (--fifo)
     running = [True]
+    t_start = time.monotonic()
+    trace = open(a.trace, "w") if a.trace else None
+    if trace:
+        trace.write(f"# relay started {time.strftime('%H:%M:%S', time.gmtime())} UTC; times below are seconds since then\n")
+    HS = {1: "ConnectionRequest", 2: "ConnectionAccept"}
+    MT = {1: "Data", 2: "Disconnect", 3: "Heartbeat", 4: "MtuCheck", 5: "MtuAck"}
+
+    def describe(data):
+        """Unity Transport 2.x simple-connection framing: handshake = 'UTP' + version byte, type byte, 8-byte token;
+        any other packet = type byte, 8-byte token, payload."""
+        if len(data) >= 13 and data[0:3] == b"UTP":
+            return HS.get(data[4], f"handshake?{data[4]}"), data[5:13].hex()
+        if len(data) >= 9:
+            return MT.get(data[0], f"type?{data[0]}"), data[1:9].hex()
+        return "short", ""
+
+    def note(key, data, client, fate):
+        if not trace:
+            return
+        kind, token = describe(data)
+        if kind in ("Data", "Heartbeat"):
+            return
+        trace.write(f"{time.monotonic() - t_start:9.3f} {'c->h' if key == 'up' else 'h->c'} client {client[1]} {kind} {token} {fate}\n")
+        trace.flush()
 
     def stop(*_):
         running[0] = False
     signal.signal(signal.SIGTERM, stop)
     signal.signal(signal.SIGINT, stop)
 
-    def schedule(sock, data, addr, key):
+    def schedule(sock, data, addr, key, client):
         nonlocal n
         stats[key + "_in"] += 1
         if rng.random() < a.loss:
             stats[key + "_drop"] += 1
+            note(key, data, client, "DROPPED")
             return
+        note(key, data, client, "sent")
         due = time.monotonic() + max(0.0, a.delay_ms + rng.uniform(-a.jitter_ms, a.jitter_ms)) / 1000.0
+        if a.reorder > 0 and rng.random() < a.reorder:
+            due += a.reorder_ms / 1000.0
+            stats["held"] += 1
+        if a.fifo:
+            due = max(due, last_due.get((sock, addr), 0.0))
+            last_due[(sock, addr)] = due
         n += 1
         heapq.heappush(queue, (due, n, sock, data, addr))
 
     print(f"net-proxy: 127.0.0.1:{a.listen} -> 127.0.0.1:{a.target}, {a.delay_ms:g} +- {a.jitter_ms:g} ms, "
-          f"{a.loss * 100:g}% loss each way", flush=True)
+          f"{a.loss * 100:g}% loss each way, fifo {a.fifo}, reorder {a.reorder:g} x {a.reorder_ms:g} ms, seed {a.seed}", flush=True)
     while running[0]:
         timeout = 0.05
         if queue:
@@ -74,9 +114,11 @@ def main():
                     upstream[addr] = up
                     owner[up] = addr
                     stats["clients"] += 1
-                schedule(up, data, (LOOPBACK, a.target), "up")
+                    if trace:
+                        trace.write(f"{time.monotonic() - t_start:9.3f} new client {addr[1]} -> upstream {up.getsockname()[1]}\n")
+                schedule(up, data, (LOOPBACK, a.target), "up", addr)
             else:
-                schedule(front, data, owner[s], "down")
+                schedule(front, data, owner[s], "down", owner[s])
         now = time.monotonic()
         while queue and queue[0][0] <= now:
             _, _, sock, data, addr = heapq.heappop(queue)
@@ -88,7 +130,8 @@ def main():
     line = (f"clients {stats['clients']}; client->host {stats['up_in']} packets, {stats['up_drop']} dropped "
             f"({100.0 * stats['up_drop'] / max(1, stats['up_in']):.1f}%); host->client {stats['down_in']} packets, "
             f"{stats['down_drop']} dropped ({100.0 * stats['down_drop'] / max(1, stats['down_in']):.1f}%); "
-            f"delay {a.delay_ms:g} +- {a.jitter_ms:g} ms each way")
+            f"delay {a.delay_ms:g} +- {a.jitter_ms:g} ms each way; fifo {a.fifo}; reordered on purpose {stats['held']}; "
+            f"seed {a.seed}")
     print("net-proxy: " + line, flush=True)
     if a.stats:
         with open(a.stats, "w") as f:

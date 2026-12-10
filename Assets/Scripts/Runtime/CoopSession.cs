@@ -648,11 +648,16 @@ public class CoopSession : MonoBehaviour
         }
         SeenHistory.Add(new KeyValuePair<double, Dictionary<string, Vector3>>(hostTime, seen));
         if (SeenHistory.Count > HistoryLength) SeenHistory.RemoveAt(0);
+        if (Remotes.TryGetValue(ch, out var self)) { if (self.proxy != null) Destroy(self.proxy); Remotes.Remove(ch); }   // never a proxy of itself
     }
 
     void Remember(string ch, WorldPos p, float yaw, double now)
     {
         if (!Remotes.TryGetValue(ch, out var rem)) Remotes[ch] = rem = new Remote { characterId = ch };
+        // Poses are unreliable, the welcome is reliable: with delay and loss together the welcome's resend arrives a round
+        // trip after poses that already list this client. Before the welcome this client cannot tell itself from the
+        // others, and drew itself as a stranger that never went away (2026-12-08 condition matrix). Nothing before it.
+        if (!Welcomed) return;
         rem.pos = p;
         rem.yaw = yaw;
         rem.snaps.Add(new Snap { at = now, truePos = p.True, yaw = yaw });

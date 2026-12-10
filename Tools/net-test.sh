@@ -7,32 +7,37 @@
 #   -> the purchase race: race host 3 + clients R1, R2 (four rounds, four one-of-a-kind cars, a reconnect and retry)
 #   -> race host 4 (a restart; both clients reconnect by themselves, retry, leave).
 # --lossy puts Tools/net-proxy.py between clients and host (80 +- 20 ms each way, 5% loss each way).
+# --relay "<net-proxy options>" puts the relay in with any settings (the condition matrix: delay, loss, jitter, reordering
+# each alone); --seed N seeds the relay (default 1507); --tag NAME names the run folder.
 #
 # Heavy only in the sense of four small players at once; never run it on the laptop next to Unity. On the Studio it runs
 # as a job step: fpskit-job.sh start nettest ... "sh:Tools/net-test.sh". Every process gets its own HOME and profile
 # folder under the run folder, so no real save, wallet or PlayerPrefs is ever read or written. Nothing listens beyond
 # 127.0.0.1. A retry after an interruption first ends the processes of the previous run that this script started (its pid
 # file, checked against the binary's path), never anything else.
-#   Tools/net-test.sh [--lossy] [--bin <player>] [--out <folder>]
+#   Tools/net-test.sh [--lossy | --relay "<options>"] [--seed N] [--tag NAME] [--bin <player>] [--out <folder>]
 # Exit 0 only if every check passed, every process ended as expected and nothing was left running or listening.
 set -uo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 PROJECT_DIR="$PWD"
 BIN="$PROJECT_DIR/Build/NetTest/FPSKitNetTest.x86_64"
-LOSSY=0; OUT=""
+LOSSY=0; OUT=""; RELAY_ARGS=""; SEED=1507; TAG=""
 while [ $# -gt 0 ]; do
   case "$1" in
-    --lossy) LOSSY=1 ;;
+    --lossy) LOSSY=1; RELAY_ARGS="--delay-ms 80 --jitter-ms 20 --loss 0.05"; [ -n "$TAG" ] || TAG=lossy ;;
+    --relay) LOSSY=1; RELAY_ARGS="$2"; shift ;;
+    --seed) SEED="$2"; shift ;;
+    --tag) TAG="$2"; shift ;;
     --bin) BIN="$(readlink -f "$2")"; shift ;;
     --out) OUT="$2"; shift ;;
-    *) echo "usage: $0 [--lossy] [--bin <player>] [--out <folder>]"; exit 2 ;;
+    *) echo "usage: $0 [--lossy | --relay \"<options>\"] [--seed N] [--tag NAME] [--bin <player>] [--out <folder>]"; exit 2 ;;
   esac; shift
 done
 PORT=47790; RELAY=47791
 DIAL=$PORT; [ $LOSSY = 1 ] && DIAL=$RELAY
 [ -x "$BIN" ] || { echo "net-test: no test player at $BIN (run FPSKitBatch.BuildNetTest first)"; exit 2; }
 STAMP="$(date -u +%Y%m%d-%H%M%S)"
-[ -n "$OUT" ] || OUT="$PROJECT_DIR/Build/NetTest/runs/$STAMP$([ $LOSSY = 1 ] && echo -lossy)"
+[ -n "$OUT" ] || OUT="$PROJECT_DIR/Build/NetTest/runs/$STAMP${TAG:+-$TAG}-s$SEED"
 mkdir -p "$OUT"; OUT="$(readlink -f "$OUT")"
 PIDFILE="$PROJECT_DIR/Build/NetTest/active.pids"
 SUMMARY="$OUT/summary.txt"
@@ -94,9 +99,9 @@ sample_memory() {
 touch "$OUT/.sampling"; sample_memory & SAMPLER=$!
 
 if [ $LOSSY = 1 ]; then
-  python3 "$PROJECT_DIR/Tools/net-proxy.py" --listen $RELAY --target $PORT --delay-ms 80 --jitter-ms 20 --loss 0.05 --stats "$OUT/relay.txt" \
+  python3 "$PROJECT_DIR/Tools/net-proxy.py" --listen $RELAY --target $PORT $RELAY_ARGS --seed "$SEED" --stats "$OUT/relay.txt" --trace "$OUT/relay-trace.txt" \
     > "$OUT/relay.log" 2>&1 &
-  PID[relay]=$!; echo "${PID[relay]} relay" >> "$PIDFILE"; say "lossy relay on 127.0.0.1:$RELAY -> $PORT (pid ${PID[relay]})"
+  PID[relay]=$!; echo "${PID[relay]} relay" >> "$PIDFILE"; say "relay on 127.0.0.1:$RELAY -> $PORT ($RELAY_ARGS, seed $SEED; pid ${PID[relay]})"
 fi
 say "test player $BIN ($(stat -c %s "$BIN") bytes), run folder $OUT, clients dial 127.0.0.1:$DIAL"
 

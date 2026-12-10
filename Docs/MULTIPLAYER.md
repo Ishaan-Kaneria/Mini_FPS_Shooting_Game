@@ -277,15 +277,27 @@ On the Studio: `fpskit-job.sh start nettest FPSKitBatch.BuildNetTest "sh:Tools/n
 project copy. If a run is cut off, the next run first ends the processes of the cut-off run (its pid file, matched by
 the player's executable) and refuses if anything else holds ports 47790/47791.
 
-**Results (2026-12-08, Studio).** Clean runs: 57/57 checks in all four runs (race R1-R9 included). Lossy runs: 2 of 5
-passed 57/57; 3 failed on **connection handling under loss**, never on a purchase outcome (R1-R4 passed in every run
-that reached them). Symptoms, from the `[CoopTrace]` lines (`CoopSession.Trace`, on in the test only):
-- a first connection closed from the client end 0.4 s after it connected, before approval (the client never welcomed);
-- a reconnect (R5) whose client kept running, neither welcomed nor refused, for 70 s;
-- the host's goodbye lost, then the restarted host never reached (R8);
-- a client drawing a third proxy where two were expected (2-spawn'); a version refusal arriving as a plain close (8c).
-**Open (known issue):** first suspect the relay's jitter reordering packets during the transport handshake; then
-Netcode's own connect and disconnect timeouts. The checks stay as they are until the cause is found.
+**Results.** Clean runs: 57/57 in every run (2026-12-08). Condition matrix, 2026-12-08 (two seeds each, relay
+`Tools/net-proxy.py`): direct, relay at zero, delay 80 ms, loss 5%, jitter 80 +- 20 without reordering, reordering
+alone, jitter with reordering: all pass. **Only delay and loss together fail.**
+
+Two causes found under delay + loss:
+1. **A client drew itself as a stranger (M1.5 bug, fixed b5afa871).** Poses are unreliable, the welcome reliable; a
+   lost welcome's resend arrived a round trip after poses listing the client. Fixed: no poses before the welcome. After
+   the fix: correct player count in all six combined seeds (701, 702, 711, 721, 722, 723, 2026-12-10).
+2. **A client stranded after a lost connection accept (Unity Transport defect).** Relay traces (seeds 701, 702, 723):
+   the host's ConnectionAccept is dropped, and about 0.6 s later the *client* sends a Disconnect with its own token.
+   In Unity Transport (bundled with Unity 6.6, package 6.6.0) a host packet arriving before the client's 1 s retry
+   completes the connection through a fallback that reads `IsLocal`, which only the accept sets, so the client's own
+   connection is filed as incoming; a client driver is not listening and disconnects incoming connections at once
+   (`SimpleConnectionLayer` ~line 509, `NetworkDriver` ~line 703). The client then gets no event at all and never
+   retries. Which host packet triggers it is inferred (the heartbeat; the trace omits data and heartbeats).
+   Workaround: `CoopSession.ConnectStallSeconds` (a fresh attempt after 6 s without a connection, 4 attempts, then
+   "could not reach the host"). **Written, compiled, not yet run in Unity**; acceptance is 10 consecutive combined runs.
+
+Also seen once (seed 702, check 8c): a refused client of another version was refused correctly (check 8 passed, no
+character made) but its refusal reason was lost to packet loss, so it saw a plain close. Netcode sends the reason
+best-effort; not fixed.
 
 ## Decisions for Ishaan
 

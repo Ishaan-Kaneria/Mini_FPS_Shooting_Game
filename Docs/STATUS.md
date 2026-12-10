@@ -1,6 +1,6 @@
 # Development status
 
-Updated 2026-12-08. Keep under about 60 lines; history goes in git and `DECISIONS.md`.
+Updated 2026-12-10. Keep under about 60 lines; history goes in git and `DECISIONS.md`.
 
 ## Current milestone
 
@@ -41,12 +41,17 @@ objects (merged meshes, instancing, time-sliced activation): `WORLD_ARCHITECTURE
 
 ## Known issues
 
-- **M1.5 under 5% loss:** 3 of 5 lossy net-test runs fail on connection handling (connect, reconnect, lost goodbye),
-  never on a purchase outcome. Cause not found yet (`MULTIPLAYER.md` "Results").
-- Checks failing in the full Studio run, none touching M1.5 code (baseline without M1.5 not yet run):
-  MeleeRules (A4 wall), Blends (6 cuts under 0.07 s), Town ("does not hold together"); KickView and the UI Gallery need
-  a graphics device. MeleeMotion failed once, passed once. VerifyWalkways hangs on exit after a native crash.
-- Linux player smoke test: boots offline, quits cleanly, but logs URP Bloom/DoF shaders stripped from the build.
+- **M1.5 under delay + loss:** the self-drawn player is fixed (b5afa871); a Unity Transport defect strands a client
+  after a lost connection accept (3 of 6 combined seeds, 2026-12-10). Workaround written, not yet run in Unity
+  (`MULTIPLAYER.md` "Results"). Acceptance: 10 consecutive combined-loss runs.
+- **Pre-existing, proven by a baseline without M1.5 (2026-12-10):** MeleeRules (A4 wall), Blends (6 cuts under
+  0.07 s), Town ("does not hold together") fail identically with M1.5 removed. Not M1.5; not yet investigated.
+- **Pending (need a graphics device, laptop):** KickView, UI Gallery (`RenderTexture.Create failed` headless).
+  MeleeMotion failed once, passed once. VerifyWalkways hangs on exit after a native crash.
+- **Release item (Kesar City):** the Linux player logs `Hidden/Universal Render Pipeline/Bloom` (17x) and
+  `GaussianDepthOfField` (2x) "not supported or has been stripped from the build"; post-processing passes then do not
+  run. Not suppressed. Suspect URP's "strip unused post-processing variants" with no built Volume using them; check the
+  release build's look before shipping.
 - The Studio's Unity licence is bound to its machine id; a Lightning image change needs the seat freed and the
   licence added again (`CLOUD_DEVELOPMENT.md` "Licence after a restart").
 

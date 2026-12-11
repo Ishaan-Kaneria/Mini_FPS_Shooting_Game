@@ -26,6 +26,8 @@ def main():
                     "ones overtake them (reordering without jitter)")
     ap.add_argument("--reorder-ms", type=float, default=30.0)
     ap.add_argument("--seed", type=int, default=1507)
+    ap.add_argument("--drop-first", default="", help="drop the first host-to-client packet whose bytes contain this text "
+                    "(a test of one lost reliable message, e.g. the version refusal), whatever the loss setting")
     ap.add_argument("--stats", default="")
     ap.add_argument("--trace", default="", help="write every Unity Transport control packet (connection request and "
                     "accept, disconnect, MTU) with its direction, client port, token and fate; data and heartbeats are counted only")
@@ -72,9 +74,19 @@ def main():
     signal.signal(signal.SIGTERM, stop)
     signal.signal(signal.SIGINT, stop)
 
+    dropped_first = [False]
     def schedule(sock, data, addr, key, client):
         nonlocal n
         stats[key + "_in"] += 1
+        # Netcode writes strings as UTF-16 unless told otherwise: match either encoding.
+        if a.drop_first and key != "up" and not dropped_first[0] and \
+                (a.drop_first.encode() in data or a.drop_first.encode("utf-16-le") in data):
+            dropped_first[0] = True
+            stats[key + "_drop"] += 1
+            if trace:
+                trace.write(f"{time.monotonic() - t_start:9.3f} h->c client {client[1]} MATCHED '{a.drop_first}' DROPPED-FIRST\n")
+                trace.flush()
+            return
         if rng.random() < a.loss:
             stats[key + "_drop"] += 1
             note(key, data, client, "DROPPED")

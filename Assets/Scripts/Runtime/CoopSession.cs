@@ -219,6 +219,20 @@ public class CoopSession : MonoBehaviour
     ushort _dialPort;
     int _dialAttempt;
     double _dialStarted;
+    /// <summary>
+    /// A client of another version is let through the transport but never given a character: the host tells it why with
+    /// its own reliable message and keeps the connection open until the client acknowledges it, or this many seconds.
+    /// Netcode's own approval refusal sends its reason and closes the connection on the next frame, so a lost reason
+    /// can never be resent (NetworkConnectionManager.HandleConnectionDisconnect; check 8c failed 4 of 13 lossy runs).
+    /// </summary>
+    public const float RefusalHoldSeconds = 5f;
+    readonly Dictionary<ulong, (string why, double until)> _refusing = new Dictionary<ulong, (string, double)>();
+    /// <summary>True only when the host said, in its refusal message, that the versions differ (the client's evidence).</summary>
+    public bool RefusedForVersion { get; private set; }
+    /// <summary>Refusal connections the host closed: acknowledged by the client, or after the hold ran out.</summary>
+    public int RefusalsAcknowledged { get; private set; }
+    public int RefusalsTimedOut { get; private set; }
+
     /// <summary>Connection attempts abandoned by the stall watchdog in this session (tests read it).</summary>
     public int StalledAttempts { get; private set; }
     /// <summary>Transport connection attempts made for the current join, the first included (tests read it).</summary>
@@ -248,7 +262,7 @@ public class CoopSession : MonoBehaviour
     {
         if (Running) return false;
         _dialAddress = address; _dialPort = port; _dialVersion = versionOverride; _dialAttempt = 1;
-        DialCount = 0; _refused = false; _joinStarted = Now;
+        DialCount = 0; _refused = false; RefusedForVersion = false; _joinStarted = Now;
         return Dial();
     }
 
@@ -325,7 +339,14 @@ public class CoopSession : MonoBehaviour
             m.RegisterNamedMessageHandler(P + "claim", OnClaim);
             m.RegisterNamedMessageHandler(P + "report", OnReport);
             m.RegisterNamedMessageHandler(P + "leave", OnLeave);
-            foreach (var hostOnly in new[] { "welcome", "poses", "state", "result", "refused", "correct", "tpgrant", "say", "bye" })
+            m.RegisterNamedMessageHandler(P + "doorack", (id, r) =>
+            {
+                if (!_refusing.Remove(id)) return;
+                RefusalsAcknowledged++;
+                T($"connection {id}: refusal acknowledged, closed");
+                Net.DisconnectClient(id);
+            });
+            foreach (var hostOnly in new[] { "welcome", "poses", "state", "result", "refused", "door", "correct", "tpgrant", "say", "bye" })
             {
                 string n = hostOnly;
                 m.RegisterNamedMessageHandler(P + n, (id, r) => Refuse(id, $"connection {id} sent '{n}', which only the host sends"));
@@ -342,6 +363,17 @@ public class CoopSession : MonoBehaviour
                 Results[req] = res; Balance = bal; Xp = xp;
             });
             m.RegisterNamedMessageHandler(P + "refused", (id, r) => { r.ReadValueSafe(out string why); Note(why); });
+            m.RegisterNamedMessageHandler(P + "door", (id, r) =>
+            {
+                // Turned away at the door: final, never retried. The host closes the connection once this is acknowledged.
+                r.ReadValueSafe(out string why);
+                if (Welcomed) return;
+                _refused = true;
+                RefusedForVersion = why.StartsWith("version ");
+                LostReason = (RefusedForVersion ? "version mismatch: " : "refused: ") + why;
+                T($"refused at the door: {why}");
+                Send("doorack", NetworkManager.ServerClientId, w => w.WriteValueSafe(""));
+            });
             m.RegisterNamedMessageHandler(P + "correct", (id, r) =>
             {
                 r.ReadValueSafe(out WorldPos at); r.ReadValueSafe(out float yaw);
@@ -387,9 +419,11 @@ public class CoopSession : MonoBehaviour
                 else if (!known && Bound.Count + _pending.Count >= MaxPlayers) why = $"the world is full ({MaxPlayers} players)";
             }
         }
-        response.Approved = why == null;
-        T($"approve connection {request.ClientNetworkId} player {Clip(playerId ?? "")}: {(why ?? "approved")}");
-        if (why != null) { response.Reason = why; Note($"connection {request.ClientNetworkId} refused: {why}"); }
+        bool versionRefusal = why != null && why.StartsWith("version ");
+        response.Approved = why == null || versionRefusal;
+        T($"approve connection {request.ClientNetworkId} player {Clip(playerId ?? "")}: {(why ?? "approved")}{(versionRefusal ? " (held open to deliver the refusal)" : "")}");
+        if (versionRefusal) { _refusing[request.ClientNetworkId] = (why, double.MaxValue); Note($"connection {request.ClientNetworkId} refused: {why}"); }
+        else if (why != null) { response.Reason = why; Note($"connection {request.ClientNetworkId} refused: {why}"); }
         else _pending[request.ClientNetworkId] = playerId;
     }
 
@@ -397,6 +431,14 @@ public class CoopSession : MonoBehaviour
     {
         if (!Net.IsServer || id == Net.LocalClientId) { T($"connected as client {id}"); return; }
         T($"connection {id} connected (pending {_pending.ContainsKey(id)}, bound {Bound.Count})");
+        if (_refusing.TryGetValue(id, out var refusal))
+        {
+            // No character, no world: only the reason, reliably, while the connection is still open.
+            _refusing[id] = (refusal.why, Now + RefusalHoldSeconds);
+            Send("door", id, w => w.WriteValueSafe(refusal.why));
+            T($"connection {id}: refusal sent, held open up to {RefusalHoldSeconds} s for its acknowledgement");
+            return;
+        }
         if (!_pending.TryGetValue(id, out var playerId)) { Note($"connection {id} connected without approval"); Net.DisconnectClient(id, "no identity"); return; }
         _pending.Remove(id);
 
@@ -433,13 +475,17 @@ public class CoopSession : MonoBehaviour
         {
             // The client side: the host is gone (or refused us). Cleaned up in Update, outside Netcode's callback.
             HostLost = true;
-            if (string.IsNullOrEmpty(LostReason)) LostReason = string.IsNullOrEmpty(Net.DisconnectReason) ? "disconnected" : Net.DisconnectReason;
+            if (string.IsNullOrEmpty(LostReason))
+                LostReason = string.IsNullOrEmpty(Net.DisconnectReason) ? "disconnected"
+                           : !Welcomed && Net.DisconnectReason.StartsWith("[Disconnect Event]") ? "the host closed the connection without saying why"
+                           : Net.DisconnectReason;
             // A reason from the host's approval (not a transport event) is a refusal: final, never retried.
             if (!Welcomed && !string.IsNullOrEmpty(Net.DisconnectReason) && !Net.DisconnectReason.StartsWith("[Disconnect Event]")) _refused = true;
             _cleanupPending = true;
             return;
         }
         _pending.Remove(id);
+        _refusing.Remove(id);
         if (!Bound.TryGetValue(id, out var ch)) return;     // a replaced connection: its character lives on elsewhere
         Bound.Remove(id);
         DropCharacter(ch);
@@ -783,6 +829,12 @@ public class CoopSession : MonoBehaviour
 
     void HostTick(double now)
     {
+        foreach (var r in _refusing.Where(r => now > r.Value.until).Select(r => r.Key).ToList())
+        {
+            _refusing.Remove(r); RefusalsTimedOut++;
+            T($"connection {r}: refusal not acknowledged in {RefusalHoldSeconds} s, closed");
+            Net.DisconnectClient(r);
+        }
         var me = World.ByCharacter(CharacterId);
         if (Avatar != null && me != null) { me.truePosition = TrueOf(Avatar.position); me.yaw = Avatar.eulerAngles.y; }
 

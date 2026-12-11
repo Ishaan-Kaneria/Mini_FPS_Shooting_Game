@@ -27,7 +27,10 @@ while [ $# -gt 0 ]; do
     --lossy) LOSSY=1; RELAY_ARGS="--delay-ms 80 --jitter-ms 20 --loss 0.05"; [ -n "$TAG" ] || TAG=lossy ;;
     --relay) LOSSY=1; RELAY_ARGS="$2"; shift ;;
     --seed) SEED="$2"; shift ;;
-    --tag) TAG="$2"; shift ;;
+    --tag) TAG="$2"; shift
+      # A longer tag lengthens every player's HOME under the run folder; with a 22-character tag ("drop-refusal2-combined")
+      # client players spun at engine start-up before any game code, 3 runs of 3 (2026-12-11); "dropc" passed. Keep it short.
+      [ ${#TAG} -le 12 ] || { echo "net-test: --tag '$TAG' is longer than 12 characters (long run paths hang player start-up)"; exit 3; } ;;
     --bin) BIN="$(readlink -f "$2")"; shift ;;
     --out) OUT="$2"; shift ;;
     *) echo "usage: $0 [--lossy | --relay \"<options>\"] [--seed N] [--tag NAME] [--bin <player>] [--out <folder>]"; exit 2 ;;
@@ -168,6 +171,13 @@ PORTS="$(ss -Hlun 2>/dev/null | grep -E ":($PORT|$RELAY) " || true)"
   grep -h "RTT" "$OUT/host1.txt" "$OUT/clientA.txt" 2>/dev/null | sed 's/^/info: /'
 } > "$SUMMARY"
 : > "$PIDFILE"
+# 8e: when the relay was told to drop the first refusal (--relay "... --drop-first another-version"), the reason must
+# still have reached the player (8c) through the resend while the host held the connection open.
+if grep -q "DROPPED-FIRST" "$OUT/relay-trace.txt" 2>/dev/null; then
+  if grep -q "PASS 8c" "$SUMMARY"; then echo "PASS 8e: the first refusal was dropped by the relay and the player still saw the reason" >> "$SUMMARY"
+  else echo "FAIL 8e: the first refusal was dropped by the relay and the player did not see the reason" >> "$SUMMARY"; fi
+fi
+grep -ah "\[CoopTrace\].*refus" "$OUT/host1.log" 2>/dev/null | sed "s/^/refusal [host1] /" >> "$SUMMARY"
 P=$(grep -c "^PASS" "$SUMMARY"); F=$(grep -c "^FAIL\|\] FAIL" "$SUMMARY"); C=$(grep -c "\] PASS" "$SUMMARY")
 echo "checks: $((P + C)) passed, $F failed" >> "$SUMMARY"
 # Joins (information, not checks): attempts and time to connect per join, every stalled attempt the watchdog abandoned,

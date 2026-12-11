@@ -682,7 +682,8 @@ public class NetProbe : MonoBehaviour
         Setup(CoopWorld.SpawnTrue);
         if (!_s.StartClient(CoopSession.Loopback, _dial, versionOverride: "0.0.0-another-version")) { Line("FAIL 8c: the client did not start"); Quit(2); yield break; }
         yield return Until(() => _s.HostLost || _s.Welcomed, 30f);
-        Check("8c", _s.HostLost && !_s.Welcomed && _s.LostReason.Contains("version"), $"a client of another version was turned away at the door: \"{_s.LostReason}\"");
+        Check("8c", _s.HostLost && !_s.Welcomed && _s.RefusedForVersion && _s.LostReason.StartsWith("version mismatch") && _s.DialCount == 1,
+              $"a client of another version was turned away at the door and was told why: \"{_s.LostReason}\" (from the host's message {_s.RefusedForVersion}, dials {_s.DialCount})");
         int dials = _s.DialCount;
         yield return new WaitForSecondsRealtime(2f * CoopSession.ConnectStallSeconds);
         Check("8d", !_s.Welcomed && !_s.Running && _s.DialCount == dials,

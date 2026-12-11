@@ -292,12 +292,19 @@ Two causes found under delay + loss:
    connection is filed as incoming; a client driver is not listening and disconnects incoming connections at once
    (`SimpleConnectionLayer` ~line 509, `NetworkDriver` ~line 703). The client then gets no event at all and never
    retries. Which host packet triggers it is inferred (the heartbeat; the trace omits data and heartbeats).
-   Workaround: `CoopSession.ConnectStallSeconds` (a fresh attempt after 6 s without a connection, 4 attempts, then
-   "could not reach the host"). **Written, compiled, not yet run in Unity**; acceptance is 10 consecutive combined runs.
+   Workaround (bf61e7b5): `CoopSession.ConnectStallSeconds` (a fresh attempt after 6 s without a connection, 4
+   attempts, then "could not reach the host"); events from an abandoned attempt's manager are ignored. Verified
+   2026-12-11: 13 combined runs (701, 702, 723, 801-810), 117/117 joins welcomed, 5 recovered by a second attempt
+   (traced), none needed a third; unreachable host stops at 4 attempts, a cancelled join never redials.
+3. **A refused client of another version was not told why (check 8c, 4 of 13 combined runs).** Netcode's approval
+   refusal sends its reason and closes the connection on the next frame, so a lost reason is never resent. Fixed
+   (7bf3df0a): the host sends the reason as its own reliable message and holds the connection open until the client
+   acknowledges it, at most 5 s; the client never redials and says "version mismatch" only on the host's word.
+   Verified 2026-12-11: 701, 702, 801-810 all 63/63; with the relay dropping the first refusal (`--drop-first`, check
+   8e): seeds 901 (clean), 902, 903 (combined) 64/64.
 
-Also seen once (seed 702, check 8c): a refused client of another version was refused correctly (check 8 passed, no
-character made) but its refusal reason was lost to packet loss, so it saw a plain close. Netcode sends the reason
-best-effort; not fixed.
+Test harness note: a long `--tag` (22 characters) hung test players at engine start-up, 3 runs of 3; tags are now
+capped at 12 characters.
 
 ## Decisions for Ishaan
 

@@ -1,6 +1,6 @@
 # Development status
 
-Updated 2026-12-10. Keep under about 60 lines; history goes in git and `DECISIONS.md`.
+Updated 2026-12-11. Keep under about 60 lines; history goes in git and `DECISIONS.md`.
 
 ## Current milestone
 
@@ -41,9 +41,9 @@ objects (merged meshes, instancing, time-sliced activation): `WORLD_ARCHITECTURE
 
 ## Known issues
 
-- **M1.5 under delay + loss:** the self-drawn player is fixed (b5afa871); a Unity Transport defect strands a client
-  after a lost connection accept (3 of 6 combined seeds, 2026-12-10). Workaround written, not yet run in Unity
-  (`MULTIPLAYER.md` "Results"). Acceptance: 10 consecutive combined-loss runs.
+- **M1.5 under delay + loss (80 +- 20 ms, 5%): passes, 2026-12-11.** Self-drawn player fixed (b5afa871); Unity Transport
+  lost-accept stall contained by a connect watchdog (bf61e7b5); version refusal always delivered (7bf3df0a). 12
+  consecutive combined runs 63/63; dropped-refusal runs 64/64 (`MULTIPLAYER.md` "Results").
 - **Pre-existing, proven by a baseline without M1.5 (2026-12-10):** MeleeRules (A4 wall), Blends (6 cuts under
   0.07 s), Town ("does not hold together") fail identically with M1.5 removed. Not M1.5; not yet investigated.
 - **Pending (need a graphics device, laptop):** KickView, UI Gallery (`RenderTexture.Create failed` headless).
@@ -86,3 +86,15 @@ objects (merged meshes, instancing, time-sliced activation): `WORLD_ARCHITECTURE
 
 His play-test of the phone APK; the M1.5 lossy connection issue; the M1.25 pilot on his go-ahead (one heavy Unity
 job at a time).
+
+## Kesar inspection walkthrough v5f (2026-12-10, uncommitted, his run postponed to 2026-12-11)
+
+- Build ready: `Build/Inspection/v5f/Play_KesarInspection.sh --fresh` (Studio 2026-12-10 22:11 IST; kirana 38/38). Not run yet, at his request.
+- Last completed tour: original 242/245, new 27/28. Fixed: rate boards clear the PAY HERE plate (26/26 sign checks), beds 44/44 in
+  the Blender preflight (B elder rooms keep a 1.50 m double, his ruling), shoe cabinets moved clear of door leaves and doorways,
+  cabinet colliders split into carcass panels (nothing reaches a door through the back: 83/83).
+- Open: cupboards/fridges/toilets reached only 57/195. The eye's first hit is the leaf within 2.2 m, yet the game's aim does not return
+  it; the new build logs a `mover trace` line per miss. Next: fix ONE traced case, verify with normal controls, then the shared rule.
+  Also E Arcade stair last step, two Closed-shop beds (test axis), bungalow bed2 foot 0.62 m.
+- Crime-Data Station (approved, frozen) in the walkthrough: R1 passes; R2/R3 walked by the player capsule (no NPC agents in this build).
+- Code checkpoint copy: `Build/backups/v5f-checkpoint-20261210/`. Local Blender and Unity jobs share `/run/user/1000/fpskit-blender.lock`.

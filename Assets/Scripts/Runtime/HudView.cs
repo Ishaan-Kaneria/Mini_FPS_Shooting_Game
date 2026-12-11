@@ -1088,6 +1088,13 @@ public class HudView : MonoBehaviour
     void OnLevelStarted(LevelManager level)
     {
         if (level == null) return;
+        if (level.IsWorld)
+        {
+            // The open world has no level number: the district is where you are.
+            _levelText.text = (string.IsNullOrEmpty(WorldSession.DistrictLabel) ? "FREE ROAM" : WorldSession.DistrictLabel).ToUpperInvariant();
+            _rankText.text = $"LV {_t.Tabular(PlayerRank.Rank.ToString(), heading: false)}";
+            return;
+        }
         string name = level.LevelName;
         _levelText.text = $"LEVEL {_t.Tabular(level.LevelNumber.ToString("00"))}" +
                           (string.IsNullOrEmpty(name) ? "" : UIText.Separator + name.ToUpperInvariant());
@@ -1097,6 +1104,15 @@ public class HudView : MonoBehaviour
     void OnProgress(LevelManager level)
     {
         if (level == null) return;
+        if (level.IsWorld)
+        {
+            // No roster to count against in the world: kills this visit, and an empty bar.
+            string w = _t.Tabular(level.Killed.ToString());
+            _killsText.text = w;
+            _runKillsText.text = w;
+            _killsBar.Value = 0f;
+            return;
+        }
         string k = _t.Tabular($"{level.Killed} / {level.TotalEnemies}");
         _killsText.text = k;
         _runKillsText.text = k;
@@ -1112,6 +1128,15 @@ public class HudView : MonoBehaviour
 
     void OnClock(LevelManager level, int seconds)
     {
+        if (level != null && level.IsWorld)
+        {
+            // No clock ends the world: the clock reads the time spent in it, never in warning colours.
+            int played = Mathf.FloorToInt(WorldSave.Current.playSeconds);
+            _clockText.text = _t.Tabular($"{played / 3600}:{played / 60 % 60:00}");
+            _clockText.color = _t.textPrimary;
+            _clockIcon.color = _t.textSecondary;
+            return;
+        }
         if (seconds < 0)
         {
             // Before the level runs, the clock shows what it will start from.

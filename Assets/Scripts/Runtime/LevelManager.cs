@@ -29,7 +29,7 @@ using UnityEngine.AI;
 ///     in the geometry cannot quietly make three stars impossible;
 ///   - the clock, which is now the level's own rule rather than a safety net.
 /// </summary>
-public class LevelManager : MonoBehaviour
+public partial class LevelManager : MonoBehaviour
 {
     [Serializable]
     public class EnemyType
@@ -421,6 +421,7 @@ public class LevelManager : MonoBehaviour
             return;
         }
 
+        BeginWorldIfActive();
         ResolveLevel();
 
         // A leash shorter than the spawn ring deletes enemies the instant they arrive,
@@ -443,7 +444,7 @@ public class LevelManager : MonoBehaviour
             despawnDistance = minimumLeash;
         }
 
-        _levelRoutine = StartCoroutine(RunLevel());
+        _levelRoutine = StartCoroutine(_world ? RunWorld() : RunLevel());
     }
 
     /// <summary>The widest gap between any two fixed spawn points: the farthest an enemy can start from the player.</summary>
@@ -495,7 +496,9 @@ public class LevelManager : MonoBehaviour
     /// <summary>Raises the clock and objective events when what they would show has changed.</summary>
     void PublishChanges()
     {
-        int second = IsRunning && !IsFinished ? Mathf.CeilToInt(TimeRemaining) : -1;
+        // In the world the HUD clock shows time played, so it ticks once a minute of it.
+        int second = _world ? Mathf.FloorToInt(WorldSave.Current.playSeconds / 60f)
+                   : IsRunning && !IsFinished ? Mathf.CeilToInt(TimeRemaining) : -1;
         if (second != _shownSecond)
         {
             _shownSecond = second;
@@ -539,9 +542,12 @@ public class LevelManager : MonoBehaviour
 
         int count = levels != null ? levels.Count : 0;
 
-        LevelIndex = GameSession.HasSelectedLevel
-            ? GameSession.SelectedLevel
-            : defaultLevelIndex;
+        // The open world picks its own rung from the district's kills (LevelManager.World.cs).
+        LevelIndex = _world && _worldLevel >= 0
+            ? _worldLevel
+            : GameSession.HasSelectedLevel
+                ? GameSession.SelectedLevel
+                : defaultLevelIndex;
 
         if (count > 0) LevelIndex = Mathf.Clamp(LevelIndex, 0, count - 1);
         else LevelIndex = 0;
@@ -617,7 +623,7 @@ public class LevelManager : MonoBehaviour
 
         ResolveLevel();
 
-        _levelRoutine = StartCoroutine(RunLevel());
+        _levelRoutine = StartCoroutine(_world ? RunWorld() : RunLevel());
     }
 
     void RecoverLevelLoop()
@@ -627,7 +633,7 @@ public class LevelManager : MonoBehaviour
         Debug.LogWarning("[LevelManager] The level loop was lost and has been restarted. In the " +
                          "editor this means a script was recompiled while play mode was running.", this);
 
-        _levelRoutine = StartCoroutine(RunLevel());
+        _levelRoutine = StartCoroutine(_world ? RunWorld() : RunLevel());
     }
 
     // ======================================================================
@@ -1026,7 +1032,8 @@ public class LevelManager : MonoBehaviour
 
         EnemiesDiscarded++;
 
-        if (!replaceLostEnemies || IsFinished) return;
+        // The world keeps its own count around the player, so a lost body needs no replacement queued.
+        if (!replaceLostEnemies || IsFinished || _world) return;
 
         // The boss is one body and one bar; queueing "another boss" would mean two of
         // them if the first turns up again, so it is put back directly.
@@ -1705,6 +1712,7 @@ public class LevelManager : MonoBehaviour
 
         Killed++;
         _killedWeight += wasBoss ? Level.bossWeight : 1f;
+        if (_world) WorldSave.DistrictFor(WorldSession.District).kills++;
         ProgressChanged?.Invoke(this);
 
         var ai = health.GetComponent<EnemyAI>();
@@ -1767,7 +1775,17 @@ public class LevelManager : MonoBehaviour
         Director?.RegisterPlayerDamage(info.amount);
     }
 
-    void OnPlayerDied(Health health) => Finish(LevelResult.Ending.Died);
+    void OnPlayerDied(Health health)
+    {
+        // The open world has no ending: a death is a respawn (WorldDirector), never a scored level.
+        if (_world)
+        {
+            var world = WorldDirector.Instance;
+            if (world != null) world.OnPlayerDied();
+            return;
+        }
+        Finish(LevelResult.Ending.Died);
+    }
 
     /// <summary>
     /// Kills everything currently alive. Handy for debugging, and it is how the level

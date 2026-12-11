@@ -709,6 +709,12 @@ public class DrivableCar : MonoBehaviour
         if (_audio != null) { _audio.Once("CarDoorOpen", 0.8f, true); }
     }
 
+    /// <summary>
+    /// Out at once, door animation skipped: for the open world's respawn, which moves the player somewhere else
+    /// straight after. Does nothing when this car is not the one being driven.
+    /// </summary>
+    public void ForceOut() => FinishOut(force: true);
+
     void FinishOut(bool force = false)
     {
         if (Driving != this) return;

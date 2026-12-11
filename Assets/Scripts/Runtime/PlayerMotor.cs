@@ -584,6 +584,21 @@ public class PlayerMotor : MonoBehaviour
     /// <summary>Whether looking up and down is reversed (the seat turns the head itself).</summary>
     public bool InvertLook => InvertY;
 
+    /// <summary>
+    /// Puts the player somewhere else at once, facing <paramref name="yaw"/>, with no speed carried over: the open
+    /// world's respawn and its saved position. The controller is switched off for the move, or it sweeps the body
+    /// along the line between and stops it at the first wall.
+    /// </summary>
+    public void Teleport(Vector3 position, float yaw)
+    {
+        if (_cc == null) _cc = GetComponent<CharacterController>();
+        if (_cc != null) _cc.enabled = false;
+        transform.position = position;
+        _velocity = Vector3.zero;
+        FaceAfterSeat(yaw);
+        if (_cc != null) _cc.enabled = true;
+    }
+
     /// <summary>Out of a car: the view faces the way the car does.</summary>
     public void FaceAfterSeat(float yaw)
     {

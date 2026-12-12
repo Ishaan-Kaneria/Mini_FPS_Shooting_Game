@@ -1,0 +1,99 @@
+{
+  "_about": "First playable neighbourhood (approved 2026-12-12): 768 x 768 m = 3 x 3 streaming tiles = 6 x 6 generation cells, on Kesar's west bank round the family home and the Old Stepwell. Local metres (u east, v north) from the south-west corner. Fixed slots are authored one by one; frontages fill street edges with approved designs in order, and every lot is checked against streets, water, fixed slots and other lots. Slot ids are stable (ids.json, WORLD-006): a lot's key is its frontage plus its position along it, so reruns keep ids while frontages are unchanged. On approval the lot list is frozen (see WorldPlan/README.md).",
+  "version": 1,
+  "key": "nb.kesar.first",
+  "name": "Old Kesar: Vav and Bazaar (first playable)",
+  "origin": [-4608, 768],
+  "size_m": 768,
+  "ground_m": 140,
+
+  "streets": [
+    {"key": "st.station", "name": "Station Road", "class": "arterial", "width": 20, "points": [[0, 330], [690, 330]], "east_end": "bridge.k.old", "kesar_road": "road.k.station"},
+    {"key": "st.ghat", "name": "Ghat Road", "class": "collector", "width": 14, "points": [[604, 0], [604, 768]], "kesar_road": "road.k.ghat-west"},
+    {"key": "st.pol", "name": "Pol Road", "class": "street", "width": 12, "points": [[200, 0], [200, 768]], "kesar_road": "road.k.pol"},
+    {"key": "st.vav", "name": "Vav Road", "class": "street", "width": 12, "points": [[0, 700], [604, 700]]},
+    {"key": "st.mill", "name": "Mill Lane", "class": "street", "width": 10, "points": [[0, 150], [604, 150]]},
+    {"key": "st.bazaar", "name": "Manek Bazaar", "class": "lane", "width": 9, "pedestrian_priority": true, "points": [[440, 330], [440, 700]]},
+    {"key": "st.bazaar-south", "name": "Kansara Bazaar", "class": "lane", "width": 8, "pedestrian_priority": true, "points": [[440, 150], [440, 330]]},
+    {"key": "st.pol-lane", "name": "Desai ni Pol", "class": "lane", "width": 6, "gated_at": [320, 478], "points": [[320, 470], [320, 700]]},
+    {"key": "st.kansara", "name": "Kansara Pol lane", "class": "lane", "width": 7, "points": [[200, 470], [440, 470]]},
+    {"key": "st.mochi", "name": "Mochi lane", "class": "lane", "width": 7, "points": [[100, 330], [100, 700]]},
+    {"key": "st.chawl", "name": "Chawl lane", "class": "lane", "width": 8, "points": [[100, 0], [100, 150]]}
+  ],
+  "sidewalk_m": {"arterial": 3.5, "collector": 3.0, "street": 2.5},
+  "open_spaces": [
+    {"key": "os.vav-chowk", "name": "Vav Chowk (stepwell square)", "rect": [462, 548, 598, 652], "walkable": true},
+    {"key": "os.promenade", "name": "Ghat promenade", "from_street_edge": "st.ghat", "to": "water", "walkable": true}
+  ],
+
+  "fixed_slots": [
+    {"key": "slot.k.crime-data-station", "design": "design.station.crime-data", "front": [360, 320], "street_dir": [0, 1], "street": "st.station",
+     "note": "Kesar Crime-Data Station on Station Road near the bazaar (DECISIONS.md 2026-12-10)."},
+    {"key": "slot.k.patel-kirana", "design": "design.D.kirana-patel", "front": [435.5, 346], "street_dir": [1, 0], "street": "st.bazaar",
+     "note": "1 Bazaar Row: the approved Kirana v3 reference shop."},
+    {"key": "slot.k.family-home", "design": "design.F.pol-house2", "front": [323, 608], "street_dir": [-1, 0], "street": "st.pol-lane",
+     "provisional": true, "note": "Family home: provisional assignment to the approved F Pol Khadki (house 2), inside the gated Desai ni Pol, 210 m from the stepwell. His call."},
+    {"key": "slot.k.old-stepwell", "placeholder": "stepwell", "name": "Old Stepwell", "rect": [496, 589, 568, 611], "entrances": [[496, 600], [568, 600]],
+     "note": "Kesar's Old Stepwell: long axis east-west, from the bazaar to the Vav Ghat. No design yet: secured slot."},
+    {"key": "slot.k.mata-shrine", "placeholder": "shrine", "name": "Mata shrine", "front": [597, 200], "street_dir": [1, 0], "size": [14, 14], "street": "st.ghat"},
+    {"key": "slot.k.playground", "placeholder": "playground", "name": "Station Road playground", "rect": [210, 160, 290, 226], "entrances": [[250, 160]]},
+    {"key": "slot.k.school-annex", "placeholder": "school", "name": "Vav school annex", "rect": [515, 158, 575, 208], "entrances": [[545, 158]]},
+    {"key": "slot.k.haveli-ruin", "placeholder": "ruin", "name": "Ruined haveli (historical)", "rect": [470, 242, 510, 282], "entrances": [[490, 282]],
+     "access": [[484, 282, 496, 320]]},
+    {"key": "slot.k.parking", "placeholder": "parking", "name": "Old Bridge parking and auto stand", "rect": [525, 245, 575, 285], "entrances": [[550, 285]],
+     "access": [[540, 285, 560, 320]]},
+    {"key": "slot.k.water-atm", "placeholder": "utility", "name": "Water ATM and public toilet", "rect": [466, 640, 478, 648], "entrances": [[472, 640]]},
+    {"key": "slot.k.talkies-ruin", "placeholder": "ruin", "name": "Kesar Talkies (abandoned cinema)", "front": [45, 706], "street_dir": [0, -1], "size": [50, 45], "street": "st.vav"},
+    {"key": "slot.k.dev-north", "placeholder": "development", "name": "Development plot (Vav Road north)", "front": [555, 706], "street_dir": [0, -1], "size": [70, 50], "street": "st.vav"}
+  ],
+  "ghats": {
+    "_about": "Ghat slots sit between the promenade and the water, generated from the river edge; each is a secured placeholder until a ghat design exists.",
+    "depth_m": 26,
+    "items": [
+      {"key": "slot.k.ghat-dhobi", "name": "Dhobi Ghat (ruined)", "v": 70, "length": 44, "ruin": true},
+      {"key": "slot.k.ghat-mata", "name": "Mata Ghat", "v": 200, "length": 40},
+      {"key": "slot.k.ghat-station", "name": "Station Ghat", "v": 395, "length": 48},
+      {"key": "slot.k.ghat-chhatri", "name": "Chhatri Ghat", "v": 495, "length": 40},
+      {"key": "slot.k.ghat-vav", "name": "Vav Ghat", "v": 600, "length": 56},
+      {"key": "slot.k.ghat-north", "name": "North Ghat", "v": 720, "length": 44}
+    ]
+  },
+
+  "shop_cycle": ["design.D.kirana-b", "design.D.cloth-a", "design.D.chai-a", "design.D.electronics-a", "design.D.hardware-a", "design.D.pharmacy-a",
+                 "design.D.stationery-a", "design.D.sweets-a", "design.D.tailor-a", "design.D.closed-a", "design.D.cloth-ambika",
+                 "design.D.electronics-vani", "design.D.chai-b"],
+  "frontages": [
+    {"key": "f.bazaar-w", "street": "st.bazaar", "side": "left", "from": 10, "to": 370, "pattern": ["@shops"], "gap": 0, "max_depth": 16},
+    {"key": "f.bazaar-e", "street": "st.bazaar", "side": "right", "from": 10, "to": 370, "pattern": ["@shops+5"], "gap": 0, "max_depth": 16},
+    {"key": "f.station-n", "street": "st.station", "side": "left", "from": 2, "to": 600,
+     "pattern": ["design.E.arcade-flats", "design.D.cloth-a", "design.D.sweets-a", "design.E.arcade-flats", "design.D.pharmacy-a", "design.D.hardware-a"], "gap": 0, "max_depth": 20},
+    {"key": "f.station-s", "street": "st.station", "side": "right", "from": 2, "to": 600,
+     "pattern": ["design.E.arcade-flats", "design.D.chai-b", "design.D.stationery-a", "design.D.kirana-b", "design.E.arcade-flats", "design.D.tailor-a"], "gap": 0, "max_depth": 20},
+    {"key": "f.ghat-w", "street": "st.ghat", "side": "left", "from": 0, "to": 768,
+     "pattern": ["design.D.chai-a", "design.D.sweets-a", "design.D.closed-a", "design.D.stationery-a", "design.bungalow.finish"], "gap": 0, "max_depth": 24},
+    {"key": "f.pol-lane-w", "street": "st.pol-lane", "side": "left", "from": 10, "to": 224, "pattern": ["design.F.pol-house2"], "gap": 0, "max_depth": 20},
+    {"key": "f.pol-lane-e", "street": "st.pol-lane", "side": "right", "from": 10, "to": 224, "pattern": ["design.F.pol-house2"], "gap": 0, "max_depth": 20},
+    {"key": "f.kansara-n", "street": "st.kansara", "side": "left", "from": 4, "to": 236, "pattern": ["design.F.pol-house2"], "gap": 0, "max_depth": 20},
+    {"key": "f.kansara-s", "street": "st.kansara", "side": "right", "from": 4, "to": 236, "pattern": ["design.C.rowhouse-pair", "design.B.teacher"], "gap": 1.5, "max_depth": 20},
+    {"key": "f.bazaar-s-w", "street": "st.bazaar-south", "side": "left", "from": 8, "to": 172, "pattern": ["design.B.teacher", "design.D.chai-b", "design.B.it-couple", "design.D.tailor-a"], "gap": 1.0, "max_depth": 18},
+    {"key": "f.bazaar-s-e", "street": "st.bazaar-south", "side": "right", "from": 8, "to": 172, "pattern": ["design.D.hardware-a", "design.B.it-couple", "design.D.closed-a"], "gap": 1.0, "max_depth": 18},
+    {"key": "f.pol-road-e", "street": "st.pol", "side": "right", "from": 0, "to": 768, "pattern": ["design.B.teacher", "design.C.rowhouse-pair", "design.B.it-couple"], "gap": 1.5, "max_depth": 24},
+    {"key": "f.pol-road-w", "street": "st.pol", "side": "left", "from": 0, "to": 768, "pattern": ["design.C.rowhouse-pair", "design.B.it-couple", "design.bungalow.finish"], "gap": 1.5, "max_depth": 24},
+    {"key": "f.mochi-w", "street": "st.mochi", "side": "left", "from": 6, "to": 364, "pattern": ["design.B.teacher", "design.C.rowhouse-pair", "design.bungalow.finish"], "gap": 1.5, "max_depth": 24},
+    {"key": "f.mochi-e", "street": "st.mochi", "side": "right", "from": 6, "to": 364, "pattern": ["design.C.rowhouse-pair", "design.B.it-couple"], "gap": 1.5, "max_depth": 24},
+    {"key": "f.vav-n", "street": "st.vav", "side": "left", "from": 0, "to": 604, "pattern": ["design.G.chawl-three", "design.E.arcade-flats", "design.E.arcade-flats"], "gap": 2, "max_depth": 33},
+    {"key": "f.vav-s", "street": "st.vav", "side": "right", "from": 0, "to": 604, "pattern": ["design.C.rowhouse-pair", "design.E.arcade-flats", "design.B.teacher"], "gap": 1.5, "max_depth": 24},
+    {"key": "f.mill-n", "street": "st.mill", "side": "left", "from": 0, "to": 604, "pattern": ["design.B.it-couple", "design.C.rowhouse-pair", "design.B.teacher"], "gap": 1.5, "max_depth": 24},
+    {"key": "f.mill-s", "street": "st.mill", "side": "right", "from": 0, "to": 604, "pattern": ["design.G.chawl-three"], "gap": 3, "max_depth": 33},
+    {"key": "f.chawl-w", "street": "st.chawl", "side": "left", "from": 0, "to": 140, "pattern": ["design.G.chawl-three"], "gap": 3, "max_depth": 33},
+    {"key": "f.chawl-e", "street": "st.chawl", "side": "right", "from": 0, "to": 140, "pattern": ["design.G.chawl-three"], "gap": 3, "max_depth": 33}
+  ],
+  "routes": [
+    {"key": "route.home-stepwell", "name": "Home to the Old Stepwell", "from": "slot.k.family-home", "to": "slot.k.old-stepwell"},
+    {"key": "route.home-kirana", "name": "Home to Patel Kirana", "from": "slot.k.family-home", "to": "slot.k.patel-kirana"},
+    {"key": "route.home-station", "name": "Home to the Crime-Data Station", "from": "slot.k.family-home", "to": "slot.k.crime-data-station"},
+    {"key": "route.home-ghat", "name": "Home to the Vav Ghat", "from": "slot.k.family-home", "to": "slot.k.ghat-vav"},
+    {"key": "route.station-ghat", "name": "Station to the Station Ghat", "from": "slot.k.crime-data-station", "to": "slot.k.ghat-station"},
+    {"key": "route.home-mill-chawl", "name": "Home to Mill Lines chawls", "from": "slot.k.family-home", "to": "@first:design.G.chawl-three"}
+  ]
+}

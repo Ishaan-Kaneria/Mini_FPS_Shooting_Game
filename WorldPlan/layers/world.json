@@ -1,0 +1,282 @@
+{
+  "_about": "Vara Basin world plan (M4), layers 1-5 of WORLD_ARCHITECTURE.md: relief, water, biomes, borders, roads/rail, settlements. Authored source: edit here, then run Tools/worldmap/run.sh. Positions are true world metres [x, z]. Keys are human handles; the stable ids live in ids.json (WORLD-006).",
+  "version": 1,
+  "basin": {"name": "Vara Basin", "planet": "Earth"},
+
+  "countries": [
+    {"key": "country.sura", "name": "Sura", "role": "home", "identity": "South Asian futurism, struggling", "colour": "#d9a05b"},
+    {"key": "country.veyra", "name": "Veyra", "role": "the global power", "identity": "elevated cities, robot industry, military reach", "colour": "#8fa3c8"},
+    {"key": "country.namar", "name": "Namar", "role": "maritime, commercial", "identity": "canals, floating markets, salt, beaches", "colour": "#6fb7a8"}
+  ],
+
+  "borders": [
+    {"key": "border.sura-veyra", "between": ["country.sura", "country.veyra"],
+     "points": [[-600, 12544], [-300, 10800], [300, 9200], [700, 7600], [500, 6200], [800, 4800], [1300, 3000], [1400, 800], [1500, -2500]]},
+    {"key": "border.sura-namar", "between": ["country.sura", "country.namar"],
+     "follows_river_from": [-1100, -7850],
+     "points": [[1500, -2500], [700, -4600], [-300, -6900], [-1100, -7850], [-700, -8300], [200, -8700], [1100, -8800]],
+     "maritime": [[1100, -8800], [1500, -10500], [2200, -12544]]},
+    {"key": "border.veyra-namar", "between": ["country.veyra", "country.namar"],
+     "points": [[1500, -2500], [4800, -3100], [8600, -3400], [12544, -2900]]}
+  ],
+  "country_seeds": {"_about": "One interior point per country; each country is the land region its borders and the map edge enclose round this point.",
+    "country.sura": [-8000, 0], "country.veyra": [6000, 4000], "country.namar": [6000, -5000]},
+
+  "sea": {
+    "key": "water.gulf-of-mira", "name": "Gulf of Mira", "level_m": 0,
+    "polygon": [[-6800, -12544], [-4600, -11300], [-2600, -10400], [-1200, -9700], [300, -9100], [1100, -8800],
+                [2000, -7400], [2900, -6200], [3900, -5200], [4800, -4800], [5900, -5000], [6700, -5800],
+                [7100, -6900], [7500, -8200], [8200, -8700], [9000, -8300], [9600, -7300], [10300, -6200],
+                [11200, -5300], [12000, -4900], [12544, -4800], [12544, -12544]]
+  },
+  "islands": [
+    {"key": "island.luma-north", "name": "Luma Islands (north)", "centre": [5200, -9800], "radius": [900, 480], "rotation_deg": 25, "height_m": 18},
+    {"key": "island.luma-south", "name": "Luma Islands (south)", "centre": [6300, -10900], "radius": [520, 340], "rotation_deg": -10, "height_m": 12}
+  ],
+  "reefs": [
+    {"key": "reef.black", "name": "Black Reef", "centre": [10200, -10600], "radius": [1500, 280], "rotation_deg": 20, "depth_m": 1.0}
+  ],
+
+  "relief": {
+    "_about": "Ridges: a spine with heights per vertex and a gaussian half-width. Hills: round bumps. Plateaus: raised flat-topped areas. All are added to the coastal rise before pads, water and grading; the slope cap is applied last.",
+    "ridges": [
+      {"key": "relief.frostline", "name": "Frostline Range", "width_m": 4300, "rough": true,
+       "points": [[-12544, 11000], [-8000, 11400], [-3000, 10800], [1500, 11500], [6000, 11000], [10000, 11800], [12544, 11300]],
+       "heights_m": [900, 1200, 1150, 1350, 1250, 1400, 1100]},
+      {"key": "relief.western-ranges", "name": "Kesar Ranges", "width_m": 1700, "rough": true,
+       "points": [[-11800, -6500], [-11000, -2500], [-10500, 2000], [-11000, 6500], [-11600, 9000]],
+       "heights_m": [200, 360, 420, 380, 500]},
+      {"key": "relief.ash-ridge", "name": "Ash Ridge", "width_m": 800, "rough": true,
+       "points": [[-500, 6600], [700, 5000], [2300, 2700]], "heights_m": [210, 180, 120]},
+      {"key": "relief.east-hills", "name": "East Pass hills", "width_m": 1500, "rough": true,
+       "points": [[12400, 2500], [12000, 5200], [12300, 8000]], "heights_m": [260, 330, 520]},
+      {"key": "relief.crown-west", "name": "Crown Hills (west)", "width_m": 900, "rough": true,
+       "points": [[-5600, 5400], [-4700, 6500], [-3600, 7700]], "heights_m": [90, 170, 220]},
+      {"key": "relief.crown-east", "name": "Crown Hills (east)", "width_m": 800, "rough": true,
+       "points": [[-2900, 5200], [-2200, 6200], [-1300, 7300]], "heights_m": [90, 150, 200]}
+    ],
+    "hills": [
+      {"key": "relief.kesar-hill", "name": "Kesar Hill", "centre": [-5450, 3050], "radius_m": 650, "height_m": 85, "after_pads": true},
+      {"key": "relief.red-hills", "name": "Red Hills", "centre": [3000, -3700], "radius_m": 1000, "height_m": 110},
+      {"key": "relief.quarry-hill", "name": "Old Quarry hill", "centre": [-9300, 700], "radius_m": 900, "height_m": 140}
+    ],
+    "plateaus": [
+      {"key": "relief.aroha-plateau", "name": "Aroha Plateau", "centre": [6200, 2600], "radius_m": 2600, "rise_m": 160, "edge_m": 900}
+    ]
+  },
+
+  "rivers": [
+    {"key": "river.vara", "name": "Vara", "outlet": "sea",
+     "_about": "Flows from Veyra's Frostline into Sura, through Crown Reservoir, Kesar and Vardhana, then forms the Sura-Namar border to the Gulf of Mira at Mira Port.",
+     "points": [
+       {"p": [2200, 10100], "level": 880, "half_width": 10},
+       {"p": [1600, 9900], "level": 800, "half_width": 12},
+       {"p": [600, 9600], "level": 660, "half_width": 14},
+       {"p": [-600, 9100], "level": 480, "half_width": 18},
+       {"p": [-1500, 8500], "level": 330, "half_width": 22},
+       {"p": [-2000, 7950], "level": 236, "half_width": 30},
+       {"p": [-2600, 7100], "level": 232, "half_width": 40},
+       {"p": [-3200, 6300], "level": 232, "half_width": 40},
+       {"p": [-3700, 5600], "level": 232, "half_width": 40},
+       {"p": [-3760, 5450], "level": 146, "half_width": 50},
+       {"p": [-3850, 4500], "level": 140, "half_width": 55},
+       {"p": [-3900, 3000], "level": 136, "half_width": 60},
+       {"p": [-3880, 1600], "level": 133, "half_width": 60},
+       {"p": [-3850, 900], "level": 132, "half_width": 60},
+       {"p": [-3800, 0], "level": 130, "half_width": 60},
+       {"p": [-3700, -1400], "level": 127, "half_width": 62},
+       {"p": [-3520, -2350], "level": 106, "half_width": 64},
+       {"p": [-3300, -3300], "level": 100, "half_width": 66},
+       {"p": [-2900, -5000], "level": 60, "half_width": 70},
+       {"p": [-2600, -6300], "level": 38, "half_width": 75},
+       {"p": [-1500, -7400], "level": 18, "half_width": 80},
+       {"p": [-700, -8300], "level": 9, "half_width": 90},
+       {"p": [200, -8700], "level": 3, "half_width": 110},
+       {"p": [1150, -8950], "level": 0, "half_width": 130}
+     ]},
+    {"key": "river.himra", "name": "Himra River", "outlet": "river.vara",
+     "points": [
+       {"p": [-8250, 9550], "level": 640, "half_width": 12},
+       {"p": [-8000, 9050], "level": 632, "half_width": 12},
+       {"p": [-7400, 8400], "level": 618, "half_width": 14},
+       {"p": [-6200, 7600], "level": 405, "half_width": 16},
+       {"p": [-4800, 7300], "level": 300, "half_width": 18},
+       {"p": [-3300, 6950], "level": 232, "half_width": 22}
+     ]}
+  ],
+  "lakes": [
+    {"key": "lake.crown-reservoir", "name": "Crown Reservoir", "level_m": 232, "depth_m": 14,
+     "outlets": [[-3700, 5600], [-3300, 6950], [-2000, 7950]],
+     "polygon": [[-3780, 5640], [-3350, 5900], [-2950, 6450], [-2450, 7150], [-2050, 7850], [-2250, 8050], [-2850, 7500],
+                 [-3350, 7100], [-3950, 6600], [-4150, 6100], [-4050, 5800]]},
+    {"key": "lake.himra", "name": "Himra Lake", "level_m": 680, "depth_m": 12,
+     "outlets": [[-8250, 9550]],
+     "polygon": [[-8250, 9550], [-8100, 9900], [-8400, 10300], [-8900, 10350], [-9100, 10000], [-8700, 9650]]}
+  ],
+  "dams": [
+    {"key": "dam.crown", "name": "Crown Dam", "at": [-3720, 5560], "length_m": 520, "crest_m": 236, "purpose": "hydro + irrigation"},
+    {"key": "dam.himra", "name": "Himra Hydro Dam", "at": [-8250, 9550], "length_m": 260, "crest_m": 684, "purpose": "hydro"}
+  ],
+
+  "biome_zones": [
+    {"key": "zone.kesar-dunes", "biome": "dunes", "polygon": [[-1000, 1500], [700, 1150], [1250, 3200], [200, 4300], [-1000, 3600]]},
+    {"key": "zone.east-dunes", "biome": "dunes", "polygon": [[2600, -1500], [4300, -1700], [4700, 300], [3200, 800]]},
+    {"key": "zone.salt-desert", "biome": "salt", "ellipse": {"centre": [1500, -900], "radius": [1700, 1100], "rotation_deg": 15}},
+    {"key": "zone.saren-pans", "biome": "salt_pans", "polygon": [[10500, -5500], [12500, -5000], [12500, -4400], [10600, -4900]]},
+    {"key": "zone.harit-farms", "biome": "farmland", "polygon": [[-5600, -2400], [-3500, -2000], [-3000, -4600], [-4600, -5000], [-5900, -4000]]},
+    {"key": "zone.vardhana-farms", "biome": "farmland", "polygon": [[-7000, -7000], [-4800, -7600], [-3600, -9200], [-6500, -9800], [-8600, -8400]]},
+    {"key": "zone.kesar-south-farms", "biome": "farmland", "polygon": [[-6900, -1500], [-5200, -1700], [-5300, -2300], [-7300, -2500]]},
+    {"key": "zone.mosswick-meadow", "biome": "meadow", "polygon": [[8200, 3600], [10400, 3600], [10500, 5200], [8300, 5300]]},
+    {"key": "zone.pine-bend-forest", "biome": "pine_forest", "polygon": [[-7600, 4700], [-5200, 4600], [-4800, 6200], [-6600, 7200], [-8300, 6300]]},
+    {"key": "zone.fir-vale-forest", "biome": "pine_forest", "polygon": [[5600, 7600], [9600, 7700], [9800, 9800], [6200, 10000]]},
+    {"key": "zone.elara-woods", "biome": "woodland", "polygon": [[2400, 6000], [4800, 5800], [5200, 8000], [2600, 8300]]},
+    {"key": "zone.vara-delta", "biome": "wetland", "polygon": [[-1600, -8200], [400, -7900], [1300, -8600], [300, -9200], [-1300, -9500]]},
+    {"key": "zone.luma-beach", "biome": "beach_resort", "polygon": [[7100, -6600], [8400, -6200], [9300, -7600], [8200, -8600], [7400, -8100]]}
+  ],
+
+  "settlements": [
+    {"key": "set.vardhana", "name": "Vardhana", "country": "country.sura", "rank": "capital", "centre": [-2700, -6300], "radius_m": 1900, "pad_m": 52, "max_tilt": 0.006,
+     "character": "riverfront, finance, elevated rail"},
+    {"key": "set.kesar", "name": "Kesar", "country": "country.sura", "rank": "city", "centre": [-4200, 1600], "radius_m": 2850, "pad_m": 140, "max_tilt": 0.004, "start": true,
+     "character": "start: dusty, tenements, solar yard, stepwell, childhood home", "plan": "kesar.json"},
+    {"key": "set.himra", "name": "Himra", "country": "country.sura", "rank": "city", "centre": [-7600, 8300], "radius_m": 1200, "pad_m": 640,
+     "character": "snow, cable cars, hydro, research"},
+    {"key": "set.pine-bend", "name": "Pine Bend", "country": "country.sura", "rank": "village", "centre": [-6300, 5400], "radius_m": 350, "pad_m": "auto"},
+    {"key": "set.harit", "name": "Harit", "country": "country.sura", "rank": "village", "centre": [-4100, -3200], "radius_m": 420, "pad_m": 112},
+    {"key": "set.dune-end", "name": "Dune End", "country": "country.sura", "rank": "village", "centre": [-300, -700], "radius_m": 330, "pad_m": "auto"},
+    {"key": "set.aroha", "name": "Aroha", "country": "country.veyra", "rank": "capital", "centre": [6200, 2600], "radius_m": 2100, "pad_m": "auto",
+     "character": "elevated city of the Supreme Leader, poverty beneath"},
+    {"key": "set.elara", "name": "Elara", "country": "country.veyra", "rank": "city", "centre": [3600, 7000], "radius_m": 1100, "pad_m": "auto",
+     "character": "medicine, universities, augmentation"},
+    {"key": "set.tovan", "name": "Tovan", "country": "country.veyra", "rank": "city", "centre": [9800, -900], "radius_m": 1500, "pad_m": "auto",
+     "character": "robot industry, freight, the spaceport"},
+    {"key": "set.fir-vale", "name": "Fir Vale", "country": "country.veyra", "rank": "village", "centre": [7600, 8900], "radius_m": 380, "pad_m": "auto"},
+    {"key": "set.east-pass", "name": "East Pass", "country": "country.veyra", "rank": "village", "centre": [11500, 6200], "radius_m": 350, "pad_m": "auto"},
+    {"key": "set.mosswick", "name": "Mosswick", "country": "country.veyra", "rank": "village", "centre": [9300, 4400], "radius_m": 380, "pad_m": "auto"},
+    {"key": "set.mira-port", "name": "Mira Port", "country": "country.namar", "rank": "capital", "centre": [1700, -7300], "radius_m": 1300, "pad_m": 5, "max_tilt": 0.004,
+     "character": "canals, floating markets"},
+    {"key": "set.luma", "name": "Luma", "country": "country.namar", "rank": "city", "centre": [8150, -7300], "radius_m": 950, "pad_m": "auto",
+     "character": "beaches, resorts, islands, underwater ruins"},
+    {"key": "set.saren", "name": "Saren", "country": "country.namar", "rank": "city", "centre": [11300, -4250], "radius_m": 850, "pad_m": "auto",
+     "character": "salt, desalination"},
+    {"key": "set.canal-gate", "name": "Canal Gate", "country": "country.namar", "rank": "village", "centre": [3300, -5300], "radius_m": 350, "pad_m": 5},
+    {"key": "set.reed-bank", "name": "Reed Bank", "country": "country.namar", "rank": "village", "centre": [-350, -7950], "radius_m": 320, "pad_m": 12},
+    {"key": "set.red-hills", "name": "Red Hills", "country": "country.namar", "rank": "village", "centre": [3700, -4000], "radius_m": 330, "pad_m": "auto"}
+  ],
+  "candidate_names": {
+    "_about": "Ishaan 2026-12-12: kept for future settlements or neighbourhoods; not placed.",
+    "names": ["Ranpur", "Neel Sar", "Ambar", "Devgarh"]
+  },
+
+  "landmarks": [
+    {"key": "lmk.crown-dam", "name": "Crown Dam", "kind": "dam", "at": [-3720, 5560], "country": "country.sura"},
+    {"key": "lmk.low-bridge", "name": "Low Bridge", "kind": "border bridge (floods)", "at": [-700, -8300]},
+    {"key": "lmk.salt-desert", "name": "Salt desert", "kind": "salt flat", "at": [1500, -900]},
+    {"key": "lmk.black-reef", "name": "Black Reef", "kind": "reef", "at": [10200, -10600]},
+    {"key": "lmk.north-relay", "name": "North Relay", "kind": "restricted relay station", "at": [1300, 11200], "restricted": true},
+    {"key": "lmk.ash-ridge-base", "name": "Ash Ridge Military Base", "kind": "military base", "at": [1700, 4300], "restricted": true},
+    {"key": "lmk.old-quarry", "name": "Old Quarry", "kind": "abandoned quarry", "at": [-9300, 700]},
+    {"key": "lmk.vara-intl", "name": "Vara International Airport", "kind": "airport", "at": [-7800, -4700]},
+    {"key": "lmk.mira-airport", "name": "Mira Airport", "kind": "airport", "at": [6100, -3800]},
+    {"key": "lmk.tovan-spaceport", "name": "Tovan Spaceport (orbital terminal)", "kind": "spaceport", "at": [11000, 1500], "restricted": true},
+    {"key": "lmk.himra-research", "name": "Himra Heights research station", "kind": "research station", "at": [-9600, 10900]},
+    {"key": "lmk.vara-tal", "name": "Vara Tal (source)", "kind": "glacial spring", "at": [2200, 10100]},
+    {"key": "lmk.underwater-ruins", "name": "Luma underwater ruins", "kind": "ruins (submerged)", "at": [6800, -9900]}
+  ],
+  "pads": [
+    {"key": "pad.vara-intl-runway", "kind": "runway", "from": [-9400, -5200], "to": [-6200, -5200], "width_m": 300, "level_m": "auto"},
+    {"key": "pad.mira-runway", "kind": "runway", "from": [4900, -3800], "to": [7300, -3800], "width_m": 260, "level_m": "auto"},
+    {"key": "pad.spaceport", "kind": "launch field", "centre": [11000, 1500], "radius_m": 700, "level_m": "auto"},
+    {"key": "pad.ash-ridge-base", "kind": "base", "centre": [1700, 4300], "radius_m": 380, "level_m": "auto"},
+    {"key": "pad.kesar-solar-yard", "kind": "solar yard", "centre": [-500, -1900], "radius_m": 520, "level_m": "auto"},
+    {"key": "pad.north-relay", "kind": "relay", "centre": [1300, 11200], "radius_m": 150, "level_m": "auto"},
+    {"key": "pad.himra-research", "kind": "research", "centre": [-9600, 10900], "radius_m": 180, "level_m": "auto"}
+  ],
+
+  "roads": [
+    {"key": "road.nh1", "name": "NH1 Basin Highway (Kesar - Aroha - East Pass)", "class": "highway",
+     "points": [[-1350, 1600], [-300, 1500], [1450, 1350], [3200, 1700], [4500, 2300], [6200, 2600], [7800, 3300], [9300, 4400], [10600, 5400], [11500, 6200], [12544, 6700]],
+     "edge_exit": "east: closed border to later regions"},
+    {"key": "road.nh2-north", "name": "NH2 Sura Spine (Himra - Pine Bend - Kesar)", "class": "highway",
+     "points": [[-7600, 8300], [-7300, 7300], [-6700, 6300], [-6300, 5400], [-6250, 4500], [-6215, 3615]]},
+    {"key": "road.nh2-south", "name": "NH2 Sura Spine (Kesar - Harit - Vardhana)", "class": "highway",
+     "points": [[-6215, -415], [-5400, -1600], [-4600, -2500], [-4100, -3200], [-3900, -4400], [-3500, -5600], [-3100, -6300]]},
+    {"key": "road.nh2-coast", "name": "NH2 (Vardhana - Mira Port)", "class": "highway",
+     "points": [[-2200, -6450], [-1200, -6800], [-400, -7050], [600, -7200], [1700, -7300]]},
+    {"key": "road.nh3", "name": "NH3 Gulf Highway (Mira Port - Tovan)", "class": "highway",
+     "points": [[1700, -7300], [2600, -6400], [3300, -5300], [4300, -4400], [5200, -3300], [6800, -2300], [8300, -1500], [9800, -900]]},
+    {"key": "road.luma", "name": "Luma Road", "class": "regional",
+     "points": [[4300, -4400], [5400, -4300], [6500, -4500], [7300, -5300], [7900, -6300], [8150, -7300]]},
+    {"key": "road.saren", "name": "Saren Road", "class": "regional",
+     "points": [[9800, -900], [10500, -2200], [11000, -3200], [11300, -4250]]},
+    {"key": "road.spaceport", "name": "Spaceport Road", "class": "restricted",
+     "points": [[9800, -900], [10500, 200], [11000, 1500]]},
+    {"key": "road.salt", "name": "Salt Road (Kesar - Dune End - Tovan)", "class": "regional",
+     "points": [[-2185, -415], [-1200, -600], [-300, -700], [600, -1700], [1800, -2150], [3300, -1300], [5200, -900], [7400, -1000], [8300, -1500]]},
+    {"key": "road.elara", "name": "Elara Road (Kesar - Ash Ridge - Elara - Fir Vale)", "class": "regional",
+     "points": [[-2185, 3615], [-1500, 4300], [-200, 4900], [1000, 5300], [2300, 6000], [3600, 7000], [5200, 7700], [6600, 8300], [7600, 8900]]},
+    {"key": "road.ash-base", "name": "Ash Ridge base access", "class": "restricted",
+     "points": [[1000, 5300], [1400, 4800], [1700, 4300]]},
+    {"key": "road.frostline", "name": "Frostline Road (Himra - Elara)", "class": "mountain",
+     "points": [[-7600, 8300], [-6400, 8600], [-4800, 8500], [-3300, 8700], [-1900, 8900], [-900, 9100], [400, 8700], [1800, 8000], [3000, 7600], [3600, 7000]]},
+    {"key": "road.north-relay", "name": "North Relay Road", "class": "restricted",
+     "points": [[1800, 8000], [2600, 8800], [2750, 9800], [2100, 10700], [1300, 11200]]},
+    {"key": "road.himra-research", "name": "Himra Heights road", "class": "mountain",
+     "points": [[-7600, 8300], [-8600, 8900], [-9400, 9900], [-9600, 10900]]},
+    {"key": "road.aroha-elara", "name": "Aroha - Elara road", "class": "regional",
+     "points": [[6200, 2600], [5600, 4200], [4600, 5600], [3600, 7000]]},
+    {"key": "road.aroha-tovan", "name": "Aroha - Tovan expressway", "class": "expressway",
+     "points": [[6200, 2600], [7600, 1400], [8800, 300], [9800, -900]]},
+    {"key": "road.vardhana-bridge", "name": "Vardhana Bridge Road (city centre)", "class": "arterial",
+     "points": [[-3100, -6300], [-2650, -6380], [-2200, -6450]]},
+    {"key": "road.vara-intl", "name": "Airport Road (Vardhana - Vara International)", "class": "highway",
+     "points": [[-3100, -6300], [-4600, -5700], [-6200, -4900], [-7800, -4700]]},
+    {"key": "road.vardhana-south", "name": "Vardhana South Road (to Low Bridge)", "class": "regional",
+     "points": [[-2900, -6900], [-2300, -7900], [-1500, -8500], [-700, -8300], [-200, -8050], [600, -7700], [1700, -7300]]},
+    {"key": "road.quarry", "name": "Quarry Road", "class": "regional",
+     "points": [[-7050, 1600], [-8000, 1300], [-9300, 700]]},
+    {"key": "road.mira-airport", "name": "Mira Airport Road", "class": "regional",
+     "points": [[5200, -3300], [5800, -3600], [6100, -3800]]},
+    {"key": "road.mosswick-east", "name": "Mosswick - Tovan road", "class": "regional",
+     "points": [[9300, 4400], [9900, 2600], [10400, 1000], [10500, 200]]},
+    {"key": "road.red-hills", "name": "Red Hills road", "class": "regional",
+     "points": [[3300, -5300], [3500, -4600], [3700, -4000], [3300, -1300]]}
+  ],
+  "rails": [
+    {"key": "rail.sura-main", "name": "Sura Main Line (Vardhana - Kesar Junction)", "class": "rail",
+     "points": [[-2300, -6000], [-2450, -4800], [-2700, -3300], [-2500, -1800], [-1900, -200], [-1850, 1000]]},
+    {"key": "rail.basin", "name": "Basin Line (Kesar Junction - Aroha - Tovan)", "class": "rail",
+     "points": [[-1850, 1000], [-1700, 2400], [-500, 2700], [1100, 2100], [2600, 1200], [4200, 1500], [5600, 2200], [6200, 2600], [7700, 1300], [8900, 100], [9600, -700]]},
+    {"key": "rail.coast", "name": "Coast Line (Vardhana - Mira Port - Tovan)", "class": "rail",
+     "points": [[-2300, -6000], [-1100, -6450], [400, -6800], [1700, -6800], [2700, -5900], [3700, -4900], [4600, -4200], [5900, -2900], [7500, -2000], [8800, -1200], [9600, -700]]},
+    {"key": "rail.vardhana-elevated", "name": "Vardhana Elevated Rail (city loop)", "class": "rail", "elevated": true,
+     "points": [[-4300, -5600], [-3200, -5200], [-1800, -5600], [-1300, -6700], [-2300, -7500], [-3700, -7300], [-4500, -6500], [-4300, -5600]]}
+  ],
+  "transit": [
+    {"key": "transit.himra-cable", "name": "Himra cable car", "mode": "cable car", "points": [[-7700, 8500], [-8800, 9800], [-9600, 10900]]},
+    {"key": "transit.gulf-ferry", "name": "Gulf ferry", "mode": "ferry", "points": [[1600, -8300], [3400, -8800], [5200, -9500], [6700, -9300], [7600, -7800]]},
+    {"key": "transit.island-ferry", "name": "Island ferry", "mode": "ferry", "points": [[7600, -7800], [6600, -10500]]}
+  ],
+  "bridges": [
+    {"key": "bridge.frostline", "name": "Frostline Bridge", "at": [-667, 9064], "kind": "mountain arch"},
+    {"key": "bridge.himra-river", "name": "Himra River Bridge", "at": [-7361, 8368], "kind": "city"},
+    {"key": "bridge.vardhana-1", "name": "Vardhana Bridge", "at": [-2600, -6400], "kind": "city"},
+    {"key": "bridge.low", "name": "Low Bridge", "at": [-700, -8300], "kind": "low causeway (floods; border)"}
+  ],
+  "border_crossings": [
+    {"key": "xing.ash-gate", "name": "Ash Gate (NH1)", "at": [1400, 1360]},
+    {"key": "xing.elara-pass", "name": "Elara Pass", "at": [700, 5200]},
+    {"key": "xing.frostline", "name": "Frostline post", "at": [300, 8750]},
+    {"key": "xing.salt-road", "name": "Salt Road post", "at": [1489, -2145]},
+    {"key": "xing.mira-north", "name": "Mira North (NH2)", "at": [-450, -7050]},
+    {"key": "xing.low-bridge", "name": "Low Bridge customs", "at": [-700, -8300]},
+    {"key": "xing.gulf-head", "name": "Gulf Head post (NH3)", "at": [4950, -3200]},
+    {"key": "xing.saren", "name": "Saren post", "at": [10900, -3150]},
+    {"key": "xing.red-hills", "name": "Red Hills post", "at": [3350, -2850]},
+    {"key": "xing.basin-rail", "name": "Basin Line border (rail)", "at": [1350, 1980]},
+    {"key": "xing.coast-rail", "name": "Coast Line border (rail)", "at": [-450, -6600]},
+    {"key": "xing.coast-rail-east", "name": "Coast Line border (rail, Veyra)", "at": [5595, -3163]},
+    {"key": "xing.nh3-veyra", "name": "NH3 Veyra post", "at": [5200, -3300]},
+    {"key": "xing.relay", "name": "North Relay checkpoint", "at": [-100, 9000]}
+  ]
+}

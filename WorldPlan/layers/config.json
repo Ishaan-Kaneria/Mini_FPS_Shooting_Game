@@ -1,0 +1,95 @@
+{
+  "_about": "M4 world plan settings. Every number the map tool uses lives here or in the other layer files (ARCH-003), never in Tools/worldmap code.",
+  "version": 1,
+  "seed": 230012,
+  "units": "metres; x east, z north; basin centre = (0, 0) (WORLD_ARCHITECTURE.md 'Coordinates and grids')",
+  "grid": {
+    "origin_m": -12544,
+    "extent_m": 25088,
+    "playable_half_m": 12500,
+    "cell_m": 128,
+    "tile_m": 256,
+    "region_m": 1024,
+    "_source": "DECISIONS.md 2026-12-06 and 2026-12-12: 128 m generation cells, 256 m streaming tiles"
+  },
+  "terrain": {
+    "preview_sample_m": 32,
+    "final_sample_m": 8,
+    "max_slope_deg": 26,
+    "_slope_source": "CLAUDE.md 'Terrain and arenas': slopes capped at 26 degrees (a vehicle is planned)",
+    "coastal_rise_m": 150,
+    "coastal_rise_scale_m": 4500,
+    "coastal_plain_grade": 0.06,
+    "sea_floor_grade": 0.012,
+    "sea_max_depth_m": 40,
+    "noise": [
+      {
+        "wavelength_m": 2400,
+        "amplitude_m": 22
+      },
+      {
+        "wavelength_m": 800,
+        "amplitude_m": 7
+      },
+      {
+        "wavelength_m": 260,
+        "amplitude_m": 1.5
+      }
+    ],
+    "mountain_roughness": 0.3,
+    "river_bank_freeboard_m": 2.0,
+    "river_bank_grade": 0.28,
+    "levee_grade": 0.3,
+    "lake_rim_band_m": 150,
+    "pad_relief_kept": 0.15,
+    "snow_line_m": 1000,
+    "treeline_m": 1150,
+    "pad_max_tilt": 0.035,
+    "coastal_plain_belt_m": 6000
+  },
+  "grades": {
+    "_about": "Maximum longitudinal grade by road or rail class, checked on the graded profile.",
+    "expressway": 0.05,
+    "highway": 0.06,
+    "regional": 0.08,
+    "mountain": 0.1,
+    "restricted": 0.1,
+    "arterial": 0.06,
+    "collector": 0.08,
+    "street": 0.08,
+    "lane": 0.1,
+    "rail": 0.025,
+    "max_fill_m": 12,
+    "max_cut_m": 20,
+    "_structures": "Beyond max_fill_m of fill a road or railway becomes a viaduct; beyond max_cut_m of cut, a tunnel. Neither is stamped into the ground."
+  },
+  "road_widths_m": {
+    "expressway": 30,
+    "highway": 22,
+    "regional": 12,
+    "mountain": 9,
+    "restricted": 8,
+    "arterial": 24,
+    "collector": 14,
+    "street": 12,
+    "lane": 8,
+    "rail": 14
+  },
+  "kesar": {
+    "ring_max_diameter_m": 6000,
+    "_ring_source": "Ishaan 2026-12-12: provisional maximum ring-road diameter 6 km",
+    "industry_residential_buffer_m": 250,
+    "riverfront_access_max_gap_m": 250
+  },
+  "neighbourhood": {
+    "walk_raster_m": 1.0,
+    "crossing_max_spacing_m": 150,
+    "max_walk_detour_ratio": 2.2
+  },
+  "checks": {
+    "min_settlement_spacing_m": 1500,
+    "settlement_max_mean_slope_deg": 6,
+    "bridge_match_m": 220,
+    "border_crossing_match_m": 300
+  }
+}

@@ -247,3 +247,7 @@ Tools/Cloud/cloud.local.conf
 /Assets/FPSKit_Generated/BuildingTest.meta
 /Assets/FPSKit_Generated/ShopTest/
 /Assets/FPSKit_Generated/ShopTest.meta
+
+# World map tool (M4): its own Python environment
+/Tools/worldmap/.venv/
+/Tools/worldmap/__pycache__/

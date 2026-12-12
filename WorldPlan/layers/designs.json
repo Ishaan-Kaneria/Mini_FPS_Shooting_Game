@@ -1,0 +1,65 @@
+{
+  "_about": "Design contracts for the M4 plan (WORLD-005). A type is a design; a variant is a fit-out of the same shell, so it shares the type's contract footprint. Footprint (plot) comes from the type's approved layout.json; entrances and stateful part ids come from the inspection manifest (the designs' own data, never retyped here). Local frame: x across the plot, y away from the street, street toward -y, origin = front boundary centre.",
+  "version": 1,
+  "manifest": "Assets/FPSKit_Generated/Inspection/Source/manifest.json",
+  "types": [
+    {"key": "design.D_ShopHouse", "name": "D Shop-House (dukaan below, ghar above)", "kind": "shop-house", "use": "commercial",
+     "layout": "BuildingApproval/KesarBuildingSet_v1/D_ShopHouse/PLANS/layout.json", "storeys": 3, "height_limit_m": 12.5,
+     "roof": "terrace", "terraced": true,
+     "variants": [
+       {"key": "design.D.kirana-patel", "manifest": "kirana_proto", "parts_from": "D_ShopHouse_kirana_b", "name": "Patel Kirana (Kirana v3, playable)"},
+       {"key": "design.D.kirana-b", "manifest": "D_ShopHouse_kirana_b", "name": "Kirana B"},
+       {"key": "design.D.chai-a", "manifest": "D_ShopHouse_chai_a", "name": "Chai stall A"},
+       {"key": "design.D.chai-b", "manifest": "D_ShopHouse_chai_b", "name": "Chai stall B"},
+       {"key": "design.D.cloth-a", "manifest": "D_ShopHouse_cloth_a", "name": "Cloth shop"},
+       {"key": "design.D.cloth-ambika", "manifest": "D_home_ambika_cloth", "name": "Ambika cloth shop and home"},
+       {"key": "design.D.electronics-a", "manifest": "D_ShopHouse_electronics_a", "name": "Electronics shop"},
+       {"key": "design.D.electronics-vani", "manifest": "D_home_vani_electronics", "name": "Vani electronics shop and home"},
+       {"key": "design.D.hardware-a", "manifest": "D_ShopHouse_hardware_a", "name": "Hardware shop"},
+       {"key": "design.D.pharmacy-a", "manifest": "D_ShopHouse_pharmacy_a", "name": "Pharmacy"},
+       {"key": "design.D.stationery-a", "manifest": "D_ShopHouse_stationery_a", "name": "Stationery shop"},
+       {"key": "design.D.sweets-a", "manifest": "D_ShopHouse_sweets_a", "name": "Sweet mart"},
+       {"key": "design.D.tailor-a", "manifest": "D_ShopHouse_tailor_a", "name": "Tailor"},
+       {"key": "design.D.closed-a", "manifest": "D_ShopHouse_closed_a", "parts_from": "D_ShopHouse_cloth_a", "name": "Closed shop (shared type)"}
+     ]},
+    {"key": "design.E_ArcadeBlock", "name": "E Arcade Block (shops below, flats above)", "kind": "arcade", "use": "commercial",
+     "layout": "BuildingApproval/KesarBuildingSet_v1/E_ArcadeBlock/PLANS/layout.json", "storeys": 3, "height_limit_m": 12.5, "roof": "terrace", "terraced": true,
+     "variants": [{"key": "design.E.arcade-flats", "manifest": "E_home_arcade_flats", "name": "Arcade Block (flats upstairs)"}]},
+    {"key": "design.F_PolKhadki", "name": "F Pol Khadki (three pol houses round a gated court)", "kind": "pol-house", "use": "residential",
+     "layout": "BuildingApproval/KesarBuildingSet_v1/F_PolKhadki/PLANS/layout.json", "storeys": 2, "height_limit_m": 9.5, "roof": "terrace", "terraced": true,
+     "variants": [{"key": "design.F.pol-house2", "manifest": "F_home_pol_house2", "name": "Pol Khadki (house 2 furnished)"}]},
+    {"key": "design.G_MillChawl", "name": "G Mill Chawl (workers' tenement round a court)", "kind": "chawl", "use": "residential",
+     "layout": "BuildingApproval/KesarBuildingSet_v1/G_MillChawl/PLANS/layout.json", "storeys": 3, "height_limit_m": 12.5, "roof": "terrace", "terraced": false,
+     "variants": [{"key": "design.G.chawl-three", "manifest": "G_home_chawl_three", "name": "Mill Chawl (W1, E3, W5 furnished)"}]},
+    {"key": "design.C_RowHouses", "name": "C Row Houses", "kind": "row-houses", "use": "residential",
+     "layout": "BuildingApproval/KesarBuildingSet_v1/C_RowHouses/PLANS/layout.json", "storeys": 2, "height_limit_m": 9.5, "roof": "terrace", "terraced": false,
+     "variants": [{"key": "design.C.rowhouse-pair", "manifest": "C_home_rowhouse_pair", "name": "Row Houses (units 1 and 2 furnished)"}]},
+    {"key": "design.B_TwoBedHouse", "name": "B Two-Bed House", "kind": "house", "use": "residential",
+     "layout": "BuildingApproval/KesarBuildingSet_v1/B_TwoBedHouse/PLANS/layout.json", "storeys": 2, "height_limit_m": 9.5, "roof": "terrace", "terraced": false,
+     "variants": [
+       {"key": "design.B.teacher", "manifest": "B_home_teacher", "name": "Two-Bed House: the teacher"},
+       {"key": "design.B.it-couple", "manifest": "B_home_it_couple", "name": "Two-Bed House: the IT couple"}
+     ]},
+    {"key": "design.KesarBungalow", "name": "Kesar Bungalow", "kind": "bungalow", "use": "residential",
+     "layout": "BuildingApproval/KesarBungalow_v2/PLANS/layout.json", "storeys": 2, "height_limit_m": 10.0, "roof": "terrace", "terraced": false,
+     "variants": [{"key": "design.bungalow.finish", "manifest": "KesarBungalow_finish", "name": "Kesar Bungalow (finished copy)"}]},
+    {"key": "design.KesarCrimeDataStation", "name": "Kesar Crime-Data Station", "kind": "police station", "use": "civic",
+     "layout": "BuildingApproval/KesarCrimeDataStation_v1/PLANS/layout.json", "storeys": 2, "height_limit_m": 11.0, "roof": "terrace", "terraced": false,
+     "approved": "2026-12-10 finish pass approved, frozen (DECISIONS.md)",
+     "variants": [{"key": "design.station.crime-data", "manifest": "KesarCrimeDataStation", "name": "Crime-Data Station (police)"}]}
+  ],
+  "placeholders": {
+    "_about": "Slot kinds with no design yet. Each such slot is secured and shows the WORLD-004 placeholder (fenced, walkable plot with a sign; the sign text comes from WORLD-004's placeholder_text parameter).",
+    "kinds": [
+      {"key": "design.none.stepwell", "kind": "stepwell", "name": "Old Stepwell"},
+      {"key": "design.none.ghat", "kind": "ghat", "name": "Ghat steps"},
+      {"key": "design.none.shrine", "kind": "shrine", "name": "Shrine"},
+      {"key": "design.none.playground", "kind": "playground", "name": "Playground"},
+      {"key": "design.none.school", "kind": "school", "name": "School"},
+      {"key": "design.none.ruin", "kind": "ruin", "name": "Ruin"},
+      {"key": "design.none.parking", "kind": "parking", "name": "Parking and auto stand"},
+      {"key": "design.none.utility", "kind": "utility", "name": "Water ATM and public toilet"},
+      {"key": "design.none.development", "kind": "development", "name": "Development plot"}
+    ]
+  }
+}

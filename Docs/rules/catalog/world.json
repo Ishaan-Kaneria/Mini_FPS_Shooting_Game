@@ -99,8 +99,8 @@
   {
     "id": "WORLD-005",
     "title": "Design contract",
-    "revision": 1,
-    "approval": "proposed",
+    "revision": 2,
+    "approval": "approved",
     "implementation": "none",
     "testing": "none",
     "milestone": "G3",
@@ -114,14 +114,15 @@
     "questions": [],
     "evidence": [],
     "changes": [
-      "r1 2026-12-12 from Suggested 2026-12-12 (foundation session)"
+      "r1 2026-12-12 from Suggested 2026-12-12 (foundation session)",
+      "r2 2026-12-12 approved: Ishaan approved all suggestions, 2026-12-12"
     ]
   },
   {
     "id": "WORLD-006",
     "title": "Stable IDs are never reused",
-    "revision": 1,
-    "approval": "proposed",
+    "revision": 2,
+    "approval": "approved",
     "implementation": "none",
     "testing": "none",
     "milestone": "foundation",
@@ -135,14 +136,15 @@
     "questions": [],
     "evidence": [],
     "changes": [
-      "r1 2026-12-12 from Suggested 2026-12-12 (foundation session)"
+      "r1 2026-12-12 from Suggested 2026-12-12 (foundation session)",
+      "r2 2026-12-12 approved: Ishaan approved all suggestions, 2026-12-12"
     ]
   },
   {
     "id": "WORLD-007",
     "title": "State lives on the placement, not the design",
-    "revision": 1,
-    "approval": "proposed",
+    "revision": 2,
+    "approval": "approved",
     "implementation": "none",
     "testing": "none",
     "milestone": "M2",
@@ -158,7 +160,8 @@
     "questions": [],
     "evidence": [],
     "changes": [
-      "r1 2026-12-12 from Suggested 2026-12-12 (foundation session)"
+      "r1 2026-12-12 from Suggested 2026-12-12 (foundation session)",
+      "r2 2026-12-12 approved: Ishaan approved all suggestions, 2026-12-12"
     ]
   }
 ]

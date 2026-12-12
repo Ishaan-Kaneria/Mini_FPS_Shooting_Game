@@ -93,8 +93,8 @@
   {
     "id": "FAMILY-005",
     "title": "Missing person",
-    "revision": 1,
-    "approval": "proposed",
+    "revision": 3,
+    "approval": "approved",
     "implementation": "none",
     "testing": "none",
     "milestone": "later",
@@ -109,12 +109,12 @@
       "days_before_report": "TBD"
     },
     "example": "After 3 game days, a wife files a missing-person report.",
-    "questions": [
-      "Your rulebook defers discovery mechanics. Keep this as a placeholder for later?"
-    ],
+    "questions": [],
     "evidence": [],
     "changes": [
-      "r1 2026-12-12 from Suggested 2026-12-12 (foundation session)"
+      "r1 2026-12-12 from Suggested 2026-12-12 (foundation session)",
+      "r2 2026-12-12 approved: Ishaan approved all suggestions, 2026-12-12",
+      "r3 2026-12-12 Approved as a placeholder for later discovery mechanics"
     ]
   }
 ]

@@ -93,8 +93,8 @@
   {
     "id": "NPC-005",
     "title": "Player and NPC are the same kind of record",
-    "revision": 1,
-    "approval": "proposed",
+    "revision": 2,
+    "approval": "approved",
     "implementation": "none",
     "testing": "none",
     "milestone": "M3",
@@ -108,7 +108,8 @@
     "questions": [],
     "evidence": [],
     "changes": [
-      "r1 2026-12-12 from Suggested 2026-12-12 (foundation session)"
+      "r1 2026-12-12 from Suggested 2026-12-12 (foundation session)",
+      "r2 2026-12-12 approved: Ishaan approved all suggestions, 2026-12-12"
     ]
   }
 ]

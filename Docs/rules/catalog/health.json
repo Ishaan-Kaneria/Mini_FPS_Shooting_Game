@@ -29,7 +29,7 @@
   {
     "id": "HEALTH-002",
     "title": "Sleep-debt penalty",
-    "revision": 1,
+    "revision": 2,
     "approval": "approved",
     "implementation": "none",
     "testing": "none",
@@ -40,24 +40,24 @@
     ],
     "source": "Handwritten notes 2026-12-12, page 'Health stats'",
     "when": "A day ends with less than the minimum sleep.",
-    "rule": "For the next day the character's health, walking and running speed and other activity rates are 10% lower. Each further day short of sleep adds another 10%.",
+    "rule": "For the next day the character's health, walking and running speed and other activity rates are 10% lower. Each further day short of sleep adds another 10%. Each full night's sleep afterwards removes 20% of the penalty (double the rate it built up) until none is left.",
     "parameters": {
       "penalty_per_short_day": 0.1,
-      "stacks": true
+      "stacks": true,
+      "recovery_per_good_night": 0.2
     },
-    "example": "Three short days in a row: 30% slower.",
-    "questions": [
-      "Does one full night clear the whole penalty, or one 10% step per good night?"
-    ],
+    "example": "Three short days: 30% slower. Then two good nights: 10%, then 0%.",
+    "questions": [],
     "evidence": [],
     "changes": [
-      "r1 2026-12-12 from Handwritten notes 2026-12-12, page 'Health stats'"
+      "r1 2026-12-12 from Handwritten notes 2026-12-12, page 'Health stats'",
+      "r2 2026-12-12 Ishaan: double recovery, 20% per good night"
     ]
   },
   {
     "id": "HEALTH-003",
     "title": "Collapse from sleep debt",
-    "revision": 1,
+    "revision": 2,
     "approval": "approved",
     "implementation": "none",
     "testing": "none",
@@ -68,43 +68,69 @@
     ],
     "source": "Handwritten notes 2026-12-12, page 'Health stats'",
     "when": "The 10th short-sleep day in a row ends.",
-    "rule": "The character collapses and wakes at the nearest hospital, and the treatment is charged (ECONOMY.md 'Death').",
+    "rule": "The character collapses and wakes at the nearest hospital with a bill for the treatment. It is not a death: no carried cash is lost.",
     "parameters": {
       "collapse_after_short_days": 10
     },
     "example": "A player who keeps skipping sleep wakes in the Kesar clinic with a bill.",
     "questions": [
-      "Your note says 'died / wakes at hospital'. Is it a death (carried cash share lost) or a collapse (treatment charge only)?",
       "Do NPCs collapse too, or do their schedules always give them enough sleep?"
     ],
     "evidence": [],
     "changes": [
-      "r1 2026-12-12 from Handwritten notes 2026-12-12, page 'Health stats'"
+      "r1 2026-12-12 from Handwritten notes 2026-12-12, page 'Health stats'",
+      "r2 2026-12-12 Ishaan: a hospital visit with a bill, not a death"
     ]
   },
   {
     "id": "HEALTH-004",
     "title": "Sleeping, then closing the game",
-    "revision": 1,
+    "revision": 2,
     "approval": "approved",
     "implementation": "none",
     "testing": "none",
     "milestone": "M3",
     "owner": "health",
     "depends_on": [
-      "TIME-002"
+      "TIME-002",
+      "HEALTH-001"
     ],
     "source": "Handwritten notes 2026-12-12, page 'Health stats'",
     "when": "The player is asleep when the game is closed.",
-    "rule": "On reopening the character has woken up at the same place; the location does not change.",
+    "rule": "Sleep continues while the game is closed. On reopening the character has woken up at the same place; the location does not change, and the time asleep counts towards HEALTH-001.",
     "parameters": {},
     "example": "Asleep in the bungalow bedroom, quit, reopen: awake in the same bed.",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-12 from Handwritten notes 2026-12-12, page 'Health stats'",
+      "r2 2026-12-12 Follows Ishaan's answer that the clock runs while closed"
+    ]
+  },
+  {
+    "id": "HEALTH-005",
+    "title": "Being away is safe rest",
+    "revision": 1,
+    "approval": "proposed",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "M3",
+    "owner": "health",
+    "depends_on": [
+      "TIME-002",
+      "HEALTH-001"
+    ],
+    "source": "Suggested 2026-12-12 after TIME-002 (clock runs while closed)",
+    "when": "The game is closed while the character is awake.",
+    "rule": "Time away counts as safe rest at the same place: it meets HEALTH-001's sleep need and causes no sleep debt, collapse, hunger or harm. The world still moves on (food expires, schedules run).",
+    "parameters": {},
+    "example": "Closed for one real day (12 game days) while standing in the bazaar: reopen rested, in the same spot.",
     "questions": [
-      "On reopening, does the clock jump to the planned wake-up time and count as a full night's sleep?"
+      "Without this, one real day away (12 game days) always ends in a sleep collapse and a hospital bill. Approve, or should the character be moved home while away?"
     ],
     "evidence": [],
     "changes": [
-      "r1 2026-12-12 from Handwritten notes 2026-12-12, page 'Health stats'"
+      "r1 2026-12-12 Suggested 2026-12-12 after TIME-002 (clock runs while closed)"
     ]
   }
 ]

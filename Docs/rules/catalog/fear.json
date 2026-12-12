@@ -50,7 +50,7 @@
   {
     "id": "FEAR-003",
     "title": "Fear-based reactions",
-    "revision": 1,
+    "revision": 2,
     "approval": "approved",
     "implementation": "none",
     "testing": "none",
@@ -64,10 +64,13 @@
     "rule": "Depending on fear it becomes cautious, stops, avoids, moves away, runs, or seeks safety.",
     "parameters": {},
     "example": "A low-fear shopper keeps distance; a high-fear one runs.",
-    "questions": [],
+    "questions": [
+      "Police and gang members read profiles too. Should they be exempt from fleeing (police act, gangs may respect or challenge)?"
+    ],
     "evidence": [],
     "changes": [
-      "r1 2026-12-12 from Rulebook v1.0 §8"
+      "r1 2026-12-12 from Rulebook v1.0 §8",
+      "r2 2026-12-12 Question on who feels fear"
     ]
   },
   {
@@ -115,8 +118,8 @@
   {
     "id": "FEAR-006",
     "title": "Old crimes weigh less",
-    "revision": 1,
-    "approval": "proposed",
+    "revision": 2,
+    "approval": "approved",
     "implementation": "none",
     "testing": "none",
     "milestone": "later",
@@ -133,7 +136,8 @@
     "questions": [],
     "evidence": [],
     "changes": [
-      "r1 2026-12-12 from Suggested 2026-12-12 (foundation session)"
+      "r1 2026-12-12 from Suggested 2026-12-12 (foundation session)",
+      "r2 2026-12-12 approved: Ishaan approved all suggestions, 2026-12-12"
     ]
   }
 ]

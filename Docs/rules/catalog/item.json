@@ -23,7 +23,7 @@
   {
     "id": "ITEM-002",
     "title": "Food and drinks expire",
-    "revision": 1,
+    "revision": 2,
     "approval": "approved",
     "implementation": "none",
     "testing": "none",
@@ -35,15 +35,18 @@
     ],
     "source": "Handwritten notes 2026-12-12, page 'Sound-based robots / zombies' (objects)",
     "when": "A food or drink item is made, bought or checked.",
-    "rule": "Each copy records its game date of manufacture and its expiry date.",
-    "parameters": {},
-    "example": "A milk packet bought on day 3 expires on day 6.",
+    "rule": "Each copy records its game date of manufacture and its expiry date. Eating or drinking an expired item makes the eater ill: their health drops.",
+    "parameters": {
+      "expired_health_loss": "TBD"
+    },
+    "example": "Milk bought on day 3 expires on day 6; drinking it on day 8 costs health.",
     "questions": [
-      "What happens past expiry: it cannot be eaten, it makes the eater ill, or it disappears?"
+      "How much health, and does it grow with how long the item is past expiry? Does illness last (slower recovery) or is it one hit?"
     ],
     "evidence": [],
     "changes": [
-      "r1 2026-12-12 from Handwritten notes 2026-12-12, page 'Sound-based robots / zombies' (objects)"
+      "r1 2026-12-12 from Handwritten notes 2026-12-12, page 'Sound-based robots / zombies' (objects)",
+      "r2 2026-12-12 Ishaan: expired food makes the eater ill (health reduced)"
     ]
   },
   {

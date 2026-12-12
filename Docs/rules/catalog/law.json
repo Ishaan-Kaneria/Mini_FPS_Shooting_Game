@@ -2,7 +2,7 @@
   {
     "id": "LAW-001",
     "title": "Witness radius",
-    "revision": 1,
+    "revision": 2,
     "approval": "approved",
     "implementation": "none",
     "testing": "none",
@@ -17,10 +17,13 @@
       "radius_centre": "attacker"
     },
     "example": "A bystander 9 m from the shooter counts even if the victim is farther; one 11 m away does not.",
-    "questions": [],
+    "questions": [
+      "Only fatal attacks are covered. Should a witnessed assault, robbery or shooting that does not kill also create a (lesser) record?"
+    ],
     "evidence": [],
     "changes": [
-      "r1 2026-12-12 from rulebook v1.0 (renumbered: the morning draft's LAW-001 had the same meaning)"
+      "r1 2026-12-12 from rulebook v1.0 (renumbered: the morning draft's LAW-001 had the same meaning)",
+      "r2 2026-12-12 Question on scope"
     ]
   },
   {
@@ -230,8 +233,8 @@
   {
     "id": "LAW-011",
     "title": "A sent report cannot be undone",
-    "revision": 1,
-    "approval": "proposed",
+    "revision": 2,
+    "approval": "approved",
     "implementation": "none",
     "testing": "none",
     "milestone": "later",
@@ -247,14 +250,15 @@
     "questions": [],
     "evidence": [],
     "changes": [
-      "r1 2026-12-12 from Suggested 2026-12-12 (foundation session)"
+      "r1 2026-12-12 from Suggested 2026-12-12 (foundation session)",
+      "r2 2026-12-12 approved: Ishaan approved all suggestions, 2026-12-12"
     ]
   },
   {
     "id": "LAW-012",
     "title": "Any person can be an offender",
-    "revision": 1,
-    "approval": "proposed",
+    "revision": 2,
+    "approval": "approved",
     "implementation": "none",
     "testing": "none",
     "milestone": "later",
@@ -272,7 +276,8 @@
     ],
     "evidence": [],
     "changes": [
-      "r1 2026-12-12 from Suggested 2026-12-12 (foundation session)"
+      "r1 2026-12-12 from Suggested 2026-12-12 (foundation session)",
+      "r2 2026-12-12 approved: Ishaan approved all suggestions, 2026-12-12"
     ]
   }
 ]

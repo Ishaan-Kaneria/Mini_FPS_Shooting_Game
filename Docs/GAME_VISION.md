@@ -66,7 +66,7 @@ Later: other regions and planets by spacecraft (Tovan's orbital terminal); inter
   know only what they could know.
 - **Health and growth:** fitness from exercise, skills from use, injuries that matter. Futuristic abilities (camouflage,
   short teleport, enhanced hearing...) are modular and data-driven, and concepts until approved.
-- **Time:** a shared world clock (60 real minutes per game day, configurable), schedules, shifts, markets, salaries,
+- **Time:** a shared world clock (120 real minutes per game day, configurable; keeps running while the game is closed, TIME-001/002), schedules, shifts, markets, salaries,
   rent, weather, and events (a flood closes a border bridge; buses re-route; shops run short). The world moves on while
   the player is elsewhere.
 

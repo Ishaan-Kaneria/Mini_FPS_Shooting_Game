@@ -212,8 +212,8 @@
   {
     "id": "ARCH-011",
     "title": "Systems talk through events",
-    "revision": 1,
-    "approval": "proposed",
+    "revision": 2,
+    "approval": "approved",
     "implementation": "none",
     "testing": "none",
     "milestone": "foundation",
@@ -229,14 +229,15 @@
     "questions": [],
     "evidence": [],
     "changes": [
-      "r1 2026-12-12 from Suggested 2026-12-12 (foundation session)"
+      "r1 2026-12-12 from Suggested 2026-12-12 (foundation session)",
+      "r2 2026-12-12 approved: Ishaan approved all suggestions, 2026-12-12"
     ]
   },
   {
     "id": "ARCH-012",
     "title": "Time-based state is computed, not ticked",
-    "revision": 1,
-    "approval": "proposed",
+    "revision": 2,
+    "approval": "approved",
     "implementation": "none",
     "testing": "none",
     "milestone": "foundation",
@@ -252,14 +253,15 @@
     "questions": [],
     "evidence": [],
     "changes": [
-      "r1 2026-12-12 from Suggested 2026-12-12 (foundation session)"
+      "r1 2026-12-12 from Suggested 2026-12-12 (foundation session)",
+      "r2 2026-12-12 approved: Ishaan approved all suggestions, 2026-12-12"
     ]
   },
   {
     "id": "ARCH-013",
     "title": "Rule numbers have one source",
-    "revision": 1,
-    "approval": "proposed",
+    "revision": 2,
+    "approval": "approved",
     "implementation": "none",
     "testing": "none",
     "milestone": "foundation",
@@ -275,14 +277,15 @@
     "questions": [],
     "evidence": [],
     "changes": [
-      "r1 2026-12-12 from Suggested 2026-12-12 (foundation session)"
+      "r1 2026-12-12 from Suggested 2026-12-12 (foundation session)",
+      "r2 2026-12-12 approved: Ishaan approved all suggestions, 2026-12-12"
     ]
   },
   {
     "id": "ARCH-014",
     "title": "Secrets stay on the host",
-    "revision": 1,
-    "approval": "proposed",
+    "revision": 2,
+    "approval": "approved",
     "implementation": "none",
     "testing": "none",
     "milestone": "foundation",
@@ -299,7 +302,8 @@
     "questions": [],
     "evidence": [],
     "changes": [
-      "r1 2026-12-12 from Suggested 2026-12-12 (foundation session)"
+      "r1 2026-12-12 from Suggested 2026-12-12 (foundation session)",
+      "r2 2026-12-12 approved: Ishaan approved all suggestions, 2026-12-12"
     ]
   }
 ]

@@ -30,7 +30,8 @@ Set 2026-12-12 on Ishaan's instruction. Changed only on his instruction.
    (`WORLD_ARCHITECTURE.md` "Designs, placements and slots").
 5. **Scope guard (PROTOTYPE-004/005):** only the first-playable list is built now; other rules are recorded, not built,
    until he has evaluated the first one or two playable versions.
-6. After touching the catalogue: `python3 Tools/check-game-rules.py --write`; it must pass before a commit.
+6. Change rules with `python3 Tools/rules.py` (`impact ID` first, then `set`/`approve`/`retire`/`add` with `-m WHY`):
+   it logs the revision, regenerates the index and undoes a refused edit. `python3 Tools/check-game-rules.py` must pass before a commit.
 
 ## Docs map (read only what the task needs)
 

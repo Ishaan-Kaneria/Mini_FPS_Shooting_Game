@@ -23,7 +23,7 @@
   {
     "id": "IDENTITY-002",
     "title": "Public profile contents",
-    "revision": 1,
+    "revision": 2,
     "approval": "approved",
     "implementation": "none",
     "testing": "none",
@@ -37,10 +37,13 @@
     "rule": "It may show name, identity, earnings, criminal record, recorded kill count, weapons owned, prison sentences, total time in prison and other approved information.",
     "parameters": {},
     "example": "A profile shows 2 recorded kills and 14 days served.",
-    "questions": [],
+    "questions": [
+      "Anyone can read anyone else's earnings on sight. Intended, or should earnings be private like the selected witness?"
+    ],
     "evidence": [],
     "changes": [
-      "r1 2026-12-12 from Rulebook v1.0 §5"
+      "r1 2026-12-12 from Rulebook v1.0 §5",
+      "r2 2026-12-12 Question on privacy"
     ]
   },
   {

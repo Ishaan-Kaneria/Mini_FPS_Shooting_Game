@@ -272,7 +272,7 @@ records. They refine data layer 6 ("building records"):
 
 ## Simulation and time (summary; detail in `CHARACTERS.md`)
 
-One world clock, authoritative on the host (60 real minutes per game day, configurable). Background simulation is
+One world clock, authoritative on the host (120 real minutes per game day, configurable; keeps running while the game is closed, TIME-001/002). Background simulation is
 event-scheduled ("next thing at time T") and advanced by elapsed time, never ticked per frame off-screen.
 
 ## Save v2

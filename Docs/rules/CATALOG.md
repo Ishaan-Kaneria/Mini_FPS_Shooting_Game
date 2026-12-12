@@ -29,6 +29,14 @@ his three note pages of the same day and his approved 2026-12-10 crime decision.
 
 ## Everyday operations
 
+Use `python3 Tools/rules.py` (stdlib only). It bumps the revision, writes the dated `changes` line, regenerates the
+index, and undoes the whole edit if the checker refuses it, so a half-made change cannot be left behind:
+`show ID`, `impact ID` (every rule that depends on it, directly or not: read this **before** changing a rule),
+`approve|disable|retire ID... -m WHY`, `set ID field=value parameters.NAME=value questions-=N -m WHY`,
+`add PREFIX title=... owner=... milestone=... when=... rule=... example=... -m WHY` (next free ID, proposed).
+Hand edits of the JSON are allowed but must follow the same steps:
+
+
 - **Add:** append to the domain's file with the next unused number, `revision` 1, `changes` `["r1 <date> <why>"]`.
   New domain: a new `<prefix>.json` (and a new owner system in the checker's `OWNERS`, if needed).
 - **Edit:** change the text or parameter, `revision` + 1, add an `rN <date> <what>` line.

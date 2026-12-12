@@ -92,7 +92,7 @@
   {
     "id": "POLICE-005",
     "title": "Prison",
-    "revision": 1,
+    "revision": 2,
     "approval": "approved",
     "implementation": "none",
     "testing": "none",
@@ -108,10 +108,13 @@
       "sentence_rules": "TBD"
     },
     "example": "A second offence earns a longer sentence.",
-    "questions": [],
+    "questions": [
+      "With the clock running while the game is closed, a prisoner could close the game and serve the sentence offline. Allowed, or does a sentence count only while playing?"
+    ],
     "evidence": [],
     "changes": [
-      "r1 2026-12-12 from Rulebook v1.0 §7"
+      "r1 2026-12-12 from Rulebook v1.0 §7",
+      "r2 2026-12-12 Question raised by TIME-002"
     ]
   },
   {

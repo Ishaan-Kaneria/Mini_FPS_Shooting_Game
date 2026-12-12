@@ -67,7 +67,7 @@
   {
     "id": "VILLAIN-004",
     "title": "Different senses",
-    "revision": 1,
+    "revision": 2,
     "approval": "approved",
     "implementation": "none",
     "testing": "none",
@@ -76,15 +76,14 @@
     "depends_on": [],
     "source": "Rulebook v1.0 §9",
     "when": "A gang member with a different sense is placed.",
-    "rule": "Some members are blind and hunt by sound, with their own behaviour. Detail deferred.",
+    "rule": "Some members are blind and hunt by sound: the sound-based robots and zombies of his notes. They exist in some parts of the world, with their own behaviour. Detail deferred.",
     "parameters": {},
     "example": "Running can alert a blind enemy; a quiet player one metre away draws no reaction from closeness alone.",
-    "questions": [
-      "Your notes page is titled 'Sound-based robots / zombies'. Are the blind hunters robots or zombies, as in the 2200 vision's robotic sound-hunters?"
-    ],
+    "questions": [],
     "evidence": [],
     "changes": [
-      "r1 2026-12-12 from Rulebook v1.0 §9"
+      "r1 2026-12-12 from Rulebook v1.0 §9",
+      "r2 2026-12-12 Ishaan: yes, the sound-based robots/zombies, in some parts of the world"
     ]
   }
 ]

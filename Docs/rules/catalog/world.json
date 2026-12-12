@@ -73,7 +73,7 @@
   {
     "id": "WORLD-004",
     "title": "Reserve a place before the design exists",
-    "revision": 1,
+    "revision": 2,
     "approval": "approved",
     "implementation": "none",
     "testing": "none",
@@ -85,7 +85,7 @@
     ],
     "source": "Handwritten notes 2026-12-12, page 'Laws on world'",
     "when": "A location is wanted for a design that is not built yet.",
-    "rule": "The location is allocated as a slot with its footprint, entrances and kind. The world shows a placeholder: a walkable, fenced plot with a sign. Roads, navigation and neighbours are built around the slot as if the design were there. Filling the slot later is a WORLD-002 swap.",
+    "rule": "The location is allocated as a slot with its footprint, entrances and kind. The world shows a placeholder: a walkable, fenced plot with a sign. The slot is secured: nothing else may use that land (no other building, road, tree, prop, parked vehicle or generated scatter), and a check refuses anything placed inside it. Roads, navigation and neighbours are built around the slot as if the design were there. Filling the slot later is a WORLD-002 swap.",
     "parameters": {
       "placeholder_text": "{name} - coming soon"
     },
@@ -93,7 +93,8 @@
     "questions": [],
     "evidence": [],
     "changes": [
-      "r1 2026-12-12 from Handwritten notes 2026-12-12, page 'Laws on world'"
+      "r1 2026-12-12 from Handwritten notes 2026-12-12, page 'Laws on world'",
+      "r2 2026-12-12 Ishaan: a reserved slot is secured; nothing else may use its land"
     ]
   },
   {

@@ -168,7 +168,7 @@ edit the JSON and regenerate. Process: `CATALOG.md`.
 | WORLD-001 | 1 | Edit one design in isolation | approved | none | none | G3 | world | WORLD-005 |
 | WORLD-002 | 1 | Replace a design in place | approved | none | none | G3 | world | WORLD-005, WORLD-006, WORLD-007 |
 | WORLD-003 | 1 | Edit duplicates all at once or one by one | approved | none | none | G3 | world | WORLD-006 |
-| WORLD-004 | 1 | Reserve a place before the design exists | approved | none | none | G3 | world | WORLD-002, WORLD-005 |
+| WORLD-004 | 2 | Reserve a place before the design exists | approved | none | none | G3 | world | WORLD-002, WORLD-005 |
 | WORLD-005 | 2 | Design contract | approved | none | none | G3 | world | - |
 | WORLD-006 | 2 | Stable IDs are never reused | approved | none | none | foundation | world | - |
 | WORLD-007 | 2 | State lives on the placement, not the design | approved | none | none | M2 | save | WORLD-006 |

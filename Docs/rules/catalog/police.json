@@ -46,7 +46,7 @@
   {
     "id": "POLICE-003",
     "title": "Police response",
-    "revision": 1,
+    "revision": 2,
     "approval": "approved",
     "implementation": "none",
     "testing": "none",
@@ -55,15 +55,14 @@
     "depends_on": [],
     "source": "Rulebook v1.0 §7",
     "when": "A criminal incident is reported.",
-    "rule": "Police respond: pursue, apprehend and take the offender into custody.",
+    "rule": "Police respond to reported incidents: pursue, apprehend and take the offender into custody. This grows out of the existing wanted stars and police (2026-11-11), not a replacement.",
     "parameters": {},
     "example": "A patrol car arrives and officers chase the offender.",
-    "questions": [
-      "The level-mode wanted stars and police (2026-11-11) already exist. Should this grow out of them, or replace them?"
-    ],
+    "questions": [],
     "evidence": [],
     "changes": [
-      "r1 2026-12-12 from Rulebook v1.0 §7"
+      "r1 2026-12-12 from Rulebook v1.0 §7",
+      "r2 2026-12-12 Ishaan: grow out of the existing wanted level and police"
     ]
   },
   {
@@ -92,7 +91,7 @@
   {
     "id": "POLICE-005",
     "title": "Prison",
-    "revision": 2,
+    "revision": 3,
     "approval": "approved",
     "implementation": "none",
     "testing": "none",
@@ -103,18 +102,21 @@
     ],
     "source": "Rulebook v1.0 §7",
     "when": "An offender is captured.",
-    "rule": "They may go to prison; the sentence depends on history, severity and other approved rules.",
+    "rule": "A captured offender goes to prison. The sentence depends on the crime, history and severity, and is kept short (around half a game day for a base offence) so it is felt, not tedious. Only the player's own playing time counts towards it: closing the game pauses the sentence, even though the world clock keeps running.",
     "parameters": {
-      "sentence_rules": "TBD"
+      "base_sentence_game_days": 0.5,
+      "counts": "playing time only",
+      "sentence_rules": "TBD per crime"
     },
     "example": "A second offence earns a longer sentence.",
     "questions": [
-      "With the clock running while the game is closed, a prisoner could close the game and serve the sentence offline. Allowed, or does a sentence count only while playing?"
+      "What can a prisoner do while serving (walk the yard, work, talk), or is it a wait?"
     ],
     "evidence": [],
     "changes": [
       "r1 2026-12-12 from Rulebook v1.0 §7",
-      "r2 2026-12-12 Question raised by TIME-002"
+      "r2 2026-12-12 Question raised by TIME-002",
+      "r3 2026-12-12 Ishaan: only playing time counts; short sentences (~0.5 game day) varying by crime"
     ]
   },
   {

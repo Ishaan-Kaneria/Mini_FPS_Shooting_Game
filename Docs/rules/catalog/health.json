@@ -2,14 +2,15 @@
   {
     "id": "HEALTH-001",
     "title": "Minimum sleep",
-    "revision": 1,
+    "revision": 2,
     "approval": "approved",
     "implementation": "none",
     "testing": "none",
     "milestone": "M3",
     "owner": "health",
     "depends_on": [
-      "TIME-001"
+      "TIME-001",
+      "TIME-003"
     ],
     "source": "Handwritten notes 2026-12-12, page 'Health stats'",
     "when": "A game day ends for a player or an NPC.",
@@ -17,13 +18,12 @@
     "parameters": {
       "minimum_sleep_game_hours": 6
     },
-    "example": "With a 2-hour day, 6 game hours is 30 real minutes; offline, going to bed skips that time.",
-    "questions": [
-      "Co-op sleep is still open (MULTIPLAYER.md decision 2): time skips only when everyone sleeps?"
-    ],
+    "example": "With a 2-hour day, 6 game hours is 30 real minutes. Time is never skipped (TIME-003): the player sleeps in real time, or sleeps and closes the game (HEALTH-004).",
+    "questions": [],
     "evidence": [],
     "changes": [
-      "r1 2026-12-12 from Handwritten notes 2026-12-12, page 'Health stats'"
+      "r1 2026-12-12 from Handwritten notes 2026-12-12, page 'Health stats'",
+      "r2 2026-12-12 Ishaan: no time skip for sleep, offline or co-op; replaces MULTIPLAYER.md decision 2"
     ]
   },
   {
@@ -57,7 +57,7 @@
   {
     "id": "HEALTH-003",
     "title": "Collapse from sleep debt",
-    "revision": 2,
+    "revision": 3,
     "approval": "approved",
     "implementation": "none",
     "testing": "none",
@@ -68,18 +68,17 @@
     ],
     "source": "Handwritten notes 2026-12-12, page 'Health stats'",
     "when": "The 10th short-sleep day in a row ends.",
-    "rule": "The character collapses and wakes at the nearest hospital with a bill for the treatment. It is not a death: no carried cash is lost.",
+    "rule": "The character, player or NPC, collapses and wakes at the nearest hospital with a bill for the treatment. It is not a death: no carried cash is lost.",
     "parameters": {
       "collapse_after_short_days": 10
     },
     "example": "A player who keeps skipping sleep wakes in the Kesar clinic with a bill.",
-    "questions": [
-      "Do NPCs collapse too, or do their schedules always give them enough sleep?"
-    ],
+    "questions": [],
     "evidence": [],
     "changes": [
       "r1 2026-12-12 from Handwritten notes 2026-12-12, page 'Health stats'",
-      "r2 2026-12-12 Ishaan: a hospital visit with a bill, not a death"
+      "r2 2026-12-12 Ishaan: a hospital visit with a bill, not a death",
+      "r3 2026-12-12 Ishaan: NPCs follow the same sleep and health rules as players"
     ]
   },
   {
@@ -110,8 +109,8 @@
   {
     "id": "HEALTH-005",
     "title": "Being away is safe rest",
-    "revision": 1,
-    "approval": "proposed",
+    "revision": 3,
+    "approval": "approved",
     "implementation": "none",
     "testing": "none",
     "milestone": "M3",
@@ -125,12 +124,39 @@
     "rule": "Time away counts as safe rest at the same place: it meets HEALTH-001's sleep need and causes no sleep debt, collapse, hunger or harm. The world still moves on (food expires, schedules run).",
     "parameters": {},
     "example": "Closed for one real day (12 game days) while standing in the bazaar: reopen rested, in the same spot.",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-12 Suggested 2026-12-12 after TIME-002 (clock runs while closed)",
+      "r2 2026-12-12 approved: Ishaan approved",
+      "r3 2026-12-12 Approved as written"
+    ]
+  },
+  {
+    "id": "HEALTH-006",
+    "title": "Waking a sleeping NPC",
+    "revision": 2,
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "later",
+    "owner": "health",
+    "depends_on": [
+      "HEALTH-001",
+      "HEALTH-002"
+    ],
+    "source": "Ishaan 2026-12-12",
+    "when": "Someone wakes a sleeping NPC.",
+    "rule": "Sleeping NPCs can be woken. On waking, the NPC either responds or goes back to sleep, depending on its health (sleep debt, illness, injury). NPCs follow the same sleep and health rules as players.",
+    "parameters": {},
+    "example": "A rested shopkeeper woken at night answers the door; an exhausted one turns over and sleeps on.",
     "questions": [
-      "Without this, one real day away (12 game days) always ends in a sleep collapse and a hospital bill. Approve, or should the character be moved home while away?"
+      "Does the woken NPC also read the waker's profile (FEAR-002), so a known killer at the bedside frightens it?"
     ],
     "evidence": [],
     "changes": [
-      "r1 2026-12-12 Suggested 2026-12-12 after TIME-002 (clock runs while closed)"
+      "r1 2026-12-12 Ishaan 2026-12-12",
+      "r2 2026-12-12 approved: Ishaan's own rule"
     ]
   }
 ]

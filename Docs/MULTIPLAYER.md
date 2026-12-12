@@ -107,10 +107,9 @@ Pending requests are idempotent, so a purchase resent after reconnecting never c
 world, so the same rules apply. For now each world keeps its own progress (above); a portable layer, if he approves one
 later, would carry a revision counter so the newer copy wins and nothing is counted twice.
 
-**Shared world time and sleeping.** One clock on the host. Time only accelerates when **every** connected player agrees
-(all in a bed, or a vote). Sleeping alone in co-op restores energy over a short real-time rest without skipping the
-world's time. Offline, sleep skips directly. Background simulation advances by elapsed time, so a skip costs the same
-as no skip (`WORLD_ARCHITECTURE.md` "Simulation").
+**Shared world time and sleeping.** One clock on the host. **Time never accelerates, skips, stops or runs backwards**,
+offline or in co-op (his decision 2026-12-12, TIME-002/003): sleep takes real time (6 game hours = 30 real minutes), or
+the player sleeps and closes the game (HEALTH-004). Background simulation advances by elapsed time (`WORLD_ARCHITECTURE.md` "Simulation").
 
 **Independent player saves.** Each device keeps: its profile (PlayerId, settings), the worlds it hosts (full world
 saves), and its portable characters. A guest never writes the host's world; the host never writes a guest's files
@@ -309,6 +308,6 @@ capped at 12 characters.
 ## Decisions for Ishaan
 
 1. ~~Portable characters~~: decided 2026-12-06, progress stays with its world for now; portability reviewed later.
-2. Sleep in co-op: time skips only when everyone sleeps. Agree?
+2. Sleep in co-op: **decided 2026-12-12**: time never skips (TIME-003).
 3. Reconnect grace: 3 minutes, body frozen and safe. Agree?
 4. Relay needs his Unity Cloud project linked (Multiplayer Services package added then). M1.5 does not need it.

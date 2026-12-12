@@ -23,7 +23,7 @@
   {
     "id": "ITEM-002",
     "title": "Food and drinks expire",
-    "revision": 2,
+    "revision": 3,
     "approval": "approved",
     "implementation": "none",
     "testing": "none",
@@ -35,24 +35,27 @@
     ],
     "source": "Handwritten notes 2026-12-12, page 'Sound-based robots / zombies' (objects)",
     "when": "A food or drink item is made, bought or checked.",
-    "rule": "Each copy records its game date of manufacture and its expiry date. Eating or drinking an expired item makes the eater ill: their health drops.",
+    "rule": "Each copy records its game date of manufacture and its expiry date. Eating or drinking an expired item costs 2% of health per item of x grams.",
     "parameters": {
-      "expired_health_loss": "TBD"
+      "expired_health_loss": 0.02,
+      "per_item_grams": "x (TBD)"
     },
     "example": "Milk bought on day 3 expires on day 6; drinking it on day 8 costs health.",
     "questions": [
-      "How much health, and does it grow with how long the item is past expiry? Does illness last (slower recovery) or is it one hit?"
+      "What is x: one serving (e.g. 100 g), or the item's own weight so a 1 kg bag costs more than a 50 g biscuit?",
+      "Can expired food reduce health to zero (then the hospital, HEALTH-003), or does it stop at a floor?"
     ],
     "evidence": [],
     "changes": [
       "r1 2026-12-12 from Handwritten notes 2026-12-12, page 'Sound-based robots / zombies' (objects)",
-      "r2 2026-12-12 Ishaan: expired food makes the eater ill (health reduced)"
+      "r2 2026-12-12 Ishaan: expired food makes the eater ill (health reduced)",
+      "r3 2026-12-12 Ishaan: 2% health per expired item of x grams"
     ]
   },
   {
     "id": "ITEM-003",
     "title": "Drinks spoil fast outside a fridge",
-    "revision": 1,
+    "revision": 2,
     "approval": "approved",
     "implementation": "none",
     "testing": "none",
@@ -63,17 +66,18 @@
     ],
     "source": "Handwritten notes 2026-12-12, page 'Sound-based robots / zombies' (objects)",
     "when": "A drink is stored anywhere other than a fridge.",
-    "rule": "It spoils faster than in a fridge.",
+    "rule": "Outside a fridge, a drink spoils at twice its fridge rate.",
     "parameters": {
-      "outside_fridge_spoil_multiplier": "TBD"
+      "outside_fridge_spoil_multiplier": 2
     },
-    "example": "Milk left on a table expires in hours; in the fridge it keeps for days.",
+    "example": "Milk that keeps 4 days in the fridge keeps 2 days on the table.",
     "questions": [
-      "How much faster? Does it apply to all drinks or only perishable ones (milk, juice), not sealed water?"
+      "All drinks, or only perishable ones (milk, juice), not sealed water?"
     ],
     "evidence": [],
     "changes": [
-      "r1 2026-12-12 from Handwritten notes 2026-12-12, page 'Sound-based robots / zombies' (objects)"
+      "r1 2026-12-12 from Handwritten notes 2026-12-12, page 'Sound-based robots / zombies' (objects)",
+      "r2 2026-12-12 Ishaan: double the rate outside the fridge"
     ]
   }
 ]

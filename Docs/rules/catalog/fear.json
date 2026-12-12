@@ -50,7 +50,7 @@
   {
     "id": "FEAR-003",
     "title": "Fear-based reactions",
-    "revision": 2,
+    "revision": 3,
     "approval": "approved",
     "implementation": "none",
     "testing": "none",
@@ -61,16 +61,15 @@
     ],
     "source": "Rulebook v1.0 §8",
     "when": "An NPC is afraid.",
-    "rule": "Depending on fear it becomes cautious, stops, avoids, moves away, runs, or seeks safety.",
+    "rule": "Only ordinary NPCs react with fear: depending on fear they become cautious, stop, avoid, move away, run, or seek safety. Police, villains and human players never flee like NPCs.",
     "parameters": {},
     "example": "A low-fear shopper keeps distance; a high-fear one runs.",
-    "questions": [
-      "Police and gang members read profiles too. Should they be exempt from fleeing (police act, gangs may respect or challenge)?"
-    ],
+    "questions": [],
     "evidence": [],
     "changes": [
       "r1 2026-12-12 from Rulebook v1.0 §8",
-      "r2 2026-12-12 Question on who feels fear"
+      "r2 2026-12-12 Question on who feels fear",
+      "r3 2026-12-12 Ishaan: police, villains and other players do not run like NPCs"
     ]
   },
   {

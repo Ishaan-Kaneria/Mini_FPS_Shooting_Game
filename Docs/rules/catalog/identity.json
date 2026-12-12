@@ -23,7 +23,7 @@
   {
     "id": "IDENTITY-002",
     "title": "Public profile contents",
-    "revision": 2,
+    "revision": 3,
     "approval": "approved",
     "implementation": "none",
     "testing": "none",
@@ -34,16 +34,18 @@
     ],
     "source": "Rulebook v1.0 §5",
     "when": "A profile is read.",
-    "rule": "It may show name, identity, earnings, criminal record, recorded kill count, weapons owned, prison sentences, total time in prison and other approved information.",
+    "rule": "It shows name, identity, criminal record and crime data, recorded kill count, weapons owned, prison sentences and time served, location, health and other approved information. Earnings are hidden.",
     "parameters": {},
     "example": "A profile shows 2 recorded kills and 14 days served.",
     "questions": [
-      "Anyone can read anyone else's earnings on sight. Intended, or should earnings be private like the selected witness?"
+      "Location: the place they live (home address), or where they are right now on a map, even out of sight?",
+      "Which other affairs: job, household, relationships?"
     ],
     "evidence": [],
     "changes": [
       "r1 2026-12-12 from Rulebook v1.0 §5",
-      "r2 2026-12-12 Question on privacy"
+      "r2 2026-12-12 Question on privacy",
+      "r3 2026-12-12 Ishaan: earnings hidden; crime data, location, health and other affairs shown"
     ]
   },
   {

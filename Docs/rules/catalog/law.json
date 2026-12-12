@@ -2,7 +2,7 @@
   {
     "id": "LAW-001",
     "title": "Witness radius",
-    "revision": 2,
+    "revision": 3,
     "approval": "approved",
     "implementation": "none",
     "testing": "none",
@@ -17,13 +17,12 @@
       "radius_centre": "attacker"
     },
     "example": "A bystander 9 m from the shooter counts even if the victim is farther; one 11 m away does not.",
-    "questions": [
-      "Only fatal attacks are covered. Should a witnessed assault, robbery or shooting that does not kill also create a (lesser) record?"
-    ],
+    "questions": [],
     "evidence": [],
     "changes": [
       "r1 2026-12-12 from rulebook v1.0 (renumbered: the morning draft's LAW-001 had the same meaning)",
-      "r2 2026-12-12 Question on scope"
+      "r2 2026-12-12 Question on scope",
+      "r3 2026-12-12 Answered by the new LAW-013"
     ]
   },
   {
@@ -52,7 +51,7 @@
   {
     "id": "LAW-003",
     "title": "Automatic wireless report",
-    "revision": 1,
+    "revision": 2,
     "approval": "approved",
     "implementation": "none",
     "testing": "none",
@@ -63,13 +62,14 @@
     ],
     "source": "Rulebook v1.0 §6",
     "when": "An NPC witnesses a killing.",
-    "rule": "Their wireless device reports it immediately to the nearest police station; nobody walks to the station.",
+    "rule": "Their wireless device reports it immediately to the nearest police station, automatically including the offender's name and location; nobody walks to the station.",
     "parameters": {},
     "example": "The report reaches the station in the same moment.",
     "questions": [],
     "evidence": [],
     "changes": [
-      "r1 2026-12-12 from Rulebook v1.0 §6"
+      "r1 2026-12-12 from Rulebook v1.0 §6",
+      "r2 2026-12-12 Ishaan: the report gives the criminal's name and location automatically"
     ]
   },
   {
@@ -186,7 +186,7 @@
   {
     "id": "LAW-009",
     "title": "Sound gives a location, never an identity",
-    "revision": 1,
+    "revision": 2,
     "approval": "approved",
     "implementation": "none",
     "testing": "none",
@@ -202,11 +202,12 @@
     "parameters": {},
     "example": "A gunshot behind a wall brings a patrol to the house, but no name goes on a record.",
     "questions": [
-      "This settles LAW-002's 'walls and sound later' with your 2026-12-10 decision. Still what you want?"
+      "You said reports carry the name and location automatically. For a killing only HEARD through a wall (not seen), should the name be sent too? That reverses the 2026-12-10 rule (sound = location only); it stays until you confirm."
     ],
     "evidence": [],
     "changes": [
-      "r1 2026-12-12 from DECISIONS.md 2026-12-10 (approved, Crime-Data Station)"
+      "r1 2026-12-12 from DECISIONS.md 2026-12-10 (approved, Crime-Data Station)",
+      "r2 2026-12-12 Asked again: his answer may reverse the 2026-12-10 decision"
     ]
   },
   {
@@ -256,7 +257,36 @@
   },
   {
     "id": "LAW-012",
-    "title": "Any person can be an offender",
+    "title": "NPC offenders follow the law, villains do not",
+    "revision": 3,
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "later",
+    "owner": "crime",
+    "depends_on": [
+      "LAW-001",
+      "VILLAIN-001"
+    ],
+    "source": "Suggested 2026-12-12 (foundation session)",
+    "when": "An NPC (gang member, villain, bodyguard) kills someone.",
+    "rule": "An ordinary NPC who kills is under the same witness, record and police rules as a player. Important villains (VILLAIN-001) are above the law: their crimes create no records and the police do not pursue them.",
+    "parameters": {},
+    "example": "A gang killing in the bazaar seen by a shopkeeper creates a record against the gang member.",
+    "questions": [
+      "Are their bodyguards and gang members above the law too, or only the villains themselves?",
+      "Can a player who kills a villain be charged for it?"
+    ],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-12 from Suggested 2026-12-12 (foundation session)",
+      "r2 2026-12-12 approved: Ishaan approved all suggestions, 2026-12-12",
+      "r3 2026-12-12 Ishaan: villains are ahead of the law"
+    ]
+  },
+  {
+    "id": "LAW-013",
+    "title": "Non-fatal crimes make lesser records",
     "revision": 2,
     "approval": "approved",
     "implementation": "none",
@@ -264,20 +294,22 @@
     "milestone": "later",
     "owner": "crime",
     "depends_on": [
-      "LAW-001"
+      "LAW-001",
+      "LAW-005",
+      "POLICE-004"
     ],
-    "source": "Suggested 2026-12-12 (foundation session)",
-    "when": "An NPC (gang member, villain, bodyguard) kills someone.",
-    "rule": "The same witness, record and police rules apply as for a player.",
-    "parameters": {},
-    "example": "A gang killing in the bazaar seen by a shopkeeper creates a record against the gang member.",
-    "questions": [
-      "Do mission villains and their bodyguards follow the same law, or are they protected by the story?"
-    ],
+    "source": "Ishaan 2026-12-12: yes, sentences vary as per the crime",
+    "when": "A witness sees an assault, robbery or shooting that does not kill.",
+    "rule": "The same witness and report rules apply (LAW-001 to LAW-007) and create a record of lower severity. Sentences vary with the crime.",
+    "parameters": {
+      "severity_table": "TBD"
+    },
+    "example": "A witnessed mugging records a robbery and earns a shorter sentence than a killing.",
+    "questions": [],
     "evidence": [],
     "changes": [
-      "r1 2026-12-12 from Suggested 2026-12-12 (foundation session)",
-      "r2 2026-12-12 approved: Ishaan approved all suggestions, 2026-12-12"
+      "r1 2026-12-12 Ishaan 2026-12-12: yes, sentences vary as per the crime",
+      "r2 2026-12-12 approved: Ishaan 2026-12-12"
     ]
   }
 ]

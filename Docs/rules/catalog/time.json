@@ -51,8 +51,8 @@
   {
     "id": "TIME-003",
     "title": "The clock never runs backwards",
-    "revision": 1,
-    "approval": "proposed",
+    "revision": 3,
+    "approval": "approved",
     "implementation": "none",
     "testing": "none",
     "milestone": "M3",
@@ -62,17 +62,17 @@
     ],
     "source": "Suggested 2026-12-12 after TIME-002 (clock runs while closed)",
     "when": "The game reopens and measures the time it was closed.",
-    "rule": "Elapsed time comes from the device clock but can never be negative: if the device clock moved backwards, no time passes. Each world keeps its own last-seen time; in co-op the host's world decides.",
+    "rule": "Game time is continuous, like real time: it never stops, never skips and never runs backwards. Elapsed time comes from the device clock; if the device clock moved backwards, no time passes. There is no cap on a long absence. Each world keeps its own last-seen time; in co-op the host's world decides.",
     "parameters": {
-      "max_catch_up_game_days": "TBD"
+      "max_catch_up_game_days": "none"
     },
     "example": "Setting the phone's date back a week does not rewind the world or refund anything.",
-    "questions": [
-      "Should a very long absence be capped (e.g. a real month = 360 game days)? A cap keeps catch-up fast on phones; no cap is more honest."
-    ],
+    "questions": [],
     "evidence": [],
     "changes": [
-      "r1 2026-12-12 Suggested 2026-12-12 after TIME-002 (clock runs while closed)"
+      "r1 2026-12-12 Suggested 2026-12-12 after TIME-002 (clock runs while closed)",
+      "r2 2026-12-12 approved: Ishaan approved",
+      "r3 2026-12-12 Ishaan: time is continuous, never stops, skips or runs backwards; no cap"
     ]
   }
 ]

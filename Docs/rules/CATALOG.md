@@ -1,24 +1,56 @@
-# Kesar game rules
+# Game rule catalogue: the foundation
 
-Read the [people](catalog/people.json), [law](catalog/law.json) and [encounter](catalog/encounters.json) records. Design status and delivery status are independent. The initial records capture Ishaan’s 12 December 2026 brief. Existing gameplay implementation has not been audited against these examples.
+Every game rule (what the game does) lives here, one record per rule, in `catalog/<domain>.json`. The readable overview
+is the generated [`RULES_INDEX.md`](RULES_INDEX.md) (all rules, every tunable number in one table, all open
+questions). Engineering rules (how it is built) stay in `CLAUDE.md`. Set up 2026-12-12 from Ishaan's rulebook v1.0,
+his three note pages of the same day and his approved 2026-12-10 crime decision.
 
-## First playable milestone
+## Who decides
 
-Build one walkable Kesar neighbourhood with the player and residents following simple routes. Revisit the law and household simulation after playtesting the first one or two prototype versions. For now, record new ideas here as design decisions.
+- **Ishaan approves.** A session may add `proposed` rules and questions. Changing an approved rule's meaning,
+  disabling or retiring it needs his words in that conversation; record it as a revision and one `DECISIONS.md` line.
+- A conflict between a rule and anything else (code, another doc, another rule) is raised with him, never settled
+  silently. Until he answers, the approved rule stands.
 
-## Maintaining the catalogue
+## A record
 
-Append a record to its domain with the next unused ID, revision 1, one trigger, behaviour and a concrete example. New suggestions start as proposed. Edit a rule under its original ID and increment its revision. Retire a rule by changing its status and incrementing its revision. Keep retired IDs reserved so old saves, tests and discussions remain understandable. Git records the change history. Run python3 Tools/check-game-rules.py from the project root. When implementing a record, reference its ID in the owning system and test, and link the evidence in the record before marking it tested. Keep the explicit numeric setting in parameters. Keep illustrative schedules in examples until approved as tuning values.
+| Field | Meaning |
+|---|---|
+| `id` | `PREFIX-NNN`, prefix = file name (`law.json` holds `LAW-`). Permanent: never renumbered, never reused |
+| `title`, `when`, `rule`, `example` | name, trigger, expected behaviour, one concrete case |
+| `revision`, `changes` | revision number, and one dated line per revision; the last line starts `rN ` |
+| `approval` | `proposed` (idea) -> `approved` (his) -> `disabled` (kept, switched off) or `retired` (gone, ID reserved) |
+| `implementation`, `testing`, `evidence` | `none/partial/done`, `none/written/passing`; anything but `none` needs evidence (file, test) |
+| `owner` | the one system that implements it (ARCH-001); other systems only react to its events (ARCH-011) |
+| `milestone` | `foundation`, `first-playable`, a `ROADMAP.md` id (`M3`, `G3`), or `later` |
+| `depends_on` | rule IDs this one needs. The checker refuses missing IDs, cycles and dependence on a retired rule |
+| `parameters` | every number the rule uses (`"TBD"` until decided). Code reads them from data, never types them (ARCH-013) |
+| `source`, `questions` | where it came from; what is still undecided (listed in the index for him) |
 
-## Proposed Unity implementation
+## Everyday operations
 
-Start with typed domain systems for schedules, perception, police, reputation and wardrobe. Import confirmed numerical settings into validated Unity data assets at build time. Give each behaviour one owner. The catalogue prose is for designers. New behaviour families need code and tests; adjusting an existing radius, cooldown or severity table should only require editing data and rebuilding. Have automated tests verify that the runtime configuration matches the catalogue.
+- **Add:** append to the domain's file with the next unused number, `revision` 1, `changes` `["r1 <date> <why>"]`.
+  New domain: a new `<prefix>.json` (and a new owner system in the checker's `OWNERS`, if needed).
+- **Edit:** change the text or parameter, `revision` + 1, add an `rN <date> <what>` line.
+- **Disable / retire:** set `approval`, bump the revision, add the line. The record stays; its ID is never reused.
+  The checker then names every rule that depended on it: those are the ones to revise.
+- **Implement:** cite the ID in the owning code (a comment `// LAW-006`) and in its test; put both paths in `evidence`.
+- Then run `python3 Tools/check-game-rules.py --write` (validates, regenerates the index). Without `--write` it only
+  checks, and fails when the index is stale. It must pass before a commit that touches the catalogue.
 
-For a killing, the authoritative simulation assigns one incident ID and snapshots eligible reporters within 10 m of the attacker. Model their wireless uploads in the same simulation tick. Sample one distinct reporter uniformly, save the winner once and apply one offence. Replays and duplicate deliveries reuse the same result. The police record contains the selected witness, killer and victim. Use the location for dispatch and the incident ID internally for deduplication. Keep the witness field out of profile data sent to the offender. Offline play simulates the wireless devices locally. Identity attribution for sound through an opaque wall awaits a design decision.
+## How rules become code (when their milestone comes)
 
-Give each resident a stable person ID, household, home, role, work location if applicable, inventory, appearance, timetable and visit history. Store these independently of the visible model. Choose an errand only during a suitable time slot, persist its destination and next eligible time, and resume schedules after interruptions. Simulate distant residents by clock events; instantiate nearby residents for navigation, perception and interactions. A threat can interrupt an errand while the phone reports immediately. Resolve conflicting rules explicitly within their owning system.
+One owner system per domain (schedule, crime, police, reputation, inventory, ...). Owners publish facts as events
+("person died", incident ID) and others react in their own code, so a new rule never edits an unrelated system.
+Parameters become validated data assets generated from this catalogue, with a check that the build matches it.
+Time-based state (expiry, sleep debt, sentences) is stored as game-time stamps and computed when read (ARCH-012).
+Hidden facts (selected witness, unwitnessed kills) stay on the host (ARCH-014). The world itself follows the design /
+placement / slot contract in `WORLD_ARCHITECTURE.md` "Designs, placements and slots" (WORLD-001..007).
 
-## Questions pending design decisions
+## Not yet done
 
-- A witness behind a wall immediately reports a heard killing. Can the tracker identify the attacker through the wall, or does the station initially receive only the location?
-- Crime weights, custody duration, patrol response times and errand probabilities need tuning. A mission villain’s legal status and bodyguards’ treatment as witnesses remain open.
+- Existing code has not been audited against these rules: level-mode wanted stars and police (2026-11-11), Kirana
+  theft records (2026-12-09), death and clinic (`ECONOMY.md`). Their `implementation` stays `none` until audited.
+- Renumbering, 2026-12-12: the morning's draft catalogue (PEOPLE-, LAW-, ENCOUNTER-, 15 records, commit 414cb204)
+  used its own numbers. Nothing cited them, so it was rebuilt on the rulebook's IDs; its content is kept in the
+  matching NPC-, FAMILY-, LIFE-, LAW- and VILLAIN- records.

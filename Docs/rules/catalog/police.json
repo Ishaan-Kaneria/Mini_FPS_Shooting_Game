@@ -1,0 +1,138 @@
+[
+  {
+    "id": "POLICE-001",
+    "title": "Police presence",
+    "revision": 1,
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "later",
+    "owner": "police",
+    "depends_on": [],
+    "source": "Rulebook v1.0 §7",
+    "when": "The world is populated.",
+    "rule": "Police officers patrol streets, markets, important buildings, roads and assigned areas.",
+    "parameters": {},
+    "example": "Two constables walk the bazaar.",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-12 from Rulebook v1.0 §7"
+    ]
+  },
+  {
+    "id": "POLICE-002",
+    "title": "Police witness a crime",
+    "revision": 1,
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "later",
+    "owner": "police",
+    "depends_on": [
+      "LAW-002"
+    ],
+    "source": "Rulebook v1.0 §7",
+    "when": "An officer witnesses a killing.",
+    "rule": "The officer alerts the force at once, without waiting for a civilian report.",
+    "parameters": {},
+    "example": "The officer's alert starts the response.",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-12 from Rulebook v1.0 §7"
+    ]
+  },
+  {
+    "id": "POLICE-003",
+    "title": "Police response",
+    "revision": 1,
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "later",
+    "owner": "police",
+    "depends_on": [],
+    "source": "Rulebook v1.0 §7",
+    "when": "A criminal incident is reported.",
+    "rule": "Police respond: pursue, apprehend and take the offender into custody.",
+    "parameters": {},
+    "example": "A patrol car arrives and officers chase the offender.",
+    "questions": [
+      "The level-mode wanted stars and police (2026-11-11) already exist. Should this grow out of them, or replace them?"
+    ],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-12 from Rulebook v1.0 §7"
+    ]
+  },
+  {
+    "id": "POLICE-004",
+    "title": "Severity of offences",
+    "revision": 1,
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "later",
+    "owner": "justice",
+    "depends_on": [],
+    "source": "Rulebook v1.0 §7",
+    "when": "An offence is recorded.",
+    "rule": "Offences carry different severity; killing a police officer is more severe than killing a civilian.",
+    "parameters": {
+      "severity_table": "TBD"
+    },
+    "example": "Same circumstances: the officer case scores higher.",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-12 from Rulebook v1.0 §7"
+    ]
+  },
+  {
+    "id": "POLICE-005",
+    "title": "Prison",
+    "revision": 1,
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "later",
+    "owner": "justice",
+    "depends_on": [
+      "POLICE-004"
+    ],
+    "source": "Rulebook v1.0 §7",
+    "when": "An offender is captured.",
+    "rule": "They may go to prison; the sentence depends on history, severity and other approved rules.",
+    "parameters": {
+      "sentence_rules": "TBD"
+    },
+    "example": "A second offence earns a longer sentence.",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-12 from Rulebook v1.0 §7"
+    ]
+  },
+  {
+    "id": "POLICE-006",
+    "title": "Criminal history is permanent",
+    "revision": 1,
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "later",
+    "owner": "justice",
+    "depends_on": [],
+    "source": "Rulebook v1.0 §7",
+    "when": "A sentence ends.",
+    "rule": "Past offences and time in prison stay on the public history. Rehabilitation may change reactions later.",
+    "parameters": {},
+    "example": "Released after 14 days; the profile still shows them.",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-12 from Rulebook v1.0 §7"
+    ]
+  }
+]

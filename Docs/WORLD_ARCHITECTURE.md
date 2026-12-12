@@ -241,6 +241,35 @@ The streamer's hold, hysteresis, origin shift and navmesh re-add do not change.
 2. G4 region benchmark (packaging overhead at three region sizes) on the Kesar prototype.
 3. The incremental pipeline above writes tiles and manifests directly. The slicer and the Build Settings path retire.
 
+## Designs, placements and slots (world laws WORLD-001..007; proposal 2026-12-12)
+
+His four laws (edit one design without breaking neighbours; swap an optimised design in place; edit duplicates all at
+once or one by one; reserve a place before the design exists) hold by construction if the world is made of these
+records. They refine data layer 6 ("building records"):
+
+| Record | What it is | Key | Holds |
+|---|---|---|---|
+| Design | a type: building, shop fit-out, prop, furniture, vehicle | DesignId + version | geometry, interior, its contract |
+| Contract | what a design promises the world | part of the design | kind, footprint and height limit, entrances, road/pavement connection points, navmesh entry points, stateful part ids |
+| Slot | a reserved place | EntityId | owner cell, lot, footprint, entrances, kind, assigned design (or none) |
+| Placement | a design in a slot | the slot's EntityId | design id + pinned version, overrides |
+| Override | one copy's difference | placement id + part id | variant, colour, sign, part removed, starting contents |
+| State | what play changed | placement id + part id | doors, damage, contents, ownership (in the save, never in the design) |
+
+- **Edit one design:** its cells regenerate through the dependency graph above (the design's hash is an input of the
+  cells that place it). Neighbours read only contracts, so an edit that keeps the contract cannot reach them.
+- **Swap:** point the slot at another design or version. A check refuses a design that breaks the slot's contract
+  (footprint outside the slot, entrance moved off its connection point, a stateful part dropped without a mapping).
+  Undo = point back. Nothing outside the slot is rebuilt.
+- **Duplicates:** editing the design reaches every copy of that type and no other type (his 2026-12-11 rule, "scalable
+  = per type"); an override reaches one copy. A location is a lookup that returns a placement id; the id is the key,
+  because locations move when a district is re-planned.
+- **Placeholder:** a slot with no design generates a "coming soon" plot from its footprint: fenced, walkable, sealed
+  navmesh, a sign. Roads and neighbours are planned around the slot as if the design were there.
+- **Stateful parts** (fridges, almirahs, doors, shelves) keep ids across design versions. If a new version drops one
+  that holds items, the items move to the owner's spare storage; nothing is deleted (WORLD-007).
+- To build at G3: `VerifyDesignContracts` (every placement fits its slot; every override and saved part id resolves).
+
 ## Simulation and time (summary; detail in `CHARACTERS.md`)
 
 One world clock, authoritative on the host (60 real minutes per game day, configurable). Background simulation is

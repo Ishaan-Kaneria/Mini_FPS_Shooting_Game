@@ -81,6 +81,7 @@ objects (merged meshes, instancing, time-sliced activation): `WORLD_ARCHITECTURE
 - His Android phone's details (model, RAM, chip).
 - Authoring cell size: 100 m (2026-12-07 brief) or 128 m (DECISIONS 2026-12-06).
 - What to do with groups A-E above.
+- The 15 open rule questions in `Docs/rules/RULES_INDEX.md` (day length 60 vs 120 min, clock while closed, sleep collapse = death or fee, ...) and the 12 proposed rules.
 
 ## Next step
 

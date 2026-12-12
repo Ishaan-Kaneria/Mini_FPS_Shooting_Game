@@ -1,0 +1,76 @@
+[
+  {
+    "id": "ITEM-001",
+    "title": "Object categories",
+    "revision": 1,
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "later",
+    "owner": "inventory",
+    "depends_on": [],
+    "source": "Handwritten notes 2026-12-12, page 'Sound-based robots / zombies' (objects)",
+    "when": "An item type is created.",
+    "rule": "Every item type belongs to one category, starting with food and drinks, hardware, and clothes. Shared behaviour (expiry, wearing, storage) belongs to the category, not to each item.",
+    "parameters": {},
+    "example": "A new juice brand inherits drink expiry without any new code.",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-12 from Handwritten notes 2026-12-12, page 'Sound-based robots / zombies' (objects)"
+    ]
+  },
+  {
+    "id": "ITEM-002",
+    "title": "Food and drinks expire",
+    "revision": 1,
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "later",
+    "owner": "inventory",
+    "depends_on": [
+      "ITEM-001",
+      "TIME-001"
+    ],
+    "source": "Handwritten notes 2026-12-12, page 'Sound-based robots / zombies' (objects)",
+    "when": "A food or drink item is made, bought or checked.",
+    "rule": "Each copy records its game date of manufacture and its expiry date.",
+    "parameters": {},
+    "example": "A milk packet bought on day 3 expires on day 6.",
+    "questions": [
+      "What happens past expiry: it cannot be eaten, it makes the eater ill, or it disappears?"
+    ],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-12 from Handwritten notes 2026-12-12, page 'Sound-based robots / zombies' (objects)"
+    ]
+  },
+  {
+    "id": "ITEM-003",
+    "title": "Drinks spoil fast outside a fridge",
+    "revision": 1,
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "later",
+    "owner": "inventory",
+    "depends_on": [
+      "ITEM-002"
+    ],
+    "source": "Handwritten notes 2026-12-12, page 'Sound-based robots / zombies' (objects)",
+    "when": "A drink is stored anywhere other than a fridge.",
+    "rule": "It spoils faster than in a fridge.",
+    "parameters": {
+      "outside_fridge_spoil_multiplier": "TBD"
+    },
+    "example": "Milk left on a table expires in hours; in the fridge it keeps for days.",
+    "questions": [
+      "How much faster? Does it apply to all drinks or only perishable ones (milk, juice), not sealed water?"
+    ],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-12 from Handwritten notes 2026-12-12, page 'Sound-based robots / zombies' (objects)"
+    ]
+  }
+]

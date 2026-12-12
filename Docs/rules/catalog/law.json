@@ -1,85 +1,278 @@
 [
   {
     "id": "LAW-001",
-    "revision": 2,
-    "status": "confirmed",
-    "delivery": "unverified",
-    "when": "A person dies from player violence",
-    "rule": "Evaluate witnesses at the time of death for punches, kicks and weapon attacks. Apply the 10 m rule to nearby living bystanders and police.",
+    "title": "Witness radius",
+    "revision": 1,
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "later",
+    "owner": "crime",
+    "depends_on": [],
+    "source": "Rulebook v1.0 §6",
+    "when": "A fatal attack happens (punch, kick, sword, firearm or other violence).",
+    "rule": "Witnesses are considered within a radius centred on the attacker.",
     "parameters": {
       "radius_m": 10,
-      "radius_origin": "attacker"
+      "radius_centre": "attacker"
     },
-    "example": "A bystander 9 m from the shooter is in range even if the victim is farther away. A bystander 11 m from the shooter is outside."
+    "example": "A bystander 9 m from the shooter counts even if the victim is farther; one 11 m away does not.",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-12 from rulebook v1.0 (renumbered: the morning draft's LAW-001 had the same meaning)"
+    ]
   },
   {
     "id": "LAW-002",
-    "revision": 2,
-    "status": "confirmed",
-    "delivery": "unverified",
-    "when": "A nearby NPC detects a killing",
-    "rule": "The phone tracker automatically sends an immediate wireless incident report to the nearest police station. A sword strike or gunshot produces sound that can trigger reporting. Police receive the location and can respond.",
+    "title": "Who is considered a witness",
+    "revision": 1,
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "later",
+    "owner": "crime",
+    "depends_on": [
+      "LAW-001"
+    ],
+    "source": "Rulebook v1.0 §6",
+    "when": "A fatal attack happens.",
+    "rule": "Living civilians and police officers inside the radius are considered. The event may also make sound. Walls, visibility and sound rules come in a later design phase.",
     "parameters": {},
-    "example": "An NPC who hears the killing behind a wall sends an alert immediately and can seek safety."
+    "example": "A police officer inside the radius is a witness.",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-12 from Rulebook v1.0 §6"
+    ]
   },
   {
     "id": "LAW-003",
-    "revision": 2,
-    "status": "confirmed",
-    "delivery": "unverified",
-    "when": "A killing has no witness within the radius",
-    "rule": "Only the killer knows of the unwitnessed killing. It creates no criminal record or public kill-count increment.",
+    "title": "Automatic wireless report",
+    "revision": 1,
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "later",
+    "owner": "crime",
+    "depends_on": [
+      "LAW-002"
+    ],
+    "source": "Rulebook v1.0 §6",
+    "when": "An NPC witnesses a killing.",
+    "rule": "Their wireless device reports it immediately to the nearest police station; nobody walks to the station.",
     "parameters": {},
-    "example": "The victim's family continues to wait for them to come home."
+    "example": "The report reaches the station in the same moment.",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-12 from Rulebook v1.0 §6"
+    ]
   },
   {
     "id": "LAW-004",
+    "title": "Police record contents",
     "revision": 1,
-    "status": "confirmed",
-    "delivery": "unverified",
-    "when": "A police officer witnesses a killing",
-    "rule": "A patrolling officer alerts the force. Police pursue and apprehend the player and imprisonment depends on the crime record.",
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "later",
+    "owner": "crime",
+    "depends_on": [],
+    "source": "Rulebook v1.0 §6",
+    "when": "A record is created for a reported killing.",
+    "rule": "It holds three identities: the reporting witness, the offender and the victim. An internal incident ID prevents duplicates.",
     "parameters": {},
-    "example": "A police witness initiates the alert without waiting for a civilian report."
+    "example": "Record: witness R-552, offender P-1, victim R-190.",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-12 from Rulebook v1.0 §6"
+    ]
   },
   {
     "id": "LAW-005",
+    "title": "Many witnesses, one record",
     "revision": 1,
-    "status": "confirmed",
-    "delivery": "unverified",
-    "when": "An identified killing is recorded",
-    "rule": "Killing a police officer carries greater crime severity than killing an ordinary civilian.",
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "later",
+    "owner": "crime",
+    "depends_on": [
+      "LAW-004"
+    ],
+    "source": "Rulebook v1.0 §6",
+    "when": "Several witnesses report one killing.",
+    "rule": "All may report; exactly one record is created for the incident.",
     "parameters": {},
-    "example": "Under equivalent circumstances the officer case receives the higher severity."
+    "example": "100 witnesses: 100 reports, 1 record.",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-12 from Rulebook v1.0 §6"
+    ]
   },
   {
     "id": "LAW-006",
-    "revision": 2,
-    "status": "confirmed",
-    "delivery": "unverified",
-    "when": "A civilian sees a person and reads their identity profile",
-    "rule": "Weapons owned, criminal history, kill count and time spent in prison influence fear. A frightened civilian may interrupt their routine and flee.",
+    "title": "Random witness selection, one charge",
+    "revision": 1,
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "later",
+    "owner": "crime",
+    "depends_on": [
+      "LAW-005"
+    ],
+    "source": "Rulebook v1.0 §6",
+    "when": "Several valid reports describe one incident.",
+    "rule": "One reporting witness is chosen at random and only that one goes on the permanent record. One incident never makes several charges. The choice is saved, so reloading keeps the same witness.",
     "parameters": {},
-    "example": "An unarmed-looking player with a substantial recorded history can frighten a civilian on sight."
+    "example": "Reloading after the killing shows the same selected witness.",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-12 from Rulebook v1.0 §6"
+    ]
   },
   {
     "id": "LAW-007",
+    "title": "Witness confidentiality",
     "revision": 1,
-    "status": "confirmed",
-    "delivery": "unverified",
-    "when": "Several witnesses report one killing",
-    "rule": "Store exactly one police record per reported killing. Randomly select one reporting witness. The station records the selected witness, the killer and the victim. The offender cannot see which witness was selected.",
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "later",
+    "owner": "crime",
+    "depends_on": [
+      "LAW-006"
+    ],
+    "source": "Rulebook v1.0 §6",
+    "when": "The offender looks at their record or anyone's profile.",
+    "rule": "They never learn which witness was selected.",
     "parameters": {},
-    "example": "One hundred reporting witnesses produce one record and one selected witness. Reloading preserves the selection."
+    "example": "The offender's view of the record shows 'witness: withheld'.",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-12 from Rulebook v1.0 §6"
+    ]
   },
   {
     "id": "LAW-008",
-    "revision": 2,
-    "status": "confirmed",
-    "delivery": "unverified",
-    "when": "A player or NPC sees another person",
-    "rule": "The fictional wireless device instantly displays the person\u2019s identity and profile, including earnings, weapons owned, criminal record, kill count and time served. The selected reporting witness remains private to the offender. The public kill count includes only recorded killings.",
+    "title": "Unwitnessed killing",
+    "revision": 1,
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "later",
+    "owner": "crime",
+    "depends_on": [],
+    "source": "Rulebook v1.0 §6",
+    "when": "A killing has no witness.",
+    "rule": "No record, no public kill. Only the offender knows; citizens and the victim's family stay unaware.",
     "parameters": {},
-    "example": "A resident seeing a stranger for the first time can immediately read their profile."
+    "example": "The family keeps waiting (FAMILY-004).",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-12 from Rulebook v1.0 §6"
+    ]
+  },
+  {
+    "id": "LAW-009",
+    "title": "Sound gives a location, never an identity",
+    "revision": 1,
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "later",
+    "owner": "crime",
+    "depends_on": [
+      "LAW-002",
+      "LAW-003"
+    ],
+    "source": "DECISIONS.md 2026-12-10 (approved, Crime-Data Station)",
+    "when": "A killing is heard but not seen (through a wall, out of sight).",
+    "rule": "The report gives the police a location to investigate, never the offender's identity. Identifying an offender needs evidence: a witness who saw, a report, a camera, an item, an observation.",
+    "parameters": {},
+    "example": "A gunshot behind a wall brings a patrol to the house, but no name goes on a record.",
+    "questions": [
+      "This settles LAW-002's 'walls and sound later' with your 2026-12-10 decision. Still what you want?"
+    ],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-12 from DECISIONS.md 2026-12-10 (approved, Crime-Data Station)"
+    ]
+  },
+  {
+    "id": "LAW-010",
+    "title": "Unpaid shop exits are recorded by the shop",
+    "revision": 1,
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "later",
+    "owner": "crime",
+    "depends_on": [],
+    "source": "DECISIONS.md 2026-12-10 (approved, Crime-Data Station)",
+    "when": "Someone leaves a shop with unpaid goods.",
+    "rule": "The shop records it even if no one saw. Paying later settles only the matching amount, never unrelated debts or thefts. Quiet crimes elsewhere can stay unnoticed.",
+    "parameters": {},
+    "example": "The kirana records the unpaid TV; paying for it later clears that entry only.",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-12 from DECISIONS.md 2026-12-10 (approved, Crime-Data Station)"
+    ]
+  },
+  {
+    "id": "LAW-011",
+    "title": "A sent report cannot be undone",
+    "revision": 1,
+    "approval": "proposed",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "later",
+    "owner": "crime",
+    "depends_on": [
+      "LAW-003"
+    ],
+    "source": "Suggested 2026-12-12 (foundation session)",
+    "when": "A witness who has already reported is killed or knocked out.",
+    "rule": "The report was sent at the moment of the killing and stands. Silencing witnesses afterwards adds a new crime and removes nothing.",
+    "parameters": {},
+    "example": "Shooting the only witness a second later still leaves the first record.",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-12 from Suggested 2026-12-12 (foundation session)"
+    ]
+  },
+  {
+    "id": "LAW-012",
+    "title": "Any person can be an offender",
+    "revision": 1,
+    "approval": "proposed",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "later",
+    "owner": "crime",
+    "depends_on": [
+      "LAW-001"
+    ],
+    "source": "Suggested 2026-12-12 (foundation session)",
+    "when": "An NPC (gang member, villain, bodyguard) kills someone.",
+    "rule": "The same witness, record and police rules apply as for a player.",
+    "parameters": {},
+    "example": "A gang killing in the bazaar seen by a shopkeeper creates a record against the gang member.",
+    "questions": [
+      "Do mission villains and their bodyguards follow the same law, or are they protected by the story?"
+    ],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-12 from Suggested 2026-12-12 (foundation session)"
+    ]
   }
 ]

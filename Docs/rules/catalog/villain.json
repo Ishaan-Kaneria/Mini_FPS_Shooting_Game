@@ -1,0 +1,90 @@
+[
+  {
+    "id": "VILLAIN-001",
+    "title": "Important villains",
+    "revision": 1,
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "later",
+    "owner": "missions",
+    "depends_on": [],
+    "source": "Rulebook v1.0 §9",
+    "when": "The story is built.",
+    "rule": "Some characters are important villains tied to missions and story progress.",
+    "parameters": {},
+    "example": "A villain lives among residents with a distinct identity.",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-12 from Rulebook v1.0 §9"
+    ]
+  },
+  {
+    "id": "VILLAIN-002",
+    "title": "Bodyguards",
+    "revision": 1,
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "later",
+    "owner": "missions",
+    "depends_on": [
+      "VILLAIN-001"
+    ],
+    "source": "Rulebook v1.0 §9",
+    "when": "An important villain is placed.",
+    "rule": "Some have their own bodyguards, each a distinct person.",
+    "parameters": {},
+    "example": "Three guards shadow the villain in the market.",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-12 from Rulebook v1.0 §9"
+    ]
+  },
+  {
+    "id": "VILLAIN-003",
+    "title": "Gang territories",
+    "revision": 1,
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "later",
+    "owner": "missions",
+    "depends_on": [],
+    "source": "Rulebook v1.0 §9",
+    "when": "The outskirts are populated.",
+    "rule": "Dangerous gangs may hold territories, including the edges of towns.",
+    "parameters": {},
+    "example": "A gang holds the old mill on Kesar's edge.",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-12 from Rulebook v1.0 §9"
+    ]
+  },
+  {
+    "id": "VILLAIN-004",
+    "title": "Different senses",
+    "revision": 1,
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "later",
+    "owner": "missions",
+    "depends_on": [],
+    "source": "Rulebook v1.0 §9",
+    "when": "A gang member with a different sense is placed.",
+    "rule": "Some members are blind and hunt by sound, with their own behaviour. Detail deferred.",
+    "parameters": {},
+    "example": "Running can alert a blind enemy; a quiet player one metre away draws no reaction from closeness alone.",
+    "questions": [
+      "Your notes page is titled 'Sound-based robots / zombies'. Are the blind hunters robots or zombies, as in the 2200 vision's robotic sound-hunters?"
+    ],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-12 from Rulebook v1.0 §9"
+    ]
+  }
+]

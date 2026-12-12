@@ -1,0 +1,139 @@
+[
+  {
+    "id": "FEAR-001",
+    "title": "Reputation awareness",
+    "revision": 1,
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "later",
+    "owner": "reputation",
+    "depends_on": [
+      "IDENTITY-001"
+    ],
+    "source": "Rulebook v1.0 §8",
+    "when": "An NPC meets another person.",
+    "rule": "The person's public profile may shape the NPC's emotional response.",
+    "parameters": {},
+    "example": "A resident tenses when a known killer walks in.",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-12 from Rulebook v1.0 §8"
+    ]
+  },
+  {
+    "id": "FEAR-002",
+    "title": "Fear calculation",
+    "revision": 1,
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "later",
+    "owner": "reputation",
+    "depends_on": [
+      "IDENTITY-002"
+    ],
+    "source": "Rulebook v1.0 §8",
+    "when": "An NPC reads a profile.",
+    "rule": "Fear rises with criminal record, recorded kills, severity, weapons owned, previous imprisonment and time in prison, with configurable weights. Only public information is used.",
+    "parameters": {
+      "weights": "TBD"
+    },
+    "example": "Weights are data, not code.",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-12 from Rulebook v1.0 §8"
+    ]
+  },
+  {
+    "id": "FEAR-003",
+    "title": "Fear-based reactions",
+    "revision": 1,
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "later",
+    "owner": "reputation",
+    "depends_on": [
+      "FEAR-002"
+    ],
+    "source": "Rulebook v1.0 §8",
+    "when": "An NPC is afraid.",
+    "rule": "Depending on fear it becomes cautious, stops, avoids, moves away, runs, or seeks safety.",
+    "parameters": {},
+    "example": "A low-fear shopper keeps distance; a high-fear one runs.",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-12 from Rulebook v1.0 §8"
+    ]
+  },
+  {
+    "id": "FEAR-004",
+    "title": "Growing criminal reputation",
+    "revision": 1,
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "later",
+    "owner": "reputation",
+    "depends_on": [],
+    "source": "Rulebook v1.0 §8",
+    "when": "A player's recorded history grows.",
+    "rule": "Ordinary citizens become increasingly afraid of them.",
+    "parameters": {},
+    "example": "After several recorded killings, the bazaar empties as they arrive.",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-12 from Rulebook v1.0 §8"
+    ]
+  },
+  {
+    "id": "FEAR-005",
+    "title": "Individual reactions",
+    "revision": 1,
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "later",
+    "owner": "reputation",
+    "depends_on": [],
+    "source": "Rulebook v1.0 §8",
+    "when": "Two NPCs face the same person.",
+    "rule": "Personalities and thresholds differ, so their reactions may differ.",
+    "parameters": {},
+    "example": "One shopkeeper stays calm; the other locks up.",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-12 from Rulebook v1.0 §8"
+    ]
+  },
+  {
+    "id": "FEAR-006",
+    "title": "Old crimes weigh less",
+    "revision": 1,
+    "approval": "proposed",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "later",
+    "owner": "reputation",
+    "depends_on": [
+      "FEAR-002",
+      "POLICE-006"
+    ],
+    "source": "Suggested 2026-12-12 (foundation session)",
+    "when": "Fear is calculated from a long history.",
+    "rule": "Recent offences count more than old ones; the record itself never shrinks (POLICE-006).",
+    "parameters": {},
+    "example": "A crime from 200 game days ago frightens less than yesterday's.",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-12 from Suggested 2026-12-12 (foundation session)"
+    ]
+  }
+]

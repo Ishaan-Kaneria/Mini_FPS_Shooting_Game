@@ -12,6 +12,26 @@ The long-form history behind every rule below (the bugs, the measurements, the r
 `Docs/DESIGN_NOTES.md`, with the same section names. Read the relevant section before
 changing a system it covers. Where anything disagrees with a generic Unity skill, this file wins.
 
+## Foundation and authority (highest priority; every session follows this)
+
+Set 2026-12-12 on Ishaan's instruction. Changed only on his instruction.
+
+1. **Precedence:** Ishaan's words in the current conversation > approved rules in `Docs/rules/catalog/` (what the game
+   does) > this file (how it is built) > other docs. A disagreement between them is raised with him, never settled
+   silently by a session; until he answers, the higher one stands.
+2. **Game rules live only in the catalogue** (`Docs/rules/CATALOG.md` = process; `Docs/rules/RULES_INDEX.md` = generated
+   view, open questions, all tunables). New ideas go in as `proposed`. Only he approves, changes the meaning of,
+   disables or retires a rule; each change is a revision with a `changes` line plus a `DECISIONS.md` line. IDs are
+   never reused or renumbered.
+3. **Code cites rule IDs** (`// LAW-006`) in the owner system and its test; rule numbers come from the rule's
+   `parameters` through data, never typed into code. One owner system per rule; others react to its events.
+4. **World laws (WORLD-001..007):** designs change only through their contract, copies change per type, overrides per
+   placement id, state lives on placements by stable id, empty slots get a placeholder
+   (`WORLD_ARCHITECTURE.md` "Designs, placements and slots").
+5. **Scope guard (PROTOTYPE-004/005):** only the first-playable list is built now; other rules are recorded, not built,
+   until he has evaluated the first one or two playable versions.
+6. After touching the catalogue: `python3 Tools/check-game-rules.py --write`; it must pass before a commit.
+
 ## Docs map (read only what the task needs)
 
 - `Docs/STATUS.md`: done, current milestone, known issues, pending decisions, next step. Short; read first.

@@ -1,0 +1,305 @@
+[
+  {
+    "id": "ARCH-001",
+    "title": "Modular systems",
+    "revision": 1,
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "foundation",
+    "owner": "foundation",
+    "depends_on": [],
+    "source": "Rulebook v1.0 §11",
+    "when": "Systems are added or changed.",
+    "rule": "Identity, appearance, navigation, schedules, households, economy, inventory, reputation, crime, police, justice, missions, streaming, save and multiplayer stay independently maintainable. Every rule has exactly one owner system.",
+    "parameters": {},
+    "example": "Changing fear weights touches only the reputation system.",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-12 from Rulebook v1.0 §11"
+    ]
+  },
+  {
+    "id": "ARCH-002",
+    "title": "Central rule catalogue",
+    "revision": 1,
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "foundation",
+    "owner": "foundation",
+    "depends_on": [],
+    "source": "Rulebook v1.0 §11",
+    "when": "A rule is recorded.",
+    "rule": "Every rule has ID, title, trigger, expected behaviour, parameters, revision, approval, implementation and testing status, kept in Docs/rules/catalog and validated by Tools/check-game-rules.py.",
+    "parameters": {},
+    "example": "This file.",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-12 from Rulebook v1.0 §11"
+    ]
+  },
+  {
+    "id": "ARCH-003",
+    "title": "Data-driven configuration",
+    "revision": 1,
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "foundation",
+    "owner": "foundation",
+    "depends_on": [],
+    "source": "Rulebook v1.0 §11",
+    "when": "A number in a rule may change.",
+    "rule": "Frequently changed values (witness radius, household size, speeds, shopping frequency, fear thresholds, severity, prison time, density) live in data assets, never typed into code.",
+    "parameters": {},
+    "example": "Changing the radius to 12 m is a data edit.",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-12 from Rulebook v1.0 §11"
+    ]
+  },
+  {
+    "id": "ARCH-004",
+    "title": "Shared NPC behaviour",
+    "revision": 1,
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "foundation",
+    "owner": "foundation",
+    "depends_on": [],
+    "source": "Rulebook v1.0 §11",
+    "when": "Common behaviour changes.",
+    "rule": "NPCs share behaviour components, so one change updates every applicable NPC with no per-character edits.",
+    "parameters": {},
+    "example": "A new walking animation reaches all residents.",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-12 from Rulebook v1.0 §11"
+    ]
+  },
+  {
+    "id": "ARCH-005",
+    "title": "World scalability",
+    "revision": 1,
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "foundation",
+    "owner": "foundation",
+    "depends_on": [],
+    "source": "Rulebook v1.0 §11",
+    "when": "The 25 x 25 km world is built.",
+    "rule": "Districts and streaming cells are independently editable, testable and upgradeable (WORLD_ARCHITECTURE.md grids).",
+    "parameters": {},
+    "example": "Kesar's bazaar is rebuilt without touching Tovan.",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-12 from Rulebook v1.0 §11"
+    ]
+  },
+  {
+    "id": "ARCH-006",
+    "title": "Simulation tiers",
+    "revision": 1,
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "foundation",
+    "owner": "foundation",
+    "depends_on": [],
+    "source": "Rulebook v1.0 §11",
+    "when": "NPCs are far from every player.",
+    "rule": "Nearby NPCs move and animate in detail; distant ones are simplified; unloaded areas keep only needed data (CHARACTERS.md tiers).",
+    "parameters": {},
+    "example": "A commuter across town is a schedule entry, not a walking body.",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-12 from Rulebook v1.0 §11"
+    ]
+  },
+  {
+    "id": "ARCH-007",
+    "title": "Save compatibility",
+    "revision": 1,
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "foundation",
+    "owner": "foundation",
+    "depends_on": [],
+    "source": "Rulebook v1.0 §11",
+    "when": "A save format changes.",
+    "rule": "Stable IDs, versioned saves, migrations and backward-compatible data keep players' progress. Never raise SaveMigration.Version (CLAUDE.md).",
+    "parameters": {},
+    "example": "An update loads last month's save.",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-12 from Rulebook v1.0 §11"
+    ]
+  },
+  {
+    "id": "ARCH-008",
+    "title": "Multiplayer authority",
+    "revision": 1,
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "foundation",
+    "owner": "foundation",
+    "depends_on": [],
+    "source": "Rulebook v1.0 §11",
+    "when": "A shared-world outcome is decided.",
+    "rule": "The host decides NPC state, ownership, transactions and shared events; offline single player stays supported.",
+    "parameters": {},
+    "example": "Two players buying the last TV: one owner, one charge.",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-12 from Rulebook v1.0 §11"
+    ]
+  },
+  {
+    "id": "ARCH-009",
+    "title": "Extensibility",
+    "revision": 1,
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "foundation",
+    "owner": "foundation",
+    "depends_on": [],
+    "source": "Rulebook v1.0 §11",
+    "when": "A new rule is added.",
+    "rule": "The architecture holds 100-200+ rules. A new rule changes only its owner system and dependencies; no giant script of interdependent if-else conditions.",
+    "parameters": {},
+    "example": "Adding a rule never edits an unrelated system.",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-12 from Rulebook v1.0 §11"
+    ]
+  },
+  {
+    "id": "ARCH-010",
+    "title": "Rule maintenance",
+    "revision": 1,
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "foundation",
+    "owner": "foundation",
+    "depends_on": [],
+    "source": "Rulebook v1.0 §11",
+    "when": "A rule's life changes.",
+    "rule": "Rules can be added, edited, disabled, retired, tested and tracked by revision. Retired IDs stay reserved.",
+    "parameters": {},
+    "example": "LAW-011 retired in a year still reads as retired.",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-12 from Rulebook v1.0 §11"
+    ]
+  },
+  {
+    "id": "ARCH-011",
+    "title": "Systems talk through events",
+    "revision": 1,
+    "approval": "proposed",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "foundation",
+    "owner": "foundation",
+    "depends_on": [
+      "ARCH-001"
+    ],
+    "source": "Suggested 2026-12-12 (foundation session)",
+    "when": "One system's outcome matters to another (a death matters to crime, family, fear, economy).",
+    "rule": "The owner system publishes a fact (for example 'person died', with an incident ID); other systems react to it in their own code. No system reaches into another's data or calls its rules directly.",
+    "parameters": {},
+    "example": "Adding FAMILY-005 subscribes to 'person died'; the combat code is not edited.",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-12 from Suggested 2026-12-12 (foundation session)"
+    ]
+  },
+  {
+    "id": "ARCH-012",
+    "title": "Time-based state is computed, not ticked",
+    "revision": 1,
+    "approval": "proposed",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "foundation",
+    "owner": "foundation",
+    "depends_on": [
+      "TIME-001"
+    ],
+    "source": "Suggested 2026-12-12 (foundation session)",
+    "when": "Something changes with game time (expiry, sleep debt, prison time, schedules).",
+    "rule": "Store the game-time timestamps and compute the state when it is needed. Nothing off-screen is ticked every frame.",
+    "parameters": {},
+    "example": "Milk's state is computed from its purchase time when the fridge opens.",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-12 from Suggested 2026-12-12 (foundation session)"
+    ]
+  },
+  {
+    "id": "ARCH-013",
+    "title": "Rule numbers have one source",
+    "revision": 1,
+    "approval": "proposed",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "foundation",
+    "owner": "foundation",
+    "depends_on": [
+      "ARCH-003"
+    ],
+    "source": "Suggested 2026-12-12 (foundation session)",
+    "when": "A rule's parameter is used in the game.",
+    "rule": "Runtime values come from data generated from the catalogue's parameters, and a check fails when code and catalogue disagree.",
+    "parameters": {},
+    "example": "The witness radius in the build always equals LAW-001's radius_m.",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-12 from Suggested 2026-12-12 (foundation session)"
+    ]
+  },
+  {
+    "id": "ARCH-014",
+    "title": "Secrets stay on the host",
+    "revision": 1,
+    "approval": "proposed",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "foundation",
+    "owner": "multiplayer",
+    "depends_on": [
+      "LAW-007",
+      "ARCH-008"
+    ],
+    "source": "Suggested 2026-12-12 (foundation session)",
+    "when": "Hidden information exists (selected witness, unwitnessed kills, private profile data).",
+    "rule": "It is decided and kept on the host and never sent to a client that may not know it, so a modified client cannot reveal it.",
+    "parameters": {},
+    "example": "The offender's client never receives the selected witness's ID.",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-12 from Suggested 2026-12-12 (foundation session)"
+    ]
+  }
+]

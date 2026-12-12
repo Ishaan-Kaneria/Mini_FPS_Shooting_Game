@@ -1,0 +1,110 @@
+[
+  {
+    "id": "HEALTH-001",
+    "title": "Minimum sleep",
+    "revision": 1,
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "M3",
+    "owner": "health",
+    "depends_on": [
+      "TIME-001"
+    ],
+    "source": "Handwritten notes 2026-12-12, page 'Health stats'",
+    "when": "A game day ends for a player or an NPC.",
+    "rule": "Every player and NPC needs at least 6 game hours of sleep per game day.",
+    "parameters": {
+      "minimum_sleep_game_hours": 6
+    },
+    "example": "With a 2-hour day, 6 game hours is 30 real minutes; offline, going to bed skips that time.",
+    "questions": [
+      "Co-op sleep is still open (MULTIPLAYER.md decision 2): time skips only when everyone sleeps?"
+    ],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-12 from Handwritten notes 2026-12-12, page 'Health stats'"
+    ]
+  },
+  {
+    "id": "HEALTH-002",
+    "title": "Sleep-debt penalty",
+    "revision": 1,
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "M3",
+    "owner": "health",
+    "depends_on": [
+      "HEALTH-001"
+    ],
+    "source": "Handwritten notes 2026-12-12, page 'Health stats'",
+    "when": "A day ends with less than the minimum sleep.",
+    "rule": "For the next day the character's health, walking and running speed and other activity rates are 10% lower. Each further day short of sleep adds another 10%.",
+    "parameters": {
+      "penalty_per_short_day": 0.1,
+      "stacks": true
+    },
+    "example": "Three short days in a row: 30% slower.",
+    "questions": [
+      "Does one full night clear the whole penalty, or one 10% step per good night?"
+    ],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-12 from Handwritten notes 2026-12-12, page 'Health stats'"
+    ]
+  },
+  {
+    "id": "HEALTH-003",
+    "title": "Collapse from sleep debt",
+    "revision": 1,
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "M3",
+    "owner": "health",
+    "depends_on": [
+      "HEALTH-002"
+    ],
+    "source": "Handwritten notes 2026-12-12, page 'Health stats'",
+    "when": "The 10th short-sleep day in a row ends.",
+    "rule": "The character collapses and wakes at the nearest hospital, and the treatment is charged (ECONOMY.md 'Death').",
+    "parameters": {
+      "collapse_after_short_days": 10
+    },
+    "example": "A player who keeps skipping sleep wakes in the Kesar clinic with a bill.",
+    "questions": [
+      "Your note says 'died / wakes at hospital'. Is it a death (carried cash share lost) or a collapse (treatment charge only)?",
+      "Do NPCs collapse too, or do their schedules always give them enough sleep?"
+    ],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-12 from Handwritten notes 2026-12-12, page 'Health stats'"
+    ]
+  },
+  {
+    "id": "HEALTH-004",
+    "title": "Sleeping, then closing the game",
+    "revision": 1,
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "M3",
+    "owner": "health",
+    "depends_on": [
+      "TIME-002"
+    ],
+    "source": "Handwritten notes 2026-12-12, page 'Health stats'",
+    "when": "The player is asleep when the game is closed.",
+    "rule": "On reopening the character has woken up at the same place; the location does not change.",
+    "parameters": {},
+    "example": "Asleep in the bungalow bedroom, quit, reopen: awake in the same bed.",
+    "questions": [
+      "On reopening, does the clock jump to the planned wake-up time and count as a full night's sleep?"
+    ],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-12 from Handwritten notes 2026-12-12, page 'Health stats'"
+    ]
+  }
+]

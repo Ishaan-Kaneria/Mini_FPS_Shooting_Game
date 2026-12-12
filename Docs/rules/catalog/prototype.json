@@ -1,0 +1,109 @@
+[
+  {
+    "id": "PROTOTYPE-001",
+    "title": "Simple NPCs first",
+    "revision": 1,
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "M7",
+    "owner": "foundation",
+    "depends_on": [],
+    "source": "Rulebook v1.0 §10",
+    "when": "The first playable is built.",
+    "rule": "NPCs may simply wander; households and jobs come in later versions.",
+    "parameters": {},
+    "example": "Residents walk the streets of the first neighbourhood.",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-12 from Rulebook v1.0 §10"
+    ]
+  },
+  {
+    "id": "PROTOTYPE-002",
+    "title": "Temporary population first",
+    "revision": 1,
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "M7",
+    "owner": "foundation",
+    "depends_on": [],
+    "source": "Rulebook v1.0 §10",
+    "when": "The first playable is populated.",
+    "rule": "Temporary civilians may be replaced or respawned; the policy is a setting.",
+    "parameters": {
+      "replacement_policy": "TBD"
+    },
+    "example": "A pedestrian leaving view is recycled.",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-12 from Rulebook v1.0 §10"
+    ]
+  },
+  {
+    "id": "PROTOTYPE-003",
+    "title": "Permanent residents later",
+    "revision": 1,
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "later",
+    "owner": "foundation",
+    "depends_on": [],
+    "source": "Rulebook v1.0 §10",
+    "when": "Versions after the first playable.",
+    "rule": "Introduce permanent residents with identities, households, jobs, routines, inventories, life states and families.",
+    "parameters": {},
+    "example": "Version 3 gives house 100 its family.",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-12 from Rulebook v1.0 §10"
+    ]
+  },
+  {
+    "id": "PROTOTYPE-004",
+    "title": "First playable priorities",
+    "revision": 1,
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "M7",
+    "owner": "foundation",
+    "depends_on": [],
+    "source": "Rulebook v1.0 §10",
+    "when": "Work is chosen for the first playable.",
+    "rule": "In order: walkable terrain, first-person movement, Kesar streets and roads, residential buildings, accessible interiors, basic NPC movement, navigation and collision, streaming, saving and loading, stable performance.",
+    "parameters": {},
+    "example": "A sleep system is not started before this list works.",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-12 from Rulebook v1.0 §10"
+    ]
+  },
+  {
+    "id": "PROTOTYPE-005",
+    "title": "The rulebook must not delay the playable",
+    "revision": 1,
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "foundation",
+    "owner": "foundation",
+    "depends_on": [],
+    "source": "Rulebook v1.0 §12",
+    "when": "A new rule or idea arrives.",
+    "rule": "It is recorded in the catalogue (usually as proposed, milestone 'later') and not built until the first one or two playable versions have been evaluated, unless it is on the PROTOTYPE-004 list.",
+    "parameters": {},
+    "example": "A new idea about taxes is recorded today and built after the playable.",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-12 from Rulebook v1.0 §12"
+    ]
+  }
+]

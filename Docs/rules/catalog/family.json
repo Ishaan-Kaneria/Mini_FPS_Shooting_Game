@@ -1,0 +1,120 @@
+[
+  {
+    "id": "FAMILY-001",
+    "title": "Household size",
+    "revision": 1,
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "later",
+    "owner": "household",
+    "depends_on": [],
+    "source": "Rulebook v1.0 §2",
+    "when": "A residential household is populated.",
+    "rule": "It has at least 3 and at most 7 permanent residents.",
+    "parameters": {
+      "minimum": 3,
+      "maximum": 7
+    },
+    "example": "House 100 holds five people.",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-12 from Rulebook v1.0 §2"
+    ]
+  },
+  {
+    "id": "FAMILY-002",
+    "title": "Permanent residence",
+    "revision": 1,
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "later",
+    "owner": "household",
+    "depends_on": [
+      "NPC-003"
+    ],
+    "source": "Rulebook v1.0 §2",
+    "when": "A permanent resident exists.",
+    "rule": "They have an assigned home (house number, street, district) and household, and return there on schedule.",
+    "parameters": {},
+    "example": "Resident of 100 Station Road goes home at night.",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-12 from Rulebook v1.0 §2"
+    ]
+  },
+  {
+    "id": "FAMILY-003",
+    "title": "Individual family routines",
+    "revision": 1,
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "later",
+    "owner": "schedule",
+    "depends_on": [],
+    "source": "Rulebook v1.0 §2",
+    "when": "A household's day is planned.",
+    "rule": "Each member has their own routine, occupation and responsibilities.",
+    "parameters": {},
+    "example": "One adult goes to the office while another shops and visits neighbours.",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-12 from Rulebook v1.0 §2"
+    ]
+  },
+  {
+    "id": "FAMILY-004",
+    "title": "Families know only what they could know",
+    "revision": 1,
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "later",
+    "owner": "household",
+    "depends_on": [
+      "LAW-008"
+    ],
+    "source": "Rulebook v1.0 §2",
+    "when": "A household member dies with no witness.",
+    "rule": "The family is not told and keeps waiting for them to come home. No NPC receives information it has no reason to know.",
+    "parameters": {},
+    "example": "Days after an unwitnessed killing, the victim's family still sets a place at dinner.",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-12 from Rulebook v1.0 §2"
+    ]
+  },
+  {
+    "id": "FAMILY-005",
+    "title": "Missing person",
+    "revision": 1,
+    "approval": "proposed",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "later",
+    "owner": "household",
+    "depends_on": [
+      "FAMILY-004"
+    ],
+    "source": "Suggested 2026-12-12 (foundation session)",
+    "when": "A family member has not come home for several days.",
+    "rule": "The family may report them missing.",
+    "parameters": {
+      "days_before_report": "TBD"
+    },
+    "example": "After 3 game days, a wife files a missing-person report.",
+    "questions": [
+      "Your rulebook defers discovery mechanics. Keep this as a placeholder for later?"
+    ],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-12 from Suggested 2026-12-12 (foundation session)"
+    ]
+  }
+]

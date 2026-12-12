@@ -1,0 +1,70 @@
+[
+  {
+    "id": "IDENTITY-001",
+    "title": "Wireless identification",
+    "revision": 1,
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "later",
+    "owner": "identity",
+    "depends_on": [],
+    "source": "Rulebook v1.0 §5",
+    "when": "A player or NPC sees another person.",
+    "rule": "They can immediately read that person's available identity profile.",
+    "parameters": {},
+    "example": "A resident meeting a stranger reads their profile at once.",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-12 from Rulebook v1.0 §5"
+    ]
+  },
+  {
+    "id": "IDENTITY-002",
+    "title": "Public profile contents",
+    "revision": 1,
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "later",
+    "owner": "identity",
+    "depends_on": [
+      "IDENTITY-001"
+    ],
+    "source": "Rulebook v1.0 §5",
+    "when": "A profile is read.",
+    "rule": "It may show name, identity, earnings, criminal record, recorded kill count, weapons owned, prison sentences, total time in prison and other approved information.",
+    "parameters": {},
+    "example": "A profile shows 2 recorded kills and 14 days served.",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-12 from Rulebook v1.0 §5"
+    ]
+  },
+  {
+    "id": "IDENTITY-003",
+    "title": "Private information stays private",
+    "revision": 1,
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "later",
+    "owner": "identity",
+    "depends_on": [
+      "LAW-007",
+      "LAW-008"
+    ],
+    "source": "Rulebook v1.0 §5",
+    "when": "A killing is unwitnessed, or a witness is selected for a record.",
+    "rule": "Unwitnessed killings never raise the public kill count or record. The selected reporting witness is never revealed to the offender.",
+    "parameters": {},
+    "example": "The offender's profile shows no kill for an unwitnessed killing.",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-12 from Rulebook v1.0 §5"
+    ]
+  }
+]

@@ -1,0 +1,114 @@
+[
+  {
+    "id": "NPC-001",
+    "title": "Base character models",
+    "revision": 1,
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "M7",
+    "owner": "appearance",
+    "depends_on": [],
+    "source": "Rulebook v1.0 §1",
+    "when": "A civilian is created.",
+    "rule": "Start with four base models: Male A, Male B, Female A, Female B. More may come later.",
+    "parameters": {
+      "male_models": 2,
+      "female_models": 2
+    },
+    "example": "Two shoppers in the bazaar share Male A's body.",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-12 from Rulebook v1.0 §1"
+    ]
+  },
+  {
+    "id": "NPC-002",
+    "title": "Clothing and visual diversity",
+    "revision": 1,
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "M7",
+    "owner": "appearance",
+    "depends_on": [
+      "NPC-001"
+    ],
+    "source": "Rulebook v1.0 §1",
+    "when": "Two NPCs share a base model.",
+    "rule": "They look different through clothing, hairstyles, accessories, uniforms and colours, made by hand or bought.",
+    "parameters": {},
+    "example": "Male A as a shopkeeper in a kurta and as a constable in uniform.",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-12 from Rulebook v1.0 §1"
+    ]
+  },
+  {
+    "id": "NPC-003",
+    "title": "Individual identity",
+    "revision": 1,
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "later",
+    "owner": "identity",
+    "depends_on": [
+      "WORLD-006"
+    ],
+    "source": "Rulebook v1.0 §1",
+    "when": "A permanent NPC is created.",
+    "rule": "It can store a unique ID, name, gender, model, clothing, home address, household, occupation, workplace, earnings, inventory, criminal history, daily schedule, current activity and life status. Identity is independent of appearance.",
+    "parameters": {},
+    "example": "Changing a resident's shirt changes nothing about who they are.",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-12 from Rulebook v1.0 §1"
+    ]
+  },
+  {
+    "id": "NPC-004",
+    "title": "NPCs as independent citizens",
+    "revision": 1,
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "later",
+    "owner": "schedule",
+    "depends_on": [],
+    "source": "Rulebook v1.0 §1",
+    "when": "A permanent NPC lives its day.",
+    "rule": "It can work, earn, buy, travel, socialise and go home, much as a multiplayer participant would.",
+    "parameters": {},
+    "example": "A clerk buys lunch at the kirana with their own money.",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-12 from Rulebook v1.0 §1"
+    ]
+  },
+  {
+    "id": "NPC-005",
+    "title": "Player and NPC are the same kind of record",
+    "revision": 1,
+    "approval": "proposed",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "M3",
+    "owner": "identity",
+    "depends_on": [],
+    "source": "Suggested 2026-12-12 (foundation session)",
+    "when": "A character record is designed or extended.",
+    "rule": "Players and permanent NPCs share one character record (CHARACTERS.md 'One model for everyone'), so one rule (sleep, identity, crime) applies to both without a second copy.",
+    "parameters": {},
+    "example": "HEALTH-001 is written once and covers both.",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-12 from Suggested 2026-12-12 (foundation session)"
+    ]
+  }
+]

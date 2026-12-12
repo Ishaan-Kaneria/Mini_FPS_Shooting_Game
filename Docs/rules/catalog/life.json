@@ -1,0 +1,156 @@
+[
+  {
+    "id": "LIFE-001",
+    "title": "Structured daily routines",
+    "revision": 1,
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "later",
+    "owner": "schedule",
+    "depends_on": [],
+    "source": "Rulebook v1.0 §3",
+    "when": "A permanent NPC's day runs.",
+    "rule": "It follows an ordered routine with controlled randomness: wake, morning care, dress, leave, travel, work, leave work, optional errand, return, evening, sleep.",
+    "parameters": {},
+    "example": "An office worker's day.",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-12 from Rulebook v1.0 §3"
+    ]
+  },
+  {
+    "id": "LIFE-002",
+    "title": "Household activities",
+    "revision": 1,
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "later",
+    "owner": "schedule",
+    "depends_on": [],
+    "source": "Rulebook v1.0 §3",
+    "when": "A resident is at home.",
+    "rule": "They can do laundry, clean, shop, rest, care for themselves and talk to family and neighbours.",
+    "parameters": {},
+    "example": "A retired grandfather chats with the neighbour every evening.",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-12 from Rulebook v1.0 §3"
+    ]
+  },
+  {
+    "id": "LIFE-003",
+    "title": "Controlled randomness",
+    "revision": 1,
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "later",
+    "owner": "schedule",
+    "depends_on": [],
+    "source": "Rulebook v1.0 §3",
+    "when": "An NPC chooses its next activity.",
+    "rule": "Choices combine the schedule with occasional variation; a recognisable lifestyle with occasional changes.",
+    "parameters": {},
+    "example": "The worker usually walks home, sometimes stops at the tea stall.",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-12 from Rulebook v1.0 §3"
+    ]
+  },
+  {
+    "id": "LIFE-004",
+    "title": "Grocery shopping pattern",
+    "revision": 1,
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "later",
+    "owner": "schedule",
+    "depends_on": [],
+    "source": "Rulebook v1.0 §3",
+    "when": "A schedule allows a grocery errand.",
+    "rule": "Visits may cluster on consecutive days and then pause, using the NPC's visit history. Probabilities are settings.",
+    "parameters": {
+      "probabilities": "TBD (the example is illustrative)"
+    },
+    "example": "Days 1 and 2: visits. Days 3 and 4: no. Day 5: may visit again.",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-12 from Rulebook v1.0 §3"
+    ]
+  },
+  {
+    "id": "LIFE-005",
+    "title": "Infrequent activities remember the last visit",
+    "revision": 1,
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "later",
+    "owner": "schedule",
+    "depends_on": [],
+    "source": "Rulebook v1.0 §3",
+    "when": "A schedule allows a rare errand.",
+    "rule": "The NPC remembers the last visit and waits a typical interval before going again.",
+    "parameters": {
+      "photocopy_interval_days": [
+        15,
+        20
+      ]
+    },
+    "example": "Photocopy shop, then no reason to return for 15-20 game days.",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-12 from Rulebook v1.0 §3"
+    ]
+  },
+  {
+    "id": "LIFE-006",
+    "title": "Social behaviour",
+    "revision": 1,
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "later",
+    "owner": "schedule",
+    "depends_on": [],
+    "source": "Rulebook v1.0 §3",
+    "when": "NPCs meet.",
+    "rule": "They occasionally interact with neighbours, friends, family, shopkeepers, colleagues and others.",
+    "parameters": {},
+    "example": "Two colleagues chat at the bus stop.",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-12 from Rulebook v1.0 §3"
+    ]
+  },
+  {
+    "id": "LIFE-007",
+    "title": "Emergency interruptions",
+    "revision": 1,
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "later",
+    "owner": "schedule",
+    "depends_on": [],
+    "source": "Rulebook v1.0 §3",
+    "when": "An NPC meets danger.",
+    "rule": "It may abandon its activity and seek safety, then resume its schedule later.",
+    "parameters": {},
+    "example": "A shopper drops the basket and runs at a gunshot.",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-12 from Rulebook v1.0 §3"
+    ]
+  }
+]

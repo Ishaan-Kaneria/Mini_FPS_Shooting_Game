@@ -1,0 +1,164 @@
+[
+  {
+    "id": "WORLD-001",
+    "title": "Edit one design in isolation",
+    "revision": 1,
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "G3",
+    "owner": "world",
+    "depends_on": [
+      "WORLD-005"
+    ],
+    "source": "Handwritten notes 2026-12-12, page 'Laws on world'",
+    "when": "A design (building, shop fit-out, prop, furniture, vehicle, road piece) is edited.",
+    "rule": "The edit changes that design and the places that use it, nothing else. Neighbouring designs, terrain, roads, navigation and rules never read a design's insides, only its contract (WORLD-005), so they cannot break.",
+    "parameters": {},
+    "example": "Re-modelling the kirana's interior changes no wall, road or navmesh of the house next door.",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-12 from Handwritten notes 2026-12-12, page 'Laws on world'"
+    ]
+  },
+  {
+    "id": "WORLD-002",
+    "title": "Replace a design in place",
+    "revision": 1,
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "G3",
+    "owner": "world",
+    "depends_on": [
+      "WORLD-005",
+      "WORLD-006",
+      "WORLD-007"
+    ],
+    "source": "Handwritten notes 2026-12-12, page 'Laws on world'",
+    "when": "An optimised or new design replaces an old one at its places.",
+    "rule": "The new design takes the same slot and must honour the slot's contract. Everything outside the slot is unchanged and saved state carries over by stable ID (WORLD-007). A design that does not fit is refused by a check before any rebuild, never discovered in play. The swap can be undone by pointing the slot back to the old version.",
+    "parameters": {},
+    "example": "A lighter shop design replaces the old one; its door still meets the pavement at the same point.",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-12 from Handwritten notes 2026-12-12, page 'Laws on world'"
+    ]
+  },
+  {
+    "id": "WORLD-003",
+    "title": "Edit duplicates all at once or one by one",
+    "revision": 1,
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "G3",
+    "owner": "world",
+    "depends_on": [
+      "WORLD-006"
+    ],
+    "source": "Handwritten notes 2026-12-12, page 'Laws on world'",
+    "when": "Several copies of one design exist in the world.",
+    "rule": "Every copy points to its design and has a stable placement ID and a location. Editing the design changes every copy of that type and no other type. One copy can carry overrides (variant, colour, sign, contents, a part removed), addressed by its ID or found by its location. Overrides survive design updates; an override whose part no longer exists is reported by the check, never dropped silently.",
+    "parameters": {},
+    "example": "All 40 row houses get new windows; house C-17 keeps its blue door.",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-12 from Handwritten notes 2026-12-12, page 'Laws on world'"
+    ]
+  },
+  {
+    "id": "WORLD-004",
+    "title": "Reserve a place before the design exists",
+    "revision": 1,
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "G3",
+    "owner": "world",
+    "depends_on": [
+      "WORLD-002",
+      "WORLD-005"
+    ],
+    "source": "Handwritten notes 2026-12-12, page 'Laws on world'",
+    "when": "A location is wanted for a design that is not built yet.",
+    "rule": "The location is allocated as a slot with its footprint, entrances and kind. The world shows a placeholder: a walkable, fenced plot with a sign. Roads, navigation and neighbours are built around the slot as if the design were there. Filling the slot later is a WORLD-002 swap.",
+    "parameters": {
+      "placeholder_text": "{name} - coming soon"
+    },
+    "example": "A fenced plot on Station Road reads 'Cinema - coming soon' until the cinema design is approved.",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-12 from Handwritten notes 2026-12-12, page 'Laws on world'"
+    ]
+  },
+  {
+    "id": "WORLD-005",
+    "title": "Design contract",
+    "revision": 1,
+    "approval": "proposed",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "G3",
+    "owner": "world",
+    "depends_on": [],
+    "source": "Suggested 2026-12-12 (foundation session)",
+    "when": "A design is created, changed or placed.",
+    "rule": "Every design declares a contract: kind, footprint outline and height limit, entrances, road and pavement connection points, navigation entry points, and the IDs of its stateful parts (doors, fridges, almirahs, shelves). Placement and neighbours use only the contract. A change to the contract lists every slot it no longer fits before anything is rebuilt.",
+    "parameters": {},
+    "example": "Widening a shop by 1 m is refused at slot B-12 (the neighbour's wall) and accepted at the corner slot.",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-12 from Suggested 2026-12-12 (foundation session)"
+    ]
+  },
+  {
+    "id": "WORLD-006",
+    "title": "Stable IDs are never reused",
+    "revision": 1,
+    "approval": "proposed",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "foundation",
+    "owner": "world",
+    "depends_on": [],
+    "source": "Suggested 2026-12-12 (foundation session)",
+    "when": "Anything that can hold state or be referred to is created: design, slot, placement, stateful part, person, item, rule.",
+    "rule": "It gets a stable ID that never changes with its location, name or order of generation. Deleting it retires the ID; a retired ID is never given to something else.",
+    "parameters": {},
+    "example": "House 100's fridge keeps its ID when the house design is optimised.",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-12 from Suggested 2026-12-12 (foundation session)"
+    ]
+  },
+  {
+    "id": "WORLD-007",
+    "title": "State lives on the placement, not the design",
+    "revision": 1,
+    "approval": "proposed",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "M2",
+    "owner": "save",
+    "depends_on": [
+      "WORLD-006"
+    ],
+    "source": "Suggested 2026-12-12 (foundation session)",
+    "when": "The world is saved, or a design is updated or swapped.",
+    "rule": "Saves hold changes (doors, damage, contents, ownership) keyed by placement ID and part ID, never inside a design. A design update keeps them. If a new design drops a storage part that holds items, the items move to the owner's spare storage; they are never deleted.",
+    "parameters": {},
+    "example": "The family's fridge contents survive the house design's optimisation.",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-12 from Suggested 2026-12-12 (foundation session)"
+    ]
+  }
+]

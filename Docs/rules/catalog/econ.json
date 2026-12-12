@@ -1,0 +1,68 @@
+[
+  {
+    "id": "ECON-001",
+    "title": "NPCs buy things",
+    "revision": 1,
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "later",
+    "owner": "economy",
+    "depends_on": [],
+    "source": "Rulebook v1.0 §4",
+    "when": "An NPC needs an item.",
+    "rule": "It can buy clothes, groceries and everyday goods from shops.",
+    "parameters": {},
+    "example": "A resident buys rice at the kirana self-checkout.",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-12 from Rulebook v1.0 §4"
+    ]
+  },
+  {
+    "id": "ECON-002",
+    "title": "NPCs own and wear clothes",
+    "revision": 1,
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "later",
+    "owner": "economy",
+    "depends_on": [
+      "ECON-001",
+      "NPC-002"
+    ],
+    "source": "Rulebook v1.0 §4",
+    "when": "An NPC buys clothing.",
+    "rule": "It owns the clothing and can wear it.",
+    "parameters": {},
+    "example": "Tomorrow the resident wears the new shirt.",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-12 from Rulebook v1.0 §4"
+    ]
+  },
+  {
+    "id": "ECON-003",
+    "title": "Personal earnings",
+    "revision": 1,
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "later",
+    "owner": "economy",
+    "depends_on": [],
+    "source": "Rulebook v1.0 §4",
+    "when": "An NPC works.",
+    "rule": "It has individual earnings and finances that may later shape what it buys.",
+    "parameters": {},
+    "example": "A poorer household buys less.",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-12 from Rulebook v1.0 §4"
+    ]
+  }
+]

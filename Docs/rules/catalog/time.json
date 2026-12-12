@@ -1,0 +1,53 @@
+[
+  {
+    "id": "TIME-001",
+    "title": "Length of a game day",
+    "revision": 1,
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "M3",
+    "owner": "time",
+    "depends_on": [],
+    "source": "Handwritten notes 2026-12-12, page 'Sound-based robots / zombies' (game time)",
+    "when": "The world clock runs.",
+    "rule": "One game day lasts 2 real hours. The value is a setting, decided by the host.",
+    "parameters": {
+      "real_minutes_per_game_day": 120
+    },
+    "example": "A game hour lasts 5 real minutes.",
+    "questions": [
+      "DECISIONS.md (2026-12-06) set 60 real minutes per game day; your note says 2 hours. Does 120 replace 60?"
+    ],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-12 from Handwritten notes 2026-12-12, page 'Sound-based robots / zombies' (game time)"
+    ]
+  },
+  {
+    "id": "TIME-002",
+    "title": "Closing the game does not move the date",
+    "revision": 1,
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "M3",
+    "owner": "time",
+    "depends_on": [
+      "TIME-001"
+    ],
+    "source": "Handwritten notes 2026-12-12, page 'Sound-based robots / zombies' (game time)",
+    "when": "The game is closed and later reopened.",
+    "rule": "The world clock stops while the game is closed and continues from the same date and time on reopening. Real time spent away does not advance the game.",
+    "parameters": {},
+    "example": "Closed at 18:00 on day 12 on Monday, reopened on Friday: it is still 18:00 on day 12.",
+    "questions": [
+      "I read 'it doesn't affect the date' as: the clock pauses while the game is closed. Correct?",
+      "In co-op the host's clock runs while a guest is away; a returning guest finds time has passed. Agree?"
+    ],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-12 from Handwritten notes 2026-12-12, page 'Sound-based robots / zombies' (game time)"
+    ]
+  }
+]

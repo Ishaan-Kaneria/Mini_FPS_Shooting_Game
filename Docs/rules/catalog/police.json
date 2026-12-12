@@ -91,7 +91,7 @@
   {
     "id": "POLICE-005",
     "title": "Prison",
-    "revision": 4,
+    "revision": 5,
     "approval": "approved",
     "implementation": "none",
     "testing": "none",
@@ -110,15 +110,14 @@
       "inside_prison": "anything a free person can do, inside the prison"
     },
     "example": "A second offence earns a longer sentence.",
-    "questions": [
-      "Can a prisoner try to escape, and is an escape a new crime?"
-    ],
+    "questions": [],
     "evidence": [],
     "changes": [
       "r1 2026-12-12 from Rulebook v1.0 §7",
       "r2 2026-12-12 Question raised by TIME-002",
       "r3 2026-12-12 Ishaan: only playing time counts; short sentences (~0.5 game day) varying by crime",
-      "r4 2026-12-12 Ishaan: prisoners can do anything (inside the prison)"
+      "r4 2026-12-12 Ishaan: prisoners can do anything (inside the prison)",
+      "r5 2026-12-12 Answered by POLICE-007 (escape possible, doubled penalty if caught)"
     ]
   },
   {
@@ -140,6 +139,34 @@
     "evidence": [],
     "changes": [
       "r1 2026-12-12 from Rulebook v1.0 §7"
+    ]
+  },
+  {
+    "id": "POLICE-007",
+    "title": "Prison escape",
+    "revision": 2,
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "later",
+    "owner": "justice",
+    "depends_on": [
+      "POLICE-005"
+    ],
+    "source": "Ishaan 2026-12-12",
+    "when": "A prisoner escapes and is later caught.",
+    "rule": "Escaping is possible. If the escaped prisoner is caught, the penalty doubles.",
+    "parameters": {
+      "caught_escape_penalty_multiplier": 2
+    },
+    "example": "Escaping a 0.5-day sentence and being caught: 1 game day.",
+    "questions": [
+      "Double what: the remaining sentence, or the whole original sentence? (A 0.5-day sentence escaped after 0.4 days: 0.2 or 1.0 days.)"
+    ],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-12 Ishaan 2026-12-12",
+      "r2 2026-12-12 approved: Ishaan 2026-12-12"
     ]
   }
 ]

@@ -108,8 +108,8 @@
   },
   {
     "id": "HEALTH-005",
-    "title": "Being away is safe rest",
-    "revision": 3,
+    "title": "Being away offline is safe rest",
+    "revision": 4,
     "approval": "approved",
     "implementation": "none",
     "testing": "none",
@@ -117,11 +117,12 @@
     "owner": "health",
     "depends_on": [
       "TIME-002",
-      "HEALTH-001"
+      "HEALTH-001",
+      "HEALTH-008"
     ],
     "source": "Suggested 2026-12-12 after TIME-002 (clock runs while closed)",
     "when": "The game is closed while the character is awake.",
-    "rule": "Time away counts as safe rest at the same place: it meets HEALTH-001's sleep need and causes no sleep debt, collapse, hunger or harm. The world still moves on (food expires, schedules run).",
+    "rule": "Offline (single player), time away counts as safe rest at the same place: it meets HEALTH-001's sleep need and causes no sleep debt, collapse, hunger or harm. The world still moves on (food expires, schedules run). In co-op the body stays in the host's world and can be harmed (HEALTH-008), but still rests.",
     "parameters": {},
     "example": "Closed for one real day (12 game days) while standing in the bazaar: reopen rested, in the same spot.",
     "questions": [],
@@ -129,7 +130,8 @@
     "changes": [
       "r1 2026-12-12 Suggested 2026-12-12 after TIME-002 (clock runs while closed)",
       "r2 2026-12-12 approved: Ishaan approved",
-      "r3 2026-12-12 Approved as written"
+      "r3 2026-12-12 Approved as written",
+      "r4 2026-12-12 Ishaan: in co-op the body stays and suffers; safe rest is offline only"
     ]
   },
   {
@@ -187,27 +189,29 @@
   {
     "id": "HEALTH-008",
     "title": "A sleeping player is vulnerable",
-    "revision": 2,
+    "revision": 3,
     "approval": "approved",
     "implementation": "none",
     "testing": "none",
     "milestone": "M7",
     "owner": "health",
     "depends_on": [
-      "HEALTH-001"
+      "HEALTH-001",
+      "HEALTH-007"
     ],
     "source": "Ishaan 2026-12-12: other players can harm a sleeper, so security matters",
     "when": "A player sleeps with the game open.",
-    "rule": "The sleeping body stays in the world and others (players, NPCs) can harm it. Safety and security, such as a locked home or a guard, are part of survival.",
+    "rule": "A sleeping player's body stays in the world and others (players, NPCs) can harm it. In co-op this holds even after the player chooses Sleep here and quit or closes the game: the body stays in the host's world while that world runs. Safety and security, such as a locked home or a guard, are part of survival.",
     "parameters": {},
     "example": "Sleeping on a park bench in co-op invites a robbery; a locked bedroom does not.",
     "questions": [
-      "In co-op, when a guest chooses Sleep here and quit, does the body stay in the host's world, still vulnerable, or leave it, safe (HEALTH-005)?"
+      "MULTIPLAYER.md protects an ACCIDENTAL network drop (body frozen and unhurtable for a short grace). Keep that for accidents only, while a deliberate quit leaves the body vulnerable?"
     ],
     "evidence": [],
     "changes": [
       "r1 2026-12-12 Ishaan 2026-12-12: other players can harm a sleeper, so security matters",
-      "r2 2026-12-12 approved: Ishaan 2026-12-12"
+      "r2 2026-12-12 approved: Ishaan 2026-12-12",
+      "r3 2026-12-12 Ishaan: in co-op the player's body stays and can be harmed"
     ]
   }
 ]

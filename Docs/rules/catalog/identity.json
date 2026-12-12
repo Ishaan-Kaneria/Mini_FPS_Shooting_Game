@@ -23,7 +23,7 @@
   {
     "id": "IDENTITY-002",
     "title": "Public profile contents",
-    "revision": 4,
+    "revision": 5,
     "approval": "approved",
     "implementation": "none",
     "testing": "none",
@@ -37,15 +37,14 @@
     "rule": "It shows name, identity, criminal record and crime data, recorded kill count, weapons owned, prison sentences and time served, home address (not the live position), health, job, household and relationships, and other approved information. Earnings are hidden.",
     "parameters": {},
     "example": "A profile shows 2 recorded kills and 14 days served.",
-    "questions": [
-      "You wrote \"home address only; live on map\". Does that mean the home address is marked on the map (no live tracking)? That is how it is written now."
-    ],
+    "questions": [],
     "evidence": [],
     "changes": [
       "r1 2026-12-12 from Rulebook v1.0 §5",
       "r2 2026-12-12 Question on privacy",
       "r3 2026-12-12 Ishaan: earnings hidden; crime data, location, health and other affairs shown",
-      "r4 2026-12-12 Ishaan: home address only; job, household, relationships shown"
+      "r4 2026-12-12 Ishaan: home address only; job, household, relationships shown",
+      "r5 2026-12-12 Ishaan confirmed: home address, marked on the map; no live tracking"
     ]
   },
   {

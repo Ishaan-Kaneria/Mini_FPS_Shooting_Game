@@ -257,7 +257,7 @@
   {
     "id": "LAW-012",
     "title": "NPC offenders follow the law, villains do not",
-    "revision": 4,
+    "revision": 5,
     "approval": "approved",
     "implementation": "none",
     "testing": "none",
@@ -269,18 +269,17 @@
     ],
     "source": "Suggested 2026-12-12 (foundation session)",
     "when": "An NPC (gang member, villain, bodyguard) kills someone.",
-    "rule": "An ordinary NPC who kills is under the same witness, record and police rules as a player. Important villains (VILLAIN-001) are above the law: their crimes create no records, police do not pursue them, and killing a villain is not a crime. Killing a villain's bodyguard is a crime like any other killing.",
+    "rule": "An ordinary NPC who kills is under the same witness, record and police rules as a player. Important villains (VILLAIN-001) are above the law: their crimes create no records, police do not pursue them, and killing a villain is not a crime. Their bodyguards share that protection while on duty; off duty they are ordinary NPCs under the law. Killing a bodyguard is always a crime.",
     "parameters": {},
     "example": "A gang killing in the bazaar seen by a shopkeeper creates a record against the gang member.",
-    "questions": [
-      "Are the bodyguards' own crimes recorded (they are not above the law), or do they share the villain's protection while on duty?"
-    ],
+    "questions": [],
     "evidence": [],
     "changes": [
       "r1 2026-12-12 from Suggested 2026-12-12 (foundation session)",
       "r2 2026-12-12 approved: Ishaan approved all suggestions, 2026-12-12",
       "r3 2026-12-12 Ishaan: villains are ahead of the law",
-      "r4 2026-12-12 Ishaan: killing a villain is no crime; killing a bodyguard is"
+      "r4 2026-12-12 Ishaan: killing a villain is no crime; killing a bodyguard is",
+      "r5 2026-12-12 Ishaan: bodyguards share the villain's protection while on duty"
     ]
   },
   {

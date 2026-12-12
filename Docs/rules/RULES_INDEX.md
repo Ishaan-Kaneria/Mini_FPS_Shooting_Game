@@ -64,7 +64,7 @@ edit the JSON and regenerate. Process: `CATALOG.md`.
 | HEALTH-005 | 4 | Being away offline is safe rest | approved | none | none | M3 | health | TIME-002, HEALTH-001, HEALTH-008 |
 | HEALTH-006 | 3 | Waking a sleeping NPC | approved | none | none | later | health | HEALTH-001, HEALTH-002, FEAR-002 |
 | HEALTH-007 | 2 | Sleep here and quit | approved | none | none | M3 | health | HEALTH-004, TIME-002 |
-| HEALTH-008 | 3 | A sleeping player is vulnerable | approved | none | none | M7 | health | HEALTH-001, HEALTH-007 |
+| HEALTH-008 | 4 | A sleeping player is vulnerable | approved | none | none | M7 | health | HEALTH-001, HEALTH-007 |
 
 ## IDENTITY (`catalog/identity.json`)
 
@@ -132,7 +132,7 @@ edit the JSON and regenerate. Process: `CATALOG.md`.
 | POLICE-004 | 1 | Severity of offences | approved | none | none | later | justice | - |
 | POLICE-005 | 5 | Prison | approved | none | none | later | justice | POLICE-004 |
 | POLICE-006 | 1 | Criminal history is permanent | approved | none | none | later | justice | - |
-| POLICE-007 | 2 | Prison escape | approved | none | none | later | justice | POLICE-005 |
+| POLICE-007 | 3 | Prison escape | approved | none | none | later | justice | POLICE-005 |
 
 ## PROTOTYPE (`catalog/prototype.json`)
 
@@ -186,6 +186,7 @@ edit the JSON and regenerate. Process: `CATALOG.md`.
 | HEALTH-002 | stacks | true |
 | HEALTH-002 | recovery_per_good_night | 0.2 |
 | HEALTH-003 | collapse_after_short_days | 10 |
+| HEALTH-008 | accidental_drop_grace | "short (MULTIPLAYER.md proposes 3 real minutes)" |
 | ITEM-002 | expired_health_loss | 0.02 |
 | ITEM-002 | per_reference_grams | 100 |
 | ITEM-003 | outside_fridge_spoil_multiplier | 2 |
@@ -209,5 +210,4 @@ edit the JSON and regenerate. Process: `CATALOG.md`.
 
 ## Open questions (for Ishaan)
 
-- **HEALTH-008**: MULTIPLAYER.md protects an ACCIDENTAL network drop (body frozen and unhurtable for a short grace). Keep that for accidents only, while a deliberate quit leaves the body vulnerable?
-- **POLICE-007**: Double what: the remaining sentence, or the whole original sentence? (A 0.5-day sentence escaped after 0.4 days: 0.2 or 1.0 days.)
+- none

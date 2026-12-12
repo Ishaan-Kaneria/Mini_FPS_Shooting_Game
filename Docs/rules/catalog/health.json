@@ -189,7 +189,7 @@
   {
     "id": "HEALTH-008",
     "title": "A sleeping player is vulnerable",
-    "revision": 3,
+    "revision": 4,
     "approval": "approved",
     "implementation": "none",
     "testing": "none",
@@ -201,17 +201,18 @@
     ],
     "source": "Ishaan 2026-12-12: other players can harm a sleeper, so security matters",
     "when": "A player sleeps with the game open.",
-    "rule": "A sleeping player's body stays in the world and others (players, NPCs) can harm it. In co-op this holds even after the player chooses Sleep here and quit or closes the game: the body stays in the host's world while that world runs. Safety and security, such as a locked home or a guard, are part of survival.",
-    "parameters": {},
+    "rule": "A sleeping player's body stays in the world and others (players, NPCs) can harm it. In co-op this holds after a deliberate Sleep here and quit or closing the game: the body stays in the host's world, vulnerable, while that world runs. An accidental network drop instead gets a short grace: the body is frozen and cannot be harmed until the player reconnects or the grace ends. Safety and security, such as a locked home or a guard, are part of survival.",
+    "parameters": {
+      "accidental_drop_grace": "short (MULTIPLAYER.md proposes 3 real minutes)"
+    },
     "example": "Sleeping on a park bench in co-op invites a robbery; a locked bedroom does not.",
-    "questions": [
-      "MULTIPLAYER.md protects an ACCIDENTAL network drop (body frozen and unhurtable for a short grace). Keep that for accidents only, while a deliberate quit leaves the body vulnerable?"
-    ],
+    "questions": [],
     "evidence": [],
     "changes": [
       "r1 2026-12-12 Ishaan 2026-12-12: other players can harm a sleeper, so security matters",
       "r2 2026-12-12 approved: Ishaan 2026-12-12",
-      "r3 2026-12-12 Ishaan: in co-op the player's body stays and can be harmed"
+      "r3 2026-12-12 Ishaan: in co-op the player's body stays and can be harmed",
+      "r4 2026-12-12 Ishaan: keep the frozen grace for accidental drops only"
     ]
   }
 ]

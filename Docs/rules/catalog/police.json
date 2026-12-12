@@ -144,7 +144,7 @@
   {
     "id": "POLICE-007",
     "title": "Prison escape",
-    "revision": 2,
+    "revision": 3,
     "approval": "approved",
     "implementation": "none",
     "testing": "none",
@@ -155,18 +155,17 @@
     ],
     "source": "Ishaan 2026-12-12",
     "when": "A prisoner escapes and is later caught.",
-    "rule": "Escaping is possible. If the escaped prisoner is caught, the penalty doubles.",
+    "rule": "Escaping is possible. If the escaped prisoner is caught, the whole original sentence is doubled and served again from the start.",
     "parameters": {
       "caught_escape_penalty_multiplier": 2
     },
-    "example": "Escaping a 0.5-day sentence and being caught: 1 game day.",
-    "questions": [
-      "Double what: the remaining sentence, or the whole original sentence? (A 0.5-day sentence escaped after 0.4 days: 0.2 or 1.0 days.)"
-    ],
+    "example": "A 0.5-day sentence escaped after 0.4 days: caught, the prisoner serves 1 full game day.",
+    "questions": [],
     "evidence": [],
     "changes": [
       "r1 2026-12-12 Ishaan 2026-12-12",
-      "r2 2026-12-12 approved: Ishaan 2026-12-12"
+      "r2 2026-12-12 approved: Ishaan 2026-12-12",
+      "r3 2026-12-12 Ishaan: the whole sentence doubles"
     ]
   }
 ]

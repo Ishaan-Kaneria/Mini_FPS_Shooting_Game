@@ -199,7 +199,7 @@ account and XP live in the host's world file, never in the client's wallet or Pl
 **Leaving.** A client that leaves (or drops) stays in the world, dormant, where it stood. The host closing the world
 sends `bye`, disconnects each client with the reason, marks everyone dormant and saves; a client hearing it (or losing
 the host) cleans up by itself (`HostLost`, `LostReason`). **To change (rule HEALTH-008, 2026-12-12):** a deliberate leave keeps the body
-in the host's world but *vulnerable*, not dormant; the frozen, unhurtable grace may stay for accidental drops (open question). Reliable messages go as `ReliableFragmentedSequenced` (same
+in the host's world but *vulnerable*, not dormant; the frozen, unhurtable grace stays for accidental drops only (his decision 2026-12-12). Reliable messages go as `ReliableFragmentedSequenced` (same
 ordered pipeline as `ReliableSequenced` in Unity Transport, without Netcode's 1.3 KB limit).
 
 **Offline.** Untouched: single player still starts `NetSession.StartSolo` (loopback host that approves only itself);

@@ -1,0 +1,104 @@
+{
+ "settled": {
+  "FF_Interior_Walls": [
+   "faces",
+   26
+  ],
+  "FF_Parapets": [
+   "faces",
+   6
+  ],
+  "RF_Parapets": [
+   "faces",
+   12
+  ],
+  "SF_Parapets": [
+   "faces",
+   4
+  ],
+  "ST_Compound_Wall_and_Fence_Base": [
+   "faces",
+   10
+  ],
+  "FF_Finish_ff_e3_room": [
+   "faces",
+   1
+  ],
+  "FF_Floor_Inlays": [
+   "faces",
+   3
+  ],
+  "GF_Staircases": [
+   "faces",
+   2
+  ],
+  "FF_Slab": [
+   "faces",
+   2
+  ],
+  "SF_Slab": [
+   "faces",
+   3
+  ],
+  "RF_Slab": [
+   "faces",
+   2
+  ],
+  "FF_Staircases": [
+   "faces",
+   2
+  ],
+  "GF_Interior_Walls": [
+   "faces",
+   34
+  ],
+  "GF_Stair_gf_to_ff": [
+   "faces",
+   1
+  ],
+  "GF_Stair_gf_to_ff.001": [
+   "faces",
+   1
+  ],
+  "GF_Finish_gf_w1_room": [
+   "faces",
+   1
+  ],
+  "GF_Floor_Inlays": [
+   "faces",
+   1
+  ],
+  "ST_Entrance_and_Back_Steps": [
+   "faces",
+   8
+  ],
+  "RF_Rail_01_1": [
+   "moved",
+   1
+  ],
+  "RF_Rail_02_1": [
+   "moved",
+   1
+  ],
+  "SF_Staircases": [
+   "faces",
+   2
+  ],
+  "SF_Interior_Walls": [
+   "faces",
+   26
+  ],
+  "SF_Finish_sf_w5_room": [
+   "faces",
+   1
+  ],
+  "SF_Floor_Inlays": [
+   "faces",
+   1
+  ],
+  "GF_Plinth_and_Floor": [
+   "faces",
+   1
+  ]
+ }
+}

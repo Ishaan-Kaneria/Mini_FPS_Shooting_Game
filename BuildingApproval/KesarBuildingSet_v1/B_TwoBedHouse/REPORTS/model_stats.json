@@ -1,0 +1,219 @@
+{
+ "building": "Kesar Two-Bed House",
+ "per_category": {
+  "structure": {
+   "triangles": 5490,
+   "vertices": 4240,
+   "objects": 94
+  },
+  "furniture": {
+   "triangles": 1076,
+   "vertices": 830,
+   "objects": 43
+  },
+  "vegetation": {
+   "triangles": 150,
+   "vertices": 104,
+   "objects": 5
+  }
+ },
+ "per_collection": {
+  "01_Site": {
+   "triangles": 308,
+   "vertices": 204,
+   "objects": 1
+  },
+  "02_Foundation": {
+   "triangles": 128,
+   "vertices": 88,
+   "objects": 2
+  },
+  "03_Exterior_Walls": {
+   "triangles": 748,
+   "vertices": 566,
+   "objects": 3
+  },
+  "04_Interior_Walls": {
+   "triangles": 274,
+   "vertices": 216,
+   "objects": 2
+  },
+  "05_Doors": {
+   "triangles": 528,
+   "vertices": 400,
+   "objects": 14
+  },
+  "06_Windows": {
+   "triangles": 1366,
+   "vertices": 1004,
+   "objects": 32
+  },
+  "07_Roof": {
+   "triangles": 226,
+   "vertices": 172,
+   "objects": 5
+  },
+  "07_Roof_Equipment": {
+   "triangles": 180,
+   "vertices": 136,
+   "objects": 5
+  },
+  "08_Floors": {
+   "triangles": 54,
+   "vertices": 46,
+   "objects": 3
+  },
+  "09_Staircases": {
+   "triangles": 448,
+   "vertices": 286,
+   "objects": 6
+  },
+  "11_Gates_and_Fencing": {
+   "triangles": 1050,
+   "vertices": 962,
+   "objects": 12
+  },
+  "13_Utilities": {
+   "triangles": 180,
+   "vertices": 160,
+   "objects": 9
+  },
+  "10_Furniture": {
+   "triangles": 1076,
+   "vertices": 830,
+   "objects": 43
+  },
+  "12_Garden": {
+   "triangles": 150,
+   "vertices": 104,
+   "objects": 5
+  }
+ },
+ "per_level_triangles": {
+  "gf": 2604,
+  "ff": 1670,
+  "roof": 634,
+  "site": 1808
+ },
+ "total": {
+  "triangles": 6716,
+  "vertices": 5174,
+  "objects": 142
+ },
+ "context_not_counted": {
+  "triangles": 82,
+  "what": "ground, neighbour massing, scale car"
+ },
+ "materials_used": [
+  "M_accent",
+  "M_bin_blue",
+  "M_bin_green",
+  "M_creeper",
+  "M_fabric",
+  "M_fabric_warm",
+  "M_floor",
+  "M_floor_wet",
+  "M_foliage",
+  "M_glass",
+  "M_jali",
+  "M_mattress",
+  "M_metal",
+  "M_pergola",
+  "M_plaster_ext",
+  "M_plaster_int",
+  "M_plinth",
+  "M_screen",
+  "M_sign_edge",
+  "M_slab_edge",
+  "M_soil",
+  "M_solar",
+  "M_steel",
+  "M_stone",
+  "M_tank",
+  "M_terrace",
+  "M_trunk",
+  "M_white",
+  "M_wood",
+  "M_wood_light",
+  "M_yellow"
+ ],
+ "materials": 31,
+ "draw_calls_estimate": {
+  "static_merged_by_material": 31,
+  "door_and_gate_leaves": 34,
+  "total": 65,
+  "note": "after merging all static meshes by material; each door or gate leaf stays a separate object"
+ },
+ "instancing": {
+  "shared_meshes": 23,
+  "instances": 64,
+  "top": [
+   [
+    "MOD_Door_0.90x2.08",
+    7
+   ],
+   [
+    "MOD_chair",
+    6
+   ],
+   [
+    "MOD_Grille_0.90x0.60",
+    4
+   ],
+   [
+    "MOD_Grille_0.94x0.60",
+    4
+   ],
+   [
+    "MOD_planter",
+    4
+   ],
+   [
+    "MOD_Door_0.80x2.08",
+    3
+   ],
+   [
+    "MOD_wc",
+    3
+   ],
+   [
+    "MOD_basin",
+    3
+   ],
+   [
+    "MOD_Door_0.60x2.08",
+    2
+   ],
+   [
+    "MOD_Sunshade_1.80",
+    2
+   ],
+   [
+    "MOD_Window_window_0.25x1.20",
+    2
+   ],
+   [
+    "MOD_Window_window_1.50x1.20",
+    2
+   ],
+   [
+    "MOD_Window_vent_0.60x0.60",
+    2
+   ],
+   [
+    "MOD_Window_jali_0.90x1.20",
+    2
+   ],
+   [
+    "MOD_Sunshade_0.90",
+    2
+   ]
+  ]
+ },
+ "collision_preview": {
+  "boxes": 295,
+  "ramps": 4,
+  "triangles": 3522
+ },
+ "budget_target": "see REPORTS/budget.md"
+}

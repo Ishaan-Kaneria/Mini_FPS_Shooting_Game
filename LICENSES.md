@@ -13,6 +13,8 @@ Unity Asset Store EULA and are not repeated here. Motion-capture tools have thei
 | Town cars, their atlas and sounds (made here: `Tools/blender/make_cars.py`, `Tools/blender/car_atlas.py`, `Tools/generate-car-audio.py`; no brand's shape or badge) | `Assets/Models/Cars/`, `Assets/Resources/Audio/Car*` | This project | Own work |
 | World models, their textures, glass textures, horn, glass and prop sounds (made here: `Tools/blender/world_props.py`, `Tools/generate-world-textures.py`, `Tools/generate-glass-textures.py`, `Tools/generate-world-audio.py`) | `Assets/Models/World/`, `Assets/Resources/` | This project | Own work |
 | Models, textures, HDRIs | `Assets/ThirdParty/PolyHaven/` (manifest: `manifest.json`) | https://polyhaven.com | CC0 1.0 (public domain) |
+| Kesar UI pixel fonts: Silkscreen Bold (headings), Pixelify Sans (body); licence texts beside them | `Assets/Resources/KesarUI/Fonts/` | https://github.com/google/fonts (ofl/silkscreen, ofl/pixelifysans) | SIL Open Font License 1.1 |
+| Kesar UI pixel sprites (drawn in code from pixel maps: `KesarSprites.cs`) | `Assets/Scripts/Runtime/KesarSprites.cs` | This project | Own work |
 
 ## Reference photos (not shipped, not in git)
 
@@ -45,3 +47,4 @@ The interior lighting pilot (Part B) compares two old-house rooms and a lit shop
 | shop_02.jpg | Grocery store in Medina Rabat 09.jpg | Mounir Neddi | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | https://commons.wikimedia.org/wiki/File:Grocery_store_in_Medina_Rabat_09.jpg |
 | shop_03.jpg | Fez, Marruecos - panoramio (42).jpg | Pilar Romero Meza | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) | https://commons.wikimedia.org/wiki/File:Fez,_Marruecos_-_panoramio_(42).jpg |
 | shop_04.jpg | 7anot.jpg | Digoure | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) | https://commons.wikimedia.org/wiki/File:7anot.jpg |
+- DejaVu Sans fonts (system package fonts-dejavu; Bitstream Vera licence, free to use and redistribute in rendered images): lettering drawn into the Crime-Data Station's sign, terminal and listening-wall textures (Tools/blender/crime_station_textures.py). No font file is shipped.

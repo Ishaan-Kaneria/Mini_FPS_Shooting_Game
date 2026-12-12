@@ -183,6 +183,7 @@ public class EnemyMotor : MonoBehaviour
 
     void Update()
     {
+        if (_ai != null && _ai.CurrentState == EnemyAI.State.Dead) return;
         UpdateCulling();
         if (!RootMotion || _animator == null || !_animator.enabled) return;
         if (Current == Gait.Normal) Normal();

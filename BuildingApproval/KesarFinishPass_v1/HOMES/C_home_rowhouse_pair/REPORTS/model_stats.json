@@ -1,0 +1,296 @@
+{
+ "building": "Kesar Row Houses (home: Row houses: the Desai family (unit 1) and the Shahs (unit 2))",
+ "per_category": {
+  "structure": {
+   "triangles": 28702,
+   "vertices": 25378,
+   "objects": 304
+  },
+  "furniture": {
+   "triangles": 19364,
+   "vertices": 16316,
+   "objects": 80
+  },
+  "vegetation": {
+   "triangles": 320,
+   "vertices": 236,
+   "objects": 4
+  }
+ },
+ "per_collection": {
+  "01_Site": {
+   "triangles": 0,
+   "vertices": 0,
+   "objects": 0
+  },
+  "02_Foundation": {
+   "triangles": 250,
+   "vertices": 204,
+   "objects": 2
+  },
+  "03_Exterior_Walls": {
+   "triangles": 2020,
+   "vertices": 1522,
+   "objects": 3
+  },
+  "04_Interior_Walls": {
+   "triangles": 1428,
+   "vertices": 1396,
+   "objects": 2
+  },
+  "05_Doors": {
+   "triangles": 2792,
+   "vertices": 2336,
+   "objects": 32
+  },
+  "06_Windows": {
+   "triangles": 3240,
+   "vertices": 2256,
+   "objects": 100
+  },
+  "07_Roof": {
+   "triangles": 666,
+   "vertices": 544,
+   "objects": 4
+  },
+  "07_Roof_Equipment": {
+   "triangles": 5396,
+   "vertices": 5568,
+   "objects": 8
+  },
+  "08_Floors": {
+   "triangles": 906,
+   "vertices": 1659,
+   "objects": 35
+  },
+  "09_Staircases": {
+   "triangles": 4328,
+   "vertices": 4120,
+   "objects": 42
+  },
+  "11_Gates_and_Fencing": {
+   "triangles": 2616,
+   "vertices": 2336,
+   "objects": 24
+  },
+  "13_Utilities": {
+   "triangles": 5060,
+   "vertices": 3437,
+   "objects": 52
+  },
+  "10_Furniture": {
+   "triangles": 19364,
+   "vertices": 16316,
+   "objects": 80
+  },
+  "12_Garden": {
+   "triangles": 320,
+   "vertices": 236,
+   "objects": 4
+  }
+ },
+ "per_level_triangles": {
+  "ff": 14388,
+  "gf": 16444,
+  "roof": 11806,
+  "site": 5376,
+  "none": 372
+ },
+ "total": {
+  "triangles": 48386,
+  "vertices": 41930,
+  "objects": 388
+ },
+ "context_not_counted": {
+  "triangles": 262,
+  "what": "ground, neighbour massing, scale car"
+ },
+ "materials_used": [
+  "FIN_bath_pearl",
+  "FIN_celadon_cement",
+  "FIN_graphite_mosaic",
+  "FIN_honey_parquet",
+  "FIN_jaipur_rose",
+  "FIN_kota_tex",
+  "FIN_laundry_stripe",
+  "FIN_porch_brick",
+  "FIN_roof_paver",
+  "FIN_saffron_ribbon",
+  "FIN_stair_kota",
+  "FIN_stepwell_wall",
+  "FIN_washroom_floor",
+  "KIT_CAB_chrome",
+  "KIT_CAB_fridge",
+  "KIT_CAB_gasket",
+  "KIT_CAB_liner",
+  "KIT_CAB_steel",
+  "KIT_CAB_steel_in",
+  "KIT_CAB_wood",
+  "KIT_CAB_wood_in",
+  "KIT_alu",
+  "KIT_brick_plinth",
+  "KIT_cable",
+  "KIT_ceramic",
+  "KIT_chrome",
+  "KIT_cloth_green",
+  "KIT_cloth_indigo",
+  "KIT_cloth_maroon",
+  "KIT_cloth_saffron",
+  "KIT_cloth_sky",
+  "KIT_cloth_white",
+  "KIT_cloth_yellow",
+  "KIT_enamel",
+  "KIT_hem_green",
+  "KIT_hem_indigo",
+  "KIT_hem_maroon",
+  "KIT_hem_saffron",
+  "KIT_hem_sky",
+  "KIT_hem_white",
+  "KIT_hem_yellow",
+  "KIT_hose",
+  "KIT_junction",
+  "KIT_lamp_red",
+  "KIT_mirror",
+  "KIT_nylon",
+  "KIT_paint_white",
+  "KIT_peg_green",
+  "KIT_peg_indigo",
+  "KIT_peg_maroon",
+  "KIT_peg_saffron",
+  "KIT_peg_sky",
+  "KIT_peg_white",
+  "KIT_peg_yellow",
+  "KIT_plastic_green",
+  "KIT_plastic_red",
+  "KIT_pv_cells",
+  "KIT_pv_grid",
+  "KIT_pvc_grey",
+  "KIT_rubber",
+  "KIT_seat",
+  "KIT_steel_post",
+  "KIT_tank_black",
+  "KIT_tank_blue",
+  "KIT_water",
+  "LIB_clay_terracotta_w0",
+  "LIB_dhurrie_blue_dhurrie_w0",
+  "LIB_dhurrie_red_dhurrie_w0",
+  "LIB_fabric_cotton_beige_w0",
+  "LIB_fabric_cotton_beige_w3",
+  "LIB_fabric_cotton_maroon_w3",
+  "LIB_fabric_cotton_mustard_w3",
+  "LIB_palette",
+  "LIB_print_jaipuri_red_w0",
+  "LIB_quilt_ticking_w0",
+  "LIB_rope_jute_w0",
+  "LIB_set_granite_black_w1",
+  "LIB_set_home_cream_w0",
+  "LIB_set_home_light_aqua_w0",
+  "LIB_set_home_pistachio_w0",
+  "LIB_set_home_soft_peach_w0",
+  "LIB_set_home_tile_cream_w0",
+  "LIB_set_home_warm_white_w0",
+  "LIB_set_kota_stone_w0",
+  "LIB_set_plaster_shelf_w1",
+  "LIB_set_tile_white_w1",
+  "LIB_spines_cotton_maroon_w0",
+  "LIB_stitch_cotton_beige_w3",
+  "LIB_stitch_cotton_maroon_w3",
+  "LIB_stitch_cotton_mustard_w3",
+  "LIB_wood_mango_natural_w3",
+  "LIB_wood_sheesham_honey_w0",
+  "LIB_wood_sheesham_honey_w3",
+  "LIB_wood_sheesham_teak_w3",
+  "M_floor",
+  "M_floor_wet",
+  "M_glass",
+  "M_metal",
+  "M_plaster_ext",
+  "M_plaster_int",
+  "M_plinth",
+  "M_slab_edge",
+  "M_stair_nosing",
+  "M_steel",
+  "M_stone",
+  "M_terrace",
+  "M_wood_light"
+ ],
+ "materials": 107,
+ "draw_calls_estimate": {
+  "static_merged_by_material": 105,
+  "door_and_gate_leaves": 120,
+  "total": 225,
+  "note": "after merging all static meshes by material; each door or gate leaf stays a separate object"
+ },
+ "instancing": {
+  "shared_meshes": 81,
+  "instances": 300,
+  "top": [
+   [
+    "LIB_door_01",
+    24
+   ],
+   [
+    "MOD_Window_vent_0.60x0.60",
+    12
+   ],
+   [
+    "MOD_Sunshade_0.30",
+    8
+   ],
+   [
+    "MOD_Gate_1.30x1.45",
+    8
+   ],
+   [
+    "LIB_planter_pot_01",
+    8
+   ],
+   [
+    "MOD_Rail_0.93x1.15",
+    7
+   ],
+   [
+    "MOD_Rail_0.87x1.15",
+    6
+   ],
+   [
+    "MOD_Rail_0.95x1.15",
+    6
+   ],
+   [
+    "MOD_Rail_1.02x1.15",
+    6
+   ],
+   [
+    "LIB_dining_chair_16",
+    6
+   ],
+   [
+    "LIB_door_02",
+    4
+   ],
+   [
+    "LIB_door_00",
+    4
+   ],
+   [
+    "MOD_Window_window_1.50x1.20",
+    4
+   ],
+   [
+    "MOD_Sunshade_1.50",
+    4
+   ],
+   [
+    "MOD_Window_window_0.70x1.20",
+    4
+   ]
+  ]
+ },
+ "collision_preview": {
+  "boxes": 849,
+  "ramps": 16,
+  "triangles": 10070
+ },
+ "budget_target": "see REPORTS/budget.md"
+}

@@ -1,0 +1,275 @@
+{
+ "kicker": "Kesar  /  Building approval  /  v2: checkpoint 2 decisions applied",
+ "title": "Kesar Bungalow v2: revised for the next validation stage",
+ "subtitle": "Your five checkpoint-2 decisions applied to a new version (v1 is kept unchanged): no invisible barriers, a Resident NavMesh agent (r 0.3) prototyped in the checks, parapets 1.15 m, main entrance 0.9 + 0.3 m, layout changes accepted. **Furnished model: 9,242 triangles.** With it: the shared building conventions and a detailed proposal for the isolated PC walkthrough.",
+ "banner": "**Nothing in Unity yet.** The walkthrough proposal (last document) lists six decisions (A-F) for you. Implementing it, changing any project-wide navigation setting, cloud jobs, AI enhancement and texturing each still need your approval.",
+ "galleries": [
+  {
+   "heading": "1. Cutaways and routes (the asks for this checkpoint)",
+   "note": "Roof hidden, then first floor hidden. Doors opened (the bolted 0.3 m leaf stays shut) to show the routes. Orange ribbon: player (street to front door to stair to roof, 51.8 m). Blue ribbon: NPC resident (car porch to kitchen to back door to utility to side passage to gate, 56.7 m, through the 0.9 m daily leaf of the main door). Green posts: anchors (where residents and co-op players stand or gather).",
+   "side": 1500,
+   "images": [
+    {
+     "path": "RENDERS/Iso_Cutaway_Ground_Floor.jpg",
+     "caption": "Cutaway: ground floor and site, roof and first floor hidden"
+    },
+    {
+     "path": "RENDERS/Iso_Cutaway_First_Floor.jpg",
+     "caption": "Cutaway: first floor, roof hidden"
+    },
+    {
+     "path": "RENDERS/Routes_Ground_Floor.jpg",
+     "caption": "Routes on the ground floor and site (player orange, NPC blue)"
+    },
+    {
+     "path": "RENDERS/Routes_First_Floor_and_Roof.jpg",
+     "caption": "Routes on the first floor; the player continues up the stair to the roof"
+    }
+   ]
+  },
+  {
+   "heading": "2. Detailed plans (from PLANS/layout.json, walls to thickness, routes and anchors)",
+   "note": "Drawn by Tools/blender/house_plan_check.py from the same data the Blender model is built from. Doors drawn open with their swing; the bolted 0.3 m leaf of the main door drawn shut.",
+   "side": 1500,
+   "images": [
+    {
+     "path": "PLANS/10_detail_site.png",
+     "caption": "Site: gates, path, porch, side passage, rear yard, utility; co-op arrival points on the street"
+    },
+    {
+     "path": "PLANS/11_detail_ground_floor.png",
+     "caption": "Ground floor +0.45"
+    },
+    {
+     "path": "PLANS/12_detail_first_floor.png",
+     "caption": "First floor +3.45"
+    },
+    {
+     "path": "PLANS/13_detail_roof.png",
+     "caption": "Roof +6.45"
+    }
+   ]
+  },
+  {
+   "heading": "3. The model from above (labelled renders)",
+   "side": 1500,
+   "images": [
+    {
+     "path": "RENDERS/Labelled_Plan_GF.jpg",
+     "caption": "Ground floor, rendered from the model, with room sizes"
+    },
+    {
+     "path": "RENDERS/Labelled_Plan_FF.jpg",
+     "caption": "First floor"
+    },
+    {
+     "path": "RENDERS/Labelled_Plan_Roof.jpg",
+     "caption": "Roof with the solar canopy and the mumty"
+    },
+    {
+     "path": "RENDERS/Labelled_Top_Site.jpg",
+     "caption": "Whole site from above"
+    }
+   ]
+  },
+  {
+   "heading": "4. Exterior",
+   "side": 1400,
+   "images": [
+    {
+     "path": "RENDERS/Iso_With_Roof.jpg",
+     "caption": "Isometric with the roof, from the street side"
+    },
+    {
+     "path": "RENDERS/Iso_Rear_With_Roof.jpg",
+     "caption": "Isometric from the rear"
+    },
+    {
+     "path": "RENDERS/Gate_and_Entrance.jpg",
+     "caption": "Gate and entrance at eye level (1.48 m), from the street in front of the wicket gate"
+    },
+    {
+     "path": "RENDERS/Eye_Level_Street.jpg",
+     "caption": "Eye level from across the street"
+    },
+    {
+     "path": "RENDERS/Elev_Front.jpg",
+     "caption": "Front elevation (south, street)"
+    },
+    {
+     "path": "RENDERS/Elev_Rear.jpg",
+     "caption": "Rear elevation (north)"
+    },
+    {
+     "path": "RENDERS/Elev_Left_West.jpg",
+     "caption": "West elevation (the 1.8 m side wall hides the ground floor)"
+    },
+    {
+     "path": "RENDERS/Elev_Right_East.jpg",
+     "caption": "East elevation"
+    }
+   ]
+  },
+  {
+   "heading": "5. Interiors at eye level (1.48 m above the floor)",
+   "side": 1400,
+   "images": [
+    {
+     "path": "RENDERS/Int_Verandah.jpg",
+     "caption": "Entrance verandah: swing, jali balustrade, main door"
+    },
+    {
+     "path": "RENDERS/Int_Living_to_Dining.jpg",
+     "caption": "Living room looking to dining"
+    },
+    {
+     "path": "RENDERS/Int_Dining_to_Court.jpg",
+     "caption": "Dining looking to the open court and tulsi"
+    },
+    {
+     "path": "RENDERS/Int_Hall_to_Gallery_Stair.jpg",
+     "caption": "Hall to the gallery and stair foot"
+    },
+    {
+     "path": "RENDERS/Int_Kitchen.jpg",
+     "caption": "Kitchen with the back door open"
+    },
+    {
+     "path": "RENDERS/Int_Bedroom1_Elders.jpg",
+     "caption": "Bedroom 1 (elders)"
+    },
+    {
+     "path": "RENDERS/Int_First_Floor_Hall_over_Court.jpg",
+     "caption": "First-floor hall: the rail round the court void"
+    },
+    {
+     "path": "RENDERS/Int_First_Floor_Terrace.jpg",
+     "caption": "First-floor terraces (summer sleeping)"
+    },
+    {
+     "path": "RENDERS/Int_Roof_Terrace.jpg",
+     "caption": "Roof terrace under the solar canopy"
+    }
+   ]
+  },
+  {
+   "heading": "6. Collision plan",
+   "note": "Simple boxes only (398, plus 4 stair ramps), every one the size of something visible: **no invisible colliders**. Blue: walls, sills, headers. Light blue: windows (shut). Brown: parapets (1.15 m), rails, fence, compound. Green: doors and gates (shut). Purple: furniture. Yellow: floors. Orange: stairs. The sampled checks found 0 gaps and 0 floor holes. What a jump can clear at each barrier is tabled in phase2_checks.md.",
+   "side": 1500,
+   "images": [
+    {
+     "path": "RENDERS/Collision_Ground_Floor_and_Site.jpg",
+     "caption": "Collision preview: ground floor and site"
+    },
+    {
+     "path": "RENDERS/Collision_Whole_House.jpg",
+     "caption": "Collision preview: whole house from the rear"
+    },
+    {
+     "path": "PLANS/20_collision_site.png",
+     "caption": "Collider footprints: site"
+    },
+    {
+     "path": "PLANS/21_collision_gf.png",
+     "caption": "Collider footprints: ground floor"
+    },
+    {
+     "path": "PLANS/22_collision_ff.png",
+     "caption": "Collider footprints: first floor"
+    },
+    {
+     "path": "PLANS/23_collision_roof.png",
+     "caption": "Collider footprints: roof"
+    }
+   ]
+  },
+  {
+   "heading": "7. Geometry and QA",
+   "side": 1500,
+   "images": [
+    {
+     "path": "RENDERS/Wireframe_Overview.png",
+     "caption": "Wireframe of the furnished model: 9,242 triangles"
+    },
+    {
+     "path": "RENDERS/QA_Backface_Culling_Outside.jpg",
+     "caption": "QA: back faces culled. A face pointing inward would show as a hole; none does"
+    },
+    {
+     "path": "RENDERS/QA_Backface_Culling_Cutaway.jpg",
+     "caption": "QA: back faces culled, ground floor cutaway"
+    }
+   ]
+  },
+  {
+   "heading": "8. Reference vs Blender (private: reference images belong to their authors)",
+   "note": "Each reference is followed by the matching part of the blockout. The blockout borrows the typology and proportions, not the design.",
+   "side": 1100,
+   "images": [
+    {
+     "path": "REFERENCES/01_Shoonya_House/shoonya_court.jpg",
+     "caption": "Reference: Car bay and entry court behind the gate, steps up to the verandah",
+     "credit": "Photo: Vinay Panjwani"
+    },
+    {
+     "path": "RENDERS/Gate_and_Entrance.jpg",
+     "caption": "Blender blockout, Workbench flat colours: car porch and steps behind the front wall"
+    },
+    {
+     "path": "REFERENCES/01_Shoonya_House/shoonya_fence.jpg",
+     "caption": "Reference: Roof terrace under a steel canopy, with a swing",
+     "credit": "Photo: Vinay Panjwani"
+    },
+    {
+     "path": "RENDERS/Int_Roof_Terrace.jpg",
+     "caption": "Blender blockout, Workbench flat colours: roof terrace under the solar canopy, with a swing"
+    },
+    {
+     "path": "REFERENCES/02_Verandah_House/verandah_iso.jpg",
+     "caption": "Reference: Isometric: walled compound, forecourt, roof terrace",
+     "credit": "Drawing: Studio PPBA"
+    },
+    {
+     "path": "RENDERS/Iso_With_Roof.jpg",
+     "caption": "Blender blockout, Workbench flat colours: walled compound, forecourt, roof terrace"
+    },
+    {
+     "path": "REFERENCES/03_House_of_Seven_Courts/sevencourts_verandah.jpg",
+     "caption": "Reference: Deep verandah on columns",
+     "credit": "Photo: Vinay Panjwani"
+    },
+    {
+     "path": "RENDERS/Int_Verandah.jpg",
+     "caption": "Blender blockout, Workbench flat colours: verandah on columns"
+    },
+    {
+     "path": "REFERENCES/04_Mehul_Patel_Residence/mehul_facade.jpg",
+     "caption": "Reference: Court with terracotta jali screens",
+     "credit": "Photo: Murtaza Gandhi / Groundwork Architecture, via ArchDaily"
+    },
+    {
+     "path": "RENDERS/Int_Dining_to_Court.jpg",
+     "caption": "Blender blockout, Workbench flat colours: the open court"
+    },
+    {
+     "path": "REFERENCES/02_Verandah_House/verandah_gf_plan.jpg",
+     "caption": "Reference: Ground floor: 1 parking, 2 entrance, 3 verandah, 4 courtyard, 5 living, 6 dining, 7 kitchen, 8 bedroom, 9 toilet, 10 court, 11 store, 12 powder, 13 utility, 14 water body",
+     "credit": "Drawing: Studio PPBA"
+    },
+    {
+     "path": "RENDERS/Labelled_Plan_GF.jpg",
+     "caption": "Blender blockout, Workbench flat colours: ground floor"
+    }
+   ]
+  }
+ ],
+ "documents": [
+  "REPORTS/V2_CHANGES.md",
+  "../WALKTHROUGH_PROPOSAL.md",
+  "../CONVENTIONS.md",
+  "REPORTS/phase2_checks.md",
+  "REPORTS/phase4_budget.md",
+  "REPORTS/phase5_qa.md",
+  "REFERENCES/SOURCES.md"
+ ]
+}

@@ -1,0 +1,272 @@
+{
+ "extent_m": {
+  "x": [
+   -6.115,
+   6.15
+  ],
+  "y": [
+   -0.4,
+   18.115
+  ],
+  "z": [
+   0.0,
+   10.2
+  ]
+ },
+ "plot": [
+  -6.0,
+  0.0,
+  6.0,
+  18.0
+ ],
+ "outside_plot": [
+  "ST_tactile_strip_03"
+ ],
+ "scales_not_one": [],
+ "faces_checked": 9109,
+ "duplicate_faces": 0,
+ "zero_area_faces": 0,
+ "normal_rays": 9094,
+ "faces_starting_inside_or_flush_against_a_solid": 1704,
+ "note_rays": "A first back-face hit within 0.3 m: a face flush against another part (frames in jambs, sunshades, furniture against walls) or inside an overlapping sub-part. Flipped faces are checked visually in RENDERS/QA_Backface_Culling_*.",
+ "faces_inside_or_flush_by_pair": [
+  [
+   "GF_dining_chair -> itself",
+   196
+  ],
+  [
+   "GF_bed_double -> itself",
+   118
+  ],
+  [
+   "FF_bed_double -> itself",
+   117
+  ],
+  [
+   "FF_dining_chair -> itself",
+   98
+  ],
+  [
+   "GF_PROP_steel_utensil_stack -> itself",
+   88
+  ],
+  [
+   "GF_sofa_3seat -> itself",
+   55
+  ],
+  [
+   "GF_Exterior -> GF_Window",
+   44
+  ],
+  [
+   "GF_shoe_cabinet -> itself",
+   42
+  ],
+  [
+   "GF_armchair_set -> itself",
+   40
+  ],
+  [
+   "GF_Exterior -> FF",
+   39
+  ],
+  [
+   "GF_store_rack_steel -> itself",
+   36
+  ],
+  [
+   "GF_Exterior -> GF_Finish",
+   34
+  ],
+  [
+   "FF_study_desk -> itself",
+   31
+  ],
+  [
+   "FF_dresser_mirror -> itself",
+   30
+  ],
+  [
+   "GF_PROP_masala_dabba -> itself",
+   30
+  ],
+  [
+   "GF_Interior -> FF",
+   25
+  ],
+  [
+   "FF_Exterior -> FF_Window",
+   24
+  ],
+  [
+   "GF_coffee_table -> itself",
+   24
+  ],
+  [
+   "GF_Interior -> GF_Finish",
+   23
+  ],
+  [
+   "FF_Exterior -> RF",
+   22
+  ],
+  [
+   "GF_basin_mirror_a -> itself",
+   21
+  ],
+  [
+   "GF_kitchen_platform_a -> itself",
+   20
+  ],
+  [
+   "GF_wc_western -> itself",
+   20
+  ],
+  [
+   "FF_almirah_steel -> itself",
+   18
+  ],
+  [
+   "FF_nightstand -> itself",
+   15
+  ],
+  [
+   "FF_charpai -> itself",
+   14
+  ],
+  [
+   "FF_study_desk -> FF_PROP_school_bag",
+   14
+  ],
+  [
+   "GF_almirah_steel -> itself",
+   14
+  ],
+  [
+   "GF_nightstand -> itself",
+   14
+  ],
+  [
+   "RF_charpai -> itself",
+   14
+  ]
+ ],
+ "floating_or_sunk_objects": [
+  [
+   "FF_jhula_07",
+   3.9,
+   3.45
+  ],
+  [
+   "FF_nightstand_09",
+   3.49,
+   3.45
+  ],
+  [
+   "FF_PROP_books_stack_01",
+   4.2,
+   0.75
+  ],
+  [
+   "FF_PROP_school_bag_02",
+   4.2,
+   0.75
+  ],
+  [
+   "GF_jhula_01",
+   0.9,
+   0.45
+  ],
+  [
+   "GF_nightstand_16",
+   0.49,
+   0.45
+  ],
+  [
+   "GF_PROP_books_stack_06",
+   0.85,
+   0.4
+  ],
+  [
+   "GF_PROP_books_stack_07",
+   0.85,
+   0.4
+  ],
+  [
+   "GF_PROP_charge_dock_09",
+   1.35,
+   0.9
+  ],
+  [
+   "GF_PROP_induction_hob_01",
+   1.35,
+   0.9
+  ],
+  [
+   "GF_PROP_masala_dabba_03",
+   1.35,
+   0.9
+  ],
+  [
+   "GF_PROP_pressure_cooker_02",
+   1.35,
+   0.9
+  ],
+  [
+   "GF_PROP_radio_old_08",
+   0.95,
+   0.5
+  ],
+  [
+   "GF_PROP_steel_trunk_12",
+   2.25,
+   1.8
+  ],
+  [
+   "GF_PROP_steel_utensil_stack_05",
+   1.35,
+   0.9
+  ],
+  [
+   "GF_PROP_voice_hub_10",
+   1.35,
+   0.9
+  ],
+  [
+   "GF_PROP_water_bottle_steel_11",
+   1.2,
+   0.75
+  ],
+  [
+   "GF_PROP_water_purifier_04",
+   1.35,
+   0.9
+  ],
+  [
+   "ST_washing_machine_front_06",
+   0.02,
+   0.0
+  ]
+ ],
+ "hinges": 16,
+ "leaves_parented_to_hinges": 16,
+ "collections": [
+  "00_Module_Library",
+  "01_Site",
+  "02_Foundation",
+  "03_Exterior_Walls",
+  "04_Interior_Walls",
+  "05_Doors",
+  "06_Windows",
+  "07_Roof",
+  "08_Floors",
+  "09_Staircases",
+  "10_Furniture",
+  "11_Gates_and_Fencing",
+  "12_Garden",
+  "13_Utilities",
+  "14_Collision_Preview",
+  "15_Review_Cameras",
+  "16_Context"
+ ]
+}

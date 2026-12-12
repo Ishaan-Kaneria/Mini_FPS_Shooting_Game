@@ -1,0 +1,509 @@
+{
+ "note": "Repeatable checks of the Kesar inspection walkthrough (his v3 repair brief, 2026-12-09). Each is a pose in its building's plan metres (x east, y away from the street, z = the floor the feet stand on; yaw degrees from +y toward +x, pitch degrees up). The generator bakes them into the directory's Checks list (Go to) and the -insShots capture. A clip's steps move the feet in plan metres per frame (30 frames a second), turn/tilt in degrees per frame, and press E (use) or G (drop) on their first frame.",
+ "checks": [
+  {
+   "id": "01_wash_outside",
+   "title": "Bungalow: covered utility/wash, outside the open kitchen back door",
+   "building": "KesarBungalow_finish",
+   "at": [
+    -2.6,
+    21.7,
+    0.0
+   ],
+   "yaw": 180,
+   "pitch": 4,
+   "clip": [
+    {
+     "frames": 12
+    },
+    {
+     "frames": 30,
+     "move": [
+      0,
+      -0.03
+     ]
+    },
+    {
+     "frames": 20,
+     "turn": -2.0
+    },
+    {
+     "frames": 40,
+     "turn": 2.0
+    },
+    {
+     "frames": 20,
+     "turn": -2.0,
+     "tilt": -1.2
+    },
+    {
+     "frames": 20,
+     "tilt": 1.2
+    },
+    {
+     "frames": 12
+    }
+   ]
+  },
+  {
+   "id": "02_wash_jambs",
+   "title": "Bungalow: the kitchen back door's jambs and threshold from the wash",
+   "building": "KesarBungalow_finish",
+   "at": [
+    -2.6,
+    20.9,
+    0.0
+   ],
+   "yaw": 180,
+   "pitch": -22
+  },
+  {
+   "id": "03_wash_inside",
+   "title": "Bungalow: the kitchen's back wall seen from inside (view back to the door)",
+   "building": "KesarBungalow_finish",
+   "at": [
+    -2.6,
+    18.5,
+    0.45
+   ],
+   "yaw": 0,
+   "pitch": 2
+  },
+  {
+   "id": "04_bed2_window",
+   "title": "Bungalow: bedroom 2 window wall (frame across the glazing in v3)",
+   "building": "KesarBungalow_finish",
+   "at": [
+    3.4,
+    17.9,
+    0.45
+   ],
+   "yaw": 12,
+   "pitch": 6
+  },
+  {
+   "id": "05_stair_band",
+   "title": "Bungalow: first-floor stair, the decorative band",
+   "building": "KesarBungalow_finish",
+   "at": [
+    4.25,
+    16.7,
+    3.45
+   ],
+   "yaw": 180,
+   "pitch": -12,
+   "clip": [
+    {
+     "frames": 10
+    },
+    {
+     "frames": 40,
+     "turn": -1.5,
+     "move": [
+      -0.02,
+      0
+     ]
+    },
+    {
+     "frames": 40,
+     "turn": 3.0,
+     "move": [
+      0.03,
+      0
+     ]
+    },
+    {
+     "frames": 40,
+     "turn": -1.5,
+     "move": [
+      -0.01,
+      0
+     ]
+    },
+    {
+     "frames": 20
+    }
+   ]
+  },
+  {
+   "id": "06_teacher_gate",
+   "title": "B teacher: the street car gate (slides along its track), E from the street",
+   "building": "B_home_teacher",
+   "at": [
+    3.75,
+    -2.6,
+    0.0
+   ],
+   "yaw": 0,
+   "pitch": -4,
+   "clip": [
+    {
+     "frames": 15
+    },
+    {
+     "frames": 75,
+     "use": true
+    },
+    {
+     "frames": 75,
+     "use": true
+    },
+    {
+     "frames": 10
+    }
+   ]
+  },
+  {
+   "id": "07_door_targeting",
+   "title": "B teacher: the wicket gate, aimed at its centre, lower panel, edge and from the far side",
+   "building": "B_home_teacher",
+   "at": [
+    -2.0,
+    -3.2,
+    0.0
+   ],
+   "yaw": 0,
+   "pitch": -6,
+   "clip": [
+    {
+     "frames": 15
+    },
+    {
+     "frames": 40,
+     "use": true
+    },
+    {
+     "frames": 15,
+     "tilt": -1.6
+    },
+    {
+     "frames": 40,
+     "use": true
+    },
+    {
+     "frames": 15,
+     "tilt": 1.6
+    },
+    {
+     "frames": 10,
+     "turn": 1.2
+    },
+    {
+     "frames": 40,
+     "use": true
+    },
+    {
+     "frames": 10,
+     "turn": -1.2
+    },
+    {
+     "frames": 40,
+     "use": true
+    },
+    {
+     "frames": 70,
+     "move": [
+      0,
+      0.055
+     ]
+    },
+    {
+     "frames": 30,
+     "turn": 6.0
+    },
+    {
+     "frames": 40,
+     "use": true
+    },
+    {
+     "frames": 40,
+     "use": true
+    },
+    {
+     "frames": 10
+    }
+   ],
+   "shut": true
+  },
+  {
+   "id": "08_patel_landing",
+   "title": "Patel Kirana and home: second-floor landing, both flights",
+   "building": "kirana_proto",
+   "at": [
+    1.2,
+    2.3,
+    6.75
+   ],
+   "yaw": 35,
+   "pitch": -15
+  },
+  {
+   "id": "09_patel_flights_above",
+   "title": "Patel: the flights from above (second-floor landing)",
+   "building": "kirana_proto",
+   "at": [
+    1.8,
+    2.4,
+    6.75
+   ],
+   "yaw": 0,
+   "pitch": -38
+  },
+  {
+   "id": "10_patel_flights_below",
+   "title": "Patel: the flights from below (first-floor landing)",
+   "building": "kirana_proto",
+   "at": [
+    1.8,
+    2.4,
+    3.75
+   ],
+   "yaw": 0,
+   "pitch": 28
+  },
+  {
+   "id": "11_elec_cabin",
+   "title": "Electronics shop: roof stair cabin, the guard at the stair edge",
+   "building": "D_home_vani_electronics",
+   "at": [
+    1.1,
+    2.6,
+    9.75
+   ],
+   "yaw": 40,
+   "pitch": -30
+  },
+  {
+   "id": "12_elec_roof",
+   "title": "Electronics shop: the roof (tank, solar, drying)",
+   "building": "D_home_vani_electronics",
+   "at": [
+    -1.8,
+    1.3,
+    9.75
+   ],
+   "yaw": 15,
+   "pitch": -6
+  },
+  {
+   "id": "13_laundry",
+   "title": "Electronics shop roof: bump a garment, pick it up, drop it (it settles), pick it up again and hang it on a free slot",
+   "building": "D_home_vani_electronics",
+   "at": [
+    -1.6,
+    8.0,
+    9.75
+   ],
+   "yaw": 0,
+   "pitch": -8,
+   "clip": [
+    {
+     "frames": 20
+    },
+    {
+     "frames": 30,
+     "move": [
+      0,
+      0.03
+     ]
+    },
+    {
+     "frames": 20,
+     "move": [
+      0,
+      -0.03
+     ]
+    },
+    {
+     "frames": 30,
+     "use": true
+    },
+    {
+     "frames": 30,
+     "turn": 3.0
+    },
+    {
+     "frames": 25,
+     "tilt": -0.8
+    },
+    {
+     "frames": 15,
+     "use": true
+    },
+    {
+     "frames": 70
+    },
+    {
+     "frames": 20,
+     "use": true
+    },
+    {
+     "frames": 30,
+     "turn": -3.0
+    },
+    {
+     "frames": 25,
+     "tilt": 0.9
+    },
+    {
+     "frames": 15,
+     "move": [
+      0.012,
+      0
+     ]
+    },
+    {
+     "frames": 20,
+     "use": true
+    },
+    {
+     "frames": 60
+    }
+   ]
+  },
+  {
+   "id": "14_patel_sign_footway",
+   "title": "Patel Provision Store sign from the footway",
+   "building": "kirana_proto",
+   "at": [
+    -1.2,
+    -1.7,
+    0.0
+   ],
+   "yaw": 0,
+   "pitch": 24
+  },
+  {
+   "id": "15_patel_sign_below",
+   "title": "Patel Provision Store sign from just below",
+   "building": "kirana_proto",
+   "at": [
+    -1.2,
+    0.45,
+    0.0
+   ],
+   "yaw": 0,
+   "pitch": 52
+  },
+  {
+   "id": "16_checkout_aisle",
+   "title": "Patel kirana: the self-checkout plate from the aisle",
+   "building": "kirana_proto",
+   "at": [
+    -1.3,
+    2.7,
+    0.45
+   ],
+   "yaw": 35,
+   "pitch": 4
+  },
+  {
+   "id": "17_bath2_door",
+   "title": "B teacher: first floor Bath 2 + dressing from the doorway",
+   "building": "B_home_teacher",
+   "at": [
+    1.0,
+    10.55,
+    3.45
+   ],
+   "yaw": 0,
+   "pitch": -12
+  },
+  {
+   "id": "18_bath2_fixtures",
+   "title": "B teacher: Bath 2, beside the fixtures",
+   "building": "B_home_teacher",
+   "at": [
+    1.25,
+    13.0,
+    3.45
+   ],
+   "yaw": 115,
+   "pitch": -24
+  },
+  {
+   "id": "19_toilet_seat",
+   "title": "B teacher: Bath 2 toilet: E lifts the lid, E again the seat, then both back down",
+   "building": "B_home_teacher",
+   "at": [
+    1.55,
+    13.3,
+    3.45
+   ],
+   "yaw": 50,
+   "pitch": -52,
+   "clip": [
+    {
+     "frames": 10
+    },
+    {
+     "frames": 40,
+     "use": true
+    },
+    {
+     "frames": 40,
+     "use": true
+    },
+    {
+     "frames": 40,
+     "use": true
+    },
+    {
+     "frames": 40,
+     "use": true
+    },
+    {
+     "frames": 10
+    }
+   ]
+  },
+  {
+   "id": "20_street_north",
+   "title": "Street: the north row (Bazaar Row) frontages",
+   "building": "kirana_proto",
+   "at": [
+    14.0,
+    -8.0,
+    0.0
+   ],
+   "yaw": 330,
+   "pitch": 6
+  },
+  {
+   "id": "21_street_north_far",
+   "title": "Street: the north row further east",
+   "building": "kirana_proto",
+   "at": [
+    52.0,
+    -8.0,
+    0.0
+   ],
+   "yaw": 330,
+   "pitch": 6
+  },
+  {
+   "id": "22_street_south_west",
+   "title": "Street: G, F and E frontages (Mill Road)",
+   "building": "kirana_proto",
+   "at": [
+    -8.0,
+    -8.5,
+    0.0
+   ],
+   "yaw": 215,
+   "pitch": 6
+  },
+  {
+   "id": "23_street_south_east",
+   "title": "Street: C, B and the bungalow frontages",
+   "building": "kirana_proto",
+   "at": [
+    70.0,
+    -8.5,
+    0.0
+   ],
+   "yaw": 215,
+   "pitch": 6
+  }
+ ]
+}

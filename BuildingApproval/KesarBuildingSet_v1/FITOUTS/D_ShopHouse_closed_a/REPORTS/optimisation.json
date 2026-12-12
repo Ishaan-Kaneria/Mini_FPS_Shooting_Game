@@ -1,0 +1,65 @@
+{
+ "shop": "D_ShopHouse_closed_a",
+ "owner": "Vacant (to let)",
+ "note": "Blender estimates: objects x material slots; not Unity measurements",
+ "before": {
+  "stage": "as built (LOD0)",
+  "objects": 10,
+  "triangles": 968,
+  "material_slots": 25,
+  "unique_materials": 18,
+  "est_draw_calls": 25
+ },
+ "materials_folded": {
+  "stage": "materials folded (LOD0, unmerged)",
+  "objects": 10,
+  "triangles": 968,
+  "material_slots": 16,
+  "unique_materials": 4,
+  "est_draw_calls": 16
+ },
+ "after": {
+  "stage": "optimised LOD0 (palette + atlases, static merged)",
+  "objects": 5,
+  "triangles": 968,
+  "material_slots": 10,
+  "unique_materials": 4,
+  "est_draw_calls": 10,
+  "interactive_objects": 4
+ },
+ "lod1": {
+  "stage": "LOD1 (mid, one object)",
+  "objects": 1,
+  "triangles": 604,
+  "material_slots": 4,
+  "unique_materials": 4,
+  "est_draw_calls": 4
+ },
+ "lod2": {
+  "stage": "LOD2 (far, street card)",
+  "objects": 1,
+  "triangles": 2,
+  "material_slots": 1,
+  "unique_materials": 1,
+  "est_draw_calls": 1
+ },
+ "set_atlas_tiles": 9,
+ "set_atlas_sources": [
+  "T_LIB_set_bottle_cola_w0",
+  "T_LIB_set_bottle_cola_w0.001",
+  "T_LIB_set_kota_stone_w0",
+  "T_LIB_set_kota_stone_w8",
+  "T_LIB_set_kota_stone_w8.001",
+  "T_LIB_set_pack_white_w0",
+  "T_LIB_wood_sheesham_teak_w0",
+  "T_LIB_wood_sheesham_teak_w6",
+  "T_LIB_wood_sheesham_teak_w6.001"
+ ],
+ "textures": {
+  "palette": "512 (shared with the bungalow)",
+  "shop_atlas": "1024 ShopAtlas_v1",
+  "set_atlas": "1024 (per build; one shared atlas later)",
+  "floor": "kota grain master",
+  "card": "512 x 461"
+ }
+}

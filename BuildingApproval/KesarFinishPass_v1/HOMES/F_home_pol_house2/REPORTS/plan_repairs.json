@@ -1,0 +1,5 @@
+[
+ "ff door h3_meda-h3_agashi: swing b->b, hinge min->max (the open leaf crossed a player route)",
+ "route 'Player: lane -> khadki -> court -> house': site leg (0.65,6.55)->(4.85,6.55) ran side-on across h2_steps; now round its low side",
+ "route 'Player: lane -> khadki -> court -> house': site leg (4.75,6.55)->(0.45,6.55) ran side-on across h2_steps; now round its low side"
+]

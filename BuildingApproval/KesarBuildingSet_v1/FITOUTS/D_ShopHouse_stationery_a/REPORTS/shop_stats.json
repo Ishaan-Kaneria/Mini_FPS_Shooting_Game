@@ -1,0 +1,31 @@
+{
+ "shop": "D_ShopHouse_stationery_a",
+ "owner": "Vidya Stationery & Print-Copy",
+ "objects": 21,
+ "triangles_lod0": 4110,
+ "triangles_lod1": 2344,
+ "draw_calls_as_built": 49,
+ "draw_calls_palette_merge": 21,
+ "unique_materials": 20,
+ "items": {
+  "counter_glass_alu": 1,
+  "kirana_rack": 3,
+  "photocopier": 1,
+  "ceiling_fan": 1,
+  "mcb_box": 1,
+  "payment_tile": 1,
+  "photo_frame": 1,
+  "rate_board": 1,
+  "sign_board_shop": 1,
+  "sound_beacon": 1,
+  "switch_board": 1,
+  "tube_light": 2,
+  "wall_clock": 1,
+  "wall_print": 2,
+  "stool_plastic": 2
+ },
+ "interactive": 4,
+ "mounted": 12,
+ "static_not_exported": 4,
+ "grouped_stock": 3
+}

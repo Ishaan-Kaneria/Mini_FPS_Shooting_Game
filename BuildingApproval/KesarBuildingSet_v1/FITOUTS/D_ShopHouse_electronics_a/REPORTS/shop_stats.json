@@ -1,0 +1,32 @@
+{
+ "shop": "D_ShopHouse_electronics_a",
+ "owner": "Vani Mobile & Ear-Link Repair",
+ "objects": 24,
+ "triangles_lod0": 4928,
+ "triangles_lod1": 2756,
+ "draw_calls_as_built": 64,
+ "draw_calls_palette_merge": 24,
+ "unique_materials": 27,
+ "items": {
+  "counter_glass_alu": 1,
+  "kirana_rack": 3,
+  "ceiling_fan": 1,
+  "mcb_box": 1,
+  "payment_tile": 1,
+  "phone_handset": 4,
+  "photo_frame": 1,
+  "sign_board_shop": 1,
+  "sound_beacon": 1,
+  "switch_board": 1,
+  "tube_light": 2,
+  "tv_wall": 1,
+  "wall_clock": 1,
+  "wall_print": 2,
+  "repair_bench": 1,
+  "stool_plastic": 1
+ },
+ "interactive": 6,
+ "mounted": 12,
+ "static_not_exported": 5,
+ "grouped_stock": 3
+}

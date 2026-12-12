@@ -1,0 +1,1217 @@
+{
+ "props": [
+  {
+   "id": "visi_cooler",
+   "cls": "heavy",
+   "material": "steel",
+   "mass": 70,
+   "hp": 150,
+   "threshold": 10,
+   "hit_scale": 0.6,
+   "v_safe": 2.0,
+   "fall_scale": 0.5,
+   "stages": [
+    {
+     "at": 0.6,
+     "effect": "scuff"
+    },
+    {
+     "at": 0.3,
+     "effect": "crack_texture"
+    }
+   ],
+   "grabbable": false,
+   "function": "cooling: working, faulty, dead",
+   "com": [
+    0.0,
+    -0.001,
+    0.879
+   ],
+   "placement": {
+    "at": [
+     0.18,
+     2.35
+    ],
+    "z": 0.0,
+    "rot": 270,
+    "slot": "front_east"
+   }
+  },
+  {
+   "id": "bench_steel",
+   "cls": "heavy",
+   "material": "steel",
+   "mass": 14,
+   "hp": 200,
+   "threshold": 2.0,
+   "hit_scale": 0.6,
+   "v_safe": 2.0,
+   "fall_scale": 0.5,
+   "stages": [],
+   "grabbable": false,
+   "com": [
+    0.0,
+    0.0,
+    0.355
+   ],
+   "placement": {
+    "at": [
+     -2.655,
+     5.75
+    ],
+    "z": 0.0,
+    "rot": 90,
+    "slot": "wall_w1"
+   }
+  },
+  {
+   "id": "stool_plastic",
+   "cls": "movable",
+   "material": "plastic",
+   "mass": 1.2,
+   "hp": 40,
+   "threshold": 2.0,
+   "hit_scale": 0.6,
+   "v_safe": 2.0,
+   "fall_scale": 0.5,
+   "stages": [],
+   "grabbable": true,
+   "com": [
+    0.0,
+    0.0,
+    0.297
+   ],
+   "placement": {
+    "at": [
+     -2.655,
+     7.0
+    ],
+    "z": 0.0,
+    "rot": 90,
+    "slot": "wall_w2"
+   }
+  },
+  {
+   "id": "stool_plastic",
+   "cls": "movable",
+   "material": "plastic",
+   "mass": 1.2,
+   "hp": 40,
+   "threshold": 2.0,
+   "hit_scale": 0.6,
+   "v_safe": 2.0,
+   "fall_scale": 0.5,
+   "stages": [],
+   "grabbable": true,
+   "com": [
+    0.0,
+    0.0,
+    0.297
+   ],
+   "placement": {
+    "at": [
+     -2.655,
+     8.2
+    ],
+    "z": 0.0,
+    "rot": 90,
+    "slot": "wall_w2"
+   }
+  },
+  {
+   "id": "stool_plastic",
+   "cls": "movable",
+   "material": "plastic",
+   "mass": 1.2,
+   "hp": 40,
+   "threshold": 2.0,
+   "hit_scale": 0.6,
+   "v_safe": 2.0,
+   "fall_scale": 0.5,
+   "stages": [],
+   "grabbable": true,
+   "com": [
+    0.0,
+    0.0,
+    0.297
+   ],
+   "placement": {
+    "at": [
+     0.26,
+     6.5
+    ],
+    "z": 0.0,
+    "rot": 270,
+    "slot": "wall_e"
+   }
+  },
+  {
+   "id": "stool_plastic",
+   "cls": "movable",
+   "material": "plastic",
+   "mass": 1.2,
+   "hp": 40,
+   "threshold": 2.0,
+   "hit_scale": 0.6,
+   "v_safe": 2.0,
+   "fall_scale": 0.5,
+   "stages": [],
+   "grabbable": true,
+   "com": [
+    0.0,
+    0.0,
+    0.297
+   ],
+   "placement": {
+    "at": [
+     0.26,
+     6.0
+    ],
+    "z": 0.0,
+    "rot": 270,
+    "slot": "wall_e"
+   }
+  },
+  {
+   "id": "crate_bottles",
+   "cls": "movable",
+   "material": "plastic",
+   "mass": 9,
+   "hp": 40,
+   "threshold": 2.0,
+   "hit_scale": 0.6,
+   "v_safe": 2.0,
+   "fall_scale": 0.5,
+   "stages": [
+    {
+     "at": 0.3,
+     "effect": "spill"
+    }
+   ],
+   "grabbable": false,
+   "contents": "bottles (glass)",
+   "restock": "per crate",
+   "com": [
+    0.0,
+    0.0,
+    0.144
+   ],
+   "placement": {
+    "at": [
+     0.36,
+     5.45
+    ],
+    "z": 0.0,
+    "rot": 270,
+    "slot": "wall_e"
+   }
+  },
+  {
+   "id": "stool_plastic",
+   "cls": "movable",
+   "material": "plastic",
+   "mass": 1.2,
+   "hp": 40,
+   "threshold": 2.0,
+   "hit_scale": 0.6,
+   "v_safe": 2.0,
+   "fall_scale": 0.5,
+   "stages": [],
+   "grabbable": true,
+   "com": [
+    0.0,
+    0.0,
+    0.297
+   ],
+   "placement": {
+    "at": [
+     -2.5,
+     1.1
+    ],
+    "z": 0.0,
+    "rot": 0,
+    "slot": "otla"
+   }
+  },
+  {
+   "id": "stool_plastic",
+   "cls": "movable",
+   "material": "plastic",
+   "mass": 1.2,
+   "hp": 40,
+   "threshold": 2.0,
+   "hit_scale": 0.6,
+   "v_safe": 2.0,
+   "fall_scale": 0.5,
+   "stages": [],
+   "grabbable": true,
+   "com": [
+    0.0,
+    0.0,
+    0.297
+   ],
+   "placement": {
+    "at": [
+     -2.1,
+     1.1
+    ],
+    "z": 0.0,
+    "rot": 0,
+    "slot": "otla"
+   }
+  },
+  {
+   "id": "stool_plastic",
+   "cls": "movable",
+   "material": "plastic",
+   "mass": 1.2,
+   "hp": 40,
+   "threshold": 2.0,
+   "hit_scale": 0.6,
+   "v_safe": 2.0,
+   "fall_scale": 0.5,
+   "stages": [],
+   "grabbable": true,
+   "com": [
+    0.0,
+    0.0,
+    0.297
+   ],
+   "placement": {
+    "at": [
+     -1.45,
+     1.1
+    ],
+    "z": 0.0,
+    "rot": 0,
+    "slot": "otla"
+   }
+  },
+  {
+   "id": "patila",
+   "cls": "movable",
+   "material": "aluminium",
+   "mass": 6,
+   "hp": 200,
+   "threshold": 8,
+   "hit_scale": 0.6,
+   "v_safe": 2.0,
+   "fall_scale": 0.5,
+   "stages": [],
+   "grabbable": true,
+   "contents": "hot chai",
+   "spill_tilt_deg": 30,
+   "com": [
+    0.0,
+    0.0,
+    0.162
+   ],
+   "placement": {
+    "at": [
+     -2.42,
+     3.25
+    ],
+    "z": 0.93,
+    "rot": 0,
+    "slot": null
+   }
+  },
+  {
+   "id": "tapeli",
+   "cls": "movable",
+   "material": "aluminium",
+   "mass": 1.2,
+   "hp": 200,
+   "threshold": 8,
+   "hit_scale": 0.6,
+   "v_safe": 2.0,
+   "fall_scale": 0.5,
+   "stages": [],
+   "grabbable": true,
+   "contents": "hot chai",
+   "spill_tilt_deg": 40,
+   "com": [
+    0.1,
+    0.0,
+    0.056
+   ],
+   "placement": {
+    "at": [
+     -2.12,
+     3.27
+    ],
+    "z": 0.93,
+    "rot": 0,
+    "slot": null
+   }
+  },
+  {
+   "id": "kettle_chai",
+   "cls": "movable",
+   "material": "aluminium",
+   "mass": 1.5,
+   "hp": 200,
+   "threshold": 8,
+   "hit_scale": 0.6,
+   "v_safe": 2.0,
+   "fall_scale": 0.5,
+   "stages": [],
+   "grabbable": true,
+   "contents": "chai",
+   "spill_tilt_deg": 60,
+   "com": [
+    0.02,
+    0.0,
+    0.122
+   ],
+   "placement": {
+    "at": [
+     -1.74,
+     3.25
+    ],
+    "z": 0.865,
+    "rot": 0,
+    "slot": null
+   }
+  },
+  {
+   "id": "kettle_chai",
+   "cls": "movable",
+   "material": "aluminium",
+   "mass": 1.5,
+   "hp": 200,
+   "threshold": 8,
+   "hit_scale": 0.6,
+   "v_safe": 2.0,
+   "fall_scale": 0.5,
+   "stages": [],
+   "grabbable": true,
+   "contents": "chai",
+   "spill_tilt_deg": 60,
+   "com": [
+    0.02,
+    0.0,
+    0.122
+   ],
+   "placement": {
+    "at": [
+     -1.3,
+     3.41
+    ],
+    "z": 0.85,
+    "rot": 0,
+    "slot": null
+   }
+  },
+  {
+   "id": "strainer",
+   "cls": "movable",
+   "material": "steel",
+   "mass": 0.1,
+   "hp": 100,
+   "threshold": 2.0,
+   "hit_scale": 0.6,
+   "v_safe": 2.0,
+   "fall_scale": 0.5,
+   "stages": [],
+   "grabbable": true,
+   "com": [
+    0.08,
+    0.0,
+    0.027
+   ],
+   "placement": {
+    "at": [
+     -1.8,
+     3.05
+    ],
+    "z": 0.85,
+    "rot": 0,
+    "slot": null
+   }
+  },
+  {
+   "id": "jar_barni",
+   "cls": "movable",
+   "material": "plastic",
+   "mass": 1.2,
+   "hp": 25,
+   "threshold": 2.0,
+   "hit_scale": 0.6,
+   "v_safe": 2.0,
+   "fall_scale": 0.5,
+   "stages": [
+    {
+     "at": 0.5,
+     "effect": "scuff"
+    },
+    {
+     "at": 0.0,
+     "effect": "spill"
+    }
+   ],
+   "grabbable": true,
+   "contents": "sweets",
+   "spill_tilt_deg": 70,
+   "restock": "per jar",
+   "com": [
+    0.0,
+    0.0,
+    0.131
+   ],
+   "placement": {
+    "at": [
+     -1.7,
+     3.44
+    ],
+    "z": 0.85,
+    "rot": 0,
+    "slot": null
+   }
+  },
+  {
+   "id": "jar_barni",
+   "cls": "movable",
+   "material": "plastic",
+   "mass": 1.2,
+   "hp": 25,
+   "threshold": 2.0,
+   "hit_scale": 0.6,
+   "v_safe": 2.0,
+   "fall_scale": 0.5,
+   "stages": [
+    {
+     "at": 0.5,
+     "effect": "scuff"
+    },
+    {
+     "at": 0.0,
+     "effect": "spill"
+    }
+   ],
+   "grabbable": true,
+   "contents": "sweets",
+   "spill_tilt_deg": 70,
+   "restock": "per jar",
+   "com": [
+    0.0,
+    0.0,
+    0.131
+   ],
+   "placement": {
+    "at": [
+     -1.52,
+     3.44
+    ],
+    "z": 0.85,
+    "rot": 0,
+    "slot": null
+   }
+  },
+  {
+   "id": "milk_can",
+   "cls": "heavy",
+   "material": "aluminium",
+   "mass": 12,
+   "hp": 250,
+   "threshold": 2.0,
+   "hit_scale": 0.6,
+   "v_safe": 2.0,
+   "fall_scale": 0.5,
+   "stages": [],
+   "grabbable": false,
+   "contents": "milk",
+   "spill_tilt_deg": 50,
+   "com": [
+    0.0,
+    0.0,
+    0.314
+   ],
+   "placement": {
+    "at": [
+     -0.88,
+     3.37
+    ],
+    "z": 0.0,
+    "rot": 0,
+    "slot": null
+   }
+  },
+  {
+   "id": "crate_bottles",
+   "cls": "movable",
+   "material": "plastic",
+   "mass": 9,
+   "hp": 40,
+   "threshold": 2.0,
+   "hit_scale": 0.6,
+   "v_safe": 2.0,
+   "fall_scale": 0.5,
+   "stages": [
+    {
+     "at": 0.3,
+     "effect": "spill"
+    }
+   ],
+   "grabbable": false,
+   "contents": "bottles (glass)",
+   "restock": "per crate",
+   "com": [
+    0.0,
+    0.0,
+    0.144
+   ],
+   "placement": {
+    "at": [
+     0.36,
+     5.45
+    ],
+    "z": 0.42,
+    "rot": 270,
+    "slot": null
+   }
+  },
+  {
+   "id": "ceiling_fan",
+   "cls": "mounted",
+   "material": "plastic",
+   "mass": 2.0,
+   "hp": 40,
+   "threshold": 2.0,
+   "hit_scale": 0.6,
+   "v_safe": 2.0,
+   "fall_scale": 0.5,
+   "stages": [],
+   "grabbable": false,
+   "mount": {
+    "break_impulse": 15,
+    "keep_parts": false
+   },
+   "com": [
+    0.124,
+    0.0,
+    -0.415
+   ],
+   "placement": {
+    "at": [
+     -1.2,
+     5.2
+    ],
+    "z": 0.0,
+    "rot": 0,
+    "slot": null
+   }
+  },
+  {
+   "id": "tube_light",
+   "cls": "mounted",
+   "material": "plastic",
+   "mass": 0.6,
+   "hp": 10,
+   "threshold": 2.0,
+   "hit_scale": 0.6,
+   "v_safe": 2.0,
+   "fall_scale": 0.5,
+   "stages": [
+    {
+     "at": 0.6,
+     "effect": "scuff"
+    },
+    {
+     "at": 0.0,
+     "effect": "shatter"
+    }
+   ],
+   "grabbable": false,
+   "mount": {
+    "break_impulse": 8,
+    "keep_parts": false
+   },
+   "com": [
+    0.0,
+    -0.023,
+    0.0
+   ],
+   "placement": {
+    "at": [
+     -2.875,
+     4.4
+    ],
+    "z": 2.75,
+    "rot": 90,
+    "slot": null
+   }
+  },
+  {
+   "id": "tube_light",
+   "cls": "mounted",
+   "material": "plastic",
+   "mass": 0.6,
+   "hp": 10,
+   "threshold": 2.0,
+   "hit_scale": 0.6,
+   "v_safe": 2.0,
+   "fall_scale": 0.5,
+   "stages": [
+    {
+     "at": 0.6,
+     "effect": "scuff"
+    },
+    {
+     "at": 0.0,
+     "effect": "shatter"
+    }
+   ],
+   "grabbable": false,
+   "mount": {
+    "break_impulse": 8,
+    "keep_parts": false
+   },
+   "com": [
+    0.0,
+    -0.023,
+    0.0
+   ],
+   "placement": {
+    "at": [
+     0.5425,
+     4.6
+    ],
+    "z": 2.85,
+    "rot": 270,
+    "slot": null
+   }
+  },
+  {
+   "id": "sound_beacon",
+   "cls": "mounted",
+   "material": "brass",
+   "mass": 1,
+   "hp": 40,
+   "threshold": 2.0,
+   "hit_scale": 0.6,
+   "v_safe": 2.0,
+   "fall_scale": 0.5,
+   "stages": [
+    {
+     "at": 0.4,
+     "effect": "screen"
+    }
+   ],
+   "grabbable": false,
+   "mount": {
+    "break_impulse": 20,
+    "keep_parts": false
+   },
+   "com": [
+    0.0,
+    -0.028,
+    0.026
+   ],
+   "placement": {
+    "at": [
+     0.55,
+     1.68
+    ],
+    "z": 2.35,
+    "rot": 0,
+    "slot": null
+   }
+  },
+  {
+   "id": "switch_board",
+   "cls": "mounted",
+   "material": "plastic",
+   "mass": 2.0,
+   "hp": 40,
+   "threshold": 2.0,
+   "hit_scale": 0.6,
+   "v_safe": 2.0,
+   "fall_scale": 0.5,
+   "stages": [],
+   "grabbable": false,
+   "mount": {
+    "break_impulse": 15,
+    "keep_parts": false
+   },
+   "com": [
+    0.0,
+    -0.006,
+    0.0
+   ],
+   "placement": {
+    "at": [
+     0.535,
+     3.6
+    ],
+    "z": 1.35,
+    "rot": 270,
+    "slot": null
+   }
+  },
+  {
+   "id": "mcb_box",
+   "cls": "mounted",
+   "material": "steel",
+   "mass": 6,
+   "hp": 40,
+   "threshold": 2.0,
+   "hit_scale": 0.6,
+   "v_safe": 2.0,
+   "fall_scale": 0.5,
+   "stages": [],
+   "grabbable": false,
+   "mount": {
+    "break_impulse": 120,
+    "keep_parts": true
+   },
+   "com": [
+    0.0,
+    -0.046,
+    0.188
+   ],
+   "placement": {
+    "at": [
+     0.5425,
+     3.2
+    ],
+    "z": 2.0,
+    "rot": 270,
+    "slot": null
+   }
+  },
+  {
+   "id": "wall_clock",
+   "cls": "mounted",
+   "material": "sheesham",
+   "mass": 2.0,
+   "hp": 40,
+   "threshold": 2.0,
+   "hit_scale": 0.6,
+   "v_safe": 2.0,
+   "fall_scale": 0.5,
+   "stages": [],
+   "grabbable": false,
+   "mount": {
+    "break_impulse": 15,
+    "keep_parts": false
+   },
+   "com": [
+    0.0,
+    -0.018,
+    0.01
+   ],
+   "placement": {
+    "at": [
+     0.05,
+     8.49
+    ],
+    "z": 2.3,
+    "rot": 0,
+    "slot": null
+   }
+  },
+  {
+   "id": "wall_print",
+   "cls": "mounted",
+   "material": "paper",
+   "mass": 0.05,
+   "hp": 5,
+   "threshold": 2.0,
+   "hit_scale": 0.6,
+   "v_safe": 2.0,
+   "fall_scale": 0.5,
+   "stages": [
+    {
+     "at": 0.5,
+     "effect": "tear"
+    }
+   ],
+   "grabbable": false,
+   "mount": {
+    "break_impulse": 1,
+    "keep_parts": false
+   },
+   "com": [
+    0.0,
+    -0.002,
+    0.0
+   ],
+   "placement": {
+    "at": [
+     0.3,
+     8.54
+    ],
+    "z": 1.6,
+    "rot": 0,
+    "slot": null
+   }
+  },
+  {
+   "id": "wall_shelf_stock",
+   "cls": "mounted",
+   "material": "sheesham",
+   "mass": 8,
+   "hp": 40,
+   "threshold": 2.0,
+   "hit_scale": 0.6,
+   "v_safe": 2.0,
+   "fall_scale": 0.5,
+   "stages": [],
+   "grabbable": false,
+   "mount": {
+    "break_impulse": 60,
+    "keep_parts": false
+   },
+   "restock": "grouped stock",
+   "com": [
+    0.0,
+    -0.125,
+    0.06
+   ],
+   "placement": {
+    "at": [
+     -2.885,
+     5.75
+    ],
+    "z": 1.55,
+    "rot": 90,
+    "slot": null
+   }
+  },
+  {
+   "id": "wall_shelf_stock",
+   "cls": "mounted",
+   "material": "sheesham",
+   "mass": 8,
+   "hp": 40,
+   "threshold": 2.0,
+   "hit_scale": 0.6,
+   "v_safe": 2.0,
+   "fall_scale": 0.5,
+   "stages": [],
+   "grabbable": false,
+   "mount": {
+    "break_impulse": 60,
+    "keep_parts": false
+   },
+   "restock": "grouped stock",
+   "com": [
+    0.0,
+    -0.125,
+    0.06
+   ],
+   "placement": {
+    "at": [
+     -2.885,
+     7.6
+    ],
+    "z": 1.55,
+    "rot": 90,
+    "slot": null
+   }
+  },
+  {
+   "id": "wall_shelf_stock",
+   "cls": "mounted",
+   "material": "sheesham",
+   "mass": 8,
+   "hp": 40,
+   "threshold": 2.0,
+   "hit_scale": 0.6,
+   "v_safe": 2.0,
+   "fall_scale": 0.5,
+   "stages": [],
+   "grabbable": false,
+   "mount": {
+    "break_impulse": 60,
+    "keep_parts": false
+   },
+   "restock": "grouped stock",
+   "com": [
+    0.0,
+    -0.125,
+    0.06
+   ],
+   "placement": {
+    "at": [
+     0.5425,
+     6.3
+    ],
+    "z": 1.6,
+    "rot": 270,
+    "slot": null
+   }
+  },
+  {
+   "id": "rate_board",
+   "cls": "mounted",
+   "material": "painted_wood",
+   "mass": 3,
+   "hp": 30,
+   "threshold": 2.0,
+   "hit_scale": 0.6,
+   "v_safe": 2.0,
+   "fall_scale": 0.5,
+   "stages": [],
+   "grabbable": false,
+   "mount": {
+    "break_impulse": 25,
+    "keep_parts": false
+   },
+   "com": [
+    0.0,
+    -0.014,
+    0.0
+   ],
+   "placement": {
+    "at": [
+     0.5425,
+     4.6
+    ],
+    "z": 1.75,
+    "rot": 270,
+    "slot": null
+   }
+  },
+  {
+   "id": "wall_print",
+   "cls": "mounted",
+   "material": "paper",
+   "mass": 0.05,
+   "hp": 5,
+   "threshold": 2.0,
+   "hit_scale": 0.6,
+   "v_safe": 2.0,
+   "fall_scale": 0.5,
+   "stages": [
+    {
+     "at": 0.5,
+     "effect": "tear"
+    }
+   ],
+   "grabbable": false,
+   "mount": {
+    "break_impulse": 1,
+    "keep_parts": false
+   },
+   "com": [
+    0.0,
+    -0.002,
+    0.0
+   ],
+   "placement": {
+    "at": [
+     0.8,
+     1.68
+    ],
+    "z": 1.45,
+    "rot": 0,
+    "slot": null
+   }
+  },
+  {
+   "id": "sign_board_shop",
+   "cls": "mounted",
+   "material": "painted_wood",
+   "mass": 18,
+   "hp": 80,
+   "threshold": 2.0,
+   "hit_scale": 0.6,
+   "v_safe": 2.0,
+   "fall_scale": 0.5,
+   "stages": [
+    {
+     "at": 0.5,
+     "effect": "scuff"
+    },
+    {
+     "at": 0.2,
+     "effect": "unmount"
+    }
+   ],
+   "grabbable": false,
+   "mount": {
+    "break_impulse": 150,
+    "keep_parts": true
+   },
+   "com": [
+    0.0,
+    -0.032,
+    0.382
+   ],
+   "placement": {
+    "at": [
+     -1.2,
+     1.62
+    ],
+    "z": 2.72,
+    "rot": 0,
+    "slot": null
+   }
+  },
+  {
+   "id": "kulhad_stack",
+   "cls": "movable",
+   "material": "terracotta",
+   "mass": 1.0,
+   "hp": 10,
+   "threshold": 2.0,
+   "hit_scale": 0.6,
+   "v_safe": 2.0,
+   "fall_scale": 0.5,
+   "stages": [
+    {
+     "at": 0.0,
+     "effect": "shatter"
+    }
+   ],
+   "grabbable": true,
+   "com": [
+    0.0,
+    0.0,
+    0.087
+   ],
+   "placement": {
+    "at": [
+     -1.52,
+     3.07
+    ],
+    "z": 0.85,
+    "rot": 0,
+    "slot": null
+   }
+  },
+  {
+   "id": "kulhad_stack",
+   "cls": "movable",
+   "material": "terracotta",
+   "mass": 1.0,
+   "hp": 10,
+   "threshold": 2.0,
+   "hit_scale": 0.6,
+   "v_safe": 2.0,
+   "fall_scale": 0.5,
+   "stages": [
+    {
+     "at": 0.0,
+     "effect": "shatter"
+    }
+   ],
+   "grabbable": true,
+   "com": [
+    0.0,
+    0.0,
+    0.087
+   ],
+   "placement": {
+    "at": [
+     -1.42,
+     3.05
+    ],
+    "z": 0.85,
+    "rot": 0,
+    "slot": null
+   }
+  },
+  {
+   "id": "payment_tile",
+   "cls": "movable",
+   "material": "electronics",
+   "mass": 0.4,
+   "hp": 15,
+   "threshold": 2.0,
+   "hit_scale": 0.6,
+   "v_safe": 2.0,
+   "fall_scale": 0.5,
+   "stages": [
+    {
+     "at": 0.4,
+     "effect": "screen"
+    }
+   ],
+   "grabbable": true,
+   "screen": true,
+   "com": [
+    0.0,
+    0.0,
+    0.05
+   ],
+   "placement": {
+    "at": [
+     -1.17,
+     3.1
+    ],
+    "z": 0.85,
+    "rot": 0,
+    "slot": null
+   }
+  },
+  {
+   "id": "wall_print",
+   "cls": "mounted",
+   "material": "paper",
+   "mass": 0.05,
+   "hp": 5,
+   "threshold": 2.0,
+   "hit_scale": 0.6,
+   "v_safe": 2.0,
+   "fall_scale": 0.5,
+   "stages": [
+    {
+     "at": 0.5,
+     "effect": "tear"
+    }
+   ],
+   "grabbable": false,
+   "mount": {
+    "break_impulse": 1,
+    "keep_parts": false
+   },
+   "com": [
+    0.0,
+    -0.002,
+    0.0
+   ],
+   "placement": {
+    "at": [
+     -2.35,
+     8.49
+    ],
+    "z": 2.2,
+    "rot": 0,
+    "slot": null
+   }
+  }
+ ],
+ "static": [
+  {
+   "id": "chai_prep_counter",
+   "cls": "static",
+   "material": "masonry",
+   "mass": 400,
+   "hp": 40,
+   "threshold": 2.0,
+   "hit_scale": 0.6,
+   "v_safe": 2.0,
+   "fall_scale": 0.5,
+   "stages": [],
+   "grabbable": false,
+   "com": [
+    0.0,
+    -0.01,
+    0.74
+   ],
+   "placement": {
+    "at": [
+     -1.85,
+     3.25
+    ],
+    "z": 0.0,
+    "rot": 0,
+    "slot": "counter"
+   }
+  }
+ ],
+ "note": "PropSpec.cs schema (bungalow physics prototype); static entries are built-in fixtures, not exported as props; placement is per shop"
+}

@@ -71,6 +71,32 @@ jobs:
           lfs: true
           fetch-depth: 1
 
+      - name: Verify Netlify credentials
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+        run: |
+          set -euo pipefail
+          : "${NETLIFY_AUTH_TOKEN:?missing repository secret NETLIFY_AUTH_TOKEN}"
+          : "${NETLIFY_SITE_ID:?missing repository secret NETLIFY_SITE_ID}"
+
+          status=$(curl -sS -o "$RUNNER_TEMP/netlify-site.json" -w '%{http_code}' \
+            -H "Authorization: Bearer $NETLIFY_AUTH_TOKEN" \
+            "https://api.netlify.com/api/v1/sites/$NETLIFY_SITE_ID")
+
+          if [ "$status" != "200" ]; then
+            echo "::error::Netlify authorization failed with HTTP $status"
+            head -c 600 "$RUNNER_TEMP/netlify-site.json"
+            echo
+            exit 1
+          fi
+
+          python3 - "$RUNNER_TEMP/netlify-site.json" <<'PY'
+          import json, sys
+          site = json.load(open(sys.argv[1]))
+          print(f"Netlify site '{site.get('name', '?')}' is accessible")
+          PY
+
       - name: Fetch the Asset Store packs (private repo)
         env:
           PACKS_KEY: ${{ secrets.PACKS_DEPLOY_KEY }}

@@ -78,8 +78,24 @@ namespace FPSKit.EditorTools
                 return;
             }
 
+            var schoolRoot = GameObject.Find("School");
+            var schoolLinks = schoolRoot != null
+                ? schoolRoot.GetComponentsInChildren<NavMeshLink>(true)
+                : System.Array.Empty<NavMeshLink>();
+            foreach (var link in schoolLinks) link.UpdateLink();
+
             var tri = NavMesh.CalculateTriangulation();
             var verts = tri.vertices; var idx = tri.indices;
+            float schoolGround = GroundHeightAt(SchoolCentre.x, SchoolCentre.y);
+            var schoolFloorTriangles = new int[3];
+            for (int i = 0; i + 2 < idx.Length; i += 3)
+            {
+                var c = (verts[idx[i]] + verts[idx[i + 1]] + verts[idx[i + 2]]) / 3f;
+                if (!SchoolBuildingRect.Contains(new Vector2(c.x, c.z))) continue;
+                for (int floor = 0; floor < schoolFloorTriangles.Length; floor++)
+                    if (Mathf.Abs(c.y - (schoolGround + floor * 3.8f)) < 0.7f) schoolFloorTriangles[floor]++;
+            }
+            Debug.Log($"[FPSKit] school NavMesh triangles before island sealing: {string.Join(", ", schoolFloorTriangles)}");
 
             // Weld corners by position: tiles repeat their border vertices.
             var weld = new Dictionary<Vector3Int, int>();
@@ -95,6 +111,26 @@ namespace FPSKit.EditorTools
             int Find(int a) { while (parent[a] != a) { parent[a] = parent[parent[a]]; a = parent[a]; } return a; }
             void Union(int a, int b) { a = Find(a); b = Find(b); if (a != b) parent[a] = b; }
             for (int t = 0; t < idx.Length; t += 3) { Union(id[idx[t]], id[idx[t + 1]]); Union(id[idx[t]], id[idx[t + 2]]); }
+            int ClosestVertex(Vector3 point)
+            {
+                if (!NavMesh.SamplePosition(point, out var sample, 1.5f, NavMesh.AllAreas)) return -1;
+                int nearest = 0; float nearestDistance = float.MaxValue;
+                for (int i = 0; i < verts.Length; i++)
+                {
+                    float d = (verts[i] - sample.position).sqrMagnitude;
+                    if (d < nearestDistance) { nearestDistance = d; nearest = i; }
+                }
+                return nearest;
+            }
+            int linkedSchoolConnections = 0;
+            foreach (var link in schoolLinks)
+            {
+                int start = ClosestVertex(link.transform.TransformPoint(link.startPoint));
+                int end = ClosestVertex(link.transform.TransformPoint(link.endPoint));
+                if (start < 0 || end < 0) continue;
+                Union(id[start], id[end]);
+                linkedSchoolConnections++;
+            }
 
             // The town: the piece under the player's start.
             int town = -1; float best = float.MaxValue;
@@ -102,6 +138,65 @@ namespace FPSKit.EditorTools
             {
                 float d = (verts[i] - home.position).sqrMagnitude;
                 if (d < best) { best = d; town = Find(id[i]); }
+            }
+            var schoolConnected = new int[3];
+            for (int i = 0; i + 2 < idx.Length; i += 3)
+            {
+                var c = (verts[idx[i]] + verts[idx[i + 1]] + verts[idx[i + 2]]) / 3f;
+                if (!SchoolBuildingRect.Contains(new Vector2(c.x, c.z))) continue;
+                for (int floor = 0; floor < schoolConnected.Length; floor++)
+                    if (Mathf.Abs(c.y - (schoolGround + floor * 3.8f)) < 0.7f && Find(id[idx[i]]) == town)
+                        schoolConnected[floor]++;
+            }
+            Debug.Log($"[FPSKit] school NavMesh triangles connected to town before sealing: {string.Join(", ", schoolConnected)} " +
+                      $"({linkedSchoolConnections} links sampled)");
+            var schoolComponents = new Dictionary<int, char>();
+            char nextSchoolComponent = 'A';
+            char SchoolNavMark(Vector3 point)
+            {
+                if (!NavMesh.SamplePosition(point, out var sample, 1.5f, NavMesh.AllAreas)) return '.';
+                int nearest = 0; float nearestDistance = float.MaxValue;
+                for (int i = 0; i < verts.Length; i++)
+                {
+                    float d = (verts[i] - sample.position).sqrMagnitude;
+                    if (d < nearestDistance) { nearestDistance = d; nearest = i; }
+                }
+                int component = Find(id[nearest]);
+                if (component == town) return 'T';
+                if (!schoolComponents.TryGetValue(component, out char mark))
+                    schoolComponents[component] = mark = nextSchoolComponent++;
+                return mark;
+            }
+            foreach (int floor in Enumerable.Range(0, 3))
+                foreach (float localY in new[] { 25f, 20f, 16f, 12f, 9f, 6f, 0f, -6f, -12f, -16f, -20f, -25f })
+                {
+                    string row = new string(new[] { -25f, -15f, -5f, 0f, 5f, 15f, 25f }
+                        .Select(localX => SchoolNavMark(new Vector3(SchoolCentre.x + localX,
+                            schoolGround + floor * 3.8f + 0.18f, SchoolCentre.y - localY))).ToArray());
+                    Debug.Log($"[FPSKit] school nav F{floor} y{localY,5}: {row}");
+                }
+            var schoolModel = GameObject.Find("School")?.transform.Find("DesertOutpostSchool");
+            if (schoolModel != null)
+            {
+                var markers = schoolModel.GetComponentsInChildren<Transform>(true);
+                var schoolChecks = new List<Transform> { markers.FirstOrDefault(t => t.name == "SchoolEntrance") };
+                for (int floor = 0; floor < 3; floor++)
+                    schoolChecks.Add(markers.FirstOrDefault(t => t.name.StartsWith($"SchoolRoom_F{floor}_")));
+                foreach (var marker in schoolChecks.Where(t => t != null))
+                {
+                    if (!NavMesh.SamplePosition(marker.position, out var sample, 1.5f, NavMesh.AllAreas))
+                    {
+                        Debug.Log($"[FPSKit] pre-seal school marker {marker.name}: no NavMesh within 1.5 m at {marker.position:F1}");
+                        continue;
+                    }
+                    int nearest = 0; float nearestDistance = float.MaxValue;
+                    for (int i = 0; i < verts.Length; i++)
+                    {
+                        float d = (verts[i] - sample.position).sqrMagnitude;
+                        if (d < nearestDistance) { nearestDistance = d; nearest = i; }
+                    }
+                    Debug.Log($"[FPSKit] pre-seal school marker {marker.name}: {sample.position:F1}, connected {Find(id[nearest]) == town}");
+                }
             }
 
             // Island triangles onto a one-metre grid: per cell, the heights of island floor found there.
@@ -176,6 +271,7 @@ namespace FPSKit.EditorTools
                 v.area = 1;
             }
             surface.BuildNavMesh();
+            foreach (var link in schoolLinks) link.UpdateLink();
             Debug.Log($"[FPSKit] town seal: {pieces.Count} stranded pieces of navmesh ({islandArea:0} m2) covered by {boxes.Count} volumes " +
                       $"over {cells.Count} cells, navmesh baked again ({clock.Elapsed.TotalSeconds:0.0}s).");
         }

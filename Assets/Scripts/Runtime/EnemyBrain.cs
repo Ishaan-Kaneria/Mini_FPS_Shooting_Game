@@ -578,11 +578,16 @@ public class EnemyBrain : MonoBehaviour
             return;
         }
 
-        // Both arms gone, and the rifle with them: nothing to fight with at range. Close in,
-        // it goes for the player with what it has; further off, it runs.
+        // Both arms disabled: seek cover while the legs can still carry the body.
         var wounds = _wounds;
-        if (!_ai.ranged && wounds != null && wounds.Disarmed && distance > 6f)
+        if (!_ai.ranged && wounds != null && wounds.Disarmed)
         {
+            if (_ai.Crawling)
+            {
+                Doing = "unable to move";
+                _ai.Hold();
+                return;
+            }
             Doing = "fleeing";
             _ai.ReportState(EnemyAI.State.Retreat);
             if (!_hasGoal || Reached(_goal))

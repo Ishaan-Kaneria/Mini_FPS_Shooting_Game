@@ -1,0 +1,373 @@
+{
+ "id": "chai",
+ "label": "Chai stall",
+ "trade": "tea",
+ "sign": "chai",
+ "shutter": "up",
+ "sound_mark": "shop_audio_beacon:chai (kettle whistle and glass clink)",
+ "slots": {
+  "counter": {
+   "type": "chai_prep_counter",
+   "lib": "chai_prep_counter"
+  },
+  "seat": null,
+  "front_display": null,
+  "front_east": {
+   "type": "matka_stand",
+   "lib": "matka_stand"
+  },
+  "wall_w1": {
+   "type": "bench",
+   "lib": "bench_steel"
+  },
+  "wall_w2": {
+   "type": "bench",
+   "lib": "bench_steel"
+  },
+  "wall_e": [
+   {
+    "type": "stool",
+    "lib": "stool_plastic",
+    "dx": -0.5,
+    "dy": -0.05
+   },
+   {
+    "type": "stool",
+    "lib": "stool_plastic",
+    "dx": 0.0,
+    "dy": -0.05,
+    "lib_params": {
+     "colour": "plastic_blue"
+    }
+   },
+   {
+    "type": "crate_stack",
+    "lib": "crate_bottles",
+    "dx": 0.55,
+    "dy": 0.05,
+    "lib_params": {
+     "colour": "plastic_red"
+    }
+   }
+  ],
+  "otla": [
+   {
+    "type": "stool",
+    "lib": "stool_plastic",
+    "dx": -0.55
+   },
+   {
+    "type": "stool",
+    "lib": "stool_plastic",
+    "dx": -0.15
+   },
+   {
+    "type": "stool",
+    "lib": "stool_plastic",
+    "dx": 0.5,
+    "lib_params": {
+     "colour": "plastic_white"
+    }
+   }
+  ]
+ },
+ "props": [
+  {
+   "slot": "counter",
+   "lib": "patila",
+   "dx": -0.57,
+   "dy": 0.0,
+   "dz": 0.08
+  },
+  {
+   "slot": "counter",
+   "lib": "tapeli",
+   "dx": -0.27,
+   "dy": 0.02,
+   "dz": 0.08,
+   "turn": 0
+  },
+  {
+   "slot": "counter",
+   "lib": "kettle_chai",
+   "dx": 0.11,
+   "dy": 0.0,
+   "dz": 0.015
+  },
+  {
+   "slot": "counter",
+   "lib": "kettle_chai",
+   "dx": 0.55,
+   "dy": 0.16
+  },
+  {
+   "slot": "counter",
+   "lib": "glass_carrier",
+   "dx": 0.36,
+   "dy": -0.17
+  },
+  {
+   "slot": "counter",
+   "lib": "tea_glass",
+   "dx": 0.62,
+   "dy": -0.2
+  },
+  {
+   "slot": "counter",
+   "lib": "tea_glass",
+   "dx": 0.7,
+   "dy": -0.17
+  },
+  {
+   "slot": "counter",
+   "lib": "strainer",
+   "dx": 0.05,
+   "dy": -0.2
+  },
+  {
+   "slot": "counter",
+   "lib": "jar_barni",
+   "dx": 0.15,
+   "dy": 0.19,
+   "lib_params": {
+    "lid": "jar_red",
+    "content": "pack_yellow",
+    "r": 0.075,
+    "height": 0.22
+   }
+  },
+  {
+   "slot": "counter",
+   "lib": "jar_barni",
+   "dx": 0.33,
+   "dy": 0.19,
+   "lib_params": {
+    "lid": "jar_red",
+    "content": "tin_yellow",
+    "r": 0.075,
+    "height": 0.22
+   }
+  },
+  {
+   "slot": "counter",
+   "lib": "milk_can",
+   "dx": 0.97,
+   "dy": 0.12,
+   "dz": -0.85
+  },
+  {
+   "slot": "wall_e",
+   "lib": "crate_bottles",
+   "dx": 0.55,
+   "dy": 0.05,
+   "lib_params": {
+    "colour": "plastic_blue"
+   }
+  },
+  {
+   "mount": "fan",
+   "lib": "ceiling_fan"
+  },
+  {
+   "mount": "tube_w",
+   "lib": "tube_light"
+  },
+  {
+   "mount": "tube_e",
+   "lib": "tube_light"
+  },
+  {
+   "mount": "beacon",
+   "lib": "sound_beacon"
+  },
+  {
+   "mount": "switch",
+   "lib": "switch_board"
+  },
+  {
+   "mount": "mcb_e",
+   "lib": "mcb_box"
+  },
+  {
+   "mount": "frame_back",
+   "lib": "photo_frame",
+   "lib_params": {
+    "sheet": "jaipuri_indigo"
+   }
+  },
+  {
+   "mount": "clock_back",
+   "lib": "wall_clock"
+  },
+  {
+   "mount": "calendar_back",
+   "lib": "wall_print",
+   "lib_params": {
+    "cell_name": "calendar_1"
+   }
+  },
+  {
+   "mount": "shelf_w1",
+   "lib": "wall_shelf_stock",
+   "lib_params": {
+    "variant": 1,
+    "cat": "snack"
+   }
+  },
+  {
+   "mount": "shelf_w2",
+   "lib": "wall_shelf_stock",
+   "lib_params": {
+    "variant": 2,
+    "cat": "tea"
+   }
+  },
+  {
+   "mount": "shelf_e",
+   "lib": "wall_shelf_stock",
+   "lib_params": {
+    "variant": 3,
+    "cat": "misc"
+   }
+  },
+  {
+   "mount": "menu_e",
+   "lib": "rate_board",
+   "lib_params": {
+    "cell_name": "board_chai"
+   }
+  },
+  {
+   "mount": "poster_street",
+   "lib": "wall_print",
+   "lib_params": {
+    "cell_name": "ad_vara",
+    "width": 0.3,
+    "height": 0.3
+   }
+  },
+  {
+   "mount": "sign",
+   "lib": "sign_board_shop"
+  }
+ ],
+ "finish": {
+  "floor": "kota_floor",
+  "wall": "paint_blue",
+  "dado": "tile_dado",
+  "skirting": "kota_stone",
+  "dado_h": 1.2
+ },
+ "anchors": {
+  "keeper_stand": "Chaiwala at the stove",
+  "customer": "Customer waiting for a glass",
+  "sitter_w1": "Regular on the bench with a newspaper",
+  "sitter_w2": "Two friends talking",
+  "sitter_otla": "Man on a stool on the otla, watching the street"
+ },
+ "variants": [
+  {
+   "id": "a",
+   "label": "Ramesh Tea Stall (old masonry counter, cutting glasses, benches, busy and worn)",
+   "variant": 0,
+   "lib_params": {
+    "sign_board_shop": {
+     "cell_name": "sign_chai_a"
+    },
+    "chai_prep_counter": {
+     "body": "paint_blue",
+     "wear": 0.4
+    },
+    "wall_shelf_stock": {
+     "fill": 0.85,
+     "tidy": 0.5
+    }
+   }
+  },
+  {
+   "id": "b",
+   "label": "Gujarat Chai Corner (since 2289, kulhad chai, tables, a cold drinks cooler, Sound-Pay)",
+   "variant": 2,
+   "finish": {
+    "wall": "paint_pink",
+    "dado": "paint_cream",
+    "dado_h": 1.0
+   },
+   "slots": {
+    "front_east": {
+     "type": "visi_cooler",
+     "lib": "visi_cooler",
+     "lib_params": {
+      "brand": "sign_red",
+      "variant": 4
+     }
+    },
+    "wall_w2": [
+     {
+      "type": "stool",
+      "lib": "stool_plastic",
+      "dx": -0.6,
+      "lib_params": {
+       "colour": "plastic_white"
+      }
+     },
+     {
+      "type": "stool",
+      "lib": "stool_plastic",
+      "dx": 0.6,
+      "lib_params": {
+       "colour": "plastic_white"
+      }
+     }
+    ]
+   },
+   "props_drop": [
+    "glass_carrier",
+    "tea_glass",
+    "photo_frame"
+   ],
+   "props_add": [
+    {
+     "slot": "counter",
+     "lib": "kulhad_stack",
+     "dx": 0.33,
+     "dy": -0.18
+    },
+    {
+     "slot": "counter",
+     "lib": "kulhad_stack",
+     "dx": 0.43,
+     "dy": -0.2
+    },
+    {
+     "slot": "counter",
+     "lib": "payment_tile",
+     "dx": 0.68,
+     "dy": -0.15
+    },
+    {
+     "mount": "frame_back",
+     "lib": "wall_print",
+     "lib_params": {
+      "cell_name": "ad_ura",
+      "width": 0.3,
+      "height": 0.3
+     }
+    }
+   ],
+   "lib_params": {
+    "sign_board_shop": {
+     "cell_name": "sign_chai_b"
+    },
+    "chai_prep_counter": {
+     "body": "paint_green",
+     "wear": 0.1
+    },
+    "wall_shelf_stock": {
+     "fill": 0.95,
+     "tidy": 0.95
+    }
+   }
+  }
+ ]
+}

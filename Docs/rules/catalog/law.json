@@ -1,0 +1,85 @@
+[
+  {
+    "id": "LAW-001",
+    "revision": 2,
+    "status": "confirmed",
+    "delivery": "unverified",
+    "when": "A person dies from player violence",
+    "rule": "Evaluate witnesses at the time of death for punches, kicks and weapon attacks. Apply the 10 m rule to nearby living bystanders and police.",
+    "parameters": {
+      "radius_m": 10,
+      "radius_origin": "attacker"
+    },
+    "example": "A bystander 9 m from the shooter is in range even if the victim is farther away. A bystander 11 m from the shooter is outside."
+  },
+  {
+    "id": "LAW-002",
+    "revision": 2,
+    "status": "confirmed",
+    "delivery": "unverified",
+    "when": "A nearby NPC detects a killing",
+    "rule": "The phone tracker automatically sends an immediate wireless incident report to the nearest police station. A sword strike or gunshot produces sound that can trigger reporting. Police receive the location and can respond.",
+    "parameters": {},
+    "example": "An NPC who hears the killing behind a wall sends an alert immediately and can seek safety."
+  },
+  {
+    "id": "LAW-003",
+    "revision": 2,
+    "status": "confirmed",
+    "delivery": "unverified",
+    "when": "A killing has no witness within the radius",
+    "rule": "Only the killer knows of the unwitnessed killing. It creates no criminal record or public kill-count increment.",
+    "parameters": {},
+    "example": "The victim's family continues to wait for them to come home."
+  },
+  {
+    "id": "LAW-004",
+    "revision": 1,
+    "status": "confirmed",
+    "delivery": "unverified",
+    "when": "A police officer witnesses a killing",
+    "rule": "A patrolling officer alerts the force. Police pursue and apprehend the player and imprisonment depends on the crime record.",
+    "parameters": {},
+    "example": "A police witness initiates the alert without waiting for a civilian report."
+  },
+  {
+    "id": "LAW-005",
+    "revision": 1,
+    "status": "confirmed",
+    "delivery": "unverified",
+    "when": "An identified killing is recorded",
+    "rule": "Killing a police officer carries greater crime severity than killing an ordinary civilian.",
+    "parameters": {},
+    "example": "Under equivalent circumstances the officer case receives the higher severity."
+  },
+  {
+    "id": "LAW-006",
+    "revision": 2,
+    "status": "confirmed",
+    "delivery": "unverified",
+    "when": "A civilian sees a person and reads their identity profile",
+    "rule": "Weapons owned, criminal history, kill count and time spent in prison influence fear. A frightened civilian may interrupt their routine and flee.",
+    "parameters": {},
+    "example": "An unarmed-looking player with a substantial recorded history can frighten a civilian on sight."
+  },
+  {
+    "id": "LAW-007",
+    "revision": 1,
+    "status": "confirmed",
+    "delivery": "unverified",
+    "when": "Several witnesses report one killing",
+    "rule": "Store exactly one police record per reported killing. Randomly select one reporting witness. The station records the selected witness, the killer and the victim. The offender cannot see which witness was selected.",
+    "parameters": {},
+    "example": "One hundred reporting witnesses produce one record and one selected witness. Reloading preserves the selection."
+  },
+  {
+    "id": "LAW-008",
+    "revision": 2,
+    "status": "confirmed",
+    "delivery": "unverified",
+    "when": "A player or NPC sees another person",
+    "rule": "The fictional wireless device instantly displays the person\u2019s identity and profile, including earnings, weapons owned, criminal record, kill count and time served. The selected reporting witness remains private to the offender. The public kill count includes only recorded killings.",
+    "parameters": {},
+    "example": "A resident seeing a stranger for the first time can immediately read their profile."
+  }
+]

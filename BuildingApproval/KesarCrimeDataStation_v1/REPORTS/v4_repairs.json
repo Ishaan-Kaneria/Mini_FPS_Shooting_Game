@@ -1,0 +1,277 @@
+{
+ "palette": {},
+ "palette_faces": {},
+ "wet_rooms_tiled": [
+  "wc_public",
+  "wc_ff"
+ ],
+ "decor_moved": [],
+ "roof": [
+  [
+   "RF_water_tank_04",
+   "black tank"
+  ],
+  [
+   "RF_ac_unit_05",
+   "AC condenser"
+  ],
+  [
+   "RF_ac_unit_06",
+   "AC condenser"
+  ]
+ ],
+ "bath_kit": {
+  "tris": {
+   "toilet": 574,
+   "seat": 184,
+   "lid": 144,
+   "basin": 458,
+   "shower": 708,
+   "drain": 60
+  },
+  "total_tris": 2128,
+  "materials": [
+   "KIT_ceramic",
+   "KIT_chrome",
+   "KIT_enamel",
+   "KIT_hose",
+   "KIT_lamp_red",
+   "KIT_mirror",
+   "KIT_paint_white",
+   "KIT_plastic_green",
+   "KIT_plastic_red",
+   "KIT_rubber",
+   "KIT_seat",
+   "KIT_water"
+  ],
+  "n_materials": 12
+ },
+ "back_to_wall": [
+  {
+   "level": "gf",
+   "lib": "almirah_steel",
+   "was": [
+    10.6,
+    12.2,
+    270
+   ],
+   "now": [
+    10.62,
+    12.2,
+    -90
+   ],
+   "wall": "x1"
+  },
+  {
+   "level": "gf",
+   "lib": "wc_western",
+   "was": [
+    10.5,
+    19.4,
+    270
+   ],
+   "now": [
+    10.55,
+    19.4,
+    -90
+   ],
+   "wall": "x1"
+  },
+  {
+   "level": "gf",
+   "lib": "basin_mirror_a",
+   "was": [
+    7.65,
+    18.6,
+    90
+   ],
+   "now": [
+    7.57,
+    18.6,
+    90
+   ],
+   "wall": "x0"
+  },
+  {
+   "level": "gf",
+   "lib": "wc_western",
+   "was": [
+    10.5,
+    21.4,
+    270
+   ],
+   "now": [
+    10.55,
+    21.4,
+    -90
+   ],
+   "wall": "x1"
+  },
+  {
+   "level": "gf",
+   "lib": "basin_mirror_a",
+   "was": [
+    7.65,
+    21.6,
+    90
+   ],
+   "now": [
+    7.57,
+    21.6,
+    90
+   ],
+   "wall": "x0"
+  },
+  {
+   "level": "gf",
+   "lib": "almirah_steel",
+   "was": [
+    -8.5,
+    26.4,
+    0
+   ],
+   "now": [
+    -8.5,
+    26.43,
+    0
+   ],
+   "wall": "y1"
+  },
+  {
+   "level": "gf",
+   "lib": "almirah_steel",
+   "was": [
+    -10.6,
+    24.5,
+    270
+   ],
+   "now": [
+    -10.62,
+    24.5,
+    90
+   ],
+   "wall": "x0"
+  },
+  {
+   "level": "ff",
+   "lib": "almirah_steel",
+   "was": [
+    -10.6,
+    21.4,
+    270
+   ],
+   "now": [
+    -10.62,
+    21.4,
+    90
+   ],
+   "wall": "x0"
+  },
+  {
+   "level": "ff",
+   "lib": "sofa_3seat",
+   "was": [
+    -3.0,
+    21.8,
+    0
+   ],
+   "now": [
+    -3.0,
+    21.77,
+    0
+   ],
+   "wall": "y1"
+  },
+  {
+   "level": "ff",
+   "lib": "almirah_steel",
+   "was": [
+    -4.6,
+    18.4,
+    90
+   ],
+   "now": [
+    -4.68,
+    18.4,
+    90
+   ],
+   "wall": "x0"
+  },
+  {
+   "level": "ff",
+   "lib": "wc_western",
+   "was": [
+    10.5,
+    19.0,
+    270
+   ],
+   "now": [
+    10.55,
+    19.0,
+    -90
+   ],
+   "wall": "x1"
+  },
+  {
+   "level": "ff",
+   "lib": "wc_western",
+   "was": [
+    10.5,
+    21.2,
+    270
+   ],
+   "now": [
+    10.55,
+    21.2,
+    -90
+   ],
+   "wall": "x1"
+  },
+  {
+   "level": "ff",
+   "lib": "basin_mirror_a",
+   "was": [
+    7.65,
+    18.4,
+    90
+   ],
+   "now": [
+    7.57,
+    18.4,
+    90
+   ],
+   "wall": "x0"
+  }
+ ],
+ "bed_clearance": [],
+ "cabinet_approach": [],
+ "cabinets": [
+  {
+   "piece": "GF_almirah_steel_16",
+   "kind": "almirah_steel",
+   "doors": 2
+  },
+  {
+   "piece": "GF_almirah_steel_32",
+   "kind": "almirah_steel",
+   "doors": 2
+  },
+  {
+   "piece": "GF_almirah_steel_33",
+   "kind": "almirah_steel",
+   "doors": 2
+  },
+  {
+   "piece": "FF_almirah_steel_32",
+   "kind": "almirah_steel",
+   "doors": 2
+  },
+  {
+   "piece": "FF_almirah_steel_34",
+   "kind": "almirah_steel",
+   "doors": 2
+  }
+ ],
+ "lifted_cloth": {},
+ "trade_fixes": []
+}

@@ -1,0 +1,132 @@
+{
+ "settled": {
+  "GF_kitchen_platform_a_13": [
+   "faces",
+   2
+  ],
+  "FF_Interior_Walls": [
+   "faces",
+   21
+  ],
+  "FF_Sunshade_05": [
+   "moved",
+   24
+  ],
+  "FF_Sunshade_11": [
+   "moved",
+   24
+  ],
+  "FF_Sunshade_17": [
+   "moved",
+   13
+  ],
+  "FF_Rail_01_1": [
+   "moved",
+   2
+  ],
+  "FF_Rail_02_1": [
+   "moved",
+   2
+  ],
+  "FF_Rail_03_1": [
+   "moved",
+   2
+  ],
+  "FF_Rail_01_4": [
+   "moved",
+   1
+  ],
+  "FF_Parapets": [
+   "faces",
+   4
+  ],
+  "ST_Compound_Wall_and_Fence_Base": [
+   "faces",
+   2
+  ],
+  "FF_Rail_02_4": [
+   "moved",
+   1
+  ],
+  "FF_Rail_03_4": [
+   "moved",
+   1
+  ],
+  "FF_Finish_h2_land": [
+   "faces",
+   1
+  ],
+  "FF_Finish_h2_gal_ff": [
+   "faces",
+   1
+  ],
+  "FF_Finish_h2_meda": [
+   "faces",
+   1
+  ],
+  "FF_Floor_Inlays": [
+   "faces",
+   3
+  ],
+  "GF_Interior_Walls": [
+   "faces",
+   28
+  ],
+  "FF_Rail_04_1": [
+   "moved",
+   2
+  ],
+  "FF_Rail_06_1": [
+   "moved",
+   1
+  ],
+  "GF_Staircases": [
+   "faces",
+   6
+  ],
+  "FF_Slab": [
+   "faces",
+   7
+  ],
+  "RF_Slab": [
+   "faces",
+   1
+  ],
+  "FF_Staircases": [
+   "faces",
+   1
+  ],
+  "GF_Floor_Inlays": [
+   "faces",
+   3
+  ],
+  "GF_Finish_h2_gal": [
+   "faces",
+   1
+  ],
+  "GF_Finish_h2_parsal": [
+   "faces",
+   1
+  ],
+  "GF_Finish_h2_ordo": [
+   "faces",
+   1
+  ],
+  "GF_Finish_h2_rasodu": [
+   "faces",
+   1
+  ],
+  "ST_Entrance_and_Back_Steps": [
+   "faces",
+   6
+  ],
+  "RF_Parapets": [
+   "faces",
+   1
+  ],
+  "GF_Plinth_and_Floor": [
+   "faces",
+   1
+  ]
+ }
+}

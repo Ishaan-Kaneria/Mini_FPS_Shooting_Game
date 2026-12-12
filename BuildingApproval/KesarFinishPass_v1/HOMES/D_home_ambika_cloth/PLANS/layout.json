@@ -1,0 +1,2635 @@
+{
+ "name": "Kesar Shop-House (Cloth merchant, Shree Ambika Cloth Store; home: Old couple above the cloth store)",
+ "short": "D",
+ "phase": 2,
+ "version": "v1 Phase 2 (detailed layout; Phase 1 approved 2026-12-08)",
+ "units": "metres; x across the plot, y away from the street (street toward -y), z up; origin = front boundary centre at ground",
+ "plot": [
+  -3.0,
+  0.0,
+  3.0,
+  16.0
+ ],
+ "heights": {
+  "plinth": 0.45,
+  "slab": 0.15,
+  "parapet": 1.15,
+  "lintel": 2.1,
+  "window_sill": 0.9,
+  "mumty_clear": 2.4,
+  "water_tank": 1.2,
+  "shop_storey": 3.3,
+  "home_storey": 3.0,
+  "shutter_head": 2.7
+ },
+ "walls": {
+  "external": 0.23,
+  "internal": 0.115
+ },
+ "player": {
+  "height": 1.63,
+  "radius": 0.3,
+  "step": 0.35,
+  "eye": 1.48,
+  "jump": 1.5,
+  "max_jumps": 2,
+  "note": "PlayerMotor: jumpHeight 1.5 (apex rise of the feet), maxJumps 2 (a double jump reaches about 3.0 m), fallDamage off by default."
+ },
+ "npc_agent": {
+  "height": 2.0,
+  "radius": 0.3
+ },
+ "navigation": {
+  "resident": {
+   "radius": 0.3,
+   "height": 2.0,
+   "note": "prototype agent type, not in ProjectSettings until approved"
+  },
+  "humanoid": {
+   "radius": 0.5,
+   "height": 2.0,
+   "note": "ProjectSettings/NavMeshAreas.asset agent type 0, today"
+  }
+ },
+ "barriers": {
+  "parapet": 1.15,
+  "rail": 1.15,
+  "verandah_balustrade": 0.9,
+  "fence_solid": 0.9,
+  "fence_total": 1.5,
+  "side_rear_wall": 1.8,
+  "note": "Real heights only (no invisible guard colliders, Ishaan 2026-12-08). Parapets and rails 1.15 m with perforations at most 0.15 m (CGDCR 2017 Part III 13.1.11); compound 1.5 m road side, 1.8 m elsewhere (Table 13.1); gates never open onto the road (13.1.1). Jumpability per barrier is in REPORTS/phase2_checks.md."
+ },
+ "code_class": "DW2+M1",
+ "purpose": "A narrow attached shop with the owner's home on the two floors above: the unit that lines the Spice Arcade and Scrap shops streets. The shop and the home have separate street doors and never share a room (Compact House lesson); goods, water and bins come through the back lane.",
+ "district": "Spice Arcade and Scrap shops streets (bazaar core)",
+ "frontage": {
+  "street": "south (-y)",
+  "party_walls": [
+   "west x=-3.0",
+   "east x=+3.0"
+  ],
+  "back_lane": "north (+y)",
+  "note": "Built to repeat side by side: no windows on the party walls; light from the front and the back."
+ },
+ "explore": "All of it: footway, otla, shop, godown, service yard, back lane gate, home stair, both home floors, the wash balcony, the roof terrace.",
+ "level_z": {
+  "site": 0.0,
+  "gf": 0.45,
+  "ff": 3.75,
+  "sf": 6.75,
+  "roof": 9.75
+ },
+ "levels": [
+  {
+   "id": "site",
+   "name": "Site (street level)",
+   "z": 0.0,
+   "rooms": [
+    {
+     "id": "carriageway",
+     "label": "Bazaar street (carriageway)",
+     "rect": [
+      -7,
+      -7,
+      7,
+      -2.0
+     ],
+     "kind": "street"
+    },
+    {
+     "id": "footway",
+     "label": "Footway 2.0 (kept clear: steps and otla stay inside the plot)",
+     "rect": [
+      -7,
+      -2.0,
+      7,
+      0.0
+     ],
+     "kind": "paving"
+    },
+    {
+     "id": "front_steps",
+     "label": "3 steps 0.15",
+     "rect": [
+      -3.0,
+      0.0,
+      3.0,
+      0.8
+     ],
+     "kind": "paving",
+     "stepped": true
+    },
+    {
+     "id": "rear_yard",
+     "label": "Service yard: meters, bins, tap, handcart",
+     "rect": [
+      -3.0,
+      11.0,
+      3.0,
+      16.0
+     ],
+     "kind": "paving"
+    },
+    {
+     "id": "back_steps",
+     "label": "",
+     "rect": [
+      -0.75,
+      11.0,
+      0.75,
+      11.8
+     ],
+     "kind": "paving",
+     "stepped": true
+    },
+    {
+     "id": "back_lane",
+     "label": "Back lane 3.0 (service)",
+     "rect": [
+      -7,
+      16.0,
+      7,
+      19.0
+     ],
+     "kind": "street"
+    }
+   ],
+   "openings": [
+    {
+     "a": "carriageway",
+     "b": "footway",
+     "at": [
+      0,
+      -2.0
+     ],
+     "w": 14.0,
+     "dir": "x",
+     "kind": "open"
+    },
+    {
+     "a": "footway",
+     "b": "front_steps",
+     "at": [
+      0,
+      0.0
+     ],
+     "w": 6.0,
+     "dir": "x",
+     "kind": "open"
+    },
+    {
+     "a": "rear_yard",
+     "b": "back_steps",
+     "at": [
+      0,
+      11.8
+     ],
+     "w": 1.5,
+     "dir": "x",
+     "kind": "open"
+    },
+    {
+     "a": "back_lane",
+     "b": "rear_yard",
+     "at": [
+      1.6,
+      16.0
+     ],
+     "w": 1.2,
+     "dir": "x",
+     "kind": "gate",
+     "label": "Back gate 1.2 (opens into the yard)",
+     "leaves": 1,
+     "swing": "b",
+     "hinge": "max",
+     "head": null
+    }
+   ],
+   "windows": [],
+   "furniture": [
+    {
+     "type": "bins",
+     "at": [
+      -2.3,
+      15.4
+     ],
+     "rot": 180
+    },
+    {
+     "type": "handcart",
+     "at": [
+      -1.8,
+      13.4
+     ],
+     "rot": 90
+    },
+    {
+     "type": "meter_board",
+     "at": [
+      2.86,
+      12.6
+     ],
+     "rot": 270,
+     "z": 1.0
+    },
+    {
+     "type": "wash_sink",
+     "at": [
+      2.6,
+      14.6
+     ],
+     "rot": 270,
+     "lib": "wash_sink_chokdi",
+     "lib_params": {}
+    },
+    {
+     "type": "tactile_strip",
+     "at": [
+      1.8,
+      -1.0
+     ],
+     "rot": 90
+    }
+   ]
+  },
+  {
+   "id": "gf",
+   "name": "Ground floor: shop (+0.45, storey 3.3)",
+   "z": 0.45,
+   "rooms": [
+    {
+     "id": "otla",
+     "label": "Otla (shop front, sitting edge)",
+     "rect": [
+      -3.0,
+      0.8,
+      3.0,
+      1.8
+     ],
+     "kind": "covered",
+     "edge": "open"
+    },
+    {
+     "id": "shop",
+     "label": "Shop",
+     "rect": [
+      -3.0,
+      1.8,
+      0.6,
+      8.6
+     ],
+     "kind": "room",
+     "use": "shop"
+    },
+    {
+     "id": "hall",
+     "label": "Home entrance",
+     "rect": [
+      0.6,
+      1.8,
+      3.0,
+      3.0
+     ],
+     "kind": "circulation"
+    },
+    {
+     "id": "stair",
+     "label": "Home stair",
+     "rect": [
+      0.6,
+      3.0,
+      3.0,
+      6.6
+     ],
+     "kind": "stair"
+    },
+    {
+     "id": "wc_shop",
+     "label": "Shop WC",
+     "rect": [
+      0.6,
+      6.6,
+      3.0,
+      8.6
+     ],
+     "kind": "wet"
+    },
+    {
+     "id": "store",
+     "label": "Godown (store)",
+     "rect": [
+      -3.0,
+      8.6,
+      3.0,
+      11.0
+     ],
+     "kind": "service"
+    }
+   ],
+   "openings": [
+    {
+     "a": "front_steps",
+     "b": "otla",
+     "at": [
+      0,
+      0.8
+     ],
+     "w": 6.0,
+     "dir": "x",
+     "kind": "steps",
+     "level_a": "site"
+    },
+    {
+     "a": "otla",
+     "b": "shop",
+     "at": [
+      -1.2,
+      1.8
+     ],
+     "w": 3.0,
+     "dir": "x",
+     "kind": "shutter",
+     "label": "Rolling shutter 3.0 (rolled up by day)",
+     "head": 2.7
+    },
+    {
+     "a": "otla",
+     "b": "hall",
+     "at": [
+      1.8,
+      1.8
+     ],
+     "w": 1.0,
+     "dir": "x",
+     "kind": "door",
+     "label": "Home door 1.0 (carved, separate from the shop)",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min"
+    },
+    {
+     "a": "hall",
+     "b": "stair",
+     "at": [
+      2.37,
+      3.0
+     ],
+     "w": 1.0,
+     "dir": "x",
+     "kind": "open",
+     "label": "Stair foot",
+     "head": 2.1
+    },
+    {
+     "a": "shop",
+     "b": "wc_shop",
+     "at": [
+      0.6,
+      7.6
+     ],
+     "w": 0.9,
+     "dir": "y",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "max"
+    },
+    {
+     "a": "shop",
+     "b": "store",
+     "at": [
+      -1.2,
+      8.6
+     ],
+     "w": 1.2,
+     "dir": "x",
+     "kind": "door",
+     "label": "Godown door 1.2 (two leaves)",
+     "leaves": 2,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min"
+    },
+    {
+     "a": "store",
+     "b": "back_steps",
+     "at": [
+      0.0,
+      11.0
+     ],
+     "w": 1.2,
+     "dir": "x",
+     "kind": "door",
+     "label": "Goods door 1.2 (two leaves)",
+     "leaves": 2,
+     "swing": "a",
+     "head": 2.1,
+     "hinge": "min",
+     "level_a": "site"
+    }
+   ],
+   "windows": [
+    {
+     "at": [
+      -2.0,
+      11.0
+     ],
+     "dir": "x",
+     "w": 1.0,
+     "sill": 1.8,
+     "head": 2.4,
+     "kind": "vent"
+    },
+    {
+     "at": [
+      2.0,
+      11.0
+     ],
+     "dir": "x",
+     "w": 1.0,
+     "sill": 1.8,
+     "head": 2.4,
+     "kind": "vent"
+    }
+   ],
+   "furniture": [
+    {
+     "type": "voice_box",
+     "at": [
+      2.45,
+      1.72
+     ],
+     "rot": 0,
+     "z": 1.2
+    },
+    {
+     "type": "shoe_cabinet",
+     "at": [
+      0.83,
+      2.15
+     ],
+     "rot": 90,
+     "lib": "shoe_cabinet",
+     "lib_params": {
+      "wood": "painted_white"
+     }
+    },
+    {
+     "type": "meter_board",
+     "at": [
+      0.71,
+      2.75
+     ],
+     "rot": 90,
+     "z": 1.1
+    },
+    {
+     "type": "wc",
+     "at": [
+      2.55,
+      8.15
+     ],
+     "rot": 180,
+     "lib": "wc_western",
+     "lib_params": {}
+    },
+    {
+     "type": "basin",
+     "at": [
+      2.65,
+      7.0
+     ],
+     "rot": 270,
+     "lib": "basin_mirror_a",
+     "lib_params": {}
+    },
+    {
+     "type": "sack_stack",
+     "at": [
+      -2.35,
+      9.4
+     ],
+     "rot": 0
+    },
+    {
+     "type": "sack_stack",
+     "at": [
+      -2.35,
+      10.4
+     ],
+     "rot": 0
+    },
+    {
+     "type": "shelves",
+     "at": [
+      2.3,
+      10.6
+     ],
+     "rot": 180,
+     "lib": "store_rack_steel",
+     "lib_params": {}
+    },
+    {
+     "type": "shelves",
+     "at": [
+      1.2,
+      10.6
+     ],
+     "rot": 180,
+     "lib": "store_rack_steel",
+     "lib_params": {}
+    },
+    {
+     "type": "sack_stack",
+     "at": [
+      -1.25,
+      10.4
+     ],
+     "rot": 0
+    },
+    {
+     "type": "shop_counter",
+     "at": [
+      -1.85,
+      3.25
+     ],
+     "rot": 0,
+     "slot": "counter",
+     "lib": "shop_counter_a",
+     "lib_params": {
+      "finish": "sheesham_honey",
+      "glass": false
+     }
+    },
+    {
+     "type": "gaddi",
+     "at": [
+      -1.85,
+      4.15
+     ],
+     "rot": 0,
+     "slot": "seat",
+     "lib": "gaddi_bolster",
+     "lib_params": {
+      "bolster": "cloth_pink"
+     }
+    },
+    {
+     "type": "dress_form",
+     "at": [
+      0.18,
+      2.35
+     ],
+     "rot": 270,
+     "slot": "front_east",
+     "lib": "dress_form",
+     "lib_params": {}
+    },
+    {
+     "type": "cloth_rack",
+     "at": [
+      -2.655,
+      5.75
+     ],
+     "rot": 90,
+     "slot": "wall_w1",
+     "lib": "cloth_rack",
+     "lib_params": {
+      "variant": 0
+     }
+    },
+    {
+     "type": "cloth_rack",
+     "at": [
+      -2.655,
+      7.6
+     ],
+     "rot": 90,
+     "slot": "wall_w2",
+     "lib": "cloth_rack",
+     "lib_params": {
+      "variant": 1
+     }
+    },
+    {
+     "type": "cloth_rack",
+     "at": [
+      0.31,
+      6.0
+     ],
+     "rot": 270,
+     "slot": "wall_e",
+     "lib": "cloth_rack",
+     "lib_params": {
+      "variant": 2,
+      "finish": "sheesham_honey"
+     }
+    },
+    {
+     "type": "bench",
+     "at": [
+      -1.95,
+      1.1
+     ],
+     "rot": 0,
+     "slot": "otla",
+     "lib": "bench_steel",
+     "lib_params": {}
+    }
+   ],
+   "props": [
+    {
+     "lib": "stock_block_cloth",
+     "lib_params": {
+      "open_back": false
+     },
+     "at": [
+      -1.85,
+      3.3
+     ],
+     "rot": 0,
+     "z": 0.95
+    },
+    {
+     "lib": "cash_tray",
+     "lib_params": {},
+     "at": [
+      -1.05,
+      3.37
+     ],
+     "rot": 0,
+     "z": 0.95
+    },
+    {
+     "lib": "ceiling_fan",
+     "lib_params": {},
+     "at": [
+      -1.2,
+      5.2
+     ],
+     "rot": 0,
+     "z": 0.0,
+     "z_ceiling": true
+    },
+    {
+     "lib": "tube_light",
+     "lib_params": {},
+     "at": [
+      -2.875,
+      4.4
+     ],
+     "rot": 90,
+     "z": 2.75
+    },
+    {
+     "lib": "tube_light",
+     "lib_params": {},
+     "at": [
+      0.5425,
+      4.6
+     ],
+     "rot": 270,
+     "z": 2.85
+    },
+    {
+     "lib": "sound_beacon",
+     "lib_params": {},
+     "at": [
+      0.55,
+      1.68
+     ],
+     "rot": 0,
+     "z": 2.35
+    },
+    {
+     "lib": "switch_board",
+     "lib_params": {},
+     "at": [
+      0.535,
+      3.6
+     ],
+     "rot": 270,
+     "z": 1.35
+    },
+    {
+     "lib": "mcb_box",
+     "lib_params": {},
+     "at": [
+      0.5425,
+      3.2
+     ],
+     "rot": 270,
+     "z": 2.0
+    },
+    {
+     "lib": "wall_clock",
+     "lib_params": {},
+     "at": [
+      0.05,
+      8.49
+     ],
+     "rot": 0,
+     "z": 2.3
+    },
+    {
+     "lib": "wall_print",
+     "lib_params": {
+      "cell_name": "calendar_0"
+     },
+     "at": [
+      0.3,
+      8.54
+     ],
+     "rot": 0,
+     "z": 1.6
+    },
+    {
+     "lib": "wall_print",
+     "lib_params": {
+      "cell_name": "ad_hear",
+      "width": 0.3,
+      "height": 0.3
+     },
+     "at": [
+      0.8,
+      1.68
+     ],
+     "rot": 0,
+     "z": 1.45
+    },
+    {
+     "lib": "photo_frame",
+     "lib_params": {
+      "sheet": "jaipuri_red"
+     },
+     "at": [
+      -2.35,
+      8.49
+     ],
+     "rot": 0,
+     "z": 2.2
+    },
+    {
+     "lib": "sign_board_shop",
+     "lib_params": {
+      "cell_name": "sign_cloth",
+      "width": 2.6,
+      "height": 0.65
+     },
+     "at": [
+      -1.2,
+      1.54
+     ],
+     "rot": 0,
+     "z": 2.46,
+     "v4_fixed": true
+    },
+    {
+     "lib": "charge_dock",
+     "at": [
+      0.83,
+      2.15
+     ],
+     "rot": 90,
+     "z": 0.9,
+     "on": "shoe_cabinet",
+     "home": "D_home_ambika_cloth"
+    }
+   ]
+  },
+  {
+   "id": "ff",
+   "name": "First floor: home (+3.75)",
+   "z": 3.75,
+   "rooms": [
+    {
+     "id": "balcony",
+     "label": "Balcony (jali parapet 1.15)",
+     "rect": [
+      -3.0,
+      0.8,
+      3.0,
+      1.8
+     ],
+     "kind": "covered"
+    },
+    {
+     "id": "living",
+     "label": "Living + dining",
+     "rect": [
+      -3.0,
+      1.8,
+      0.6,
+      8.6
+     ],
+     "kind": "room",
+     "use": "habitable"
+    },
+    {
+     "id": "land_ff",
+     "label": "Landing",
+     "rect": [
+      0.6,
+      1.8,
+      3.0,
+      3.0
+     ],
+     "kind": "circulation"
+    },
+    {
+     "id": "stair_ff",
+     "label": "Stair",
+     "rect": [
+      0.6,
+      3.0,
+      3.0,
+      6.6
+     ],
+     "kind": "stair"
+    },
+    {
+     "id": "bath_ff",
+     "label": "Bath + WC (exhaust duct)",
+     "rect": [
+      0.6,
+      6.6,
+      3.0,
+      8.6
+     ],
+     "kind": "wet"
+    },
+    {
+     "id": "kitchen",
+     "label": "Kitchen",
+     "rect": [
+      -3.0,
+      8.6,
+      3.0,
+      11.0
+     ],
+     "kind": "room",
+     "use": "kitchen"
+    },
+    {
+     "id": "chokdi",
+     "label": "Wash balcony (chokdi)",
+     "rect": [
+      -3.0,
+      11.0,
+      3.0,
+      12.8
+     ],
+     "kind": "terrace"
+    }
+   ],
+   "openings": [
+    {
+     "a": "stair",
+     "b": "stair_ff",
+     "at": [
+      1.8,
+      4.8
+     ],
+     "w": 2.4,
+     "dir": "x",
+     "kind": "stairlink",
+     "level_a": "gf"
+    },
+    {
+     "a": "stair_ff",
+     "b": "land_ff",
+     "at": [
+      1.8,
+      3.0
+     ],
+     "w": 2.4,
+     "dir": "x",
+     "kind": "open"
+    },
+    {
+     "a": "land_ff",
+     "b": "living",
+     "at": [
+      0.6,
+      2.4
+     ],
+     "w": 0.9,
+     "dir": "y",
+     "kind": "door",
+     "label": "Flat door 0.9",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min"
+    },
+    {
+     "a": "living",
+     "b": "balcony",
+     "at": [
+      -1.9,
+      1.8
+     ],
+     "w": 1.2,
+     "dir": "x",
+     "kind": "door",
+     "label": "Balcony door 1.2 (glazed pair)",
+     "leaves": 2,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min"
+    },
+    {
+     "a": "living",
+     "b": "bath_ff",
+     "at": [
+      0.6,
+      7.6
+     ],
+     "w": 0.9,
+     "dir": "y",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "max"
+    },
+    {
+     "a": "living",
+     "b": "kitchen",
+     "at": [
+      -1.2,
+      8.6
+     ],
+     "w": 2.0,
+     "dir": "x",
+     "kind": "open",
+     "head": 2.1
+    },
+    {
+     "a": "kitchen",
+     "b": "chokdi",
+     "at": [
+      2.2,
+      11.0
+     ],
+     "w": 0.9,
+     "dir": "x",
+     "kind": "door",
+     "label": "Back door 0.9",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min"
+    }
+   ],
+   "windows": [
+    {
+     "at": [
+      -0.15,
+      1.8
+     ],
+     "dir": "x",
+     "w": 0.9,
+     "sill": 0.9,
+     "head": 2.1,
+     "kind": "window"
+    },
+    {
+     "at": [
+      1.8,
+      1.8
+     ],
+     "dir": "x",
+     "w": 1.0,
+     "sill": 1.0,
+     "head": 2.1,
+     "kind": "window"
+    },
+    {
+     "at": [
+      -1.7,
+      11.0
+     ],
+     "dir": "x",
+     "w": 1.5,
+     "sill": 1.05,
+     "head": 2.1,
+     "kind": "window"
+    },
+    {
+     "at": [
+      0.6,
+      11.0
+     ],
+     "dir": "x",
+     "w": 0.9,
+     "sill": 1.05,
+     "head": 2.1,
+     "kind": "window"
+    }
+   ],
+   "furniture": [
+    {
+     "type": "swing",
+     "at": [
+      -1.9,
+      3.0
+     ],
+     "rot": 0,
+     "lib": "jhula",
+     "lib_params": {
+      "wood": "sheesham_teak",
+      "fabric": "cotton_maroon",
+      "width": 1.4,
+      "depth": 0.6
+     }
+    },
+    {
+     "type": "sofa3",
+     "at": [
+      -2.45,
+      4.6
+     ],
+     "rot": 270,
+     "lib": "sofa_3seat",
+     "lib_params": {
+      "wood": "sheesham_teak",
+      "fabric": "cotton_indigo",
+      "wear": 0.6,
+      "width": 2.0,
+      "depth": 0.85
+     }
+    },
+    {
+     "type": "coffee_table",
+     "at": [
+      -1.45,
+      4.6
+     ],
+     "rot": 90,
+     "lib": "coffee_table",
+     "lib_params": {
+      "wood": "sheesham_honey",
+      "wear": 0.6
+     }
+    },
+    {
+     "type": "wall_screen",
+     "at": [
+      0.53,
+      4.6
+     ],
+     "rot": 90,
+     "z": 1.0,
+     "lib": "tv_wall",
+     "lib_params": {}
+    },
+    {
+     "type": "dining_table",
+     "at": [
+      -1.2,
+      7.1
+     ],
+     "rot": 90,
+     "lib": "dining_table_6",
+     "lib_params": {
+      "wood": "sheesham_teak",
+      "wear": 0.6,
+      "width": 1.8,
+      "depth": 0.9
+     }
+    },
+    {
+     "type": "chair",
+     "at": [
+      -1.95,
+      6.6
+     ],
+     "rot": 90,
+     "lib": "dining_chair",
+     "lib_params": {
+      "wood": "sheesham_teak",
+      "fabric": "cotton_indigo",
+      "wear": 0.6
+     }
+    },
+    {
+     "type": "chair",
+     "at": [
+      -1.95,
+      7.6
+     ],
+     "rot": 90,
+     "lib": "dining_chair",
+     "lib_params": {
+      "wood": "sheesham_teak",
+      "fabric": "cotton_indigo",
+      "wear": 0.6
+     }
+    },
+    {
+     "type": "chair",
+     "at": [
+      -0.45,
+      6.6
+     ],
+     "rot": 270,
+     "lib": "dining_chair",
+     "lib_params": {
+      "wood": "sheesham_teak",
+      "fabric": "cotton_indigo",
+      "wear": 0.6
+     }
+    },
+    {
+     "type": "chair",
+     "at": [
+      -0.45,
+      7.6
+     ],
+     "rot": 270,
+     "lib": "dining_chair",
+     "lib_params": {
+      "wood": "sheesham_teak",
+      "fabric": "cotton_indigo",
+      "wear": 0.6
+     }
+    },
+    {
+     "type": "pooja_shelf",
+     "at": [
+      -2.86,
+      6.9
+     ],
+     "rot": 270,
+     "z": 1.2,
+     "lib": "pooja_mandir_wall",
+     "lib_params": {
+      "wood": "sheesham_honey"
+     }
+    },
+    {
+     "type": "counter_w",
+     "at": [
+      -1.6675,
+      10.585
+     ],
+     "rot": 0,
+     "lib": "kitchen_platform_a",
+     "lib_params": {
+      "sink": false,
+      "width": 2.435
+     }
+    },
+    {
+     "type": "gas_stove_2b",
+     "at": [
+      0.62,
+      10.585
+     ],
+     "rot": 0,
+     "z": 0.9,
+     "lib": "gas_stove_2b"
+    },
+    {
+     "type": "counter_n",
+     "at": [
+      0.62,
+      10.585
+     ],
+     "rot": 0,
+     "lib": "kitchen_platform_a",
+     "lib_params": {
+      "sink": false,
+      "width": 2.14
+     }
+    },
+    {
+     "type": "fridge",
+     "at": [
+      2.45,
+      9.0
+     ],
+     "rot": 270,
+     "lib": "fridge_single",
+     "lib_params": {}
+    },
+    {
+     "type": "wc",
+     "at": [
+      2.55,
+      8.15
+     ],
+     "rot": 180,
+     "lib": "wc_western",
+     "lib_params": {}
+    },
+    {
+     "type": "basin",
+     "at": [
+      2.65,
+      7.0
+     ],
+     "rot": 270,
+     "lib": "basin_mirror_a",
+     "lib_params": {}
+    },
+    {
+     "type": "shower",
+     "at": [
+      1.5,
+      8.05
+     ],
+     "rot": 0,
+     "lib": "shower_set_a",
+     "lib_params": {}
+    },
+    {
+     "type": "wash_sink",
+     "at": [
+      -2.55,
+      11.6
+     ],
+     "rot": 90,
+     "lib": "wash_sink_chokdi",
+     "lib_params": {}
+    },
+    {
+     "type": "washing_machine",
+     "at": [
+      -1.75,
+      11.6
+     ],
+     "rot": 0,
+     "lib": "washing_machine_front",
+     "lib_params": {}
+    },
+    {
+     "type": "clothes_line",
+     "at": [
+      0.4,
+      12.4
+     ],
+     "rot": 0
+    },
+    {
+     "type": "ac_unit",
+     "at": [
+      1.0,
+      11.3
+     ],
+     "rot": 0,
+     "z": 2.2
+    }
+   ],
+   "props": [
+    {
+     "lib": "induction_hob",
+     "at": [
+      -2.3675,
+      10.605
+     ],
+     "rot": 0,
+     "z": 0.9,
+     "on": "counter_w",
+     "home": "D_home_ambika_cloth"
+    },
+    {
+     "lib": "pressure_cooker",
+     "at": [
+      -1.6675,
+      10.635
+     ],
+     "rot": 0,
+     "z": 0.9,
+     "on": "counter_w",
+     "home": "D_home_ambika_cloth"
+    },
+    {
+     "lib": "masala_dabba",
+     "at": [
+      -1.2175,
+      10.585
+     ],
+     "rot": 0,
+     "z": 0.9,
+     "on": "counter_w",
+     "home": "D_home_ambika_cloth"
+    },
+    {
+     "lib": "steel_utensil_stack",
+     "at": [
+      -0.7675,
+      10.635
+     ],
+     "rot": 0,
+     "z": 0.9,
+     "on": "counter_w",
+     "home": "D_home_ambika_cloth"
+    },
+    {
+     "lib": "water_purifier",
+     "at": [
+      1.37,
+      10.705
+     ],
+     "rot": 0,
+     "z": 0.9,
+     "on": "counter_n",
+     "home": "D_home_ambika_cloth"
+    },
+    {
+     "lib": "voice_hub",
+     "at": [
+      -1.45,
+      4.9
+     ],
+     "rot": 90,
+     "z": 0.4,
+     "on": "coffee_table",
+     "home": "D_home_ambika_cloth"
+    },
+    {
+     "lib": "tiffin_steel",
+     "at": [
+      -1.3,
+      7.3
+     ],
+     "rot": 90,
+     "z": 0.75,
+     "on": "dining_table",
+     "home": "D_home_ambika_cloth"
+    }
+   ]
+  },
+  {
+   "id": "sf",
+   "name": "Second floor: home (+6.75)",
+   "z": 6.75,
+   "rooms": [
+    {
+     "id": "balcony_sf",
+     "label": "Balcony (jali parapet 1.15)",
+     "rect": [
+      -3.0,
+      0.8,
+      3.0,
+      1.8
+     ],
+     "kind": "covered"
+    },
+    {
+     "id": "bed1",
+     "label": "Bedroom 1 (parents)",
+     "rect": [
+      -3.0,
+      1.8,
+      -0.6,
+      6.0
+     ],
+     "kind": "room",
+     "use": "habitable"
+    },
+    {
+     "id": "corr_sf",
+     "label": "Passage 1.2",
+     "rect": [
+      -0.6,
+      1.8,
+      0.6,
+      8.6
+     ],
+     "kind": "circulation"
+    },
+    {
+     "id": "land_sf",
+     "label": "Landing",
+     "rect": [
+      0.6,
+      1.8,
+      3.0,
+      3.0
+     ],
+     "kind": "circulation"
+    },
+    {
+     "id": "stair_sf",
+     "label": "Stair",
+     "rect": [
+      0.6,
+      3.0,
+      3.0,
+      6.6
+     ],
+     "kind": "stair"
+    },
+    {
+     "id": "bath_sf",
+     "label": "Bath + WC (exhaust duct)",
+     "rect": [
+      0.6,
+      6.6,
+      3.0,
+      8.6
+     ],
+     "kind": "wet"
+    },
+    {
+     "id": "bed2",
+     "label": "Bedroom 2 (children, study)",
+     "rect": [
+      -3.0,
+      6.0,
+      -0.6,
+      11.0
+     ],
+     "kind": "room",
+     "use": "habitable"
+    },
+    {
+     "id": "prayer",
+     "label": "Prayer room + store",
+     "rect": [
+      -0.6,
+      8.6,
+      3.0,
+      11.0
+     ],
+     "kind": "service"
+    }
+   ],
+   "openings": [
+    {
+     "a": "stair_ff",
+     "b": "stair_sf",
+     "at": [
+      1.8,
+      4.8
+     ],
+     "w": 2.4,
+     "dir": "x",
+     "kind": "stairlink",
+     "level_a": "ff"
+    },
+    {
+     "a": "stair_sf",
+     "b": "land_sf",
+     "at": [
+      1.8,
+      3.0
+     ],
+     "w": 2.4,
+     "dir": "x",
+     "kind": "open"
+    },
+    {
+     "a": "land_sf",
+     "b": "corr_sf",
+     "at": [
+      0.6,
+      2.4
+     ],
+     "w": 0.9,
+     "dir": "y",
+     "kind": "door",
+     "label": "Door 0.9",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min"
+    },
+    {
+     "a": "corr_sf",
+     "b": "bed1",
+     "at": [
+      -0.6,
+      3.4
+     ],
+     "w": 0.9,
+     "dir": "y",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "max"
+    },
+    {
+     "a": "bed1",
+     "b": "balcony_sf",
+     "at": [
+      -1.3,
+      1.8
+     ],
+     "w": 0.9,
+     "dir": "x",
+     "kind": "door",
+     "label": "Balcony door 0.9",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min"
+    },
+    {
+     "a": "corr_sf",
+     "b": "bath_sf",
+     "at": [
+      0.6,
+      7.6
+     ],
+     "w": 0.9,
+     "dir": "y",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "max"
+    },
+    {
+     "a": "corr_sf",
+     "b": "bed2",
+     "at": [
+      -0.6,
+      7.2
+     ],
+     "w": 0.9,
+     "dir": "y",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min"
+    },
+    {
+     "a": "corr_sf",
+     "b": "prayer",
+     "at": [
+      0.0,
+      8.6
+     ],
+     "w": 0.9,
+     "dir": "x",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min"
+    }
+   ],
+   "windows": [
+    {
+     "at": [
+      -2.4,
+      1.8
+     ],
+     "dir": "x",
+     "w": 0.8,
+     "sill": 0.9,
+     "head": 2.1,
+     "kind": "window"
+    },
+    {
+     "at": [
+      0.0,
+      1.8
+     ],
+     "dir": "x",
+     "w": 0.8,
+     "sill": 0.9,
+     "head": 2.1,
+     "kind": "window"
+    },
+    {
+     "at": [
+      1.8,
+      1.8
+     ],
+     "dir": "x",
+     "w": 1.0,
+     "sill": 1.0,
+     "head": 2.1,
+     "kind": "window"
+    },
+    {
+     "at": [
+      -1.8,
+      11.0
+     ],
+     "dir": "x",
+     "w": 1.5,
+     "sill": 0.9,
+     "head": 2.1,
+     "kind": "window"
+    },
+    {
+     "at": [
+      1.8,
+      11.0
+     ],
+     "dir": "x",
+     "w": 0.9,
+     "sill": 1.05,
+     "head": 2.1,
+     "kind": "window"
+    }
+   ],
+   "furniture": [
+    {
+     "type": "bed_double",
+     "at": [
+      -1.75,
+      4.94
+     ],
+     "rot": 0,
+     "lib": "bed_double",
+     "lib_params": {
+      "wood": "sheesham_walnut",
+      "sheet": "jaipuri_red",
+      "fabric": "cotton_maroon",
+      "wear": 0.6,
+      "width": 1.6,
+      "length": 2.0
+     }
+    },
+    {
+     "type": "wardrobe",
+     "at": [
+      -2.585,
+      2.85
+     ],
+     "rot": 270,
+     "lib": "almirah_steel",
+     "lib_params": {
+      "finish": "almirah_maroon",
+      "wear": 0.6
+     }
+    },
+    {
+     "type": "bed_double",
+     "at": [
+      -1.8,
+      9.88
+     ],
+     "rot": 180,
+     "lib": "bed_double",
+     "lib_params": {
+      "wood": "sheesham_walnut",
+      "sheet": "jaipuri_red",
+      "fabric": "cotton_maroon",
+      "wear": 0.6,
+      "width": 1.6,
+      "length": 2.0
+     }
+    },
+    {
+     "type": "desk",
+     "at": [
+      -2.55,
+      7.0
+     ],
+     "rot": 270,
+     "lib": "study_desk",
+     "lib_params": {
+      "wood": "mango_natural",
+      "wear": 0.6
+     }
+    },
+    {
+     "type": "chair",
+     "at": [
+      -2.0,
+      7.0
+     ],
+     "rot": 90,
+     "lib": "dining_chair",
+     "lib_params": {
+      "wood": "sheesham_teak",
+      "fabric": "cotton_indigo",
+      "wear": 0.6
+     }
+    },
+    {
+     "type": "bookshelf",
+     "at": [
+      -1.2,
+      6.24
+     ],
+     "rot": 0,
+     "lib": "bookshelf_open",
+     "lib_params": {
+      "wood": "mango_natural",
+      "wear": 0.6
+     }
+    },
+    {
+     "type": "wc",
+     "at": [
+      2.55,
+      8.15
+     ],
+     "rot": 180,
+     "lib": "wc_western",
+     "lib_params": {}
+    },
+    {
+     "type": "basin",
+     "at": [
+      2.65,
+      7.0
+     ],
+     "rot": 270,
+     "lib": "basin_mirror_a",
+     "lib_params": {}
+    },
+    {
+     "type": "shower",
+     "at": [
+      1.5,
+      8.05
+     ],
+     "rot": 0,
+     "lib": "shower_set_a",
+     "lib_params": {}
+    },
+    {
+     "type": "pooja_shelf",
+     "at": [
+      1.2,
+      10.75
+     ],
+     "rot": 0,
+     "z": 0.9,
+     "lib": "pooja_mandir_wall",
+     "lib_params": {
+      "wood": "sheesham_honey"
+     }
+    },
+    {
+     "type": "floor_cushion",
+     "at": [
+      1.2,
+      9.9
+     ],
+     "rot": 0,
+     "lib": "floor_cushion",
+     "lib_params": {
+      "fabric": "cotton_mustard"
+     }
+    },
+    {
+     "type": "shelves",
+     "at": [
+      2.55,
+      9.8
+     ],
+     "rot": 270,
+     "lib": "store_rack_steel",
+     "lib_params": {}
+    }
+   ],
+   "props": [
+    {
+     "lib": "steel_trunk",
+     "at": [
+      -2.585,
+      2.85
+     ],
+     "rot": 270,
+     "z": 1.8,
+     "on": "wardrobe",
+     "home": "D_home_ambika_cloth",
+     "lib_params": {
+      "colour": "almirah_grey"
+     }
+    },
+    {
+     "lib": "radio_old",
+     "at": [
+      -2.45,
+      7.0
+     ],
+     "rot": 270,
+     "z": 0.75,
+     "on": "desk",
+     "home": "D_home_ambika_cloth"
+    },
+    {
+     "lib": "ledger_books",
+     "at": [
+      -2.55,
+      7.35
+     ],
+     "rot": 270,
+     "z": 0.75,
+     "on": "desk",
+     "home": "D_home_ambika_cloth"
+    }
+   ]
+  },
+  {
+   "id": "roof",
+   "name": "Roof (+9.75)",
+   "z": 9.75,
+   "rooms": [
+    {
+     "id": "mumty",
+     "label": "Stair cabin (mumty), tank over",
+     "rect": [
+      0.6,
+      2.0,
+      3.0,
+      6.6
+     ],
+     "kind": "stair"
+    },
+    {
+     "id": "roof_terrace",
+     "label": "Roof terrace (kites, drying, summer sleeping)",
+     "rect": [
+      -3.0,
+      0.8,
+      0.6,
+      11.0
+     ],
+     "kind": "terrace"
+    },
+    {
+     "id": "roof_f",
+     "label": "Roof over the balcony",
+     "rect": [
+      0.6,
+      0.8,
+      3.0,
+      2.0
+     ],
+     "kind": "terrace"
+    },
+    {
+     "id": "roof_r",
+     "label": "Roof",
+     "rect": [
+      0.6,
+      6.6,
+      3.0,
+      11.0
+     ],
+     "kind": "terrace"
+    }
+   ],
+   "openings": [
+    {
+     "a": "stair_sf",
+     "b": "mumty",
+     "at": [
+      1.8,
+      4.8
+     ],
+     "w": 2.4,
+     "dir": "x",
+     "kind": "stairlink",
+     "level_a": "sf"
+    },
+    {
+     "a": "mumty",
+     "b": "roof_terrace",
+     "at": [
+      0.6,
+      2.5
+     ],
+     "w": 0.9,
+     "dir": "y",
+     "kind": "door",
+     "label": "Roof door 0.9",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min"
+    },
+    {
+     "a": "roof_terrace",
+     "b": "roof_f",
+     "at": [
+      0.6,
+      1.4
+     ],
+     "w": 1.2,
+     "dir": "y",
+     "kind": "open"
+    },
+    {
+     "a": "roof_terrace",
+     "b": "roof_r",
+     "at": [
+      0.6,
+      8.8
+     ],
+     "w": 4.4,
+     "dir": "y",
+     "kind": "open"
+    }
+   ],
+   "windows": [
+    {
+     "at": [
+      1.8,
+      2.0
+     ],
+     "dir": "x",
+     "w": 0.9,
+     "sill": 1.2,
+     "head": 2.0,
+     "kind": "jali"
+    }
+   ],
+   "furniture": [
+    {
+     "type": "charpai",
+     "at": [
+      -2.1,
+      5.0
+     ],
+     "rot": 0,
+     "lib": "charpai",
+     "lib_params": {
+      "wood": "mango_natural",
+      "width": 0.9,
+      "length": 1.9
+     }
+    },
+    {
+     "type": "clothes_line",
+     "at": [
+      -1.2,
+      9.6
+     ],
+     "rot": 0
+    },
+    {
+     "type": "solar_rack",
+     "at": [
+      1.8,
+      9.3
+     ],
+     "rot": 0
+    },
+    {
+     "type": "awg_unit",
+     "at": [
+      1.8,
+      7.4
+     ],
+     "rot": 0
+    },
+    {
+     "type": "water_tank",
+     "at": [
+      1.8,
+      5.0
+     ],
+     "rot": 0,
+     "on": "mumty_roof"
+    },
+    {
+     "type": "planter",
+     "at": [
+      -2.6,
+      1.2
+     ],
+     "rot": 0,
+     "lib": "planter_pot",
+     "lib_params": {
+      "kind": "terracotta"
+     }
+    },
+    {
+     "type": "planter",
+     "at": [
+      2.6,
+      1.2
+     ],
+     "rot": 0,
+     "lib": "planter_pot",
+     "lib_params": {
+      "kind": "terracotta"
+     }
+    }
+   ]
+  }
+ ],
+ "stairs": [
+  {
+   "id": "home_stair",
+   "rooms": [
+    "stair",
+    "stair_ff",
+    "stair_sf",
+    "mumty"
+   ],
+   "levels": [
+    "gf",
+    "ff",
+    "sf",
+    "roof"
+   ],
+   "box": [
+    0.6,
+    3.0,
+    3.0,
+    6.6
+   ],
+   "mid_wall": [
+    1.75,
+    1.85
+   ],
+   "landing": [
+    5.5,
+    6.6
+   ],
+   "tread": 0.27,
+   "first_flight": "east",
+   "climb": "+y",
+   "solid_below": "gf",
+   "note": "Dog-leg, the residents' own stair (never through the shop). East flight climbs north from the hall, half landing at the back, west flight returns south to each floor's landing. Shop storey 3.3 m = 20 risers of 0.165; home storeys 3.0 m = 18 of 0.167; treads 0.27."
+  }
+ ],
+ "canopies": [],
+ "compound": [
+  {
+   "from": [
+    -3.0,
+    11.0
+   ],
+   "to": [
+    -3.0,
+    16.0
+   ],
+   "kind": "compound",
+   "h": 1.8
+  },
+  {
+   "from": [
+    3.0,
+    11.0
+   ],
+   "to": [
+    3.0,
+    16.0
+   ],
+   "kind": "compound",
+   "h": 1.8
+  },
+  {
+   "from": [
+    -3.0,
+    16.0
+   ],
+   "to": [
+    3.0,
+    16.0
+   ],
+   "kind": "compound",
+   "h": 1.8
+  }
+ ],
+ "anchors": [
+  {
+   "id": "porter",
+   "level": "site",
+   "at": [
+    0.0,
+    13.2
+   ],
+   "label": "Porter: goods in from the back lane"
+  },
+  {
+   "id": "cook",
+   "level": "ff",
+   "at": [
+    -1.0,
+    10.0
+   ],
+   "label": "Cooking"
+  },
+  {
+   "id": "wash",
+   "level": "ff",
+   "at": [
+    -2.55,
+    12.3
+   ],
+   "label": "Washing (chokdi)"
+  },
+  {
+   "id": "meal",
+   "level": "ff",
+   "at": [
+    -2.5,
+    7.1
+   ],
+   "label": "Family meal (at the table)"
+  },
+  {
+   "id": "sleep_parents",
+   "level": "sf",
+   "at": [
+    -1.6,
+    3.45
+   ],
+   "label": "Parents sleep (at the bed)"
+  },
+  {
+   "id": "study",
+   "level": "sf",
+   "at": [
+    -2.0,
+    7.0
+   ],
+   "label": "Child studies"
+  },
+  {
+   "id": "prayer",
+   "level": "sf",
+   "at": [
+    1.2,
+    9.9
+   ],
+   "label": "Prayer"
+  },
+  {
+   "id": "kites",
+   "level": "roof",
+   "at": [
+    -1.2,
+    3.5
+   ],
+   "label": "Kites, drying, summer sleeping"
+  },
+  {
+   "id": "coop_1",
+   "level": "site",
+   "at": [
+    -2.0,
+    -1.0
+   ],
+   "label": "Co-op arrival (footway)"
+  },
+  {
+   "id": "coop_2",
+   "level": "site",
+   "at": [
+    0.0,
+    -1.0
+   ],
+   "label": "Co-op arrival (footway)"
+  },
+  {
+   "id": "cloth_keeper",
+   "level": "gf",
+   "at": [
+    -1.85,
+    5.0
+   ],
+   "label": "Cloth merchant on the gaddi, unrolling a saree"
+  },
+  {
+   "id": "cloth_customer",
+   "level": "gf",
+   "at": [
+    -1.6,
+    2.5
+   ],
+   "label": "Customer at the counter, feeling the cloth"
+  },
+  {
+   "id": "cloth_otla",
+   "level": "gf",
+   "at": [
+    -0.2,
+    1.3
+   ],
+   "label": "Husband waiting on the otla bench"
+  }
+ ],
+ "routes": [
+  {
+   "agent": "player",
+   "label": "Player: footway -> home door -> stair -> both floors -> roof",
+   "from": [
+    "site",
+    [
+     1.8,
+     -1.0
+    ]
+   ],
+   "via": [
+    [
+     "gf",
+     [
+      1.8,
+      2.4
+     ]
+    ],
+    [
+     "ff",
+     [
+      -1.2,
+      5.6
+     ]
+    ],
+    [
+     "sf",
+     [
+      0.0,
+      5.0
+     ]
+    ]
+   ],
+   "to": [
+    "roof",
+    [
+     -1.2,
+     5.0
+    ]
+   ]
+  },
+  {
+   "agent": "player",
+   "label": "Player: footway -> otla -> shop -> godown -> yard -> back lane",
+   "from": [
+    "site",
+    [
+     -1.2,
+     -1.0
+    ]
+   ],
+   "via": [
+    [
+     "gf",
+     [
+      -1.2,
+      1.3
+     ]
+    ],
+    [
+     "gf",
+     [
+      -0.3,
+      6.0
+     ]
+    ],
+    [
+     "gf",
+     [
+      0.0,
+      9.8
+     ]
+    ],
+    [
+     "site",
+     [
+      1.0,
+      13.0
+     ]
+    ]
+   ],
+   "to": [
+    "site",
+    [
+     1.6,
+     17.5
+    ]
+   ]
+  },
+  {
+   "agent": "npc",
+   "label": "Resident (porter): back lane -> yard -> goods door -> shop -> otla -> footway",
+   "from": [
+    "site",
+    [
+     1.6,
+     17.5
+    ]
+   ],
+   "via": [
+    [
+     "site",
+     [
+      1.0,
+      13.0
+     ]
+    ],
+    [
+     "gf",
+     [
+      0.0,
+      9.8
+     ]
+    ],
+    [
+     "gf",
+     [
+      -0.3,
+      6.0
+     ]
+    ]
+   ],
+   "to": [
+    "site",
+    [
+     -1.2,
+     -1.0
+    ]
+   ]
+  },
+  {
+   "agent": "npc",
+   "label": "Resident: kitchen -> stair -> home door -> shop (morning opening)",
+   "from": [
+    "ff",
+    [
+     -1.0,
+     10.0
+    ]
+   ],
+   "via": [
+    [
+     "ff",
+     [
+      -0.5,
+      3.0
+     ]
+    ],
+    [
+     "gf",
+     [
+      1.8,
+      2.4
+     ]
+    ],
+    [
+     "gf",
+     [
+      -1.2,
+      1.3
+     ]
+    ]
+   ],
+   "to": [
+    "gf",
+    [
+     -1.0,
+     5.6
+    ]
+   ]
+  }
+ ],
+ "note_pilot": "Copy of D_ShopHouse for the interior-library pilot (2026-12-08): furniture gains lib ids; the shell and blocking boxes are unchanged.",
+ "fitout": {
+  "kit": "cloth",
+  "variant": "a",
+  "label": "Cloth merchant",
+  "owner": "Shree Ambika Cloth Store",
+  "shell": "D_ShopHouse.shop",
+  "sign": "cloth",
+  "shutter": "up",
+  "sound_mark": "shop_audio_beacon:cloth (the snap of a bolt unrolled, a soft bell)",
+  "slots_filled": [
+   "counter",
+   "front_east",
+   "otla",
+   "seat",
+   "wall_e",
+   "wall_w1",
+   "wall_w2"
+  ],
+  "finish": {
+   "floor": "kota_floor",
+   "wall": "paint_cream",
+   "dado": "paint_pink",
+   "skirting": "kota_stone",
+   "dado_h": 1.0,
+   "level": "gf",
+   "room": "shop",
+   "floor_tex": "honey_parquet",
+   "thresholds": [
+    [
+     0.475,
+     7.15,
+     0.725,
+     8.05
+    ],
+    [
+     -1.8,
+     8.475,
+     -0.6,
+     8.725
+    ]
+   ]
+  }
+ },
+ "finish_pass": {
+  "source": "InteriorLibrary_v1/HOMES/D_home_ambika_cloth.json",
+  "note": "devout cloth sellers: white travertine, a stepwell-lattice wall behind the sofa"
+ },
+ "palette": {
+  "facade": "pista_facade",
+  "plinth": "basalt_plinth",
+  "bath": "bath_jade"
+ },
+ "home": {
+  "id": "D_home_ambika_cloth",
+  "building": "D_ShopHouse",
+  "label": "Old couple above the cloth store",
+  "household": {
+   "members": "the cloth merchant and his wife; their son lives abroad",
+   "occupation": "cloth merchant",
+   "income": "comfortable",
+   "taste": "devout",
+   "wear": 0.6,
+   "tier": "moderate",
+   "age": "three generations of fittings"
+  },
+  "finishes": [
+   {
+    "level": "ff",
+    "room": "living",
+    "wall": "home_light_cream",
+    "dado": "home_light_cream",
+    "dado_h": 0.1,
+    "skirting": "kota_stone",
+    "floor_tex": "travertine",
+    "wall_tex": "stepwell_wall",
+    "tex_walls": [
+     "x0"
+    ],
+    "conduit": false,
+    "thresholds": [
+     [
+      -2.5,
+      1.675,
+      -1.3,
+      1.925
+     ],
+     [
+      0.475,
+      7.15,
+      0.725,
+      8.05
+     ],
+     [
+      -2.2,
+      8.475,
+      -0.2,
+      8.725
+     ]
+    ]
+   },
+   {
+    "level": "ff",
+    "room": "kitchen",
+    "wall": "home_cream",
+    "dado": "home_tile_cream",
+    "dado_h": 1.5,
+    "skirting": "kota_stone",
+    "floor_tex": "kota_tex",
+    "conduit": false,
+    "thresholds": [
+     [
+      1.75,
+      10.875,
+      2.65,
+      11.125
+     ]
+    ]
+   },
+   {
+    "level": "sf",
+    "room": "bed1",
+    "wall": "home_beige",
+    "dado": "home_beige",
+    "dado_h": 0.1,
+    "skirting": "kota_stone",
+    "floor_tex": "travertine",
+    "conduit": false,
+    "thresholds": [
+     [
+      -1.75,
+      1.675,
+      -0.85,
+      1.925
+     ]
+    ]
+   },
+   {
+    "level": "sf",
+    "room": "bed2",
+    "wall": "home_beige",
+    "dado": "home_beige",
+    "dado_h": 0.1,
+    "skirting": "kota_stone",
+    "floor_tex": "travertine",
+    "conduit": false,
+    "thresholds": []
+   },
+   {
+    "level": "ff",
+    "room": "land_ff",
+    "wall": "home_light_cream",
+    "dado": "home_light_cream",
+    "dado_h": 0.1,
+    "skirting": "kota_stone",
+    "floor_tex": "travertine",
+    "conduit": false,
+    "thresholds": [
+     [
+      0.6,
+      2.875,
+      3.0,
+      3.125
+     ],
+     [
+      0.475,
+      1.95,
+      0.725,
+      2.85
+     ]
+    ]
+   },
+   {
+    "level": "sf",
+    "room": "corr_sf",
+    "wall": "home_beige",
+    "dado": "home_beige",
+    "dado_h": 0.1,
+    "skirting": "kota_stone",
+    "floor_tex": "travertine",
+    "conduit": false,
+    "thresholds": [
+     [
+      -0.725,
+      2.95,
+      -0.475,
+      3.85
+     ],
+     [
+      0.475,
+      7.15,
+      0.725,
+      8.05
+     ],
+     [
+      -0.725,
+      6.75,
+      -0.475,
+      7.65
+     ],
+     [
+      -0.45,
+      8.475,
+      0.45,
+      8.725
+     ]
+    ]
+   },
+   {
+    "level": "sf",
+    "room": "land_sf",
+    "wall": "home_beige",
+    "dado": "home_beige",
+    "dado_h": 0.1,
+    "skirting": "kota_stone",
+    "floor_tex": "travertine",
+    "conduit": false,
+    "thresholds": [
+     [
+      0.6,
+      2.875,
+      3.0,
+      3.125
+     ],
+     [
+      0.475,
+      1.95,
+      0.725,
+      2.85
+     ]
+    ]
+   },
+   {
+    "level": "sf",
+    "room": "prayer",
+    "wall": "home_beige",
+    "dado": "home_beige",
+    "dado_h": 0.1,
+    "skirting": "kota_stone",
+    "floor_tex": "travertine",
+    "conduit": false,
+    "thresholds": []
+   }
+  ],
+  "furniture_dressed": 39,
+  "props": 11
+ }
+}

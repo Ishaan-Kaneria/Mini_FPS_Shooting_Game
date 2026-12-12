@@ -1,0 +1,128 @@
+{
+ "settled": {
+  "Door_cab_GF_shoe_cabinet_14_L": [
+   "faces",
+   1
+  ],
+  "FF_dresser_mirror_12": [
+   "faces",
+   7
+  ],
+  "FF_bed_double_08": [
+   "faces",
+   1
+  ],
+  "GF_kitchen_platform_a_21": [
+   "faces",
+   2
+  ],
+  "FF_Parapets": [
+   "faces",
+   4
+  ],
+  "RF_Parapets": [
+   "faces",
+   4
+  ],
+  "FF_Interior_Walls": [
+   "faces",
+   4
+  ],
+  "FF_nightstand_09": [
+   "moved",
+   2
+  ],
+  "ST_Compound_Wall_and_Fence_Base": [
+   "faces",
+   4
+  ],
+  "FF_Finish_lobby_ff": [
+   "faces",
+   2
+  ],
+  "FF_Floor_Inlays": [
+   "faces",
+   6
+  ],
+  "GF_Interior_Walls": [
+   "faces",
+   9
+  ],
+  "GF_Staircases": [
+   "faces",
+   2
+  ],
+  "FF_Slab": [
+   "faces",
+   2
+  ],
+  "RF_Slab": [
+   "faces",
+   1
+  ],
+  "FF_Staircases": [
+   "faces",
+   1
+  ],
+  "GF_kitchen_platform_a_22": [
+   "faces",
+   2
+  ],
+  "GF_bed_double_15": [
+   "faces",
+   1
+  ],
+  "ST_Canopy_pergola": [
+   "faces",
+   2
+  ],
+  "GF_Sunshade_03": [
+   "moved",
+   24
+  ],
+  "GF_Sunshade_08": [
+   "moved",
+   24
+  ],
+  "GF_Finish_living": [
+   "faces",
+   1
+  ],
+  "GF_Floor_Inlays": [
+   "faces",
+   3
+  ],
+  "GF_Finish_kitchen": [
+   "faces",
+   1
+  ],
+  "GF_Finish_lobby": [
+   "faces",
+   1
+  ],
+  "ST_Entrance_and_Back_Steps": [
+   "faces",
+   8
+  ],
+  "GF_PROP_induction_hob_01": [
+   "faces",
+   1
+  ],
+  "GF_PROP_water_purifier_04": [
+   "faces",
+   2
+  ],
+  "GF_shoe_cabinet_14": [
+   "faces",
+   1
+  ],
+  "ST_Ground_Surfaces": [
+   "faces",
+   1
+  ],
+  "GF_Plinth_and_Floor": [
+   "faces",
+   1
+  ]
+ }
+}

@@ -605,6 +605,33 @@ namespace FPSKit.EditorTools
         public static void MeasureDesertBaseline() => FPSKitStreamTest.MeasureBaseline();
 
         /// <summary>M1.25: read-only project-wide asset cost audit (Build/AssetCost/summary.md + CSVs). Changes nothing.</summary>
+        /// <summary>M1.25 pilot (needs UNITY_GRAPHICS=1): shared base, lighting census, before/after shots, reversible apply, optimised stream copies.</summary>
+        public static void OptPilotRun()
+        {
+            try { FPSKitOptPilot.Run(); EditorApplication.Exit(0); }
+            catch (System.Exception e) { Debug.LogException(e); EditorApplication.Exit(1); }
+        }
+
+        /// <summary>Puts back every setting the M1.25 pilot changed (Docs/optimisation/pilot_manifest.json).</summary>
+        public static void OptPilotRevert()
+        {
+            try { FPSKitOptPilot.Revert(); EditorApplication.Exit(0); }
+            catch (System.Exception e) { Debug.LogException(e); EditorApplication.Exit(1); }
+        }
+
+        /// <summary>Removes only the pilot's measure-only Standalone mirror; the Android overrides stay.</summary>
+        public static void OptPilotRevertMirror()
+        {
+            try { FPSKitOptPilot.RevertMirror(); EditorApplication.Exit(0); }
+            catch (System.Exception e) { Debug.LogException(e); EditorApplication.Exit(1); }
+        }
+
+        public static void BuildOptBench()
+        {
+            try { FPSKitPerfBuild.BuildOptBench(); EditorApplication.Exit(File.ReadAllText("Build/Perf/status_build_optbench.txt").StartsWith("done") ? 0 : 1); }
+            catch (System.Exception e) { Debug.LogException(e); EditorApplication.Exit(1); }
+        }
+
         public static void AuditAssetCost()
         {
             try { FPSKitAssetCostAudit.Run(); EditorApplication.Exit(0); }

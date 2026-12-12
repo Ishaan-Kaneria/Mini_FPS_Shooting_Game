@@ -295,6 +295,7 @@ public class EnemyAI : MonoBehaviour
     /// <summary>Starts an attack (the wind-up, then the shot or the swing) if it is ready to.</summary>
     public bool TryAttack()
     {
+        if (_wounds != null && _wounds.Disarmed) return false;
         if (_attacking || target == null || Time.time < _nextAttackTime || CurrentState == State.Dead) return false;
         CurrentState = State.Attack;
         _attackRoutine = StartCoroutine(AttackRoutine());
@@ -304,6 +305,7 @@ public class EnemyAI : MonoBehaviour
     /// <summary>Walks or runs to a point, at a share of its full speed, wounds permitting.</summary>
     public void MoveTo(Vector3 destination, float speedShare)
     {
+        if (_wounds != null && _wounds.Disarmed && Crawling) { Stop(); return; }
         if (_agent == null || !_agent.enabled || !_agent.isOnNavMesh || _attacking) return;
 
         _agent.isStopped = false;
@@ -1121,6 +1123,7 @@ public class EnemyAI : MonoBehaviour
 
     void TryMeleeHit()
     {
+        if (_wounds != null && _wounds.Disarmed) return;
         // Nobody punches a man through a car door: he has to be shot through the glass.
         if (DrivableCar.SeatOf(target, out _)) return;
         // Re-check the range -- backing off during the wind-up should work. A shooter
@@ -1730,9 +1733,9 @@ public class EnemyAI : MonoBehaviour
         StopAllCoroutines();
         ClearTelegraph();
 
-        if (_agent != null && _agent.isOnNavMesh)
+        if (_agent != null && _agent.enabled)
         {
-            _agent.isStopped = true;
+            if (_agent.isOnNavMesh) _agent.isStopped = true;
             _agent.enabled = false;
         }
 
@@ -1745,7 +1748,7 @@ public class EnemyAI : MonoBehaviour
                 if (col != null) col.enabled = false;
         }
 
-        if (animator != null && !string.IsNullOrEmpty(deathTrigger))
+        if (_ragdoll == null && animator != null && !string.IsNullOrEmpty(deathTrigger))
             animator.SetTrigger(deathTrigger);
 
         // Through the pool rather than through this body's own AudioSource.

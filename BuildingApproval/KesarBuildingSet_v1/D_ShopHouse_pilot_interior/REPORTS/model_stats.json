@@ -1,0 +1,248 @@
+{
+ "building": "Kesar Shop-House (dukaan below, ghar above) (interior library pilot copy)",
+ "per_category": {
+  "structure": {
+   "triangles": 4050,
+   "vertices": 3012,
+   "objects": 85
+  },
+  "furniture": {
+   "triangles": 4134,
+   "vertices": 3298,
+   "objects": 60
+  },
+  "vegetation": {
+   "triangles": 0,
+   "vertices": 0,
+   "objects": 0
+  }
+ },
+ "per_collection": {
+  "01_Site": {
+   "triangles": 0,
+   "vertices": 0,
+   "objects": 0
+  },
+  "02_Foundation": {
+   "triangles": 70,
+   "vertices": 48,
+   "objects": 2
+  },
+  "03_Exterior_Walls": {
+   "triangles": 704,
+   "vertices": 568,
+   "objects": 5
+  },
+  "04_Interior_Walls": {
+   "triangles": 364,
+   "vertices": 286,
+   "objects": 3
+  },
+  "05_Doors": {
+   "triangles": 668,
+   "vertices": 504,
+   "objects": 19
+  },
+  "06_Windows": {
+   "triangles": 796,
+   "vertices": 568,
+   "objects": 23
+  },
+  "07_Roof": {
+   "triangles": 180,
+   "vertices": 134,
+   "objects": 4
+  },
+  "07_Roof_Equipment": {
+   "triangles": 136,
+   "vertices": 96,
+   "objects": 4
+  },
+  "08_Floors": {
+   "triangles": 96,
+   "vertices": 82,
+   "objects": 5
+  },
+  "09_Staircases": {
+   "triangles": 626,
+   "vertices": 378,
+   "objects": 8
+  },
+  "11_Gates_and_Fencing": {
+   "triangles": 164,
+   "vertices": 140,
+   "objects": 2
+  },
+  "13_Utilities": {
+   "triangles": 246,
+   "vertices": 208,
+   "objects": 10
+  },
+  "10_Furniture": {
+   "triangles": 4134,
+   "vertices": 3298,
+   "objects": 60
+  },
+  "12_Garden": {
+   "triangles": 0,
+   "vertices": 0,
+   "objects": 0
+  }
+ },
+ "per_level_triangles": {
+  "sf": 1664,
+  "ff": 2046,
+  "roof": 680,
+  "gf": 3446,
+  "site": 348
+ },
+ "total": {
+  "triangles": 8184,
+  "vertices": 6310,
+  "objects": 145
+ },
+ "context_not_counted": {
+  "triangles": 22,
+  "what": "ground, neighbour massing, scale car"
+ },
+ "materials_used": [
+  "LIB_set_almirah_grey_w2",
+  "LIB_set_black_rubber_w0",
+  "LIB_set_ceramic_w0",
+  "LIB_set_ceramic_w2",
+  "LIB_set_cloth_cream_w0",
+  "LIB_set_cloth_pink_w0",
+  "LIB_set_cloth_saffron_w0",
+  "LIB_set_cloth_teal_w0",
+  "LIB_set_enamel_white_w1",
+  "LIB_set_glass",
+  "LIB_set_granite_black_w1",
+  "LIB_set_kota_stone_w2",
+  "LIB_set_pack_blue_w0",
+  "LIB_set_pack_green_w0",
+  "LIB_set_pack_orange_w0",
+  "LIB_set_plaster_shelf_w1",
+  "LIB_set_steel_dark_w0",
+  "LIB_set_steel_dark_w2",
+  "LIB_set_steel_w0",
+  "LIB_set_steel_w2",
+  "LIB_set_tile_white_w1",
+  "LIB_set_tin_red_w0",
+  "LIB_set_tin_yellow_w0",
+  "LIB_wood_sheesham_honey_w2",
+  "LIB_wood_sheesham_teak_w0",
+  "LIB_wood_sheesham_teak_w2",
+  "M_bin_blue",
+  "M_bin_green",
+  "M_fabric",
+  "M_fabric_warm",
+  "M_floor",
+  "M_floor_wet",
+  "M_foliage",
+  "M_glass",
+  "M_jali",
+  "M_jute",
+  "M_mattress",
+  "M_metal",
+  "M_plaster_ext",
+  "M_plaster_int",
+  "M_plinth",
+  "M_screen",
+  "M_shutter",
+  "M_sign",
+  "M_sign_edge",
+  "M_slab_edge",
+  "M_soil",
+  "M_solar",
+  "M_spice_green",
+  "M_spice_red",
+  "M_spice_yellow",
+  "M_steel",
+  "M_stone",
+  "M_tank",
+  "M_terrace",
+  "M_white",
+  "M_wood",
+  "M_wood_light",
+  "M_yellow"
+ ],
+ "materials": 59,
+ "draw_calls_estimate": {
+  "static_merged_by_material": 59,
+  "door_and_gate_leaves": 38,
+  "total": 97,
+  "note": "after merging all static meshes by material; each door or gate leaf stays a separate object"
+ },
+ "instancing": {
+  "shared_meshes": 27,
+  "instances": 81,
+  "top": [
+   [
+    "MOD_Door_0.90x2.08",
+    11
+   ],
+   [
+    "MOD_Door_0.60x2.08",
+    6
+   ],
+   [
+    "LIB_stock_block_packets_02",
+    6
+   ],
+   [
+    "MOD_chair",
+    5
+   ],
+   [
+    "LIB_stock_block_tins_01",
+    3
+   ],
+   [
+    "LIB_stock_block_cloth_03",
+    3
+   ],
+   [
+    "LIB_shop_shelf_bay_04",
+    3
+   ],
+   [
+    "LIB_wc_western_05",
+    3
+   ],
+   [
+    "MOD_basin",
+    3
+   ],
+   [
+    "MOD_sack_stack",
+    3
+   ],
+   [
+    "MOD_shelves",
+    3
+   ],
+   [
+    "MOD_Window_vent_1.00x0.60",
+    2
+   ],
+   [
+    "MOD_Sunshade_0.90",
+    2
+   ],
+   [
+    "MOD_Window_window_1.00x1.10",
+    2
+   ],
+   [
+    "MOD_Sunshade_1.00",
+    2
+   ]
+  ]
+ },
+ "collision_preview": {
+  "boxes": 278,
+  "ramps": 6,
+  "triangles": 3346
+ },
+ "budget_target": "see REPORTS/budget.md"
+}

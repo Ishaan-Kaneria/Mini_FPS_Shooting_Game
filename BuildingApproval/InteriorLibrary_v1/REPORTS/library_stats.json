@@ -1,0 +1,212 @@
+{
+ "Sofa_A_honey_mustard": {
+  "lod0": 720,
+  "lod1": 516,
+  "materials": 2
+ },
+ "Sofa_B_walnut_indigo_worn": {
+  "lod0": 720,
+  "lod1": 516,
+  "materials": 2
+ },
+ "Sofa_C_upholstered_grey": {
+  "lod0": 720,
+  "lod1": 520,
+  "materials": 2
+ },
+ "Bed_A_teak_jaipuri": {
+  "lod0": 608,
+  "lod1": 332,
+  "materials": 4
+ },
+ "Bed_B_mango_indigo_legs": {
+  "lod0": 608,
+  "lod1": 380,
+  "materials": 4
+ },
+ "Table_A_honey": {
+  "lod0": 336,
+  "lod1": 88,
+  "materials": 1
+ },
+ "Chair_A_honey_beige": {
+  "lod0": 228,
+  "lod1": 148,
+  "materials": 2
+ },
+ "Table_B_walnut": {
+  "lod0": 336,
+  "lod1": 88,
+  "materials": 1
+ },
+ "Chair_B_walnut_maroon": {
+  "lod0": 228,
+  "lod1": 148,
+  "materials": 2
+ },
+ "door_leaf_panel": {
+  "lod0": 86,
+  "lod1": 10,
+  "materials": 1
+ },
+ "armchair_set": {
+  "lod0": 456,
+  "lod1": 332,
+  "materials": 2
+ },
+ "study_chair": {
+  "lod0": 352,
+  "lod1": 236,
+  "materials": 3
+ },
+ "coffee_table": {
+  "lod0": 160,
+  "lod1": 88,
+  "materials": 1
+ },
+ "tv_wall": {
+  "lod0": 14,
+  "lod1": 14,
+  "materials": 2
+ },
+ "tv_unit": {
+  "lod0": 180,
+  "lod1": 52,
+  "materials": 1
+ },
+ "rug_dhurrie": {
+  "lod0": 2,
+  "lod1": 2,
+  "materials": 1
+ },
+ "nightstand": {
+  "lod0": 148,
+  "lod1": 74,
+  "materials": 3
+ },
+ "dresser_mirror": {
+  "lod0": 334,
+  "lod1": 134,
+  "materials": 3
+ },
+ "study_desk": {
+  "lod0": 208,
+  "lod1": 64,
+  "materials": 1
+ },
+ "bookshelf_open": {
+  "lod0": 192,
+  "lod1": 168,
+  "materials": 6
+ },
+ "floor_cushion": {
+  "lod0": 76,
+  "lod1": 56,
+  "materials": 1
+ },
+ "pooja_mandir_wall": {
+  "lod0": 288,
+  "lod1": 168,
+  "materials": 2
+ },
+ "chair_plastic_moulded": {
+  "lod0": 216,
+  "lod1": 160,
+  "materials": 1
+ },
+ "table_garden_round": {
+  "lod0": 118,
+  "lod1": 60,
+  "materials": 2
+ },
+ "jhula": {
+  "lod0": 224,
+  "lod1": 148,
+  "materials": 3
+ },
+ "planter_pot": {
+  "lod0": 80,
+  "lod1": 58,
+  "materials": 4
+ },
+ "tulsi_vrindavan": {
+  "lod0": 118,
+  "lod1": 60,
+  "materials": 3
+ },
+ "charpai": {
+  "lod0": 224,
+  "lod1": 168,
+  "materials": 2
+ },
+ "shoe_cabinet": {
+  "lod0": 264,
+  "lod1": 40,
+  "materials": 1
+ },
+ "basin_mirror_a": {
+  "lod0": 178,
+  "lod1": 128,
+  "materials": 4
+ },
+ "shower_set_a": {
+  "lod0": 188,
+  "lod1": 132,
+  "materials": 3
+ },
+ "store_rack_steel": {
+  "lod0": 204,
+  "lod1": 108,
+  "materials": 1
+ },
+ "washing_machine_front": {
+  "lod0": 132,
+  "lod1": 68,
+  "materials": 3
+ },
+ "wash_sink_chokdi": {
+  "lod0": 86,
+  "lod1": 70,
+  "materials": 2
+ },
+ "utensils_kitchen_a": {
+  "lod0": 278,
+  "lod1": 124,
+  "materials": 2
+ },
+ "ceiling_fan": {
+  "lod0": 50,
+  "lod1": 50,
+  "materials": 1
+ },
+ "curtain_pair": {
+  "lod0": 32,
+  "lod1": 24,
+  "materials": 2
+ },
+ "switch_board": {
+  "lod0": 10,
+  "lod1": 10,
+  "materials": 2
+ },
+ "wall_clock": {
+  "lod0": 60,
+  "lod1": 60,
+  "materials": 3
+ },
+ "photo_frame": {
+  "lod0": 14,
+  "lod1": 14,
+  "materials": 2
+ },
+ "Dining_set_A (table + 6 chairs)": {
+  "lod0": 1704,
+  "lod1": 976
+ },
+ "_library": {
+  "materials": 57,
+  "master_textures": 6,
+  "texture_size": 512,
+  "texture_memory_note": "6 grayscale masters 512x512: R8 uncompressed 1.5 MB, ASTC 6x6 about 0.45 MB all together; tints are material colours (no extra textures per palette)"
+ }
+}

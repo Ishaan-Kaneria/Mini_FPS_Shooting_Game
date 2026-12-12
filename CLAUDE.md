@@ -21,10 +21,14 @@ changing a system it covers. Where anything disagrees with a generic Unity skill
 - `Docs/MULTIPLAYER.md`: identities, authority, origin per client, the hard cases.
 - `Docs/CHARACTERS.md`: player/NPC records, simulation tiers, Humanity, relationships. `Docs/ECONOMY.md`: money, ledger, death costs.
 - `Docs/ASSET_OPTIMIZATION.md`: **project-wide asset budgets and import policies (core requirement: 4 GB phones, integrated GPUs)**.
-  Every new or generated asset meets them; never resize source textures destructively, never bulk-change imports outside a measured pilot.
+  Every asset category, existing and future (imported, generated, AI-generated, buildings, vehicles, characters, props,
+  furniture, effects, lighting), must comply; new assets before they enter a build. Never resize source textures
+  destructively, never bulk-change imports outside a measured pilot. Pilot: `Docs/optimisation/` (manifest, revert).
 - `Docs/CLOUD_DEVELOPMENT.md`: **heavy headless Unity work (compile, import, builds, Verify*, generation) runs on the
   Lightning Studio via `Tools/Cloud/` (sync -> job id -> `cloud-wait.sh` in the background -> `cloud-logs.sh`/`cloud-fetch.sh`)**.
   Graphics, screenshots, bakes, FPS and device benchmarks stay on the laptop. Never fall back to a heavy local job silently.
+- `.claude/skills/kesar-shop-interactions/`: **the approved Kirana v3 reference for every playable Kesar shop** (pickup, basket
+  put-back, self-checkout, persistence, display doors, verification trip). Use it when building or reviewing any store.
 - `Docs/rules/`: subsystem rules moved out of this file (COMBAT_AND_BODY, VEHICLES_AND_GLASS, ARENAS, UI).
 - `Docs/DESERT_*.md`: the desert town's own notes (Kesar's base). `Docs/PHASE1_DESIGN.md`, `VISION_2200.md`: superseded, kept for history.
 

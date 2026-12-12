@@ -1,0 +1,13 @@
+{
+  "method": "Vertical BVH rays against actual world-space slab faces; horizontal partition rays.",
+  "grid_spacing_metres": 0.25,
+  "floor_probes": 32800,
+  "ceiling_probes": 25888,
+  "stairwell_roof_probes": 360,
+  "shop_partition_probes": 416,
+  "failures": [],
+  "intentional_openings": "Only the enclosed stair shaft is excluded from flat floor/ceiling coverage.",
+  "outdoor_roof": "Terrace has a floor; an outdoor terrace is intentionally uncovered.",
+  "negative_control_missing_slab_detected": true,
+  "limits": "Sampled mesh coverage. Does not replace Unity character/collider/NavMesh tests."
+}

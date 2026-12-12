@@ -1,0 +1,90 @@
+{
+ "id": "closed",
+ "label": "Closed shop (to let)",
+ "trade": "none",
+ "sign": "closed",
+ "shutter": "down",
+ "sound_mark": null,
+ "slots": {
+  "counter": {
+   "type": "shop_counter",
+   "lib": "shop_counter_a",
+   "lib_params": {
+    "wear": 0.8
+   }
+  },
+  "wall_w1": {
+   "type": "kirana_rack",
+   "lib": "kirana_rack",
+   "lib_params": {
+    "plan": "mixed",
+    "variant": 70,
+    "fill": 0.08,
+    "tidy": 0.3,
+    "wear": 0.8
+   }
+  },
+  "wall_w2": {
+   "type": "kirana_rack",
+   "lib": "kirana_rack",
+   "lib_params": {
+    "plan": "mixed",
+    "variant": 71,
+    "fill": 0.0,
+    "tidy": 0.3,
+    "wear": 0.8
+   }
+  },
+  "front_east": {
+   "type": "crate_stack",
+   "lib": "crate_bottles",
+   "lib_params": {
+    "colour": "plastic_red"
+   }
+  }
+ },
+ "props": [
+  {
+   "mount": "shutter_line",
+   "lib": "shutter_curtain"
+  },
+  {
+   "mount": "fan",
+   "lib": "ceiling_fan"
+  },
+  {
+   "mount": "sign",
+   "lib": "sign_board_shop",
+   "lib_params": {
+    "cell_name": "sign_closed"
+   }
+  },
+  {
+   "mount": "poster_street",
+   "lib": "wall_print",
+   "lib_params": {
+    "cell_name": "notice_to_let",
+    "width": 0.3,
+    "height": 0.3
+   }
+  }
+ ],
+ "finish": {
+  "floor": "kota_floor",
+  "wall": "paint_cream",
+  "dado": "kota_stone",
+  "skirting": "kota_stone",
+  "dado_h": 1.0
+ },
+ "anchors": {
+  "otla": "Passer-by reading the to-let notice"
+ },
+ "variants": [
+  {
+   "id": "a",
+   "label": "Vacant (to let)",
+   "variant": 0,
+   "variant_libs": []
+  }
+ ]
+}

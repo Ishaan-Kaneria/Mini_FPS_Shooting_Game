@@ -227,6 +227,9 @@ public class Health : MonoBehaviour
         if (changed) Changed?.Invoke(this);
     }
 
+    /// <summary>Physical impacts received after death, used by corpse visuals.</summary>
+    public event System.Action<Health, DamageInfo> CorpseHit;
+
     /// <summary>
     /// Applies a hit across shield then health. Returns the damage dealt -- the full
     /// amount when it lands (a shield absorbs damage, it does not reduce it) and zero
@@ -236,7 +239,13 @@ public class Health : MonoBehaviour
     /// </summary>
     public float ApplyDamage(DamageInfo info)
     {
-        if (IsDead || info.amount <= 0f || IsInvulnerable) return 0f;
+        if (info.amount <= 0f) return 0f;
+        if (IsDead)
+        {
+            if (!info.bleed) CorpseHit?.Invoke(this, info);
+            return 0f;
+        }
+        if (IsInvulnerable) return 0f;
 
         float remaining = info.coreCapped ? Mathf.Clamp(info.coreCap, 0f, info.amount) : info.amount;
         bool hadShield = Shield > 0f;

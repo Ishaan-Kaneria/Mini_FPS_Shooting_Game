@@ -1,0 +1,1918 @@
+{
+ "name": "Kesar Two-Bed House",
+ "short": "B",
+ "phase": 2,
+ "version": "v1 Phase 2 (detailed layout; Phase 1 approved 2026-12-08)",
+ "units": "metres; x across the plot, y away from the street (street toward -y), z up; origin = front boundary centre at ground",
+ "plot": [
+  -6.0,
+  0.0,
+  6.0,
+  18.0
+ ],
+ "heights": {
+  "plinth": 0.45,
+  "slab": 0.15,
+  "parapet": 1.15,
+  "lintel": 2.1,
+  "window_sill": 0.9,
+  "mumty_clear": 2.4,
+  "water_tank": 1.2,
+  "pergola_soffit": 2.4,
+  "terrace_canopy_soffit": 2.7
+ },
+ "walls": {
+  "external": 0.23,
+  "internal": 0.115
+ },
+ "player": {
+  "height": 1.63,
+  "radius": 0.3,
+  "step": 0.35,
+  "eye": 1.48,
+  "jump": 1.5,
+  "max_jumps": 2,
+  "note": "PlayerMotor: jumpHeight 1.5 (apex rise of the feet), maxJumps 2 (a double jump reaches about 3.0 m), fallDamage off by default."
+ },
+ "npc_agent": {
+  "height": 2.0,
+  "radius": 0.3
+ },
+ "navigation": {
+  "resident": {
+   "radius": 0.3,
+   "height": 2.0,
+   "note": "prototype agent type, not in ProjectSettings until approved"
+  },
+  "humanoid": {
+   "radius": 0.5,
+   "height": 2.0,
+   "note": "ProjectSettings/NavMeshAreas.asset agent type 0, today"
+  }
+ },
+ "barriers": {
+  "parapet": 1.15,
+  "rail": 1.15,
+  "verandah_balustrade": 0.9,
+  "fence_solid": 0.9,
+  "fence_total": 1.5,
+  "side_rear_wall": 1.8,
+  "note": "Real heights only (no invisible guard colliders, Ishaan 2026-12-08). Parapets and rails 1.15 m with perforations at most 0.15 m (CGDCR 2017 Part III 13.1.11); compound 1.5 m road side, 1.8 m elsewhere (Table 13.1); gates never open onto the road (13.1.1). Jumpability per barrier is in REPORTS/phase2_checks.md."
+ },
+ "code_class": "DW1",
+ "purpose": "A modest detached house for a family of four on a 12 x 18 m plot: Shoonya House scale. Differs from the bungalow by plan (no court: a single-loaded strip with a side service passage), section (first floor set back behind a big front terrace under a steel canopy), entrance (sliding car gate, pergola car bay, open otla edge) and finish (exposed brick piers and jali against lime plaster).",
+ "district": "Family Home neighbourhood streets",
+ "frontage": {
+  "street": "south (-y)",
+  "detached": true,
+  "service": "east side passage 2.0 to the rear yard"
+ },
+ "explore": "All of it: yard, car bay, side service passage, otla, every room, the front terrace, the roof.",
+ "level_z": {
+  "site": 0.0,
+  "gf": 0.45,
+  "ff": 3.45,
+  "roof": 6.45
+ },
+ "levels": [
+  {
+   "id": "site",
+   "name": "Site (street level)",
+   "z": 0.0,
+   "rooms": [
+    {
+     "id": "street",
+     "label": "Street",
+     "rect": [
+      -9,
+      -6,
+      9,
+      0
+     ],
+     "kind": "street"
+    },
+    {
+     "id": "car_bay",
+     "label": "Car bay 4.5 x 5.0 under a pergola",
+     "rect": [
+      1.5,
+      0.0,
+      6.0,
+      5.0
+     ],
+     "kind": "paving"
+    },
+    {
+     "id": "front_garden",
+     "label": "Front garden",
+     "rect": [
+      -6.0,
+      0.0,
+      1.5,
+      5.0
+     ],
+     "kind": "garden"
+    },
+    {
+     "id": "path",
+     "label": "Path 1.2",
+     "rect": [
+      -2.6,
+      0.0,
+      -1.4,
+      4.2
+     ],
+     "kind": "paving"
+    },
+    {
+     "id": "steps",
+     "label": "3 steps 0.15",
+     "rect": [
+      -2.75,
+      4.2,
+      -1.25,
+      5.0
+     ],
+     "kind": "paving",
+     "stepped": true
+    },
+    {
+     "id": "east_passage",
+     "label": "Service passage 2.0",
+     "rect": [
+      4.0,
+      5.0,
+      6.0,
+      18.0
+     ],
+     "kind": "paving"
+    },
+    {
+     "id": "rear_yard",
+     "label": "Rear yard: wash, line, sump",
+     "rect": [
+      -6.0,
+      14.5,
+      4.0,
+      18.0
+     ],
+     "kind": "paving"
+    },
+    {
+     "id": "back_steps_k",
+     "label": "",
+     "rect": [
+      -3.5,
+      14.5,
+      -2.2,
+      15.3
+     ],
+     "kind": "paving",
+     "stepped": true
+    },
+    {
+     "id": "back_steps_l",
+     "label": "",
+     "rect": [
+      0.2,
+      14.5,
+      1.5,
+      15.3
+     ],
+     "kind": "paving",
+     "stepped": true
+    },
+    {
+     "id": "service_steps",
+     "label": "",
+     "rect": [
+      4.0,
+      13.05,
+      4.8,
+      14.15
+     ],
+     "kind": "paving",
+     "stepped": true
+    }
+   ],
+   "openings": [
+    {
+     "a": "street",
+     "b": "car_bay",
+     "at": [
+      3.75,
+      0.0
+     ],
+     "w": 3.0,
+     "dir": "x",
+     "kind": "gate",
+     "label": "Car gate 3.0 (slides inward along the wall)",
+     "slide": true,
+     "leaves": 1,
+     "normally_shut": [
+      true
+     ],
+     "head": null
+    },
+    {
+     "a": "street",
+     "b": "path",
+     "at": [
+      -2.0,
+      0.0
+     ],
+     "w": 1.0,
+     "dir": "x",
+     "kind": "gate",
+     "label": "Wicket gate 1.0 (opens inward)",
+     "leaves": 1,
+     "hinge": "min",
+     "swing": "b",
+     "head": null
+    },
+    {
+     "a": "path",
+     "b": "front_garden",
+     "at": [
+      -2.6,
+      2.0
+     ],
+     "w": 3.6,
+     "dir": "y",
+     "kind": "open"
+    },
+    {
+     "a": "path",
+     "b": "front_garden",
+     "at": [
+      -1.4,
+      2.0
+     ],
+     "w": 3.6,
+     "dir": "y",
+     "kind": "open"
+    },
+    {
+     "a": "path",
+     "b": "steps",
+     "at": [
+      -2.0,
+      4.2
+     ],
+     "w": 1.2,
+     "dir": "x",
+     "kind": "open"
+    },
+    {
+     "a": "car_bay",
+     "b": "front_garden",
+     "at": [
+      1.5,
+      2.5
+     ],
+     "w": 4.6,
+     "dir": "y",
+     "kind": "open"
+    },
+    {
+     "a": "car_bay",
+     "b": "east_passage",
+     "at": [
+      5.0,
+      5.0
+     ],
+     "w": 2.0,
+     "dir": "x",
+     "kind": "open"
+    },
+    {
+     "a": "east_passage",
+     "b": "rear_yard",
+     "at": [
+      4.0,
+      16.25
+     ],
+     "w": 3.5,
+     "dir": "y",
+     "kind": "open"
+    },
+    {
+     "a": "east_passage",
+     "b": "service_steps",
+     "at": [
+      4.8,
+      13.6
+     ],
+     "w": 1.1,
+     "dir": "y",
+     "kind": "open"
+    },
+    {
+     "a": "rear_yard",
+     "b": "back_steps_k",
+     "at": [
+      -2.85,
+      15.3
+     ],
+     "w": 1.3,
+     "dir": "x",
+     "kind": "open"
+    },
+    {
+     "a": "rear_yard",
+     "b": "back_steps_l",
+     "at": [
+      0.85,
+      15.3
+     ],
+     "w": 1.3,
+     "dir": "x",
+     "kind": "open"
+    }
+   ],
+   "windows": [],
+   "furniture": [
+    {
+     "type": "charge_post",
+     "at": [
+      5.75,
+      4.6
+     ],
+     "rot": 270
+    },
+    {
+     "type": "voice_box",
+     "at": [
+      -2.65,
+      0.12
+     ],
+     "rot": 0,
+     "z": 1.2
+    },
+    {
+     "type": "tactile_strip",
+     "at": [
+      -2.0,
+      2.1
+     ],
+     "rot": 0
+    },
+    {
+     "type": "sump_lid",
+     "at": [
+      -5.2,
+      16.6
+     ],
+     "rot": 0
+    },
+    {
+     "type": "wash_sink",
+     "at": [
+      -5.55,
+      15.2
+     ],
+     "rot": 90
+    },
+    {
+     "type": "washing_machine",
+     "at": [
+      -5.55,
+      15.95
+     ],
+     "rot": 90
+    },
+    {
+     "type": "clothes_line",
+     "at": [
+      -2.4,
+      17.3
+     ],
+     "rot": 0
+    },
+    {
+     "type": "bench",
+     "at": [
+      2.6,
+      17.55
+     ],
+     "rot": 0
+    },
+    {
+     "type": "planter",
+     "at": [
+      -5.5,
+      0.5
+     ],
+     "rot": 0
+    },
+    {
+     "type": "shrub",
+     "at": [
+      -0.2,
+      0.6
+     ],
+     "rot": 0
+    },
+    {
+     "type": "shrub",
+     "at": [
+      -5.4,
+      4.3
+     ],
+     "rot": 0
+    },
+    {
+     "type": "bicycle",
+     "at": [
+      5.3,
+      9.0
+     ],
+     "rot": 90
+    },
+    {
+     "type": "bins",
+     "at": [
+      5.3,
+      6.2
+     ],
+     "rot": 90
+    }
+   ],
+   "trees": [
+    {
+     "at": [
+      -4.5,
+      2.3
+     ],
+     "r": 1.8,
+     "h": 6.0,
+     "label": "Neem"
+    }
+   ],
+   "marks": [
+    {
+     "label": "car 4.5 x 1.8 (scale)",
+     "rect": [
+      2.85,
+      0.3,
+      4.65,
+      4.8
+     ],
+     "kind": "car"
+    }
+   ]
+  },
+  {
+   "id": "gf",
+   "name": "Ground floor (+0.45)",
+   "z": 0.45,
+   "rooms": [
+    {
+     "id": "otla",
+     "label": "Otla verandah (open sitting edge)",
+     "rect": [
+      -6.0,
+      5.0,
+      1.5,
+      6.8
+     ],
+     "kind": "covered",
+     "edge": "open"
+    },
+    {
+     "id": "living",
+     "label": "Living + dining",
+     "rect": [
+      -6.0,
+      6.8,
+      1.5,
+      11.0
+     ],
+     "kind": "room",
+     "use": "habitable"
+    },
+    {
+     "id": "bed1",
+     "label": "Bedroom 1 (elder)",
+     "rect": [
+      1.5,
+      5.0,
+      4.0,
+      9.5
+     ],
+     "kind": "room",
+     "use": "habitable"
+    },
+    {
+     "id": "bath1",
+     "label": "Bath 1",
+     "rect": [
+      1.5,
+      9.5,
+      4.0,
+      11.0
+     ],
+     "kind": "wet"
+    },
+    {
+     "id": "kitchen",
+     "label": "Kitchen",
+     "rect": [
+      -6.0,
+      11.0,
+      -2.2,
+      14.5
+     ],
+     "kind": "room",
+     "use": "kitchen"
+    },
+    {
+     "id": "stair",
+     "label": "Stair (brick jali)",
+     "rect": [
+      -2.2,
+      11.0,
+      0.2,
+      14.5
+     ],
+     "kind": "stair"
+    },
+    {
+     "id": "lobby",
+     "label": "Back lobby",
+     "rect": [
+      0.2,
+      11.0,
+      1.5,
+      14.5
+     ],
+     "kind": "circulation"
+    },
+    {
+     "id": "bath_c",
+     "label": "Common bath",
+     "rect": [
+      1.5,
+      11.0,
+      4.0,
+      12.8
+     ],
+     "kind": "wet"
+    },
+    {
+     "id": "utility",
+     "label": "Utility / store",
+     "rect": [
+      1.5,
+      12.8,
+      4.0,
+      14.5
+     ],
+     "kind": "service"
+    }
+   ],
+   "openings": [
+    {
+     "a": "steps",
+     "b": "otla",
+     "at": [
+      -2.0,
+      5.0
+     ],
+     "w": 1.5,
+     "dir": "x",
+     "kind": "steps",
+     "level_a": "site"
+    },
+    {
+     "a": "otla",
+     "b": "living",
+     "at": [
+      -2.0,
+      6.8
+     ],
+     "w": 1.2,
+     "dir": "x",
+     "kind": "door",
+     "label": "Main door 0.9 + 0.3 (the small leaf bolted)",
+     "leaves": 2,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min",
+     "leaf_widths": [
+      0.9,
+      0.3
+     ],
+     "normally_shut": [
+      false,
+      true
+     ]
+    },
+    {
+     "a": "living",
+     "b": "bed1",
+     "at": [
+      1.5,
+      8.6
+     ],
+     "w": 0.9,
+     "dir": "y",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min"
+    },
+    {
+     "a": "bed1",
+     "b": "bath1",
+     "at": [
+      2.2,
+      9.5
+     ],
+     "w": 0.8,
+     "dir": "x",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min"
+    },
+    {
+     "a": "living",
+     "b": "kitchen",
+     "at": [
+      -4.0,
+      11.0
+     ],
+     "w": 1.8,
+     "dir": "x",
+     "kind": "open",
+     "head": 2.1
+    },
+    {
+     "a": "living",
+     "b": "stair",
+     "at": [
+      -0.4,
+      11.0
+     ],
+     "w": 1.0,
+     "dir": "x",
+     "kind": "open",
+     "label": "Stair foot",
+     "head": 2.1
+    },
+    {
+     "a": "living",
+     "b": "lobby",
+     "at": [
+      0.85,
+      11.0
+     ],
+     "w": 1.0,
+     "dir": "x",
+     "kind": "open",
+     "head": 2.1
+    },
+    {
+     "a": "lobby",
+     "b": "bath_c",
+     "at": [
+      1.5,
+      11.9
+     ],
+     "w": 0.8,
+     "dir": "y",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min"
+    },
+    {
+     "a": "lobby",
+     "b": "utility",
+     "at": [
+      1.5,
+      13.7
+     ],
+     "w": 0.9,
+     "dir": "y",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min"
+    },
+    {
+     "a": "utility",
+     "b": "service_steps",
+     "at": [
+      4.0,
+      13.6
+     ],
+     "w": 0.9,
+     "dir": "y",
+     "kind": "door",
+     "label": "Service door 0.9 (opens out over its steps)",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min",
+     "level_a": "site"
+    },
+    {
+     "a": "lobby",
+     "b": "back_steps_l",
+     "at": [
+      0.85,
+      14.5
+     ],
+     "w": 0.9,
+     "dir": "x",
+     "kind": "door",
+     "label": "Back door 0.9",
+     "leaves": 1,
+     "swing": "a",
+     "head": 2.1,
+     "hinge": "min",
+     "level_a": "site"
+    },
+    {
+     "a": "kitchen",
+     "b": "back_steps_k",
+     "at": [
+      -2.85,
+      14.5
+     ],
+     "w": 0.9,
+     "dir": "x",
+     "kind": "door",
+     "label": "Kitchen door 0.9",
+     "leaves": 1,
+     "swing": "a",
+     "head": 2.1,
+     "hinge": "min",
+     "level_a": "site"
+    }
+   ],
+   "windows": [
+    {
+     "at": [
+      -4.6,
+      6.8
+     ],
+     "dir": "x",
+     "w": 1.8,
+     "sill": 0.9,
+     "head": 2.1,
+     "kind": "window"
+    },
+    {
+     "at": [
+      0.4,
+      6.8
+     ],
+     "dir": "x",
+     "w": 0.9,
+     "sill": 0.9,
+     "head": 2.1,
+     "kind": "window"
+    },
+    {
+     "at": [
+      2.75,
+      5.0
+     ],
+     "dir": "x",
+     "w": 1.5,
+     "sill": 0.9,
+     "head": 2.1,
+     "kind": "window"
+    },
+    {
+     "at": [
+      4.0,
+      7.2
+     ],
+     "dir": "y",
+     "w": 1.2,
+     "sill": 0.9,
+     "head": 2.1,
+     "kind": "window"
+    },
+    {
+     "at": [
+      -6.0,
+      9.0
+     ],
+     "dir": "y",
+     "w": 1.5,
+     "sill": 0.9,
+     "head": 2.1,
+     "kind": "window"
+    },
+    {
+     "at": [
+      4.0,
+      10.25
+     ],
+     "dir": "y",
+     "w": 0.6,
+     "sill": 1.5,
+     "head": 2.1,
+     "kind": "vent"
+    },
+    {
+     "at": [
+      -6.0,
+      12.75
+     ],
+     "dir": "y",
+     "w": 1.2,
+     "sill": 1.05,
+     "head": 2.1,
+     "kind": "window"
+    },
+    {
+     "at": [
+      -1.0,
+      14.5
+     ],
+     "dir": "x",
+     "w": 0.9,
+     "sill": 1.2,
+     "head": 2.4,
+     "kind": "jali"
+    },
+    {
+     "at": [
+      4.0,
+      11.9
+     ],
+     "dir": "y",
+     "w": 0.6,
+     "sill": 1.5,
+     "head": 2.1,
+     "kind": "vent"
+    },
+    {
+     "at": [
+      2.8,
+      14.5
+     ],
+     "dir": "x",
+     "w": 0.9,
+     "sill": 1.2,
+     "head": 2.1,
+     "kind": "window"
+    }
+   ],
+   "furniture": [
+    {
+     "type": "swing",
+     "at": [
+      -4.4,
+      5.85
+     ],
+     "rot": 0
+    },
+    {
+     "type": "planter",
+     "at": [
+      1.1,
+      5.4
+     ],
+     "rot": 0
+    },
+    {
+     "type": "sofa3",
+     "at": [
+      -5.45,
+      8.9
+     ],
+     "rot": 270
+    },
+    {
+     "type": "coffee_table",
+     "at": [
+      -4.4,
+      8.9
+     ],
+     "rot": 90
+    },
+    {
+     "type": "armchair",
+     "at": [
+      -3.3,
+      7.6
+     ],
+     "rot": 180
+    },
+    {
+     "type": "rug",
+     "at": [
+      -4.3,
+      8.9
+     ],
+     "rot": 90
+    },
+    {
+     "type": "wall_screen",
+     "at": [
+      -2.15,
+      10.9
+     ],
+     "rot": 180,
+     "z": 1.0
+    },
+    {
+     "type": "pooja_shelf",
+     "at": [
+      1.38,
+      7.4
+     ],
+     "rot": 90,
+     "z": 1.2
+    },
+    {
+     "type": "dining_table",
+     "at": [
+      -1.0,
+      8.6
+     ],
+     "rot": 0
+    },
+    {
+     "type": "chair",
+     "at": [
+      -1.6,
+      7.85
+     ],
+     "rot": 0
+    },
+    {
+     "type": "chair",
+     "at": [
+      -0.4,
+      7.85
+     ],
+     "rot": 0
+    },
+    {
+     "type": "chair",
+     "at": [
+      -1.6,
+      9.35
+     ],
+     "rot": 180
+    },
+    {
+     "type": "chair",
+     "at": [
+      -0.4,
+      9.35
+     ],
+     "rot": 180
+    },
+    {
+     "type": "shoe_cabinet",
+     "at": [
+      0.9,
+      7.12
+     ],
+     "rot": 180
+    },
+    {
+     "type": "bed_double",
+     "at": [
+      2.9,
+      6.3
+     ],
+     "rot": 180
+    },
+    {
+     "type": "nightstand",
+     "at": [
+      1.83,
+      5.4
+     ],
+     "rot": 180
+    },
+    {
+     "type": "wardrobe",
+     "at": [
+      3.585,
+      8.4
+     ],
+     "rot": 90
+    },
+    {
+     "type": "wc",
+     "at": [
+      3.6,
+      10.6
+     ],
+     "rot": 0
+    },
+    {
+     "type": "basin",
+     "at": [
+      2.0,
+      10.7
+     ],
+     "rot": 90
+    },
+    {
+     "type": "shower",
+     "at": [
+      2.7,
+      10.4
+     ],
+     "rot": 0
+    },
+    {
+     "type": "counter_w",
+     "at": [
+      -4.6675,
+      14.085
+     ],
+     "rot": 0,
+     "note": "L counter along the back wall"
+    },
+    {
+     "type": "counter_n",
+     "at": [
+      -5.585,
+      12.4
+     ],
+     "rot": 90
+    },
+    {
+     "type": "fridge",
+     "at": [
+      -2.75,
+      11.6
+     ],
+     "rot": 270
+    },
+    {
+     "type": "wc",
+     "at": [
+      3.5,
+      11.45
+     ],
+     "rot": 90
+    },
+    {
+     "type": "basin",
+     "at": [
+      2.0,
+      12.55
+     ],
+     "rot": 180
+    },
+    {
+     "type": "shelves",
+     "at": [
+      2.75,
+      14.15
+     ],
+     "rot": 180
+    }
+   ]
+  },
+  {
+   "id": "ff",
+   "name": "First floor (+3.45)",
+   "z": 3.45,
+   "rooms": [
+    {
+     "id": "terrace",
+     "label": "Front terrace under a steel canopy",
+     "rect": [
+      -6.0,
+      5.0,
+      1.5,
+      9.5
+     ],
+     "kind": "terrace"
+    },
+    {
+     "id": "roof_e",
+     "label": "Roof over bedroom 1",
+     "rect": [
+      1.5,
+      5.0,
+      4.0,
+      11.0
+     ],
+     "kind": "terrace"
+    },
+    {
+     "id": "roof_ne",
+     "label": "Roof over the back rooms",
+     "rect": [
+      2.5,
+      11.0,
+      4.0,
+      14.5
+     ],
+     "kind": "terrace"
+    },
+    {
+     "id": "lobby_ff",
+     "label": "Upper lobby",
+     "rect": [
+      -2.2,
+      9.5,
+      1.5,
+      11.0
+     ],
+     "kind": "circulation"
+    },
+    {
+     "id": "bed2",
+     "label": "Bedroom 2 (master)",
+     "rect": [
+      -6.0,
+      9.5,
+      -2.2,
+      14.5
+     ],
+     "kind": "room",
+     "use": "habitable"
+    },
+    {
+     "id": "stair_ff",
+     "label": "Stair",
+     "rect": [
+      -2.2,
+      11.0,
+      0.2,
+      14.5
+     ],
+     "kind": "stair"
+    },
+    {
+     "id": "bath2",
+     "label": "Bath 2 + dressing",
+     "rect": [
+      0.2,
+      11.0,
+      2.5,
+      14.5
+     ],
+     "kind": "wet"
+    }
+   ],
+   "openings": [
+    {
+     "a": "stair",
+     "b": "stair_ff",
+     "at": [
+      -1.0,
+      12.5
+     ],
+     "w": 2.4,
+     "dir": "x",
+     "kind": "stairlink",
+     "level_a": "gf"
+    },
+    {
+     "a": "stair_ff",
+     "b": "lobby_ff",
+     "at": [
+      -1.0,
+      11.0
+     ],
+     "w": 2.4,
+     "dir": "x",
+     "kind": "open"
+    },
+    {
+     "a": "lobby_ff",
+     "b": "bed2",
+     "at": [
+      -2.2,
+      10.25
+     ],
+     "w": 0.9,
+     "dir": "y",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min"
+    },
+    {
+     "a": "lobby_ff",
+     "b": "bath2",
+     "at": [
+      1.0,
+      11.0
+     ],
+     "w": 0.8,
+     "dir": "x",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "max"
+    },
+    {
+     "a": "lobby_ff",
+     "b": "terrace",
+     "at": [
+      -0.6,
+      9.5
+     ],
+     "w": 1.2,
+     "dir": "x",
+     "kind": "door",
+     "label": "Terrace door 1.2 (glazed pair)",
+     "leaves": 2,
+     "swing": "a",
+     "head": 2.1,
+     "hinge": "min"
+    },
+    {
+     "a": "terrace",
+     "b": "roof_e",
+     "at": [
+      1.5,
+      7.2
+     ],
+     "w": 4.4,
+     "dir": "y",
+     "kind": "open",
+     "label": "Step-free to the roof over bedroom 1"
+    },
+    {
+     "a": "roof_e",
+     "b": "roof_ne",
+     "at": [
+      3.25,
+      11.0
+     ],
+     "w": 1.5,
+     "dir": "x",
+     "kind": "open"
+    }
+   ],
+   "windows": [
+    {
+     "at": [
+      -3.8,
+      9.5
+     ],
+     "dir": "x",
+     "w": 1.8,
+     "sill": 0.45,
+     "head": 2.1,
+     "kind": "window"
+    },
+    {
+     "at": [
+      -6.0,
+      12.5
+     ],
+     "dir": "y",
+     "w": 1.5,
+     "sill": 0.9,
+     "head": 2.1,
+     "kind": "window"
+    },
+    {
+     "at": [
+      -4.0,
+      14.5
+     ],
+     "dir": "x",
+     "w": 1.2,
+     "sill": 0.9,
+     "head": 2.1,
+     "kind": "window"
+    },
+    {
+     "at": [
+      1.5,
+      10.25
+     ],
+     "dir": "y",
+     "w": 0.9,
+     "sill": 1.0,
+     "head": 2.1,
+     "kind": "window"
+    },
+    {
+     "at": [
+      1.6,
+      14.5
+     ],
+     "dir": "x",
+     "w": 0.6,
+     "sill": 1.5,
+     "head": 2.1,
+     "kind": "vent"
+    },
+    {
+     "at": [
+      -1.0,
+      14.5
+     ],
+     "dir": "x",
+     "w": 0.9,
+     "sill": 1.2,
+     "head": 2.4,
+     "kind": "jali"
+    }
+   ],
+   "furniture": [
+    {
+     "type": "charpai",
+     "at": [
+      -4.5,
+      6.2
+     ],
+     "rot": 90
+    },
+    {
+     "type": "outdoor_table",
+     "at": [
+      -2.0,
+      7.0
+     ],
+     "rot": 0
+    },
+    {
+     "type": "chair",
+     "at": [
+      -2.6,
+      7.0
+     ],
+     "rot": 90
+    },
+    {
+     "type": "chair",
+     "at": [
+      -1.4,
+      7.0
+     ],
+     "rot": 270
+    },
+    {
+     "type": "planter",
+     "at": [
+      -5.6,
+      5.4
+     ],
+     "rot": 0
+    },
+    {
+     "type": "planter",
+     "at": [
+      1.1,
+      5.4
+     ],
+     "rot": 0
+    },
+    {
+     "type": "swing",
+     "at": [
+      -4.2,
+      8.8
+     ],
+     "rot": 0
+    },
+    {
+     "type": "bed_double",
+     "at": [
+      -4.6,
+      12.9
+     ],
+     "rot": 0
+    },
+    {
+     "type": "nightstand",
+     "at": [
+      -5.65,
+      13.95
+     ],
+     "rot": 0
+    },
+    {
+     "type": "almirah_steel",
+     "at": [
+      -2.785,
+      11.6
+     ],
+     "rot": 90
+    },
+    {
+     "type": "desk",
+     "at": [
+      -5.58,
+      10.3
+     ],
+     "rot": 90
+    },
+    {
+     "type": "dresser",
+     "at": [
+      -3.4,
+      14.16
+     ],
+     "rot": 180
+    },
+    {
+     "type": "wc",
+     "at": [
+      2.05,
+      14.05
+     ],
+     "rot": 180
+    },
+    {
+     "type": "basin",
+     "at": [
+      0.65,
+      12.4
+     ],
+     "rot": 90
+    },
+    {
+     "type": "shower",
+     "at": [
+      1.9,
+      11.5
+     ],
+     "rot": 0
+    },
+    {
+     "type": "ac_unit",
+     "at": [
+      3.7,
+      12.4
+     ],
+     "rot": 270
+    },
+    {
+     "type": "awg_unit",
+     "at": [
+      3.25,
+      13.6
+     ],
+     "rot": 0
+    }
+   ]
+  },
+  {
+   "id": "roof",
+   "name": "Roof (+6.45)",
+   "z": 6.45,
+   "rooms": [
+    {
+     "id": "mumty",
+     "label": "Stair cabin (mumty), tank over",
+     "rect": [
+      -2.2,
+      11.0,
+      0.2,
+      14.5
+     ],
+     "kind": "stair"
+    },
+    {
+     "id": "roof_s",
+     "label": "Roof landing",
+     "rect": [
+      -2.2,
+      9.5,
+      2.5,
+      11.0
+     ],
+     "kind": "terrace"
+    },
+    {
+     "id": "roof_terrace",
+     "label": "Roof terrace (parapet 1.15)",
+     "rect": [
+      -6.0,
+      9.5,
+      -2.2,
+      14.5
+     ],
+     "kind": "terrace"
+    },
+    {
+     "id": "roof_n",
+     "label": "Roof",
+     "rect": [
+      0.2,
+      11.0,
+      2.5,
+      14.5
+     ],
+     "kind": "terrace"
+    }
+   ],
+   "openings": [
+    {
+     "a": "stair_ff",
+     "b": "mumty",
+     "at": [
+      -1.0,
+      12.5
+     ],
+     "w": 2.4,
+     "dir": "x",
+     "kind": "stairlink",
+     "level_a": "ff"
+    },
+    {
+     "a": "mumty",
+     "b": "roof_s",
+     "at": [
+      -1.6,
+      11.0
+     ],
+     "w": 0.9,
+     "dir": "x",
+     "kind": "door",
+     "label": "Roof door 0.9",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "max"
+    },
+    {
+     "a": "roof_s",
+     "b": "roof_terrace",
+     "at": [
+      -2.2,
+      10.25
+     ],
+     "w": 1.5,
+     "dir": "y",
+     "kind": "open"
+    },
+    {
+     "a": "roof_s",
+     "b": "roof_n",
+     "at": [
+      1.35,
+      11.0
+     ],
+     "w": 2.3,
+     "dir": "x",
+     "kind": "open"
+    }
+   ],
+   "windows": [
+    {
+     "at": [
+      -1.0,
+      14.5
+     ],
+     "dir": "x",
+     "w": 0.9,
+     "sill": 1.2,
+     "head": 2.0,
+     "kind": "jali"
+    }
+   ],
+   "furniture": [
+    {
+     "type": "water_tank",
+     "at": [
+      -1.0,
+      12.75
+     ],
+     "rot": 0,
+     "on": "mumty_roof"
+    },
+    {
+     "type": "solar_rack",
+     "at": [
+      -4.1,
+      12.3
+     ],
+     "rot": 0
+    },
+    {
+     "type": "solar_rack",
+     "at": [
+      -4.1,
+      13.6
+     ],
+     "rot": 0
+    },
+    {
+     "type": "clothes_line",
+     "at": [
+      -4.1,
+      10.4
+     ],
+     "rot": 0
+    },
+    {
+     "type": "charpai",
+     "at": [
+      1.35,
+      12.7
+     ],
+     "rot": 0
+    }
+   ]
+  }
+ ],
+ "stairs": [
+  {
+   "id": "stair",
+   "rooms": [
+    "stair",
+    "stair_ff",
+    "mumty"
+   ],
+   "levels": [
+    "gf",
+    "ff",
+    "roof"
+   ],
+   "box": [
+    -2.2,
+    11.0,
+    0.2,
+    14.5
+   ],
+   "mid_wall": [
+    -1.05,
+    -0.95
+   ],
+   "landing": [
+    13.4,
+    14.5
+   ],
+   "tread": 0.27,
+   "first_flight": "east",
+   "climb": "+y",
+   "solid_below": "gf",
+   "note": "Dog-leg in a brick jali tower at the back: east flight climbs north from the living room, half landing at the back wall (jali light), west flight returns south. 18 risers of 0.167."
+  }
+ ],
+ "canopies": [
+  {
+   "id": "pergola",
+   "label": "Car bay pergola (steel + creeper)",
+   "level": "site",
+   "rect": [
+    1.6,
+    0.4,
+    5.9,
+    4.9
+   ],
+   "soffit": 2.4,
+   "kind": "pergola",
+   "posts": [
+    [
+     1.75,
+     0.55
+    ],
+    [
+     5.75,
+     0.55
+    ],
+    [
+     1.75,
+     4.75
+    ],
+    [
+     5.75,
+     4.75
+    ]
+   ]
+  },
+  {
+   "id": "terrace_canopy",
+   "label": "Steel canopy over the front terrace (Shoonya roof)",
+   "level": "ff",
+   "rect": [
+    -6.0,
+    5.0,
+    1.5,
+    9.5
+   ],
+   "soffit": 2.7,
+   "kind": "steel_canopy",
+   "posts": [
+    [
+     -5.85,
+     5.15
+    ],
+    [
+     -2.2,
+     5.15
+    ],
+    [
+     1.35,
+     5.15
+    ]
+   ]
+  }
+ ],
+ "compound": null,
+ "anchors": [
+  {
+   "id": "resident_elder",
+   "level": "gf",
+   "at": [
+    3.0,
+    7.2
+   ],
+   "label": "Elder (bedroom 1)"
+  },
+  {
+   "id": "resident_couple",
+   "level": "ff",
+   "at": [
+    -4.6,
+    11.45
+   ],
+   "label": "Couple (bedroom 2, at the bed)"
+  },
+  {
+   "id": "otla_sit",
+   "level": "gf",
+   "at": [
+    -3.3,
+    5.9
+   ],
+   "label": "Evening on the otla (by the swing)"
+  },
+  {
+   "id": "cook",
+   "level": "gf",
+   "at": [
+    -4.6,
+    13.3
+   ],
+   "label": "Cooking"
+  },
+  {
+   "id": "meal",
+   "level": "gf",
+   "at": [
+    -1.0,
+    8.6
+   ],
+   "label": "Family meal"
+  },
+  {
+   "id": "wash",
+   "level": "site",
+   "at": [
+    -5.0,
+    15.2
+   ],
+   "label": "Washing"
+  },
+  {
+   "id": "terrace_sit",
+   "level": "ff",
+   "at": [
+    -2.0,
+    7.6
+   ],
+   "label": "Terrace sitting"
+  },
+  {
+   "id": "roof_dry",
+   "level": "roof",
+   "at": [
+    -4.1,
+    10.8
+   ],
+   "label": "Drying, solar cleaning"
+  },
+  {
+   "id": "coop_1",
+   "level": "site",
+   "at": [
+    -3.0,
+    -1.5
+   ],
+   "label": "Co-op arrival"
+  },
+  {
+   "id": "coop_2",
+   "level": "site",
+   "at": [
+    -1.0,
+    -1.5
+   ],
+   "label": "Co-op arrival"
+  },
+  {
+   "id": "coop_3",
+   "level": "site",
+   "at": [
+    3.0,
+    -1.5
+   ],
+   "label": "Co-op arrival"
+  }
+ ],
+ "routes": [
+  {
+   "agent": "player",
+   "label": "Player: street -> wicket -> otla -> living -> stair -> terrace -> roof",
+   "from": [
+    "site",
+    [
+     -2.0,
+     -1.2
+    ]
+   ],
+   "via": [
+    [
+     "gf",
+     [
+      -2.0,
+      8.0
+     ]
+    ],
+    [
+     "ff",
+     [
+      -1.0,
+      10.2
+     ]
+    ],
+    [
+     "ff",
+     [
+      -2.0,
+      7.6
+     ]
+    ]
+   ],
+   "to": [
+    "roof",
+    [
+     -4.0,
+     11.5
+    ]
+   ]
+  },
+  {
+   "agent": "npc",
+   "label": "Resident: car bay -> side passage -> service door -> lobby -> kitchen -> back yard -> gate",
+   "from": [
+    "site",
+    [
+     3.75,
+     2.5
+    ]
+   ],
+   "via": [
+    [
+     "site",
+     [
+      5.25,
+      10.0
+     ]
+    ],
+    [
+     "gf",
+     [
+      0.85,
+      13.0
+     ]
+    ],
+    [
+     "gf",
+     [
+      -4.0,
+      12.6
+     ]
+    ],
+    [
+     "site",
+     [
+      -2.0,
+      16.0
+     ]
+    ]
+   ],
+   "to": [
+    "site",
+    [
+     -2.0,
+     -1.2
+    ]
+   ]
+  }
+ ]
+}

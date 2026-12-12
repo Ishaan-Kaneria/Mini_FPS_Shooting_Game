@@ -1,0 +1,38 @@
+{
+ "spaces": 116,
+ "player": 116,
+ "resident": 116,
+ "humanoid": 14,
+ "gaps": 0,
+ "boundary_gaps": 0,
+ "floor_holes": 0,
+ "loose_tops": 0,
+ "min_headroom": 2.57,
+ "swings": 0,
+ "furniture_walls": 0,
+ "furniture_overlaps": 0,
+ "colliders": 976,
+ "openings": 101,
+ "openings_resident": 101,
+ "openings_humanoid": 1,
+ "routes": [
+  [
+   "Player: street -> gate -> west gallery -> stair -> first and second galleries -> roof",
+   "player",
+   107.35512985522207
+  ],
+  [
+   "Player: east gallery -> court steps -> court -> wash block",
+   "player",
+   24.51126983722081
+  ],
+  [
+   "Resident: home W5 (second floor) -> gallery -> stair -> court -> gate -> street",
+   "npc",
+   56.830865786510145
+  ]
+ ],
+ "anchors_player": 12,
+ "anchors_resident": 12,
+ "anchors": 12
+}

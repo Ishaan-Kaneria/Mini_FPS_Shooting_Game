@@ -1,0 +1,107 @@
+{
+ "id": "F_home_pol_house2",
+ "label": "Pol house 2: the Trivedi joint family",
+ "base": "BuildingApproval/KesarBuildingSet_v1/F_PolKhadki",
+ "household": {
+  "members": "grandparents, two brothers, their wives, three children",
+  "occupation": "brass merchants",
+  "income": "middle",
+  "taste": "old-city traditional",
+  "wear": 0.45,
+  "tier": "minimal"
+ },
+ "types": {},
+ "props": [],
+ "finishes": [
+  {
+   "level": "gf",
+   "room": "h2_delo",
+   "wall": "home_light_cream",
+   "dado": "home_light_cream",
+   "dado_h": 0.1,
+   "skirting": "kota_stone",
+   "floor_tex": "kota_tex"
+  },
+  {
+   "level": "gf",
+   "room": "h2_gal",
+   "wall": "home_light_cream",
+   "dado": "home_light_cream",
+   "dado_h": 0.1,
+   "skirting": "kota_stone",
+   "floor_tex": "kota_tex"
+  },
+  {
+   "level": "gf",
+   "room": "h2_parsal",
+   "wall": "home_light_cream",
+   "dado": "home_light_cream",
+   "dado_h": 0.1,
+   "skirting": "kota_stone",
+   "floor_tex": "kota_tex",
+   "wall_tex": "stepwell_wall",
+   "tex_walls": [
+    "x1"
+   ]
+  },
+  {
+   "level": "gf",
+   "room": "h2_ordo",
+   "wall": "home_soft_peach",
+   "dado": "home_soft_peach",
+   "dado_h": 0.1,
+   "skirting": "kota_stone",
+   "floor_tex": "oxide_tex"
+  },
+  {
+   "level": "gf",
+   "room": "h2_rasodu",
+   "wall": "home_cream",
+   "dado": "home_tile_cream",
+   "dado_h": 1.2,
+   "skirting": "kota_stone",
+   "floor_tex": "oxide_tex"
+  },
+  {
+   "level": "ff",
+   "room": "h2_front",
+   "wall": "home_pistachio",
+   "dado": "home_pistachio",
+   "dado_h": 0.1,
+   "skirting": "kota_stone",
+   "floor_tex": "oxide_tex"
+  },
+  {
+   "level": "ff",
+   "room": "h2_land",
+   "wall": "home_pistachio",
+   "dado": "home_pistachio",
+   "dado_h": 0.1,
+   "skirting": "kota_stone",
+   "floor_tex": "oxide_tex"
+  },
+  {
+   "level": "ff",
+   "room": "h2_gal_ff",
+   "wall": "home_pistachio",
+   "dado": "home_pistachio",
+   "dado_h": 0.1,
+   "skirting": "kota_stone",
+   "floor_tex": "oxide_tex"
+  },
+  {
+   "level": "ff",
+   "room": "h2_meda",
+   "wall": "home_light_cream",
+   "dado": "home_light_cream",
+   "dado_h": 0.1,
+   "skirting": "kota_stone",
+   "floor_tex": "oxide_tex",
+   "wall_tex": "neem_silhouette",
+   "tex_walls": [
+    "x1"
+   ]
+  }
+ ],
+ "map_extra": true
+}

@@ -10,6 +10,15 @@ optimisation tooling and verification.
 
 ## Hard rules
 
+- **Every existing and future asset category must comply with measured budgets** (his rule, 2026-12-06): imported packs,
+  generated assets, AI-generated models, buildings, vehicles, characters, environment objects, furniture, visual effects,
+  materials, lighting. "Eventually" for what exists today (brought in by measured pilots, category by category);
+  **immediately** for anything new: nothing new enters a build until it passes the audit against the budgets below.
+- AI-generated models (any tool) go through the same pipeline as everything else: reduce to the triangle budget,
+  re-UV onto the shared library (`optimisation/MATERIAL_LIBRARY.md`), LODs, collision from primitives or a reduced
+  hull, pass `AuditAssetCost`; every source and its licence in `LICENSES.md`. No new AI tools or paid services are
+  added without his say.
+
 - Never resize or recompress an original source file destructively. Reductions are import settings (per platform) or
   derived assets beside the source.
 - Never mass-delete assets. Never bulk-change import settings before the pilot has measured the change.

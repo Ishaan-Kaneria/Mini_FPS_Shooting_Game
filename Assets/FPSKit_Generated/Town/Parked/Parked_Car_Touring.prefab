@@ -174,3 +174,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 11d30194c9f93c65da4ab9d7d7a7f516, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CarGlass
+  windows: []
+  farRenderers: []
+  farGlassSlot: 2

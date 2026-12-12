@@ -104,6 +104,9 @@ namespace FPSKit.EditorTools
         private const float OasisRadius = 42f;
         private static readonly Rect GasStationRect = Rect.MinMaxRect(22f, -392f, 92f, -342f);
         private static readonly Rect JunkyardRect = Rect.MinMaxRect(-335f, -486f, -215f, -428f);
+        private static readonly Rect SchoolSiteRect = Rect.MinMaxRect(138f, -120f, 222f, 9f);
+        private static readonly Rect SchoolBuildingRect = Rect.MinMaxRect(145.2f, -78.3f, 214.8f, -32.7f);
+        private static readonly Vector2 SchoolCentre = SchoolSiteRect.center;
         /// <summary>The junkyard's gate (north side), where its track comes in, and the drive south from it.</summary>
         private const float JunkGateX = -275f;
         private static readonly Vector2 WaterTowerAt = new Vector2(-196f, -330f);
@@ -174,6 +177,7 @@ namespace FPSKit.EditorTools
             S("GasStation", GasStationRect, "edge");
             S("Junkyard", JunkyardRect, "edge");
             S("Garage", GarageRect, "edge");
+            S("School", SchoolSiteRect, "school");
             S("ClockSquare", new Rect(RoundaboutCentre - Vector2.one * RoundaboutWalk, Vector2.one * RoundaboutWalk * 2f), "plaza");
         }
 

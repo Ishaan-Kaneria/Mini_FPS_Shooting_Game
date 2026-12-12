@@ -1,0 +1,248 @@
+{
+ "settled": {
+  "FF_Interior_Walls": [
+   "faces",
+   30
+  ],
+  "FF_Sunshade_31": [
+   "moved",
+   24
+  ],
+  "FF_Sunshade_34": [
+   "moved",
+   24
+  ],
+  "FF_Sunshade_35": [
+   "moved",
+   24
+  ],
+  "FF_Sunshade_37": [
+   "moved",
+   24
+  ],
+  "FF_Sunshade_41": [
+   "moved",
+   24
+  ],
+  "FF_Sunshade_42": [
+   "moved",
+   24
+  ],
+  "FF_Sunshade_45": [
+   "moved",
+   24
+  ],
+  "FF_Sunshade_48": [
+   "moved",
+   24
+  ],
+  "FF_Sunshade_49": [
+   "moved",
+   24
+  ],
+  "FF_Sunshade_51": [
+   "moved",
+   24
+  ],
+  "FF_Sunshade_55": [
+   "moved",
+   24
+  ],
+  "FF_Sunshade_56": [
+   "moved",
+   24
+  ],
+  "FF_Parapets": [
+   "faces",
+   4
+  ],
+  "ST_Compound_Wall_and_Fence_Base": [
+   "faces",
+   11
+  ],
+  "RF_Parapets": [
+   "faces",
+   10
+  ],
+  "RF_Rail_03_3": [
+   "moved",
+   2
+  ],
+  "RF_Rail_05_1": [
+   "moved",
+   13
+  ],
+  "RF_Rail_08_3": [
+   "moved",
+   2
+  ],
+  "FF_Finish_u1_land": [
+   "faces",
+   2
+  ],
+  "FF_Floor_Inlays": [
+   "faces",
+   18
+  ],
+  "FF_Finish_u1_pass_ff": [
+   "faces",
+   2
+  ],
+  "FF_Finish_u2_land": [
+   "faces",
+   2
+  ],
+  "FF_Finish_u2_pass_ff": [
+   "faces",
+   2
+  ],
+  "GF_Interior_Walls": [
+   "faces",
+   32
+  ],
+  "RF_Rail_02_3": [
+   "moved",
+   2
+  ],
+  "RF_Rail_07_3": [
+   "moved",
+   2
+  ],
+  "RF_Rail_03_1": [
+   "moved",
+   2
+  ],
+  "RF_Rail_08_1": [
+   "moved",
+   2
+  ],
+  "RF_Rail_01_1": [
+   "moved",
+   2
+  ],
+  "RF_Rail_04_1": [
+   "moved",
+   2
+  ],
+  "GF_Staircases": [
+   "faces",
+   9
+  ],
+  "FF_Slab": [
+   "faces",
+   9
+  ],
+  "RF_Slab": [
+   "faces",
+   3
+  ],
+  "FF_Staircases": [
+   "faces",
+   4
+  ],
+  "GF_Sunshade_03": [
+   "moved",
+   24
+  ],
+  "GF_Sunshade_09": [
+   "moved",
+   24
+  ],
+  "GF_Sunshade_06": [
+   "moved",
+   24
+  ],
+  "GF_Sunshade_13": [
+   "moved",
+   24
+  ],
+  "GF_Sunshade_20": [
+   "moved",
+   24
+  ],
+  "GF_Sunshade_27": [
+   "moved",
+   24
+  ],
+  "GF_Sunshade_17": [
+   "moved",
+   24
+  ],
+  "GF_Sunshade_23": [
+   "moved",
+   24
+  ],
+  "FF_Window_35": [
+   "moved",
+   12
+  ],
+  "FF_Window_41": [
+   "moved",
+   12
+  ],
+  "FF_Window_49": [
+   "moved",
+   12
+  ],
+  "FF_Window_55": [
+   "moved",
+   12
+  ],
+  "GF_Finish_u1_living": [
+   "faces",
+   1
+  ],
+  "GF_Floor_Inlays": [
+   "faces",
+   5
+  ],
+  "GF_Finish_u1_pass": [
+   "faces",
+   1
+  ],
+  "GF_Finish_u1_kitchen": [
+   "faces",
+   1
+  ],
+  "GF_Finish_u2_living": [
+   "faces",
+   1
+  ],
+  "GF_Finish_u2_pass": [
+   "faces",
+   2
+  ],
+  "ST_Entrance_and_Back_Steps": [
+   "faces",
+   16
+  ],
+  "GF_pooja_mandir_wall_25": [
+   "moved",
+   4
+  ],
+  "RF_Rail_06_1": [
+   "moved",
+   1
+  ],
+  "RF_Rail_09_1": [
+   "moved",
+   1
+  ],
+  "RF_Rail_10_1": [
+   "moved",
+   1
+  ],
+  "RF_Rail_11_1": [
+   "moved",
+   2
+  ],
+  "RF_Rail_12_1": [
+   "moved",
+   1
+  ],
+  "GF_Plinth_and_Floor": [
+   "faces",
+   1
+  ]
+ }
+}

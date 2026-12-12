@@ -73,6 +73,7 @@ namespace FPSKit.EditorTools
                 Rect.MinMaxRect(-15f, -415f, 465f, 215f),     // east residential grid
                 Rect.MinMaxRect(-485f, -415f, 15f, -118f),    // south-west residential
                 OldTownRect, OldTownWestRect, PalaceRect, MosqueRect, MosquePlaza,
+                SchoolSiteRect,
                 Rect.MinMaxRect(FarmsRect.xMin - 4f, FarmsRect.yMin - 12f, FarmsRect.xMax + 4f, FarmsRect.yMax + 4f),
                 Rect.MinMaxRect(JunkyardRect.xMin - 6f, JunkyardRect.yMin - 6f, JunkyardRect.xMax + 6f, JunkyardRect.yMax + 6f),
                 Rect.MinMaxRect(-60f, 140f, 60f, 310f),
@@ -164,7 +165,15 @@ namespace FPSKit.EditorTools
 
             // Down to the apron at the terrain's own edge.
             float fade = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((TownTerrainHalf - edge) / 60f));
-            return Mathf.Lerp(TownApronY, h, fade);
+            h = Mathf.Lerp(TownApronY, h, fade);
+
+            float dx = Mathf.Max(0f, Mathf.Abs(x - SchoolCentre.x) - SchoolSiteRect.width * 0.5f);
+            float dz = Mathf.Max(0f, Mathf.Abs(z - SchoolCentre.y) - SchoolSiteRect.height * 0.5f);
+            float outsidePad = Mathf.Sqrt(dx * dx + dz * dz);
+            float padWeight = 1f - Mathf.SmoothStep(0f, 10f, outsidePad);
+            float padHeight = 1.7f * Fbm2(SchoolCentre.x * 0.0019f + 11f, SchoolCentre.y * 0.0019f - 7f, s * 3 + 1, 3) +
+                              0.0016f * (SchoolCentre.x * 0.5f - SchoolCentre.y * 0.35f);
+            return Mathf.Lerp(h, padHeight, padWeight);
         }
 
         private static float TownDunes(float x, float z, float edge)

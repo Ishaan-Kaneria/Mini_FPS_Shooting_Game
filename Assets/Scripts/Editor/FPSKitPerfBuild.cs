@@ -37,11 +37,22 @@ namespace FPSKit.EditorTools
         /// A development player runs slower than the release one: judge frame rates in the release build.
         /// </summary>
         [MenuItem("Tools/MiniFPS/Performance/Build Desert Development Player")]
+        /// <summary>
+        /// M1.25 benchmark build (Tools/opt-bench.sh): release, Linux x64, Vulkan; the menu, Desert Outpost and its rooms, and the
+        /// streamed 2 x 2 patch (FPSKitStreamSlice's base and four tiles, which must exist). Build/Perf/optbench/FPSKitOptBench.x86_64.
+        /// </summary>
+        public static void BuildOptBench()
+        {
+            var stream = new[] { FPSKitStreamSlice.BasePath }.Concat(Enumerable.Range(0, 4).Select(k => FPSKitStreamSlice.TilePath(k / 2, k % 2))).ToArray();
+            foreach (var p in stream) if (!File.Exists(p)) throw new System.Exception($"{p} missing: run FPSKitBatch.BuildDesertStreamPatch first");
+            Build("optbench", "Assets/FPSKit_Generated/Scenes/DesertOutpost.unity", BuildOptions.None, "FPSKitOptBench", stream);
+        }
+
         public static void BuildDesertDev() => Build("desertdev", "Assets/FPSKit_Generated/Scenes/DesertOutpost.unity", BuildOptions.Development, "FPSKitDesertDev");
 
         public static void Build(string tag) => Build(tag, ScenePath, BuildOptions.Development, "FPSKitPerf");
 
-        static void Build(string tag, string scene, BuildOptions options, string name)
+        static void Build(string tag, string scene, BuildOptions options, string name, string[] extra = null)
         {
             string dir = $"Build/Perf/{tag}";
             Directory.CreateDirectory(dir);
@@ -59,7 +70,7 @@ namespace FPSKit.EditorTools
                 System.GC.Collect();
                 var opts = new BuildPlayerOptions
                 {
-                    scenes = new[] { MenuScene, scene }.Concat(FPSKitTownRoomScenes.ExistingPaths()).ToArray(),     // the town's rooms (RoomScenes)
+                    scenes = new[] { MenuScene, scene }.Concat(FPSKitTownRoomScenes.ExistingPaths()).Concat(extra ?? new string[0]).ToArray(),     // the town's rooms (RoomScenes)
                     locationPathName = $"{dir}/{name}.x86_64",
                     target = BuildTarget.StandaloneLinux64,
                     options = options,

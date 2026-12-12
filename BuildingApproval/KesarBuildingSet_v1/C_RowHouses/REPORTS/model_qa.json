@@ -1,0 +1,174 @@
+{
+ "extent_m": {
+  "x": [
+   -12.115,
+   12.115
+  ],
+  "y": [
+   -0.17,
+   18.615
+  ],
+  "z": [
+   0.0,
+   10.2
+  ]
+ },
+ "plot": [
+  -12.0,
+  0.0,
+  12.0,
+  18.5
+ ],
+ "outside_plot": [],
+ "scales_not_one": [],
+ "faces_checked": 8501,
+ "duplicate_faces": 0,
+ "zero_area_faces": 0,
+ "normal_rays": 8437,
+ "faces_starting_inside_or_flush_against_a_solid": 1139,
+ "note_rays": "A first back-face hit within 0.3 m: a face flush against another part (frames in jambs, sunshades, furniture against walls) or inside an overlapping sub-part. Flipped faces are checked visually in RENDERS/QA_Backface_Culling_*.",
+ "faces_inside_or_flush_by_pair": [
+  [
+   "GF_Exterior -> FF",
+   100
+  ],
+  [
+   "FF_Interior -> RF",
+   82
+  ],
+  [
+   "FF_Exterior -> FF_Window",
+   80
+  ],
+  [
+   "GF_Exterior -> GF_Window",
+   80
+  ],
+  [
+   "GF_Interior -> FF",
+   79
+  ],
+  [
+   "FF_Exterior -> RF",
+   76
+  ],
+  [
+   "FF_Window -> FF_Window",
+   34
+  ],
+  [
+   "GF_Window -> GF_Window",
+   32
+  ],
+  [
+   "RF -> RF_Mumty",
+   30
+  ],
+  [
+   "ST_Entrance_and_Back -> itself",
+   28
+  ],
+  [
+   "FF_Sunshade -> FF_Exterior",
+   24
+  ],
+  [
+   "Gate_street-u1_yard -> ST_Compound_Wall_and_Fence",
+   20
+  ],
+  [
+   "Gate_street-u2_yard -> ST_Compound_Wall_and_Fence",
+   20
+  ],
+  [
+   "Gate_street-u3_yard -> ST_Compound_Wall_and_Fence",
+   20
+  ],
+  [
+   "Gate_street-u4_yard -> ST_Compound_Wall_and_Fence",
+   20
+  ],
+  [
+   "GF_Sunshade -> GF_Exterior",
+   20
+  ],
+  [
+   "ST_Grille_03 -> ST_Compound_Wall_and_Fence",
+   20
+  ],
+  [
+   "ST_Grille_07 -> ST_Compound_Wall_and_Fence",
+   20
+  ],
+  [
+   "ST_Grille_05 -> ST_Compound_Wall_and_Fence",
+   19
+  ],
+  [
+   "RF_Rail_04 -> RF",
+   16
+  ],
+  [
+   "RF_Rail_05 -> RF",
+   16
+  ],
+  [
+   "FF_Stair_ff_to -> FF_Interior",
+   15
+  ],
+  [
+   "GF_Stair_gf_to -> GF_Interior",
+   15
+  ],
+  [
+   "RF_Rail_03 -> RF",
+   12
+  ],
+  [
+   "RF_Rail_08 -> RF",
+   12
+  ],
+  [
+   "ST_Grille_01 -> ST_Compound_Wall_and_Fence",
+   12
+  ],
+  [
+   "ST_Grille_09 -> ST_Compound_Wall_and_Fence",
+   12
+  ],
+  [
+   "FF_Interior -> FF_Exterior",
+   8
+  ],
+  [
+   "FF_Stair_ff_to -> FF",
+   8
+  ],
+  [
+   "FF_Sunshade -> FF_Sunshade",
+   8
+  ]
+ ],
+ "floating_or_sunk_objects": [],
+ "hinges": 44,
+ "leaves_parented_to_hinges": 44,
+ "collections": [
+  "00_Module_Library",
+  "01_Site",
+  "02_Foundation",
+  "03_Exterior_Walls",
+  "04_Interior_Walls",
+  "05_Doors",
+  "06_Windows",
+  "07_Roof",
+  "08_Floors",
+  "09_Staircases",
+  "10_Furniture",
+  "11_Gates_and_Fencing",
+  "12_Garden",
+  "13_Utilities",
+  "14_Collision_Preview",
+  "15_Review_Cameras",
+  "16_Context"
+ ]
+}

@@ -1,0 +1,154 @@
+{
+ "id": "tailor",
+ "label": "Tailor",
+ "trade": "tailoring",
+ "sign": "tailor",
+ "shutter": "up",
+ "sound_mark": "shop_audio_beacon:tailor (a sewing machine's run, scissors)",
+ "slots": {
+  "counter": {
+   "type": "shop_counter",
+   "lib": "shop_counter_a",
+   "lib_params": {
+    "glass": false,
+    "finish": "sheesham_honey"
+   }
+  },
+  "seat": [
+   {
+    "type": "sewing_table",
+    "lib": "sewing_table",
+    "dx": -0.4,
+    "dy": 0.1
+   },
+   {
+    "type": "stool",
+    "lib": "stool_plastic",
+    "dx": 0.6,
+    "dy": 0.2
+   }
+  ],
+  "front_east": {
+   "type": "dress_form",
+   "lib": "dress_form"
+  },
+  "wall_w1": {
+   "type": "cloth_rack",
+   "lib": "cloth_rack",
+   "lib_params": {
+    "variant": 7,
+    "fill": 0.7
+   }
+  },
+  "wall_w2": {
+   "type": "cloth_rack",
+   "lib": "cloth_rack",
+   "lib_params": {
+    "variant": 8,
+    "fill": 0.6
+   }
+  },
+  "wall_e": {
+   "type": "bench",
+   "lib": "bench_steel"
+  },
+  "otla": null
+ },
+ "props": [
+  {
+   "slot": "counter",
+   "lib": "stock_block_cloth",
+   "dx": -0.2,
+   "dy": 0.05,
+   "dz": 0.0,
+   "lib_params": {
+    "open_back": false
+   }
+  },
+  {
+   "mount": "board_w",
+   "lib": "rate_board",
+   "lib_params": {
+    "cell_name": "board_tailor"
+   }
+  },
+  {
+   "mount": "fan",
+   "lib": "ceiling_fan"
+  },
+  {
+   "mount": "tube_w",
+   "lib": "tube_light"
+  },
+  {
+   "mount": "tube_e",
+   "lib": "tube_light"
+  },
+  {
+   "mount": "beacon",
+   "lib": "sound_beacon"
+  },
+  {
+   "mount": "switch",
+   "lib": "switch_board"
+  },
+  {
+   "mount": "mcb_e",
+   "lib": "mcb_box"
+  },
+  {
+   "mount": "clock_back",
+   "lib": "wall_clock"
+  },
+  {
+   "mount": "calendar_back",
+   "lib": "wall_print",
+   "lib_params": {
+    "cell_name": "calendar_1"
+   }
+  },
+  {
+   "mount": "poster_street",
+   "lib": "wall_print",
+   "lib_params": {
+    "cell_name": "ad_vara",
+    "width": 0.3,
+    "height": 0.3
+   }
+  },
+  {
+   "mount": "frame_back",
+   "lib": "photo_frame",
+   "lib_params": {
+    "sheet": "jaipuri_red"
+   }
+  },
+  {
+   "mount": "sign",
+   "lib": "sign_board_shop",
+   "lib_params": {
+    "cell_name": "sign_tailor"
+   }
+  }
+ ],
+ "finish": {
+  "floor": "kota_floor",
+  "wall": "paint_green",
+  "dado": "paint_cream",
+  "skirting": "kota_stone",
+  "dado_h": 1.0
+ },
+ "anchors": {
+  "keeper": "Tailor at the sewing machine",
+  "customer": "Customer being measured at the counter",
+  "sitter_w1": "Customer waiting on the bench"
+ },
+ "variants": [
+  {
+   "id": "a",
+   "label": "Karigar Tailors",
+   "variant": 0,
+   "variant_libs": []
+  }
+ ]
+}

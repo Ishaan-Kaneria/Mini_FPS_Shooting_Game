@@ -1,0 +1,174 @@
+{
+ "extent_m": {
+  "x": [
+   -13.115,
+   13.115
+  ],
+  "y": [
+   -0.17,
+   32.615
+  ],
+  "z": [
+   -0.02,
+   13.439
+  ]
+ },
+ "plot": [
+  -13.0,
+  0.0,
+  13.0,
+  32.5
+ ],
+ "outside_plot": [],
+ "scales_not_one": [],
+ "faces_checked": 20441,
+ "duplicate_faces": 0,
+ "zero_area_faces": 0,
+ "normal_rays": 20369,
+ "faces_starting_inside_or_flush_against_a_solid": 2873,
+ "note_rays": "A first back-face hit within 0.3 m: a face flush against another part (frames in jambs, sunshades, furniture against walls) or inside an overlapping sub-part. Flipped faces are checked visually in RENDERS/QA_Backface_Culling_*.",
+ "faces_inside_or_flush_by_pair": [
+  [
+   "GARMENT_ST_clothes_line_08 -> GARMENT_ST_clothes_line_08",
+   219
+  ],
+  [
+   "GARMENT_RF_clothes_line_13 -> GARMENT_RF_clothes_line_13",
+   202
+  ],
+  [
+   "GARMENT_ST_clothes_line_09 -> GARMENT_ST_clothes_line_09",
+   186
+  ],
+  [
+   "GF_wc_western -> itself",
+   156
+  ],
+  [
+   "GF_wc_western -> tseat_GF_wc_western",
+   152
+  ],
+  [
+   "GF_Exterior -> FF",
+   121
+  ],
+  [
+   "GARMENT_RF_clothes_line_03 -> GARMENT_RF_clothes_line_03",
+   116
+  ],
+  [
+   "FF_Exterior -> SF",
+   114
+  ],
+  [
+   "SF_Exterior -> RF",
+   112
+  ],
+  [
+   "GF_Exterior -> GF_Window",
+   100
+  ],
+  [
+   "FF_Exterior -> FF_Window",
+   96
+  ],
+  [
+   "SF_Exterior -> SF_Window",
+   96
+  ],
+  [
+   "RF_water_tank -> itself",
+   91
+  ],
+  [
+   "GARMENT_RF_clothes_line_04 -> GARMENT_RF_clothes_line_04",
+   48
+  ],
+  [
+   "GF_Interior -> FF",
+   45
+  ],
+  [
+   "FF_Interior -> SF",
+   42
+  ],
+  [
+   "SF_Interior -> RF",
+   42
+  ],
+  [
+   "ST_bicycle -> itself",
+   38
+  ],
+  [
+   "FF_Window -> FF_Exterior",
+   36
+  ],
+  [
+   "GF_Window -> GF_Exterior",
+   36
+  ],
+  [
+   "SF_Window -> SF_Exterior",
+   36
+  ],
+  [
+   "ST_bins_pair -> itself",
+   32
+  ],
+  [
+   "RF_charpai -> itself",
+   28
+  ],
+  [
+   "RF_solar_rack -> itself",
+   25
+  ],
+  [
+   "ST_Entrance_and_Back -> itself",
+   23
+  ],
+  [
+   "GF_almirah_steel -> itself",
+   19
+  ],
+  [
+   "FF_almirah_steel -> itself",
+   18
+  ],
+  [
+   "GARMENT_ST_clothes_line_09 -> itself",
+   18
+  ],
+  [
+   "SF_almirah_steel -> itself",
+   18
+  ],
+  [
+   "FF_pooja_mandir_wall -> itself",
+   17
+  ]
+ ],
+ "floating_or_sunk_objects": [],
+ "hinges": 48,
+ "leaves_parented_to_hinges": 56,
+ "collections": [
+  "00_Module_Library",
+  "01_Site",
+  "02_Foundation",
+  "03_Exterior_Walls",
+  "04_Interior_Walls",
+  "05_Doors",
+  "06_Windows",
+  "07_Roof",
+  "08_Floors",
+  "09_Staircases",
+  "10_Furniture",
+  "11_Gates_and_Fencing",
+  "12_Garden",
+  "13_Utilities",
+  "14_Collision_Preview",
+  "15_Review_Cameras",
+  "16_Context"
+ ]
+}

@@ -2412,6 +2412,7 @@ MonoBehaviour:
   runSpeed: 4.8
   hearing: 1
   idleTime: {x: 5, y: 16}
+  dodges: 1
   animator: {fileID: 1301130191644209401}
   health: {fileID: 8912707448291446270}
 --- !u!1 &5116705845144619773

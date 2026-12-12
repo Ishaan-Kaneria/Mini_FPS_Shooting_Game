@@ -1,0 +1,182 @@
+{
+ "extent_m": {
+  "x": [
+   -8.115,
+   8.115
+  ],
+  "y": [
+   -1.7,
+   20.115
+  ],
+  "z": [
+   -0.004,
+   10.439
+  ]
+ },
+ "plot": [
+  -8.0,
+  0.0,
+  8.0,
+  20.0
+ ],
+ "outside_plot": [
+  "ST_tactile_strip_06"
+ ],
+ "scales_not_one": [],
+ "faces_checked": 11677,
+ "duplicate_faces": 0,
+ "zero_area_faces": 0,
+ "normal_rays": 11659,
+ "faces_starting_inside_or_flush_against_a_solid": 1612,
+ "note_rays": "A first back-face hit within 0.3 m: a face flush against another part (frames in jambs, sunshades, furniture against walls) or inside an overlapping sub-part. Flipped faces are checked visually in RENDERS/QA_Backface_Culling_*.",
+ "faces_inside_or_flush_by_pair": [
+  [
+   "FF_bed_double -> itself",
+   123
+  ],
+  [
+   "GF_bed_double -> itself",
+   123
+  ],
+  [
+   "GARMENT_FF_clothes_line_10 -> GARMENT_FF_clothes_line_10",
+   120
+  ],
+  [
+   "GARMENT_FF_clothes_line_01 -> GARMENT_FF_clothes_line_01",
+   78
+  ],
+  [
+   "GF_Exterior -> FF",
+   77
+  ],
+  [
+   "FF_Exterior -> RF",
+   67
+  ],
+  [
+   "FF_Exterior -> FF_Window",
+   66
+  ],
+  [
+   "RF_water_tank -> itself",
+   56
+  ],
+  [
+   "GF_Interior -> FF",
+   42
+  ],
+  [
+   "GF_shower_set_a -> itself",
+   40
+  ],
+  [
+   "GF_wc_western -> itself",
+   39
+  ],
+  [
+   "GARMENT_RF_clothes_line_03 -> GARMENT_RF_clothes_line_03",
+   38
+  ],
+  [
+   "GF_wc_western -> tseat_GF_wc_western",
+   38
+  ],
+  [
+   "GF_Interior -> GF_Finish_h2",
+   36
+  ],
+  [
+   "FF_charpai -> itself",
+   28
+  ],
+  [
+   "FF_Exterior -> FF_Finish_h2",
+   26
+  ],
+  [
+   "GF_Interior -> GF_Exterior",
+   21
+  ],
+  [
+   "FF_Sunshade -> FF_Exterior",
+   20
+  ],
+  [
+   "GF_tulsi_vrindavan -> itself",
+   19
+  ],
+  [
+   "FF_almirah_steel -> itself",
+   18
+  ],
+  [
+   "FF_tulsi_vrindavan -> itself",
+   18
+  ],
+  [
+   "GF_almirah_steel -> itself",
+   18
+  ],
+  [
+   "GF_Exterior -> GF_Finish_h2",
+   18
+  ],
+  [
+   "GF_pooja_mandir_wall -> itself",
+   17
+  ],
+  [
+   "FF_Interior -> FF_Finish_h2",
+   15
+  ],
+  [
+   "FF_Rail_01 -> FF_Exterior",
+   15
+  ],
+  [
+   "FF_Rail_02 -> FF_Exterior",
+   15
+  ],
+  [
+   "FF_Rail_03 -> FF_Exterior",
+   15
+  ],
+  [
+   "GF_shoe_cabinet -> itself",
+   15
+  ],
+  [
+   "GF_Interior -> FF_Floor",
+   14
+  ]
+ ],
+ "floating_or_sunk_objects": [
+  [
+   "GF_jhula_05",
+   0.9,
+   0.45
+  ]
+ ],
+ "hinges": 33,
+ "leaves_parented_to_hinges": 35,
+ "collections": [
+  "00_Module_Library",
+  "01_Site",
+  "02_Foundation",
+  "03_Exterior_Walls",
+  "04_Interior_Walls",
+  "05_Doors",
+  "06_Windows",
+  "07_Roof",
+  "08_Floors",
+  "09_Staircases",
+  "10_Furniture",
+  "11_Gates_and_Fencing",
+  "12_Garden",
+  "13_Utilities",
+  "14_Collision_Preview",
+  "15_Review_Cameras",
+  "16_Context"
+ ]
+}

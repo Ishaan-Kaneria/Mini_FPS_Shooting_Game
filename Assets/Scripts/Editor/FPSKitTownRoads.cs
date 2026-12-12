@@ -29,9 +29,8 @@ namespace FPSKit.EditorTools
 
         private static void ResolveTownRoadMaterials()
         {
-            _asphalt = TownMat("Asphalt", "asphalt_02", new Color(0.86f, 0.84f, 0.82f), 7f, 0.22f);
-            // The worn asphalt scan is strewn with leaves; a desert street is the same asphalt, paler and dustier.
-            _asphaltWorn = TownMat("AsphaltDusty", "asphalt_02", new Color(1.02f, 0.98f, 0.92f), 6.5f, 0.2f);
+            _asphalt = TownRoadAsphalt("Asphalt", 7f, 0.22f);
+            _asphaltWorn = TownRoadAsphalt("AsphaltDusty", 6.5f, 0.2f);
             // Measured 0.10, darker than any real concrete paver (0.15-0.55; they read brown in the sun): x1.5 on the sRGB tint
             // takes them to about 0.25 (realism audit, 2026-10-28).
             _pavers = TownMat("PaversGrey", "square_concrete_pavers", new Color(1.29f, 1.28f, 1.25f), 2.2f, 0.28f);
@@ -40,6 +39,15 @@ namespace FPSKit.EditorTools
             _paint = TownFlat("RoadPaint", new Color(0.88f, 0.87f, 0.82f), 0.25f);
             _paintYellow = TownFlat("RoadPaintYellow", new Color(0.86f, 0.68f, 0.18f), 0.25f);
             _medianSoil = TownMat("MedianGravel", "rock_ground", new Color(0.94f, 0.90f, 0.84f), 3f, 0.25f);
+        }
+
+        private static Material TownRoadAsphalt(string name, float tileMetres, float smoothness)
+        {
+            string texture = $"{FPSKitTownAssets.Out}/Textures/Town_{name}";
+            var albedo = AssetDatabase.LoadAssetAtPath<Texture2D>($"{texture}_Albedo.png");
+            var normal = AssetDatabase.LoadAssetAtPath<Texture2D>($"{texture}_Normal.png");
+            return FPSKitTownAssets.LitFromMaps($"{FPSKitTownAssets.MatFolder}/Town_{name}.mat",
+                albedo, normal, null, Color.white, Vector2.one / tileMetres, false, smoothness);
         }
 
         private static void BuildTownRoads(Transform root, int layer)

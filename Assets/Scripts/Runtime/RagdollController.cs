@@ -162,6 +162,9 @@ public class RagdollController : MonoBehaviour
         if (animator != null) animator.enabled = !active;
         if (mainCollider != null) mainCollider.enabled = !active;
         if (active && !_ignoringSelf) { IgnoreSelf(); _ignoringSelf = true; }
+        // The animator and IK write Transforms after the physics tick. Synchronize
+        // the last posed frame before the kinematic bodies become dynamic.
+        if (active) Physics.SyncTransforms();
 
         foreach (var bone in _bones)
         {
@@ -170,6 +173,7 @@ public class RagdollController : MonoBehaviour
             bone.isKinematic = !active;
             if (active)
             {
+                bone.useGravity = true;
                 // Steadier joints, and no explosive push-out: Unity's default lets two
                 // overlapping parts shove apart at any speed, which reads as a shiver.
                 bone.solverIterations = 12;
@@ -281,6 +285,7 @@ public class RagdollController : MonoBehaviour
         // drop to nothing in one frame, a snap of the arms as the fall began (FPSKitBlendAudit).
         _deathLayer = layer;
         _deathStart = Time.time;
+        animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
         if (_fadeFrom == null || _fadeFrom.Length != animator.layerCount) _fadeFrom = new float[animator.layerCount];
         for (int i = 0; i < animator.layerCount; i++) _fadeFrom[i] = animator.GetLayerWeight(i);
         animator.CrossFadeInFixedTime(state, DeathBlend, layer);
@@ -305,8 +310,9 @@ public class RagdollController : MonoBehaviour
             {
                 var b = _bones[i];
                 if (b == null) continue;
-                velocity[i] = (b.position - _lastPos[i]) / dt;
-                (b.rotation * Quaternion.Inverse(_lastRot[i])).ToAngleAxis(out float angle, out Vector3 axis);
+                var pose = b.transform;
+                velocity[i] = (pose.position - _lastPos[i]) / dt;
+                (pose.rotation * Quaternion.Inverse(_lastRot[i])).ToAngleAxis(out float angle, out Vector3 axis);
                 if (angle > 180f) angle -= 360f;
                 spin[i] = axis.sqrMagnitude > 0.5f ? axis * (angle * Mathf.Deg2Rad / dt) : Vector3.zero;
             }
@@ -316,8 +322,8 @@ public class RagdollController : MonoBehaviour
             {
                 var b = _bones[i];
                 if (b == null || b.isKinematic) continue;
-                b.linearVelocity = Vector3.ClampMagnitude(velocity[i], 6f);
-                b.angularVelocity = Vector3.ClampMagnitude(spin[i], 12f);
+                b.linearVelocity = Finite(velocity[i]) ? Vector3.ClampMagnitude(velocity[i], 6f) : Vector3.zero;
+                b.angularVelocity = Finite(spin[i]) ? Vector3.ClampMagnitude(spin[i], 12f) : Vector3.zero;
             }
             if (_settle != null) StopCoroutine(_settle);
             _settle = StartCoroutine(Settle());
@@ -327,9 +333,12 @@ public class RagdollController : MonoBehaviour
         for (int i = 0; i < _bones.Length; i++)
         {
             if (_bones[i] == null) continue;
-            _lastPos[i] = _bones[i].position;
-            _lastRot[i] = _bones[i].rotation;
+            _lastPos[i] = _bones[i].transform.position;
+            _lastRot[i] = _bones[i].transform.rotation;
         }
         _haveLast = true;
     }
+
+    static bool Finite(Vector3 value) =>
+        !float.IsNaN(value.sqrMagnitude) && !float.IsInfinity(value.sqrMagnitude);
 }

@@ -1,0 +1,32 @@
+{
+ "shop": "D_ShopHouse_cloth_a",
+ "owner": "Shree Ambika Cloth Store",
+ "objects": 21,
+ "triangles_lod0": 4488,
+ "triangles_lod1": 1960,
+ "draw_calls_as_built": 69,
+ "draw_calls_palette_merge": 21,
+ "unique_materials": 36,
+ "items": {
+  "bench_steel": 1,
+  "cloth_rack": 3,
+  "dress_form": 1,
+  "gaddi_bolster": 1,
+  "cash_tray": 1,
+  "ceiling_fan": 1,
+  "mcb_box": 1,
+  "photo_frame": 1,
+  "sign_board_shop": 1,
+  "sound_beacon": 1,
+  "stock_block_cloth": 1,
+  "switch_board": 1,
+  "tube_light": 2,
+  "wall_clock": 1,
+  "wall_print": 2,
+  "shop_counter_a": 1
+ },
+ "interactive": 4,
+ "mounted": 11,
+ "static_not_exported": 5,
+ "grouped_stock": 3
+}

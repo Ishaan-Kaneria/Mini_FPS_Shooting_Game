@@ -136,6 +136,8 @@ namespace FPSKit.EditorTools
             Lap("roads");
             BuildTownBuildings(root, layer, rng);
             Lap("buildings");
+            BuildTownSchool(root, layer);
+            Lap("school");
             BuildTownLandmarks(root, layer, rng);
             Lap("landmarks");
             BuildTownEdge(root, layer, rng);

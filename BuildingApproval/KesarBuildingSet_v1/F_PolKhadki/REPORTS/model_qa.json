@@ -1,0 +1,176 @@
+{
+ "extent_m": {
+  "x": [
+   -8.115,
+   8.115
+  ],
+  "y": [
+   -1.7,
+   20.115
+  ],
+  "z": [
+   0.0,
+   10.2
+  ]
+ },
+ "plot": [
+  -8.0,
+  0.0,
+  8.0,
+  20.0
+ ],
+ "outside_plot": [
+  "ST_tactile_strip_06"
+ ],
+ "scales_not_one": [],
+ "faces_checked": 4153,
+ "duplicate_faces": 0,
+ "zero_area_faces": 0,
+ "normal_rays": 4130,
+ "faces_starting_inside_or_flush_against_a_solid": 546,
+ "note_rays": "A first back-face hit within 0.3 m: a face flush against another part (frames in jambs, sunshades, furniture against walls) or inside an overlapping sub-part. Flipped faces are checked visually in RENDERS/QA_Backface_Culling_*.",
+ "faces_inside_or_flush_by_pair": [
+  [
+   "GF_Interior -> FF",
+   73
+  ],
+  [
+   "FF_Exterior -> RF",
+   67
+  ],
+  [
+   "FF_Exterior -> FF_Window",
+   66
+  ],
+  [
+   "GF_Exterior -> FF",
+   63
+  ],
+  [
+   "FF_Interior -> RF",
+   29
+  ],
+  [
+   "FF_Sunshade -> FF_Exterior",
+   21
+  ],
+  [
+   "FF_Rail_01 -> FF_Exterior",
+   16
+  ],
+  [
+   "FF_Rail_02 -> FF_Exterior",
+   16
+  ],
+  [
+   "FF_Rail_03 -> FF_Exterior",
+   16
+  ],
+  [
+   "GF_Exterior -> GF_Window",
+   12
+  ],
+  [
+   "GF_Exterior -> itself",
+   12
+  ],
+  [
+   "GF_Interior -> GF_Exterior",
+   12
+  ],
+  [
+   "ST_Entrance_and_Back -> itself",
+   12
+  ],
+  [
+   "FF_Window -> FF_Exterior",
+   9
+  ],
+  [
+   "Gate_street-court -> ST_Compound_Wall_and_Fence",
+   8
+  ],
+  [
+   "GF_Stair_gf_to -> GF_Exterior",
+   8
+  ],
+  [
+   "RF_Rail_05 -> RF",
+   8
+  ],
+  [
+   "GF_Stair_gf_to -> GF_Interior",
+   7
+  ],
+  [
+   "FF_clothes_line -> itself",
+   6
+  ],
+  [
+   "FF_Exterior -> FF_Interior",
+   6
+  ],
+  [
+   "FF_Window -> FF_Window",
+   6
+  ],
+  [
+   "GF_Exterior -> GF_Interior",
+   6
+  ],
+  [
+   "GF_Stair_gf_to -> GF",
+   6
+  ],
+  [
+   "RF -> RF_Mumty",
+   6
+  ],
+  [
+   "FF_Rail_06 -> FF_Exterior",
+   5
+  ],
+  [
+   "FF_Canopy_h1_tiles -> RF",
+   4
+  ],
+  [
+   "FF_Canopy_h3_tiles -> RF",
+   4
+  ],
+  [
+   "ST_Canopy -> itself",
+   4
+  ],
+  [
+   "FF_Exterior -> FF",
+   3
+  ],
+  [
+   "FF_Rail_04 -> FF_Interior",
+   3
+  ]
+ ],
+ "floating_or_sunk_objects": [],
+ "hinges": 27,
+ "leaves_parented_to_hinges": 27,
+ "collections": [
+  "00_Module_Library",
+  "01_Site",
+  "02_Foundation",
+  "03_Exterior_Walls",
+  "04_Interior_Walls",
+  "05_Doors",
+  "06_Windows",
+  "07_Roof",
+  "08_Floors",
+  "09_Staircases",
+  "10_Furniture",
+  "11_Gates_and_Fencing",
+  "12_Garden",
+  "13_Utilities",
+  "14_Collision_Preview",
+  "15_Review_Cameras",
+  "16_Context"
+ ]
+}

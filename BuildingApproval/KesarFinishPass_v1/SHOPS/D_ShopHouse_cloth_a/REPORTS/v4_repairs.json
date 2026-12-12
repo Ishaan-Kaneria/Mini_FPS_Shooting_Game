@@ -1,0 +1,406 @@
+{
+ "palette": {
+  "facade": "jaipur_rose",
+  "plinth": "porch_brick",
+  "bath": "bath_jade"
+ },
+ "palette_faces": {
+  "jaipur_rose": 209,
+  "roof_paver": 5,
+  "stair_kota": 142,
+  "porch_brick": 42
+ },
+ "wet_rooms_tiled": [
+  "wc_shop",
+  "bath_ff",
+  "bath_sf"
+ ],
+ "decor_moved": [],
+ "roof": [
+  [
+   "FF_clothes_line_20",
+   "folding stand, 4 slots, 4 garments"
+  ],
+  [
+   "FF_ac_unit_21",
+   "AC condenser"
+  ],
+  [
+   "RF_clothes_line_02",
+   "posts and lines, 15 slots, 3 garments"
+  ],
+  [
+   "RF_solar_rack_03",
+   "2 panel(s) at 15 deg"
+  ],
+  [
+   "RF_awg_unit_04",
+   "air-water unit"
+  ],
+  [
+   "RF_water_tank_05",
+   "blue tank"
+  ]
+ ],
+ "bath_kit": {
+  "tris": {
+   "toilet": 574,
+   "seat": 184,
+   "lid": 144,
+   "basin": 458,
+   "shower": 708,
+   "drain": 60
+  },
+  "total_tris": 2128,
+  "materials": [
+   "KIT_ceramic",
+   "KIT_chrome",
+   "KIT_enamel",
+   "KIT_hose",
+   "KIT_lamp_red",
+   "KIT_mirror",
+   "KIT_paint_white",
+   "KIT_plastic_green",
+   "KIT_plastic_red",
+   "KIT_rubber",
+   "KIT_seat",
+   "KIT_water"
+  ],
+  "n_materials": 12
+ },
+ "back_to_wall": [
+  {
+   "level": "gf",
+   "lib": "wc_western",
+   "was": [
+    2.55,
+    8.15,
+    180
+   ],
+   "now": [
+    2.55,
+    8.14,
+    -90
+   ],
+   "wall": "x1"
+  },
+  {
+   "level": "gf",
+   "lib": "basin_mirror_a",
+   "was": [
+    2.65,
+    7.0,
+    270
+   ],
+   "now": [
+    2.67,
+    7.11,
+    -90
+   ],
+   "wall": "x1"
+  },
+  {
+   "level": "gf",
+   "lib": "bench_steel",
+   "was": [
+    -1.95,
+    1.1,
+    0
+   ],
+   "now": [
+    -0.1,
+    1.1,
+    0
+   ],
+   "wall": "off the route"
+  },
+  {
+   "level": "ff",
+   "lib": "jhula",
+   "was": [
+    -1.9,
+    3.0,
+    0
+   ],
+   "now": [
+    -1.9,
+    2.56,
+    180
+   ],
+   "wall": "y0"
+  },
+  {
+   "level": "ff",
+   "lib": "sofa_3seat",
+   "was": [
+    -2.45,
+    4.6,
+    270
+   ],
+   "now": [
+    -2.41,
+    4.6,
+    90
+   ],
+   "wall": "x0"
+  },
+  {
+   "level": "ff",
+   "lib": "wc_western",
+   "was": [
+    2.55,
+    8.15,
+    180
+   ],
+   "now": [
+    2.55,
+    8.14,
+    -90
+   ],
+   "wall": "x1"
+  },
+  {
+   "level": "ff",
+   "lib": "basin_mirror_a",
+   "was": [
+    2.65,
+    7.0,
+    270
+   ],
+   "now": [
+    2.67,
+    7.11,
+    -90
+   ],
+   "wall": "x1"
+  },
+  {
+   "level": "ff",
+   "lib": "coffee_table",
+   "was": [
+    -1.45,
+    4.6,
+    90
+   ],
+   "now": [
+    -1.45,
+    4.45,
+    90
+   ],
+   "wall": "off the route"
+  },
+  {
+   "level": "sf",
+   "lib": "bed_double",
+   "was": [
+    -1.75,
+    4.94
+   ],
+   "now": [
+    -1.75,
+    4.94
+   ],
+   "wall": "queen 1.50 m overall (room 2.23 m clear)"
+  },
+  {
+   "level": "sf",
+   "lib": "bed_double",
+   "was": [
+    -1.75,
+    4.94,
+    0
+   ],
+   "now": [
+    -1.41,
+    4.92,
+    0
+   ],
+   "wall": "y1"
+  },
+  {
+   "level": "sf",
+   "lib": "almirah_steel",
+   "was": [
+    -2.58,
+    2.85,
+    270
+   ],
+   "now": [
+    -2.57,
+    2.85,
+    90
+   ],
+   "wall": "x0"
+  },
+  {
+   "level": "sf",
+   "lib": "bed_double",
+   "was": [
+    -1.8,
+    9.88
+   ],
+   "now": [
+    -1.8,
+    9.88
+   ],
+   "wall": "queen 1.50 m overall (room 2.23 m clear)"
+  },
+  {
+   "level": "sf",
+   "lib": "bed_double",
+   "was": [
+    -1.8,
+    9.88,
+    180
+   ],
+   "now": [
+    -2.13,
+    9.87,
+    0
+   ],
+   "wall": "y1"
+  },
+  {
+   "level": "sf",
+   "lib": "wc_western",
+   "was": [
+    2.55,
+    8.15,
+    180
+   ],
+   "now": [
+    2.55,
+    8.14,
+    -90
+   ],
+   "wall": "x1"
+  },
+  {
+   "level": "sf",
+   "lib": "basin_mirror_a",
+   "was": [
+    2.65,
+    7.0,
+    270
+   ],
+   "now": [
+    2.67,
+    7.11,
+    -90
+   ],
+   "wall": "x1"
+  }
+ ],
+ "bed_clearance": [
+  {
+   "level": "sf",
+   "room": "bed1",
+   "bed": 0,
+   "was": [
+    [
+     -1.4124999999999999,
+     4.922499999999999
+    ],
+    0
+   ],
+   "now_at": [
+    -2.13,
+    4.927,
+    0
+   ],
+   "measured": [
+    0.723,
+    0.005,
+    2.002
+   ],
+   "reach_was": [
+    false,
+    false,
+    true
+   ],
+   "now": [
+    0.005,
+    0.722,
+    2.006
+   ],
+   "reach": [
+    false,
+    true,
+    true
+   ],
+   "action": "head on y1, slid"
+  },
+  {
+   "level": "sf",
+   "room": "bed2",
+   "bed": 2,
+   "at": [
+    -2.13,
+    9.865
+   ],
+   "rot": 0,
+   "measured": [
+    0.005,
+    0.722,
+    1.635
+   ],
+   "reach": [
+    false,
+    true,
+    true
+   ],
+   "action": "kept (approved placement passes)"
+  }
+ ],
+ "cabinet_approach": [
+  {
+   "level": "gf",
+   "room": "hall",
+   "to_room": "otla",
+   "piece": "shoe_cabinet",
+   "was": [
+    [
+     0.83,
+     2.15
+    ],
+    90
+   ],
+   "now": [
+    [
+     2.7,
+     1.268
+    ],
+    270
+   ],
+   "wall": "x1",
+   "blocked_by": 1,
+   "action": "moved: 0.85 m approach clear of pieces and open door leaves"
+  }
+ ],
+ "cabinets": [
+  {
+   "piece": "GF_shoe_cabinet_02",
+   "kind": "shoe_cabinet",
+   "doors": 2
+  },
+  {
+   "piece": "FF_fridge_single_14",
+   "kind": "fridge",
+   "doors": 2
+  },
+  {
+   "piece": "SF_almirah_steel_02",
+   "kind": "almirah_steel",
+   "doors": 2
+  }
+ ],
+ "lifted_cloth": {
+  "LIB_bed_double_30": 122
+ },
+ "trade_fixes": [
+  {
+   "level": "gf",
+   "sacks": "cartons"
+  }
+ ]
+}

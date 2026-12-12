@@ -1,0 +1,58 @@
+[
+  {
+    "id": "PEOPLE-001",
+    "revision": 1,
+    "status": "confirmed",
+    "delivery": "unverified",
+    "when": "Generate a household",
+    "rule": "Assign 3–7 persistent residents to each occupied home. Each person has an identity and home address independent of appearance.",
+    "parameters": {
+      "minimum": 3,
+      "maximum": 7
+    },
+    "example": "Returning to house 100 restores the same household."
+  },
+  {
+    "id": "PEOPLE-002",
+    "revision": 1,
+    "status": "confirmed",
+    "delivery": "unverified",
+    "when": "Create a civilian appearance",
+    "rule": "Start with two male and two female base models. Keep their recognizable faces and fit interchangeable clothing to those models.",
+    "parameters": {
+      "male_models": 2,
+      "female_models": 2
+    },
+    "example": "Two people sharing a base model can wear different outfits and keep separate identities."
+  },
+  {
+    "id": "PEOPLE-003",
+    "revision": 1,
+    "status": "confirmed",
+    "delivery": "unverified",
+    "when": "A resident buys clothes or goods",
+    "rule": "Residents can buy items for themselves and wear owned clothing.",
+    "parameters": {},
+    "example": "Buying and changing a shirt preserves the buyer’s identity, job and household."
+  },
+  {
+    "id": "PEOPLE-004",
+    "revision": 1,
+    "status": "confirmed",
+    "delivery": "unverified",
+    "when": "A resident starts or finishes an activity",
+    "rule": "Use an individual ordered daily routine. Examples include waking, brushing, commuting, working, returning and sleeping. Other routines include laundry, shopping and talking with neighbours.",
+    "parameters": {},
+    "example": "A worker returns to their assigned home at night. Household members can have different routines."
+  },
+  {
+    "id": "PEOPLE-005",
+    "revision": 1,
+    "status": "confirmed",
+    "delivery": "unverified",
+    "when": "A schedule allows an optional errand",
+    "rule": "Choose occasional destinations using personal visit history. Grocery visits may cluster on consecutive days and then pause. A photocopy-shop visit can be much rarer.",
+    "parameters": {},
+    "example": "The same resident can visit a grocery twice in two days and skip the next two. A 15–20 day photocopy interval is an example."
+  }
+]

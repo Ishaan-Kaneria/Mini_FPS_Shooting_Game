@@ -1,0 +1,76 @@
+{
+ "checks": [
+  {
+   "id": "v5f_sign_chai_a_pay",
+   "building": "D_ShopHouse_chai_a",
+   "at": [
+    -0.25,
+    4.35,
+    0.45
+   ],
+   "yaw": 90,
+   "pitch": 26,
+   "title": "Chai A: SELF-CHECKOUT plate and rate board from the payment position"
+  },
+  {
+   "id": "v5f_sign_chai_a_approach",
+   "building": "D_ShopHouse_chai_a",
+   "at": [
+    -1.5,
+    2.6,
+    0.45
+   ],
+   "yaw": 49.4,
+   "pitch": 11,
+   "title": "Chai A: SELF-CHECKOUT plate and rate board from the customer approach"
+  },
+  {
+   "id": "v5f_sign_chai_b_pay",
+   "building": "D_ShopHouse_chai_b",
+   "at": [
+    -0.25,
+    4.35,
+    0.45
+   ],
+   "yaw": 90,
+   "pitch": 26,
+   "title": "Chai B: SELF-CHECKOUT plate and rate board from the payment position"
+  },
+  {
+   "id": "v5f_sign_chai_b_approach",
+   "building": "D_ShopHouse_chai_b",
+   "at": [
+    -1.5,
+    2.6,
+    0.45
+   ],
+   "yaw": 49.4,
+   "pitch": 11,
+   "title": "Chai B: SELF-CHECKOUT plate and rate board from the customer approach"
+  },
+  {
+   "id": "v5f_sign_stationery_a_pay",
+   "building": "D_ShopHouse_stationery_a",
+   "at": [
+    -0.25,
+    4.35,
+    0.45
+   ],
+   "yaw": 90,
+   "pitch": 26,
+   "title": "Stationery: SELF-CHECKOUT plate and rate board from the payment position"
+  },
+  {
+   "id": "v5f_sign_stationery_a_approach",
+   "building": "D_ShopHouse_stationery_a",
+   "at": [
+    -1.5,
+    2.6,
+    0.45
+   ],
+   "yaw": 49.4,
+   "pitch": 11,
+   "title": "Stationery: SELF-CHECKOUT plate and rate board from the customer approach"
+  }
+ ]
+}

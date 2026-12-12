@@ -1,0 +1,322 @@
+{
+ "building": "Kesar Two-Bed House (home: Young IT couple (flagship home))",
+ "per_category": {
+  "structure": {
+   "triangles": 12338,
+   "vertices": 10436,
+   "objects": 134
+  },
+  "furniture": {
+   "triangles": 14802,
+   "vertices": 12360,
+   "objects": 68
+  },
+  "vegetation": {
+   "triangles": 1374,
+   "vertices": 773,
+   "objects": 5
+  }
+ },
+ "per_collection": {
+  "01_Site": {
+   "triangles": 308,
+   "vertices": 212,
+   "objects": 1
+  },
+  "02_Foundation": {
+   "triangles": 128,
+   "vertices": 108,
+   "objects": 2
+  },
+  "03_Exterior_Walls": {
+   "triangles": 748,
+   "vertices": 576,
+   "objects": 3
+  },
+  "04_Interior_Walls": {
+   "triangles": 274,
+   "vertices": 268,
+   "objects": 2
+  },
+  "05_Doors": {
+   "triangles": 1204,
+   "vertices": 1008,
+   "objects": 14
+  },
+  "06_Windows": {
+   "triangles": 1366,
+   "vertices": 1004,
+   "objects": 32
+  },
+  "07_Roof": {
+   "triangles": 226,
+   "vertices": 186,
+   "objects": 5
+  },
+  "07_Roof_Equipment": {
+   "triangles": 2430,
+   "vertices": 2329,
+   "objects": 5
+  },
+  "08_Floors": {
+   "triangles": 424,
+   "vertices": 797,
+   "objects": 15
+  },
+  "09_Staircases": {
+   "triangles": 576,
+   "vertices": 550,
+   "objects": 7
+  },
+  "11_Gates_and_Fencing": {
+   "triangles": 1050,
+   "vertices": 972,
+   "objects": 12
+  },
+  "13_Utilities": {
+   "triangles": 3604,
+   "vertices": 2426,
+   "objects": 36
+  },
+  "10_Furniture": {
+   "triangles": 14802,
+   "vertices": 12360,
+   "objects": 68
+  },
+  "12_Garden": {
+   "triangles": 1374,
+   "vertices": 773,
+   "objects": 5
+  }
+ },
+ "per_level_triangles": {
+  "gf": 11952,
+  "ff": 7270,
+  "roof": 3834,
+  "site": 5242,
+  "none": 216
+ },
+ "total": {
+  "triangles": 28514,
+  "vertices": 23569,
+  "objects": 207
+ },
+ "context_not_counted": {
+  "triangles": 82,
+  "what": "ground, neighbour massing, scale car"
+ },
+ "materials_used": [
+  "FIN_basalt_plinth",
+  "FIN_bath_pearl",
+  "FIN_blue_courtyard",
+  "FIN_graphite_mosaic",
+  "FIN_laundry_stripe",
+  "FIN_roof_paver",
+  "FIN_saffron_ribbon",
+  "FIN_stair_kota",
+  "FIN_travertine",
+  "FIN_washroom_floor",
+  "KIT_CAB_chrome",
+  "KIT_CAB_fridge",
+  "KIT_CAB_gasket",
+  "KIT_CAB_liner",
+  "KIT_CAB_steel",
+  "KIT_CAB_steel_in",
+  "KIT_CAB_wood",
+  "KIT_CAB_wood_in",
+  "KIT_ac_body",
+  "KIT_alu",
+  "KIT_awg_body",
+  "KIT_brick_plinth",
+  "KIT_cable",
+  "KIT_ceramic",
+  "KIT_chrome",
+  "KIT_cloth_grey",
+  "KIT_cloth_indigo",
+  "KIT_cloth_maroon",
+  "KIT_cloth_saffron",
+  "KIT_cloth_sky",
+  "KIT_cloth_yellow",
+  "KIT_enamel",
+  "KIT_grille_dark",
+  "KIT_hem_grey",
+  "KIT_hem_indigo",
+  "KIT_hem_maroon",
+  "KIT_hem_saffron",
+  "KIT_hem_sky",
+  "KIT_hem_yellow",
+  "KIT_hose",
+  "KIT_insulation",
+  "KIT_junction",
+  "KIT_lamp_red",
+  "KIT_led_teal",
+  "KIT_mirror",
+  "KIT_nylon",
+  "KIT_paint_white",
+  "KIT_peg_grey",
+  "KIT_peg_indigo",
+  "KIT_peg_maroon",
+  "KIT_peg_saffron",
+  "KIT_peg_sky",
+  "KIT_peg_yellow",
+  "KIT_plastic_green",
+  "KIT_plastic_red",
+  "KIT_pv_cells",
+  "KIT_pv_grid",
+  "KIT_pvc_grey",
+  "KIT_rubber",
+  "KIT_seat",
+  "KIT_steel_post",
+  "KIT_steel_stand",
+  "KIT_tank_white",
+  "KIT_water",
+  "LIB_clay_terracotta_w0",
+  "LIB_dhurrie_blue_dhurrie_w0",
+  "LIB_fabric_cotton_beige_w0",
+  "LIB_fabric_cotton_grey_w0",
+  "LIB_fabric_cotton_maroon_w0",
+  "LIB_fabric_cotton_maroon_w3",
+  "LIB_palette",
+  "LIB_print_plain_white_w0",
+  "LIB_quilt_ticking_w0",
+  "LIB_rope_jute_w0",
+  "LIB_set_almirah_grey_w0",
+  "LIB_set_almirah_grey_w2",
+  "LIB_set_bin_blue_w2",
+  "LIB_set_bin_green_w2",
+  "LIB_set_black_rubber_w0",
+  "LIB_set_brass_w0",
+  "LIB_set_cloth_cream_w0",
+  "LIB_set_concrete_w3",
+  "LIB_set_glass_clear_w0",
+  "LIB_set_granite_black_w1",
+  "LIB_set_home_light_aqua_w0",
+  "LIB_set_home_tile_cream_w0",
+  "LIB_set_home_warm_white_w0",
+  "LIB_set_kota_stone_w0",
+  "LIB_set_leaf_dark_w0",
+  "LIB_set_leaf_green_w0",
+  "LIB_set_plaster_shelf_w1",
+  "LIB_set_plastic_blue_w0",
+  "LIB_set_plastic_white_w0",
+  "LIB_set_plastic_white_w1",
+  "LIB_set_screen_teal_w0",
+  "LIB_set_sign_red_w3",
+  "LIB_set_steel_dark_w0",
+  "LIB_set_steel_dark_w3",
+  "LIB_set_steel_dark_w5",
+  "LIB_set_steel_w0",
+  "LIB_set_steel_w3",
+  "LIB_set_steel_w5",
+  "LIB_set_tactile_yellow_w3",
+  "LIB_set_tea_brown_w0",
+  "LIB_set_tile_white_w1",
+  "LIB_spines_cotton_maroon_w0",
+  "LIB_stitch_cotton_grey_w0",
+  "LIB_wood_mango_natural_w3",
+  "LIB_wood_sheesham_honey_w0",
+  "LIB_wood_sheesham_honey_w3",
+  "LIB_wood_sheesham_teak_w0",
+  "LIB_wood_sheesham_teak_w3",
+  "LIB_wood_sheesham_walnut_w0",
+  "M_accent",
+  "M_creeper",
+  "M_floor",
+  "M_floor_wet",
+  "M_foliage",
+  "M_glass",
+  "M_jali",
+  "M_metal",
+  "M_pergola",
+  "M_plaster_ext",
+  "M_plaster_int",
+  "M_plinth",
+  "M_slab_edge",
+  "M_solar",
+  "M_stair_nosing",
+  "M_steel",
+  "M_stone",
+  "M_terrace",
+  "M_trunk",
+  "M_wood_light"
+ ],
+ "materials": 133,
+ "draw_calls_estimate": {
+  "static_merged_by_material": 130,
+  "door_and_gate_leaves": 62,
+  "total": 192,
+  "note": "after merging all static meshes by material; each door or gate leaf stays a separate object"
+ },
+ "instancing": {
+  "shared_meshes": 34,
+  "instances": 88,
+  "top": [
+   [
+    "LIB_door_01",
+    7
+   ],
+   [
+    "LIB_dining_chair_19",
+    6
+   ],
+   [
+    "MOD_Grille_0.90x0.60",
+    4
+   ],
+   [
+    "MOD_Grille_0.94x0.60",
+    4
+   ],
+   [
+    "LIB_planter_pot_07",
+    4
+   ],
+   [
+    "LIB_door_00",
+    3
+   ],
+   [
+    "KIT_toilet",
+    3
+   ],
+   [
+    "KIT_toilet_seat",
+    3
+   ],
+   [
+    "KIT_toilet_lid",
+    3
+   ],
+   [
+    "KIT_basin",
+    3
+   ],
+   [
+    "LIB_door_02",
+    2
+   ],
+   [
+    "MOD_Sunshade_1.80",
+    2
+   ],
+   [
+    "MOD_Window_window_0.25x1.20",
+    2
+   ],
+   [
+    "MOD_Window_window_1.50x1.20",
+    2
+   ],
+   [
+    "MOD_Window_vent_0.60x0.60",
+    2
+   ]
+  ]
+ },
+ "collision_preview": {
+  "boxes": 311,
+  "ramps": 4,
+  "triangles": 3714
+ },
+ "budget_target": "see REPORTS/budget.md"
+}

@@ -1,0 +1,192 @@
+{
+ "id": "B_home_teacher",
+ "label": "Retired teacher and spouse, grandchild visiting",
+ "base": "BuildingApproval/KesarBuildingSet_v1/B_TwoBedHouse",
+ "household": {
+  "members": "a retired school teacher, her husband, a grandchild for the holidays",
+  "occupation": "retired teacher",
+  "income": "middle",
+  "taste": "mixed, books",
+  "wear": 0.35,
+  "tier": "moderate",
+  "age": "one generation"
+ },
+ "types": {
+  "sofa3": {
+   "params": {
+    "wood": "sheesham_honey",
+    "fabric": "cotton_green",
+    "wear": 0.35
+   }
+  },
+  "armchair": {
+   "params": {
+    "wood": "sheesham_honey",
+    "fabric": "cotton_green",
+    "wear": 0.35
+   }
+  },
+  "rug": {
+   "params": {
+    "colour": "blue_dhurrie"
+   }
+  }
+ },
+ "props": [
+  {
+   "level": "gf",
+   "on": "counter_w",
+   "n": 0,
+   "lib": "induction_hob",
+   "dx": -0.7,
+   "dy": 0.02
+  },
+  {
+   "level": "gf",
+   "on": "counter_w",
+   "n": 0,
+   "lib": "pressure_cooker",
+   "dx": 0.0,
+   "dy": 0.05
+  },
+  {
+   "level": "gf",
+   "on": "counter_w",
+   "n": 0,
+   "lib": "masala_dabba",
+   "dx": 0.45,
+   "dy": 0.0
+  },
+  {
+   "level": "gf",
+   "on": "counter_n",
+   "n": 0,
+   "lib": "water_purifier",
+   "dx": 0.75,
+   "dy": 0.12
+  },
+  {
+   "level": "gf",
+   "on": "counter_n",
+   "n": 0,
+   "lib": "steel_utensil_stack",
+   "dx": -0.7,
+   "dy": 0.05
+  },
+  {
+   "level": "gf",
+   "on": "coffee_table",
+   "n": 0,
+   "lib": "books_stack",
+   "dx": -0.25,
+   "dy": 0.0,
+   "lib_params": {
+    "variant": 2
+   }
+  },
+  {
+   "level": "gf",
+   "on": "coffee_table",
+   "n": 0,
+   "lib": "books_stack",
+   "dx": 0.25,
+   "dy": 0.0,
+   "lib_params": {
+    "variant": 3
+   }
+  },
+  {
+   "level": "gf",
+   "on": "nightstand",
+   "n": 0,
+   "lib": "radio_old",
+   "dx": 0.0,
+   "dy": 0.0
+  },
+  {
+   "level": "gf",
+   "on": "shoe_cabinet",
+   "n": 0,
+   "lib": "charge_dock",
+   "dx": -0.2,
+   "dy": 0.0
+  },
+  {
+   "level": "gf",
+   "on": "shoe_cabinet",
+   "n": 0,
+   "lib": "voice_hub",
+   "dx": 0.27,
+   "dy": 0.0
+  },
+  {
+   "level": "gf",
+   "on": "dining_table",
+   "n": 0,
+   "lib": "water_bottle_steel",
+   "dx": 0.4,
+   "dy": 0.1
+  },
+  {
+   "level": "gf",
+   "on": "wardrobe",
+   "n": 0,
+   "lib": "steel_trunk",
+   "dx": 0.0,
+   "dy": 0.0
+  },
+  {
+   "level": "ff",
+   "on": "desk",
+   "n": 0,
+   "lib": "books_stack",
+   "dx": -0.3,
+   "dy": 0.05,
+   "lib_params": {
+    "variant": 4
+   }
+  },
+  {
+   "level": "ff",
+   "on": "desk",
+   "n": 0,
+   "lib": "school_bag",
+   "dx": 0.35,
+   "dy": 0.1
+  }
+ ],
+ "finishes": [
+  {
+   "level": "gf",
+   "room": "living",
+   "wall": "home_sage",
+   "dado": "home_sage",
+   "dado_h": 0.1,
+   "skirting": "kota_stone"
+  },
+  {
+   "level": "gf",
+   "room": "kitchen",
+   "wall": "home_cream",
+   "dado": "home_tile_cream",
+   "dado_h": 1.5,
+   "skirting": "kota_stone"
+  },
+  {
+   "level": "gf",
+   "room": "bed1",
+   "wall": "home_soft_peach",
+   "dado": "home_soft_peach",
+   "dado_h": 0.1,
+   "skirting": "kota_stone"
+  },
+  {
+   "level": "ff",
+   "room": "bed2",
+   "wall": "home_pistachio",
+   "dado": "home_pistachio",
+   "dado_h": 0.1,
+   "skirting": "kota_stone"
+  }
+ ]
+}

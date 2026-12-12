@@ -1693,6 +1693,24 @@ public class EnemyBody : MonoBehaviour
     void UpdateSidearm()
     {
         _needSidearm = false;
+        if (_pistolHand != 0 && _wounds != null && _wounds.Disarmed)
+        {
+            var dropped = pistol;
+            pistol = null;
+            _pistolHand = 0;
+            _drawn = false;
+            _wounds.Sidearm = false;
+            if (_motor != null) _motor.PistolHand = 0;
+            if (dropped != null)
+            {
+                dropped.SetParent(null, true);
+                var body = dropped.gameObject.AddComponent<Rigidbody>();
+                body.mass = 0.8f;
+                var collider = dropped.gameObject.AddComponent<BoxCollider>();
+                collider.size = new Vector3(0.05f, 0.12f, 0.22f);
+                Destroy(dropped.gameObject, 30f);
+            }
+        }
         if (!Rigged || pistol == null || _wounds == null || _pistolHand != 0) return;
         if (_ai != null && _ai.ThroatOpen) return;     // both hands are on his throat
         bool rightGone = _wounds.AtLeast(BodyPart.RightArm, EnemyWounds.LimbState.Crippled);

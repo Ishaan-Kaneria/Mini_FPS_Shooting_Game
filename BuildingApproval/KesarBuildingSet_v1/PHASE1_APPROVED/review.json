@@ -1,0 +1,507 @@
+{
+ "kicker": "Kesar  /  Building approval  /  Set v1, Phase 1 of 9",
+ "title": "Kesar Building Set v1: six more building types for Kesar",
+ "subtitle": "Real Gujarati and Indian buildings studied for entrances, gates, otlas, courts, stairs, terraces, shops below homes, service access and interiors; six original layouts proposed from them and checked against the player and NPC sizes and the Gujarat CGDCR 2017. **Nothing is modelled yet.**",
+ "banner": "**Checkpoint 1: your approval is needed before any Blender modelling.** Open questions are in section 8 of the proposal. Dimensions are marked C (confirmed), S (scaled from a drawing) or E (estimated). Reference images belong to their architects and photographers: private design review only.",
+ "galleries": [
+  {
+   "heading": "The set at one scale",
+   "note": "Ground floors (top) and street massing (bottom) of B-G.",
+   "images": [
+    {
+     "path": "PLANS/00_lineup.png",
+     "caption": "Line-up",
+     "credit": "Original schematic"
+    }
+   ]
+  },
+  {
+   "heading": "Proposed: Kesar Two-Bed House",
+   "note": "A smaller detached family house (the two-bedroom type held back from the bungalow): street of the Family Home neighbourhood. Fully explorable; owned or rented by NPC families or the player later.",
+   "images": [
+    {
+     "path": "B_TwoBedHouse/PLANS/01_site.png",
+     "caption": "01 site",
+     "credit": "Original schematic (this project)"
+    },
+    {
+     "path": "B_TwoBedHouse/PLANS/02_gf.png",
+     "caption": "02 gf",
+     "credit": "Original schematic (this project)"
+    },
+    {
+     "path": "B_TwoBedHouse/PLANS/03_ff.png",
+     "caption": "03 ff",
+     "credit": "Original schematic (this project)"
+    },
+    {
+     "path": "B_TwoBedHouse/PLANS/04_roof.png",
+     "caption": "04 roof",
+     "credit": "Original schematic (this project)"
+    },
+    {
+     "path": "B_TwoBedHouse/PLANS/section.png",
+     "caption": "section",
+     "credit": "Original schematic (this project)"
+    }
+   ]
+  },
+  {
+   "heading": "Proposed: Kesar Row Houses",
+   "note": "A terrace of four attached two-bedroom houses for the Row houses district by the Solar Yard: the cheapest way to fill a street with homes that can still be entered. Units mirror in pairs: units 1+2 and 3+4 share one 1.6 m light court on their party wall, units 2+3 have their stairs back to back.",
+   "images": [
+    {
+     "path": "C_RowHouses/PLANS/01_site.png",
+     "caption": "01 site",
+     "credit": "Original schematic (this project)"
+    },
+    {
+     "path": "C_RowHouses/PLANS/02_gf.png",
+     "caption": "02 gf",
+     "credit": "Original schematic (this project)"
+    },
+    {
+     "path": "C_RowHouses/PLANS/03_ff.png",
+     "caption": "03 ff",
+     "credit": "Original schematic (this project)"
+    },
+    {
+     "path": "C_RowHouses/PLANS/04_roof.png",
+     "caption": "04 roof",
+     "credit": "Original schematic (this project)"
+    },
+    {
+     "path": "C_RowHouses/PLANS/section.png",
+     "caption": "section",
+     "credit": "Original schematic (this project)"
+    }
+   ]
+  },
+  {
+   "heading": "Proposed: Kesar Shop-House (dukaan below, ghar above)",
+   "note": "A narrow attached shop with the owner's home above, the unit that lines the Spice Arcade and Scrap shops streets. Separate shop and home doors; goods and bins through a back lane.",
+   "images": [
+    {
+     "path": "D_ShopHouse/PLANS/01_site.png",
+     "caption": "01 site",
+     "credit": "Original schematic (this project)"
+    },
+    {
+     "path": "D_ShopHouse/PLANS/02_gf.png",
+     "caption": "02 gf",
+     "credit": "Original schematic (this project)"
+    },
+    {
+     "path": "D_ShopHouse/PLANS/03_ff.png",
+     "caption": "03 ff",
+     "credit": "Original schematic (this project)"
+    },
+    {
+     "path": "D_ShopHouse/PLANS/04_sf.png",
+     "caption": "04 sf",
+     "credit": "Original schematic (this project)"
+    },
+    {
+     "path": "D_ShopHouse/PLANS/05_roof.png",
+     "caption": "05 roof",
+     "credit": "Original schematic (this project)"
+    },
+    {
+     "path": "D_ShopHouse/PLANS/section.png",
+     "caption": "section",
+     "credit": "Original schematic (this project)"
+    }
+   ]
+  },
+  {
+   "heading": "Proposed: Kesar Arcade Block (shops below, flats above)",
+   "note": "A G+2 block on the main bazaar: four shops behind a public arcade, a residents' lobby and stair, two two-bedroom flats per floor, a shared roof terrace and a service yard. Gives Kesar's centre its continuous covered shopfront and many NPC homes in one asset.",
+   "images": [
+    {
+     "path": "E_ArcadeBlock/PLANS/01_site.png",
+     "caption": "01 site",
+     "credit": "Original schematic (this project)"
+    },
+    {
+     "path": "E_ArcadeBlock/PLANS/02_gf.png",
+     "caption": "02 gf",
+     "credit": "Original schematic (this project)"
+    },
+    {
+     "path": "E_ArcadeBlock/PLANS/03_ff.png",
+     "caption": "03 ff",
+     "credit": "Original schematic (this project)"
+    },
+    {
+     "path": "E_ArcadeBlock/PLANS/04_sf.png",
+     "caption": "04 sf",
+     "credit": "Original schematic (this project)"
+    },
+    {
+     "path": "E_ArcadeBlock/PLANS/05_roof.png",
+     "caption": "05 roof",
+     "credit": "Original schematic (this project)"
+    },
+    {
+     "path": "E_ArcadeBlock/PLANS/section.png",
+     "caption": "section",
+     "credit": "Original schematic (this project)"
+    }
+   ]
+  },
+  {
+   "heading": "Proposed: Kesar Pol Khadki (three pol houses round a gated court)",
+   "note": "The old core round the Old Stepwell: a lane gate (khadki) into a small shared court with a bird feeder (chabutro) and a hand pump, and three narrow, deep pol houses on it, each following the otla - entry - chowk - parsal - ordo sequence, with an open roof terrace (agashi) at the back and tiled pitched roofs at the front.",
+   "images": [
+    {
+     "path": "F_PolKhadki/PLANS/01_site.png",
+     "caption": "01 site",
+     "credit": "Original schematic (this project)"
+    },
+    {
+     "path": "F_PolKhadki/PLANS/02_gf.png",
+     "caption": "02 gf",
+     "credit": "Original schematic (this project)"
+    },
+    {
+     "path": "F_PolKhadki/PLANS/03_ff.png",
+     "caption": "03 ff",
+     "credit": "Original schematic (this project)"
+    },
+    {
+     "path": "F_PolKhadki/PLANS/04_roof.png",
+     "caption": "04 roof",
+     "credit": "Original schematic (this project)"
+    },
+    {
+     "path": "F_PolKhadki/PLANS/section.png",
+     "caption": "section",
+     "credit": "Original schematic (this project)"
+    }
+   ]
+  },
+  {
+   "heading": "Proposed: Kesar Mill Chawl (workers' tenement round a court)",
+   "note": "Two G+2 bars of one-room homes facing each other across a long shared court, galleries along the court, a stair at the end of each bar, a shared wash and toilet block and a common roof: the Mill tenements of south-west Kesar, home to the city's poorest NPCs (36 homes).",
+   "images": [
+    {
+     "path": "G_MillChawl/PLANS/01_site.png",
+     "caption": "01 site",
+     "credit": "Original schematic (this project)"
+    },
+    {
+     "path": "G_MillChawl/PLANS/02_gf.png",
+     "caption": "02 gf",
+     "credit": "Original schematic (this project)"
+    },
+    {
+     "path": "G_MillChawl/PLANS/03_ff.png",
+     "caption": "03 ff",
+     "credit": "Original schematic (this project)"
+    },
+    {
+     "path": "G_MillChawl/PLANS/04_sf.png",
+     "caption": "04 sf",
+     "credit": "Original schematic (this project)"
+    },
+    {
+     "path": "G_MillChawl/PLANS/05_roof.png",
+     "caption": "05 roof",
+     "credit": "Original schematic (this project)"
+    },
+    {
+     "path": "G_MillChawl/PLANS/section.png",
+     "caption": "section",
+     "credit": "Original schematic (this project)"
+    }
+   ]
+  },
+  {
+   "heading": "Reference: Linear House, Mandvi, Kutch (Gujarat)",
+   "note": "Gujarat live-work shop-house: jewellery shop at the street front on steps, home behind and above, rear court and spiral stair. Scaled inner width about 4.0 m (published 3 m: conflict). Private review only; not for use in the game.",
+   "images": [
+    {
+     "path": "REFERENCES/01_Linear_House_Mandvi/photo_the-linear-house-the-company-of-design_11.jpg",
+     "caption": "Photo: the linear house the company of design_11",
+     "credit": "The Company of Design; photographs Ishita Sitwala, Samarth Pachchigar, via ArchDaily"
+    },
+    {
+     "path": "REFERENCES/01_Linear_House_Mandvi/photo_the-linear-house-the-company-of-design_14.jpg",
+     "caption": "Photo: the linear house the company of design_14",
+     "credit": "The Company of Design; photographs Ishita Sitwala, Samarth Pachchigar, via ArchDaily"
+    },
+    {
+     "path": "REFERENCES/01_Linear_House_Mandvi/photo_the-linear-house-the-company-of-design_5.jpg",
+     "caption": "Photo: the linear house the company of design_5",
+     "credit": "The Company of Design; photographs Ishita Sitwala, Samarth Pachchigar, via ArchDaily"
+    },
+    {
+     "path": "REFERENCES/01_Linear_House_Mandvi/dwg_first-floor-plan-1.jpg",
+     "caption": "Drawing: first floor plan 1",
+     "credit": "The Company of Design; photographs Ishita Sitwala, Samarth Pachchigar, via ArchDaily"
+    },
+    {
+     "path": "REFERENCES/01_Linear_House_Mandvi/dwg_ground-floor-plan-2.jpg",
+     "caption": "Drawing: ground floor plan 2",
+     "credit": "The Company of Design; photographs Ishita Sitwala, Samarth Pachchigar, via ArchDaily"
+    },
+    {
+     "path": "REFERENCES/01_Linear_House_Mandvi/dwg_isometric-3.jpg",
+     "caption": "Drawing: isometric 3",
+     "credit": "The Company of Design; photographs Ishita Sitwala, Samarth Pachchigar, via ArchDaily"
+    }
+   ]
+  },
+  {
+   "heading": "Reference: Compact House, Belagavi (Karnataka)",
+   "note": "6 x 9 m market plot: shop on the ground floor, a separate street door and stair for the homes above. Private review only; not for use in the game.",
+   "images": [
+    {
+     "path": "REFERENCES/02_Compact_House_shops/photo_compact-house-rahul-pudale-design_1.jpg",
+     "caption": "Photo: compact house rahul pudale design_1",
+     "credit": "Rahul Pudale Design; photographs Atik Bheda, via ArchDaily"
+    },
+    {
+     "path": "REFERENCES/02_Compact_House_shops/photo_compact-house-rahul-pudale-design_13.jpg",
+     "caption": "Photo: compact house rahul pudale design_13",
+     "credit": "Rahul Pudale Design; photographs Atik Bheda, via ArchDaily"
+    },
+    {
+     "path": "REFERENCES/02_Compact_House_shops/photo_compact-house-rahul-pudale-design_4.jpg",
+     "caption": "Photo: compact house rahul pudale design_4",
+     "credit": "Rahul Pudale Design; photographs Atik Bheda, via ArchDaily"
+    },
+    {
+     "path": "REFERENCES/02_Compact_House_shops/dwg_01-urbansection-f-1.jpg",
+     "caption": "Drawing: 01 urbansection f 1",
+     "credit": "Rahul Pudale Design; photographs Atik Bheda, via ArchDaily"
+    },
+    {
+     "path": "REFERENCES/02_Compact_House_shops/dwg_1-ground-floor-first-floor-plan-2.jpg",
+     "caption": "Drawing: 1 ground floor first floor plan 2",
+     "credit": "Rahul Pudale Design; photographs Atik Bheda, via ArchDaily"
+    },
+    {
+     "path": "REFERENCES/02_Compact_House_shops/dwg_2-second-floor-third-floor-plan-3.jpg",
+     "caption": "Drawing: 2 second floor third floor plan 3",
+     "credit": "Rahul Pudale Design; photographs Atik Bheda, via ArchDaily"
+    },
+    {
+     "path": "REFERENCES/02_Compact_House_shops/dwg_3-section-l1-4.jpg",
+     "caption": "Drawing: 3 section l1 4",
+     "credit": "Rahul Pudale Design; photographs Atik Bheda, via ArchDaily"
+    }
+   ]
+  },
+  {
+   "heading": "Reference: 300 Square Feet House, Tiruchirappalli (Tamil Nadu)",
+   "note": "12 x 22 ft plot: two shops below, one home on each floor above, raised entry, common stair, roof terrace. Private review only; not for use in the game.",
+   "images": [
+    {
+     "path": "REFERENCES/03_300sqft_House_shops/photo_the-300-square-feet-house-hnp-architects_13.jpg",
+     "caption": "Photo: the 300 square feet house hnp architects_13",
+     "credit": "HnP Architects; photographs cut.idam, via ArchDaily"
+    },
+    {
+     "path": "REFERENCES/03_300sqft_House_shops/photo_the-300-square-feet-house-hnp-architects_19.jpg",
+     "caption": "Photo: the 300 square feet house hnp architects_19",
+     "credit": "HnP Architects; photographs cut.idam, via ArchDaily"
+    },
+    {
+     "path": "REFERENCES/03_300sqft_House_shops/photo_the-300-square-feet-house-hnp-architects_20.jpg",
+     "caption": "Photo: the 300 square feet house hnp architects_20",
+     "credit": "HnP Architects; photographs cut.idam, via ArchDaily"
+    },
+    {
+     "path": "REFERENCES/03_300sqft_House_shops/dwg_01-gf-plan-1.jpg",
+     "caption": "Drawing: 01 gf plan 1",
+     "credit": "HnP Architects; photographs cut.idam, via ArchDaily"
+    },
+    {
+     "path": "REFERENCES/03_300sqft_House_shops/dwg_02-ff-plan-2.jpg",
+     "caption": "Drawing: 02 ff plan 2",
+     "credit": "HnP Architects; photographs cut.idam, via ArchDaily"
+    },
+    {
+     "path": "REFERENCES/03_300sqft_House_shops/dwg_03-sf-plan-3.jpg",
+     "caption": "Drawing: 03 sf plan 3",
+     "credit": "HnP Architects; photographs cut.idam, via ArchDaily"
+    },
+    {
+     "path": "REFERENCES/03_300sqft_House_shops/dwg_04-section-aa-4.jpg",
+     "caption": "Drawing: 04 section aa 4",
+     "credit": "HnP Architects; photographs cut.idam, via ArchDaily"
+    }
+   ]
+  },
+  {
+   "heading": "Reference: A Modest House in a Pol, Ahmedabad",
+   "note": "About 9.1 x 4.6 m (scaled), otla, straight stair, skylight, terraces; site plan shows 2.7-5 m lanes and a chabutro square. Private review only; not for use in the game.",
+   "images": [
+    {
+     "path": "REFERENCES/04_Pol_House_Ahmedabad/photo_a-modest-house-in-pol-neighborhood-inpractice_1.jpg",
+     "caption": "Photo: a modest house in pol neighborhood inpractice_1",
+     "credit": "inpractice; photographs Vivek Eadara, via ArchDaily"
+    },
+    {
+     "path": "REFERENCES/04_Pol_House_Ahmedabad/photo_a-modest-house-in-pol-neighborhood-inpractice_19.jpg",
+     "caption": "Photo: a modest house in pol neighborhood inpractice_19",
+     "credit": "inpractice; photographs Vivek Eadara, via ArchDaily"
+    },
+    {
+     "path": "REFERENCES/04_Pol_House_Ahmedabad/photo_a-modest-house-in-pol-neighborhood-inpractice_2.jpg",
+     "caption": "Photo: a modest house in pol neighborhood inpractice_2",
+     "credit": "inpractice; photographs Vivek Eadara, via ArchDaily"
+    },
+    {
+     "path": "REFERENCES/04_Pol_House_Ahmedabad/dwg_01-conceptual-sketch-1.jpg",
+     "caption": "Drawing: 01 conceptual sketch 1",
+     "credit": "inpractice; photographs Vivek Eadara, via ArchDaily"
+    },
+    {
+     "path": "REFERENCES/04_Pol_House_Ahmedabad/dwg_02-sketch-2.jpg",
+     "caption": "Drawing: 02 sketch 2",
+     "credit": "inpractice; photographs Vivek Eadara, via ArchDaily"
+    },
+    {
+     "path": "REFERENCES/04_Pol_House_Ahmedabad/dwg_03-sketch-3.jpg",
+     "caption": "Drawing: 03 sketch 3",
+     "credit": "inpractice; photographs Vivek Eadara, via ArchDaily"
+    },
+    {
+     "path": "REFERENCES/04_Pol_House_Ahmedabad/dwg_04-sketch-4.jpg",
+     "caption": "Drawing: 04 sketch 4",
+     "credit": "inpractice; photographs Vivek Eadara, via ArchDaily"
+    }
+   ]
+  },
+  {
+   "heading": "Reference: MANDVI House, Kutch (Gujarat)",
+   "note": "Linear courtyard house with front and rear (service) entrances, staff room, puja room. Private review only; not for use in the game.",
+   "images": [
+    {
+     "path": "REFERENCES/05_Mandvi_House_Kutch/photo_002.jpg",
+     "caption": "Photo: 002",
+     "credit": "SPASM Design Architects; photographs Sebastian Zachariah & Ira Gosalia, via ArchDaily"
+    },
+    {
+     "path": "REFERENCES/05_Mandvi_House_Kutch/photo_004.jpg",
+     "caption": "Photo: 004",
+     "credit": "SPASM Design Architects; photographs Sebastian Zachariah & Ira Gosalia, via ArchDaily"
+    },
+    {
+     "path": "REFERENCES/05_Mandvi_House_Kutch/photo_010.jpg",
+     "caption": "Photo: 010",
+     "credit": "SPASM Design Architects; photographs Sebastian Zachariah & Ira Gosalia, via ArchDaily"
+    },
+    {
+     "path": "REFERENCES/05_Mandvi_House_Kutch/dwg_001_-_Mandvi_Site_Context.jpg",
+     "caption": "Drawing: 001_ _Mandvi_Site_Context",
+     "credit": "SPASM Design Architects; photographs Sebastian Zachariah & Ira Gosalia, via ArchDaily"
+    },
+    {
+     "path": "REFERENCES/05_Mandvi_House_Kutch/dwg_002_-_Mandvi_GF_Plan.jpg",
+     "caption": "Drawing: 002_ _Mandvi_GF_Plan",
+     "credit": "SPASM Design Architects; photographs Sebastian Zachariah & Ira Gosalia, via ArchDaily"
+    },
+    {
+     "path": "REFERENCES/05_Mandvi_House_Kutch/dwg_003_-_Mandvi_FF_Plan.jpg",
+     "caption": "Drawing: 003_ _Mandvi_FF_Plan",
+     "credit": "SPASM Design Architects; photographs Sebastian Zachariah & Ira Gosalia, via ArchDaily"
+    },
+    {
+     "path": "REFERENCES/05_Mandvi_House_Kutch/dwg_004_-_Mandvi_TF_Plan.jpg",
+     "caption": "Drawing: 004_ _Mandvi_TF_Plan",
+     "credit": "SPASM Design Architects; photographs Sebastian Zachariah & Ira Gosalia, via ArchDaily"
+    }
+   ]
+  },
+  {
+   "heading": "Reference: HS House, Ahmedabad",
+   "note": "Row house between party walls: about 6.2 m wide, 4.8 m parking forecourt, central light well, back garden (scaled). Private review only; not for use in the game.",
+   "images": [
+    {
+     "path": "REFERENCES/06_HS_House_rowhouse/photo_1709_P4K-2.jpg",
+     "caption": "Photo: 1709_P4K 2",
+     "credit": "Studio Saransh; photographer not published, via ArchDaily"
+    },
+    {
+     "path": "REFERENCES/06_HS_House_rowhouse/photo_1709_P4K-3.jpg",
+     "caption": "Photo: 1709_P4K 3",
+     "credit": "Studio Saransh; photographer not published, via ArchDaily"
+    },
+    {
+     "path": "REFERENCES/06_HS_House_rowhouse/photo_1709_P4K-33.jpg",
+     "caption": "Photo: 1709_P4K 33",
+     "credit": "Studio Saransh; photographer not published, via ArchDaily"
+    },
+    {
+     "path": "REFERENCES/06_HS_House_rowhouse/dwg_1709_D4K-2.jpg",
+     "caption": "Drawing: 1709_D4K 2",
+     "credit": "Studio Saransh; photographer not published, via ArchDaily"
+    },
+    {
+     "path": "REFERENCES/06_HS_House_rowhouse/dwg_1709_D4K-3.jpg",
+     "caption": "Drawing: 1709_D4K 3",
+     "credit": "Studio Saransh; photographer not published, via ArchDaily"
+    },
+    {
+     "path": "REFERENCES/06_HS_House_rowhouse/dwg_1709_D4K-4.jpg",
+     "caption": "Drawing: 1709_D4K 4",
+     "credit": "Studio Saransh; photographer not published, via ArchDaily"
+    },
+    {
+     "path": "REFERENCES/06_HS_House_rowhouse/dwg_1709_D4K-5.jpg",
+     "caption": "Drawing: 1709_D4K 5",
+     "credit": "Studio Saransh; photographer not published, via ArchDaily"
+    }
+   ]
+  },
+  {
+   "heading": "Reference: Keshav Lakshmi House, Ahmedabad",
+   "note": "Two floors added on a kept ground floor: how Kesar buildings grew. Private review only; not for use in the game.",
+   "images": [
+    {
+     "path": "REFERENCES/07_Keshav_Lakshmi_House/photo_keshav-lakshmi-house-hiteshmistry-and-associates_16.jpg",
+     "caption": "Photo: keshav lakshmi house hiteshmistry and associates_16",
+     "credit": "Hiteshmistry & Associates; photographs Inclined Studio, via ArchDaily"
+    },
+    {
+     "path": "REFERENCES/07_Keshav_Lakshmi_House/photo_keshav-lakshmi-house-hiteshmistry-and-associates_5.jpg",
+     "caption": "Photo: keshav lakshmi house hiteshmistry and associates_5",
+     "credit": "Hiteshmistry & Associates; photographs Inclined Studio, via ArchDaily"
+    },
+    {
+     "path": "REFERENCES/07_Keshav_Lakshmi_House/photo_keshav-lakshmi-house-hiteshmistry-and-associates_8.jpg",
+     "caption": "Photo: keshav lakshmi house hiteshmistry and associates_8",
+     "credit": "Hiteshmistry & Associates; photographs Inclined Studio, via ArchDaily"
+    },
+    {
+     "path": "REFERENCES/07_Keshav_Lakshmi_House/dwg_first-floor-plan-1.jpg",
+     "caption": "Drawing: first floor plan 1",
+     "credit": "Hiteshmistry & Associates; photographs Inclined Studio, via ArchDaily"
+    },
+    {
+     "path": "REFERENCES/07_Keshav_Lakshmi_House/dwg_front-side-elevation-2.jpg",
+     "caption": "Drawing: front side elevation 2",
+     "credit": "Hiteshmistry & Associates; photographs Inclined Studio, via ArchDaily"
+    },
+    {
+     "path": "REFERENCES/07_Keshav_Lakshmi_House/dwg_ground-floor-plan-3.jpg",
+     "caption": "Drawing: ground floor plan 3",
+     "credit": "Hiteshmistry & Associates; photographs Inclined Studio, via ArchDaily"
+    },
+    {
+     "path": "REFERENCES/07_Keshav_Lakshmi_House/dwg_right-side-elevation-4.jpg",
+     "caption": "Drawing: right side elevation 4",
+     "credit": "Hiteshmistry & Associates; photographs Inclined Studio, via ArchDaily"
+    }
+   ]
+  }
+ ],
+ "documents": [
+  "REPORTS/SET_PROPOSAL.md",
+  "REPORTS/SET_CHECKS.md",
+  "REFERENCES/SOURCES.md"
+ ]
+}

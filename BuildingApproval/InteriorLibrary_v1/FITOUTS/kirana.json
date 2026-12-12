@@ -1,0 +1,368 @@
+{
+ "id": "kirana",
+ "label": "Kirana (grocery)",
+ "trade": "grocery",
+ "sign": "kirana",
+ "shutter": "up",
+ "sound_mark": "shop_audio_beacon:kirana (a brass bell and the keeper's call)",
+ "slots": {
+  "counter": {
+   "type": "shop_counter",
+   "lib": "shop_counter_a"
+  },
+  "seat": {
+   "type": "gaddi",
+   "lib": "gaddi_bolster"
+  },
+  "front_display": [
+   {
+    "type": "sack_open",
+    "lib": "sack_open",
+    "dx": -0.28,
+    "lib_params": {
+     "grain": "rice",
+     "sack": "sack_white"
+    }
+   },
+   {
+    "type": "sack_open",
+    "lib": "sack_open",
+    "dx": 0.28,
+    "lib_params": {
+     "grain": "dal_yellow",
+     "sack": "sack_jute",
+     "variant": 1
+    }
+   }
+  ],
+  "front_east": {
+   "type": "visi_cooler",
+   "lib": "visi_cooler"
+  },
+  "wall_w1": {
+   "type": "kirana_rack",
+   "lib": "kirana_rack",
+   "lib_params": {
+    "plan": "staples",
+    "variant": 0
+   }
+  },
+  "wall_w2": {
+   "type": "kirana_rack",
+   "lib": "kirana_rack",
+   "lib_params": {
+    "plan": "care",
+    "variant": 1
+   }
+  },
+  "wall_e": {
+   "type": "kirana_rack",
+   "lib": "kirana_rack",
+   "lib_params": {
+    "plan": "snacks",
+    "variant": 2
+   }
+  },
+  "otla": [
+   {
+    "type": "crate_stack",
+    "lib": "crate_bottles",
+    "dx": -0.5
+   },
+   {
+    "type": "sack_open",
+    "lib": "sack_open",
+    "dx": 0.45,
+    "lib_params": {
+     "grain": "wheat",
+     "sack": "sack_jute",
+     "variant": 2
+    }
+   }
+  ]
+ },
+ "props": [
+  {
+   "slot": "otla",
+   "lib": "crate_bottles",
+   "dx": -0.5,
+   "lib_params": {
+    "colour": "plastic_blue"
+   }
+  },
+  {
+   "slot": "counter",
+   "lib": "jar_barni",
+   "dx": -0.85,
+   "dy": -0.18,
+   "lib_params": {
+    "lid": "jar_red",
+    "content": "pack_yellow"
+   }
+  },
+  {
+   "slot": "counter",
+   "lib": "jar_barni",
+   "dx": -0.64,
+   "dy": -0.18,
+   "lib_params": {
+    "lid": "jar_yellow",
+    "content": "pack_orange"
+   }
+  },
+  {
+   "slot": "counter",
+   "lib": "jar_barni",
+   "dx": -0.43,
+   "dy": -0.18,
+   "lib_params": {
+    "lid": "jar_blue",
+    "content": "pack_white"
+   }
+  },
+  {
+   "slot": "counter",
+   "lib": "jar_barni",
+   "dx": -0.22,
+   "dy": -0.18,
+   "lib_params": {
+    "lid": "jar_green",
+    "content": "tin_red",
+    "r": 0.07,
+    "height": 0.2
+   }
+  },
+  {
+   "slot": "counter",
+   "lib": "scale_digital",
+   "dx": 0.4,
+   "dy": 0.08
+  },
+  {
+   "slot": "counter",
+   "lib": "cash_tray",
+   "dx": 0.78,
+   "dy": 0.12
+  },
+  {
+   "mount": "strips",
+   "lib": "sachet_strips"
+  },
+  {
+   "mount": "fan",
+   "lib": "ceiling_fan"
+  },
+  {
+   "mount": "tube_w",
+   "lib": "tube_light"
+  },
+  {
+   "mount": "tube_e",
+   "lib": "tube_light"
+  },
+  {
+   "mount": "beacon",
+   "lib": "sound_beacon"
+  },
+  {
+   "mount": "switch",
+   "lib": "switch_board"
+  },
+  {
+   "mount": "mcb_e",
+   "lib": "mcb_box"
+  },
+  {
+   "mount": "frame_back",
+   "lib": "photo_frame",
+   "lib_params": {
+    "sheet": "jaipuri_red"
+   }
+  },
+  {
+   "mount": "clock_back",
+   "lib": "wall_clock"
+  },
+  {
+   "mount": "calendar_back",
+   "lib": "wall_print",
+   "lib_params": {
+    "cell_name": "calendar_0"
+   }
+  },
+  {
+   "mount": "board_w",
+   "lib": "rate_board",
+   "lib_params": {
+    "cell_name": "board_kirana"
+   }
+  },
+  {
+   "mount": "poster_street",
+   "lib": "wall_print",
+   "lib_params": {
+    "cell_name": "ad_vara",
+    "width": 0.3,
+    "height": 0.3
+   }
+  },
+  {
+   "mount": "sign",
+   "lib": "sign_board_shop"
+  }
+ ],
+ "finish": {
+  "floor": "kota_floor",
+  "wall": "paint_green",
+  "dado": "paint_green",
+  "skirting": "kota_stone",
+  "dado_h": 1.0
+ },
+ "anchors": {
+  "keeper": "Kirana keeper on the gaddi, weighing dal",
+  "customer": "Customer at the counter",
+  "otla": "Neighbour waiting on the otla"
+ },
+ "variants": [
+  {
+   "id": "a",
+   "label": "Patel Provision Store (est. 2241, third generation, crowded and worn)",
+   "variant": 0,
+   "variant_libs": [
+    "sachet_strips",
+    "visi_cooler"
+   ],
+   "lib_params": {
+    "sign_board_shop": {
+     "cell_name": "sign_kirana_a"
+    },
+    "kirana_rack": {
+     "fill": 0.8,
+     "tidy": 0.5,
+     "wear": 0.4
+    },
+    "shop_counter_a": {
+     "wear": 0.45
+    },
+    "visi_cooler": {
+     "brand": "sign_red"
+    }
+   }
+  },
+  {
+   "id": "b",
+   "label": "Shree Mahalaxmi General Store (newer, steel racks, glass counter, Sound-Pay)",
+   "variant": 3,
+   "variant_libs": [
+    "sachet_strips",
+    "visi_cooler"
+   ],
+   "finish": {
+    "wall": "paint_cream",
+    "dado": "tile_dado",
+    "dado_h": 1.2
+   },
+   "slots": {
+    "counter": {
+     "type": "shop_counter",
+     "lib": "counter_glass_alu",
+     "lib_params": {
+      "variant": 3
+     }
+    },
+    "seat": {
+     "type": "stool",
+     "lib": "stool_plastic",
+     "dx": 0.6,
+     "dy": 0.1,
+     "lib_params": {
+      "colour": "plastic_white"
+     }
+    },
+    "front_display": {
+     "type": "freezer_chest",
+     "lib": "freezer_chest",
+     "dx": 0.05
+    },
+    "wall_w1": {
+     "type": "kirana_rack",
+     "lib": "kirana_rack",
+     "lib_params": {
+      "plan": "staples",
+      "variant": 10,
+      "frame": "steel"
+     }
+    },
+    "wall_w2": {
+     "type": "kirana_rack",
+     "lib": "kirana_rack",
+     "lib_params": {
+      "plan": "care",
+      "variant": 11,
+      "frame": "steel"
+     }
+    },
+    "wall_e": {
+     "type": "kirana_rack",
+     "lib": "kirana_rack",
+     "lib_params": {
+      "plan": "mixed",
+      "variant": 12,
+      "frame": "steel"
+     }
+    },
+    "otla": [
+     {
+      "type": "crate_stack",
+      "lib": "crate_bottles",
+      "dx": -0.5,
+      "lib_params": {
+       "colour": "plastic_blue"
+      }
+     }
+    ]
+   },
+   "props_drop": [
+    "cash_tray",
+    "photo_frame"
+   ],
+   "props_add": [
+    {
+     "slot": "counter",
+     "lib": "payment_tile",
+     "dx": 0.8,
+     "dy": -0.1
+    },
+    {
+     "mount": "frame_back",
+     "lib": "wall_print",
+     "lib_params": {
+      "cell_name": "ad_ura",
+      "width": 0.3,
+      "height": 0.3
+     }
+    }
+   ],
+   "lib_params": {
+    "sign_board_shop": {
+     "cell_name": "sign_kirana_b"
+    },
+    "kirana_rack": {
+     "fill": 0.97,
+     "tidy": 0.95,
+     "wear": 0.1
+    },
+    "visi_cooler": {
+     "brand": "sign_blue"
+    },
+    "sachet_strips": {
+     "strips": 5
+    },
+    "wall_print": {},
+    "freezer_chest": {
+     "brand": "sign_blue"
+    }
+   }
+  }
+ ]
+}

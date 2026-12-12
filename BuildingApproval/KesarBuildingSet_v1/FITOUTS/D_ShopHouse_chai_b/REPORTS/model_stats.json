@@ -1,0 +1,266 @@
+{
+ "building": "Kesar Shop-House (Chai stall, Gujarat Chai Corner (since 2289, kulhad chai, tables, a cold drinks cooler, Sound-Pay))",
+ "per_category": {
+  "structure": {
+   "triangles": 4134,
+   "vertices": 3180,
+   "objects": 86
+  },
+  "furniture": {
+   "triangles": 5338,
+   "vertices": 4025,
+   "objects": 79
+  },
+  "vegetation": {
+   "triangles": 0,
+   "vertices": 0,
+   "objects": 0
+  }
+ },
+ "per_collection": {
+  "01_Site": {
+   "triangles": 0,
+   "vertices": 0,
+   "objects": 0
+  },
+  "02_Foundation": {
+   "triangles": 70,
+   "vertices": 48,
+   "objects": 2
+  },
+  "03_Exterior_Walls": {
+   "triangles": 704,
+   "vertices": 568,
+   "objects": 5
+  },
+  "04_Interior_Walls": {
+   "triangles": 364,
+   "vertices": 286,
+   "objects": 3
+  },
+  "05_Doors": {
+   "triangles": 668,
+   "vertices": 504,
+   "objects": 19
+  },
+  "06_Windows": {
+   "triangles": 796,
+   "vertices": 568,
+   "objects": 23
+  },
+  "07_Roof": {
+   "triangles": 180,
+   "vertices": 134,
+   "objects": 4
+  },
+  "07_Roof_Equipment": {
+   "triangles": 136,
+   "vertices": 96,
+   "objects": 4
+  },
+  "08_Floors": {
+   "triangles": 180,
+   "vertices": 250,
+   "objects": 6
+  },
+  "09_Staircases": {
+   "triangles": 626,
+   "vertices": 378,
+   "objects": 8
+  },
+  "11_Gates_and_Fencing": {
+   "triangles": 164,
+   "vertices": 140,
+   "objects": 2
+  },
+  "13_Utilities": {
+   "triangles": 246,
+   "vertices": 208,
+   "objects": 10
+  },
+  "10_Furniture": {
+   "triangles": 5338,
+   "vertices": 4025,
+   "objects": 79
+  },
+  "12_Garden": {
+   "triangles": 0,
+   "vertices": 0,
+   "objects": 0
+  }
+ },
+ "per_level_triangles": {
+  "sf": 1664,
+  "ff": 2046,
+  "roof": 680,
+  "gf": 4734,
+  "site": 348
+ },
+ "total": {
+  "triangles": 9472,
+  "vertices": 7205,
+  "objects": 165
+ },
+ "context_not_counted": {
+  "triangles": 22,
+  "what": "ground, neighbour massing, scale car"
+ },
+ "materials_used": [
+  "LIB_palette",
+  "LIB_set_almirah_grey_w0",
+  "LIB_set_almirah_grey_w2",
+  "LIB_set_alu_w0",
+  "LIB_set_alu_w1",
+  "LIB_set_alu_w2",
+  "LIB_set_black_rubber_w0",
+  "LIB_set_bottle_cola_w0",
+  "LIB_set_brass_w0",
+  "LIB_set_ceramic_w0",
+  "LIB_set_ceramic_w2",
+  "LIB_set_cloth_cream_w0",
+  "LIB_set_enamel_white_w1",
+  "LIB_set_glass_clear_w0",
+  "LIB_set_granite_black_w0",
+  "LIB_set_granite_black_w1",
+  "LIB_set_jar_green_w0",
+  "LIB_set_jar_red_w0",
+  "LIB_set_kota_floor_w0",
+  "LIB_set_kota_stone_w0",
+  "LIB_set_kota_stone_w1",
+  "LIB_set_pack_orange_w0",
+  "LIB_set_pack_yellow_w0",
+  "LIB_set_paint_cream_w0",
+  "LIB_set_paint_green_w1",
+  "LIB_set_paint_pink_w0",
+  "LIB_set_plaster_shelf_w1",
+  "LIB_set_plastic_blue_w0",
+  "LIB_set_plastic_red_w0",
+  "LIB_set_plastic_white_w0",
+  "LIB_set_screen_teal_w0",
+  "LIB_set_sign_red_w1",
+  "LIB_set_sign_white_w0",
+  "LIB_set_steel_dark_w0",
+  "LIB_set_steel_dark_w2",
+  "LIB_set_steel_dark_w3",
+  "LIB_set_steel_w0",
+  "LIB_set_steel_w2",
+  "LIB_set_steel_w3",
+  "LIB_set_tea_brown_w0",
+  "LIB_set_terracotta_w0",
+  "LIB_set_tile_white_w1",
+  "LIB_set_tin_yellow_w0",
+  "LIB_set_tube_white_w0",
+  "LIB_shop_atlas",
+  "LIB_switch_switch_white_w0",
+  "LIB_wood_sheesham_teak_w3",
+  "LIB_wood_sheesham_walnut_w0",
+  "M_bin_blue",
+  "M_bin_green",
+  "M_fabric",
+  "M_fabric_warm",
+  "M_floor",
+  "M_floor_wet",
+  "M_foliage",
+  "M_glass",
+  "M_jali",
+  "M_jute",
+  "M_mattress",
+  "M_metal",
+  "M_plaster_ext",
+  "M_plaster_int",
+  "M_plinth",
+  "M_screen",
+  "M_shutter",
+  "M_sign_edge",
+  "M_slab_edge",
+  "M_soil",
+  "M_solar",
+  "M_steel",
+  "M_stone",
+  "M_tank",
+  "M_terrace",
+  "M_white",
+  "M_wood",
+  "M_wood_light",
+  "M_yellow"
+ ],
+ "materials": 77,
+ "draw_calls_estimate": {
+  "static_merged_by_material": 77,
+  "door_and_gate_leaves": 38,
+  "total": 115,
+  "note": "after merging all static meshes by material; each door or gate leaf stays a separate object"
+ },
+ "instancing": {
+  "shared_meshes": 28,
+  "instances": 78,
+  "top": [
+   [
+    "MOD_Door_0.90x2.08",
+    11
+   ],
+   [
+    "MOD_Door_0.60x2.08",
+    6
+   ],
+   [
+    "MOD_chair",
+    5
+   ],
+   [
+    "LIB_wc_western_00",
+    3
+   ],
+   [
+    "MOD_basin",
+    3
+   ],
+   [
+    "MOD_sack_stack",
+    3
+   ],
+   [
+    "MOD_shelves",
+    3
+   ],
+   [
+    "LIB_stool_plastic_04",
+    3
+   ],
+   [
+    "LIB_stool_plastic_05",
+    3
+   ],
+   [
+    "MOD_Window_vent_1.00x0.60",
+    2
+   ],
+   [
+    "MOD_Sunshade_0.90",
+    2
+   ],
+   [
+    "MOD_Window_window_1.00x1.10",
+    2
+   ],
+   [
+    "MOD_Sunshade_1.00",
+    2
+   ],
+   [
+    "MOD_Sunshade_1.50",
+    2
+   ],
+   [
+    "MOD_Window_window_0.45x1.05",
+    2
+   ]
+  ]
+ },
+ "collision_preview": {
+  "boxes": 284,
+  "ramps": 6,
+  "triangles": 3418
+ },
+ "budget_target": "see REPORTS/budget.md"
+}

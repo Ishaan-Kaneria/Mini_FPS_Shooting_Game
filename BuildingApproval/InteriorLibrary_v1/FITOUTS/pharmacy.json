@@ -1,0 +1,173 @@
+{
+ "id": "pharmacy",
+ "label": "Pharmacy",
+ "trade": "medicine",
+ "sign": "pharmacy",
+ "shutter": "up",
+ "sound_mark": "shop_audio_beacon:pharmacy (two soft tones, a calm voice)",
+ "slots": {
+  "counter": {
+   "type": "shop_counter",
+   "lib": "counter_glass_alu",
+   "lib_params": {
+    "cats": [
+     "pharma",
+     "pharma"
+    ],
+    "variant": 30
+   }
+  },
+  "seat": {
+   "type": "stool",
+   "lib": "stool_plastic",
+   "dx": 0.6,
+   "lib_params": {
+    "colour": "plastic_white"
+   }
+  },
+  "front_east": {
+   "type": "visi_cooler",
+   "lib": "visi_cooler",
+   "lib_params": {
+    "brand": "sign_white",
+    "variant": 5
+   }
+  },
+  "wall_w1": {
+   "type": "kirana_rack",
+   "lib": "kirana_rack",
+   "lib_params": {
+    "plan": "pharmacy",
+    "variant": 30,
+    "frame": "steel",
+    "fill": 0.97,
+    "tidy": 0.98,
+    "wear": 0.05
+   }
+  },
+  "wall_w2": {
+   "type": "kirana_rack",
+   "lib": "kirana_rack",
+   "lib_params": {
+    "plan": "pharmacy",
+    "variant": 31,
+    "frame": "steel",
+    "fill": 0.97,
+    "tidy": 0.98,
+    "wear": 0.05
+   }
+  },
+  "wall_e": {
+   "type": "kirana_rack",
+   "lib": "kirana_rack",
+   "lib_params": {
+    "plan": "pharmacy",
+    "variant": 32,
+    "frame": "steel",
+    "fill": 0.97,
+    "tidy": 0.98,
+    "wear": 0.05
+   }
+  },
+  "otla": {
+   "type": "bench",
+   "lib": "bench_steel"
+  }
+ },
+ "props": [
+  {
+   "slot": "counter",
+   "lib": "payment_tile",
+   "dx": 0.8,
+   "dy": -0.1,
+   "dz": 0.0
+  },
+  {
+   "slot": "counter",
+   "lib": "scale_digital",
+   "dx": 0.4,
+   "dy": 0.08,
+   "dz": 0.0
+  },
+  {
+   "mount": "fan",
+   "lib": "ceiling_fan"
+  },
+  {
+   "mount": "tube_w",
+   "lib": "tube_light"
+  },
+  {
+   "mount": "tube_e",
+   "lib": "tube_light"
+  },
+  {
+   "mount": "beacon",
+   "lib": "sound_beacon"
+  },
+  {
+   "mount": "switch",
+   "lib": "switch_board"
+  },
+  {
+   "mount": "mcb_e",
+   "lib": "mcb_box"
+  },
+  {
+   "mount": "clock_back",
+   "lib": "wall_clock"
+  },
+  {
+   "mount": "calendar_back",
+   "lib": "wall_print",
+   "lib_params": {
+    "cell_name": "calendar_0"
+   }
+  },
+  {
+   "mount": "poster_street",
+   "lib": "wall_print",
+   "lib_params": {
+    "cell_name": "green_cross",
+    "width": 0.3,
+    "height": 0.3
+   }
+  },
+  {
+   "mount": "frame_back",
+   "lib": "wall_print",
+   "lib_params": {
+    "cell_name": "ad_hear",
+    "width": 0.3,
+    "height": 0.3
+   }
+  },
+  {
+   "mount": "sign",
+   "lib": "sign_board_shop",
+   "lib_params": {
+    "cell_name": "sign_pharmacy"
+   }
+  }
+ ],
+ "finish": {
+  "floor": "kota_floor",
+  "wall": "paint_cream",
+  "dado": "tile_dado",
+  "skirting": "kota_stone",
+  "dado_h": 1.2
+ },
+ "anchors": {
+  "keeper": "Pharmacist reading a prescription",
+  "customer": "Customer asking for hearing-aid cells",
+  "otla": "Elderly man resting on the bench"
+ },
+ "variants": [
+  {
+   "id": "a",
+   "label": "Sanjeevani Medical Store",
+   "variant": 0,
+   "variant_libs": []
+  }
+ ]
+}

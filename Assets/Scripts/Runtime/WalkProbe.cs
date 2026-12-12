@@ -26,6 +26,8 @@ using UnityEngine.SceneManagement;
 public class WalkProbe : MonoBehaviour
 {
     string _out, _tier, _shots;
+    float _sceneLoadSeconds, _groundReadySeconds;
+    readonly List<(float at, float seconds)> _tileLoads = new List<(float, float)>();
     float _seconds = 120f;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -44,6 +46,13 @@ public class WalkProbe : MonoBehaviour
         if (sh >= 0 && sh + 1 < args.Length) probe._shots = args[sh + 1];
         int s = Array.IndexOf(args, "-fpskitseconds");
         if (s >= 0 && s + 1 < args.Length && float.TryParse(args[s + 1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float sec)) probe._seconds = sec;
+    }
+
+    static string CliArg(string name)
+    {
+        var a = Environment.GetCommandLineArgs();
+        int at = Array.IndexOf(a, name);
+        return at >= 0 && at + 1 < a.Length ? a[at + 1] : null;
     }
 
     struct Slow { public float ms, at, metres; public bool gc; public string why; }
@@ -119,10 +128,19 @@ public class WalkProbe : MonoBehaviour
         }
         int savedTier = GameSettings.QualityTier;
         if (_tier != null && Enum.TryParse(_tier, true, out GameSettings.Quality wanted)) GameSettings.QualityTier = (int)wanted;
-        if (SceneManager.GetActiveScene().name != "DesertOutpost")
+        // -fpskitscene <name>: the same walk on another scene with the desert's coordinates (the streamed patch's base).
+        // -fpskitworld: as the open world (WorldSession: no clock, population, autosave). -fpskitquiet: population and
+        // autosave off (the "isolated" run); without it the world runs as played (the "integrated" run).
+        string sceneName = CliArg("-fpskitscene") ?? "DesertOutpost";
+        bool worldMode = Array.IndexOf(Environment.GetCommandLineArgs(), "-fpskitworld") >= 0;
+        bool quiet = Array.IndexOf(Environment.GetCommandLineArgs(), "-fpskitquiet") >= 0;
+        if (worldMode) WorldSession.Enter(sceneName, "Walk");
+        if (SceneManager.GetActiveScene().name != sceneName)
         {
-            SceneManager.LoadScene("DesertOutpost");
+            float loadStarted = Time.realtimeSinceStartup;
+            SceneManager.LoadScene(sceneName);
             yield return new WaitForSecondsRealtime(1f);
+            _sceneLoadSeconds = Time.realtimeSinceStartup - loadStarted;
         }
         float wait = Time.realtimeSinceStartup + 60f;
         LevelManager level = null;
@@ -131,7 +149,19 @@ public class WalkProbe : MonoBehaviour
             level = FindAnyObjectByType<LevelManager>();
             yield return null;
         }
+        // The streamed patch: the ground under the player first (the player is held until then).
+        float groundWait = Time.realtimeSinceStartup + 60f;
+        while (WorldStreamer.Instance != null && WorldStreamer.Instance.Holding && Time.realtimeSinceStartup < groundWait) yield return null;
+        _groundReadySeconds = WorldStreamer.Instance != null ? Time.realtimeSinceStartup - (wait - 60f) : 0f;
         yield return new WaitForSecondsRealtime(3f);
+        if (quiet)
+        {
+            if (level != null) { level.ClearForRespawn(); level.StopAllCoroutines(); level.enabled = false; }
+            if (WorldDirector.Instance != null) WorldDirector.Instance.autosaveInterval = 1e9f;
+        }
+        else if (worldMode && WorldDirector.Instance != null) WorldDirector.Instance.autosaveInterval = 20f;   // several autosaves in the walk
+        var streamer = WorldStreamer.Instance;
+        if (streamer != null) streamer.TileChanged += (n, loaded) => { if (loaded) _tileLoads.Add((Time.realtimeSinceStartup, streamer.LastLoadSeconds)); };
 
         var player = GameObject.FindWithTag("Player");
         var motor = player != null ? player.GetComponent<PlayerMotor>() : null;
@@ -311,6 +341,14 @@ public class WalkProbe : MonoBehaviour
             sb.AppendLine($"threads p50: main {Pc(main, 0.5f):0.0} ms (and waiting to present {Pc(presentWait, 0.5f):0.0} more), render thread {Pc(render, 0.5f):0.0} ms" +
                           (FrameTimingManager.IsFeatureEnabled() ? "" : " (frame timing stats off in this build)"));
             sb.AppendLine("drawn a frame: " + draws.Report());
+            sb.AppendLine($"scene {sceneName}{(worldMode ? " as the open world" : " as a level")}, {(quiet ? "isolated (population and autosave off)" : "integrated (population" + (worldMode ? " and autosave every 20 s" : "") + " on)")} | " +
+                          $"scene load {_sceneLoadSeconds:0.0} s{(streamer != null ? $", ground ready {_groundReadySeconds:0.0} s" : "")}");
+            if (_tileLoads.Count > 0)
+            {
+                var tl = _tileLoads.Select(t => t.seconds).OrderBy(x => x).ToArray();
+                sb.AppendLine($"tile loads during the walk: {tl.Length}, load-to-in-place p50 {tl[tl.Length / 2]:0.00} s, longest {tl[tl.Length - 1]:0.00} s");
+            }
+            sb.AppendLine("resident now: " + ResidentCensus.Take().Summary());
             foreach (var c in census) sb.AppendLine("moving: " + c);
             sb.AppendLine($"garbage collections: {GC.CollectionCount(0) - gcStart} | memory: allocated {UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong() / 1048576} MB, reserved {UnityEngine.Profiling.Profiler.GetTotalReservedMemoryLong() / 1048576} MB, mono {UnityEngine.Profiling.Profiler.GetMonoUsedSizeLong() / 1048576} MB | {ProcessMemory()}");
             if (slow.Count > 0)

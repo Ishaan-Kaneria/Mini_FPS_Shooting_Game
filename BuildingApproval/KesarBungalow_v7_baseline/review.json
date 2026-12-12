@@ -1,0 +1,159 @@
+{
+ "kicker": "Kesar  /  v7 baseline",
+ "title": "Kesar Bungalow v7: stair terrazzo and 69 \u2192 50 materials",
+ "subtitle": "The approved v6 look, now with terrazzo on the stair treads and landings. Left: v6. Right: v7. Median pixel difference 0.02/255; the one intended change is the books.",
+ "banner": "Report: V7_BASELINE.md. Codex requests: KesarFinishes_v1/TO_CODEX_v6_requests.txt. Physics prototype: see the prototype README.",
+ "galleries": [
+  {
+   "heading": "1. The changed views",
+   "side": 1400,
+   "images": [
+    {
+     "path": "RENDERS/COMPARE/FP_Study.jpg",
+     "caption": "FP_Study"
+    },
+    {
+     "path": "RENDERS/COMPARE/FP_Stair_Up.jpg",
+     "caption": "FP_Stair_Up"
+    },
+    {
+     "path": "RENDERS/COMPARE/FP_Stair_Landing.jpg",
+     "caption": "FP_Stair_Landing"
+    },
+    {
+     "path": "RENDERS/COMPARE/FP_Kitchen.jpg",
+     "caption": "FP_Kitchen"
+    }
+   ]
+  },
+  {
+   "heading": "2. Every other view, v6 | v7",
+   "side": 1400,
+   "images": [
+    {
+     "path": "RENDERS/COMPARE/FP_Balcony.jpg",
+     "caption": "FP_Balcony"
+    },
+    {
+     "path": "RENDERS/COMPARE/FP_Bath1.jpg",
+     "caption": "FP_Bath1"
+    },
+    {
+     "path": "RENDERS/COMPARE/FP_Bath3.jpg",
+     "caption": "FP_Bath3"
+    },
+    {
+     "path": "RENDERS/COMPARE/FP_Bed2.jpg",
+     "caption": "FP_Bed2"
+    },
+    {
+     "path": "RENDERS/COMPARE/FP_Bed3_Master.jpg",
+     "caption": "FP_Bed3_Master"
+    },
+    {
+     "path": "RENDERS/COMPARE/FP_Bed_Elders.jpg",
+     "caption": "FP_Bed_Elders"
+    },
+    {
+     "path": "RENDERS/COMPARE/FP_Dining.jpg",
+     "caption": "FP_Dining"
+    },
+    {
+     "path": "RENDERS/COMPARE/FP_Dining_to_Living.jpg",
+     "caption": "FP_Dining_to_Living"
+    },
+    {
+     "path": "RENDERS/COMPARE/FP_Feature_Wall.jpg",
+     "caption": "FP_Feature_Wall"
+    },
+    {
+     "path": "RENDERS/COMPARE/FP_Floor_Threshold.jpg",
+     "caption": "FP_Floor_Threshold"
+    },
+    {
+     "path": "RENDERS/COMPARE/FP_Lounge.jpg",
+     "caption": "FP_Lounge"
+    },
+    {
+     "path": "RENDERS/COMPARE/FP_Pooja.jpg",
+     "caption": "FP_Pooja"
+    },
+    {
+     "path": "RENDERS/COMPARE/FP_Sofa.jpg",
+     "caption": "FP_Sofa"
+    },
+    {
+     "path": "RENDERS/COMPARE/FP_Store.jpg",
+     "caption": "FP_Store"
+    },
+    {
+     "path": "RENDERS/COMPARE/FP_TV_Wall.jpg",
+     "caption": "FP_TV_Wall"
+    },
+    {
+     "path": "RENDERS/COMPARE/FP_Terrace_N_Charpai.jpg",
+     "caption": "FP_Terrace_N_Charpai"
+    },
+    {
+     "path": "RENDERS/COMPARE/FP_Terrace_W.jpg",
+     "caption": "FP_Terrace_W"
+    },
+    {
+     "path": "RENDERS/COMPARE/Int_Bedroom1_Elders.jpg",
+     "caption": "Int_Bedroom1_Elders"
+    },
+    {
+     "path": "RENDERS/COMPARE/Int_Dining_to_Court.jpg",
+     "caption": "Int_Dining_to_Court"
+    },
+    {
+     "path": "RENDERS/COMPARE/Int_First_Floor_Hall_over_Court.jpg",
+     "caption": "Int_First_Floor_Hall_over_Court"
+    },
+    {
+     "path": "RENDERS/COMPARE/Int_First_Floor_Terrace.jpg",
+     "caption": "Int_First_Floor_Terrace"
+    },
+    {
+     "path": "RENDERS/COMPARE/Int_Hall_to_Gallery_Stair.jpg",
+     "caption": "Int_Hall_to_Gallery_Stair"
+    },
+    {
+     "path": "RENDERS/COMPARE/Int_Kitchen.jpg",
+     "caption": "Int_Kitchen"
+    },
+    {
+     "path": "RENDERS/COMPARE/Int_Living_to_Dining.jpg",
+     "caption": "Int_Living_to_Dining"
+    },
+    {
+     "path": "RENDERS/COMPARE/Int_Roof_Terrace.jpg",
+     "caption": "Int_Roof_Terrace"
+    },
+    {
+     "path": "RENDERS/COMPARE/Int_Verandah.jpg",
+     "caption": "Int_Verandah"
+    },
+    {
+     "path": "RENDERS/COMPARE/Iso_Cutaway_First_Floor.jpg",
+     "caption": "Iso_Cutaway_First_Floor"
+    },
+    {
+     "path": "RENDERS/COMPARE/Iso_Cutaway_Ground_Floor.jpg",
+     "caption": "Iso_Cutaway_Ground_Floor"
+    },
+    {
+     "path": "RENDERS/COMPARE/Iso_Rear_With_Roof.jpg",
+     "caption": "Iso_Rear_With_Roof"
+    },
+    {
+     "path": "RENDERS/COMPARE/Iso_With_Roof.jpg",
+     "caption": "Iso_With_Roof"
+    }
+   ]
+  }
+ ],
+ "documents": [
+  "REPORTS/V7_BASELINE.md"
+ ]
+}

@@ -22,6 +22,9 @@ public class BloodLibrary : ScriptableObject
     [Tooltip("The fine red cloud at the wound itself.")]
     public ParticleSystem mistPrefab;
 
+    [Tooltip("Short-lived liquid sheets from a 2x2 photographic splash atlas.")]
+    public ParticleSystem liquidPrefab;
+
     [Header("Materials")]
     [Tooltip("Splats on walls and floors. A 2x2 atlas: each splat picks a quarter.")]
     public Material splatMaterial;

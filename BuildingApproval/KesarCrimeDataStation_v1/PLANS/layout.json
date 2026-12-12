@@ -1,0 +1,2793 @@
+{
+ "name": "Kesar Crime-Data Station",
+ "short": "crime_station",
+ "phase": 2,
+ "version": "v1 Phase 2 (detailed layout; checkpoint 1 approved 2026-12-10)",
+ "units": "m",
+ "plot": [
+  -14.0,
+  0.0,
+  14.0,
+  34.0
+ ],
+ "code_class": "public building (police station)",
+ "district": "Kesar",
+ "purpose": "Police station and district crime-data node: law and order, records, fines, custody, evidence, surveillance by sound and camera, drone patrols",
+ "explore": "fully explorable (public front open to all; secure parts by role, by force or by stealth)",
+ "heights": {
+  "plinth": 0.45,
+  "slab": 0.15,
+  "parapet": 1.15,
+  "lintel": 2.1,
+  "window_sill": 0.9,
+  "mumty_clear": 2.4,
+  "water_tank": 1.2,
+  "public_storey": 3.6
+ },
+ "walls": {
+  "ext": 0.23,
+  "int": 0.115
+ },
+ "player": {
+  "height": 1.63,
+  "radius": 0.3,
+  "step": 0.35,
+  "eye": 1.48,
+  "jump": 1.5,
+  "max_jumps": 2
+ },
+ "npc_agent": {
+  "height": 2.0,
+  "radius": 0.3
+ },
+ "navigation": {
+  "resident": {
+   "radius": 0.3,
+   "height": 2.0,
+   "status": "prototype"
+  },
+  "humanoid": {
+   "radius": 0.5,
+   "height": 2.0,
+   "status": "existing agent type 0"
+  }
+ },
+ "barriers": {
+  "parapet": 1.15,
+  "rail": 1.15,
+  "verandah_balustrade": 0.9,
+  "fence_solid": 0.9,
+  "fence_total": 1.5,
+  "side_rear_wall": 1.8,
+  "note": "Real heights only, no invisible caps (CONVENTIONS.md)."
+ },
+ "frontage": {
+  "street": "south (-y)",
+  "note": "Detached civic building; the yard behind is walled 1.8 m."
+ },
+ "level_z": {
+  "site": 0.0,
+  "gf": 0.45,
+  "ff": 4.05,
+  "roof": 7.65
+ },
+ "levels": [
+  {
+   "id": "site",
+   "name": "Site",
+   "z": 0.0,
+   "rooms": [
+    {
+     "id": "carriageway",
+     "kind": "street",
+     "rect": [
+      -18,
+      -7,
+      18,
+      -2.0
+     ],
+     "label": "Station Road"
+    },
+    {
+     "id": "footway",
+     "kind": "paving",
+     "rect": [
+      -18,
+      -2.0,
+      18,
+      0.0
+     ],
+     "label": "Footway from the bazaar (west), tactile line"
+    },
+    {
+     "id": "forecourt",
+     "kind": "paving",
+     "rect": [
+      -11,
+      0.0,
+      11,
+      5.6
+     ],
+     "label": "Public forecourt"
+    },
+    {
+     "id": "front_steps",
+     "kind": "paving",
+     "rect": [
+      -4.0,
+      5.6,
+      4.0,
+      6.8
+     ],
+     "label": "Steps 3 x 0.15",
+     "stepped": true
+    },
+    {
+     "id": "west_garden",
+     "kind": "garden",
+     "rect": [
+      -14,
+      0.0,
+      -11,
+      26.8
+     ],
+     "label": "West garden strip"
+    },
+    {
+     "id": "drive",
+     "kind": "paving",
+     "rect": [
+      11,
+      0.0,
+      14,
+      26.8
+     ],
+     "label": "Vehicle drive (to the yard)"
+    },
+    {
+     "id": "yard_w",
+     "kind": "paving",
+     "rect": [
+      -14,
+      26.8,
+      -6.0,
+      28.6
+     ],
+     "label": "Yard (west)"
+    },
+    {
+     "id": "bay_ramp",
+     "kind": "paving",
+     "rect": [
+      -6.0,
+      26.8,
+      4.3,
+      28.6
+     ],
+     "label": "Bay ramp 1:4 (0.45 m)",
+     "stepped": true
+    },
+    {
+     "id": "yard_e",
+     "kind": "paving",
+     "rect": [
+      4.3,
+      26.8,
+      14,
+      28.6
+     ],
+     "label": "Yard (east)"
+    },
+    {
+     "id": "yard",
+     "kind": "paving",
+     "rect": [
+      -14,
+      28.6,
+      14,
+      34.0
+     ],
+     "label": "Impound and vehicle yard"
+    },
+    {
+     "id": "service_lane",
+     "kind": "street",
+     "rect": [
+      -18,
+      34.0,
+      18,
+      37.0
+     ],
+     "label": "Rear service lane (patrol access)"
+    }
+   ],
+   "openings": [
+    {
+     "a": "carriageway",
+     "b": "footway",
+     "at": [
+      0,
+      -2.0
+     ],
+     "w": 36.0,
+     "dir": "x",
+     "kind": "open"
+    },
+    {
+     "a": "footway",
+     "b": "forecourt",
+     "at": [
+      0,
+      0.0
+     ],
+     "w": 22.0,
+     "dir": "x",
+     "kind": "open"
+    },
+    {
+     "a": "footway",
+     "b": "drive",
+     "at": [
+      12.5,
+      0.0
+     ],
+     "w": 3.0,
+     "dir": "x",
+     "kind": "gate",
+     "label": "Vehicle gate 3.0 (sliding, opens inward)"
+    },
+    {
+     "a": "forecourt",
+     "b": "front_steps",
+     "at": [
+      0,
+      5.6
+     ],
+     "w": 8.0,
+     "dir": "x",
+     "kind": "open"
+    },
+    {
+     "a": "drive",
+     "b": "yard_e",
+     "at": [
+      12.5,
+      26.8
+     ],
+     "w": 3.0,
+     "dir": "x",
+     "kind": "open"
+    },
+    {
+     "a": "yard_w",
+     "b": "bay_ramp",
+     "at": [
+      -6.0,
+      27.7
+     ],
+     "w": 1.8,
+     "dir": "y",
+     "kind": "open"
+    },
+    {
+     "a": "bay_ramp",
+     "b": "yard_e",
+     "at": [
+      4.3,
+      27.7
+     ],
+     "w": 1.8,
+     "dir": "y",
+     "kind": "open"
+    },
+    {
+     "a": "bay_ramp",
+     "b": "yard",
+     "at": [
+      -0.85,
+      28.6
+     ],
+     "w": 10.3,
+     "dir": "x",
+     "kind": "open"
+    },
+    {
+     "a": "yard_w",
+     "b": "yard",
+     "at": [
+      -10.0,
+      28.6
+     ],
+     "w": 8.0,
+     "dir": "x",
+     "kind": "open"
+    },
+    {
+     "a": "yard_e",
+     "b": "yard",
+     "at": [
+      9.15,
+      28.6
+     ],
+     "w": 9.7,
+     "dir": "x",
+     "kind": "open"
+    },
+    {
+     "a": "west_garden",
+     "b": "forecourt",
+     "at": [
+      -11,
+      2.8
+     ],
+     "w": 5.6,
+     "dir": "y",
+     "kind": "open"
+    },
+    {
+     "a": "service_lane",
+     "b": "yard",
+     "at": [
+      6.0,
+      34.0
+     ],
+     "w": 4.0,
+     "dir": "x",
+     "kind": "gate",
+     "leaves": 2,
+     "label": "Patrol gate 4.0 (two leaves, open inward)"
+    }
+   ],
+   "furniture": [
+    {
+     "type": "voice_box",
+     "at": [
+      -3.0,
+      0.6
+     ],
+     "rot": 180
+    },
+    {
+     "type": "tactile_strip",
+     "at": [
+      0.0,
+      3.0
+     ],
+     "rot": 0
+    },
+    {
+     "type": "planter",
+     "at": [
+      -9.5,
+      2.0
+     ],
+     "rot": 0
+    },
+    {
+     "type": "planter",
+     "at": [
+      9.5,
+      2.0
+     ],
+     "rot": 0
+    },
+    {
+     "type": "charge_post",
+     "at": [
+      12.5,
+      30.0
+     ],
+     "rot": 90
+    },
+    {
+     "type": "charge_post",
+     "at": [
+      12.5,
+      32.0
+     ],
+     "rot": 90
+    },
+    {
+     "type": "bench",
+     "at": [
+      -7.0,
+      1.2
+     ],
+     "rot": 180
+    },
+    {
+     "type": "sign_board",
+     "at": [
+      6.5,
+      0.6
+     ],
+     "rot": 180,
+     "note": "Station sign: English only"
+    },
+    {
+     "type": "cctv_pole",
+     "at": [
+      -10.5,
+      4.8
+     ],
+     "rot": 0,
+     "lib": "cctv_pole"
+    },
+    {
+     "type": "sign_pylon",
+     "at": [
+      -10.4,
+      0.6
+     ],
+     "rot": 270,
+     "lib": "sign_pylon",
+     "note": "Blade sign at the footway edge, lettering 1.0-3.4 m, faces west (bazaar) and east"
+    },
+    {
+     "type": "barrier_gate",
+     "at": [
+      6.0,
+      31.4
+     ],
+     "rot": 0,
+     "lib": "barrier_gate"
+    }
+   ],
+   "windows": []
+  },
+  {
+   "id": "gf",
+   "name": "Ground floor",
+   "z": 0.45,
+   "rooms": [
+    {
+     "id": "portico",
+     "kind": "covered",
+     "rect": [
+      -5.0,
+      6.8,
+      5.0,
+      8.8
+     ],
+     "label": "Entrance portico (canopy, audible beacon)"
+    },
+    {
+     "id": "public_hall",
+     "kind": "room",
+     "rect": [
+      -5.0,
+      8.8,
+      5.0,
+      15.8
+     ],
+     "label": "Public hall: reception, fines and records kiosks, waiting"
+    },
+    {
+     "id": "womens_desk",
+     "kind": "room",
+     "rect": [
+      -11.0,
+      8.8,
+      -5.0,
+      12.8
+     ],
+     "label": "Women's help desk"
+    },
+    {
+     "id": "complaints",
+     "kind": "room",
+     "rect": [
+      -11.0,
+      12.8,
+      -5.0,
+      15.8
+     ],
+     "label": "Duty officer and complaints"
+    },
+    {
+     "id": "sho_room",
+     "kind": "room",
+     "rect": [
+      5.0,
+      8.8,
+      11.0,
+      12.8
+     ],
+     "label": "Officer in charge"
+    },
+    {
+     "id": "statement",
+     "kind": "room",
+     "rect": [
+      5.0,
+      12.8,
+      11.0,
+      15.8
+     ],
+     "label": "Statement room (recorded)"
+    },
+    {
+     "id": "corridor",
+     "kind": "circulation",
+     "rect": [
+      -11.0,
+      15.8,
+      11.0,
+      17.8
+     ],
+     "label": "Secure corridor"
+    },
+    {
+     "id": "lockup_m",
+     "kind": "room",
+     "rect": [
+      -11.0,
+      17.8,
+      -7.5,
+      22.3
+     ],
+     "label": "Lock-up (men)"
+    },
+    {
+     "id": "lockup_w",
+     "kind": "room",
+     "rect": [
+      -7.5,
+      17.8,
+      -4.0,
+      22.3
+     ],
+     "label": "Lock-up (women)"
+    },
+    {
+     "id": "interrogation",
+     "kind": "room",
+     "rect": [
+      -4.0,
+      17.8,
+      0.0,
+      22.3
+     ],
+     "label": "Interview room (observed)"
+    },
+    {
+     "id": "custody_entry",
+     "kind": "circulation",
+     "rect": [
+      0.0,
+      17.8,
+      1.5,
+      22.3
+     ],
+     "label": "Custody entry (from the patrol bay)"
+    },
+    {
+     "id": "evidence",
+     "kind": "service",
+     "rect": [
+      1.5,
+      17.8,
+      4.3,
+      22.3
+     ],
+     "label": "Evidence store (malkhana)"
+    },
+    {
+     "id": "stair",
+     "kind": "stair",
+     "rect": [
+      4.3,
+      17.8,
+      7.3,
+      22.3
+     ],
+     "label": "Stair (civic width, 1.4 m flights)"
+    },
+    {
+     "id": "wc_public",
+     "kind": "wet",
+     "rect": [
+      7.3,
+      17.8,
+      11.0,
+      22.3
+     ],
+     "label": "Washrooms (one accessible)"
+    },
+    {
+     "id": "armoury",
+     "kind": "service",
+     "rect": [
+      -11.0,
+      22.3,
+      -6.0,
+      26.8
+     ],
+     "label": "Armoury"
+    },
+    {
+     "id": "vehicle_bay",
+     "kind": "room",
+     "rect": [
+      -6.0,
+      22.3,
+      4.3,
+      26.8
+     ],
+     "label": "Patrol vehicle bay"
+    },
+    {
+     "id": "plant",
+     "kind": "service",
+     "rect": [
+      4.3,
+      22.3,
+      11.0,
+      26.8
+     ],
+     "label": "Power, cooling and backup"
+    }
+   ],
+   "openings": [
+    {
+     "a": "front_steps",
+     "b": "portico",
+     "at": [
+      0,
+      6.8
+     ],
+     "w": 8.0,
+     "dir": "x",
+     "kind": "steps",
+     "level_a": "site"
+    },
+    {
+     "a": "portico",
+     "b": "public_hall",
+     "at": [
+      0,
+      8.8
+     ],
+     "w": 2.0,
+     "dir": "x",
+     "kind": "door",
+     "leaves": 2,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min",
+     "label": "Main doors 2.0 (glass, two leaves)"
+    },
+    {
+     "a": "public_hall",
+     "b": "womens_desk",
+     "at": [
+      -5.0,
+      10.8
+     ],
+     "w": 1.0,
+     "dir": "y",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min",
+     "label": "Women's desk 1.0"
+    },
+    {
+     "a": "public_hall",
+     "b": "complaints",
+     "at": [
+      -5.0,
+      14.3
+     ],
+     "w": 1.0,
+     "dir": "y",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min"
+    },
+    {
+     "a": "public_hall",
+     "b": "sho_room",
+     "at": [
+      5.0,
+      12.2
+     ],
+     "w": 1.0,
+     "dir": "y",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min",
+     "restricted": true
+    },
+    {
+     "a": "public_hall",
+     "b": "statement",
+     "at": [
+      5.0,
+      14.3
+     ],
+     "w": 1.0,
+     "dir": "y",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min"
+    },
+    {
+     "a": "public_hall",
+     "b": "corridor",
+     "at": [
+      -2.6,
+      15.8
+     ],
+     "w": 1.2,
+     "dir": "x",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "a",
+     "head": 2.1,
+     "hinge": "min",
+     "label": "Secure door 1.2 (staff card, beside the counter; opens into the hall)",
+     "restricted": true
+    },
+    {
+     "a": "complaints",
+     "b": "corridor",
+     "at": [
+      -6.2,
+      15.8
+     ],
+     "w": 1.0,
+     "dir": "x",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "a",
+     "head": 2.1,
+     "hinge": "min",
+     "label": "Duty door (swings into the room, never the corridor)"
+    },
+    {
+     "a": "statement",
+     "b": "corridor",
+     "at": [
+      6.2,
+      15.8
+     ],
+     "w": 1.0,
+     "dir": "x",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "a",
+     "head": 2.1,
+     "hinge": "min",
+     "label": "Statement door (swings into the room)",
+     "restricted": true
+    },
+    {
+     "a": "corridor",
+     "b": "lockup_m",
+     "at": [
+      -9.25,
+      17.8
+     ],
+     "w": 1.2,
+     "dir": "x",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min",
+     "label": "Lock-up door 1.2 (barred, wide for an escort)",
+     "restricted": true
+    },
+    {
+     "a": "corridor",
+     "b": "lockup_w",
+     "at": [
+      -5.75,
+      17.8
+     ],
+     "w": 1.2,
+     "dir": "x",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min",
+     "label": "Lock-up door 1.2 (barred, wide for an escort)",
+     "restricted": true
+    },
+    {
+     "a": "corridor",
+     "b": "interrogation",
+     "at": [
+      -2.0,
+      17.8
+     ],
+     "w": 1.0,
+     "dir": "x",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min",
+     "restricted": true
+    },
+    {
+     "a": "corridor",
+     "b": "evidence",
+     "at": [
+      2.9,
+      17.8
+     ],
+     "w": 1.0,
+     "dir": "x",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min",
+     "label": "Evidence store 1.0 (logged access)",
+     "restricted": true
+    },
+    {
+     "a": "custody_entry",
+     "b": "corridor",
+     "at": [
+      0.75,
+      17.8
+     ],
+     "w": 1.2,
+     "dir": "x",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "a",
+     "head": 2.1,
+     "hinge": "min",
+     "label": "Custody door 1.2 (opens into the custody entry)",
+     "restricted": true
+    },
+    {
+     "a": "corridor",
+     "b": "stair",
+     "at": [
+      5.8,
+      17.8
+     ],
+     "w": 3.0,
+     "dir": "x",
+     "kind": "open"
+    },
+    {
+     "a": "corridor",
+     "b": "wc_public",
+     "at": [
+      9.15,
+      17.8
+     ],
+     "w": 1.0,
+     "dir": "x",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min",
+     "label": "Washrooms 1.0"
+    },
+    {
+     "a": "vehicle_bay",
+     "b": "armoury",
+     "at": [
+      -6.0,
+      24.5
+     ],
+     "w": 1.0,
+     "dir": "y",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min",
+     "label": "Armoury 1.0 (logged)",
+     "restricted": true
+    },
+    {
+     "a": "evidence",
+     "b": "vehicle_bay",
+     "at": [
+      2.9,
+      22.3
+     ],
+     "w": 1.0,
+     "dir": "x",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min",
+     "label": "Evidence intake from the bay 1.0",
+     "restricted": true
+    },
+    {
+     "a": "vehicle_bay",
+     "b": "custody_entry",
+     "at": [
+      0.75,
+      22.3
+     ],
+     "w": 1.2,
+     "dir": "x",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min",
+     "label": "Custody entry 1.2 (prisoners from the patrol bay)",
+     "restricted": true
+    },
+    {
+     "a": "vehicle_bay",
+     "b": "plant",
+     "at": [
+      4.3,
+      24.5
+     ],
+     "w": 1.0,
+     "dir": "y",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min"
+    },
+    {
+     "a": "vehicle_bay",
+     "b": "bay_ramp",
+     "at": [
+      -0.85,
+      26.8
+     ],
+     "w": 4.0,
+     "dir": "x",
+     "kind": "shutter",
+     "label": "Bay shutter 4.0",
+     "head": 3.0,
+     "level_a": "site"
+    }
+   ],
+   "windows": [
+    {
+     "at": [
+      -8.0,
+      8.8
+     ],
+     "dir": "x",
+     "w": 1.8,
+     "sill": 0.9,
+     "head": 2.4,
+     "kind": "window"
+    },
+    {
+     "at": [
+      8.0,
+      8.8
+     ],
+     "dir": "x",
+     "w": 1.8,
+     "sill": 0.9,
+     "head": 2.4,
+     "kind": "window"
+    },
+    {
+     "at": [
+      -11.0,
+      10.8
+     ],
+     "dir": "y",
+     "w": 1.5,
+     "sill": 0.9,
+     "head": 2.4,
+     "kind": "window"
+    },
+    {
+     "at": [
+      -11.0,
+      14.3
+     ],
+     "dir": "y",
+     "w": 1.5,
+     "sill": 0.9,
+     "head": 2.4,
+     "kind": "window"
+    },
+    {
+     "at": [
+      11.0,
+      10.8
+     ],
+     "dir": "y",
+     "w": 1.5,
+     "sill": 0.9,
+     "head": 2.4,
+     "kind": "window"
+    },
+    {
+     "at": [
+      11.0,
+      14.3
+     ],
+     "dir": "y",
+     "w": 1.5,
+     "sill": 0.9,
+     "head": 2.4,
+     "kind": "window"
+    },
+    {
+     "at": [
+      -11.0,
+      20.0
+     ],
+     "dir": "y",
+     "w": 0.9,
+     "sill": 2.1,
+     "head": 2.7,
+     "kind": "vent"
+    },
+    {
+     "at": [
+      -2.0,
+      22.3
+     ],
+     "dir": "x",
+     "w": 0.9,
+     "sill": 2.1,
+     "head": 2.7,
+     "kind": "vent"
+    }
+   ],
+   "furniture": [
+    {
+     "type": "reception_counter",
+     "at": [
+      0.0,
+      13.6
+     ],
+     "rot": 0,
+     "lib": "reception_counter",
+     "note": "Reception and enquiry counter, straight ahead of the main doors"
+    },
+    {
+     "type": "voice_box",
+     "at": [
+      -1.6,
+      9.2
+     ],
+     "rot": 180,
+     "note": "Audible beacon: \"Reception ahead, fines and records to your right\""
+    },
+    {
+     "type": "fines_kiosk",
+     "at": [
+      4.65,
+      9.6
+     ],
+     "rot": 270,
+     "lib": "fines_kiosk",
+     "note": "Fines and records kiosk 1 (first thing on the right)"
+    },
+    {
+     "type": "fines_kiosk",
+     "at": [
+      4.65,
+      10.6
+     ],
+     "rot": 270,
+     "lib": "fines_kiosk",
+     "note": "Fines and records kiosk 2"
+    },
+    {
+     "type": "photocopier",
+     "at": [
+      3.6,
+      14.9
+     ],
+     "rot": 0
+    },
+    {
+     "type": "bench",
+     "at": [
+      -3.4,
+      11.5
+     ],
+     "rot": 90
+    },
+    {
+     "type": "bench",
+     "at": [
+      -3.4,
+      13.35
+     ],
+     "rot": 90
+    },
+    {
+     "type": "tactile_strip",
+     "at": [
+      0.0,
+      10.5
+     ],
+     "rot": 0
+    },
+    {
+     "type": "desk",
+     "at": [
+      -8.0,
+      10.8
+     ],
+     "rot": 180
+    },
+    {
+     "type": "chair",
+     "at": [
+      -8.0,
+      10.1
+     ],
+     "rot": 0,
+     "lib": "study_chair"
+    },
+    {
+     "type": "chair",
+     "at": [
+      -8.0,
+      11.6
+     ],
+     "rot": 180,
+     "lib": "study_chair"
+    },
+    {
+     "type": "desk",
+     "at": [
+      -8.0,
+      14.6
+     ],
+     "rot": 180
+    },
+    {
+     "type": "chair",
+     "at": [
+      -8.0,
+      13.9
+     ],
+     "rot": 0,
+     "lib": "study_chair"
+    },
+    {
+     "type": "desk",
+     "at": [
+      8.0,
+      10.8
+     ],
+     "rot": 180
+    },
+    {
+     "type": "chair",
+     "at": [
+      8.0,
+      11.5
+     ],
+     "rot": 180,
+     "lib": "study_chair"
+    },
+    {
+     "type": "almirah_steel",
+     "at": [
+      10.6,
+      12.2
+     ],
+     "rot": 270
+    },
+    {
+     "type": "desk",
+     "at": [
+      8.0,
+      14.3
+     ],
+     "rot": 180
+    },
+    {
+     "type": "chair",
+     "at": [
+      8.0,
+      13.6
+     ],
+     "rot": 0,
+     "lib": "study_chair"
+    },
+    {
+     "type": "chair",
+     "at": [
+      8.0,
+      15.0
+     ],
+     "rot": 180,
+     "lib": "study_chair"
+    },
+    {
+     "type": "lockup_bunk",
+     "at": [
+      -9.22,
+      21.88
+     ],
+     "rot": 0,
+     "lib": "lockup_bunk",
+     "note": "0.71 m clear at the foot and the side"
+    },
+    {
+     "type": "lockup_bunk",
+     "at": [
+      -5.75,
+      21.88
+     ],
+     "rot": 0,
+     "lib": "lockup_bunk",
+     "note": "0.74 m clear at the foot and the side"
+    },
+    {
+     "type": "interview_table",
+     "at": [
+      -2.0,
+      20.0
+     ],
+     "rot": 0,
+     "lib": "interview_table"
+    },
+    {
+     "type": "chair",
+     "at": [
+      -2.0,
+      19.2
+     ],
+     "rot": 0,
+     "lib": "study_chair"
+    },
+    {
+     "type": "chair",
+     "at": [
+      -2.0,
+      20.8
+     ],
+     "rot": 180,
+     "lib": "study_chair"
+    },
+    {
+     "type": "evidence_shelving",
+     "at": [
+      1.85,
+      20.0
+     ],
+     "rot": 270,
+     "lib": "evidence_shelving"
+    },
+    {
+     "type": "evidence_shelving",
+     "at": [
+      3.98,
+      20.0
+     ],
+     "rot": 90,
+     "lib": "evidence_shelving"
+    },
+    {
+     "type": "sample_freezer",
+     "at": [
+      3.86,
+      18.6
+     ],
+     "rot": 90,
+     "lib": "sample_freezer"
+    },
+    {
+     "type": "wc",
+     "at": [
+      10.5,
+      19.4
+     ],
+     "rot": 270
+    },
+    {
+     "type": "basin",
+     "at": [
+      7.65,
+      18.6
+     ],
+     "rot": 90
+    },
+    {
+     "type": "wc",
+     "at": [
+      10.5,
+      21.4
+     ],
+     "rot": 270
+    },
+    {
+     "type": "basin",
+     "at": [
+      7.65,
+      21.6
+     ],
+     "rot": 90
+    },
+    {
+     "type": "almirah_steel",
+     "at": [
+      -8.5,
+      26.4
+     ],
+     "rot": 0,
+     "note": "Weapons locker"
+    },
+    {
+     "type": "almirah_steel",
+     "at": [
+      -10.6,
+      24.5
+     ],
+     "rot": 270
+    },
+    {
+     "type": "charge_post",
+     "at": [
+      -5.6,
+      23.0
+     ],
+     "rot": 270
+    }
+   ],
+   "columns": [
+    [
+     -5.0,
+     6.8
+    ],
+    [
+     5.0,
+     6.8
+    ]
+   ]
+  },
+  {
+   "id": "ff",
+   "name": "First floor (crime-data floor)",
+   "z": 4.05,
+   "rooms": [
+    {
+     "id": "balcony",
+     "kind": "covered",
+     "rect": [
+      -5.0,
+      6.8,
+      5.0,
+      8.8
+     ],
+     "label": "Balcony over the portico"
+    },
+    {
+     "id": "control",
+     "kind": "room",
+     "rect": [
+      -5.0,
+      8.8,
+      5.0,
+      15.8
+     ],
+     "label": "Crime-data control room (listening wall, city feeds)"
+    },
+    {
+     "id": "vault",
+     "kind": "service",
+     "rect": [
+      -11.0,
+      8.8,
+      -5.0,
+      15.8
+     ],
+     "label": "Data vault (records servers)"
+    },
+    {
+     "id": "records",
+     "kind": "room",
+     "rect": [
+      5.0,
+      8.8,
+      11.0,
+      12.8
+     ],
+     "label": "Records and criminal history"
+    },
+    {
+     "id": "court_link",
+     "kind": "room",
+     "rect": [
+      5.0,
+      12.8,
+      11.0,
+      15.8
+     ],
+     "label": "Video court link"
+    },
+    {
+     "id": "corridor_ff",
+     "kind": "circulation",
+     "rect": [
+      -11.0,
+      15.8,
+      11.0,
+      17.8
+     ],
+     "label": "Corridor"
+    },
+    {
+     "id": "barracks",
+     "kind": "room",
+     "rect": [
+      -11.0,
+      17.8,
+      -5.0,
+      22.3
+     ],
+     "label": "Rest room (men)"
+    },
+    {
+     "id": "women_staff",
+     "kind": "room",
+     "rect": [
+      -5.0,
+      17.8,
+      -1.0,
+      22.3
+     ],
+     "label": "Women's staff room"
+    },
+    {
+     "id": "gym",
+     "kind": "room",
+     "rect": [
+      -1.0,
+      17.8,
+      4.3,
+      22.3
+     ],
+     "label": "Gym"
+    },
+    {
+     "id": "stair_ff",
+     "kind": "stair",
+     "rect": [
+      4.3,
+      17.8,
+      7.3,
+      22.3
+     ],
+     "label": "Stair"
+    },
+    {
+     "id": "wc_ff",
+     "kind": "wet",
+     "rect": [
+      7.3,
+      17.8,
+      11.0,
+      22.3
+     ],
+     "label": "Washrooms"
+    },
+    {
+     "id": "mess",
+     "kind": "room",
+     "rect": [
+      -11.0,
+      22.3,
+      0.0,
+      26.8
+     ],
+     "label": "Mess and pantry"
+    },
+    {
+     "id": "investigation",
+     "kind": "room",
+     "rect": [
+      0.0,
+      22.3,
+      11.0,
+      26.8
+     ],
+     "label": "Investigation team"
+    }
+   ],
+   "openings": [
+    {
+     "a": "stair",
+     "b": "stair_ff",
+     "at": [
+      5.8,
+      20.05
+     ],
+     "w": 3.0,
+     "dir": "x",
+     "kind": "stairlink",
+     "level_a": "gf"
+    },
+    {
+     "a": "stair_ff",
+     "b": "corridor_ff",
+     "at": [
+      5.8,
+      17.8
+     ],
+     "w": 3.0,
+     "dir": "x",
+     "kind": "open"
+    },
+    {
+     "a": "control",
+     "b": "balcony",
+     "at": [
+      0,
+      8.8
+     ],
+     "w": 1.2,
+     "dir": "x",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min",
+     "label": "Balcony door 1.2"
+    },
+    {
+     "a": "corridor_ff",
+     "b": "control",
+     "at": [
+      0,
+      15.8
+     ],
+     "w": 1.2,
+     "dir": "x",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min",
+     "label": "Control room 1.2 (staff card)",
+     "restricted": true
+    },
+    {
+     "a": "control",
+     "b": "vault",
+     "at": [
+      -5.0,
+      12.3
+     ],
+     "w": 1.0,
+     "dir": "y",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min",
+     "label": "Vault 1.0 (two-person rule)",
+     "restricted": true
+    },
+    {
+     "a": "control",
+     "b": "records",
+     "at": [
+      5.0,
+      10.8
+     ],
+     "w": 1.0,
+     "dir": "y",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min"
+    },
+    {
+     "a": "corridor_ff",
+     "b": "court_link",
+     "at": [
+      6.0,
+      15.8
+     ],
+     "w": 1.0,
+     "dir": "x",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min"
+    },
+    {
+     "a": "corridor_ff",
+     "b": "barracks",
+     "at": [
+      -8.0,
+      17.8
+     ],
+     "w": 1.0,
+     "dir": "x",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min"
+    },
+    {
+     "a": "corridor_ff",
+     "b": "women_staff",
+     "at": [
+      -3.0,
+      17.8
+     ],
+     "w": 1.0,
+     "dir": "x",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min"
+    },
+    {
+     "a": "corridor_ff",
+     "b": "gym",
+     "at": [
+      1.65,
+      17.8
+     ],
+     "w": 1.2,
+     "dir": "x",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min"
+    },
+    {
+     "a": "corridor_ff",
+     "b": "wc_ff",
+     "at": [
+      9.15,
+      17.8
+     ],
+     "w": 1.0,
+     "dir": "x",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min"
+    },
+    {
+     "a": "barracks",
+     "b": "mess",
+     "at": [
+      -8.0,
+      22.3
+     ],
+     "w": 1.0,
+     "dir": "x",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min"
+    },
+    {
+     "a": "gym",
+     "b": "investigation",
+     "at": [
+      1.65,
+      22.3
+     ],
+     "w": 1.0,
+     "dir": "x",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min"
+    },
+    {
+     "a": "mess",
+     "b": "investigation",
+     "at": [
+      0.0,
+      24.5
+     ],
+     "w": 1.0,
+     "dir": "y",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min"
+    }
+   ],
+   "windows": [
+    {
+     "at": [
+      -8.0,
+      8.8
+     ],
+     "dir": "x",
+     "w": 1.8,
+     "sill": 0.9,
+     "head": 2.4,
+     "kind": "window"
+    },
+    {
+     "at": [
+      8.0,
+      8.8
+     ],
+     "dir": "x",
+     "w": 1.8,
+     "sill": 0.9,
+     "head": 2.4,
+     "kind": "window"
+    },
+    {
+     "at": [
+      11.0,
+      10.8
+     ],
+     "dir": "y",
+     "w": 1.5,
+     "sill": 0.9,
+     "head": 2.4,
+     "kind": "window"
+    },
+    {
+     "at": [
+      11.0,
+      14.3
+     ],
+     "dir": "y",
+     "w": 1.5,
+     "sill": 0.9,
+     "head": 2.4,
+     "kind": "window"
+    },
+    {
+     "at": [
+      -5.5,
+      26.8
+     ],
+     "dir": "x",
+     "w": 2.0,
+     "sill": 0.9,
+     "head": 2.4,
+     "kind": "window"
+    },
+    {
+     "at": [
+      5.5,
+      26.8
+     ],
+     "dir": "x",
+     "w": 2.0,
+     "sill": 0.9,
+     "head": 2.4,
+     "kind": "window"
+    },
+    {
+     "at": [
+      -11.0,
+      20.0
+     ],
+     "dir": "y",
+     "w": 1.5,
+     "sill": 0.9,
+     "head": 2.4,
+     "kind": "window"
+    },
+    {
+     "at": [
+      -11.0,
+      24.5
+     ],
+     "dir": "y",
+     "w": 1.5,
+     "sill": 0.9,
+     "head": 2.4,
+     "kind": "window"
+    },
+    {
+     "at": [
+      11.0,
+      24.5
+     ],
+     "dir": "y",
+     "w": 1.5,
+     "sill": 0.9,
+     "head": 2.4,
+     "kind": "window"
+    }
+   ],
+   "furniture": [
+    {
+     "type": "operator_desk",
+     "at": [
+      -2.6,
+      11.0
+     ],
+     "rot": 0,
+     "lib": "operator_desk"
+    },
+    {
+     "type": "operator_desk",
+     "at": [
+      0.0,
+      11.0
+     ],
+     "rot": 0,
+     "lib": "operator_desk"
+    },
+    {
+     "type": "operator_desk",
+     "at": [
+      2.6,
+      11.0
+     ],
+     "rot": 0,
+     "lib": "operator_desk"
+    },
+    {
+     "type": "chair",
+     "at": [
+      -2.6,
+      10.2
+     ],
+     "rot": 0,
+     "lib": "study_chair"
+    },
+    {
+     "type": "chair",
+     "at": [
+      0.0,
+      10.2
+     ],
+     "rot": 0,
+     "lib": "study_chair"
+    },
+    {
+     "type": "chair",
+     "at": [
+      2.6,
+      10.2
+     ],
+     "rot": 0,
+     "lib": "study_chair"
+    },
+    {
+     "type": "operator_desk",
+     "at": [
+      -2.6,
+      13.3
+     ],
+     "rot": 0,
+     "lib": "operator_desk"
+    },
+    {
+     "type": "operator_desk",
+     "at": [
+      2.6,
+      13.3
+     ],
+     "rot": 0,
+     "lib": "operator_desk"
+    },
+    {
+     "type": "chair",
+     "at": [
+      -2.6,
+      12.5
+     ],
+     "rot": 0,
+     "lib": "study_chair"
+    },
+    {
+     "type": "chair",
+     "at": [
+      2.6,
+      12.5
+     ],
+     "rot": 0,
+     "lib": "study_chair"
+    },
+    {
+     "type": "listening_wall",
+     "at": [
+      -2.8,
+      15.57
+     ],
+     "rot": 0,
+     "lib": "listening_wall",
+     "note": "Listening wall, west of the door"
+    },
+    {
+     "type": "listening_wall",
+     "at": [
+      2.8,
+      15.57
+     ],
+     "rot": 0,
+     "lib": "listening_wall",
+     "note": "Listening wall, east of the door"
+    },
+    {
+     "type": "server_rack",
+     "at": [
+      -10.4,
+      10.2
+     ],
+     "rot": 0,
+     "lib": "server_rack"
+    },
+    {
+     "type": "server_rack",
+     "at": [
+      -9.7,
+      10.2
+     ],
+     "rot": 0,
+     "lib": "server_rack"
+    },
+    {
+     "type": "server_rack",
+     "at": [
+      -9.0,
+      10.2
+     ],
+     "rot": 0,
+     "lib": "server_rack"
+    },
+    {
+     "type": "server_rack",
+     "at": [
+      -8.3,
+      10.2
+     ],
+     "rot": 0,
+     "lib": "server_rack"
+    },
+    {
+     "type": "server_rack",
+     "at": [
+      -7.6,
+      10.2
+     ],
+     "rot": 0,
+     "lib": "server_rack"
+    },
+    {
+     "type": "server_rack",
+     "at": [
+      -10.4,
+      13.4
+     ],
+     "rot": 0,
+     "lib": "server_rack"
+    },
+    {
+     "type": "server_rack",
+     "at": [
+      -9.7,
+      13.4
+     ],
+     "rot": 0,
+     "lib": "server_rack"
+    },
+    {
+     "type": "server_rack",
+     "at": [
+      -9.0,
+      13.4
+     ],
+     "rot": 0,
+     "lib": "server_rack"
+    },
+    {
+     "type": "server_rack",
+     "at": [
+      -8.3,
+      13.4
+     ],
+     "rot": 0,
+     "lib": "server_rack"
+    },
+    {
+     "type": "server_rack",
+     "at": [
+      -7.6,
+      13.4
+     ],
+     "rot": 0,
+     "lib": "server_rack"
+    },
+    {
+     "type": "shelves",
+     "at": [
+      10.6,
+      10.0
+     ],
+     "rot": 270
+    },
+    {
+     "type": "shelves",
+     "at": [
+      10.6,
+      11.6
+     ],
+     "rot": 270
+    },
+    {
+     "type": "desk",
+     "at": [
+      7.5,
+      10.8
+     ],
+     "rot": 0
+    },
+    {
+     "type": "chair",
+     "at": [
+      7.5,
+      10.1
+     ],
+     "rot": 0,
+     "lib": "study_chair"
+    },
+    {
+     "type": "wall_screen",
+     "at": [
+      10.95,
+      14.3
+     ],
+     "rot": 270,
+     "z": 1.0,
+     "note": "Court screen"
+    },
+    {
+     "type": "desk",
+     "at": [
+      8.0,
+      14.3
+     ],
+     "rot": 90
+    },
+    {
+     "type": "chair",
+     "at": [
+      7.2,
+      14.3
+     ],
+     "rot": 270,
+     "lib": "study_chair"
+    },
+    {
+     "type": "mat_bed",
+     "at": [
+      -9.5,
+      19.5
+     ],
+     "rot": 0
+    },
+    {
+     "type": "mat_bed",
+     "at": [
+      -7.5,
+      19.5
+     ],
+     "rot": 0
+    },
+    {
+     "type": "almirah_steel",
+     "at": [
+      -10.6,
+      21.4
+     ],
+     "rot": 270
+    },
+    {
+     "type": "sofa3",
+     "at": [
+      -3.0,
+      21.8
+     ],
+     "rot": 0
+    },
+    {
+     "type": "almirah_steel",
+     "at": [
+      -4.6,
+      18.4
+     ],
+     "rot": 90
+    },
+    {
+     "type": "mat_bed",
+     "at": [
+      0.5,
+      20.0
+     ],
+     "rot": 0,
+     "note": "Exercise mats"
+    },
+    {
+     "type": "wc",
+     "at": [
+      10.5,
+      19.0
+     ],
+     "rot": 270
+    },
+    {
+     "type": "wc",
+     "at": [
+      10.5,
+      21.2
+     ],
+     "rot": 270
+    },
+    {
+     "type": "basin",
+     "at": [
+      7.65,
+      18.4
+     ],
+     "rot": 90
+    },
+    {
+     "type": "shower",
+     "at": [
+      9.9,
+      20.1
+     ],
+     "rot": 0
+    },
+    {
+     "type": "dining_table",
+     "at": [
+      -6.0,
+      24.6
+     ],
+     "rot": 0
+    },
+    {
+     "type": "chair",
+     "at": [
+      -6.6,
+      23.8
+     ],
+     "rot": 180
+    },
+    {
+     "type": "chair",
+     "at": [
+      -5.4,
+      23.8
+     ],
+     "rot": 180
+    },
+    {
+     "type": "chair",
+     "at": [
+      -6.6,
+      25.4
+     ],
+     "rot": 0
+    },
+    {
+     "type": "chair",
+     "at": [
+      -5.4,
+      25.4
+     ],
+     "rot": 0
+    },
+    {
+     "type": "counter_n",
+     "at": [
+      -9.0,
+      26.4
+     ],
+     "rot": 0,
+     "lib": "kitchen_platform_a",
+     "lib_params": {
+      "width": 2.14
+     }
+    },
+    {
+     "type": "desk",
+     "at": [
+      3.0,
+      24.5
+     ],
+     "rot": 0
+    },
+    {
+     "type": "desk",
+     "at": [
+      6.5,
+      24.5
+     ],
+     "rot": 0
+    },
+    {
+     "type": "chair",
+     "at": [
+      3.0,
+      23.8
+     ],
+     "rot": 0,
+     "lib": "study_chair"
+    },
+    {
+     "type": "chair",
+     "at": [
+      6.5,
+      23.8
+     ],
+     "rot": 0,
+     "lib": "study_chair"
+    },
+    {
+     "type": "bookshelf",
+     "at": [
+      10.6,
+      24.5
+     ],
+     "rot": 270
+    }
+   ]
+  },
+  {
+   "id": "roof",
+   "name": "Roof (drone deck)",
+   "z": 7.65,
+   "rooms": [
+    {
+     "id": "mumty",
+     "kind": "stair",
+     "rect": [
+      4.3,
+      17.8,
+      7.3,
+      22.3
+     ],
+     "label": "Stair cabin"
+    },
+    {
+     "id": "roof_front",
+     "kind": "terrace",
+     "rect": [
+      -11.0,
+      6.8,
+      11.0,
+      17.8
+     ],
+     "label": "Drone deck"
+    },
+    {
+     "id": "roof_back",
+     "kind": "terrace",
+     "rect": [
+      -11.0,
+      17.8,
+      4.3,
+      26.8
+     ],
+     "label": "Roof (solar)"
+    },
+    {
+     "id": "roof_east",
+     "kind": "terrace",
+     "rect": [
+      7.3,
+      17.8,
+      11.0,
+      26.8
+     ],
+     "label": "Roof (mast)"
+    },
+    {
+     "id": "roof_link",
+     "kind": "terrace",
+     "rect": [
+      4.3,
+      22.3,
+      7.3,
+      26.8
+     ],
+     "label": "Roof"
+    }
+   ],
+   "openings": [
+    {
+     "a": "stair_ff",
+     "b": "mumty",
+     "at": [
+      5.8,
+      20.05
+     ],
+     "w": 3.0,
+     "dir": "x",
+     "kind": "stairlink",
+     "level_a": "ff"
+    },
+    {
+     "a": "mumty",
+     "b": "roof_front",
+     "at": [
+      5.05,
+      17.8
+     ],
+     "w": 1.2,
+     "dir": "x",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min",
+     "label": "Roof door 1.2 (over the west flight)",
+     "restricted": true
+    },
+    {
+     "a": "roof_front",
+     "b": "roof_back",
+     "at": [
+      -3.0,
+      17.8
+     ],
+     "w": 14.0,
+     "dir": "x",
+     "kind": "open"
+    },
+    {
+     "a": "roof_front",
+     "b": "roof_east",
+     "at": [
+      9.15,
+      17.8
+     ],
+     "w": 3.7,
+     "dir": "x",
+     "kind": "open"
+    },
+    {
+     "a": "roof_back",
+     "b": "roof_link",
+     "at": [
+      4.3,
+      24.5
+     ],
+     "w": 4.5,
+     "dir": "y",
+     "kind": "open"
+    },
+    {
+     "a": "roof_link",
+     "b": "roof_east",
+     "at": [
+      7.3,
+      24.5
+     ],
+     "w": 4.5,
+     "dir": "y",
+     "kind": "open"
+    }
+   ],
+   "windows": [],
+   "furniture": [
+    {
+     "type": "solar_canopy",
+     "at": [
+      -3.5,
+      22.3
+     ],
+     "rot": 0
+    },
+    {
+     "type": "drone_pad",
+     "at": [
+      -3.0,
+      11.0
+     ],
+     "rot": 0,
+     "lib": "drone_pad"
+    },
+    {
+     "type": "patrol_drone",
+     "at": [
+      -3.0,
+      11.0
+     ],
+     "rot": 0,
+     "lib": "patrol_drone",
+     "z": 0.12
+    },
+    {
+     "type": "water_tank",
+     "at": [
+      9.0,
+      24.0
+     ],
+     "rot": 0
+    },
+    {
+     "type": "ac_unit",
+     "at": [
+      9.5,
+      20.0
+     ],
+     "rot": 270
+    },
+    {
+     "type": "ac_unit",
+     "at": [
+      9.5,
+      21.3
+     ],
+     "rot": 270
+    }
+   ]
+  }
+ ],
+ "stairs": [
+  {
+   "id": "main_stair",
+   "rooms": [
+    "stair",
+    "stair_ff",
+    "mumty"
+   ],
+   "levels": [
+    "gf",
+    "ff",
+    "roof"
+   ],
+   "box": [
+    4.3,
+    17.8,
+    7.3,
+    22.3
+   ],
+   "mid_wall": [
+    5.75,
+    5.85
+   ],
+   "landing": [
+    20.9,
+    22.3
+   ],
+   "tread": 0.27,
+   "first_flight": "east",
+   "climb": "+y",
+   "note": "Dog-leg from the secure corridor: east flight climbs north, half landing at the back, west flight returns."
+  }
+ ],
+ "canopies": [],
+ "compound": [
+  {
+   "from": [
+    -14.0,
+    0.0
+   ],
+   "to": [
+    -14.0,
+    34.0
+   ],
+   "kind": "compound",
+   "h": 1.8
+  },
+  {
+   "from": [
+    14.0,
+    0.0
+   ],
+   "to": [
+    14.0,
+    34.0
+   ],
+   "kind": "compound",
+   "h": 1.8
+  },
+  {
+   "from": [
+    -14.0,
+    34.0
+   ],
+   "to": [
+    14.0,
+    34.0
+   ],
+   "kind": "compound",
+   "h": 1.8
+  },
+  {
+   "from": [
+    -14.0,
+    0.0
+   ],
+   "to": [
+    -11.0,
+    0.0
+   ],
+   "kind": "compound",
+   "h": 1.5
+  },
+  {
+   "from": [
+    11.0,
+    0.0
+   ],
+   "to": [
+    11.0,
+    6.8
+   ],
+   "kind": "compound",
+   "h": 1.5
+  }
+ ],
+ "anchors": [
+  {
+   "id": "reception_officer",
+   "level": "gf",
+   "at": [
+    0.0,
+    14.4
+   ],
+   "label": "Reception officer"
+  },
+  {
+   "id": "womens_desk_officer",
+   "level": "gf",
+   "at": [
+    -8.0,
+    11.6
+   ],
+   "label": "Women's desk officer"
+  },
+  {
+   "id": "visitor_wait",
+   "level": "gf",
+   "at": [
+    -3.2,
+    11.0
+   ],
+   "label": "Visitors wait"
+  },
+  {
+   "id": "fines_kiosk",
+   "level": "gf",
+   "at": [
+    3.9,
+    10.1
+   ],
+   "label": "Pay a fine, see your record"
+  },
+  {
+   "id": "lockup",
+   "level": "gf",
+   "at": [
+    -9.25,
+    20.0
+   ],
+   "label": "Held in custody"
+  },
+  {
+   "id": "control_operator",
+   "level": "ff",
+   "at": [
+    0.0,
+    10.2
+   ],
+   "label": "Control-room listener"
+  },
+  {
+   "id": "vault_tech",
+   "level": "ff",
+   "at": [
+    -8.0,
+    12.3
+   ],
+   "label": "Vault technician"
+  },
+  {
+   "id": "drone_pilot",
+   "level": "roof",
+   "at": [
+    -3.0,
+    11.0
+   ],
+   "label": "Drone deck"
+  },
+  {
+   "id": "bay_officer",
+   "level": "gf",
+   "at": [
+    -1.0,
+    24.5
+   ],
+   "label": "Patrol vehicle bay"
+  },
+  {
+   "id": "coop_arrival",
+   "level": "site",
+   "at": [
+    0.0,
+    2.5
+   ],
+   "label": "Co-op arrival"
+  }
+ ],
+ "routes": [
+  {
+   "agent": "player",
+   "label": "R1 player: street -> forecourt -> main doors -> reception desk",
+   "from": [
+    "site",
+    [
+     -8.0,
+     -1.0
+    ]
+   ],
+   "via": [
+    [
+     "site",
+     [
+      0.0,
+      4.0
+     ]
+    ],
+    [
+     "gf",
+     [
+      0.0,
+      10.0
+     ]
+    ]
+   ],
+   "to": [
+    "gf",
+    [
+     0.0,
+     12.6
+    ]
+   ]
+  },
+  {
+   "agent": "npc",
+   "label": "R1 civilian: street (from the bazaar) -> main doors -> reception desk",
+   "from": [
+    "site",
+    [
+     -8.0,
+     -1.0
+    ]
+   ],
+   "via": [
+    [
+     "site",
+     [
+      0.0,
+      4.0
+     ]
+    ],
+    [
+     "gf",
+     [
+      0.0,
+      10.0
+     ]
+    ]
+   ],
+   "to": [
+    "gf",
+    [
+     0.0,
+     12.6
+    ]
+   ]
+  },
+  {
+   "agent": "npc",
+   "label": "R2 custody: patrol yard -> bay -> custody entry -> corridor -> lock-up (men)",
+   "from": [
+    "site",
+    [
+     -0.85,
+     31.0
+    ]
+   ],
+   "via": [
+    [
+     "gf",
+     [
+      -0.85,
+      24.5
+     ]
+    ],
+    [
+     "gf",
+     [
+      0.75,
+      20.0
+     ]
+    ],
+    [
+     "gf",
+     [
+      -4.0,
+      16.8
+     ]
+    ]
+   ],
+   "to": [
+    "gf",
+    [
+     -9.25,
+     20.0
+    ]
+   ]
+  },
+  {
+   "agent": "npc",
+   "label": "R3 staff: patrol bay -> custody entry -> corridor -> stair -> control room",
+   "from": [
+    "gf",
+    [
+     -3.0,
+     24.5
+    ]
+   ],
+   "via": [
+    [
+     "gf",
+     [
+      0.75,
+      20.0
+     ]
+    ],
+    [
+     "gf",
+     [
+      5.0,
+      16.8
+     ]
+    ],
+    [
+     "ff",
+     [
+      3.0,
+      16.8
+     ]
+    ]
+   ],
+   "to": [
+    "ff",
+    [
+     0.0,
+     12.0
+    ]
+   ]
+  }
+ ]
+}

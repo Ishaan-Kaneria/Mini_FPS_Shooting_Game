@@ -1,0 +1,23 @@
+PAINT AND STREET REFERENCES
+https://emiratesproperties.com/property/khalfan-bldg-19/
+https://www.sultanrealestate.ae/properties/al-nakheel-building-3/
+
+These real property photographs guide peach/cream paint placement and everyday mixed-use retail context. They are reference links, not textures pasted onto the model.
+
+PBR SURFACES
+Photographic material and prop references
+
+https://polyhaven.com/a/white_stucco
+https://polyhaven.com/a/white_plaster_02
+https://polyhaven.com/a/painted_plaster_wall
+https://polyhaven.com/a/interior_tiles
+https://polyhaven.com/a/terrazzo_tiles
+https://polyhaven.com/a/wood_shutter
+https://polyhaven.com/a/concrete_wall_008
+https://polyhaven.com/a/painted_metal_shutter
+https://polyhaven.com/a/sofa_02
+https://polyhaven.com/a/painted_wooden_table
+https://polyhaven.com/a/wooden_crate_01
+https://polyhaven.com/a/plastic_bottle_gallon
+
+Cloth reference: existing project Fabric061 photo texture maps in Assets/Fairground/ThirdParty/Fabric061.

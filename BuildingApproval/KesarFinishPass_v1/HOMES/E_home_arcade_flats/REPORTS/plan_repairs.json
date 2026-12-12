@@ -1,0 +1,5 @@
+[
+ "gf door shopC-shopC_steps: swing a->b, hinge min->min (the open leaf crossed a player route)",
+ "roof door mumty-roof_c: swing b->a, hinge min->min (the open leaf crossed a player route)",
+ "route 'Player: arcade -> kirana -> goods door -': site leg (2.95,10.05)->(-7.45,10.05) ran side-on across shopA_steps; now round its low side"
+]

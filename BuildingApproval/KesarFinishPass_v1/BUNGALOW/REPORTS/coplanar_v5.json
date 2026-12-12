@@ -1,0 +1,132 @@
+{
+ "settled": {
+  "GF_Balustrade_04_1": [
+   "moved",
+   5
+  ],
+  "GF_Exterior_Walls": [
+   "faces",
+   5
+  ],
+  "FF_dresser_14": [
+   "faces",
+   1
+  ],
+  "FF_Interior_Walls": [
+   "faces",
+   5
+  ],
+  "GF_Balustrade_04_2": [
+   "moved",
+   3
+  ],
+  "FF_Sunshade_19": [
+   "moved",
+   24
+  ],
+  "FF_Sunshade_22": [
+   "moved",
+   24
+  ],
+  "FF_Parapets": [
+   "faces",
+   9
+  ],
+  "FF_Exterior_Walls": [
+   "faces",
+   8
+  ],
+  "GF_Balustrade_03_1": [
+   "moved",
+   4
+  ],
+  "RF_Parapets": [
+   "faces",
+   4
+  ],
+  "FF_Finish_Terrazzo_Wet_Honed": [
+   "faces",
+   1
+  ],
+  "FF_Rail_01_1": [
+   "moved",
+   1
+  ],
+  "FF_Rail_02_3": [
+   "moved",
+   2
+  ],
+  "FF_Rail_02_1": [
+   "moved",
+   14
+  ],
+  "GF_photo_24": [
+   "faces",
+   1
+  ],
+  "GF_Staircases": [
+   "faces",
+   1
+  ],
+  "GF_Stair_Ground_to_First": [
+   "faces",
+   1
+  ],
+  "RF_Slab": [
+   "faces",
+   2
+  ],
+  "GF_Sunshade_03": [
+   "moved",
+   24
+  ],
+  "GF_Sunshade_05": [
+   "moved",
+   24
+  ],
+  "GF_Interior_Walls": [
+   "faces",
+   14
+  ],
+  "GF_Sunshade_13": [
+   "moved",
+   24
+  ],
+  "GF_Sunshade_15": [
+   "moved",
+   24
+  ],
+  "GF_Finish_Terrazzo_Wet_Honed": [
+   "faces",
+   2
+  ],
+  "ST_Entrance_and_Back_Steps": [
+   "faces",
+   2
+  ],
+  "GF_Window_13": [
+   "moved",
+   12
+  ],
+  "GF_Window_15": [
+   "moved",
+   12
+  ],
+  "ROOF_Rail_03_1": [
+   "moved",
+   1
+  ],
+  "ST_Ground_Surfaces": [
+   "faces",
+   1
+  ],
+  "ST_Compound_Wall_and_Fence_Base": [
+   "faces",
+   2
+  ],
+  "Floor_Inlays_Wet_and_Court": [
+   "faces",
+   4
+  ]
+ }
+}

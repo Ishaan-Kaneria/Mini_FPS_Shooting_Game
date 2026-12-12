@@ -1,0 +1,80 @@
+{
+  "purpose": "Untextured architectural game prototype for approval, not a construction design.",
+  "footprint_metres": [
+    24,
+    18
+  ],
+  "occupied_levels": 4,
+  "shops": 4,
+  "apartments_per_upper_level": 4,
+  "upper_levels": 3,
+  "central_corridor_width_metres": 2.2,
+  "rear_cross_corridor_clear_width_metres": 1.55,
+  "stairs": [
+    {
+      "level": 0,
+      "rise": 4.2,
+      "risers": 24,
+      "riser": 0.175,
+      "tread": 0.28,
+      "flight_width": 1.7,
+      "opening": [
+        -2.4,
+        2.4,
+        11.1,
+        16.4
+      ]
+    },
+    {
+      "level": 1,
+      "rise": 3.2,
+      "risers": 20,
+      "riser": 0.16,
+      "tread": 0.336,
+      "flight_width": 1.7,
+      "opening": [
+        -2.4,
+        2.4,
+        11.1,
+        16.4
+      ]
+    },
+    {
+      "level": 2,
+      "rise": 3.2,
+      "risers": 20,
+      "riser": 0.16,
+      "tread": 0.336,
+      "flight_width": 1.7,
+      "opening": [
+        -2.4,
+        2.4,
+        11.1,
+        16.4
+      ]
+    },
+    {
+      "level": 3,
+      "rise": 3.2,
+      "risers": 20,
+      "riser": 0.16,
+      "tread": 0.336,
+      "flight_width": 1.7,
+      "opening": [
+        -2.4,
+        2.4,
+        11.1,
+        16.4
+      ]
+    }
+  ],
+  "source_reference_objects": 40,
+  "notes": [
+    "Original Unity copy is in a hidden collection, including source geometry rather than regenerated geometry.",
+    "Shopfront openings have full-height partitions, back rooms and solid floor slabs overhead.",
+    "Stair slab openings are retained at every upper level and the roof.",
+    "Only neutral clay materials are used. Fixtures are blockout furnishings.",
+    "Unity collision, navigation and lighting integration follow approval."
+  ],
+  "camera_eye_intersections": []
+}

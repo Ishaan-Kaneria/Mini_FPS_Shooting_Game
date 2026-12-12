@@ -1,0 +1,164 @@
+{
+ "id": "stationery",
+ "label": "Stationery and print-copy",
+ "trade": "stationery",
+ "sign": "stationery",
+ "shutter": "up",
+ "sound_mark": "shop_audio_beacon:stationery (the copier's hum and page voice)",
+ "slots": {
+  "counter": {
+   "type": "shop_counter",
+   "lib": "counter_glass_alu",
+   "lib_params": {
+    "cats": [
+     "stationery",
+     "stationery"
+    ],
+    "variant": 60
+   }
+  },
+  "seat": [
+   {
+    "type": "photocopier",
+    "lib": "photocopier",
+    "dx": 0.4
+   },
+   {
+    "type": "stool",
+    "lib": "stool_plastic",
+    "dx": -0.6
+   }
+  ],
+  "front_east": {
+   "type": "stool",
+   "lib": "stool_plastic",
+   "lib_params": {
+    "colour": "plastic_blue"
+   }
+  },
+  "wall_w1": {
+   "type": "kirana_rack",
+   "lib": "kirana_rack",
+   "lib_params": {
+    "plan": "stationery",
+    "variant": 60,
+    "fill": 0.95,
+    "tidy": 0.9
+   }
+  },
+  "wall_w2": {
+   "type": "kirana_rack",
+   "lib": "kirana_rack",
+   "lib_params": {
+    "plan": "stationery",
+    "variant": 61,
+    "fill": 0.95,
+    "tidy": 0.9
+   }
+  },
+  "wall_e": {
+   "type": "kirana_rack",
+   "lib": "kirana_rack",
+   "lib_params": {
+    "plan": "mixed",
+    "variant": 62,
+    "fill": 0.8,
+    "tidy": 0.8
+   }
+  },
+  "otla": null
+ },
+ "props": [
+  {
+   "slot": "counter",
+   "lib": "payment_tile",
+   "dx": 0.8,
+   "dy": -0.1,
+   "dz": 0.0
+  },
+  {
+   "mount": "menu_e",
+   "lib": "rate_board",
+   "lib_params": {
+    "cell_name": "board_copy"
+   }
+  },
+  {
+   "mount": "fan",
+   "lib": "ceiling_fan"
+  },
+  {
+   "mount": "tube_w",
+   "lib": "tube_light"
+  },
+  {
+   "mount": "tube_e",
+   "lib": "tube_light"
+  },
+  {
+   "mount": "beacon",
+   "lib": "sound_beacon"
+  },
+  {
+   "mount": "switch",
+   "lib": "switch_board"
+  },
+  {
+   "mount": "mcb_e",
+   "lib": "mcb_box"
+  },
+  {
+   "mount": "clock_back",
+   "lib": "wall_clock"
+  },
+  {
+   "mount": "calendar_back",
+   "lib": "wall_print",
+   "lib_params": {
+    "cell_name": "calendar_0"
+   }
+  },
+  {
+   "mount": "poster_street",
+   "lib": "wall_print",
+   "lib_params": {
+    "cell_name": "ad_ura",
+    "width": 0.3,
+    "height": 0.3
+   }
+  },
+  {
+   "mount": "frame_back",
+   "lib": "photo_frame",
+   "lib_params": {
+    "sheet": "jaipuri_red"
+   }
+  },
+  {
+   "mount": "sign",
+   "lib": "sign_board_shop",
+   "lib_params": {
+    "cell_name": "sign_stationery"
+   }
+  }
+ ],
+ "finish": {
+  "floor": "kota_floor",
+  "wall": "paint_cream",
+  "dado": "paint_blue",
+  "skirting": "kota_stone",
+  "dado_h": 1.0
+ },
+ "anchors": {
+  "keeper": "Shopkeeper at the copier",
+  "customer": "Student buying notebooks"
+ },
+ "variants": [
+  {
+   "id": "a",
+   "label": "Vidya Stationery & Print-Copy",
+   "variant": 0,
+   "variant_libs": []
+  }
+ ]
+}

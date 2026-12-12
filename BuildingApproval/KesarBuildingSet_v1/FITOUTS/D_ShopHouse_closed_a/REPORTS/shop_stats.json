@@ -1,0 +1,23 @@
+{
+ "shop": "D_ShopHouse_closed_a",
+ "owner": "Vacant (to let)",
+ "objects": 9,
+ "triangles_lod0": 884,
+ "triangles_lod1": 520,
+ "draw_calls_as_built": 20,
+ "draw_calls_palette_merge": 9,
+ "unique_materials": 14,
+ "items": {
+  "crate_bottles": 1,
+  "kirana_rack": 2,
+  "ceiling_fan": 1,
+  "shutter_curtain": 1,
+  "sign_board_shop": 1,
+  "wall_print": 1,
+  "shop_counter_a": 1
+ },
+ "interactive": 1,
+ "mounted": 3,
+ "static_not_exported": 4,
+ "grouped_stock": 2
+}

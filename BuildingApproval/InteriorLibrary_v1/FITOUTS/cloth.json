@@ -1,0 +1,152 @@
+{
+ "id": "cloth",
+ "label": "Cloth merchant",
+ "trade": "cloth",
+ "sign": "cloth",
+ "shutter": "up",
+ "sound_mark": "shop_audio_beacon:cloth (the snap of a bolt unrolled, a soft bell)",
+ "slots": {
+  "counter": {
+   "type": "shop_counter",
+   "lib": "shop_counter_a",
+   "lib_params": {
+    "finish": "sheesham_honey",
+    "glass": false
+   }
+  },
+  "seat": {
+   "type": "gaddi",
+   "lib": "gaddi_bolster",
+   "lib_params": {
+    "bolster": "cloth_pink"
+   }
+  },
+  "front_east": {
+   "type": "dress_form",
+   "lib": "dress_form"
+  },
+  "wall_w1": {
+   "type": "cloth_rack",
+   "lib": "cloth_rack",
+   "lib_params": {
+    "variant": 0
+   }
+  },
+  "wall_w2": {
+   "type": "cloth_rack",
+   "lib": "cloth_rack",
+   "lib_params": {
+    "variant": 1
+   }
+  },
+  "wall_e": {
+   "type": "cloth_rack",
+   "lib": "cloth_rack",
+   "lib_params": {
+    "variant": 2,
+    "finish": "sheesham_honey"
+   }
+  },
+  "otla": {
+   "type": "bench",
+   "lib": "bench_steel"
+  }
+ },
+ "props": [
+  {
+   "slot": "counter",
+   "lib": "stock_block_cloth",
+   "dx": 0.0,
+   "dy": 0.05,
+   "dz": 0.0,
+   "lib_params": {
+    "open_back": false
+   }
+  },
+  {
+   "slot": "counter",
+   "lib": "cash_tray",
+   "dx": 0.8,
+   "dy": 0.12,
+   "dz": 0.0
+  },
+  {
+   "mount": "fan",
+   "lib": "ceiling_fan"
+  },
+  {
+   "mount": "tube_w",
+   "lib": "tube_light"
+  },
+  {
+   "mount": "tube_e",
+   "lib": "tube_light"
+  },
+  {
+   "mount": "beacon",
+   "lib": "sound_beacon"
+  },
+  {
+   "mount": "switch",
+   "lib": "switch_board"
+  },
+  {
+   "mount": "mcb_e",
+   "lib": "mcb_box"
+  },
+  {
+   "mount": "clock_back",
+   "lib": "wall_clock"
+  },
+  {
+   "mount": "calendar_back",
+   "lib": "wall_print",
+   "lib_params": {
+    "cell_name": "calendar_0"
+   }
+  },
+  {
+   "mount": "poster_street",
+   "lib": "wall_print",
+   "lib_params": {
+    "cell_name": "ad_hear",
+    "width": 0.3,
+    "height": 0.3
+   }
+  },
+  {
+   "mount": "frame_back",
+   "lib": "photo_frame",
+   "lib_params": {
+    "sheet": "jaipuri_red"
+   }
+  },
+  {
+   "mount": "sign",
+   "lib": "sign_board_shop",
+   "lib_params": {
+    "cell_name": "sign_cloth"
+   }
+  }
+ ],
+ "finish": {
+  "floor": "kota_floor",
+  "wall": "paint_cream",
+  "dado": "paint_pink",
+  "skirting": "kota_stone",
+  "dado_h": 1.0
+ },
+ "anchors": {
+  "keeper": "Cloth merchant on the gaddi, unrolling a saree",
+  "customer": "Customer at the counter, feeling the cloth",
+  "otla": "Husband waiting on the otla bench"
+ },
+ "variants": [
+  {
+   "id": "a",
+   "label": "Shree Ambika Cloth Store",
+   "variant": 0,
+   "variant_libs": []
+  }
+ ]
+}

@@ -1,0 +1,307 @@
+{
+ "extent_m": {
+  "x": [
+   -3.115,
+   4.3
+  ],
+  "y": [
+   -1.2,
+   16.17
+  ],
+  "z": [
+   0.0,
+   13.739
+  ]
+ },
+ "plot": [
+  -3.0,
+  0.0,
+  3.0,
+  16.0
+ ],
+ "outside_plot": [
+  "ST_tactile_strip_05"
+ ],
+ "scales_not_one": [],
+ "faces_checked": 16417,
+ "duplicate_faces": 3,
+ "zero_area_faces": 0,
+ "normal_rays": 16407,
+ "faces_starting_inside_or_flush_against_a_solid": 2773,
+ "note_rays": "A first back-face hit within 0.3 m: a face flush against another part (frames in jambs, sunshades, furniture against walls) or inside an overlapping sub-part. Flipped faces are checked visually in RENDERS/QA_Backface_Culling_*.",
+ "faces_inside_or_flush_by_pair": [
+  [
+   "GF_cloth_rack -> itself",
+   475
+  ],
+  [
+   "SF_bed_double -> itself",
+   210
+  ],
+  [
+   "FF_dining_chair -> itself",
+   196
+  ],
+  [
+   "GARMENT_FF_clothes_line_20 -> GARMENT_FF_clothes_line_20",
+   178
+  ],
+  [
+   "FF_PROP_steel_utensil_stack -> itself",
+   88
+  ],
+  [
+   "SF_bookshelf_open -> itself",
+   60
+  ],
+  [
+   "FF_sofa_3seat -> itself",
+   55
+  ],
+  [
+   "SF_dining_chair -> itself",
+   49
+  ],
+  [
+   "RF_water_tank -> itself",
+   44
+  ],
+  [
+   "FF_shower_set_a -> itself",
+   40
+  ],
+  [
+   "SF_shower_set_a -> itself",
+   40
+  ],
+  [
+   "FF_wc_western -> itself",
+   39
+  ],
+  [
+   "GF_wc_western -> itself",
+   39
+  ],
+  [
+   "SF_wc_western -> itself",
+   39
+  ],
+  [
+   "FF_wc_western -> tseat_FF_wc_western",
+   38
+  ],
+  [
+   "GF_wc_western -> tseat_GF_wc_western",
+   38
+  ],
+  [
+   "SF_wc_western -> tseat_SF_wc_western",
+   38
+  ],
+  [
+   "GF_sack_stack -> itself",
+   36
+  ],
+  [
+   "SF_study_desk -> itself",
+   32
+  ],
+  [
+   "FF_PROP_masala_dabba -> itself",
+   30
+  ],
+  [
+   "FF_pooja_mandir_wall -> FF_Exterior",
+   28
+  ],
+  [
+   "GF_store_rack_steel -> itself",
+   28
+  ],
+  [
+   "FF_coffee_table -> itself",
+   24
+  ],
+  [
+   "FF_Exterior -> SF",
+   23
+  ],
+  [
+   "SF_Exterior -> RF",
+   22
+  ],
+  [
+   "FF_kitchen_platform_a -> itself",
+   21
+  ],
+  [
+   "GF_gaddi_bolster -> itself",
+   21
+  ],
+  [
+   "SF_Exterior -> SF_Window",
+   20
+  ],
+  [
+   "SF_Exterior -> SF_Finish",
+   20
+  ],
+  [
+   "FF_Exterior -> FF_Finish",
+   19
+  ]
+ ],
+ "floating_or_sunk_objects": [
+  [
+   "FF_jhula_01",
+   4.2,
+   3.75
+  ],
+  [
+   "FF_PROP_induction_hob_01",
+   4.65,
+   0.9
+  ],
+  [
+   "FF_PROP_masala_dabba_03",
+   4.65,
+   0.9
+  ],
+  [
+   "FF_PROP_pressure_cooker_02",
+   4.65,
+   0.9
+  ],
+  [
+   "FF_PROP_steel_utensil_stack_04",
+   4.65,
+   0.9
+  ],
+  [
+   "FF_PROP_tiffin_steel_07",
+   4.5,
+   0.75
+  ],
+  [
+   "FF_PROP_voice_hub_06",
+   4.15,
+   0.4
+  ],
+  [
+   "FF_PROP_water_purifier_05",
+   4.65,
+   0.9
+  ],
+  [
+   "FF_washing_machine_front_19",
+   3.77,
+   3.75
+  ],
+  [
+   "GF_PROP_cash_tray_02",
+   1.4,
+   0.95
+  ],
+  [
+   "GF_PROP_ceiling_fan_03",
+   3.1,
+   0.0
+  ],
+  [
+   "GF_PROP_charge_dock_14",
+   1.35,
+   0.9
+  ],
+  [
+   "GF_PROP_mcb_box_08",
+   2.275,
+   2.0
+  ],
+  [
+   "GF_PROP_photo_frame_12",
+   2.475,
+   2.2
+  ],
+  [
+   "GF_PROP_sign_board_shop_13",
+   2.89,
+   2.46
+  ],
+  [
+   "GF_PROP_sound_beacon_06",
+   2.69,
+   2.35
+  ],
+  [
+   "GF_PROP_stock_block_cloth_01",
+   1.4,
+   0.95
+  ],
+  [
+   "GF_PROP_switch_board_07",
+   1.74,
+   1.35
+  ],
+  [
+   "GF_PROP_tube_light_04",
+   3.175,
+   2.75
+  ],
+  [
+   "GF_PROP_tube_light_05",
+   3.275,
+   2.85
+  ],
+  [
+   "GF_PROP_wall_clock_09",
+   2.6,
+   2.3
+  ],
+  [
+   "GF_PROP_wall_print_10",
+   1.84,
+   1.6
+  ],
+  [
+   "GF_PROP_wall_print_11",
+   1.75,
+   1.45
+  ],
+  [
+   "SF_PROP_ledger_books_03",
+   7.5,
+   0.75
+  ],
+  [
+   "SF_PROP_radio_old_02",
+   7.5,
+   0.75
+  ],
+  [
+   "SF_PROP_steel_trunk_01",
+   8.85,
+   2.1
+  ]
+ ],
+ "hinges": 25,
+ "leaves_parented_to_hinges": 32,
+ "collections": [
+  "00_Module_Library",
+  "01_Site",
+  "02_Foundation",
+  "03_Exterior_Walls",
+  "04_Interior_Walls",
+  "05_Doors",
+  "06_Windows",
+  "07_Roof",
+  "08_Floors",
+  "09_Staircases",
+  "10_Furniture",
+  "11_Gates_and_Fencing",
+  "12_Garden",
+  "13_Utilities",
+  "14_Collision_Preview",
+  "15_Review_Cameras",
+  "16_Context"
+ ]
+}

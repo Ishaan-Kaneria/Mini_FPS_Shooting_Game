@@ -30,9 +30,12 @@ namespace FPSKit.EditorTools
         const string OutPath = OutFolder + "/Human_Head.asset";
 
         public static string Bake()
+            => Bake(ShapesFbx, FacialDamageHandler.HeadMeshName, OutPath, 5);
+
+        internal static string Bake(string shapesFbx, string meshName, string outPath, int minimumShapes)
         {
-            var importer = AssetImporter.GetAtPath(ShapesFbx) as ModelImporter;
-            if (importer == null) throw new Exception($"{ShapesFbx} is missing: run Tools/blender/face_damage_keys.py");
+            var importer = AssetImporter.GetAtPath(shapesFbx) as ModelImporter;
+            if (importer == null) throw new Exception($"{shapesFbx} is missing: run Tools/blender/face_damage_keys.py");
             if (!importer.importBlendShapes || importer.materialImportMode != ModelImporterMaterialImportMode.None || importer.animationType != ModelImporterAnimationType.None)
             {
                 importer.importBlendShapes = true;
@@ -41,10 +44,10 @@ namespace FPSKit.EditorTools
                 importer.SaveAndReimport();
             }
 
-            Mesh original = Load(SourceFbx), shaped = Load(ShapesFbx);
-            if (original == null) throw new Exception($"no {FacialDamageHandler.HeadMeshName} in {SourceFbx}");
-            if (shaped == null) throw new Exception($"no {FacialDamageHandler.HeadMeshName} in {ShapesFbx}");
-            if (shaped.blendShapeCount < 5) throw new Exception($"{ShapesFbx} has {shaped.blendShapeCount} shapes, not 5");
+            Mesh original = Load(SourceFbx, meshName), shaped = Load(shapesFbx, meshName);
+            if (original == null) throw new Exception($"no {meshName} in {SourceFbx}");
+            if (shaped == null) throw new Exception($"no {meshName} in {shapesFbx}");
+            if (shaped.blendShapeCount < minimumShapes) throw new Exception($"{shapesFbx} has {shaped.blendShapeCount} shapes, expected at least {minimumShapes}");
 
             Vector3[] a = original.vertices, b = shaped.vertices;
             var fit = Fit(a, b);
@@ -67,7 +70,7 @@ namespace FPSKit.EditorTools
             }
 
             var mesh = Object.Instantiate(original);
-            mesh.name = FacialDamageHandler.HeadMeshName + "_FaceDamage";
+            mesh.name = meshName + "_Deformation";
             mesh.ClearBlendShapes();
             var dv = new Vector3[b.Length]; var dn = new Vector3[b.Length]; var dt = new Vector3[b.Length];
             var report = new List<string>();
@@ -75,6 +78,9 @@ namespace FPSKit.EditorTools
             {
                 string name = shaped.GetBlendShapeName(s);
                 int frame = shaped.GetBlendShapeFrameCount(s) - 1;
+                Array.Clear(dv, 0, dv.Length);
+                Array.Clear(dn, 0, dn.Length);
+                Array.Clear(dt, 0, dt.Length);
                 shaped.GetBlendShapeFrameVertices(s, frame, dv, dn, dt);
                 var va = new Vector3[a.Length]; var na = new Vector3[a.Length];
                 float most = 0f;
@@ -84,28 +90,30 @@ namespace FPSKit.EditorTools
                     na[i] = fit.Turn(dn[nearest[i]]);
                     most = Mathf.Max(most, va[i].magnitude);
                 }
+                if (meshName != FacialDamageHandler.HeadMeshName && most > 0.02f)
+                    throw new Exception($"Body deformation exceeds 20 mm: {meshName}/{name} = {most}");
                 mesh.AddBlendShapeFrame(name, 100f, va, na, null);
                 report.Add($"{name} {most * 1000f:0.0} mm");
             }
 
-            Directory.CreateDirectory(OutFolder);
-            var existing = AssetDatabase.LoadAssetAtPath<Mesh>(OutPath);
+            Directory.CreateDirectory(Path.GetDirectoryName(outPath));
+            var existing = AssetDatabase.LoadAssetAtPath<Mesh>(outPath);
             if (existing != null) { EditorUtility.CopySerialized(mesh, existing); Object.DestroyImmediate(mesh); mesh = existing; }
-            else AssetDatabase.CreateAsset(mesh, OutPath);
+            else AssetDatabase.CreateAsset(mesh, outPath);
             EditorUtility.SetDirty(mesh);
 
             // The bruise material is the blood library's: written there too.
-            FPSKitGore.GetOrCreateLibrary();
+            if (meshName == FacialDamageHandler.HeadMeshName) FPSKitGore.GetOrCreateLibrary();
             AssetDatabase.SaveAssets();
 
-            string line = $"face damage baked: {a.Length} game vertices onto {b.Length} Blender ones (axes {fit.name}, scale {fit.scale:0.0000}), " +
-                          $"match mean {sum / a.Length * 1000f:0.00} mm, worst {worst * 1000f:0.00} mm; shapes {string.Join(", ", report)} -> {OutPath}";
-            if (worst > 0.002f) throw new Exception("the two heads do not line up: " + line);
+            string line = $"deformation baked: {a.Length} game vertices onto {b.Length} Blender ones (axes {fit.name}, scale {fit.scale:0.0000}), " +
+                          $"match mean {sum / a.Length * 1000f:0.00} mm, worst {worst * 1000f:0.00} mm; shapes {string.Join(", ", report)} -> {outPath}";
+            if (worst > 0.002f) throw new Exception("the source meshes do not line up: " + line);
             return line;
         }
 
-        static Mesh Load(string path)
-            => AssetDatabase.LoadAllAssetsAtPath(path).OfType<Mesh>().FirstOrDefault(m => m.name.StartsWith(FacialDamageHandler.HeadMeshName));
+        static Mesh Load(string path, string meshName)
+            => AssetDatabase.LoadAllAssetsAtPath(path).OfType<Mesh>().FirstOrDefault(m => m.name.StartsWith(meshName));
 
         struct Fitted
         {

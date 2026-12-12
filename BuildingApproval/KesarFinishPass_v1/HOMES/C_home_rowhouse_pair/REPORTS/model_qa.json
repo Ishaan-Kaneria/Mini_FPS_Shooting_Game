@@ -1,0 +1,195 @@
+{
+ "extent_m": {
+  "x": [
+   -12.115,
+   12.115
+  ],
+  "y": [
+   -0.17,
+   18.615
+  ],
+  "z": [
+   -0.002,
+   10.439
+  ]
+ },
+ "plot": [
+  -12.0,
+  0.0,
+  12.0,
+  18.5
+ ],
+ "outside_plot": [],
+ "scales_not_one": [],
+ "faces_checked": 25549,
+ "duplicate_faces": 2,
+ "zero_area_faces": 0,
+ "normal_rays": 25505,
+ "faces_starting_inside_or_flush_against_a_solid": 4025,
+ "note_rays": "A first back-face hit within 0.3 m: a face flush against another part (frames in jambs, sunshades, furniture against walls) or inside an overlapping sub-part. Flipped faces are checked visually in RENDERS/QA_Backface_Culling_*.",
+ "faces_inside_or_flush_by_pair": [
+  [
+   "FF_bed_double -> itself",
+   488
+  ],
+  [
+   "RF_water_tank -> itself",
+   204
+  ],
+  [
+   "GF_dining_chair -> itself",
+   184
+  ],
+  [
+   "GARMENT_ST_clothes_line_02 -> GARMENT_ST_clothes_line_02",
+   175
+  ],
+  [
+   "GARMENT_RF_clothes_line_02 -> GARMENT_RF_clothes_line_02",
+   136
+  ],
+  [
+   "GF_sofa_3seat -> itself",
+   110
+  ],
+  [
+   "GF_Exterior -> FF",
+   105
+  ],
+  [
+   "FF_dining_chair -> itself",
+   98
+  ],
+  [
+   "FF_Exterior -> FF_Window",
+   80
+  ],
+  [
+   "GF_armchair_set -> itself",
+   80
+  ],
+  [
+   "GF_Exterior -> GF_Window",
+   80
+  ],
+  [
+   "GF_shower_set_a -> itself",
+   80
+  ],
+  [
+   "FF_Exterior -> RF",
+   78
+  ],
+  [
+   "FF_wc_western -> itself",
+   78
+  ],
+  [
+   "GF_wc_western -> itself",
+   78
+  ],
+  [
+   "FF_wc_western -> tseat_FF_wc_western",
+   76
+  ],
+  [
+   "GF_wc_western -> tseat_GF_wc_western",
+   76
+  ],
+  [
+   "FF_shower_set_a -> itself",
+   72
+  ],
+  [
+   "FF_study_desk -> itself",
+   64
+  ],
+  [
+   "FF_Interior -> RF",
+   58
+  ],
+  [
+   "GF_Interior -> FF",
+   57
+  ],
+  [
+   "GF_coffee_table -> itself",
+   48
+  ],
+  [
+   "GF_fridge_single -> itself",
+   48
+  ],
+  [
+   "FF_almirah_steel -> itself",
+   38
+  ],
+  [
+   "FF_Window -> FF_Window",
+   34
+  ],
+  [
+   "GF_shoe_cabinet -> itself",
+   32
+  ],
+  [
+   "GF_Window -> GF_Window",
+   32
+  ],
+  [
+   "GF_Interior -> GF_Finish_u2",
+   31
+  ],
+  [
+   "RF -> RF_Mumty",
+   30
+  ],
+  [
+   "FF_nightstand -> itself",
+   29
+  ]
+ ],
+ "floating_or_sunk_objects": [
+  [
+   "FF_nightstand_02",
+   3.49,
+   3.45
+  ],
+  [
+   "FF_nightstand_12",
+   3.49,
+   3.45
+  ],
+  [
+   "GF_jhula_01",
+   0.9,
+   0.45
+  ],
+  [
+   "GF_jhula_18",
+   0.9,
+   0.45
+  ]
+ ],
+ "hinges": 56,
+ "leaves_parented_to_hinges": 64,
+ "collections": [
+  "00_Module_Library",
+  "01_Site",
+  "02_Foundation",
+  "03_Exterior_Walls",
+  "04_Interior_Walls",
+  "05_Doors",
+  "06_Windows",
+  "07_Roof",
+  "08_Floors",
+  "09_Staircases",
+  "10_Furniture",
+  "11_Gates_and_Fencing",
+  "12_Garden",
+  "13_Utilities",
+  "14_Collision_Preview",
+  "15_Review_Cameras",
+  "16_Context"
+ ]
+}

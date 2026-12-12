@@ -1,0 +1,29 @@
+Kesar bungalow v6/v7 | Requests for Codex: 8 finish textures (approved by Ishaan, 2026-12-08)
+
+Rules for every file:
+- full-colour sRGB PNG, 2048 x 2048, original art, no photos of real products or brands;
+- no baked lighting or shadows, metallic 0;
+- seamless in both directions unless noted (mirror wrap is fine);
+- a short source and licence note per file for LICENSES.md.
+Use the existing Ivory Terrazzo and Monsoon Lotus as the style anchors: warm, low saturation, Indian craft forms with a
+restrained year-2300 geometry. No neon.
+
+1. SandstoneJali2300_BaseColor.png - foyer feature wall. Warm sandstone ground (about #DBBD94). Fine geometric jali
+   lattice (stepped arches, offset diamonds). One hairline brass-gold inlay line. At most two accent tones.
+   1 tile = 1.2 m.
+2. CreamStepFrieze_BaseColor.png - stair dado band, 2048 x 512. Light cream (about #F0E8D6) with a stepped geometric
+   frieze and a hairline brass line top and bottom. Tiles horizontally only. Shown 0.6 m high.
+3. StoneBeigeTile_BaseColor.png - bathroom wall tile. Matte stone-beige ceramic, 300 x 600 mm tiles, thin warm-grey
+   grout, slight tile-to-tile variation. 1 tile = 1.2 m (4 x 2 tiles).
+4. PistachioZellige_BaseColor.png - kitchen backsplash. Handmade-look 100 x 100 mm tiles in pistachio (about #C4D6A3),
+   irregular glaze, cream grout. 1 tile = 0.6 m.
+5. SageBotanical_BaseColor.png - optional master-bedroom accent. Sage and champagne, a quiet neem or tulsi leaf
+   pattern, low contrast. 1 tile = 1.5 m.
+6. TerracottaLimewash_BaseColor.png - lounge accent. Soft terracotta limewash plaster (about #D9A185), subtle brush
+   movement, no pattern. 1 tile = 2 m.
+7. IvoryTerrazzoHoned_BaseColor.png - the same chip layout as IvoryTerrazzo, honed: about 10% darker, slightly cooler,
+   less sheen. It must line up with the dry floor at thresholds (same pixel layout).
+8. BrassThreshold_BaseColor.png - doorway threshold inlay, 2048 x 256. A 40 mm brass strip between two thin stone
+   bands. Tiles along its length. 1 tile = 0.5 m.
+
+Session 68 will preview each one in a Blender copy before anything reaches Unity.

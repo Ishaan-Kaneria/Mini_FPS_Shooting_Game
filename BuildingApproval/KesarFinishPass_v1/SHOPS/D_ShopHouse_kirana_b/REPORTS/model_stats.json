@@ -1,0 +1,339 @@
+{
+ "building": "Kesar Shop-House (Kirana (grocery), Shree Mahalaxmi General Store (newer, steel racks, glass counter, Sound-Pay))",
+ "per_category": {
+  "structure": {
+   "triangles": 10904,
+   "vertices": 8858,
+   "objects": 124
+  },
+  "furniture": {
+   "triangles": 22030,
+   "vertices": 18246,
+   "objects": 85
+  },
+  "vegetation": {
+   "triangles": 0,
+   "vertices": 0,
+   "objects": 0
+  }
+ },
+ "per_collection": {
+  "01_Site": {
+   "triangles": 0,
+   "vertices": 0,
+   "objects": 0
+  },
+  "02_Foundation": {
+   "triangles": 70,
+   "vertices": 56,
+   "objects": 2
+  },
+  "03_Exterior_Walls": {
+   "triangles": 704,
+   "vertices": 598,
+   "objects": 5
+  },
+  "04_Interior_Walls": {
+   "triangles": 364,
+   "vertices": 350,
+   "objects": 3
+  },
+  "05_Doors": {
+   "triangles": 1656,
+   "vertices": 1400,
+   "objects": 20
+  },
+  "06_Windows": {
+   "triangles": 796,
+   "vertices": 568,
+   "objects": 23
+  },
+  "07_Roof": {
+   "triangles": 180,
+   "vertices": 148,
+   "objects": 4
+  },
+  "07_Roof_Equipment": {
+   "triangles": 2050,
+   "vertices": 1885,
+   "objects": 4
+  },
+  "08_Floors": {
+   "triangles": 196,
+   "vertices": 290,
+   "objects": 12
+  },
+  "09_Staircases": {
+   "triangles": 826,
+   "vertices": 790,
+   "objects": 9
+  },
+  "11_Gates_and_Fencing": {
+   "triangles": 164,
+   "vertices": 154,
+   "objects": 2
+  },
+  "13_Utilities": {
+   "triangles": 3898,
+   "vertices": 2619,
+   "objects": 40
+  },
+  "10_Furniture": {
+   "triangles": 22030,
+   "vertices": 18246,
+   "objects": 85
+  },
+  "12_Garden": {
+   "triangles": 0,
+   "vertices": 0,
+   "objects": 0
+  }
+ },
+ "per_level_triangles": {
+  "sf": 6258,
+  "ff": 8248,
+  "gf": 12714,
+  "roof": 4322,
+  "site": 1152,
+  "none": 240
+ },
+ "total": {
+  "triangles": 32934,
+  "vertices": 27104,
+  "objects": 209
+ },
+ "context_not_counted": {
+  "triangles": 22,
+  "what": "ground, neighbour massing, scale car"
+ },
+ "materials_used": [
+  "FIN_basalt_plinth",
+  "FIN_bath_pearl",
+  "FIN_celadon_cement",
+  "FIN_jaipur_rose",
+  "FIN_laundry_stripe",
+  "FIN_roof_paver",
+  "FIN_stair_kota",
+  "FIN_washroom_floor",
+  "KIT_CAB_chrome",
+  "KIT_CAB_fridge",
+  "KIT_CAB_gasket",
+  "KIT_CAB_glass",
+  "KIT_CAB_liner",
+  "KIT_CAB_steel",
+  "KIT_CAB_steel_in",
+  "KIT_CAB_wood",
+  "KIT_CAB_wood_in",
+  "KIT_ac_body",
+  "KIT_alu",
+  "KIT_awg_body",
+  "KIT_brick_plinth",
+  "KIT_cable",
+  "KIT_ceramic",
+  "KIT_chrome",
+  "KIT_cloth_green",
+  "KIT_cloth_indigo",
+  "KIT_cloth_maroon",
+  "KIT_cloth_sky",
+  "KIT_cloth_white",
+  "KIT_cloth_yellow",
+  "KIT_enamel",
+  "KIT_grille_dark",
+  "KIT_hem_green",
+  "KIT_hem_indigo",
+  "KIT_hem_maroon",
+  "KIT_hem_sky",
+  "KIT_hem_white",
+  "KIT_hem_yellow",
+  "KIT_hose",
+  "KIT_insulation",
+  "KIT_junction",
+  "KIT_lamp_red",
+  "KIT_led_teal",
+  "KIT_mirror",
+  "KIT_nylon",
+  "KIT_paint_white",
+  "KIT_peg_green",
+  "KIT_peg_indigo",
+  "KIT_peg_maroon",
+  "KIT_peg_sky",
+  "KIT_peg_white",
+  "KIT_peg_yellow",
+  "KIT_plastic_green",
+  "KIT_plastic_red",
+  "KIT_pv_cells",
+  "KIT_pv_grid",
+  "KIT_pvc_grey",
+  "KIT_rubber",
+  "KIT_seat",
+  "KIT_steel_post",
+  "KIT_steel_stand",
+  "KIT_tank_blue",
+  "KIT_water",
+  "LIB_clay_terracotta_w0",
+  "LIB_dhurrie_blue_dhurrie_w0",
+  "LIB_fabric_cotton_beige_w0",
+  "LIB_fabric_cotton_grey_w0",
+  "LIB_fabric_cotton_indigo_w0",
+  "LIB_fabric_cotton_maroon_w3",
+  "LIB_fabric_cotton_mustard_w3",
+  "LIB_palette",
+  "LIB_print_jaipuri_red_w0",
+  "LIB_quilt_ticking_w0",
+  "LIB_rope_jute_w0",
+  "LIB_set_almirah_grey_w0",
+  "LIB_set_almirah_grey_w2",
+  "LIB_set_almirah_grey_w3",
+  "LIB_set_bin_blue_w2",
+  "LIB_set_bin_green_w2",
+  "LIB_set_black_rubber_w0",
+  "LIB_set_bottle_cola_w0",
+  "LIB_set_brass_w0",
+  "LIB_set_enamel_white_w0",
+  "LIB_set_glass_clear_w0",
+  "LIB_set_granite_black_w0",
+  "LIB_set_granite_black_w1",
+  "LIB_set_jar_blue_w0",
+  "LIB_set_jar_green_w0",
+  "LIB_set_jar_red_w0",
+  "LIB_set_jar_yellow_w0",
+  "LIB_set_kota_stone_w0",
+  "LIB_set_pack_blue_w0",
+  "LIB_set_pack_orange_w0",
+  "LIB_set_pack_purple_w0",
+  "LIB_set_pack_white_w0",
+  "LIB_set_pack_yellow_w0",
+  "LIB_set_paint_cream_w0",
+  "LIB_set_plaster_shelf_w1",
+  "LIB_set_plastic_blue_w0",
+  "LIB_set_plastic_white_w0",
+  "LIB_set_sack_jute_w0",
+  "LIB_set_sack_jute_w4",
+  "LIB_set_screen_teal_w0",
+  "LIB_set_sign_blue_w0",
+  "LIB_set_sign_blue_w1",
+  "LIB_set_sign_white_w0",
+  "LIB_set_steel_dark_w0",
+  "LIB_set_steel_dark_w1",
+  "LIB_set_steel_dark_w2",
+  "LIB_set_steel_dark_w4",
+  "LIB_set_steel_w0",
+  "LIB_set_steel_w1",
+  "LIB_set_steel_w2",
+  "LIB_set_tactile_yellow_w3",
+  "LIB_set_tile_dado_w0",
+  "LIB_set_tile_white_w1",
+  "LIB_set_tin_red_w0",
+  "LIB_set_tube_white_w0",
+  "LIB_shop_atlas",
+  "LIB_spines_cotton_beige_w0",
+  "LIB_spines_cotton_green_w0",
+  "LIB_spines_cotton_indigo_w0",
+  "LIB_spines_cotton_maroon_w0",
+  "LIB_spines_cotton_mustard_w0",
+  "LIB_stitch_cotton_beige_w0",
+  "LIB_stitch_cotton_maroon_w3",
+  "LIB_stitch_cotton_mustard_w3",
+  "LIB_switch_switch_white_w0",
+  "LIB_wood_mango_natural_w3",
+  "LIB_wood_mango_natural_w6",
+  "LIB_wood_sheesham_honey_w0",
+  "LIB_wood_sheesham_honey_w3",
+  "LIB_wood_sheesham_teak_w3",
+  "LIB_wood_sheesham_walnut_w0",
+  "M_floor",
+  "M_floor_wet",
+  "M_glass",
+  "M_jali",
+  "M_metal",
+  "M_plaster_ext",
+  "M_plaster_int",
+  "M_plinth",
+  "M_shutter",
+  "M_slab_edge",
+  "M_stair_nosing",
+  "M_steel",
+  "M_stone",
+  "M_terrace",
+  "M_wood_light"
+ ],
+ "materials": 149,
+ "draw_calls_estimate": {
+  "static_merged_by_material": 146,
+  "door_and_gate_leaves": 70,
+  "total": 216,
+  "note": "after merging all static meshes by material; each door or gate leaf stays a separate object"
+ },
+ "instancing": {
+  "shared_meshes": 37,
+  "instances": 96,
+  "top": [
+   [
+    "LIB_door_00",
+    11
+   ],
+   [
+    "LIB_door_01",
+    6
+   ],
+   [
+    "LIB_dining_chair_25",
+    5
+   ],
+   [
+    "KIT_toilet",
+    3
+   ],
+   [
+    "KIT_toilet_seat",
+    3
+   ],
+   [
+    "KIT_toilet_lid",
+    3
+   ],
+   [
+    "KIT_basin",
+    3
+   ],
+   [
+    "LIB_sack_stack_08",
+    3
+   ],
+   [
+    "LIB_shelves_steel_09",
+    3
+   ],
+   [
+    "MOD_Window_vent_1.00x0.60",
+    2
+   ],
+   [
+    "MOD_Sunshade_0.90",
+    2
+   ],
+   [
+    "MOD_Window_window_1.00x1.10",
+    2
+   ],
+   [
+    "MOD_Sunshade_1.00",
+    2
+   ],
+   [
+    "MOD_Sunshade_1.50",
+    2
+   ],
+   [
+    "MOD_Window_window_0.45x1.05",
+    2
+   ]
+  ]
+ },
+ "collision_preview": {
+  "boxes": 293,
+  "ramps": 6,
+  "triangles": 3526
+ },
+ "budget_target": "see REPORTS/budget.md"
+}

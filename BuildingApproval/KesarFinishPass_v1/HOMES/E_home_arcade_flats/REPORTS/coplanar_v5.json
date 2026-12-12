@@ -1,0 +1,116 @@
+{
+ "settled": {
+  "SF_Slab": [
+   "faces",
+   3
+  ],
+  "RF_Slab": [
+   "faces",
+   1
+  ],
+  "FF_Interior_Walls": [
+   "faces",
+   14
+  ],
+  "RF_Parapets": [
+   "faces",
+   4
+  ],
+  "FF_Parapets": [
+   "faces",
+   4
+  ],
+  "ST_Compound_Wall_and_Fence_Base": [
+   "faces",
+   4
+  ],
+  "SF_Parapets": [
+   "faces",
+   4
+  ],
+  "FF_Finish_ff_w_living": [
+   "faces",
+   2
+  ],
+  "FF_Finish_ff_w_lob": [
+   "faces",
+   2
+  ],
+  "FF_Floor_Inlays": [
+   "faces",
+   3
+  ],
+  "GF_Staircases": [
+   "faces",
+   2
+  ],
+  "FF_Slab": [
+   "faces",
+   3
+  ],
+  "FF_Staircases": [
+   "faces",
+   1
+  ],
+  "ST_meter_board_04": [
+   "moved",
+   1
+  ],
+  "ST_meter_board_05": [
+   "moved",
+   1
+  ],
+  "GF_Interior_Walls": [
+   "faces",
+   11
+  ],
+  "GF_Shutter_arcade_shopA": [
+   "moved",
+   1
+  ],
+  "GF_Shutter_arcade_shopB": [
+   "moved",
+   1
+  ],
+  "GF_Shutter_arcade_shopC": [
+   "moved",
+   1
+  ],
+  "GF_Shutter_arcade_shopD": [
+   "moved",
+   1
+  ],
+  "ST_Entrance_and_Back_Steps": [
+   "faces",
+   5
+  ],
+  "SF_Staircases": [
+   "faces",
+   1
+  ],
+  "SF_Interior_Walls": [
+   "faces",
+   14
+  ],
+  "SF_Finish_sf_e_living": [
+   "faces",
+   2
+  ],
+  "SF_Finish_sf_e_lob": [
+   "faces",
+   2
+  ],
+  "SF_Floor_Inlays": [
+   "faces",
+   3
+  ],
+  "ST_Ground_Surfaces": [
+   "faces",
+   1
+  ],
+  "ST_solar_rack_06": [
+   "faces",
+   22
+  ]
+ }
+}

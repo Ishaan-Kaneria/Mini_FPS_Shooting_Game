@@ -1,0 +1,2881 @@
+{
+ "name": "Kesar Pol Khadki (three pol houses round a gated court)",
+ "short": "F",
+ "phase": 2,
+ "version": "v1 Phase 2 (detailed layout; Phase 1 approved 2026-12-08)",
+ "units": "metres; x across the plot, y away from the street (street toward -y), z up; origin = front boundary centre at ground",
+ "plot": [
+  -8.0,
+  0.0,
+  8.0,
+  20.0
+ ],
+ "heights": {
+  "plinth": 0.45,
+  "slab": 0.15,
+  "parapet": 1.15,
+  "lintel": 2.1,
+  "window_sill": 0.9,
+  "mumty_clear": 2.4,
+  "water_tank": 1.2,
+  "pitched_roof_rise": 1.0
+ },
+ "walls": {
+  "external": 0.23,
+  "internal": 0.115
+ },
+ "player": {
+  "height": 1.63,
+  "radius": 0.3,
+  "step": 0.35,
+  "eye": 1.48,
+  "jump": 1.5,
+  "max_jumps": 2,
+  "note": "PlayerMotor: jumpHeight 1.5 (apex rise of the feet), maxJumps 2 (a double jump reaches about 3.0 m), fallDamage off by default."
+ },
+ "npc_agent": {
+  "height": 2.0,
+  "radius": 0.3
+ },
+ "navigation": {
+  "resident": {
+   "radius": 0.3,
+   "height": 2.0,
+   "note": "prototype agent type, not in ProjectSettings until approved"
+  },
+  "humanoid": {
+   "radius": 0.5,
+   "height": 2.0,
+   "note": "ProjectSettings/NavMeshAreas.asset agent type 0, today"
+  }
+ },
+ "barriers": {
+  "parapet": 1.15,
+  "rail": 1.15,
+  "verandah_balustrade": 0.9,
+  "fence_solid": 0.9,
+  "fence_total": 1.5,
+  "side_rear_wall": 1.8,
+  "note": "Real heights only (no invisible guard colliders, Ishaan 2026-12-08). Parapets and rails 1.15 m with perforations at most 0.15 m (CGDCR 2017 Part III 13.1.11); compound 1.5 m road side, 1.8 m elsewhere (Table 13.1); gates never open onto the road (13.1.1). Jumpability per barrier is in REPORTS/phase2_checks.md."
+ },
+ "code_class": "DW2",
+ "purpose": "The old core round the Old Stepwell: a lane gate (khadki) into a small shared court with a bird feeder (chabutro) and a hand pump, and three narrow, deep pol houses on it, each following otla - delo - chowk - parsal - ordo / rasodu, with a first-floor agashi (open terrace) at the back that runs across all three. Houses 1 and 3 have clay-tiled roofs front and back; house 2 has a flat roof terrace (Ishaan 2026-12-08: pol roofs tiled, some flat).",
+ "district": "Old core round the Old Stepwell",
+ "frontage": {
+  "street": "south (-y)",
+  "party_walls": [
+   "west x=-8",
+   "east x=+8"
+  ],
+  "note": "Backs onto other pols at y = 20: no windows there; light from the court and each chowk."
+ },
+ "explore": "Gate, court, all three otlas and the agashis; house 2 fully open and furnished; houses 1 and 3 complete inside with their doors shut (scenery, openable later).",
+ "level_z": {
+  "site": 0.0,
+  "gf": 0.45,
+  "ff": 3.45,
+  "roof": 6.45
+ },
+ "levels": [
+  {
+   "id": "site",
+   "name": "Lane, gate and khadki court (street level)",
+   "z": 0.0,
+   "rooms": [
+    {
+     "id": "street",
+     "label": "Pol lane (gali) 3.0",
+     "rect": [
+      -11,
+      -3.0,
+      11,
+      0
+     ],
+     "kind": "street"
+    },
+    {
+     "id": "court",
+     "label": "Khadki court: chabutro, hand pump",
+     "rect": [
+      -8.0,
+      0.0,
+      8.0,
+      6.2
+     ],
+     "kind": "paving"
+    },
+    {
+     "id": "court_s0",
+     "label": "",
+     "rect": [
+      -8.0,
+      6.2,
+      -6.0833,
+      7.0
+     ],
+     "kind": "paving"
+    },
+    {
+     "id": "court_s1",
+     "label": "",
+     "rect": [
+      -4.5833,
+      6.2,
+      -0.75,
+      7.0
+     ],
+     "kind": "paving"
+    },
+    {
+     "id": "court_s2",
+     "label": "",
+     "rect": [
+      0.75,
+      6.2,
+      4.5833,
+      7.0
+     ],
+     "kind": "paving"
+    },
+    {
+     "id": "court_s3",
+     "label": "",
+     "rect": [
+      6.0833,
+      6.2,
+      8.0,
+      7.0
+     ],
+     "kind": "paving"
+    },
+    {
+     "id": "h1_steps",
+     "label": "3 steps 0.15",
+     "rect": [
+      -6.0833,
+      6.2,
+      -4.5833,
+      7.0
+     ],
+     "kind": "paving",
+     "stepped": true
+    },
+    {
+     "id": "h2_steps",
+     "label": "",
+     "rect": [
+      -0.75,
+      6.2,
+      0.75,
+      7.0
+     ],
+     "kind": "paving",
+     "stepped": true
+    },
+    {
+     "id": "h3_steps",
+     "label": "",
+     "rect": [
+      4.5833,
+      6.2,
+      6.0833,
+      7.0
+     ],
+     "kind": "paving",
+     "stepped": true
+    }
+   ],
+   "openings": [
+    {
+     "a": "street",
+     "b": "court",
+     "at": [
+      0,
+      0
+     ],
+     "w": 1.8,
+     "dir": "x",
+     "kind": "gate",
+     "label": "Khadki gate 1.8 (double, opens inward)",
+     "leaves": 2,
+     "swing": "b",
+     "head": null
+    },
+    {
+     "a": "court",
+     "b": "h1_steps",
+     "at": [
+      -5.3333,
+      6.2
+     ],
+     "w": 1.5,
+     "dir": "x",
+     "kind": "open"
+    },
+    {
+     "a": "court",
+     "b": "h2_steps",
+     "at": [
+      -0.0,
+      6.2
+     ],
+     "w": 1.5,
+     "dir": "x",
+     "kind": "open"
+    },
+    {
+     "a": "court",
+     "b": "h3_steps",
+     "at": [
+      5.3333,
+      6.2
+     ],
+     "w": 1.5,
+     "dir": "x",
+     "kind": "open"
+    }
+   ],
+   "windows": [],
+   "furniture": [
+    {
+     "type": "chabutro",
+     "at": [
+      -4.0,
+      3.6
+     ],
+     "rot": 0
+    },
+    {
+     "type": "hand_pump",
+     "at": [
+      4.5,
+      3.4
+     ],
+     "rot": 0
+    },
+    {
+     "type": "bench",
+     "at": [
+      -6.9,
+      1.0
+     ],
+     "rot": 90
+    },
+    {
+     "type": "planter",
+     "at": [
+      7.5,
+      0.5
+     ],
+     "rot": 0
+    },
+    {
+     "type": "bicycle",
+     "at": [
+      6.9,
+      2.0
+     ],
+     "rot": 90
+    },
+    {
+     "type": "tactile_strip",
+     "at": [
+      0.0,
+      -1.5
+     ],
+     "rot": 90
+    }
+   ]
+  },
+  {
+   "id": "gf",
+   "name": "Ground floor (+0.45)",
+   "z": 0.45,
+   "rooms": [
+    {
+     "id": "h1_otla",
+     "label": "Otla",
+     "rect": [
+      -8.0,
+      7.0,
+      -2.6667,
+      8.2
+     ],
+     "kind": "covered",
+     "edge": "open"
+    },
+    {
+     "id": "h1_delo",
+     "label": "Delo (entry)",
+     "rect": [
+      -8.0,
+      8.2,
+      -2.6667,
+      9.6
+     ],
+     "kind": "circulation"
+    },
+    {
+     "id": "h1_gal",
+     "label": "Gallery",
+     "rect": [
+      -8.0,
+      9.6,
+      -6.8,
+      13.2
+     ],
+     "kind": "circulation"
+    },
+    {
+     "id": "h1_chowk",
+     "label": "Chowk (open to the sky)",
+     "rect": [
+      -6.8,
+      9.6,
+      -5.0667,
+      13.2
+     ],
+     "kind": "court"
+    },
+    {
+     "id": "h1_stair",
+     "label": "Stair",
+     "rect": [
+      -5.0667,
+      9.6,
+      -2.6667,
+      13.2
+     ],
+     "kind": "stair"
+    },
+    {
+     "id": "h1_parsal",
+     "label": "Parsal (family hall)",
+     "rect": [
+      -8.0,
+      13.2,
+      -2.6667,
+      16.0
+     ],
+     "kind": "room",
+     "use": "habitable"
+    },
+    {
+     "id": "h1_ordo",
+     "label": "Ordo (inner room)",
+     "rect": [
+      -8.0,
+      16.0,
+      -5.2,
+      20.0
+     ],
+     "kind": "room",
+     "use": "habitable"
+    },
+    {
+     "id": "h1_rasodu",
+     "label": "Rasodu (kitchen)",
+     "rect": [
+      -5.2,
+      16.0,
+      -2.6667,
+      18.0
+     ],
+     "kind": "room",
+     "use": "kitchen"
+    },
+    {
+     "id": "h1_bath",
+     "label": "Bath",
+     "rect": [
+      -5.2,
+      18.0,
+      -2.6667,
+      20.0
+     ],
+     "kind": "wet"
+    },
+    {
+     "id": "h2_otla",
+     "label": "",
+     "rect": [
+      -2.6667,
+      7.0,
+      2.6667,
+      8.2
+     ],
+     "kind": "covered",
+     "edge": "open"
+    },
+    {
+     "id": "h2_delo",
+     "label": "",
+     "rect": [
+      -2.6667,
+      8.2,
+      2.6667,
+      9.6
+     ],
+     "kind": "circulation"
+    },
+    {
+     "id": "h2_gal",
+     "label": "",
+     "rect": [
+      -2.6667,
+      9.6,
+      -1.4667,
+      13.2
+     ],
+     "kind": "circulation"
+    },
+    {
+     "id": "h2_chowk",
+     "label": "",
+     "rect": [
+      -1.4667,
+      9.6,
+      0.2667,
+      13.2
+     ],
+     "kind": "court"
+    },
+    {
+     "id": "h2_stair",
+     "label": "",
+     "rect": [
+      0.2667,
+      9.6,
+      2.6667,
+      13.2
+     ],
+     "kind": "stair"
+    },
+    {
+     "id": "h2_parsal",
+     "label": "",
+     "rect": [
+      -2.6667,
+      13.2,
+      2.6667,
+      16.0
+     ],
+     "kind": "room",
+     "use": "habitable"
+    },
+    {
+     "id": "h2_ordo",
+     "label": "",
+     "rect": [
+      -2.6667,
+      16.0,
+      0.1333,
+      20.0
+     ],
+     "kind": "room",
+     "use": "habitable"
+    },
+    {
+     "id": "h2_rasodu",
+     "label": "",
+     "rect": [
+      0.1333,
+      16.0,
+      2.6667,
+      18.0
+     ],
+     "kind": "room",
+     "use": "kitchen"
+    },
+    {
+     "id": "h2_bath",
+     "label": "",
+     "rect": [
+      0.1333,
+      18.0,
+      2.6667,
+      20.0
+     ],
+     "kind": "wet"
+    },
+    {
+     "id": "h3_otla",
+     "label": "",
+     "rect": [
+      2.6667,
+      7.0,
+      8.0,
+      8.2
+     ],
+     "kind": "covered",
+     "edge": "open"
+    },
+    {
+     "id": "h3_delo",
+     "label": "",
+     "rect": [
+      2.6667,
+      8.2,
+      8.0,
+      9.6
+     ],
+     "kind": "circulation"
+    },
+    {
+     "id": "h3_gal",
+     "label": "",
+     "rect": [
+      2.6667,
+      9.6,
+      3.8667,
+      13.2
+     ],
+     "kind": "circulation"
+    },
+    {
+     "id": "h3_chowk",
+     "label": "",
+     "rect": [
+      3.8667,
+      9.6,
+      5.6,
+      13.2
+     ],
+     "kind": "court"
+    },
+    {
+     "id": "h3_stair",
+     "label": "",
+     "rect": [
+      5.6,
+      9.6,
+      8.0,
+      13.2
+     ],
+     "kind": "stair"
+    },
+    {
+     "id": "h3_parsal",
+     "label": "",
+     "rect": [
+      2.6667,
+      13.2,
+      8.0,
+      16.0
+     ],
+     "kind": "room",
+     "use": "habitable"
+    },
+    {
+     "id": "h3_ordo",
+     "label": "",
+     "rect": [
+      2.6667,
+      16.0,
+      5.4667,
+      20.0
+     ],
+     "kind": "room",
+     "use": "habitable"
+    },
+    {
+     "id": "h3_rasodu",
+     "label": "",
+     "rect": [
+      5.4667,
+      16.0,
+      8.0,
+      18.0
+     ],
+     "kind": "room",
+     "use": "kitchen"
+    },
+    {
+     "id": "h3_bath",
+     "label": "",
+     "rect": [
+      5.4667,
+      18.0,
+      8.0,
+      20.0
+     ],
+     "kind": "wet"
+    }
+   ],
+   "openings": [
+    {
+     "a": "h1_steps",
+     "b": "h1_otla",
+     "at": [
+      -5.3333,
+      7.0
+     ],
+     "w": 1.5,
+     "dir": "x",
+     "kind": "steps",
+     "level_a": "site"
+    },
+    {
+     "a": "h1_otla",
+     "b": "h1_delo",
+     "at": [
+      -6.4,
+      8.2
+     ],
+     "w": 1.0,
+     "dir": "x",
+     "kind": "door",
+     "label": "Carved door 1.0",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min",
+     "normally_shut": [
+      true
+     ]
+    },
+    {
+     "a": "h1_delo",
+     "b": "h1_gal",
+     "at": [
+      -7.4,
+      9.6
+     ],
+     "w": 1.0,
+     "dir": "x",
+     "kind": "open",
+     "head": 2.1
+    },
+    {
+     "a": "h1_delo",
+     "b": "h1_chowk",
+     "at": [
+      -5.9333,
+      9.6
+     ],
+     "w": 1.5,
+     "dir": "x",
+     "kind": "open",
+     "head": 2.1
+    },
+    {
+     "a": "h1_delo",
+     "b": "h1_stair",
+     "at": [
+      -3.2667,
+      9.6
+     ],
+     "w": 1.0,
+     "dir": "x",
+     "kind": "open",
+     "label": "Stair foot",
+     "head": 2.1
+    },
+    {
+     "a": "h1_gal",
+     "b": "h1_chowk",
+     "at": [
+      -6.8,
+      11.4
+     ],
+     "w": 3.2,
+     "dir": "y",
+     "kind": "open",
+     "label": "Gallery open to the chowk",
+     "head": 2.4
+    },
+    {
+     "a": "h1_gal",
+     "b": "h1_parsal",
+     "at": [
+      -7.4,
+      13.2
+     ],
+     "w": 1.0,
+     "dir": "x",
+     "kind": "open",
+     "head": 2.1
+    },
+    {
+     "a": "h1_chowk",
+     "b": "h1_parsal",
+     "at": [
+      -5.9333,
+      13.2
+     ],
+     "w": 1.5,
+     "dir": "x",
+     "kind": "open",
+     "head": 2.1
+    },
+    {
+     "a": "h1_parsal",
+     "b": "h1_ordo",
+     "at": [
+      -6.6,
+      16.0
+     ],
+     "w": 0.9,
+     "dir": "x",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min"
+    },
+    {
+     "a": "h1_parsal",
+     "b": "h1_rasodu",
+     "at": [
+      -4.0,
+      16.0
+     ],
+     "w": 0.9,
+     "dir": "x",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min"
+    },
+    {
+     "a": "h1_rasodu",
+     "b": "h1_bath",
+     "at": [
+      -4.0,
+      18.0
+     ],
+     "w": 0.8,
+     "dir": "x",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min"
+    },
+    {
+     "a": "h2_steps",
+     "b": "h2_otla",
+     "at": [
+      -0.0,
+      7.0
+     ],
+     "w": 1.5,
+     "dir": "x",
+     "kind": "steps",
+     "level_a": "site"
+    },
+    {
+     "a": "h2_otla",
+     "b": "h2_delo",
+     "at": [
+      -1.0667,
+      8.2
+     ],
+     "w": 1.0,
+     "dir": "x",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min",
+     "normally_shut": [
+      false
+     ]
+    },
+    {
+     "a": "h2_delo",
+     "b": "h2_gal",
+     "at": [
+      -2.0667,
+      9.6
+     ],
+     "w": 1.0,
+     "dir": "x",
+     "kind": "open",
+     "head": 2.1
+    },
+    {
+     "a": "h2_delo",
+     "b": "h2_chowk",
+     "at": [
+      -0.6,
+      9.6
+     ],
+     "w": 1.5,
+     "dir": "x",
+     "kind": "open",
+     "head": 2.1
+    },
+    {
+     "a": "h2_delo",
+     "b": "h2_stair",
+     "at": [
+      2.0667,
+      9.6
+     ],
+     "w": 1.0,
+     "dir": "x",
+     "kind": "open",
+     "head": 2.1
+    },
+    {
+     "a": "h2_gal",
+     "b": "h2_chowk",
+     "at": [
+      -1.4667,
+      11.4
+     ],
+     "w": 3.2,
+     "dir": "y",
+     "kind": "open",
+     "head": 2.4
+    },
+    {
+     "a": "h2_gal",
+     "b": "h2_parsal",
+     "at": [
+      -2.0667,
+      13.2
+     ],
+     "w": 1.0,
+     "dir": "x",
+     "kind": "open",
+     "head": 2.1
+    },
+    {
+     "a": "h2_chowk",
+     "b": "h2_parsal",
+     "at": [
+      -0.6,
+      13.2
+     ],
+     "w": 1.5,
+     "dir": "x",
+     "kind": "open",
+     "head": 2.1
+    },
+    {
+     "a": "h2_parsal",
+     "b": "h2_ordo",
+     "at": [
+      -1.2667,
+      16.0
+     ],
+     "w": 0.9,
+     "dir": "x",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "max"
+    },
+    {
+     "a": "h2_parsal",
+     "b": "h2_rasodu",
+     "at": [
+      1.3333,
+      16.0
+     ],
+     "w": 0.9,
+     "dir": "x",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min"
+    },
+    {
+     "a": "h2_rasodu",
+     "b": "h2_bath",
+     "at": [
+      1.3333,
+      18.0
+     ],
+     "w": 0.8,
+     "dir": "x",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min"
+    },
+    {
+     "a": "h3_steps",
+     "b": "h3_otla",
+     "at": [
+      5.3333,
+      7.0
+     ],
+     "w": 1.5,
+     "dir": "x",
+     "kind": "steps",
+     "level_a": "site"
+    },
+    {
+     "a": "h3_otla",
+     "b": "h3_delo",
+     "at": [
+      4.2667,
+      8.2
+     ],
+     "w": 1.0,
+     "dir": "x",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min",
+     "normally_shut": [
+      true
+     ]
+    },
+    {
+     "a": "h3_delo",
+     "b": "h3_gal",
+     "at": [
+      3.2667,
+      9.6
+     ],
+     "w": 1.0,
+     "dir": "x",
+     "kind": "open",
+     "head": 2.1
+    },
+    {
+     "a": "h3_delo",
+     "b": "h3_chowk",
+     "at": [
+      4.7333,
+      9.6
+     ],
+     "w": 1.5,
+     "dir": "x",
+     "kind": "open",
+     "head": 2.1
+    },
+    {
+     "a": "h3_delo",
+     "b": "h3_stair",
+     "at": [
+      7.4,
+      9.6
+     ],
+     "w": 1.0,
+     "dir": "x",
+     "kind": "open",
+     "head": 2.1
+    },
+    {
+     "a": "h3_gal",
+     "b": "h3_chowk",
+     "at": [
+      3.8667,
+      11.4
+     ],
+     "w": 3.2,
+     "dir": "y",
+     "kind": "open",
+     "head": 2.4
+    },
+    {
+     "a": "h3_gal",
+     "b": "h3_parsal",
+     "at": [
+      3.2667,
+      13.2
+     ],
+     "w": 1.0,
+     "dir": "x",
+     "kind": "open",
+     "head": 2.1
+    },
+    {
+     "a": "h3_chowk",
+     "b": "h3_parsal",
+     "at": [
+      4.7333,
+      13.2
+     ],
+     "w": 1.5,
+     "dir": "x",
+     "kind": "open",
+     "head": 2.1
+    },
+    {
+     "a": "h3_parsal",
+     "b": "h3_ordo",
+     "at": [
+      4.0667,
+      16.0
+     ],
+     "w": 0.9,
+     "dir": "x",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min"
+    },
+    {
+     "a": "h3_parsal",
+     "b": "h3_rasodu",
+     "at": [
+      6.6667,
+      16.0
+     ],
+     "w": 0.9,
+     "dir": "x",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min"
+    },
+    {
+     "a": "h3_rasodu",
+     "b": "h3_bath",
+     "at": [
+      6.6667,
+      18.0
+     ],
+     "w": 0.8,
+     "dir": "x",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min"
+    }
+   ],
+   "windows": [
+    {
+     "at": [
+      -4.2,
+      8.2
+     ],
+     "dir": "x",
+     "w": 1.0,
+     "sill": 0.9,
+     "head": 2.1,
+     "kind": "jali"
+    },
+    {
+     "at": [
+      1.1333,
+      8.2
+     ],
+     "dir": "x",
+     "w": 1.0,
+     "sill": 0.9,
+     "head": 2.1,
+     "kind": "jali"
+    },
+    {
+     "at": [
+      6.4667,
+      8.2
+     ],
+     "dir": "x",
+     "w": 1.0,
+     "sill": 0.9,
+     "head": 2.1,
+     "kind": "jali"
+    }
+   ],
+   "furniture": [
+    {
+     "type": "bench",
+     "at": [
+      -3.8,
+      7.85
+     ],
+     "rot": 0
+    },
+    {
+     "type": "bench",
+     "at": [
+      1.5333,
+      7.85
+     ],
+     "rot": 0
+    },
+    {
+     "type": "planter",
+     "at": [
+      -2.1667,
+      7.4
+     ],
+     "rot": 0
+    },
+    {
+     "type": "shoe_cabinet",
+     "at": [
+      -2.2167,
+      8.9
+     ],
+     "rot": 90
+    },
+    {
+     "type": "swing",
+     "at": [
+      0.9333,
+      14.6
+     ],
+     "rot": 0
+    },
+    {
+     "type": "rug",
+     "at": [
+      -0.0667,
+      14.4
+     ],
+     "rot": 0
+    },
+    {
+     "type": "pooja_shelf",
+     "at": [
+      2.4667,
+      14.0
+     ],
+     "rot": 270,
+     "z": 1.2
+    },
+    {
+     "type": "floor_cushion",
+     "at": [
+      -1.6667,
+      14.0
+     ],
+     "rot": 0
+    },
+    {
+     "type": "tulsi",
+     "at": [
+      -0.5967,
+      10.9
+     ],
+     "rot": 0
+    },
+    {
+     "type": "bed_double",
+     "at": [
+      -1.2667,
+      18.85
+     ],
+     "rot": 0
+    },
+    {
+     "type": "almirah_steel",
+     "at": [
+      -2.2967,
+      16.9
+     ],
+     "rot": 90
+    },
+    {
+     "type": "trunk_box",
+     "at": [
+      -0.2167,
+      16.8
+     ],
+     "rot": 90
+    },
+    {
+     "type": "stove_platform",
+     "at": [
+      2.2833,
+      17.15
+     ],
+     "rot": 270
+    },
+    {
+     "type": "matka_stand",
+     "at": [
+      0.5333,
+      17.6
+     ],
+     "rot": 0
+    },
+    {
+     "type": "wc",
+     "at": [
+      2.3333,
+      19.55
+     ],
+     "rot": 0
+    },
+    {
+     "type": "shower",
+     "at": [
+      0.8333,
+      19.3
+     ],
+     "rot": 0
+    },
+    {
+     "type": "basin",
+     "at": [
+      0.4333,
+      18.6
+     ],
+     "rot": 90
+    },
+    {
+     "type": "planter",
+     "at": [
+      7.2667,
+      7.5
+     ],
+     "rot": 0
+    },
+    {
+     "type": "planter",
+     "at": [
+      3.1667,
+      7.5
+     ],
+     "rot": 0
+    }
+   ]
+  },
+  {
+   "id": "ff",
+   "name": "First floor + agashi (+3.45)",
+   "z": 3.45,
+   "rooms": [
+    {
+     "id": "h1_front",
+     "label": "Front room (jharokha)",
+     "rect": [
+      -8.0,
+      7.0,
+      -5.0667,
+      9.6
+     ],
+     "kind": "room",
+     "use": "habitable"
+    },
+    {
+     "id": "h1_land",
+     "label": "Landing",
+     "rect": [
+      -5.0667,
+      7.0,
+      -2.6667,
+      9.6
+     ],
+     "kind": "circulation"
+    },
+    {
+     "id": "h1_stair_ff",
+     "label": "Stair",
+     "rect": [
+      -5.0667,
+      9.6,
+      -2.6667,
+      13.2
+     ],
+     "kind": "stair"
+    },
+    {
+     "id": "h1_gal_ff",
+     "label": "Gallery (rail 1.15)",
+     "rect": [
+      -8.0,
+      9.6,
+      -6.8,
+      13.2
+     ],
+     "kind": "circulation"
+    },
+    {
+     "id": "h1_void",
+     "label": "",
+     "rect": [
+      -6.8,
+      9.6,
+      -5.0667,
+      13.2
+     ],
+     "kind": "void",
+     "walk": false
+    },
+    {
+     "id": "h1_meda",
+     "label": "Meda (upper room)",
+     "rect": [
+      -8.0,
+      13.2,
+      -2.6667,
+      16.0
+     ],
+     "kind": "room",
+     "use": "habitable"
+    },
+    {
+     "id": "h1_agashi",
+     "label": "Agashi (open terrace, runs across all three)",
+     "rect": [
+      -8.0,
+      16.0,
+      -2.6667,
+      20.0
+     ],
+     "kind": "terrace"
+    },
+    {
+     "id": "h2_front",
+     "label": "",
+     "rect": [
+      -2.6667,
+      7.0,
+      0.2667,
+      9.6
+     ],
+     "kind": "room",
+     "use": "habitable"
+    },
+    {
+     "id": "h2_land",
+     "label": "",
+     "rect": [
+      0.2667,
+      7.0,
+      2.6667,
+      9.6
+     ],
+     "kind": "circulation"
+    },
+    {
+     "id": "h2_stair_ff",
+     "label": "",
+     "rect": [
+      0.2667,
+      9.6,
+      2.6667,
+      13.2
+     ],
+     "kind": "stair"
+    },
+    {
+     "id": "h2_gal_ff",
+     "label": "",
+     "rect": [
+      -2.6667,
+      9.6,
+      -1.4667,
+      13.2
+     ],
+     "kind": "circulation"
+    },
+    {
+     "id": "h2_void",
+     "label": "",
+     "rect": [
+      -1.4667,
+      9.6,
+      0.2667,
+      13.2
+     ],
+     "kind": "void",
+     "walk": false
+    },
+    {
+     "id": "h2_meda",
+     "label": "",
+     "rect": [
+      -2.6667,
+      13.2,
+      2.6667,
+      16.0
+     ],
+     "kind": "room",
+     "use": "habitable"
+    },
+    {
+     "id": "h2_agashi",
+     "label": "",
+     "rect": [
+      -2.6667,
+      16.0,
+      2.6667,
+      20.0
+     ],
+     "kind": "terrace"
+    },
+    {
+     "id": "h3_front",
+     "label": "",
+     "rect": [
+      2.6667,
+      7.0,
+      5.6,
+      9.6
+     ],
+     "kind": "room",
+     "use": "habitable"
+    },
+    {
+     "id": "h3_land",
+     "label": "",
+     "rect": [
+      5.6,
+      7.0,
+      8.0,
+      9.6
+     ],
+     "kind": "circulation"
+    },
+    {
+     "id": "h3_stair_ff",
+     "label": "",
+     "rect": [
+      5.6,
+      9.6,
+      8.0,
+      13.2
+     ],
+     "kind": "stair"
+    },
+    {
+     "id": "h3_gal_ff",
+     "label": "",
+     "rect": [
+      2.6667,
+      9.6,
+      3.8667,
+      13.2
+     ],
+     "kind": "circulation"
+    },
+    {
+     "id": "h3_void",
+     "label": "",
+     "rect": [
+      3.8667,
+      9.6,
+      5.6,
+      13.2
+     ],
+     "kind": "void",
+     "walk": false
+    },
+    {
+     "id": "h3_meda",
+     "label": "",
+     "rect": [
+      2.6667,
+      13.2,
+      8.0,
+      16.0
+     ],
+     "kind": "room",
+     "use": "habitable"
+    },
+    {
+     "id": "h3_agashi",
+     "label": "",
+     "rect": [
+      2.6667,
+      16.0,
+      8.0,
+      20.0
+     ],
+     "kind": "terrace"
+    }
+   ],
+   "openings": [
+    {
+     "a": "h1_stair",
+     "b": "h1_stair_ff",
+     "at": [
+      -3.8667,
+      11.4
+     ],
+     "w": 2.4,
+     "dir": "x",
+     "kind": "stairlink",
+     "level_a": "gf"
+    },
+    {
+     "a": "h1_stair_ff",
+     "b": "h1_land",
+     "at": [
+      -3.8667,
+      9.6
+     ],
+     "w": 2.4,
+     "dir": "x",
+     "kind": "open"
+    },
+    {
+     "a": "h1_land",
+     "b": "h1_front",
+     "at": [
+      -5.0667,
+      8.0
+     ],
+     "w": 0.9,
+     "dir": "y",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min"
+    },
+    {
+     "a": "h1_front",
+     "b": "h1_gal_ff",
+     "at": [
+      -7.4,
+      9.6
+     ],
+     "w": 0.9,
+     "dir": "x",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min"
+    },
+    {
+     "a": "h1_gal_ff",
+     "b": "h1_void",
+     "at": [
+      -6.8,
+      11.4
+     ],
+     "w": 3.6,
+     "dir": "y",
+     "kind": "rail",
+     "label": "Rail 1.15 over the chowk"
+    },
+    {
+     "a": "h1_gal_ff",
+     "b": "h1_meda",
+     "at": [
+      -7.4,
+      13.2
+     ],
+     "w": 0.9,
+     "dir": "x",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min"
+    },
+    {
+     "a": "h1_meda",
+     "b": "h1_agashi",
+     "at": [
+      -5.4,
+      16.0
+     ],
+     "w": 1.0,
+     "dir": "x",
+     "kind": "door",
+     "label": "Agashi door 1.0",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min"
+    },
+    {
+     "a": "h2_stair",
+     "b": "h2_stair_ff",
+     "at": [
+      1.4667,
+      11.4
+     ],
+     "w": 2.4,
+     "dir": "x",
+     "kind": "stairlink",
+     "level_a": "gf"
+    },
+    {
+     "a": "h2_stair_ff",
+     "b": "h2_land",
+     "at": [
+      1.4667,
+      9.6
+     ],
+     "w": 2.4,
+     "dir": "x",
+     "kind": "open"
+    },
+    {
+     "a": "h2_land",
+     "b": "h2_front",
+     "at": [
+      0.2667,
+      8.0
+     ],
+     "w": 0.9,
+     "dir": "y",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min"
+    },
+    {
+     "a": "h2_front",
+     "b": "h2_gal_ff",
+     "at": [
+      -2.0667,
+      9.6
+     ],
+     "w": 0.9,
+     "dir": "x",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min"
+    },
+    {
+     "a": "h2_gal_ff",
+     "b": "h2_void",
+     "at": [
+      -1.4667,
+      11.4
+     ],
+     "w": 3.6,
+     "dir": "y",
+     "kind": "rail"
+    },
+    {
+     "a": "h2_gal_ff",
+     "b": "h2_meda",
+     "at": [
+      -2.0667,
+      13.2
+     ],
+     "w": 0.9,
+     "dir": "x",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min"
+    },
+    {
+     "a": "h2_meda",
+     "b": "h2_agashi",
+     "at": [
+      -0.0667,
+      16.0
+     ],
+     "w": 1.0,
+     "dir": "x",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min"
+    },
+    {
+     "a": "h3_stair",
+     "b": "h3_stair_ff",
+     "at": [
+      6.8,
+      11.4
+     ],
+     "w": 2.4,
+     "dir": "x",
+     "kind": "stairlink",
+     "level_a": "gf"
+    },
+    {
+     "a": "h3_stair_ff",
+     "b": "h3_land",
+     "at": [
+      6.8,
+      9.6
+     ],
+     "w": 2.4,
+     "dir": "x",
+     "kind": "open"
+    },
+    {
+     "a": "h3_land",
+     "b": "h3_front",
+     "at": [
+      5.6,
+      8.0
+     ],
+     "w": 0.9,
+     "dir": "y",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min"
+    },
+    {
+     "a": "h3_front",
+     "b": "h3_gal_ff",
+     "at": [
+      3.2667,
+      9.6
+     ],
+     "w": 0.9,
+     "dir": "x",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min"
+    },
+    {
+     "a": "h3_gal_ff",
+     "b": "h3_void",
+     "at": [
+      3.8667,
+      11.4
+     ],
+     "w": 3.6,
+     "dir": "y",
+     "kind": "rail"
+    },
+    {
+     "a": "h3_gal_ff",
+     "b": "h3_meda",
+     "at": [
+      3.2667,
+      13.2
+     ],
+     "w": 0.9,
+     "dir": "x",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min"
+    },
+    {
+     "a": "h3_meda",
+     "b": "h3_agashi",
+     "at": [
+      5.2667,
+      16.0
+     ],
+     "w": 1.0,
+     "dir": "x",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min"
+    }
+   ],
+   "windows": [
+    {
+     "at": [
+      -6.53,
+      7.0
+     ],
+     "dir": "x",
+     "w": 1.6,
+     "sill": 0.45,
+     "head": 2.1,
+     "kind": "window"
+    },
+    {
+     "at": [
+      -3.8667,
+      7.0
+     ],
+     "dir": "x",
+     "w": 0.9,
+     "sill": 0.9,
+     "head": 2.1,
+     "kind": "window"
+    },
+    {
+     "at": [
+      -5.9333,
+      9.6
+     ],
+     "dir": "x",
+     "w": 1.0,
+     "sill": 0.9,
+     "head": 2.1,
+     "kind": "window"
+    },
+    {
+     "at": [
+      -5.9333,
+      13.2
+     ],
+     "dir": "x",
+     "w": 1.2,
+     "sill": 0.9,
+     "head": 2.1,
+     "kind": "window"
+    },
+    {
+     "at": [
+      -3.7,
+      16.0
+     ],
+     "dir": "x",
+     "w": 1.0,
+     "sill": 0.9,
+     "head": 2.1,
+     "kind": "window"
+    },
+    {
+     "at": [
+      -1.1967,
+      7.0
+     ],
+     "dir": "x",
+     "w": 1.6,
+     "sill": 0.45,
+     "head": 2.1,
+     "kind": "window"
+    },
+    {
+     "at": [
+      1.4667,
+      7.0
+     ],
+     "dir": "x",
+     "w": 0.9,
+     "sill": 0.9,
+     "head": 2.1,
+     "kind": "window"
+    },
+    {
+     "at": [
+      -0.6,
+      9.6
+     ],
+     "dir": "x",
+     "w": 1.0,
+     "sill": 0.9,
+     "head": 2.1,
+     "kind": "window"
+    },
+    {
+     "at": [
+      -0.6,
+      13.2
+     ],
+     "dir": "x",
+     "w": 1.2,
+     "sill": 0.9,
+     "head": 2.1,
+     "kind": "window"
+    },
+    {
+     "at": [
+      1.6333,
+      16.0
+     ],
+     "dir": "x",
+     "w": 1.0,
+     "sill": 0.9,
+     "head": 2.1,
+     "kind": "window"
+    },
+    {
+     "at": [
+      4.1367,
+      7.0
+     ],
+     "dir": "x",
+     "w": 1.6,
+     "sill": 0.45,
+     "head": 2.1,
+     "kind": "window"
+    },
+    {
+     "at": [
+      6.8,
+      7.0
+     ],
+     "dir": "x",
+     "w": 0.9,
+     "sill": 0.9,
+     "head": 2.1,
+     "kind": "window"
+    },
+    {
+     "at": [
+      4.7333,
+      9.6
+     ],
+     "dir": "x",
+     "w": 1.0,
+     "sill": 0.9,
+     "head": 2.1,
+     "kind": "window"
+    },
+    {
+     "at": [
+      4.7333,
+      13.2
+     ],
+     "dir": "x",
+     "w": 1.2,
+     "sill": 0.9,
+     "head": 2.1,
+     "kind": "window"
+    },
+    {
+     "at": [
+      6.9667,
+      16.0
+     ],
+     "dir": "x",
+     "w": 1.0,
+     "sill": 0.9,
+     "head": 2.1,
+     "kind": "window"
+    }
+   ],
+   "furniture": [
+    {
+     "type": "clothes_line",
+     "at": [
+      -5.4,
+      18.6
+     ],
+     "rot": 0
+    },
+    {
+     "type": "planter",
+     "at": [
+      -3.2,
+      19.4
+     ],
+     "rot": 0
+    },
+    {
+     "type": "charpai",
+     "at": [
+      -1.4667,
+      8.9
+     ],
+     "rot": 90
+    },
+    {
+     "type": "floor_cushion",
+     "at": [
+      -1.8667,
+      7.6
+     ],
+     "rot": 0
+    },
+    {
+     "type": "bed_double",
+     "at": [
+      1.2333,
+      14.85
+     ],
+     "rot": 0
+    },
+    {
+     "type": "wardrobe",
+     "at": [
+      -2.2467,
+      14.9
+     ],
+     "rot": 90
+    },
+    {
+     "type": "clothes_line",
+     "at": [
+      -0.0667,
+      18.6
+     ],
+     "rot": 0
+    },
+    {
+     "type": "charpai",
+     "at": [
+      -1.6667,
+      18.2
+     ],
+     "rot": 0
+    },
+    {
+     "type": "tulsi",
+     "at": [
+      1.8333,
+      17.0
+     ],
+     "rot": 0
+    },
+    {
+     "type": "clothes_line",
+     "at": [
+      5.2667,
+      18.6
+     ],
+     "rot": 0
+    },
+    {
+     "type": "planter",
+     "at": [
+      7.4667,
+      19.4
+     ],
+     "rot": 0
+    }
+   ]
+  },
+  {
+   "id": "roof",
+   "name": "Roof (+6.45): house 2 flat, houses 1 and 3 tiled",
+   "z": 6.45,
+   "rooms": [
+    {
+     "id": "h1_loft_f",
+     "label": "",
+     "rect": [
+      -8.0,
+      7.0,
+      -2.6667,
+      9.6
+     ],
+     "kind": "loft",
+     "walk": false
+    },
+    {
+     "id": "h1_loft_g",
+     "label": "",
+     "rect": [
+      -8.0,
+      9.6,
+      -6.8,
+      13.2
+     ],
+     "kind": "loft",
+     "walk": false
+    },
+    {
+     "id": "h1_rvoid",
+     "label": "",
+     "rect": [
+      -6.8,
+      9.6,
+      -5.0667,
+      13.2
+     ],
+     "kind": "void",
+     "walk": false
+    },
+    {
+     "id": "h1_loft_s",
+     "label": "",
+     "rect": [
+      -5.0667,
+      9.6,
+      -2.6667,
+      13.2
+     ],
+     "kind": "loft",
+     "walk": false
+    },
+    {
+     "id": "h1_loft_b",
+     "label": "",
+     "rect": [
+      -8.0,
+      13.2,
+      -2.6667,
+      16.0
+     ],
+     "kind": "loft",
+     "walk": false
+    },
+    {
+     "id": "h2_mumty",
+     "label": "Stair cabin",
+     "rect": [
+      0.2667,
+      9.6,
+      2.6667,
+      13.2
+     ],
+     "kind": "stair"
+    },
+    {
+     "id": "h2_roof_f",
+     "label": "Flat roof terrace",
+     "rect": [
+      -2.6667,
+      7.0,
+      2.6667,
+      9.6
+     ],
+     "kind": "terrace"
+    },
+    {
+     "id": "h2_roof_g",
+     "label": "",
+     "rect": [
+      -2.6667,
+      9.6,
+      -1.4667,
+      13.2
+     ],
+     "kind": "terrace"
+    },
+    {
+     "id": "h2_rvoid",
+     "label": "",
+     "rect": [
+      -1.4667,
+      9.6,
+      0.2667,
+      13.2
+     ],
+     "kind": "void",
+     "walk": false
+    },
+    {
+     "id": "h2_roof_b",
+     "label": "Roof over the meda",
+     "rect": [
+      -2.6667,
+      13.2,
+      2.6667,
+      16.0
+     ],
+     "kind": "terrace"
+    },
+    {
+     "id": "h3_loft_f",
+     "label": "",
+     "rect": [
+      2.6667,
+      7.0,
+      8.0,
+      9.6
+     ],
+     "kind": "loft",
+     "walk": false
+    },
+    {
+     "id": "h3_loft_g",
+     "label": "",
+     "rect": [
+      2.6667,
+      9.6,
+      3.8667,
+      13.2
+     ],
+     "kind": "loft",
+     "walk": false
+    },
+    {
+     "id": "h3_rvoid",
+     "label": "",
+     "rect": [
+      3.8667,
+      9.6,
+      5.6,
+      13.2
+     ],
+     "kind": "void",
+     "walk": false
+    },
+    {
+     "id": "h3_loft_s",
+     "label": "",
+     "rect": [
+      5.6,
+      9.6,
+      8.0,
+      13.2
+     ],
+     "kind": "loft",
+     "walk": false
+    },
+    {
+     "id": "h3_loft_b",
+     "label": "",
+     "rect": [
+      2.6667,
+      13.2,
+      8.0,
+      16.0
+     ],
+     "kind": "loft",
+     "walk": false
+    }
+   ],
+   "openings": [
+    {
+     "a": "h2_stair_ff",
+     "b": "h2_mumty",
+     "at": [
+      1.4667,
+      11.4
+     ],
+     "w": 2.4,
+     "dir": "x",
+     "kind": "stairlink",
+     "level_a": "ff"
+    },
+    {
+     "a": "h2_mumty",
+     "b": "h2_roof_f",
+     "at": [
+      0.8667,
+      9.6
+     ],
+     "w": 0.9,
+     "dir": "x",
+     "kind": "door",
+     "label": "Roof door 0.9",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "max"
+    },
+    {
+     "a": "h2_roof_f",
+     "b": "h2_roof_g",
+     "at": [
+      -2.0667,
+      9.6
+     ],
+     "w": 1.2,
+     "dir": "x",
+     "kind": "open"
+    },
+    {
+     "a": "h2_roof_g",
+     "b": "h2_roof_b",
+     "at": [
+      -2.0667,
+      13.2
+     ],
+     "w": 1.2,
+     "dir": "x",
+     "kind": "open"
+    }
+   ],
+   "windows": [],
+   "furniture": [
+    {
+     "type": "water_tank",
+     "at": [
+      1.4667,
+      11.4
+     ],
+     "rot": 0,
+     "on": "mumty_roof"
+    },
+    {
+     "type": "charpai",
+     "at": [
+      1.9333,
+      8.1
+     ],
+     "rot": 0
+    },
+    {
+     "type": "clothes_line",
+     "at": [
+      -0.0667,
+      14.6
+     ],
+     "rot": 0
+    }
+   ]
+  }
+ ],
+ "stairs": [
+  {
+   "id": "h1_stair",
+   "rooms": [
+    "h1_stair",
+    "h1_stair_ff"
+   ],
+   "levels": [
+    "gf",
+    "ff"
+   ],
+   "box": [
+    -5.066666666666666,
+    9.6,
+    -2.666666666666667,
+    13.2
+   ],
+   "mid_wall": [
+    -3.9167,
+    -3.8167
+   ],
+   "landing": [
+    12.1,
+    13.2
+   ],
+   "tread": 0.27,
+   "first_flight": "east",
+   "climb": "+y",
+   "solid_below": "gf",
+   "note": ""
+  },
+  {
+   "id": "h2_stair",
+   "rooms": [
+    "h2_stair",
+    "h2_stair_ff",
+    "h2_mumty"
+   ],
+   "levels": [
+    "gf",
+    "ff",
+    "roof"
+   ],
+   "box": [
+    0.26666666666666616,
+    9.6,
+    2.666666666666666,
+    13.2
+   ],
+   "mid_wall": [
+    1.4167,
+    1.5167
+   ],
+   "landing": [
+    12.1,
+    13.2
+   ],
+   "tread": 0.27,
+   "first_flight": "east",
+   "climb": "+y",
+   "solid_below": "gf",
+   "note": "Dog-leg 2.4 x 3.6 beside the chowk; 18 risers of 0.167, treads 0.27."
+  },
+  {
+   "id": "h3_stair",
+   "rooms": [
+    "h3_stair",
+    "h3_stair_ff"
+   ],
+   "levels": [
+    "gf",
+    "ff"
+   ],
+   "box": [
+    5.6,
+    9.6,
+    7.999999999999999,
+    13.2
+   ],
+   "mid_wall": [
+    6.75,
+    6.85
+   ],
+   "landing": [
+    12.1,
+    13.2
+   ],
+   "tread": 0.27,
+   "first_flight": "east",
+   "climb": "+y",
+   "solid_below": "gf",
+   "note": ""
+  }
+ ],
+ "canopies": [
+  {
+   "id": "h1_tiles_front",
+   "label": "House 1: clay-tiled roof (front)",
+   "level": "ff",
+   "rect": [
+    -8.0,
+    7.0,
+    -2.666666666666667,
+    9.6
+   ],
+   "soffit": 3.0,
+   "kind": "tiled_roof",
+   "rise": 1.0,
+   "posts": []
+  },
+  {
+   "id": "h1_tiles_back",
+   "label": "House 1: clay-tiled roof (back)",
+   "level": "ff",
+   "rect": [
+    -8.0,
+    13.2,
+    -2.666666666666667,
+    16.0
+   ],
+   "soffit": 3.0,
+   "kind": "tiled_roof",
+   "rise": 1.0,
+   "posts": []
+  },
+  {
+   "id": "h3_tiles_front",
+   "label": "House 3: clay-tiled roof (front)",
+   "level": "ff",
+   "rect": [
+    2.666666666666666,
+    7.0,
+    7.999999999999999,
+    9.6
+   ],
+   "soffit": 3.0,
+   "kind": "tiled_roof",
+   "rise": 1.0,
+   "posts": []
+  },
+  {
+   "id": "h3_tiles_back",
+   "label": "House 3: clay-tiled roof (back)",
+   "level": "ff",
+   "rect": [
+    2.666666666666666,
+    13.2,
+    7.999999999999999,
+    16.0
+   ],
+   "soffit": 3.0,
+   "kind": "tiled_roof",
+   "rise": 1.0,
+   "posts": []
+  },
+  {
+   "id": "khadki",
+   "label": "Khadki gateway roof",
+   "level": "site",
+   "rect": [
+    -1.3,
+    0.0,
+    1.3,
+    1.6
+   ],
+   "soffit": 2.7,
+   "kind": "slab",
+   "posts": [
+    [
+     -1.2,
+     0.12
+    ],
+    [
+     1.2,
+     0.12
+    ],
+    [
+     -1.2,
+     1.48
+    ],
+    [
+     1.2,
+     1.48
+    ]
+   ]
+  }
+ ],
+ "compound": [
+  {
+   "from": [
+    -8.0,
+    0.0
+   ],
+   "to": [
+    8.0,
+    0.0
+   ],
+   "kind": "compound",
+   "h": 1.5
+  },
+  {
+   "from": [
+    -8.0,
+    0.0
+   ],
+   "to": [
+    -8.0,
+    7.0
+   ],
+   "kind": "compound",
+   "h": 1.8
+  },
+  {
+   "from": [
+    8.0,
+    0.0
+   ],
+   "to": [
+    8.0,
+    7.0
+   ],
+   "kind": "compound",
+   "h": 1.8
+  }
+ ],
+ "anchors": [
+  {
+   "id": "otla_sit",
+   "level": "gf",
+   "at": [
+    1.5333333333333332,
+    7.4
+   ],
+   "label": "Evening on the otla bench"
+  },
+  {
+   "id": "cook",
+   "level": "gf",
+   "at": [
+    1.6333333333333329,
+    17.15
+   ],
+   "label": "Cooking (rasodu)"
+  },
+  {
+   "id": "sleep",
+   "level": "gf",
+   "at": [
+    -1.266666666666667,
+    17.5
+   ],
+   "label": "Elder sleeps (ordo)"
+  },
+  {
+   "id": "prayer",
+   "level": "gf",
+   "at": [
+    2.083333333333333,
+    13.8
+   ],
+   "label": "Prayer (parsal)"
+  },
+  {
+   "id": "swing",
+   "level": "gf",
+   "at": [
+    0.9333333333333331,
+    15.3
+   ],
+   "label": "On the swing (parsal)"
+  },
+  {
+   "id": "agashi",
+   "level": "ff",
+   "at": [
+    -0.06666666666666687,
+    17.5
+   ],
+   "label": "Agashi: drying, talk across the terraces"
+  },
+  {
+   "id": "feed_birds",
+   "level": "site",
+   "at": [
+    -4.0,
+    2.7
+   ],
+   "label": "Feeding birds at the chabutro"
+  },
+  {
+   "id": "pump",
+   "level": "site",
+   "at": [
+    4.5,
+    2.6
+   ],
+   "label": "Water at the hand pump"
+  },
+  {
+   "id": "coop_1",
+   "level": "site",
+   "at": [
+    -3.0,
+    -1.5
+   ],
+   "label": "Co-op arrival (lane)"
+  },
+  {
+   "id": "coop_2",
+   "level": "site",
+   "at": [
+    0.0,
+    -1.5
+   ],
+   "label": "Co-op arrival"
+  },
+  {
+   "id": "coop_3",
+   "level": "site",
+   "at": [
+    3.0,
+    -1.5
+   ],
+   "label": "Co-op arrival"
+  }
+ ],
+ "routes": [
+  {
+   "agent": "player",
+   "label": "Player: lane -> khadki -> court -> house 2 delo -> chowk -> stair -> front room -> meda -> roof",
+   "from": [
+    "site",
+    [
+     0.0,
+     -1.5
+    ]
+   ],
+   "via": [
+    [
+     "site",
+     [
+      0.0,
+      4.0
+     ]
+    ],
+    [
+     "gf",
+     [
+      -1.0666666666666669,
+      9.0
+     ]
+    ],
+    [
+     "gf",
+     [
+      -0.5966666666666671,
+      10.4
+     ]
+    ],
+    [
+     "ff",
+     [
+      -0.8666666666666669,
+      7.8
+     ]
+    ],
+    [
+     "ff",
+     [
+      -0.966666666666667,
+      14.0
+     ]
+    ]
+   ],
+   "to": [
+    "roof",
+    [
+     0.5333333333333332,
+     8.0
+    ]
+   ]
+  },
+  {
+   "agent": "player",
+   "label": "Player: house 2 agashi -> across to house 1's agashi",
+   "from": [
+    "ff",
+    [
+     -0.06666666666666687,
+     17.5
+    ]
+   ],
+   "via": [],
+   "to": [
+    "ff",
+    [
+     -5.3,
+     17.5
+    ]
+   ]
+  },
+  {
+   "agent": "npc",
+   "label": "Resident: rasodu -> parsal -> chowk -> delo -> otla -> court -> lane",
+   "from": [
+    "gf",
+    [
+     1.6333333333333329,
+     17.15
+    ]
+   ],
+   "via": [
+    [
+     "gf",
+     [
+      1.0333333333333332,
+      14.5
+     ]
+    ],
+    [
+     "gf",
+     [
+      -1.0666666666666669,
+      9.0
+     ]
+    ],
+    [
+     "site",
+     [
+      0.0,
+      4.0
+     ]
+    ]
+   ],
+   "to": [
+    "site",
+    [
+     0.0,
+     -1.5
+    ]
+   ]
+  }
+ ],
+ "eye_views": [
+  [
+   "Eye_Pol_Lane_and_Khadki",
+   "site",
+   [
+    3.5,
+    -2.6
+   ],
+   [
+    0.0,
+    5.0,
+    2.5
+   ],
+   20
+  ],
+  [
+   "Eye_Khadki_Court",
+   "site",
+   [
+    -6.8,
+    0.8
+   ],
+   [
+    2.0,
+    8.0,
+    3.0
+   ],
+   17
+  ],
+  [
+   "Int_H2_Delo_to_Chowk",
+   "gf",
+   [
+    -2.166666666666667,
+    8.5
+   ],
+   [
+    -0.4666666666666668,
+    13.0,
+    1.6
+   ],
+   15
+  ],
+  [
+   "Int_H2_Chowk_Looking_Up",
+   "gf",
+   [
+    -0.4666666666666668,
+    9.9
+   ],
+   [
+    -0.666666666666667,
+    12.8,
+    4.5
+   ],
+   15
+  ],
+  [
+   "Int_H2_Parsal_Swing",
+   "gf",
+   [
+    -2.266666666666667,
+    13.5
+   ],
+   [
+    1.333333333333333,
+    15.6,
+    1.0
+   ],
+   15
+  ],
+  [
+   "Int_H2_Rasodu",
+   "gf",
+   [
+    0.4333333333333331,
+    16.3
+   ],
+   [
+    2.333333333333333,
+    17.6,
+    0.9
+   ],
+   15
+  ],
+  [
+   "Int_H2_Front_Room_Jharokha",
+   "ff",
+   [
+    -0.06666666666666687,
+    9.3
+   ],
+   [
+    -2.066666666666667,
+    7.0,
+    1.0
+   ],
+   15
+  ],
+  [
+   "Int_H2_Meda",
+   "ff",
+   [
+    -2.166666666666667,
+    13.5
+   ],
+   [
+    1.6333333333333329,
+    15.8,
+    0.8
+   ],
+   15
+  ],
+  [
+   "Int_Agashi_Terraces",
+   "ff",
+   [
+    7.6,
+    19.6
+   ],
+   [
+    -7.0,
+    16.5,
+    1.0
+   ],
+   16
+  ],
+  [
+   "Int_H2_Roof_and_Tiled_Roofs",
+   "roof",
+   [
+    2.333333333333333,
+    7.3
+   ],
+   [
+    -7.0,
+    12.0,
+    1.0
+   ],
+   16
+  ]
+ ]
+}

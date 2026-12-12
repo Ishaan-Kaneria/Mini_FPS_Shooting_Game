@@ -1,0 +1,71 @@
+{
+ "shop": "D_ShopHouse_electronics_a",
+ "owner": "Vani Mobile & Ear-Link Repair",
+ "note": "Blender estimates: objects x material slots; not Unity measurements",
+ "before": {
+  "stage": "as built (LOD0)",
+  "objects": 25,
+  "triangles": 5012,
+  "material_slots": 69,
+  "unique_materials": 30,
+  "est_draw_calls": 69
+ },
+ "materials_folded": {
+  "stage": "materials folded (LOD0, unmerged)",
+  "objects": 25,
+  "triangles": 5012,
+  "material_slots": 40,
+  "unique_materials": 4,
+  "est_draw_calls": 40
+ },
+ "after": {
+  "stage": "optimised LOD0 (palette + atlases, static merged)",
+  "objects": 19,
+  "triangles": 5012,
+  "material_slots": 27,
+  "unique_materials": 4,
+  "est_draw_calls": 27,
+  "interactive_objects": 18
+ },
+ "lod1": {
+  "stage": "LOD1 (mid, one object)",
+  "objects": 1,
+  "triangles": 2840,
+  "material_slots": 4,
+  "unique_materials": 4,
+  "est_draw_calls": 4
+ },
+ "lod2": {
+  "stage": "LOD2 (far, street card)",
+  "objects": 1,
+  "triangles": 2,
+  "material_slots": 1,
+  "unique_materials": 1,
+  "est_draw_calls": 1
+ },
+ "set_atlas_tiles": 15,
+ "set_atlas_sources": [
+  "T_LIB_print_jaipuri_red_w0",
+  "T_LIB_print_jaipuri_red_w0.001",
+  "T_LIB_set_granite_black_w0",
+  "T_LIB_set_granite_black_w0.001",
+  "T_LIB_set_kota_stone_w0",
+  "T_LIB_set_pack_green_w0",
+  "T_LIB_set_pack_green_w0.001",
+  "T_LIB_set_pack_white_w0",
+  "T_LIB_set_pack_yellow_w0",
+  "T_LIB_switch_switch_white_w0",
+  "T_LIB_switch_switch_white_w0.001",
+  "T_LIB_wood_sheesham_teak_w3",
+  "T_LIB_wood_sheesham_teak_w3.001",
+  "T_LIB_wood_sheesham_walnut_w0",
+  "T_LIB_wood_sheesham_walnut_w0.001"
+ ],
+ "textures": {
+  "palette": "512 (shared with the bungalow)",
+  "shop_atlas": "1024 ShopAtlas_v1",
+  "set_atlas": "1024 (per build; one shared atlas later)",
+  "floor": "kota grain master",
+  "card": "512 x 461"
+ }
+}

@@ -1,0 +1,116 @@
+{
+ "settled": {
+  "FF_kitchen_platform_a_11": [
+   "faces",
+   2
+  ],
+  "FF_kitchen_platform_a_13": [
+   "faces",
+   2
+  ],
+  "FF_Interior_Walls": [
+   "faces",
+   4
+  ],
+  "FF_Sunshade_07": [
+   "moved",
+   24
+  ],
+  "FF_Parapets": [
+   "faces",
+   8
+  ],
+  "ST_Compound_Wall_and_Fence_Base": [
+   "faces",
+   4
+  ],
+  "SF_Parapets": [
+   "faces",
+   4
+  ],
+  "RF_Parapets": [
+   "faces",
+   5
+  ],
+  "FF_Finish_living": [
+   "faces",
+   2
+  ],
+  "FF_Floor_Inlays": [
+   "faces",
+   7
+  ],
+  "FF_PROP_induction_hob_02": [
+   "faces",
+   1
+  ],
+  "FF_PROP_water_purifier_03": [
+   "faces",
+   2
+  ],
+  "GF_Staircases": [
+   "faces",
+   1
+  ],
+  "FF_Slab": [
+   "faces",
+   4
+  ],
+  "SF_Slab": [
+   "faces",
+   4
+  ],
+  "RF_Slab": [
+   "faces",
+   1
+  ],
+  "FF_Staircases": [
+   "faces",
+   2
+  ],
+  "GF_counter_glass_alu_11": [
+   "faces",
+   4
+  ],
+  "GF_Interior_Walls": [
+   "faces",
+   6
+  ],
+  "GF_Shutter_otla_shop": [
+   "moved",
+   1
+  ],
+  "GF_Floor_Inlays": [
+   "faces",
+   1
+  ],
+  "GF_kirana_rack_15": [
+   "faces",
+   1
+  ],
+  "ST_Entrance_and_Back_Steps": [
+   "faces",
+   2
+  ],
+  "SF_Staircases": [
+   "faces",
+   1
+  ],
+  "SF_Interior_Walls": [
+   "faces",
+   6
+  ],
+  "SF_Finish_corr_sf": [
+   "faces",
+   2
+  ],
+  "SF_Finish_land_sf": [
+   "faces",
+   1
+  ],
+  "ST_Ground_Surfaces": [
+   "faces",
+   1
+  ]
+ }
+}

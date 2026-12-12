@@ -224,3 +224,26 @@ Tools/Cloud/cloud.local.conf
 # M1.5 net test scenes: regenerable (FPSKitBatch.BuildNetTest), passed to its build directly, never committed
 /Assets/FPSKit_Generated/NetTest/
 /Assets/FPSKit_Generated/NetTest.meta
+
+# Third-party reference photos and drawings for building studies: private design review only, never committed
+/BuildingApproval/*/REFERENCES/
+# (the review pages embed those photos)
+/BuildingApproval/**/*.html
+# Kesar walkthrough (W1): regenerable (Tools/blender/export_walkthrough.py + FPSKitWalkthrough.Build), never committed
+/Assets/FPSKit_Generated/Walkthrough/
+/Assets/FPSKit_Generated/Walkthrough.meta
+# Physics prototype: regenerable (Tools/blender/export_physics_proto.py + FPSKitPhysicsProto.Build), never committed
+/Assets/FPSKit_Generated/PhysicsProto/
+/Assets/FPSKit_Generated/PhysicsProto.meta
+# Kesar kirana prototype: regenerable (Tools/blender/export_kirana_proto.py + FPSKitKiranaProto.Build), never committed
+/Assets/FPSKit_Generated/KiranaProto/
+/Assets/FPSKit_Generated/KiranaProto.meta
+# Kesar inspection walkthrough: regenerable (Tools/blender/inspection_set.py + FPSKitInspection.BuildBatch), never committed
+/Assets/FPSKit_Generated/Inspection/
+/Assets/FPSKit_Generated/Inspection.meta
+/Assets/FPSKit_Generated/KiranaReview/
+/Assets/FPSKit_Generated/KiranaReview.meta
+/Assets/FPSKit_Generated/BuildingTest/
+/Assets/FPSKit_Generated/BuildingTest.meta
+/Assets/FPSKit_Generated/ShopTest/
+/Assets/FPSKit_Generated/ShopTest.meta

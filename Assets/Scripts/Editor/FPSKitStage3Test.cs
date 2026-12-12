@@ -51,12 +51,29 @@ namespace FPSKit.EditorTools
         static float _fHandoverJump = -1f, _fLastHipsSpeed;
         static Vector3 _fLastHips;
         static int _fFrames;
+        static bool _deathOnly;
+        static float _fStartY;
 
         [MenuItem("FPSKit/Enemy AI/Run Stage 3 Test")]
         public static void Run()
         {
             if (Running || EditorApplication.isPlaying) return;
             FPSKitAITestScene.Build();
+            Start(false);
+        }
+
+        public static void DeathOnly()
+        {
+            if (Running || EditorApplication.isPlaying) return;
+            if (Environment.GetEnvironmentVariable("DESERT_RENDER_CHECK") == "1")
+                FPSKitDesertBuildingReplacement.CaptureFinishes();
+            EditorSceneManager.OpenScene("Assets/FPSKit_Generated/Scenes/AITest.unity");
+            Start(true);
+        }
+
+        static void Start(bool deathOnly)
+        {
+            _deathOnly = deathOnly;
             _log.Clear(); _fails.Clear(); Report = "";
             _step = 0; _lastFrame = -1;
             _eKicks = 0; _eShotsDown = 0; _eFired = _eUpAfter = _eWasProne = false; _eNextKick = 0f;
@@ -116,7 +133,17 @@ namespace FPSKit.EditorTools
 
                 switch (_step)
                 {
-                    case 1: Setup(); _step = 2; return;
+                    case 1:
+                        if (_deathOnly)
+                        {
+                            _player = GameObject.FindGameObjectWithTag("Player");
+                            _f = Spawn("F_RifleDeath", 8f);
+                            _g = Spawn("G_BlastDeath", 12f);
+                            KillF();
+                            _step = 5;
+                        }
+                        else { Setup(); _step = 2; }
+                        return;
                     case 2: Severing(); _step = 3; _t0 = Time.time; return;
                     case 3: if (Time.time - _t0 > 1.5f) { CheckSevering(); _step = 4; _t0 = Time.time; } return;
                     case 4: if (GroundFire()) { _step = 5; _t0 = Time.time; KillF(); } return;
@@ -246,6 +273,7 @@ namespace FPSKit.EditorTools
             var anim = _f.GetComponentInChildren<Animator>();
             var hips = anim.GetBoneTransform(HumanBodyBones.Hips);
             _fLastHips = hips.position;
+            _fStartY = hips.position.y;
             // Rifle rounds to the chest until it drops: an ordinary kill, not one blow worth its whole life.
             var h = _f.GetComponent<Health>();
             for (int i = 0; i < 40 && !h.IsDead; i++) Shoot(_f, BodyPart.Torso, Rifle, heavy: false);
@@ -271,6 +299,11 @@ namespace FPSKit.EditorTools
             if (_fFrames < 60) return false;
             Require(_fSawClip, "F: a rifle kill plays a death clip first");
             Require(_fRag.IsRagdolled, "F: then the ragdoll has the body");
+            Require(_fStartY - hips.position.y > 0.35f && hips.position.y > -0.25f,
+                $"F: pelvis falls toward the floor and stays above it ({_fStartY:F2} m → {hips.position.y:F2} m)");
+            Require(Array.TrueForAll(_f.GetComponentsInChildren<Rigidbody>(), body =>
+                !float.IsNaN(body.position.sqrMagnitude) && body.position.sqrMagnitude < 10000f),
+                "F: all ragdoll bodies remain finite and inside the arena");
             Require(_fHandoverJump >= 0f && _fHandoverJump < 2.5f, $"F: no jump at the hand-over (pelvis speed changed by {_fHandoverJump:0.00} m/s in a frame)");
             return true;
         }

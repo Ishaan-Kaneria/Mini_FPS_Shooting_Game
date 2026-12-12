@@ -1,0 +1,221 @@
+{
+ "palette": {
+  "facade": "marigold_ochre",
+  "plinth": "basalt_plinth",
+  "bath": "bath_jade"
+ },
+ "palette_faces": {
+  "marigold_ochre": 726,
+  "stair_kota": 276,
+  "basalt_plinth": 123,
+  "roof_paver": 6
+ },
+ "wet_rooms_tiled": [
+  "wash"
+ ],
+ "decor_moved": [],
+ "roof": [
+  [
+   "ST_clothes_line_08",
+   "folding stand, 4 slots, 4 garments"
+  ],
+  [
+   "ST_clothes_line_09",
+   "posts and lines, 15 slots, 6 garments"
+  ],
+  [
+   "RF_water_tank_01",
+   "black tank"
+  ],
+  [
+   "RF_water_tank_02",
+   "white tank"
+  ],
+  [
+   "RF_clothes_line_03",
+   "posts and lines, 15 slots, 5 garments"
+  ],
+  [
+   "RF_clothes_line_04",
+   "posts and lines, 15 slots, 3 garments"
+  ],
+  [
+   "RF_clothes_line_05",
+   "posts and lines, 15 slots, 3 garments"
+  ],
+  [
+   "RF_solar_rack_09",
+   "2 panel(s) at 20 deg"
+  ],
+  [
+   "RF_solar_rack_10",
+   "1 panel(s) at 20 deg"
+  ],
+  [
+   "RF_solar_rack_11",
+   "1 panel(s) at 20 deg"
+  ],
+  [
+   "RF_solar_rack_12",
+   "1 panel(s) at 15 deg"
+  ],
+  [
+   "RF_clothes_line_13",
+   "posts and lines, 15 slots, 5 garments"
+  ]
+ ],
+ "bath_kit": {
+  "tris": {
+   "toilet": 574,
+   "seat": 184,
+   "lid": 144,
+   "basin": 458,
+   "shower": 708,
+   "drain": 60
+  },
+  "total_tris": 2128,
+  "materials": [
+   "KIT_ceramic",
+   "KIT_chrome",
+   "KIT_enamel",
+   "KIT_hose",
+   "KIT_lamp_red",
+   "KIT_mirror",
+   "KIT_paint_white",
+   "KIT_plastic_green",
+   "KIT_plastic_red",
+   "KIT_rubber",
+   "KIT_seat",
+   "KIT_water"
+  ],
+  "n_materials": 12
+ },
+ "back_to_wall": [
+  {
+   "level": "gf",
+   "lib": "wc_western",
+   "was": [
+    -3.3,
+    28.85,
+    0
+   ],
+   "now": [
+    -3.3,
+    28.85,
+    0
+   ],
+   "wall": "y1"
+  },
+  {
+   "level": "gf",
+   "lib": "wc_western",
+   "was": [
+    -2.3,
+    28.85,
+    0
+   ],
+   "now": [
+    -2.3,
+    28.85,
+    0
+   ],
+   "wall": "y1"
+  },
+  {
+   "level": "gf",
+   "lib": "wc_western",
+   "was": [
+    2.3,
+    28.85,
+    0
+   ],
+   "now": [
+    2.3,
+    28.85,
+    0
+   ],
+   "wall": "y1"
+  },
+  {
+   "level": "gf",
+   "lib": "wc_western",
+   "was": [
+    3.3,
+    28.85,
+    0
+   ],
+   "now": [
+    3.3,
+    28.85,
+    0
+   ],
+   "wall": "y1"
+  },
+  {
+   "level": "gf",
+   "lib": "almirah_steel",
+   "was": [
+    -6.9,
+    7.23,
+    0
+   ],
+   "now": [
+    -6.9,
+    7.28,
+    0
+   ],
+   "wall": "y1"
+  },
+  {
+   "level": "ff",
+   "lib": "almirah_steel",
+   "was": [
+    6.9,
+    14.43,
+    0
+   ],
+   "now": [
+    6.9,
+    14.48,
+    0
+   ],
+   "wall": "y1"
+  },
+  {
+   "level": "sf",
+   "lib": "almirah_steel",
+   "was": [
+    -6.9,
+    21.63,
+    0
+   ],
+   "now": [
+    -6.9,
+    21.68,
+    0
+   ],
+   "wall": "y1"
+  }
+ ],
+ "bed_clearance": [],
+ "cabinet_approach": [],
+ "cabinets": [
+  {
+   "piece": "GF_almirah_steel_08",
+   "kind": "almirah_steel",
+   "doors": 2
+  },
+  {
+   "piece": "FF_almirah_steel_03",
+   "kind": "almirah_steel",
+   "doors": 2
+  },
+  {
+   "piece": "SF_almirah_steel_02",
+   "kind": "almirah_steel",
+   "doors": 2
+  }
+ ],
+ "lifted_cloth": {},
+ "trade_fixes": []
+}

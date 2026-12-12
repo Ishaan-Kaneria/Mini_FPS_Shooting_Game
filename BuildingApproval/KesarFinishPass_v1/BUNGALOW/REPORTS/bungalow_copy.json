@@ -1,0 +1,68 @@
+{
+ "source": "BuildingApproval/KesarBungalow_v7_baseline",
+ "added": [
+  "GF_Finish_Wallpaper_bed1",
+  "GF_Finish_Wallpaper_bed2",
+  "FF_Finish_Wallpaper_bed3",
+  "GF_Finish_Wallpaper_dining",
+  "GF_Finish_Walls_LIB_lattice_sandstone_w0"
+ ],
+ "features": [
+  {
+   "level": "gf",
+   "room": "bed1",
+   "walls": "all",
+   "texture": "loom_wall",
+   "why": "elders: a quiet hand-loom weave behind the bed"
+  },
+  {
+   "level": "gf",
+   "room": "bed2",
+   "walls": "all",
+   "texture": "neem_silhouette",
+   "why": "second bedroom: neem leaves round the window"
+  },
+  {
+   "level": "ff",
+   "room": "bed3",
+   "walls": "all",
+   "texture": "indigo_ikat",
+   "why": "master bedroom: indigo ikat, matching the indigo cotton"
+  }
+ ],
+ "decor_moved": [
+  [
+   "FF_clock_38",
+   0.95
+  ],
+  [
+   "GF_clock_21",
+   0.95
+  ],
+  [
+   "GF_photo_25",
+   0.9
+  ],
+  [
+   "GF_pooja_shelf_18",
+   -0.05
+  ]
+ ],
+ "coplanar_textured_after": {},
+ "bath_kit": [
+  "FF_basin_16",
+  "FF_shower_17",
+  "FF_wc_15",
+  "GF_basin_30",
+  "GF_basin_33",
+  "GF_shower_31",
+  "GF_wc_29",
+  "GF_wc_32"
+ ],
+ "tiled": [
+  "gf/bath1",
+  "gf/cbath",
+  "ff/bath3"
+ ],
+ "unchanged": "Monsoon Lotus dining wall, Ivory Terrazzo floors, all furniture and colliders"
+}

@@ -1,0 +1,20 @@
+Kesar bungalow v4 | Interior finish preview
+
+Ishaan likes the v4 furniture. Preview these two Codex-generated full-colour
+sRGB base maps in a separate Blender copy, with the v4 cameras and lighting.
+Use shared materials, metallic 0, white tint and no emission.
+
+MonsoonLotus_BaseColor.png
+Try the dining end wall visible from the living room. Use one upright,
+full-height square panel centred above the table, with warm ivory paint
+on either side. Preserve proportions. Avoid vertical repetition. For a
+wider wall try mirrored U, checking the motif joins. Roughness 0.8.
+
+IvoryTerrazzo_BaseColor.png
+Try the dry living and dining floors with continuous planar UVs across
+the threshold. Start at 2 m per square, mirrored wrap on both axes,
+roughness 0.55. Check for repetition and seams at standing eye height.
+
+Show the living-to-dining and reverse views beside v4 before extending
+to other rooms. Check the wood, red rug and mustard cushions still stand
+out. These are review masters. Unity integration is a separate decision.

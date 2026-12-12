@@ -1,0 +1,191 @@
+{
+ "kicker": "Kesar  /  Crime-Data Station  /  finish pass",
+ "title": "Kesar Crime-Data Station: finish pass (before | after, same cameras)",
+ "subtitle": "Station Road near the bazaar. Public front open; custody, control room, vault and staff rooms as real interiors behind restricted doors. **Every required route completes at 0.3 m and at 0.5 m.** Model: 21,152 triangles, 56 materials.",
+ "banner": "**Your review is needed.** Signs, terminals and the listening wall from the same cameras before and after; route results and earlier views below. Nothing committed.",
+ "galleries": [
+  {
+   "heading": "0. Finish pass: before | after",
+   "side": 1400,
+   "images": [
+    {
+     "path": "RENDERS/COMPARE_FINISH/Entrance_from_Bazaar_Footway.jpg",
+     "caption": "Entrance from the bazaar-side footway (eye height)"
+    },
+    {
+     "path": "RENDERS/COMPARE_FINISH/Entrance_Mid_Forecourt.jpg",
+     "caption": "Walking to the public doors"
+    },
+    {
+     "path": "RENDERS/COMPARE_FINISH/Entrance_at_the_Steps.jpg",
+     "caption": "At the steps: the fascia over the canopy"
+    },
+    {
+     "path": "RENDERS/COMPARE_FINISH/Kiosks_from_Reception.jpg",
+     "caption": "From reception: FINES (saffron) and RECORDS (teal)"
+    },
+    {
+     "path": "RENDERS/COMPARE_FINISH/At_the_Terminals.jpg",
+     "caption": "At the terminals"
+    },
+    {
+     "path": "RENDERS/COMPARE_FINISH/Listening_Wall_from_Operator_Chair.jpg",
+     "caption": "From an operator chair: sound map and event panel"
+    },
+    {
+     "path": "RENDERS/COMPARE_FINISH/Public_Hall_from_Doors.jpg",
+     "caption": "Public hall: terrazzo, warm walls, saffron band, tactile line"
+    },
+    {
+     "path": "RENDERS/COMPARE_FINISH/Secure_Corridor.jpg",
+     "caption": "Secure corridor: honed floor, indigo dado"
+    }
+   ]
+  },
+  {
+   "heading": "1. First-person interiors (1.48 m eye height, doors open)",
+   "side": 1400,
+   "images": [
+    {
+     "path": "RENDERS/FP_Entrance_to_Reception.jpg",
+     "caption": "From the main doors: reception counter straight ahead on the tactile line"
+    },
+    {
+     "path": "RENDERS/FP_Approach_Kiosks_from_Reception.jpg",
+     "caption": "Approaching the fines and records kiosks from the reception counter"
+    },
+    {
+     "path": "RENDERS/FP_At_the_Terminals.jpg",
+     "caption": "Standing at the terminals (player eye height)"
+    },
+    {
+     "path": "RENDERS/FP_Custody_Corridor.jpg",
+     "caption": "Secure corridor from the custody entry to the lock-ups (doors open into rooms)"
+    },
+    {
+     "path": "RENDERS/FP_Lockup_Men.jpg",
+     "caption": "Lock-up: concrete bunk, 0.71 m clear at the foot and the side"
+    },
+    {
+     "path": "RENDERS/FP_Interview_Room.jpg",
+     "caption": "Interview room: steel table, microphone"
+    },
+    {
+     "path": "RENDERS/FP_Evidence_Store.jpg",
+     "caption": "Evidence store: shelving, sample freezer"
+    },
+    {
+     "path": "RENDERS/FP_Control_Room.jpg",
+     "caption": "Crime-data control room: operator desks facing the listening wall"
+    },
+    {
+     "path": "RENDERS/FP_Data_Vault.jpg",
+     "caption": "Data vault: two rows of server racks"
+    },
+    {
+     "path": "RENDERS/FP_Drone_Deck.jpg",
+     "caption": "Roof drone deck"
+    },
+    {
+     "path": "RENDERS/FP_Patrol_Bay.jpg",
+     "caption": "Patrol vehicle bay"
+    }
+   ]
+  },
+  {
+   "heading": "2. Exterior",
+   "side": 1300,
+   "images": [
+    {
+     "path": "RENDERS/Iso_With_Roof.jpg",
+     "caption": "From Station Road"
+    },
+    {
+     "path": "RENDERS/Iso_Rear_With_Roof.jpg",
+     "caption": "From the rear: yard and patrol access"
+    },
+    {
+     "path": "RENDERS/Elev_Front.jpg",
+     "caption": "Front elevation"
+    },
+    {
+     "path": "RENDERS/Elev_Side_East.jpg",
+     "caption": "East: the patrol drive"
+    },
+    {
+     "path": "RENDERS/Elev_Rear.jpg",
+     "caption": "Rear"
+    }
+   ]
+  },
+  {
+   "heading": "3. Cutaways and plans",
+   "side": 1300,
+   "images": [
+    {
+     "path": "RENDERS/Iso_Cutaway_Ground_Floor.jpg",
+     "caption": "Ground floor cutaway"
+    },
+    {
+     "path": "RENDERS/Iso_Cutaway_Rear_Ground_Floor.jpg",
+     "caption": "Ground floor from the rear"
+    },
+    {
+     "path": "RENDERS/Iso_Cutaway_First_Floor.jpg",
+     "caption": "First floor cutaway"
+    },
+    {
+     "path": "RENDERS/Iso_Cutaway_Rear_First_Floor.jpg",
+     "caption": "First floor from the rear"
+    },
+    {
+     "path": "RENDERS/Plan_GF.jpg",
+     "caption": "Ground floor from above"
+    },
+    {
+     "path": "RENDERS/Plan_FF.jpg",
+     "caption": "First floor from above"
+    },
+    {
+     "path": "RENDERS/Plan_ROOF.jpg",
+     "caption": "Roof"
+    }
+   ]
+  },
+  {
+   "heading": "4. Routes and collision",
+   "side": 1300,
+   "images": [
+    {
+     "path": "RENDERS/Routes_Ground_Floor.jpg",
+     "caption": "Routes, ground floor"
+    },
+    {
+     "path": "RENDERS/Routes_First_Floor.jpg",
+     "caption": "Routes, first floor"
+    },
+    {
+     "path": "PLANS/11_detail_gf.png",
+     "caption": "Detailed plan, ground floor (orange player, blue resident)"
+    },
+    {
+     "path": "PLANS/12_detail_ff.png",
+     "caption": "Detailed plan, first floor"
+    },
+    {
+     "path": "RENDERS/Collision_Ground_Floor_and_Site.jpg",
+     "caption": "Collision boxes, ground floor and site"
+    },
+    {
+     "path": "RENDERS/Collision_Upper_Floors.jpg",
+     "caption": "Collision boxes, upper floors"
+    }
+   ]
+  }
+ ],
+ "documents": [
+  "REPORTS/PHASE1_PROPOSAL.md",
+  "REPORTS/phase2_checks.md",
+  "REPORTS/phase2_checks_humanoid_r05.md"
+ ]
+}

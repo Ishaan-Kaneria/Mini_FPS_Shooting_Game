@@ -1,0 +1,5421 @@
+{
+ "name": "Kesar Row Houses (home: Row houses: the Desai family (unit 1) and the Shahs (unit 2))",
+ "short": "C",
+ "phase": 2,
+ "version": "v1 Phase 2 (detailed layout; Phase 1 approved 2026-12-08)",
+ "units": "metres; x across the plot, y away from the street (street toward -y), z up; origin = front boundary centre at ground",
+ "plot": [
+  -12.0,
+  0.0,
+  12.0,
+  18.5
+ ],
+ "heights": {
+  "plinth": 0.45,
+  "slab": 0.15,
+  "parapet": 1.15,
+  "lintel": 2.1,
+  "window_sill": 0.9,
+  "mumty_clear": 2.4,
+  "water_tank": 1.2
+ },
+ "walls": {
+  "external": 0.23,
+  "internal": 0.115
+ },
+ "player": {
+  "height": 1.63,
+  "radius": 0.3,
+  "step": 0.35,
+  "eye": 1.48,
+  "jump": 1.5,
+  "max_jumps": 2,
+  "note": "PlayerMotor: jumpHeight 1.5 (apex rise of the feet), maxJumps 2 (a double jump reaches about 3.0 m), fallDamage off by default."
+ },
+ "npc_agent": {
+  "height": 2.0,
+  "radius": 0.3
+ },
+ "navigation": {
+  "resident": {
+   "radius": 0.3,
+   "height": 2.0,
+   "note": "prototype agent type, not in ProjectSettings until approved"
+  },
+  "humanoid": {
+   "radius": 0.5,
+   "height": 2.0,
+   "note": "ProjectSettings/NavMeshAreas.asset agent type 0, today"
+  }
+ },
+ "barriers": {
+  "parapet": 1.15,
+  "rail": 1.15,
+  "verandah_balustrade": 0.9,
+  "fence_solid": 0.9,
+  "fence_total": 1.5,
+  "side_rear_wall": 1.8,
+  "note": "Real heights only (no invisible guard colliders, Ishaan 2026-12-08). Parapets and rails 1.15 m with perforations at most 0.15 m (CGDCR 2017 Part III 13.1.11); compound 1.5 m road side, 1.8 m elsewhere (Table 13.1); gates never open onto the road (13.1.1). Jumpability per barrier is in REPORTS/phase2_checks.md."
+ },
+ "code_class": "DW2",
+ "purpose": "A terrace of four attached two-bedroom houses for the Row houses district by the Solar Yard. Units mirror in pairs: units 1+2 and 3+4 share a light slot on their party wall, units 2+3 have their stairs back to back. Roofs are separate (a 1.15 rail on each party line) with a 1.0 m opening between the paired units (Ishaan 2026-12-08: separate, with some connections).",
+ "district": "Row houses district (north-west Kesar, by the Solar Yard)",
+ "frontage": {
+  "street": "south (-y)",
+  "party_walls": [
+   "west x=-12",
+   "east x=+12"
+  ],
+  "note": "Ends repeat as further terraces; no windows on the end walls."
+ },
+ "explore": "Every front yard, otla, rear yard and roof; units 1 and 2 open and furnished; units 3 and 4 complete inside but their doors are shut (scenery, openable later).",
+ "level_z": {
+  "site": 0.0,
+  "gf": 0.45,
+  "ff": 3.45,
+  "roof": 6.45
+ },
+ "levels": [
+  {
+   "id": "site",
+   "name": "Site (street level)",
+   "z": 0.0,
+   "rooms": [
+    {
+     "id": "street",
+     "label": "Street (9 m)",
+     "rect": [
+      -15,
+      -6,
+      15,
+      0
+     ],
+     "kind": "street"
+    },
+    {
+     "id": "u1_yard",
+     "label": "Unit 1: front yard 4.2 (car)",
+     "rect": [
+      -12.0,
+      0,
+      -6.0,
+      4.2
+     ],
+     "kind": "paving"
+    },
+    {
+     "id": "u1_bed_w",
+     "label": "Planting bed",
+     "rect": [
+      -12.0,
+      4.2,
+      -9.75,
+      5.0
+     ],
+     "kind": "garden"
+    },
+    {
+     "id": "u1_bed_e",
+     "label": "",
+     "rect": [
+      -8.25,
+      4.2,
+      -6.0,
+      5.0
+     ],
+     "kind": "garden"
+    },
+    {
+     "id": "u1_steps",
+     "label": "3 steps 0.15",
+     "rect": [
+      -9.75,
+      4.2,
+      -8.25,
+      5.0
+     ],
+     "kind": "paving",
+     "stepped": true
+    },
+    {
+     "id": "u1_rear",
+     "label": "Rear yard: wash, line",
+     "rect": [
+      -12.0,
+      16.8,
+      -6.0,
+      18.5
+     ],
+     "kind": "garden"
+    },
+    {
+     "id": "u1_rear_w",
+     "label": "",
+     "rect": [
+      -12.0,
+      16.0,
+      -9.7,
+      16.8
+     ],
+     "kind": "paving"
+    },
+    {
+     "id": "u1_rear_e",
+     "label": "",
+     "rect": [
+      -8.7,
+      16.0,
+      -6.0,
+      16.8
+     ],
+     "kind": "paving"
+    },
+    {
+     "id": "u1_bsteps",
+     "label": "",
+     "rect": [
+      -9.7,
+      16.0,
+      -8.7,
+      16.8
+     ],
+     "kind": "paving",
+     "stepped": true
+    },
+    {
+     "id": "u2_yard",
+     "label": "",
+     "rect": [
+      -6.0,
+      0,
+      0.0,
+      4.2
+     ],
+     "kind": "paving"
+    },
+    {
+     "id": "u2_bed_w",
+     "label": "",
+     "rect": [
+      -2.25,
+      4.2,
+      0.0,
+      5.0
+     ],
+     "kind": "garden"
+    },
+    {
+     "id": "u2_bed_e",
+     "label": "",
+     "rect": [
+      -6.0,
+      4.2,
+      -3.75,
+      5.0
+     ],
+     "kind": "garden"
+    },
+    {
+     "id": "u2_steps",
+     "label": "",
+     "rect": [
+      -3.75,
+      4.2,
+      -2.25,
+      5.0
+     ],
+     "kind": "paving",
+     "stepped": true
+    },
+    {
+     "id": "u2_rear",
+     "label": "",
+     "rect": [
+      -6.0,
+      16.8,
+      0.0,
+      18.5
+     ],
+     "kind": "garden"
+    },
+    {
+     "id": "u2_rear_w",
+     "label": "",
+     "rect": [
+      -2.3,
+      16.0,
+      0.0,
+      16.8
+     ],
+     "kind": "paving"
+    },
+    {
+     "id": "u2_rear_e",
+     "label": "",
+     "rect": [
+      -6.0,
+      16.0,
+      -3.3,
+      16.8
+     ],
+     "kind": "paving"
+    },
+    {
+     "id": "u2_bsteps",
+     "label": "",
+     "rect": [
+      -3.3,
+      16.0,
+      -2.3,
+      16.8
+     ],
+     "kind": "paving",
+     "stepped": true
+    },
+    {
+     "id": "u3_yard",
+     "label": "",
+     "rect": [
+      0.0,
+      0,
+      6.0,
+      4.2
+     ],
+     "kind": "paving"
+    },
+    {
+     "id": "u3_bed_w",
+     "label": "",
+     "rect": [
+      0.0,
+      4.2,
+      2.25,
+      5.0
+     ],
+     "kind": "garden"
+    },
+    {
+     "id": "u3_bed_e",
+     "label": "",
+     "rect": [
+      3.75,
+      4.2,
+      6.0,
+      5.0
+     ],
+     "kind": "garden"
+    },
+    {
+     "id": "u3_steps",
+     "label": "",
+     "rect": [
+      2.25,
+      4.2,
+      3.75,
+      5.0
+     ],
+     "kind": "paving",
+     "stepped": true
+    },
+    {
+     "id": "u3_rear",
+     "label": "",
+     "rect": [
+      0.0,
+      16.8,
+      6.0,
+      18.5
+     ],
+     "kind": "garden"
+    },
+    {
+     "id": "u3_rear_w",
+     "label": "",
+     "rect": [
+      0.0,
+      16.0,
+      2.3,
+      16.8
+     ],
+     "kind": "paving"
+    },
+    {
+     "id": "u3_rear_e",
+     "label": "",
+     "rect": [
+      3.3,
+      16.0,
+      6.0,
+      16.8
+     ],
+     "kind": "paving"
+    },
+    {
+     "id": "u3_bsteps",
+     "label": "",
+     "rect": [
+      2.3,
+      16.0,
+      3.3,
+      16.8
+     ],
+     "kind": "paving",
+     "stepped": true
+    },
+    {
+     "id": "u4_yard",
+     "label": "",
+     "rect": [
+      6.0,
+      0,
+      12.0,
+      4.2
+     ],
+     "kind": "paving"
+    },
+    {
+     "id": "u4_bed_w",
+     "label": "",
+     "rect": [
+      9.75,
+      4.2,
+      12.0,
+      5.0
+     ],
+     "kind": "garden"
+    },
+    {
+     "id": "u4_bed_e",
+     "label": "",
+     "rect": [
+      6.0,
+      4.2,
+      8.25,
+      5.0
+     ],
+     "kind": "garden"
+    },
+    {
+     "id": "u4_steps",
+     "label": "",
+     "rect": [
+      8.25,
+      4.2,
+      9.75,
+      5.0
+     ],
+     "kind": "paving",
+     "stepped": true
+    },
+    {
+     "id": "u4_rear",
+     "label": "",
+     "rect": [
+      6.0,
+      16.8,
+      12.0,
+      18.5
+     ],
+     "kind": "garden"
+    },
+    {
+     "id": "u4_rear_w",
+     "label": "",
+     "rect": [
+      9.7,
+      16.0,
+      12.0,
+      16.8
+     ],
+     "kind": "paving"
+    },
+    {
+     "id": "u4_rear_e",
+     "label": "",
+     "rect": [
+      6.0,
+      16.0,
+      8.7,
+      16.8
+     ],
+     "kind": "paving"
+    },
+    {
+     "id": "u4_bsteps",
+     "label": "",
+     "rect": [
+      8.7,
+      16.0,
+      9.7,
+      16.8
+     ],
+     "kind": "paving",
+     "stepped": true
+    }
+   ],
+   "openings": [
+    {
+     "a": "street",
+     "b": "u1_yard",
+     "at": [
+      -8.5,
+      0
+     ],
+     "w": 2.6,
+     "dir": "x",
+     "kind": "gate",
+     "label": "Car gate 2.6 (opens inward)",
+     "leaves": 2,
+     "swing": "b",
+     "head": null,
+     "normally_shut": [
+      true,
+      true
+     ]
+    },
+    {
+     "a": "street",
+     "b": "u1_yard",
+     "at": [
+      -11.0,
+      0
+     ],
+     "w": 1.0,
+     "dir": "x",
+     "kind": "gate",
+     "label": "Wicket 1.0 (inward)",
+     "leaves": 1,
+     "swing": "b",
+     "head": null,
+     "hinge": "min"
+    },
+    {
+     "a": "u1_yard",
+     "b": "u1_steps",
+     "at": [
+      -9.0,
+      4.2
+     ],
+     "w": 1.5,
+     "dir": "x",
+     "kind": "open"
+    },
+    {
+     "a": "u1_rear",
+     "b": "u1_bsteps",
+     "at": [
+      -9.2,
+      16.8
+     ],
+     "w": 1.0,
+     "dir": "x",
+     "kind": "open"
+    },
+    {
+     "a": "street",
+     "b": "u2_yard",
+     "at": [
+      -3.5,
+      0
+     ],
+     "w": 2.6,
+     "dir": "x",
+     "kind": "gate",
+     "leaves": 2,
+     "swing": "b",
+     "head": null,
+     "normally_shut": [
+      true,
+      true
+     ]
+    },
+    {
+     "a": "street",
+     "b": "u2_yard",
+     "at": [
+      -1.0,
+      0
+     ],
+     "w": 1.0,
+     "dir": "x",
+     "kind": "gate",
+     "leaves": 1,
+     "swing": "b",
+     "head": null,
+     "hinge": "max"
+    },
+    {
+     "a": "u2_yard",
+     "b": "u2_steps",
+     "at": [
+      -3.0,
+      4.2
+     ],
+     "w": 1.5,
+     "dir": "x",
+     "kind": "open"
+    },
+    {
+     "a": "u2_rear",
+     "b": "u2_bsteps",
+     "at": [
+      -2.8,
+      16.8
+     ],
+     "w": 1.0,
+     "dir": "x",
+     "kind": "open"
+    },
+    {
+     "a": "street",
+     "b": "u3_yard",
+     "at": [
+      3.5,
+      0
+     ],
+     "w": 2.6,
+     "dir": "x",
+     "kind": "gate",
+     "leaves": 2,
+     "swing": "b",
+     "head": null,
+     "normally_shut": [
+      true,
+      true
+     ]
+    },
+    {
+     "a": "street",
+     "b": "u3_yard",
+     "at": [
+      1.0,
+      0
+     ],
+     "w": 1.0,
+     "dir": "x",
+     "kind": "gate",
+     "leaves": 1,
+     "swing": "b",
+     "head": null,
+     "hinge": "min"
+    },
+    {
+     "a": "u3_yard",
+     "b": "u3_steps",
+     "at": [
+      3.0,
+      4.2
+     ],
+     "w": 1.5,
+     "dir": "x",
+     "kind": "open"
+    },
+    {
+     "a": "u3_rear",
+     "b": "u3_bsteps",
+     "at": [
+      2.8,
+      16.8
+     ],
+     "w": 1.0,
+     "dir": "x",
+     "kind": "open"
+    },
+    {
+     "a": "street",
+     "b": "u4_yard",
+     "at": [
+      8.5,
+      0
+     ],
+     "w": 2.6,
+     "dir": "x",
+     "kind": "gate",
+     "leaves": 2,
+     "swing": "b",
+     "head": null,
+     "normally_shut": [
+      true,
+      true
+     ]
+    },
+    {
+     "a": "street",
+     "b": "u4_yard",
+     "at": [
+      11.0,
+      0
+     ],
+     "w": 1.0,
+     "dir": "x",
+     "kind": "gate",
+     "leaves": 1,
+     "swing": "b",
+     "head": null,
+     "hinge": "max"
+    },
+    {
+     "a": "u4_yard",
+     "b": "u4_steps",
+     "at": [
+      9.0,
+      4.2
+     ],
+     "w": 1.5,
+     "dir": "x",
+     "kind": "open"
+    },
+    {
+     "a": "u4_rear",
+     "b": "u4_bsteps",
+     "at": [
+      9.2,
+      16.8
+     ],
+     "w": 1.0,
+     "dir": "x",
+     "kind": "open"
+    }
+   ],
+   "windows": [],
+   "furniture": [
+    {
+     "type": "wash_sink",
+     "at": [
+      -11.6,
+      17.3
+     ],
+     "rot": 90,
+     "lib": "wash_sink_chokdi",
+     "lib_params": {}
+    },
+    {
+     "type": "clothes_line",
+     "at": [
+      -8.8,
+      18.1
+     ],
+     "rot": 0
+    },
+    {
+     "type": "planter",
+     "at": [
+      -11.4,
+      4.6
+     ],
+     "rot": 0,
+     "lib": "planter_pot",
+     "lib_params": {
+      "kind": "terracotta"
+     }
+    },
+    {
+     "type": "planter",
+     "at": [
+      -6.6,
+      4.6
+     ],
+     "rot": 0,
+     "lib": "planter_pot",
+     "lib_params": {
+      "kind": "terracotta"
+     }
+    },
+    {
+     "type": "wash_sink",
+     "at": [
+      -0.4,
+      17.3
+     ],
+     "rot": 270,
+     "lib": "wash_sink_chokdi",
+     "lib_params": {}
+    },
+    {
+     "type": "clothes_line",
+     "at": [
+      -3.2,
+      18.1
+     ],
+     "rot": 0
+    },
+    {
+     "type": "planter",
+     "at": [
+      -0.6,
+      4.6
+     ],
+     "rot": 0,
+     "lib": "planter_pot",
+     "lib_params": {
+      "kind": "terracotta"
+     }
+    },
+    {
+     "type": "planter",
+     "at": [
+      -5.4,
+      4.6
+     ],
+     "rot": 0,
+     "lib": "planter_pot",
+     "lib_params": {
+      "kind": "terracotta"
+     }
+    }
+   ],
+   "marks": [
+    {
+     "label": "car 4.5 x 1.8 (scale)",
+     "rect": [
+      -9.4,
+      0.1,
+      -7.6,
+      4.1
+     ],
+     "kind": "car"
+    },
+    {
+     "label": "",
+     "rect": [
+      -4.4,
+      0.1,
+      -2.6,
+      4.1
+     ],
+     "kind": "car"
+    },
+    {
+     "label": "",
+     "rect": [
+      2.6,
+      0.1,
+      4.4,
+      4.1
+     ],
+     "kind": "car"
+    },
+    {
+     "label": "",
+     "rect": [
+      7.6,
+      0.1,
+      9.4,
+      4.1
+     ],
+     "kind": "car"
+    }
+   ]
+  },
+  {
+   "id": "gf",
+   "name": "Ground floor (+0.45)",
+   "z": 0.45,
+   "rooms": [
+    {
+     "id": "u1_otla",
+     "label": "Otla (sitting edge)",
+     "rect": [
+      -12.0,
+      5.0,
+      -6.0,
+      6.3
+     ],
+     "kind": "covered",
+     "edge": "open"
+    },
+    {
+     "id": "u1_living",
+     "label": "Living",
+     "rect": [
+      -12.0,
+      6.3,
+      -6.0,
+      9.8
+     ],
+     "kind": "room",
+     "use": "habitable"
+    },
+    {
+     "id": "u1_hall",
+     "label": "Hall + stair foot",
+     "rect": [
+      -12.0,
+      9.8,
+      -6.0,
+      11.3
+     ],
+     "kind": "circulation"
+    },
+    {
+     "id": "u1_stair",
+     "label": "Stair",
+     "rect": [
+      -12.0,
+      11.3,
+      -9.8,
+      14.9
+     ],
+     "kind": "stair"
+    },
+    {
+     "id": "u1_wc",
+     "label": "WC + bath",
+     "rect": [
+      -9.8,
+      11.3,
+      -7.8,
+      13.1
+     ],
+     "kind": "wet"
+    },
+    {
+     "id": "u1_pass",
+     "label": "Passage 1.0",
+     "rect": [
+      -7.8,
+      11.3,
+      -6.8,
+      13.1
+     ],
+     "kind": "circulation"
+    },
+    {
+     "id": "u1_slot",
+     "label": "Light slot (shared)",
+     "rect": [
+      -6.8,
+      11.3,
+      -6.0,
+      13.1
+     ],
+     "kind": "court",
+     "walk": false
+    },
+    {
+     "id": "u1_kitchen",
+     "label": "Kitchen + dining",
+     "rect": [
+      -9.8,
+      13.1,
+      -6.0,
+      16.0
+     ],
+     "kind": "room",
+     "use": "kitchen"
+    },
+    {
+     "id": "u1_store",
+     "label": "Store",
+     "rect": [
+      -12.0,
+      14.9,
+      -9.8,
+      16.0
+     ],
+     "kind": "service"
+    },
+    {
+     "id": "u2_otla",
+     "label": "",
+     "rect": [
+      -6.0,
+      5.0,
+      0.0,
+      6.3
+     ],
+     "kind": "covered",
+     "edge": "open"
+    },
+    {
+     "id": "u2_living",
+     "label": "Living",
+     "rect": [
+      -6.0,
+      6.3,
+      0.0,
+      9.8
+     ],
+     "kind": "room",
+     "use": "habitable"
+    },
+    {
+     "id": "u2_hall",
+     "label": "Hall + stair foot",
+     "rect": [
+      -6.0,
+      9.8,
+      0.0,
+      11.3
+     ],
+     "kind": "circulation"
+    },
+    {
+     "id": "u2_stair",
+     "label": "Stair",
+     "rect": [
+      -2.2,
+      11.3,
+      0.0,
+      14.9
+     ],
+     "kind": "stair"
+    },
+    {
+     "id": "u2_wc",
+     "label": "WC + bath",
+     "rect": [
+      -4.2,
+      11.3,
+      -2.2,
+      13.1
+     ],
+     "kind": "wet"
+    },
+    {
+     "id": "u2_pass",
+     "label": "Passage 1.0",
+     "rect": [
+      -5.2,
+      11.3,
+      -4.2,
+      13.1
+     ],
+     "kind": "circulation"
+    },
+    {
+     "id": "u2_slot",
+     "label": "",
+     "rect": [
+      -6.0,
+      11.3,
+      -5.2,
+      13.1
+     ],
+     "kind": "court",
+     "walk": false
+    },
+    {
+     "id": "u2_kitchen",
+     "label": "Kitchen + dining",
+     "rect": [
+      -6.0,
+      13.1,
+      -2.2,
+      16.0
+     ],
+     "kind": "room",
+     "use": "kitchen"
+    },
+    {
+     "id": "u2_store",
+     "label": "Store",
+     "rect": [
+      -2.2,
+      14.9,
+      0.0,
+      16.0
+     ],
+     "kind": "service"
+    },
+    {
+     "id": "u3_otla",
+     "label": "",
+     "rect": [
+      0.0,
+      5.0,
+      6.0,
+      6.3
+     ],
+     "kind": "covered",
+     "edge": "open"
+    },
+    {
+     "id": "u3_living",
+     "label": "Living",
+     "rect": [
+      0.0,
+      6.3,
+      6.0,
+      9.8
+     ],
+     "kind": "room",
+     "use": "habitable"
+    },
+    {
+     "id": "u3_hall",
+     "label": "Hall + stair foot",
+     "rect": [
+      0.0,
+      9.8,
+      6.0,
+      11.3
+     ],
+     "kind": "circulation"
+    },
+    {
+     "id": "u3_stair",
+     "label": "Stair",
+     "rect": [
+      0.0,
+      11.3,
+      2.2,
+      14.9
+     ],
+     "kind": "stair"
+    },
+    {
+     "id": "u3_wc",
+     "label": "WC + bath",
+     "rect": [
+      2.2,
+      11.3,
+      4.2,
+      13.1
+     ],
+     "kind": "wet"
+    },
+    {
+     "id": "u3_pass",
+     "label": "Passage 1.0",
+     "rect": [
+      4.2,
+      11.3,
+      5.2,
+      13.1
+     ],
+     "kind": "circulation"
+    },
+    {
+     "id": "u3_slot",
+     "label": "Light slot (shared)",
+     "rect": [
+      5.2,
+      11.3,
+      6.0,
+      13.1
+     ],
+     "kind": "court",
+     "walk": false
+    },
+    {
+     "id": "u3_kitchen",
+     "label": "Kitchen + dining",
+     "rect": [
+      2.2,
+      13.1,
+      6.0,
+      16.0
+     ],
+     "kind": "room",
+     "use": "kitchen"
+    },
+    {
+     "id": "u3_store",
+     "label": "Store",
+     "rect": [
+      0.0,
+      14.9,
+      2.2,
+      16.0
+     ],
+     "kind": "service"
+    },
+    {
+     "id": "u4_otla",
+     "label": "",
+     "rect": [
+      6.0,
+      5.0,
+      12.0,
+      6.3
+     ],
+     "kind": "covered",
+     "edge": "open"
+    },
+    {
+     "id": "u4_living",
+     "label": "Living",
+     "rect": [
+      6.0,
+      6.3,
+      12.0,
+      9.8
+     ],
+     "kind": "room",
+     "use": "habitable"
+    },
+    {
+     "id": "u4_hall",
+     "label": "Hall + stair foot",
+     "rect": [
+      6.0,
+      9.8,
+      12.0,
+      11.3
+     ],
+     "kind": "circulation"
+    },
+    {
+     "id": "u4_stair",
+     "label": "Stair",
+     "rect": [
+      9.8,
+      11.3,
+      12.0,
+      14.9
+     ],
+     "kind": "stair"
+    },
+    {
+     "id": "u4_wc",
+     "label": "WC + bath",
+     "rect": [
+      7.8,
+      11.3,
+      9.8,
+      13.1
+     ],
+     "kind": "wet"
+    },
+    {
+     "id": "u4_pass",
+     "label": "Passage 1.0",
+     "rect": [
+      6.8,
+      11.3,
+      7.8,
+      13.1
+     ],
+     "kind": "circulation"
+    },
+    {
+     "id": "u4_slot",
+     "label": "",
+     "rect": [
+      6.0,
+      11.3,
+      6.8,
+      13.1
+     ],
+     "kind": "court",
+     "walk": false
+    },
+    {
+     "id": "u4_kitchen",
+     "label": "Kitchen + dining",
+     "rect": [
+      6.0,
+      13.1,
+      9.8,
+      16.0
+     ],
+     "kind": "room",
+     "use": "kitchen"
+    },
+    {
+     "id": "u4_store",
+     "label": "Store",
+     "rect": [
+      9.8,
+      14.9,
+      12.0,
+      16.0
+     ],
+     "kind": "service"
+    }
+   ],
+   "openings": [
+    {
+     "a": "u1_steps",
+     "b": "u1_otla",
+     "at": [
+      -9.0,
+      5.0
+     ],
+     "w": 1.5,
+     "dir": "x",
+     "kind": "steps",
+     "level_a": "site"
+    },
+    {
+     "a": "u1_otla",
+     "b": "u1_living",
+     "at": [
+      -8.4,
+      6.3
+     ],
+     "w": 1.0,
+     "dir": "x",
+     "kind": "door",
+     "label": "Main door 1.0",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min",
+     "normally_shut": [
+      false
+     ]
+    },
+    {
+     "a": "u1_living",
+     "b": "u1_hall",
+     "at": [
+      -9.0,
+      9.8
+     ],
+     "w": 2.4,
+     "dir": "x",
+     "kind": "open",
+     "head": 2.1
+    },
+    {
+     "a": "u1_hall",
+     "b": "u1_stair",
+     "at": [
+      -10.35,
+      11.3
+     ],
+     "w": 1.0,
+     "dir": "x",
+     "kind": "open",
+     "label": "Stair foot",
+     "head": 2.1
+    },
+    {
+     "a": "u1_hall",
+     "b": "u1_wc",
+     "at": [
+      -8.8,
+      11.3
+     ],
+     "w": 0.9,
+     "dir": "x",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min"
+    },
+    {
+     "a": "u1_hall",
+     "b": "u1_pass",
+     "at": [
+      -7.3,
+      11.3
+     ],
+     "w": 1.0,
+     "dir": "x",
+     "kind": "open",
+     "head": 2.1
+    },
+    {
+     "a": "u1_pass",
+     "b": "u1_kitchen",
+     "at": [
+      -7.3,
+      13.1
+     ],
+     "w": 1.0,
+     "dir": "x",
+     "kind": "open",
+     "head": 2.1
+    },
+    {
+     "a": "u1_kitchen",
+     "b": "u1_store",
+     "at": [
+      -9.8,
+      15.45
+     ],
+     "w": 0.9,
+     "dir": "y",
+     "kind": "open",
+     "label": "Store (curtain)",
+     "head": 2.1
+    },
+    {
+     "a": "u1_kitchen",
+     "b": "u1_bsteps",
+     "at": [
+      -9.2,
+      16.0
+     ],
+     "w": 0.9,
+     "dir": "x",
+     "kind": "door",
+     "label": "Back door 0.9",
+     "leaves": 1,
+     "swing": "a",
+     "head": 2.1,
+     "hinge": "max",
+     "level_a": "site",
+     "normally_shut": [
+      false
+     ]
+    },
+    {
+     "a": "u2_steps",
+     "b": "u2_otla",
+     "at": [
+      -3.0,
+      5.0
+     ],
+     "w": 1.5,
+     "dir": "x",
+     "kind": "steps",
+     "level_a": "site"
+    },
+    {
+     "a": "u2_otla",
+     "b": "u2_living",
+     "at": [
+      -3.6,
+      6.3
+     ],
+     "w": 1.0,
+     "dir": "x",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "max",
+     "normally_shut": [
+      false
+     ]
+    },
+    {
+     "a": "u2_living",
+     "b": "u2_hall",
+     "at": [
+      -3.0,
+      9.8
+     ],
+     "w": 2.4,
+     "dir": "x",
+     "kind": "open",
+     "head": 2.1
+    },
+    {
+     "a": "u2_hall",
+     "b": "u2_stair",
+     "at": [
+      -1.65,
+      11.3
+     ],
+     "w": 1.0,
+     "dir": "x",
+     "kind": "open",
+     "head": 2.1
+    },
+    {
+     "a": "u2_hall",
+     "b": "u2_wc",
+     "at": [
+      -3.2,
+      11.3
+     ],
+     "w": 0.9,
+     "dir": "x",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "max"
+    },
+    {
+     "a": "u2_hall",
+     "b": "u2_pass",
+     "at": [
+      -4.7,
+      11.3
+     ],
+     "w": 1.0,
+     "dir": "x",
+     "kind": "open",
+     "head": 2.1
+    },
+    {
+     "a": "u2_pass",
+     "b": "u2_kitchen",
+     "at": [
+      -4.7,
+      13.1
+     ],
+     "w": 1.0,
+     "dir": "x",
+     "kind": "open",
+     "head": 2.1
+    },
+    {
+     "a": "u2_kitchen",
+     "b": "u2_store",
+     "at": [
+      -2.2,
+      15.45
+     ],
+     "w": 0.9,
+     "dir": "y",
+     "kind": "open",
+     "head": 2.1
+    },
+    {
+     "a": "u2_kitchen",
+     "b": "u2_bsteps",
+     "at": [
+      -2.8,
+      16.0
+     ],
+     "w": 0.9,
+     "dir": "x",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "a",
+     "head": 2.1,
+     "hinge": "min",
+     "level_a": "site",
+     "normally_shut": [
+      false
+     ]
+    },
+    {
+     "a": "u3_steps",
+     "b": "u3_otla",
+     "at": [
+      3.0,
+      5.0
+     ],
+     "w": 1.5,
+     "dir": "x",
+     "kind": "steps",
+     "level_a": "site"
+    },
+    {
+     "a": "u3_otla",
+     "b": "u3_living",
+     "at": [
+      3.6,
+      6.3
+     ],
+     "w": 1.0,
+     "dir": "x",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min",
+     "normally_shut": [
+      true
+     ]
+    },
+    {
+     "a": "u3_living",
+     "b": "u3_hall",
+     "at": [
+      3.0,
+      9.8
+     ],
+     "w": 2.4,
+     "dir": "x",
+     "kind": "open",
+     "head": 2.1
+    },
+    {
+     "a": "u3_hall",
+     "b": "u3_stair",
+     "at": [
+      1.65,
+      11.3
+     ],
+     "w": 1.0,
+     "dir": "x",
+     "kind": "open",
+     "head": 2.1
+    },
+    {
+     "a": "u3_hall",
+     "b": "u3_wc",
+     "at": [
+      3.2,
+      11.3
+     ],
+     "w": 0.9,
+     "dir": "x",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min"
+    },
+    {
+     "a": "u3_hall",
+     "b": "u3_pass",
+     "at": [
+      4.7,
+      11.3
+     ],
+     "w": 1.0,
+     "dir": "x",
+     "kind": "open",
+     "head": 2.1
+    },
+    {
+     "a": "u3_pass",
+     "b": "u3_kitchen",
+     "at": [
+      4.7,
+      13.1
+     ],
+     "w": 1.0,
+     "dir": "x",
+     "kind": "open",
+     "head": 2.1
+    },
+    {
+     "a": "u3_kitchen",
+     "b": "u3_store",
+     "at": [
+      2.2,
+      15.45
+     ],
+     "w": 0.9,
+     "dir": "y",
+     "kind": "open",
+     "head": 2.1
+    },
+    {
+     "a": "u3_kitchen",
+     "b": "u3_bsteps",
+     "at": [
+      2.8,
+      16.0
+     ],
+     "w": 0.9,
+     "dir": "x",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "a",
+     "head": 2.1,
+     "hinge": "max",
+     "level_a": "site",
+     "normally_shut": [
+      true
+     ]
+    },
+    {
+     "a": "u4_steps",
+     "b": "u4_otla",
+     "at": [
+      9.0,
+      5.0
+     ],
+     "w": 1.5,
+     "dir": "x",
+     "kind": "steps",
+     "level_a": "site"
+    },
+    {
+     "a": "u4_otla",
+     "b": "u4_living",
+     "at": [
+      8.4,
+      6.3
+     ],
+     "w": 1.0,
+     "dir": "x",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "max",
+     "normally_shut": [
+      true
+     ]
+    },
+    {
+     "a": "u4_living",
+     "b": "u4_hall",
+     "at": [
+      9.0,
+      9.8
+     ],
+     "w": 2.4,
+     "dir": "x",
+     "kind": "open",
+     "head": 2.1
+    },
+    {
+     "a": "u4_hall",
+     "b": "u4_stair",
+     "at": [
+      10.35,
+      11.3
+     ],
+     "w": 1.0,
+     "dir": "x",
+     "kind": "open",
+     "head": 2.1
+    },
+    {
+     "a": "u4_hall",
+     "b": "u4_wc",
+     "at": [
+      8.8,
+      11.3
+     ],
+     "w": 0.9,
+     "dir": "x",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "max"
+    },
+    {
+     "a": "u4_hall",
+     "b": "u4_pass",
+     "at": [
+      7.3,
+      11.3
+     ],
+     "w": 1.0,
+     "dir": "x",
+     "kind": "open",
+     "head": 2.1
+    },
+    {
+     "a": "u4_pass",
+     "b": "u4_kitchen",
+     "at": [
+      7.3,
+      13.1
+     ],
+     "w": 1.0,
+     "dir": "x",
+     "kind": "open",
+     "head": 2.1
+    },
+    {
+     "a": "u4_kitchen",
+     "b": "u4_store",
+     "at": [
+      9.8,
+      15.45
+     ],
+     "w": 0.9,
+     "dir": "y",
+     "kind": "open",
+     "head": 2.1
+    },
+    {
+     "a": "u4_kitchen",
+     "b": "u4_bsteps",
+     "at": [
+      9.2,
+      16.0
+     ],
+     "w": 0.9,
+     "dir": "x",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "a",
+     "head": 2.1,
+     "hinge": "min",
+     "level_a": "site",
+     "normally_shut": [
+      true
+     ]
+    }
+   ],
+   "windows": [
+    {
+     "at": [
+      -10.7,
+      6.3
+     ],
+     "dir": "x",
+     "w": 1.5,
+     "sill": 0.9,
+     "head": 2.1,
+     "kind": "window"
+    },
+    {
+     "at": [
+      -7.0,
+      6.3
+     ],
+     "dir": "x",
+     "w": 1.0,
+     "sill": 0.9,
+     "head": 2.1,
+     "kind": "window"
+    },
+    {
+     "at": [
+      -7.5,
+      16.0
+     ],
+     "dir": "x",
+     "w": 1.2,
+     "sill": 1.05,
+     "head": 2.1,
+     "kind": "window"
+    },
+    {
+     "at": [
+      -6.8,
+      12.2
+     ],
+     "dir": "y",
+     "w": 0.6,
+     "sill": 1.5,
+     "head": 2.1,
+     "kind": "vent"
+    },
+    {
+     "at": [
+      -10.9,
+      16.0
+     ],
+     "dir": "x",
+     "w": 0.6,
+     "sill": 1.5,
+     "head": 2.1,
+     "kind": "vent"
+    },
+    {
+     "at": [
+      -1.3,
+      6.3
+     ],
+     "dir": "x",
+     "w": 1.5,
+     "sill": 0.9,
+     "head": 2.1,
+     "kind": "window"
+    },
+    {
+     "at": [
+      -5.0,
+      6.3
+     ],
+     "dir": "x",
+     "w": 1.0,
+     "sill": 0.9,
+     "head": 2.1,
+     "kind": "window"
+    },
+    {
+     "at": [
+      -4.5,
+      16.0
+     ],
+     "dir": "x",
+     "w": 1.2,
+     "sill": 1.05,
+     "head": 2.1,
+     "kind": "window"
+    },
+    {
+     "at": [
+      -5.2,
+      12.2
+     ],
+     "dir": "y",
+     "w": 0.6,
+     "sill": 1.5,
+     "head": 2.1,
+     "kind": "vent"
+    },
+    {
+     "at": [
+      -1.1,
+      16.0
+     ],
+     "dir": "x",
+     "w": 0.6,
+     "sill": 1.5,
+     "head": 2.1,
+     "kind": "vent"
+    },
+    {
+     "at": [
+      1.3,
+      6.3
+     ],
+     "dir": "x",
+     "w": 1.5,
+     "sill": 0.9,
+     "head": 2.1,
+     "kind": "window"
+    },
+    {
+     "at": [
+      5.0,
+      6.3
+     ],
+     "dir": "x",
+     "w": 1.0,
+     "sill": 0.9,
+     "head": 2.1,
+     "kind": "window"
+    },
+    {
+     "at": [
+      4.5,
+      16.0
+     ],
+     "dir": "x",
+     "w": 1.2,
+     "sill": 1.05,
+     "head": 2.1,
+     "kind": "window"
+    },
+    {
+     "at": [
+      5.2,
+      12.2
+     ],
+     "dir": "y",
+     "w": 0.6,
+     "sill": 1.5,
+     "head": 2.1,
+     "kind": "vent"
+    },
+    {
+     "at": [
+      1.1,
+      16.0
+     ],
+     "dir": "x",
+     "w": 0.6,
+     "sill": 1.5,
+     "head": 2.1,
+     "kind": "vent"
+    },
+    {
+     "at": [
+      10.7,
+      6.3
+     ],
+     "dir": "x",
+     "w": 1.5,
+     "sill": 0.9,
+     "head": 2.1,
+     "kind": "window"
+    },
+    {
+     "at": [
+      7.0,
+      6.3
+     ],
+     "dir": "x",
+     "w": 1.0,
+     "sill": 0.9,
+     "head": 2.1,
+     "kind": "window"
+    },
+    {
+     "at": [
+      7.5,
+      16.0
+     ],
+     "dir": "x",
+     "w": 1.2,
+     "sill": 1.05,
+     "head": 2.1,
+     "kind": "window"
+    },
+    {
+     "at": [
+      6.8,
+      12.2
+     ],
+     "dir": "y",
+     "w": 0.6,
+     "sill": 1.5,
+     "head": 2.1,
+     "kind": "vent"
+    },
+    {
+     "at": [
+      10.9,
+      16.0
+     ],
+     "dir": "x",
+     "w": 0.6,
+     "sill": 1.5,
+     "head": 2.1,
+     "kind": "vent"
+    }
+   ],
+   "furniture": [
+    {
+     "type": "swing",
+     "at": [
+      -10.6,
+      5.85
+     ],
+     "rot": 0,
+     "lib": "jhula",
+     "lib_params": {
+      "wood": "sheesham_teak",
+      "fabric": "cotton_maroon",
+      "width": 1.4,
+      "depth": 0.6
+     }
+    },
+    {
+     "type": "planter",
+     "at": [
+      -6.5,
+      5.4
+     ],
+     "rot": 0,
+     "lib": "planter_pot",
+     "lib_params": {
+      "kind": "terracotta"
+     }
+    },
+    {
+     "type": "sofa3",
+     "at": [
+      -11.4,
+      8.0
+     ],
+     "rot": 90,
+     "lib": "sofa_3seat",
+     "lib_params": {
+      "wood": "sheesham_honey",
+      "fabric": "cotton_maroon",
+      "wear": 0.3,
+      "width": 2.0,
+      "depth": 0.85
+     }
+    },
+    {
+     "type": "coffee_table",
+     "at": [
+      -10.4,
+      8.0
+     ],
+     "rot": 90,
+     "lib": "coffee_table",
+     "lib_params": {
+      "wood": "sheesham_honey",
+      "wear": 0.3
+     }
+    },
+    {
+     "type": "rug",
+     "at": [
+      -9.8,
+      8.0
+     ],
+     "rot": 90,
+     "lib": "rug_dhurrie",
+     "lib_params": {
+      "colour": "red_dhurrie",
+      "width": 2.4,
+      "depth": 1.8
+     }
+    },
+    {
+     "type": "armchair",
+     "at": [
+      -10.0,
+      6.85
+     ],
+     "rot": 180,
+     "lib": "armchair_set",
+     "lib_params": {
+      "wood": "sheesham_honey",
+      "fabric": "cotton_mustard",
+      "wear": 0.3
+     }
+    },
+    {
+     "type": "wall_screen",
+     "at": [
+      -6.1,
+      8.0
+     ],
+     "rot": 270,
+     "z": 1.0,
+     "lib": "tv_wall",
+     "lib_params": {}
+    },
+    {
+     "type": "pooja_shelf",
+     "at": [
+      -6.1,
+      9.3
+     ],
+     "rot": 270,
+     "z": 1.2,
+     "lib": "pooja_mandir_wall",
+     "lib_params": {
+      "wood": "sheesham_honey"
+     }
+    },
+    {
+     "type": "shoe_cabinet",
+     "at": [
+      -7.2,
+      6.6
+     ],
+     "rot": 180,
+     "lib": "shoe_cabinet",
+     "lib_params": {
+      "wood": "painted_white"
+     }
+    },
+    {
+     "type": "wc",
+     "at": [
+      -8.2,
+      12.7
+     ],
+     "rot": 0,
+     "lib": "wc_western",
+     "lib_params": {}
+    },
+    {
+     "type": "basin",
+     "at": [
+      -9.45,
+      12.5
+     ],
+     "rot": 90,
+     "lib": "basin_mirror_a",
+     "lib_params": {}
+    },
+    {
+     "type": "shower",
+     "at": [
+      -9.25,
+      11.95
+     ],
+     "rot": 0,
+     "lib": "shower_set_a",
+     "lib_params": {}
+    },
+    {
+     "type": "counter_w",
+     "at": [
+      -7.4,
+      15.57
+     ],
+     "rot": 0,
+     "lib": "kitchen_platform_a",
+     "lib_params": {
+      "sink": false,
+      "width": 2.435
+     }
+    },
+    {
+     "type": "fridge",
+     "at": [
+      -6.42,
+      13.6
+     ],
+     "rot": 270,
+     "lib": "fridge_single",
+     "lib_params": {}
+    },
+    {
+     "type": "outdoor_table",
+     "at": [
+      -8.8,
+      13.9
+     ],
+     "rot": 0,
+     "lib": "table_garden_round",
+     "lib_params": {
+      "colour": "plastic_white"
+     }
+    },
+    {
+     "type": "chair",
+     "at": [
+      -9.4,
+      13.9
+     ],
+     "rot": 90,
+     "lib": "dining_chair",
+     "lib_params": {
+      "wood": "sheesham_honey",
+      "fabric": "cotton_beige",
+      "wear": 0.3
+     }
+    },
+    {
+     "type": "chair",
+     "at": [
+      -8.2,
+      13.9
+     ],
+     "rot": 270,
+     "lib": "dining_chair",
+     "lib_params": {
+      "wood": "sheesham_honey",
+      "fabric": "cotton_beige",
+      "wear": 0.3
+     }
+    },
+    {
+     "type": "swing",
+     "at": [
+      -1.4,
+      5.85
+     ],
+     "rot": 0,
+     "lib": "jhula",
+     "lib_params": {
+      "wood": "sheesham_teak",
+      "fabric": "cotton_maroon",
+      "width": 1.4,
+      "depth": 0.6
+     }
+    },
+    {
+     "type": "planter",
+     "at": [
+      -5.5,
+      5.4
+     ],
+     "rot": 0,
+     "lib": "planter_pot",
+     "lib_params": {
+      "kind": "terracotta"
+     }
+    },
+    {
+     "type": "sofa3",
+     "at": [
+      -0.6,
+      8.0
+     ],
+     "rot": 270,
+     "lib": "sofa_3seat",
+     "lib_params": {
+      "wood": "sheesham_honey",
+      "fabric": "cotton_maroon",
+      "wear": 0.3,
+      "width": 2.0,
+      "depth": 0.85
+     }
+    },
+    {
+     "type": "coffee_table",
+     "at": [
+      -1.6,
+      8.0
+     ],
+     "rot": 270,
+     "lib": "coffee_table",
+     "lib_params": {
+      "wood": "sheesham_honey",
+      "wear": 0.3
+     }
+    },
+    {
+     "type": "rug",
+     "at": [
+      -2.2,
+      8.0
+     ],
+     "rot": 270,
+     "lib": "rug_dhurrie",
+     "lib_params": {
+      "colour": "red_dhurrie",
+      "width": 2.4,
+      "depth": 1.8
+     }
+    },
+    {
+     "type": "armchair",
+     "at": [
+      -2.0,
+      6.85
+     ],
+     "rot": 180,
+     "lib": "armchair_set",
+     "lib_params": {
+      "wood": "sheesham_honey",
+      "fabric": "cotton_mustard",
+      "wear": 0.3
+     }
+    },
+    {
+     "type": "wall_screen",
+     "at": [
+      -5.9,
+      8.0
+     ],
+     "rot": 90,
+     "z": 1.0,
+     "lib": "tv_wall",
+     "lib_params": {}
+    },
+    {
+     "type": "pooja_shelf",
+     "at": [
+      -5.9,
+      9.3
+     ],
+     "rot": 90,
+     "z": 1.2,
+     "lib": "pooja_mandir_wall",
+     "lib_params": {
+      "wood": "sheesham_honey"
+     }
+    },
+    {
+     "type": "shoe_cabinet",
+     "at": [
+      -4.8,
+      6.6
+     ],
+     "rot": 180,
+     "lib": "shoe_cabinet",
+     "lib_params": {
+      "wood": "painted_white"
+     }
+    },
+    {
+     "type": "wc",
+     "at": [
+      -3.8,
+      12.7
+     ],
+     "rot": 0,
+     "lib": "wc_western",
+     "lib_params": {}
+    },
+    {
+     "type": "basin",
+     "at": [
+      -2.55,
+      12.5
+     ],
+     "rot": 270,
+     "lib": "basin_mirror_a",
+     "lib_params": {}
+    },
+    {
+     "type": "shower",
+     "at": [
+      -2.75,
+      11.95
+     ],
+     "rot": 0,
+     "lib": "shower_set_a",
+     "lib_params": {}
+    },
+    {
+     "type": "counter_w",
+     "at": [
+      -4.6,
+      15.57
+     ],
+     "rot": 0,
+     "lib": "kitchen_platform_a",
+     "lib_params": {
+      "sink": false,
+      "width": 2.435
+     }
+    },
+    {
+     "type": "fridge",
+     "at": [
+      -5.58,
+      13.6
+     ],
+     "rot": 90,
+     "lib": "fridge_single",
+     "lib_params": {}
+    },
+    {
+     "type": "outdoor_table",
+     "at": [
+      -3.2,
+      13.9
+     ],
+     "rot": 0,
+     "lib": "table_garden_round",
+     "lib_params": {
+      "colour": "plastic_white"
+     }
+    },
+    {
+     "type": "chair",
+     "at": [
+      -2.6,
+      13.9
+     ],
+     "rot": 270,
+     "lib": "dining_chair",
+     "lib_params": {
+      "wood": "sheesham_honey",
+      "fabric": "cotton_beige",
+      "wear": 0.3
+     }
+    },
+    {
+     "type": "chair",
+     "at": [
+      -3.8,
+      13.9
+     ],
+     "rot": 90,
+     "lib": "dining_chair",
+     "lib_params": {
+      "wood": "sheesham_honey",
+      "fabric": "cotton_beige",
+      "wear": 0.3
+     }
+    }
+   ]
+  },
+  {
+   "id": "ff",
+   "name": "First floor (+3.45)",
+   "z": 3.45,
+   "rooms": [
+    {
+     "id": "u1_balc",
+     "label": "Balcony (parapet 1.15)",
+     "rect": [
+      -12.0,
+      5.0,
+      -6.0,
+      6.3
+     ],
+     "kind": "covered"
+    },
+    {
+     "id": "u1_bed1",
+     "label": "Bedroom 1",
+     "rect": [
+      -12.0,
+      6.3,
+      -6.0,
+      9.8
+     ],
+     "kind": "room",
+     "use": "habitable"
+    },
+    {
+     "id": "u1_land",
+     "label": "Landing",
+     "rect": [
+      -12.0,
+      9.8,
+      -6.0,
+      11.3
+     ],
+     "kind": "circulation"
+    },
+    {
+     "id": "u1_stair_ff",
+     "label": "Stair",
+     "rect": [
+      -12.0,
+      11.3,
+      -9.8,
+      14.9
+     ],
+     "kind": "stair"
+    },
+    {
+     "id": "u1_bath",
+     "label": "Bath",
+     "rect": [
+      -9.8,
+      11.3,
+      -7.8,
+      13.1
+     ],
+     "kind": "wet"
+    },
+    {
+     "id": "u1_pass_ff",
+     "label": "Passage 1.0",
+     "rect": [
+      -7.8,
+      11.3,
+      -6.8,
+      13.1
+     ],
+     "kind": "circulation"
+    },
+    {
+     "id": "u1_void",
+     "label": "",
+     "rect": [
+      -6.8,
+      11.3,
+      -6.0,
+      13.1
+     ],
+     "kind": "void",
+     "walk": false
+    },
+    {
+     "id": "u1_bed2",
+     "label": "Bedroom 2",
+     "rect": [
+      -9.8,
+      13.1,
+      -6.0,
+      16.0
+     ],
+     "kind": "room",
+     "use": "habitable"
+    },
+    {
+     "id": "u1_niche",
+     "label": "Wardrobe store",
+     "rect": [
+      -12.0,
+      14.9,
+      -9.8,
+      16.0
+     ],
+     "kind": "service"
+    },
+    {
+     "id": "u2_balc",
+     "label": "",
+     "rect": [
+      -6.0,
+      5.0,
+      0.0,
+      6.3
+     ],
+     "kind": "covered"
+    },
+    {
+     "id": "u2_bed1",
+     "label": "Bedroom 1",
+     "rect": [
+      -6.0,
+      6.3,
+      0.0,
+      9.8
+     ],
+     "kind": "room",
+     "use": "habitable"
+    },
+    {
+     "id": "u2_land",
+     "label": "Landing",
+     "rect": [
+      -6.0,
+      9.8,
+      0.0,
+      11.3
+     ],
+     "kind": "circulation"
+    },
+    {
+     "id": "u2_stair_ff",
+     "label": "Stair",
+     "rect": [
+      -2.2,
+      11.3,
+      0.0,
+      14.9
+     ],
+     "kind": "stair"
+    },
+    {
+     "id": "u2_bath",
+     "label": "Bath",
+     "rect": [
+      -4.2,
+      11.3,
+      -2.2,
+      13.1
+     ],
+     "kind": "wet"
+    },
+    {
+     "id": "u2_pass_ff",
+     "label": "Passage 1.0",
+     "rect": [
+      -5.2,
+      11.3,
+      -4.2,
+      13.1
+     ],
+     "kind": "circulation"
+    },
+    {
+     "id": "u2_void",
+     "label": "",
+     "rect": [
+      -6.0,
+      11.3,
+      -5.2,
+      13.1
+     ],
+     "kind": "void",
+     "walk": false
+    },
+    {
+     "id": "u2_bed2",
+     "label": "Bedroom 2",
+     "rect": [
+      -6.0,
+      13.1,
+      -2.2,
+      16.0
+     ],
+     "kind": "room",
+     "use": "habitable"
+    },
+    {
+     "id": "u2_niche",
+     "label": "Wardrobe store",
+     "rect": [
+      -2.2,
+      14.9,
+      0.0,
+      16.0
+     ],
+     "kind": "service"
+    },
+    {
+     "id": "u3_balc",
+     "label": "",
+     "rect": [
+      0.0,
+      5.0,
+      6.0,
+      6.3
+     ],
+     "kind": "covered"
+    },
+    {
+     "id": "u3_bed1",
+     "label": "Bedroom 1",
+     "rect": [
+      0.0,
+      6.3,
+      6.0,
+      9.8
+     ],
+     "kind": "room",
+     "use": "habitable"
+    },
+    {
+     "id": "u3_land",
+     "label": "Landing",
+     "rect": [
+      0.0,
+      9.8,
+      6.0,
+      11.3
+     ],
+     "kind": "circulation"
+    },
+    {
+     "id": "u3_stair_ff",
+     "label": "Stair",
+     "rect": [
+      0.0,
+      11.3,
+      2.2,
+      14.9
+     ],
+     "kind": "stair"
+    },
+    {
+     "id": "u3_bath",
+     "label": "Bath",
+     "rect": [
+      2.2,
+      11.3,
+      4.2,
+      13.1
+     ],
+     "kind": "wet"
+    },
+    {
+     "id": "u3_pass_ff",
+     "label": "Passage 1.0",
+     "rect": [
+      4.2,
+      11.3,
+      5.2,
+      13.1
+     ],
+     "kind": "circulation"
+    },
+    {
+     "id": "u3_void",
+     "label": "",
+     "rect": [
+      5.2,
+      11.3,
+      6.0,
+      13.1
+     ],
+     "kind": "void",
+     "walk": false
+    },
+    {
+     "id": "u3_bed2",
+     "label": "Bedroom 2",
+     "rect": [
+      2.2,
+      13.1,
+      6.0,
+      16.0
+     ],
+     "kind": "room",
+     "use": "habitable"
+    },
+    {
+     "id": "u3_niche",
+     "label": "Wardrobe store",
+     "rect": [
+      0.0,
+      14.9,
+      2.2,
+      16.0
+     ],
+     "kind": "service"
+    },
+    {
+     "id": "u4_balc",
+     "label": "",
+     "rect": [
+      6.0,
+      5.0,
+      12.0,
+      6.3
+     ],
+     "kind": "covered"
+    },
+    {
+     "id": "u4_bed1",
+     "label": "Bedroom 1",
+     "rect": [
+      6.0,
+      6.3,
+      12.0,
+      9.8
+     ],
+     "kind": "room",
+     "use": "habitable"
+    },
+    {
+     "id": "u4_land",
+     "label": "Landing",
+     "rect": [
+      6.0,
+      9.8,
+      12.0,
+      11.3
+     ],
+     "kind": "circulation"
+    },
+    {
+     "id": "u4_stair_ff",
+     "label": "Stair",
+     "rect": [
+      9.8,
+      11.3,
+      12.0,
+      14.9
+     ],
+     "kind": "stair"
+    },
+    {
+     "id": "u4_bath",
+     "label": "Bath",
+     "rect": [
+      7.8,
+      11.3,
+      9.8,
+      13.1
+     ],
+     "kind": "wet"
+    },
+    {
+     "id": "u4_pass_ff",
+     "label": "Passage 1.0",
+     "rect": [
+      6.8,
+      11.3,
+      7.8,
+      13.1
+     ],
+     "kind": "circulation"
+    },
+    {
+     "id": "u4_void",
+     "label": "",
+     "rect": [
+      6.0,
+      11.3,
+      6.8,
+      13.1
+     ],
+     "kind": "void",
+     "walk": false
+    },
+    {
+     "id": "u4_bed2",
+     "label": "Bedroom 2",
+     "rect": [
+      6.0,
+      13.1,
+      9.8,
+      16.0
+     ],
+     "kind": "room",
+     "use": "habitable"
+    },
+    {
+     "id": "u4_niche",
+     "label": "Wardrobe store",
+     "rect": [
+      9.8,
+      14.9,
+      12.0,
+      16.0
+     ],
+     "kind": "service"
+    }
+   ],
+   "openings": [
+    {
+     "a": "u1_stair",
+     "b": "u1_stair_ff",
+     "at": [
+      -10.9,
+      13.1
+     ],
+     "w": 2.2,
+     "dir": "x",
+     "kind": "stairlink",
+     "level_a": "gf"
+    },
+    {
+     "a": "u1_stair_ff",
+     "b": "u1_land",
+     "at": [
+      -10.9,
+      11.3
+     ],
+     "w": 2.2,
+     "dir": "x",
+     "kind": "open"
+    },
+    {
+     "a": "u1_land",
+     "b": "u1_bed1",
+     "at": [
+      -7.9,
+      9.8
+     ],
+     "w": 0.9,
+     "dir": "x",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min"
+    },
+    {
+     "a": "u1_bed1",
+     "b": "u1_balc",
+     "at": [
+      -9.0,
+      6.3
+     ],
+     "w": 1.0,
+     "dir": "x",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min"
+    },
+    {
+     "a": "u1_land",
+     "b": "u1_bath",
+     "at": [
+      -8.8,
+      11.3
+     ],
+     "w": 0.9,
+     "dir": "x",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min"
+    },
+    {
+     "a": "u1_land",
+     "b": "u1_pass_ff",
+     "at": [
+      -7.3,
+      11.3
+     ],
+     "w": 1.0,
+     "dir": "x",
+     "kind": "open",
+     "head": 2.1
+    },
+    {
+     "a": "u1_pass_ff",
+     "b": "u1_bed2",
+     "at": [
+      -7.3,
+      13.1
+     ],
+     "w": 0.9,
+     "dir": "x",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "a",
+     "head": 2.1,
+     "hinge": "max"
+    },
+    {
+     "a": "u1_bed2",
+     "b": "u1_niche",
+     "at": [
+      -9.8,
+      15.45
+     ],
+     "w": 0.9,
+     "dir": "y",
+     "kind": "open",
+     "label": "Wardrobe niche (curtain)",
+     "head": 2.1
+    },
+    {
+     "a": "u2_stair",
+     "b": "u2_stair_ff",
+     "at": [
+      -1.1,
+      13.1
+     ],
+     "w": 2.2,
+     "dir": "x",
+     "kind": "stairlink",
+     "level_a": "gf"
+    },
+    {
+     "a": "u2_stair_ff",
+     "b": "u2_land",
+     "at": [
+      -1.1,
+      11.3
+     ],
+     "w": 2.2,
+     "dir": "x",
+     "kind": "open"
+    },
+    {
+     "a": "u2_land",
+     "b": "u2_bed1",
+     "at": [
+      -4.1,
+      9.8
+     ],
+     "w": 0.9,
+     "dir": "x",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "max"
+    },
+    {
+     "a": "u2_bed1",
+     "b": "u2_balc",
+     "at": [
+      -3.0,
+      6.3
+     ],
+     "w": 1.0,
+     "dir": "x",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min"
+    },
+    {
+     "a": "u2_land",
+     "b": "u2_bath",
+     "at": [
+      -3.2,
+      11.3
+     ],
+     "w": 0.9,
+     "dir": "x",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "max"
+    },
+    {
+     "a": "u2_land",
+     "b": "u2_pass_ff",
+     "at": [
+      -4.7,
+      11.3
+     ],
+     "w": 1.0,
+     "dir": "x",
+     "kind": "open",
+     "head": 2.1
+    },
+    {
+     "a": "u2_pass_ff",
+     "b": "u2_bed2",
+     "at": [
+      -4.7,
+      13.1
+     ],
+     "w": 0.9,
+     "dir": "x",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "a",
+     "head": 2.1,
+     "hinge": "min"
+    },
+    {
+     "a": "u2_bed2",
+     "b": "u2_niche",
+     "at": [
+      -2.2,
+      15.45
+     ],
+     "w": 0.9,
+     "dir": "y",
+     "kind": "open",
+     "head": 2.1
+    },
+    {
+     "a": "u3_stair",
+     "b": "u3_stair_ff",
+     "at": [
+      1.1,
+      13.1
+     ],
+     "w": 2.2,
+     "dir": "x",
+     "kind": "stairlink",
+     "level_a": "gf"
+    },
+    {
+     "a": "u3_stair_ff",
+     "b": "u3_land",
+     "at": [
+      1.1,
+      11.3
+     ],
+     "w": 2.2,
+     "dir": "x",
+     "kind": "open"
+    },
+    {
+     "a": "u3_land",
+     "b": "u3_bed1",
+     "at": [
+      4.1,
+      9.8
+     ],
+     "w": 0.9,
+     "dir": "x",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min"
+    },
+    {
+     "a": "u3_bed1",
+     "b": "u3_balc",
+     "at": [
+      3.0,
+      6.3
+     ],
+     "w": 1.0,
+     "dir": "x",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min"
+    },
+    {
+     "a": "u3_land",
+     "b": "u3_bath",
+     "at": [
+      3.2,
+      11.3
+     ],
+     "w": 0.9,
+     "dir": "x",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min"
+    },
+    {
+     "a": "u3_land",
+     "b": "u3_pass_ff",
+     "at": [
+      4.7,
+      11.3
+     ],
+     "w": 1.0,
+     "dir": "x",
+     "kind": "open",
+     "head": 2.1
+    },
+    {
+     "a": "u3_pass_ff",
+     "b": "u3_bed2",
+     "at": [
+      4.7,
+      13.1
+     ],
+     "w": 0.9,
+     "dir": "x",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "a",
+     "head": 2.1,
+     "hinge": "max"
+    },
+    {
+     "a": "u3_bed2",
+     "b": "u3_niche",
+     "at": [
+      2.2,
+      15.45
+     ],
+     "w": 0.9,
+     "dir": "y",
+     "kind": "open",
+     "head": 2.1
+    },
+    {
+     "a": "u4_stair",
+     "b": "u4_stair_ff",
+     "at": [
+      10.9,
+      13.1
+     ],
+     "w": 2.2,
+     "dir": "x",
+     "kind": "stairlink",
+     "level_a": "gf"
+    },
+    {
+     "a": "u4_stair_ff",
+     "b": "u4_land",
+     "at": [
+      10.9,
+      11.3
+     ],
+     "w": 2.2,
+     "dir": "x",
+     "kind": "open"
+    },
+    {
+     "a": "u4_land",
+     "b": "u4_bed1",
+     "at": [
+      7.9,
+      9.8
+     ],
+     "w": 0.9,
+     "dir": "x",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "max"
+    },
+    {
+     "a": "u4_bed1",
+     "b": "u4_balc",
+     "at": [
+      9.0,
+      6.3
+     ],
+     "w": 1.0,
+     "dir": "x",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min"
+    },
+    {
+     "a": "u4_land",
+     "b": "u4_bath",
+     "at": [
+      8.8,
+      11.3
+     ],
+     "w": 0.9,
+     "dir": "x",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "max"
+    },
+    {
+     "a": "u4_land",
+     "b": "u4_pass_ff",
+     "at": [
+      7.3,
+      11.3
+     ],
+     "w": 1.0,
+     "dir": "x",
+     "kind": "open",
+     "head": 2.1
+    },
+    {
+     "a": "u4_pass_ff",
+     "b": "u4_bed2",
+     "at": [
+      7.3,
+      13.1
+     ],
+     "w": 0.9,
+     "dir": "x",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "a",
+     "head": 2.1,
+     "hinge": "min"
+    },
+    {
+     "a": "u4_bed2",
+     "b": "u4_niche",
+     "at": [
+      9.8,
+      15.45
+     ],
+     "w": 0.9,
+     "dir": "y",
+     "kind": "open",
+     "head": 2.1
+    }
+   ],
+   "windows": [
+    {
+     "at": [
+      -10.7,
+      6.3
+     ],
+     "dir": "x",
+     "w": 1.2,
+     "sill": 0.9,
+     "head": 2.1,
+     "kind": "window"
+    },
+    {
+     "at": [
+      -7.0,
+      6.3
+     ],
+     "dir": "x",
+     "w": 0.9,
+     "sill": 0.9,
+     "head": 2.1,
+     "kind": "window"
+    },
+    {
+     "at": [
+      -7.5,
+      16.0
+     ],
+     "dir": "x",
+     "w": 1.5,
+     "sill": 0.9,
+     "head": 2.1,
+     "kind": "window"
+    },
+    {
+     "at": [
+      -6.8,
+      12.2
+     ],
+     "dir": "y",
+     "w": 0.6,
+     "sill": 1.5,
+     "head": 2.1,
+     "kind": "vent"
+    },
+    {
+     "at": [
+      -1.3,
+      6.3
+     ],
+     "dir": "x",
+     "w": 1.2,
+     "sill": 0.9,
+     "head": 2.1,
+     "kind": "window"
+    },
+    {
+     "at": [
+      -5.0,
+      6.3
+     ],
+     "dir": "x",
+     "w": 0.9,
+     "sill": 0.9,
+     "head": 2.1,
+     "kind": "window"
+    },
+    {
+     "at": [
+      -4.5,
+      16.0
+     ],
+     "dir": "x",
+     "w": 1.5,
+     "sill": 0.9,
+     "head": 2.1,
+     "kind": "window"
+    },
+    {
+     "at": [
+      -5.2,
+      12.2
+     ],
+     "dir": "y",
+     "w": 0.6,
+     "sill": 1.5,
+     "head": 2.1,
+     "kind": "vent"
+    },
+    {
+     "at": [
+      1.3,
+      6.3
+     ],
+     "dir": "x",
+     "w": 1.2,
+     "sill": 0.9,
+     "head": 2.1,
+     "kind": "window"
+    },
+    {
+     "at": [
+      5.0,
+      6.3
+     ],
+     "dir": "x",
+     "w": 0.9,
+     "sill": 0.9,
+     "head": 2.1,
+     "kind": "window"
+    },
+    {
+     "at": [
+      4.5,
+      16.0
+     ],
+     "dir": "x",
+     "w": 1.5,
+     "sill": 0.9,
+     "head": 2.1,
+     "kind": "window"
+    },
+    {
+     "at": [
+      5.2,
+      12.2
+     ],
+     "dir": "y",
+     "w": 0.6,
+     "sill": 1.5,
+     "head": 2.1,
+     "kind": "vent"
+    },
+    {
+     "at": [
+      10.7,
+      6.3
+     ],
+     "dir": "x",
+     "w": 1.2,
+     "sill": 0.9,
+     "head": 2.1,
+     "kind": "window"
+    },
+    {
+     "at": [
+      7.0,
+      6.3
+     ],
+     "dir": "x",
+     "w": 0.9,
+     "sill": 0.9,
+     "head": 2.1,
+     "kind": "window"
+    },
+    {
+     "at": [
+      7.5,
+      16.0
+     ],
+     "dir": "x",
+     "w": 1.5,
+     "sill": 0.9,
+     "head": 2.1,
+     "kind": "window"
+    },
+    {
+     "at": [
+      6.8,
+      12.2
+     ],
+     "dir": "y",
+     "w": 0.6,
+     "sill": 1.5,
+     "head": 2.1,
+     "kind": "vent"
+    }
+   ],
+   "furniture": [
+    {
+     "type": "bed_double",
+     "at": [
+      -10.8,
+      8.0
+     ],
+     "rot": 90,
+     "lib": "bed_double",
+     "lib_params": {
+      "wood": "sheesham_teak",
+      "sheet": "jaipuri_red",
+      "fabric": "cotton_maroon",
+      "wear": 0.3,
+      "width": 1.6,
+      "length": 2.0
+     }
+    },
+    {
+     "type": "nightstand",
+     "at": [
+      -11.6,
+      9.2
+     ],
+     "rot": 90,
+     "lib": "nightstand",
+     "lib_params": {
+      "wood": "sheesham_teak",
+      "wear": 0.3
+     }
+    },
+    {
+     "type": "wardrobe",
+     "at": [
+      -6.4,
+      8.0
+     ],
+     "rot": 270,
+     "lib": "almirah_steel",
+     "lib_params": {}
+    },
+    {
+     "type": "planter",
+     "at": [
+      -11.5,
+      5.5
+     ],
+     "rot": 0,
+     "lib": "planter_pot",
+     "lib_params": {
+      "kind": "terracotta"
+     }
+    },
+    {
+     "type": "chair",
+     "at": [
+      -6.7,
+      5.6
+     ],
+     "rot": 180,
+     "lib": "dining_chair",
+     "lib_params": {
+      "wood": "sheesham_honey",
+      "fabric": "cotton_beige",
+      "wear": 0.3
+     }
+    },
+    {
+     "type": "wc",
+     "at": [
+      -8.2,
+      12.7
+     ],
+     "rot": 0,
+     "lib": "wc_western",
+     "lib_params": {}
+    },
+    {
+     "type": "basin",
+     "at": [
+      -9.45,
+      12.5
+     ],
+     "rot": 90,
+     "lib": "basin_mirror_a",
+     "lib_params": {}
+    },
+    {
+     "type": "shower",
+     "at": [
+      -9.25,
+      11.95
+     ],
+     "rot": 0,
+     "lib": "shower_set_a",
+     "lib_params": {}
+    },
+    {
+     "type": "bed_double",
+     "at": [
+      -7.5,
+      14.88
+     ],
+     "rot": 0,
+     "lib": "bed_double",
+     "lib_params": {
+      "wood": "sheesham_teak",
+      "sheet": "jaipuri_red",
+      "fabric": "cotton_maroon",
+      "wear": 0.3,
+      "width": 1.6,
+      "length": 2.0
+     }
+    },
+    {
+     "type": "desk",
+     "at": [
+      -9.44,
+      14.2
+     ],
+     "rot": 90,
+     "lib": "study_desk",
+     "lib_params": {
+      "wood": "mango_natural",
+      "wear": 0.3
+     }
+    },
+    {
+     "type": "bed_double",
+     "at": [
+      -1.2,
+      8.0
+     ],
+     "rot": 270,
+     "lib": "bed_double",
+     "lib_params": {
+      "wood": "sheesham_teak",
+      "sheet": "jaipuri_red",
+      "fabric": "cotton_maroon",
+      "wear": 0.3,
+      "width": 1.6,
+      "length": 2.0
+     }
+    },
+    {
+     "type": "nightstand",
+     "at": [
+      -0.4,
+      9.2
+     ],
+     "rot": 270,
+     "lib": "nightstand",
+     "lib_params": {
+      "wood": "sheesham_teak",
+      "wear": 0.3
+     }
+    },
+    {
+     "type": "wardrobe",
+     "at": [
+      -5.6,
+      8.0
+     ],
+     "rot": 90,
+     "lib": "almirah_steel",
+     "lib_params": {}
+    },
+    {
+     "type": "planter",
+     "at": [
+      -0.5,
+      5.5
+     ],
+     "rot": 0,
+     "lib": "planter_pot",
+     "lib_params": {
+      "kind": "terracotta"
+     }
+    },
+    {
+     "type": "chair",
+     "at": [
+      -5.3,
+      5.6
+     ],
+     "rot": 180,
+     "lib": "dining_chair",
+     "lib_params": {
+      "wood": "sheesham_honey",
+      "fabric": "cotton_beige",
+      "wear": 0.3
+     }
+    },
+    {
+     "type": "wc",
+     "at": [
+      -3.8,
+      12.7
+     ],
+     "rot": 0,
+     "lib": "wc_western",
+     "lib_params": {}
+    },
+    {
+     "type": "basin",
+     "at": [
+      -2.55,
+      12.5
+     ],
+     "rot": 270,
+     "lib": "basin_mirror_a",
+     "lib_params": {}
+    },
+    {
+     "type": "shower",
+     "at": [
+      -2.75,
+      11.95
+     ],
+     "rot": 0,
+     "lib": "shower_set_a",
+     "lib_params": {}
+    },
+    {
+     "type": "bed_double",
+     "at": [
+      -4.5,
+      14.88
+     ],
+     "rot": 0,
+     "lib": "bed_double",
+     "lib_params": {
+      "wood": "sheesham_teak",
+      "sheet": "jaipuri_red",
+      "fabric": "cotton_maroon",
+      "wear": 0.3,
+      "width": 1.6,
+      "length": 2.0
+     }
+    },
+    {
+     "type": "desk",
+     "at": [
+      -2.56,
+      14.2
+     ],
+     "rot": 270,
+     "lib": "study_desk",
+     "lib_params": {
+      "wood": "mango_natural",
+      "wear": 0.3
+     }
+    }
+   ]
+  },
+  {
+   "id": "roof",
+   "name": "Roof (+6.45)",
+   "z": 6.45,
+   "rooms": [
+    {
+     "id": "u1_mumty",
+     "label": "Stair cabin",
+     "rect": [
+      -12.0,
+      11.3,
+      -9.8,
+      14.9
+     ],
+     "kind": "stair"
+    },
+    {
+     "id": "u1_roof",
+     "label": "Roof terrace (kites, drying)",
+     "rect": [
+      -12.0,
+      5.0,
+      -6.0,
+      11.3
+     ],
+     "kind": "terrace"
+    },
+    {
+     "id": "u1_roof_r",
+     "label": "Roof",
+     "rect": [
+      -9.8,
+      11.3,
+      -6.8,
+      16.0
+     ],
+     "kind": "terrace"
+    },
+    {
+     "id": "u1_roof_k",
+     "label": "",
+     "rect": [
+      -6.8,
+      13.1,
+      -6.0,
+      16.0
+     ],
+     "kind": "terrace"
+    },
+    {
+     "id": "u1_rvoid",
+     "label": "",
+     "rect": [
+      -6.8,
+      11.3,
+      -6.0,
+      13.1
+     ],
+     "kind": "void",
+     "walk": false
+    },
+    {
+     "id": "u1_roof_b",
+     "label": "",
+     "rect": [
+      -12.0,
+      14.9,
+      -9.8,
+      16.0
+     ],
+     "kind": "terrace"
+    },
+    {
+     "id": "u2_mumty",
+     "label": "",
+     "rect": [
+      -2.2,
+      11.3,
+      0.0,
+      14.9
+     ],
+     "kind": "stair"
+    },
+    {
+     "id": "u2_roof",
+     "label": "",
+     "rect": [
+      -6.0,
+      5.0,
+      0.0,
+      11.3
+     ],
+     "kind": "terrace"
+    },
+    {
+     "id": "u2_roof_r",
+     "label": "",
+     "rect": [
+      -5.2,
+      11.3,
+      -2.2,
+      16.0
+     ],
+     "kind": "terrace"
+    },
+    {
+     "id": "u2_roof_k",
+     "label": "",
+     "rect": [
+      -6.0,
+      13.1,
+      -5.2,
+      16.0
+     ],
+     "kind": "terrace"
+    },
+    {
+     "id": "u2_rvoid",
+     "label": "",
+     "rect": [
+      -6.0,
+      11.3,
+      -5.2,
+      13.1
+     ],
+     "kind": "void",
+     "walk": false
+    },
+    {
+     "id": "u2_roof_b",
+     "label": "",
+     "rect": [
+      -2.2,
+      14.9,
+      0.0,
+      16.0
+     ],
+     "kind": "terrace"
+    },
+    {
+     "id": "u3_mumty",
+     "label": "",
+     "rect": [
+      0.0,
+      11.3,
+      2.2,
+      14.9
+     ],
+     "kind": "stair"
+    },
+    {
+     "id": "u3_roof",
+     "label": "",
+     "rect": [
+      0.0,
+      5.0,
+      6.0,
+      11.3
+     ],
+     "kind": "terrace"
+    },
+    {
+     "id": "u3_roof_r",
+     "label": "",
+     "rect": [
+      2.2,
+      11.3,
+      5.2,
+      16.0
+     ],
+     "kind": "terrace"
+    },
+    {
+     "id": "u3_roof_k",
+     "label": "",
+     "rect": [
+      5.2,
+      13.1,
+      6.0,
+      16.0
+     ],
+     "kind": "terrace"
+    },
+    {
+     "id": "u3_rvoid",
+     "label": "",
+     "rect": [
+      5.2,
+      11.3,
+      6.0,
+      13.1
+     ],
+     "kind": "void",
+     "walk": false
+    },
+    {
+     "id": "u3_roof_b",
+     "label": "",
+     "rect": [
+      0.0,
+      14.9,
+      2.2,
+      16.0
+     ],
+     "kind": "terrace"
+    },
+    {
+     "id": "u4_mumty",
+     "label": "",
+     "rect": [
+      9.8,
+      11.3,
+      12.0,
+      14.9
+     ],
+     "kind": "stair"
+    },
+    {
+     "id": "u4_roof",
+     "label": "",
+     "rect": [
+      6.0,
+      5.0,
+      12.0,
+      11.3
+     ],
+     "kind": "terrace"
+    },
+    {
+     "id": "u4_roof_r",
+     "label": "",
+     "rect": [
+      6.8,
+      11.3,
+      9.8,
+      16.0
+     ],
+     "kind": "terrace"
+    },
+    {
+     "id": "u4_roof_k",
+     "label": "",
+     "rect": [
+      6.0,
+      13.1,
+      6.8,
+      16.0
+     ],
+     "kind": "terrace"
+    },
+    {
+     "id": "u4_rvoid",
+     "label": "",
+     "rect": [
+      6.0,
+      11.3,
+      6.8,
+      13.1
+     ],
+     "kind": "void",
+     "walk": false
+    },
+    {
+     "id": "u4_roof_b",
+     "label": "",
+     "rect": [
+      9.8,
+      14.9,
+      12.0,
+      16.0
+     ],
+     "kind": "terrace"
+    }
+   ],
+   "openings": [
+    {
+     "a": "u1_stair_ff",
+     "b": "u1_mumty",
+     "at": [
+      -10.9,
+      13.1
+     ],
+     "w": 2.2,
+     "dir": "x",
+     "kind": "stairlink",
+     "level_a": "ff"
+    },
+    {
+     "a": "u1_mumty",
+     "b": "u1_roof",
+     "at": [
+      -11.4,
+      11.3
+     ],
+     "w": 0.9,
+     "dir": "x",
+     "kind": "door",
+     "label": "Roof door 0.9",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min"
+    },
+    {
+     "a": "u1_roof",
+     "b": "u1_roof_r",
+     "at": [
+      -8.3,
+      11.3
+     ],
+     "w": 3.0,
+     "dir": "x",
+     "kind": "open"
+    },
+    {
+     "a": "u1_roof_r",
+     "b": "u1_roof_k",
+     "at": [
+      -6.8,
+      14.55
+     ],
+     "w": 2.9,
+     "dir": "y",
+     "kind": "open"
+    },
+    {
+     "a": "u1_roof_r",
+     "b": "u1_roof_b",
+     "at": [
+      -9.8,
+      15.45
+     ],
+     "w": 1.1,
+     "dir": "y",
+     "kind": "open"
+    },
+    {
+     "a": "u2_stair_ff",
+     "b": "u2_mumty",
+     "at": [
+      -1.1,
+      13.1
+     ],
+     "w": 2.2,
+     "dir": "x",
+     "kind": "stairlink",
+     "level_a": "ff"
+    },
+    {
+     "a": "u2_mumty",
+     "b": "u2_roof",
+     "at": [
+      -0.6,
+      11.3
+     ],
+     "w": 0.9,
+     "dir": "x",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min"
+    },
+    {
+     "a": "u2_roof",
+     "b": "u2_roof_r",
+     "at": [
+      -3.7,
+      11.3
+     ],
+     "w": 3.0,
+     "dir": "x",
+     "kind": "open"
+    },
+    {
+     "a": "u2_roof_r",
+     "b": "u2_roof_k",
+     "at": [
+      -5.2,
+      14.55
+     ],
+     "w": 2.9,
+     "dir": "y",
+     "kind": "open"
+    },
+    {
+     "a": "u2_roof_r",
+     "b": "u2_roof_b",
+     "at": [
+      -2.2,
+      15.45
+     ],
+     "w": 1.1,
+     "dir": "y",
+     "kind": "open"
+    },
+    {
+     "a": "u3_stair_ff",
+     "b": "u3_mumty",
+     "at": [
+      1.1,
+      13.1
+     ],
+     "w": 2.2,
+     "dir": "x",
+     "kind": "stairlink",
+     "level_a": "ff"
+    },
+    {
+     "a": "u3_mumty",
+     "b": "u3_roof",
+     "at": [
+      0.6,
+      11.3
+     ],
+     "w": 0.9,
+     "dir": "x",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min"
+    },
+    {
+     "a": "u3_roof",
+     "b": "u3_roof_r",
+     "at": [
+      3.7,
+      11.3
+     ],
+     "w": 3.0,
+     "dir": "x",
+     "kind": "open"
+    },
+    {
+     "a": "u3_roof_r",
+     "b": "u3_roof_k",
+     "at": [
+      5.2,
+      14.55
+     ],
+     "w": 2.9,
+     "dir": "y",
+     "kind": "open"
+    },
+    {
+     "a": "u3_roof_r",
+     "b": "u3_roof_b",
+     "at": [
+      2.2,
+      15.45
+     ],
+     "w": 1.1,
+     "dir": "y",
+     "kind": "open"
+    },
+    {
+     "a": "u4_stair_ff",
+     "b": "u4_mumty",
+     "at": [
+      10.9,
+      13.1
+     ],
+     "w": 2.2,
+     "dir": "x",
+     "kind": "stairlink",
+     "level_a": "ff"
+    },
+    {
+     "a": "u4_mumty",
+     "b": "u4_roof",
+     "at": [
+      11.4,
+      11.3
+     ],
+     "w": 0.9,
+     "dir": "x",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min"
+    },
+    {
+     "a": "u4_roof",
+     "b": "u4_roof_r",
+     "at": [
+      8.3,
+      11.3
+     ],
+     "w": 3.0,
+     "dir": "x",
+     "kind": "open"
+    },
+    {
+     "a": "u4_roof_r",
+     "b": "u4_roof_k",
+     "at": [
+      6.8,
+      14.55
+     ],
+     "w": 2.9,
+     "dir": "y",
+     "kind": "open"
+    },
+    {
+     "a": "u4_roof_r",
+     "b": "u4_roof_b",
+     "at": [
+      9.8,
+      15.45
+     ],
+     "w": 1.1,
+     "dir": "y",
+     "kind": "open"
+    },
+    {
+     "a": "u1_roof",
+     "b": "u2_roof",
+     "at": [
+      -6.0,
+      6.25
+     ],
+     "w": 2.5,
+     "dir": "y",
+     "kind": "rail",
+     "label": "Party rail 1.15 with a 1.0 opening (paired units)"
+    },
+    {
+     "a": "u1_roof",
+     "b": "u2_roof",
+     "at": [
+      -6.0,
+      8.0
+     ],
+     "w": 1.0,
+     "dir": "y",
+     "kind": "open",
+     "label": "Neighbours' opening 1.0"
+    },
+    {
+     "a": "u1_roof",
+     "b": "u2_roof",
+     "at": [
+      -6.0,
+      9.9
+     ],
+     "w": 2.8,
+     "dir": "y",
+     "kind": "rail"
+    },
+    {
+     "a": "u1_roof_k",
+     "b": "u2_roof_k",
+     "at": [
+      -6.0,
+      14.55
+     ],
+     "w": 2.9,
+     "dir": "y",
+     "kind": "rail"
+    },
+    {
+     "a": "u2_roof",
+     "b": "u3_roof",
+     "at": [
+      0.0,
+      8.15
+     ],
+     "w": 6.3,
+     "dir": "y",
+     "kind": "rail",
+     "label": "Party rail 1.15 (closed: units 2 | 3)"
+    },
+    {
+     "a": "u2_roof_b",
+     "b": "u3_roof_b",
+     "at": [
+      0.0,
+      15.45
+     ],
+     "w": 1.1,
+     "dir": "y",
+     "kind": "rail"
+    },
+    {
+     "a": "u3_roof",
+     "b": "u4_roof",
+     "at": [
+      6.0,
+      6.25
+     ],
+     "w": 2.5,
+     "dir": "y",
+     "kind": "rail"
+    },
+    {
+     "a": "u3_roof",
+     "b": "u4_roof",
+     "at": [
+      6.0,
+      8.0
+     ],
+     "w": 1.0,
+     "dir": "y",
+     "kind": "open"
+    },
+    {
+     "a": "u3_roof",
+     "b": "u4_roof",
+     "at": [
+      6.0,
+      9.9
+     ],
+     "w": 2.8,
+     "dir": "y",
+     "kind": "rail"
+    },
+    {
+     "a": "u3_roof_k",
+     "b": "u4_roof_k",
+     "at": [
+      6.0,
+      14.55
+     ],
+     "w": 2.9,
+     "dir": "y",
+     "kind": "rail"
+    }
+   ],
+   "windows": [],
+   "furniture": [
+    {
+     "type": "charpai",
+     "at": [
+      -9.5,
+      8.0
+     ],
+     "rot": 0,
+     "lib": "charpai",
+     "lib_params": {
+      "wood": "mango_natural",
+      "width": 0.9,
+      "length": 1.9
+     }
+    },
+    {
+     "type": "clothes_line",
+     "at": [
+      -8.4,
+      5.6
+     ],
+     "rot": 0
+    },
+    {
+     "type": "water_tank",
+     "at": [
+      -10.9,
+      13.1
+     ],
+     "rot": 0,
+     "on": "mumty_roof"
+    },
+    {
+     "type": "solar_rack",
+     "at": [
+      -7.4,
+      14.0
+     ],
+     "rot": 90
+    },
+    {
+     "type": "charpai",
+     "at": [
+      -2.5,
+      8.0
+     ],
+     "rot": 0,
+     "lib": "charpai",
+     "lib_params": {
+      "wood": "mango_natural",
+      "width": 0.9,
+      "length": 1.9
+     }
+    },
+    {
+     "type": "clothes_line",
+     "at": [
+      -3.6,
+      5.6
+     ],
+     "rot": 0
+    },
+    {
+     "type": "water_tank",
+     "at": [
+      -1.1,
+      13.1
+     ],
+     "rot": 0,
+     "on": "mumty_roof"
+    },
+    {
+     "type": "solar_rack",
+     "at": [
+      -4.6,
+      14.0
+     ],
+     "rot": 270
+    },
+    {
+     "type": "water_tank",
+     "at": [
+      1.1,
+      13.1
+     ],
+     "rot": 0,
+     "on": "mumty_roof"
+    },
+    {
+     "type": "solar_rack",
+     "at": [
+      4.6,
+      14.0
+     ],
+     "rot": 90
+    },
+    {
+     "type": "water_tank",
+     "at": [
+      10.9,
+      13.1
+     ],
+     "rot": 0,
+     "on": "mumty_roof"
+    },
+    {
+     "type": "solar_rack",
+     "at": [
+      7.4,
+      14.0
+     ],
+     "rot": 270
+    }
+   ]
+  }
+ ],
+ "stairs": [
+  {
+   "id": "u1_stair",
+   "rooms": [
+    "u1_stair",
+    "u1_stair_ff",
+    "u1_mumty"
+   ],
+   "levels": [
+    "gf",
+    "ff",
+    "roof"
+   ],
+   "box": [
+    -12.0,
+    11.3,
+    -9.8,
+    14.9
+   ],
+   "mid_wall": [
+    -10.95,
+    -10.85
+   ],
+   "landing": [
+    13.8,
+    14.9
+   ],
+   "tread": 0.27,
+   "first_flight": "east",
+   "climb": "+y",
+   "solid_below": "gf",
+   "note": "Dog-leg 2.2 x 3.6 at the party wall; 18 risers of 0.167, treads 0.27."
+  },
+  {
+   "id": "u2_stair",
+   "rooms": [
+    "u2_stair",
+    "u2_stair_ff",
+    "u2_mumty"
+   ],
+   "levels": [
+    "gf",
+    "ff",
+    "roof"
+   ],
+   "box": [
+    -2.2,
+    11.3,
+    0.0,
+    14.9
+   ],
+   "mid_wall": [
+    -1.15,
+    -1.05
+   ],
+   "landing": [
+    13.8,
+    14.9
+   ],
+   "tread": 0.27,
+   "first_flight": "west",
+   "climb": "+y",
+   "solid_below": "gf",
+   "note": ""
+  },
+  {
+   "id": "u3_stair",
+   "rooms": [
+    "u3_stair",
+    "u3_stair_ff",
+    "u3_mumty"
+   ],
+   "levels": [
+    "gf",
+    "ff",
+    "roof"
+   ],
+   "box": [
+    0.0,
+    11.3,
+    2.2,
+    14.9
+   ],
+   "mid_wall": [
+    1.05,
+    1.15
+   ],
+   "landing": [
+    13.8,
+    14.9
+   ],
+   "tread": 0.27,
+   "first_flight": "east",
+   "climb": "+y",
+   "solid_below": "gf",
+   "note": ""
+  },
+  {
+   "id": "u4_stair",
+   "rooms": [
+    "u4_stair",
+    "u4_stair_ff",
+    "u4_mumty"
+   ],
+   "levels": [
+    "gf",
+    "ff",
+    "roof"
+   ],
+   "box": [
+    9.8,
+    11.3,
+    12.0,
+    14.9
+   ],
+   "mid_wall": [
+    10.85,
+    10.95
+   ],
+   "landing": [
+    13.8,
+    14.9
+   ],
+   "tread": 0.27,
+   "first_flight": "west",
+   "climb": "+y",
+   "solid_below": "gf",
+   "note": ""
+  }
+ ],
+ "canopies": [],
+ "compound": [
+  {
+   "from": [
+    -12.0,
+    0.0
+   ],
+   "to": [
+    12.0,
+    0.0
+   ],
+   "kind": "fence"
+  },
+  {
+   "from": [
+    -12.0,
+    0.0
+   ],
+   "to": [
+    -12.0,
+    5.0
+   ],
+   "kind": "compound",
+   "h": 1.8
+  },
+  {
+   "from": [
+    -12.0,
+    16.0
+   ],
+   "to": [
+    -12.0,
+    18.5
+   ],
+   "kind": "compound",
+   "h": 1.8
+  },
+  {
+   "from": [
+    -6.0,
+    0.0
+   ],
+   "to": [
+    -6.0,
+    5.0
+   ],
+   "kind": "compound",
+   "h": 1.8
+  },
+  {
+   "from": [
+    -6.0,
+    16.0
+   ],
+   "to": [
+    -6.0,
+    18.5
+   ],
+   "kind": "compound",
+   "h": 1.8
+  },
+  {
+   "from": [
+    0.0,
+    0.0
+   ],
+   "to": [
+    0.0,
+    5.0
+   ],
+   "kind": "compound",
+   "h": 1.8
+  },
+  {
+   "from": [
+    0.0,
+    16.0
+   ],
+   "to": [
+    0.0,
+    18.5
+   ],
+   "kind": "compound",
+   "h": 1.8
+  },
+  {
+   "from": [
+    6.0,
+    0.0
+   ],
+   "to": [
+    6.0,
+    5.0
+   ],
+   "kind": "compound",
+   "h": 1.8
+  },
+  {
+   "from": [
+    6.0,
+    16.0
+   ],
+   "to": [
+    6.0,
+    18.5
+   ],
+   "kind": "compound",
+   "h": 1.8
+  },
+  {
+   "from": [
+    12.0,
+    0.0
+   ],
+   "to": [
+    12.0,
+    5.0
+   ],
+   "kind": "compound",
+   "h": 1.8
+  },
+  {
+   "from": [
+    12.0,
+    16.0
+   ],
+   "to": [
+    12.0,
+    18.5
+   ],
+   "kind": "compound",
+   "h": 1.8
+  },
+  {
+   "from": [
+    -12.0,
+    18.5
+   ],
+   "to": [
+    12.0,
+    18.5
+   ],
+   "kind": "compound",
+   "h": 1.8
+  }
+ ],
+ "anchors": [
+  {
+   "id": "resident_u1",
+   "level": "ff",
+   "at": [
+    -9.4,
+    8.0
+   ],
+   "label": "Unit 1 couple (bedroom 1, at the bed)"
+  },
+  {
+   "id": "cook_u1",
+   "level": "gf",
+   "at": [
+    -7.4,
+    15.0
+   ],
+   "label": "Unit 1 cooking"
+  },
+  {
+   "id": "otla_u1",
+   "level": "gf",
+   "at": [
+    -9.0,
+    5.7
+   ],
+   "label": "Unit 1 evening on the otla"
+  },
+  {
+   "id": "resident_u2",
+   "level": "ff",
+   "at": [
+    -3.3,
+    15.4
+   ],
+   "label": "Unit 2 bedroom 2"
+  },
+  {
+   "id": "cook_u2",
+   "level": "gf",
+   "at": [
+    -4.6,
+    15.0
+   ],
+   "label": "Unit 2 cooking"
+  },
+  {
+   "id": "wash_u1",
+   "level": "site",
+   "at": [
+    -11.0,
+    17.3
+   ],
+   "label": "Unit 1 washing"
+  },
+  {
+   "id": "roof_u1",
+   "level": "roof",
+   "at": [
+    -8.5,
+    6.5
+   ],
+   "label": "Kites, drying"
+  },
+  {
+   "id": "neighbours",
+   "level": "roof",
+   "at": [
+    -6.0,
+    8.0
+   ],
+   "label": "Neighbours meet at the roof opening"
+  },
+  {
+   "id": "coop_1",
+   "level": "site",
+   "at": [
+    -11.0,
+    -1.5
+   ],
+   "label": "Co-op arrival"
+  },
+  {
+   "id": "coop_2",
+   "level": "site",
+   "at": [
+    -5.0,
+    -1.5
+   ],
+   "label": "Co-op arrival"
+  },
+  {
+   "id": "coop_3",
+   "level": "site",
+   "at": [
+    1.0,
+    -1.5
+   ],
+   "label": "Co-op arrival"
+  }
+ ],
+ "routes": [
+  {
+   "agent": "player",
+   "label": "Player: street -> wicket -> otla -> living -> stair -> bedroom 2 -> roof -> unit 2 roof",
+   "from": [
+    "site",
+    [
+     -11.0,
+     -1.2
+    ]
+   ],
+   "via": [
+    [
+     "gf",
+     [
+      -8.4,
+      8.0
+     ]
+    ],
+    [
+     "ff",
+     [
+      -7.6,
+      13.5
+     ]
+    ],
+    [
+     "roof",
+     [
+      -8.5,
+      10.0
+     ]
+    ]
+   ],
+   "to": [
+    "roof",
+    [
+     -4.0,
+     10.0
+    ]
+   ]
+  },
+  {
+   "agent": "player",
+   "label": "Player: unit 2 front -> kitchen -> back door -> rear yard",
+   "from": [
+    "site",
+    [
+     -1.0,
+     -1.2
+    ]
+   ],
+   "via": [
+    [
+     "gf",
+     [
+      -3.0,
+      8.0
+     ]
+    ],
+    [
+     "gf",
+     [
+      -4.6,
+      14.3
+     ]
+    ]
+   ],
+   "to": [
+    "site",
+    [
+     -3.0,
+     17.6
+    ]
+   ]
+  },
+  {
+   "agent": "npc",
+   "label": "Resident: unit 1 kitchen -> hall -> otla -> wicket -> street",
+   "from": [
+    "gf",
+    [
+     -7.4,
+     14.6
+    ]
+   ],
+   "via": [
+    [
+     "gf",
+     [
+      -8.4,
+      10.5
+     ]
+    ],
+    [
+     "gf",
+     [
+      -9.0,
+      5.7
+     ]
+    ],
+    [
+     "site",
+     [
+      -11.0,
+      2.0
+     ]
+    ]
+   ],
+   "to": [
+    "site",
+    [
+     -11.0,
+     -1.2
+    ]
+   ]
+  }
+ ],
+ "eye_views": [
+  [
+   "Eye_Street_Terrace",
+   "site",
+   [
+    -3.0,
+    -5.4
+   ],
+   [
+    -6.0,
+    8.0,
+    3.2
+   ],
+   20
+  ],
+  [
+   "Eye_Unit1_Yard_and_Otla",
+   "site",
+   [
+    -11.2,
+    0.8
+   ],
+   [
+    -8.5,
+    6.0,
+    1.4
+   ],
+   17
+  ],
+  [
+   "Int_U1_Living",
+   "gf",
+   [
+    -6.6,
+    6.7
+   ],
+   [
+    -11.4,
+    9.0,
+    1.0
+   ],
+   15
+  ],
+  [
+   "Int_U1_Hall_and_Stair",
+   "gf",
+   [
+    -7.6,
+    7.0
+   ],
+   [
+    -10.0,
+    14.5,
+    1.6
+   ],
+   15
+  ],
+  [
+   "Int_U1_Kitchen",
+   "gf",
+   [
+    -6.4,
+    13.5
+   ],
+   [
+    -8.8,
+    16.0,
+    1.0
+   ],
+   15
+  ],
+  [
+   "Int_U1_Bedroom1",
+   "ff",
+   [
+    -6.5,
+    9.4
+   ],
+   [
+    -11.4,
+    7.0,
+    0.8
+   ],
+   15
+  ],
+  [
+   "Int_U2_Bedroom2",
+   "ff",
+   [
+    -5.6,
+    13.4
+   ],
+   [
+    -1.0,
+    15.8,
+    0.8
+   ],
+   15
+  ],
+  [
+   "Int_Roofs_and_Opening",
+   "roof",
+   [
+    -11.4,
+    5.4
+   ],
+   [
+    0.0,
+    9.0,
+    1.0
+   ],
+   16
+  ]
+ ],
+ "home": {
+  "id": "C_home_rowhouse_pair",
+  "building": "C_RowHouses",
+  "label": "Row houses: the Desai family (unit 1) and the Shahs (unit 2)",
+  "household": {
+   "members": "unit 1: parents, grandmother, a boy; unit 2: a young couple and a baby",
+   "occupation": "solar-yard technicians",
+   "income": "middle",
+   "taste": "unit 1 traditional, unit 2 young and bright",
+   "wear": 0.3,
+   "tier": "moderate"
+  },
+  "finishes": [
+   {
+    "level": "gf",
+    "room": "u1_living",
+    "wall": "home_soft_peach",
+    "dado": "home_soft_peach",
+    "dado_h": 0.1,
+    "skirting": "kota_stone",
+    "floor_tex": "kota_tex",
+    "wall_tex": "stepwell_wall",
+    "tex_walls": [
+     "x0"
+    ],
+    "conduit": false,
+    "thresholds": [
+     [
+      -8.9,
+      6.175,
+      -7.9,
+      6.425
+     ],
+     [
+      -10.2,
+      9.675,
+      -7.8,
+      9.925
+     ]
+    ]
+   },
+   {
+    "level": "gf",
+    "room": "u1_hall",
+    "wall": "home_soft_peach",
+    "dado": "home_soft_peach",
+    "dado_h": 0.1,
+    "skirting": "kota_stone",
+    "floor_tex": "kota_tex",
+    "conduit": false,
+    "thresholds": [
+     [
+      -10.85,
+      11.175,
+      -9.85,
+      11.425
+     ],
+     [
+      -9.25,
+      11.175,
+      -8.35,
+      11.425
+     ],
+     [
+      -7.8,
+      11.175,
+      -6.8,
+      11.425
+     ]
+    ]
+   },
+   {
+    "level": "gf",
+    "room": "u1_pass",
+    "wall": "home_soft_peach",
+    "dado": "home_soft_peach",
+    "dado_h": 0.1,
+    "skirting": "kota_stone",
+    "floor_tex": "kota_tex",
+    "conduit": false,
+    "thresholds": [
+     [
+      -7.8,
+      12.975,
+      -6.8,
+      13.225
+     ]
+    ]
+   },
+   {
+    "level": "gf",
+    "room": "u1_kitchen",
+    "wall": "home_cream",
+    "dado": "home_tile_cream",
+    "dado_h": 1.5,
+    "skirting": "kota_stone",
+    "floor_tex": "celadon_cement",
+    "conduit": false,
+    "thresholds": [
+     [
+      -9.925,
+      15.0,
+      -9.675,
+      15.9
+     ],
+     [
+      -9.65,
+      15.875,
+      -8.75,
+      16.125
+     ]
+    ]
+   },
+   {
+    "level": "ff",
+    "room": "u1_bed1",
+    "wall": "home_pistachio",
+    "dado": "home_pistachio",
+    "dado_h": 0.1,
+    "skirting": "kota_stone",
+    "floor_tex": "kota_tex",
+    "conduit": false,
+    "thresholds": [
+     [
+      -9.5,
+      6.175,
+      -8.5,
+      6.425
+     ]
+    ]
+   },
+   {
+    "level": "ff",
+    "room": "u1_land",
+    "wall": "home_pistachio",
+    "dado": "home_pistachio",
+    "dado_h": 0.1,
+    "skirting": "kota_stone",
+    "floor_tex": "kota_tex",
+    "conduit": false,
+    "thresholds": [
+     [
+      -12.0,
+      11.175,
+      -9.8,
+      11.425
+     ],
+     [
+      -8.35,
+      9.675,
+      -7.45,
+      9.925
+     ],
+     [
+      -9.25,
+      11.175,
+      -8.35,
+      11.425
+     ],
+     [
+      -7.8,
+      11.175,
+      -6.8,
+      11.425
+     ]
+    ]
+   },
+   {
+    "level": "ff",
+    "room": "u1_pass_ff",
+    "wall": "home_pistachio",
+    "dado": "home_pistachio",
+    "dado_h": 0.1,
+    "skirting": "kota_stone",
+    "floor_tex": "kota_tex",
+    "conduit": false,
+    "thresholds": [
+     [
+      -7.75,
+      12.975,
+      -6.85,
+      13.225
+     ]
+    ]
+   },
+   {
+    "level": "ff",
+    "room": "u1_bed2",
+    "wall": "home_pistachio",
+    "dado": "home_pistachio",
+    "dado_h": 0.1,
+    "skirting": "kota_stone",
+    "floor_tex": "kota_tex",
+    "conduit": false,
+    "thresholds": [
+     [
+      -9.925,
+      15.0,
+      -9.675,
+      15.9
+     ]
+    ]
+   },
+   {
+    "level": "gf",
+    "room": "u2_living",
+    "wall": "home_warm_white",
+    "dado": "home_warm_white",
+    "dado_h": 0.1,
+    "skirting": "kota_stone",
+    "floor_tex": "honey_parquet",
+    "conduit": false,
+    "thresholds": [
+     [
+      -4.1,
+      6.175,
+      -3.1,
+      6.425
+     ],
+     [
+      -4.2,
+      9.675,
+      -1.8,
+      9.925
+     ]
+    ]
+   },
+   {
+    "level": "gf",
+    "room": "u2_hall",
+    "wall": "home_warm_white",
+    "dado": "home_warm_white",
+    "dado_h": 0.1,
+    "skirting": "kota_stone",
+    "floor_tex": "honey_parquet",
+    "conduit": false,
+    "thresholds": [
+     [
+      -2.15,
+      11.175,
+      -1.15,
+      11.425
+     ],
+     [
+      -3.65,
+      11.175,
+      -2.75,
+      11.425
+     ],
+     [
+      -5.2,
+      11.175,
+      -4.2,
+      11.425
+     ]
+    ]
+   },
+   {
+    "level": "gf",
+    "room": "u2_pass",
+    "wall": "home_warm_white",
+    "dado": "home_warm_white",
+    "dado_h": 0.1,
+    "skirting": "kota_stone",
+    "floor_tex": "honey_parquet",
+    "conduit": false,
+    "thresholds": [
+     [
+      -5.2,
+      12.975,
+      -4.2,
+      13.225
+     ]
+    ]
+   },
+   {
+    "level": "gf",
+    "room": "u2_kitchen",
+    "wall": "home_warm_white",
+    "dado": "home_tile_cream",
+    "dado_h": 1.5,
+    "skirting": "kota_stone",
+    "floor_tex": "graphite_mosaic",
+    "conduit": false,
+    "thresholds": [
+     [
+      -2.325,
+      15.0,
+      -2.075,
+      15.9
+     ],
+     [
+      -3.25,
+      15.875,
+      -2.35,
+      16.125
+     ]
+    ]
+   },
+   {
+    "level": "ff",
+    "room": "u2_bed1",
+    "wall": "home_light_aqua",
+    "dado": "home_light_aqua",
+    "dado_h": 0.1,
+    "skirting": "kota_stone",
+    "floor_tex": "honey_parquet",
+    "conduit": false,
+    "thresholds": [
+     [
+      -3.5,
+      6.175,
+      -2.5,
+      6.425
+     ]
+    ]
+   },
+   {
+    "level": "ff",
+    "room": "u2_land",
+    "wall": "home_warm_white",
+    "dado": "home_warm_white",
+    "dado_h": 0.1,
+    "skirting": "kota_stone",
+    "floor_tex": "honey_parquet",
+    "conduit": false,
+    "thresholds": [
+     [
+      -2.2,
+      11.175,
+      0.0,
+      11.425
+     ],
+     [
+      -4.55,
+      9.675,
+      -3.65,
+      9.925
+     ],
+     [
+      -3.65,
+      11.175,
+      -2.75,
+      11.425
+     ],
+     [
+      -5.2,
+      11.175,
+      -4.2,
+      11.425
+     ]
+    ]
+   },
+   {
+    "level": "ff",
+    "room": "u2_pass_ff",
+    "wall": "home_warm_white",
+    "dado": "home_warm_white",
+    "dado_h": 0.1,
+    "skirting": "kota_stone",
+    "floor_tex": "honey_parquet",
+    "conduit": false,
+    "thresholds": [
+     [
+      -5.15,
+      12.975,
+      -4.25,
+      13.225
+     ]
+    ]
+   },
+   {
+    "level": "ff",
+    "room": "u2_bed2",
+    "wall": "home_warm_white",
+    "dado": "home_warm_white",
+    "dado_h": 0.1,
+    "skirting": "kota_stone",
+    "floor_tex": "honey_parquet",
+    "wall_tex": "saffron_ribbon",
+    "tex_walls": [
+     "y1"
+    ],
+    "conduit": false,
+    "thresholds": [
+     [
+      -2.325,
+      15.0,
+      -2.075,
+      15.9
+     ]
+    ]
+   }
+  ],
+  "furniture_dressed": 62,
+  "props": 0
+ },
+ "finish_pass": {
+  "source": "BuildingApproval/KesarBuildingSet_v1/C_RowHouses",
+  "note": "Row houses: the Desai family (unit 1) and the Shahs (unit 2)"
+ },
+ "palette": {
+  "facade": "jaipur_rose",
+  "plinth": "porch_brick",
+  "bath": "bath_pearl"
+ }
+}

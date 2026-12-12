@@ -1,0 +1,43 @@
+{
+ "spaces": 43,
+ "player": 43,
+ "resident": 43,
+ "humanoid": 26,
+ "gaps": 0,
+ "boundary_gaps": 0,
+ "floor_holes": 0,
+ "loose_tops": 0,
+ "min_headroom": 2.56,
+ "swings": 0,
+ "furniture_walls": 0,
+ "furniture_overlaps": 0,
+ "colliders": 484,
+ "openings": 53,
+ "openings_resident": 52,
+ "openings_humanoid": 31,
+ "routes": [
+  [
+   "R1 player: street -> forecourt -> main doors -> reception desk",
+   "player",
+   18.671067811865477
+  ],
+  [
+   "R1 civilian: street (from the bazaar) -> main doors -> reception desk",
+   "npc",
+   18.671067811865477
+  ],
+  [
+   "R2 custody: patrol yard -> bay -> custody entry -> corridor -> lock-up (men)",
+   "npc",
+   26.83259018078045
+  ],
+  [
+   "R3 staff: patrol bay -> custody entry -> corridor -> stair -> control room",
+   "npc",
+   33.058073580374355
+  ]
+ ],
+ "anchors_player": 10,
+ "anchors_resident": 10,
+ "anchors": 10
+}

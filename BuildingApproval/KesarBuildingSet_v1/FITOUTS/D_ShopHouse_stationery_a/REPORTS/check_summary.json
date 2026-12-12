@@ -1,0 +1,43 @@
+{
+ "spaces": 28,
+ "player": 28,
+ "resident": 28,
+ "humanoid": 2,
+ "gaps": 0,
+ "boundary_gaps": 0,
+ "floor_holes": 0,
+ "loose_tops": 0,
+ "min_headroom": 2.57,
+ "swings": 0,
+ "furniture_walls": 0,
+ "furniture_overlaps": 0,
+ "colliders": 286,
+ "openings": 30,
+ "openings_resident": 30,
+ "openings_humanoid": 2,
+ "routes": [
+  [
+   "Player: footway -> home door -> stair -> both floors -> roof",
+   "player",
+   47.12792206135785
+  ],
+  [
+   "Player: footway -> otla -> shop -> godown -> yard -> back lane",
+   "player",
+   20.59116882454314
+  ],
+  [
+   "Resident (porter): back lane -> yard -> goods door -> shop -> otla -> footway",
+   "npc",
+   20.591168824543143
+  ],
+  [
+   "Resident: kitchen -> stair -> home door -> shop (morning opening)",
+   "npc",
+   26.212489168102785
+  ]
+ ],
+ "anchors_player": 12,
+ "anchors_resident": 12,
+ "anchors": 12
+}

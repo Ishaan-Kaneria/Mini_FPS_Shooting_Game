@@ -1,0 +1,177 @@
+{
+ "extent_m": {
+  "x": [
+   -10.115,
+   10.115
+  ],
+  "y": [
+   -1.2,
+   16.25
+  ],
+  "z": [
+   0.0,
+   13.8
+  ]
+ },
+ "plot": [
+  -10.0,
+  0.0,
+  10.0,
+  16.0
+ ],
+ "outside_plot": [
+  "ST_bicycle_07",
+  "ST_tactile_strip_09"
+ ],
+ "scales_not_one": [],
+ "faces_checked": 4307,
+ "duplicate_faces": 0,
+ "zero_area_faces": 0,
+ "normal_rays": 4275,
+ "faces_starting_inside_or_flush_against_a_solid": 506,
+ "note_rays": "A first back-face hit within 0.3 m: a face flush against another part (frames in jambs, sunshades, furniture against walls) or inside an overlapping sub-part. Flipped faces are checked visually in RENDERS/QA_Backface_Culling_*.",
+ "faces_inside_or_flush_by_pair": [
+  [
+   "SF_Exterior -> RF",
+   44
+  ],
+  [
+   "SF_Interior -> RF",
+   44
+  ],
+  [
+   "FF_Exterior -> SF",
+   42
+  ],
+  [
+   "FF_Interior -> SF",
+   40
+  ],
+  [
+   "GF_Exterior -> FF",
+   37
+  ],
+  [
+   "FF_Exterior -> FF_Window",
+   28
+  ],
+  [
+   "SF_Exterior -> SF_Window",
+   28
+  ],
+  [
+   "GF_Shutter_arcade -> GF_Exterior",
+   20
+  ],
+  [
+   "ST_Entrance_and_Back -> itself",
+   16
+  ],
+  [
+   "Gate_back_lane-yard -> ST_Compound_Wall_and_Fence",
+   12
+  ],
+  [
+   "GF_shop_counter -> itself",
+   12
+  ],
+  [
+   "ST_meter_board -> ST_Compound_Wall_and_Fence",
+   12
+  ],
+  [
+   "FF_Interior -> itself",
+   8
+  ],
+  [
+   "GF_Exterior -> GF_Window",
+   8
+  ],
+  [
+   "GF_Interior -> FF",
+   8
+  ],
+  [
+   "RF_Rail_01 -> RF",
+   8
+  ],
+  [
+   "SF_Interior -> itself",
+   8
+  ],
+  [
+   "FF_Interior -> FF",
+   6
+  ],
+  [
+   "FF_Sunshade -> FF_Exterior",
+   6
+  ],
+  [
+   "GF_column -> FF",
+   6
+  ],
+  [
+   "RF -> RF_Mumty",
+   6
+  ],
+  [
+   "SF_Sunshade -> SF_Exterior",
+   6
+  ],
+  [
+   "FF_Stair_ff_to -> FF_Interior",
+   4
+  ],
+  [
+   "GF_Exterior -> GF_Shutter_arcade",
+   4
+  ],
+  [
+   "GF_Shutter_arcade -> itself",
+   4
+  ],
+  [
+   "GF_Shutter_arcade -> GF_sign_board",
+   4
+  ],
+  [
+   "GF_sign_board -> GF_Shutter_arcade",
+   4
+  ],
+  [
+   "GF_sign_board -> itself",
+   4
+  ],
+  [
+   "GF_spice_display -> itself",
+   4
+  ],
+  [
+   "GF_Stair_gf_to -> GF_Interior",
+   4
+  ]
+ ],
+ "floating_or_sunk_objects": [],
+ "hinges": 33,
+ "leaves_parented_to_hinges": 33,
+ "collections": [
+  "00_Module_Library",
+  "01_Site",
+  "02_Foundation",
+  "03_Exterior_Walls",
+  "04_Interior_Walls",
+  "05_Doors",
+  "06_Windows",
+  "07_Roof",
+  "08_Floors",
+  "09_Staircases",
+  "10_Furniture",
+  "11_Gates_and_Fencing",
+  "12_Garden",
+  "13_Utilities",
+  "14_Collision_Preview",
+  "15_Review_Cameras",
+  "16_Context"
+ ]
+}

@@ -209,3 +209,5 @@ Assets/FPSKit_Generated/Scenes/*/OcclusionCullingData.asset filter=lfs diff=lfs 
 
 # README pictures stay out of LFS: GitHub shows them inline and a clone without LFS still has them.
 Docs/images/** -filter -diff -merge binary
+Assets/Art/DesertMixedUse/Unity/Desert_Scan_plastic_bottle_gallon.asset filter=lfs diff=lfs merge=lfs -text
+BuildingApproval/DesertMixedUse_Unity/*.unity filter=lfs diff=lfs merge=lfs -text

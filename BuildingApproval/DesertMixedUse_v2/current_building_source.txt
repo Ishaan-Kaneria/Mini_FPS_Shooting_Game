@@ -1,0 +1,7 @@
+Source scene: Assets/FPSKit_Generated/Scenes/DesertOutpost.unity
+Unity origin: (24.90, -0.86, -42.16)
+Navigation exclusion size: (22.00, 19.23, 23.52)
+Export bounds: Center: (24.90, 7.75, -42.16), Extents: (13.00, 9.61, 13.76)
+Mesh groups: 40
+Triangles: 236316
+Includes triangle-centroid selection from the merged geometry around one apartment block. Boundary details can be clipped.

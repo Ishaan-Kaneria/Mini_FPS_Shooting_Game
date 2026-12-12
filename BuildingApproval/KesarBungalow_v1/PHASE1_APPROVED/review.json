@@ -1,0 +1,49 @@
+{
+ "kicker": "Kesar  /  Building approval  /  Phase 1 of 9",
+ "title": "Kesar Bungalow v1: references and proposed layout",
+ "subtitle": "A walled family bungalow for Kesar, the dusty start city of Sura. Real Gujarati houses studied for typology and proportion; an original layout proposed from them and checked against the game's player and NPC sizes. **Nothing is modelled yet.**",
+ "banner": "**Checkpoint 1: your approval is needed before any Blender modelling.** The open questions are in section 6 of the proposal, below the drawings. Reference photographs and drawings belong to their architects and photographers (credited under each one): they are for private design review only and never go into the game.",
+ "galleries": [
+  {"heading": "1. Primary reference: Shoonya House, Deesa, north Gujarat",
+   "note": "BandukSmith Studio, 2021, photographs by Vinay Panjwani. A modest G+1 house on a 203 m² plot at a dusty town edge: solid gate and car bay, entrance verandah, open living-dining-kitchen, stair to a bedroom, lounge and an open roof terrace with a steel canopy.",
+   "images": [
+    {"path": "REFERENCES/01_Shoonya_House/shoonya_front.jpg", "caption": "Street front: solid steel gate, terracotta lime plaster, brick jali tower", "credit": "Photo: Vinay Panjwani / BandukSmith Studio, via ArchDaily"},
+    {"path": "REFERENCES/01_Shoonya_House/shoonya_court.jpg", "caption": "Car bay and entry court behind the gate, steps up to the verandah", "credit": "Photo: Vinay Panjwani"},
+    {"path": "REFERENCES/01_Shoonya_House/shoonya_fence.jpg", "caption": "Roof terrace under a steel canopy, with a swing", "credit": "Photo: Vinay Panjwani"},
+    {"path": "REFERENCES/01_Shoonya_House/shoonya_stair.jpg", "caption": "Roof levels and terrace steps", "credit": "Photo: Vinay Panjwani"},
+    {"path": "REFERENCES/01_Shoonya_House/shoonya_gf_plan.jpg", "caption": "Ground floor: parking, entrance verandah, living, dining, kitchen, store, utility, two bedrooms with toilets, garden, stair. Scaled: plot about 10.5 m wide, car bay 6.3 x 4.1 m", "credit": "Drawing: BandukSmith Studio"},
+    {"path": "REFERENCES/01_Shoonya_House/shoonya_ff_plan.jpg", "caption": "First floor: bedroom 3, toilets, lounge, verandah, terrace", "credit": "Drawing: BandukSmith Studio"},
+    {"path": "REFERENCES/01_Shoonya_House/shoonya_section.jpg", "caption": "Section: scales at about 3.7 m (GF) and 3.2 m (FF) floor to floor", "credit": "Drawing: BandukSmith Studio"},
+    {"path": "REFERENCES/01_Shoonya_House/shoonya_dining.jpg", "caption": "Dining in the open living band", "credit": "Photo: Vinay Panjwani"}
+   ]},
+  {"heading": "2. Secondary reference: Verandah House",
+   "note": "Studio PPBA, 2023, photographs by Hemant Patil. A walled single-storey brick bungalow round a central court: parking forecourt, verandah, living, dining, kitchen with store and utility, bedrooms with toilets, roof terrace. Its walls scale at 0.23 m (the Indian 9-inch brick wall).",
+   "images": [
+    {"path": "REFERENCES/02_Verandah_House/verandah_photo1.jpg", "caption": "Approach through the compound", "credit": "Photo: Hemant Patil / Studio PPBA, via ArchDaily"},
+    {"path": "REFERENCES/02_Verandah_House/verandah_lead.jpg", "caption": "Forecourt, steel canopy, brick masses", "credit": "Photo: Hemant Patil"},
+    {"path": "REFERENCES/02_Verandah_House/verandah_gf_plan.jpg", "caption": "Ground floor: 1 parking, 2 entrance, 3 verandah, 4 courtyard, 5 living, 6 dining, 7 kitchen, 8 bedroom, 9 toilet, 10 court, 11 store, 12 powder, 13 utility, 14 water body", "credit": "Drawing: Studio PPBA"},
+    {"path": "REFERENCES/02_Verandah_House/verandah_section.jpg", "caption": "Section through parking, verandah and court", "credit": "Drawing: Studio PPBA"},
+    {"path": "REFERENCES/02_Verandah_House/verandah_iso.jpg", "caption": "Isometric: walled compound, forecourt, roof terrace", "credit": "Drawing: Studio PPBA"},
+    {"path": "REFERENCES/02_Verandah_House/verandah_int14.jpg", "caption": "Living room facing a planted court", "credit": "Photo: Hemant Patil"}
+   ]},
+  {"heading": "3. Detail references: House of Seven Courts and Mehul Patel Residence",
+   "note": "Two large villas, used only for confirmed room proportions (Seven Courts publishes a room-size table), the entrance porch, the approach wall and the jali language. Not for size.",
+   "images": [
+    {"path": "REFERENCES/03_House_of_Seven_Courts/sevencourts_gf_plan.jpg", "caption": "Ground floor with a published room-size table (passage 2.1 m, dining 4.2 x 5.4, kitchen 5.4 x 4.5, bedrooms 4.2 x 5.4, baths 2.0 x 3.4)", "credit": "Drawing: PVDRS, via ArchDaily"},
+    {"path": "REFERENCES/03_House_of_Seven_Courts/sevencourts_porch.jpg", "caption": "Entrance porch at the end of the approach", "credit": "Photo: Vinay Panjwani / PVDRS"},
+    {"path": "REFERENCES/03_House_of_Seven_Courts/sevencourts_verandah.jpg", "caption": "Deep verandah on columns", "credit": "Photo: Vinay Panjwani"},
+    {"path": "REFERENCES/04_Mehul_Patel_Residence/mehul_facade.jpg", "caption": "Court with terracotta jali screens", "credit": "Photo: Murtaza Gandhi / Groundwork Architecture, via ArchDaily"}
+   ]},
+  {"heading": "4. Proposed layout (schematic, from PLANS/layout.json)",
+   "note": "Plot 15 x 24 m (360 m²), street at the bottom. Numbers to wall centre lines. The same file will drive the Blender model in Phase 3.",
+   "side": 1500,
+   "images": [
+    {"path": "PLANS/01_site_plan.png", "caption": "Site: compound wall, vehicle and wicket gates, path, car porch with a car for scale, gardens, service passage, rear yard and utility"},
+    {"path": "PLANS/02_ground_floor.png", "caption": "Ground floor (+0.45): verandah, foyer, living, open court, dining, kitchen, store, two bedrooms, baths, stair"},
+    {"path": "PLANS/03_first_floor.png", "caption": "First floor (+3.45): lounge and balcony, study nook, master bedroom, gallery round the court void, open terraces"},
+    {"path": "PLANS/04_roof.png", "caption": "Roof (+6.45): roof terrace, stair cabin and water tank"},
+    {"path": "PLANS/05_section.png", "caption": "Schematic section on the entrance axis with 1.63 m player figures"}
+   ]}
+ ],
+ "documents": ["REPORTS/DESIGN_PROPOSAL.md", "REPORTS/plan_checks.md", "REFERENCES/SOURCES.md"]
+}

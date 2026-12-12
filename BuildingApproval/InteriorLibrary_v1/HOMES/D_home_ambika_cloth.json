@@ -1,0 +1,182 @@
+{
+ "id": "D_home_ambika_cloth",
+ "label": "Old couple above the cloth store",
+ "base": "BuildingApproval/KesarBuildingSet_v1/FITOUTS/D_ShopHouse_cloth_a",
+ "household": {
+  "members": "the cloth merchant and his wife; their son lives abroad",
+  "occupation": "cloth merchant",
+  "income": "comfortable",
+  "taste": "devout",
+  "wear": 0.6,
+  "tier": "moderate",
+  "age": "three generations of fittings"
+ },
+ "types": {
+  "sofa3": {
+   "params": {
+    "wood": "sheesham_teak",
+    "fabric": "cotton_indigo",
+    "wear": 0.6
+   }
+  },
+  "chair": {
+   "params": {
+    "wood": "sheesham_teak",
+    "fabric": "cotton_indigo",
+    "wear": 0.6
+   }
+  },
+  "dining_table": {
+   "params": {
+    "wood": "sheesham_teak",
+    "wear": 0.6
+   }
+  },
+  "bed_double": {
+   "params": {
+    "wood": "sheesham_walnut",
+    "sheet": "jaipuri_red",
+    "fabric": "cotton_maroon",
+    "wear": 0.6
+   }
+  },
+  "wardrobe": {
+   "params": {
+    "finish": "almirah_maroon",
+    "wear": 0.6
+   }
+  },
+  "floor_cushion": {
+   "params": {
+    "fabric": "cotton_mustard"
+   }
+  }
+ },
+ "props": [
+  {
+   "level": "ff",
+   "on": "counter_w",
+   "n": 0,
+   "lib": "induction_hob",
+   "dx": -0.7,
+   "dy": 0.02
+  },
+  {
+   "level": "ff",
+   "on": "counter_w",
+   "n": 0,
+   "lib": "pressure_cooker",
+   "dx": 0.0,
+   "dy": 0.05
+  },
+  {
+   "level": "ff",
+   "on": "counter_w",
+   "n": 0,
+   "lib": "masala_dabba",
+   "dx": 0.45,
+   "dy": 0.0
+  },
+  {
+   "level": "ff",
+   "on": "counter_w",
+   "n": 0,
+   "lib": "steel_utensil_stack",
+   "dx": 0.9,
+   "dy": 0.05
+  },
+  {
+   "level": "ff",
+   "on": "counter_n",
+   "n": 0,
+   "lib": "water_purifier",
+   "dx": 0.75,
+   "dy": 0.12
+  },
+  {
+   "level": "ff",
+   "on": "coffee_table",
+   "n": 0,
+   "lib": "voice_hub",
+   "dx": 0.3,
+   "dy": 0.0
+  },
+  {
+   "level": "ff",
+   "on": "dining_table",
+   "n": 0,
+   "lib": "tiffin_steel",
+   "dx": 0.2,
+   "dy": 0.1
+  },
+  {
+   "level": "gf",
+   "on": "shoe_cabinet",
+   "n": 0,
+   "lib": "charge_dock",
+   "dx": 0.0,
+   "dy": 0.0
+  },
+  {
+   "level": "sf",
+   "on": "wardrobe",
+   "n": 0,
+   "lib": "steel_trunk",
+   "dx": 0.0,
+   "dy": 0.0,
+   "lib_params": {
+    "colour": "almirah_grey"
+   }
+  },
+  {
+   "level": "sf",
+   "on": "desk",
+   "n": 0,
+   "lib": "radio_old",
+   "dx": 0.0,
+   "dy": 0.1
+  },
+  {
+   "level": "sf",
+   "on": "desk",
+   "n": 0,
+   "lib": "ledger_books",
+   "dx": -0.35,
+   "dy": 0.0
+  }
+ ],
+ "finishes": [
+  {
+   "level": "ff",
+   "room": "living",
+   "wall": "home_light_cream",
+   "dado": "home_light_cream",
+   "dado_h": 0.1,
+   "skirting": "kota_stone"
+  },
+  {
+   "level": "ff",
+   "room": "kitchen",
+   "wall": "home_cream",
+   "dado": "home_tile_cream",
+   "dado_h": 1.5,
+   "skirting": "kota_stone"
+  },
+  {
+   "level": "sf",
+   "room": "bed1",
+   "wall": "home_beige",
+   "dado": "home_beige",
+   "dado_h": 0.1,
+   "skirting": "kota_stone"
+  },
+  {
+   "level": "sf",
+   "room": "bed2",
+   "wall": "home_stone",
+   "dado": "home_stone",
+   "dado_h": 0.1,
+   "skirting": "kota_stone"
+  }
+ ]
+}

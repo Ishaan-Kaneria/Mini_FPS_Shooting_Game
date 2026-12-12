@@ -1,0 +1,107 @@
+{
+  "purpose": "Untextured architectural game prototype for approval, not a construction design.",
+  "footprint_metres": [
+    24,
+    18
+  ],
+  "occupied_levels": 4,
+  "shops": 4,
+  "apartments_per_upper_level": 4,
+  "upper_levels": 3,
+  "animation_frames": 409,
+  "animation_fps": 12,
+  "central_corridor_width_metres": 2.2,
+  "rear_cross_corridor_clear_width_metres": 1.55,
+  "stairs": [
+    {
+      "level": 0,
+      "rise": 4.2,
+      "risers": 24,
+      "riser": 0.175,
+      "tread": 0.28,
+      "flight_width": 2.175,
+      "tread_mesh_width": 2.3,
+      "opening": [
+        -2.4,
+        2.4,
+        11.1,
+        16.4
+      ]
+    },
+    {
+      "level": 1,
+      "rise": 3.2,
+      "risers": 20,
+      "riser": 0.16,
+      "tread": 0.336,
+      "flight_width": 2.175,
+      "tread_mesh_width": 2.3,
+      "opening": [
+        -2.4,
+        2.4,
+        11.1,
+        16.4
+      ]
+    },
+    {
+      "level": 2,
+      "rise": 3.2,
+      "risers": 20,
+      "riser": 0.16,
+      "tread": 0.336,
+      "flight_width": 2.175,
+      "tread_mesh_width": 2.3,
+      "opening": [
+        -2.4,
+        2.4,
+        11.1,
+        16.4
+      ]
+    },
+    {
+      "level": 3,
+      "rise": 3.2,
+      "risers": 20,
+      "riser": 0.16,
+      "tread": 0.336,
+      "flight_width": 2.175,
+      "tread_mesh_width": 2.3,
+      "opening": [
+        -2.4,
+        2.4,
+        11.1,
+        16.4
+      ]
+    }
+  ],
+  "source_reference_objects": 40,
+  "revision": 2,
+  "reference_features": [
+    "Broad corner balconies with solid aprons and horizontal rails",
+    "Window surrounds, sills and lintel hoods",
+    "Shop piers, capitals and entry surround",
+    "Floor bands, roof coping and parapet piers",
+    "Neutral white clay presentation"
+  ],
+  "notes": [
+    "Original Unity copy is in a hidden collection, including source geometry rather than regenerated geometry.",
+    "Shopfront openings have full-height partitions, back rooms and solid floor slabs overhead.",
+    "Stair slab openings are retained at every upper level and the roof.",
+    "Only neutral clay materials are used. Fixtures are blockout furnishings.",
+    "Unity collision, navigation and lighting integration follow approval."
+  ],
+  "camera_eye_intersections": [],
+  "coverage_audit": {
+    "method": "Vertical BVH rays against actual world-space slab faces; horizontal partition rays.",
+    "grid_spacing_metres": 0.25,
+    "floor_probes": 32800,
+    "ceiling_probes": 25888,
+    "stairwell_roof_probes": 360,
+    "shop_partition_probes": 416,
+    "failures": [],
+    "intentional_openings": "Only the enclosed stair shaft is excluded from flat floor/ceiling coverage.",
+    "outdoor_roof": "Terrace has a floor; an outdoor terrace is intentionally uncovered.",
+    "negative_control_missing_slab_detected": true,
+    "limits": "Sampled mesh coverage. Does not replace Unity character/collider/NavMesh tests."
+  }
+}

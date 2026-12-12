@@ -1,0 +1,3608 @@
+{
+ "name": "Kesar Arcade Block (home: Arcade flats: the Mehtas (first floor west) and a newer flat (second floor east))",
+ "short": "E",
+ "phase": 2,
+ "version": "v1 Phase 2 (detailed layout; Phase 1 approved 2026-12-08)",
+ "units": "metres; x across the plot, y away from the street (street toward -y), z up; origin = front boundary centre at ground",
+ "plot": [
+  -10.0,
+  0.0,
+  10.0,
+  16.0
+ ],
+ "heights": {
+  "plinth": 0.45,
+  "slab": 0.15,
+  "parapet": 1.15,
+  "lintel": 2.1,
+  "window_sill": 0.9,
+  "mumty_clear": 2.4,
+  "water_tank": 1.2,
+  "shop_storey": 3.6,
+  "home_storey": 3.0,
+  "shutter_head": 2.7
+ },
+ "walls": {
+  "external": 0.23,
+  "internal": 0.115
+ },
+ "player": {
+  "height": 1.63,
+  "radius": 0.3,
+  "step": 0.35,
+  "eye": 1.48,
+  "jump": 1.5,
+  "max_jumps": 2,
+  "note": "PlayerMotor: jumpHeight 1.5 (apex rise of the feet), maxJumps 2 (a double jump reaches about 3.0 m), fallDamage off by default."
+ },
+ "npc_agent": {
+  "height": 2.0,
+  "radius": 0.3
+ },
+ "navigation": {
+  "resident": {
+   "radius": 0.3,
+   "height": 2.0,
+   "note": "prototype agent type, not in ProjectSettings until approved"
+  },
+  "humanoid": {
+   "radius": 0.5,
+   "height": 2.0,
+   "note": "ProjectSettings/NavMeshAreas.asset agent type 0, today"
+  }
+ },
+ "barriers": {
+  "parapet": 1.15,
+  "rail": 1.15,
+  "verandah_balustrade": 0.9,
+  "fence_solid": 0.9,
+  "fence_total": 1.5,
+  "side_rear_wall": 1.8,
+  "note": "Real heights only (no invisible guard colliders, Ishaan 2026-12-08). Parapets and rails 1.15 m with perforations at most 0.15 m (CGDCR 2017 Part III 13.1.11); compound 1.5 m road side, 1.8 m elsewhere (Table 13.1); gates never open onto the road (13.1.1). Jumpability per barrier is in REPORTS/phase2_checks.md."
+ },
+ "code_class": "DW3+M1",
+ "purpose": "A G+2 block on the main bazaar: four shops behind a public arcade, a residents' lobby and common stair, two two-bedroom flats per floor and a shared roof terrace, with a service yard on the back lane. The arcade and its steps stay inside the plot so the 2.0 m footway is never blocked (Ishaan 2026-12-08).",
+ "district": "Spice Arcade (main bazaar by the Old Stepwell)",
+ "frontage": {
+  "street": "south (-y)",
+  "party_walls": [
+   "west x=-10",
+   "east x=+10"
+  ],
+  "back_lane": "north (+y)",
+  "note": "Built to repeat along the bazaar: no windows on the party walls."
+ },
+ "explore": "Arcade, shops A and B (open, furnished), shops C and D (shutters down), lobby, stair, every landing and common balcony, one flat per floor open (first floor west, second floor east), the roof, the yard.",
+ "level_z": {
+  "site": 0.0,
+  "gf": 0.45,
+  "ff": 4.05,
+  "sf": 7.05,
+  "roof": 10.05
+ },
+ "levels": [
+  {
+   "id": "site",
+   "name": "Site (street level)",
+   "z": 0.0,
+   "rooms": [
+    {
+     "id": "carriageway",
+     "label": "Bazaar street (carriageway)",
+     "rect": [
+      -13,
+      -7,
+      13,
+      -2.0
+     ],
+     "kind": "street"
+    },
+    {
+     "id": "footway",
+     "label": "Footway 2.0 (kept clear)",
+     "rect": [
+      -13,
+      -2.0,
+      13,
+      0.0
+     ],
+     "kind": "paving"
+    },
+    {
+     "id": "front_steps",
+     "label": "3 steps 0.15 along the arcade",
+     "rect": [
+      -10.0,
+      0.0,
+      10.0,
+      0.8
+     ],
+     "kind": "paving",
+     "stepped": true
+    },
+    {
+     "id": "yard",
+     "label": "Service yard: goods, meters, bins, battery",
+     "rect": [
+      -10.0,
+      10.4,
+      10.0,
+      16.0
+     ],
+     "kind": "paving"
+    },
+    {
+     "id": "back_lane",
+     "label": "Service lane 4.0",
+     "rect": [
+      -13,
+      16.0,
+      13,
+      20.0
+     ],
+     "kind": "street"
+    },
+    {
+     "id": "yard_s0",
+     "label": "",
+     "rect": [
+      -10.0,
+      9.6,
+      -8.475,
+      10.4
+     ],
+     "kind": "paving"
+    },
+    {
+     "id": "yard_s1",
+     "label": "",
+     "rect": [
+      -7.175,
+      9.6,
+      -4.125,
+      10.4
+     ],
+     "kind": "paving"
+    },
+    {
+     "id": "yard_s2",
+     "label": "",
+     "rect": [
+      -2.825,
+      9.6,
+      2.825,
+      10.4
+     ],
+     "kind": "paving"
+    },
+    {
+     "id": "yard_s3",
+     "label": "",
+     "rect": [
+      4.125,
+      9.6,
+      7.175,
+      10.4
+     ],
+     "kind": "paving"
+    },
+    {
+     "id": "yard_s4",
+     "label": "",
+     "rect": [
+      8.475,
+      9.6,
+      10.0,
+      10.4
+     ],
+     "kind": "paving"
+    },
+    {
+     "id": "shopA_steps",
+     "label": "",
+     "rect": [
+      -8.475,
+      9.6,
+      -7.175,
+      10.4
+     ],
+     "kind": "paving",
+     "stepped": true
+    },
+    {
+     "id": "shopB_steps",
+     "label": "",
+     "rect": [
+      -4.125,
+      9.6,
+      -2.825,
+      10.4
+     ],
+     "kind": "paving",
+     "stepped": true
+    },
+    {
+     "id": "shopC_steps",
+     "label": "",
+     "rect": [
+      2.825,
+      9.6,
+      4.125,
+      10.4
+     ],
+     "kind": "paving",
+     "stepped": true
+    },
+    {
+     "id": "shopD_steps",
+     "label": "",
+     "rect": [
+      7.175,
+      9.6,
+      8.475,
+      10.4
+     ],
+     "kind": "paving",
+     "stepped": true
+    }
+   ],
+   "openings": [
+    {
+     "a": "carriageway",
+     "b": "footway",
+     "at": [
+      0,
+      -2.0
+     ],
+     "w": 26.0,
+     "dir": "x",
+     "kind": "open"
+    },
+    {
+     "a": "footway",
+     "b": "front_steps",
+     "at": [
+      0,
+      0.0
+     ],
+     "w": 20.0,
+     "dir": "x",
+     "kind": "open"
+    },
+    {
+     "a": "back_lane",
+     "b": "yard",
+     "at": [
+      6.0,
+      16.0
+     ],
+     "w": 3.0,
+     "dir": "x",
+     "kind": "gate",
+     "label": "Service gate 3.0 (opens into the yard)",
+     "leaves": 2,
+     "swing": "b",
+     "head": null
+    },
+    {
+     "a": "yard",
+     "b": "shopA_steps",
+     "at": [
+      -7.825,
+      10.4
+     ],
+     "w": 1.3,
+     "dir": "x",
+     "kind": "open"
+    },
+    {
+     "a": "yard",
+     "b": "shopB_steps",
+     "at": [
+      -3.475,
+      10.4
+     ],
+     "w": 1.3,
+     "dir": "x",
+     "kind": "open"
+    },
+    {
+     "a": "yard",
+     "b": "shopC_steps",
+     "at": [
+      3.475,
+      10.4
+     ],
+     "w": 1.3,
+     "dir": "x",
+     "kind": "open"
+    },
+    {
+     "a": "yard",
+     "b": "shopD_steps",
+     "at": [
+      7.825,
+      10.4
+     ],
+     "w": 1.3,
+     "dir": "x",
+     "kind": "open"
+    }
+   ],
+   "windows": [],
+   "furniture": [
+    {
+     "type": "bins",
+     "at": [
+      -9.3,
+      15.4
+     ],
+     "rot": 180
+    },
+    {
+     "type": "bins",
+     "at": [
+      -8.1,
+      15.4
+     ],
+     "rot": 180
+    },
+    {
+     "type": "handcart",
+     "at": [
+      -5.0,
+      13.0
+     ],
+     "rot": 90
+    },
+    {
+     "type": "meter_board",
+     "at": [
+      -9.86,
+      12.0
+     ],
+     "rot": 270,
+     "z": 1.0
+    },
+    {
+     "type": "meter_board",
+     "at": [
+      -9.86,
+      13.0
+     ],
+     "rot": 270,
+     "z": 1.0
+    },
+    {
+     "type": "solar_rack",
+     "at": [
+      8.6,
+      11.2
+     ],
+     "rot": 0,
+     "note": "battery cabinet + inverter"
+    },
+    {
+     "type": "bicycle",
+     "at": [
+      3.0,
+      15.4
+     ],
+     "rot": 0
+    },
+    {
+     "type": "tap_stand",
+     "at": [
+      -1.0,
+      15.7
+     ],
+     "rot": 180
+    },
+    {
+     "type": "tactile_strip",
+     "at": [
+      0.0,
+      -1.0
+     ],
+     "rot": 90
+    }
+   ]
+  },
+  {
+   "id": "gf",
+   "name": "Ground floor: arcade + shops (+0.45, storey 3.6)",
+   "z": 0.45,
+   "rooms": [
+    {
+     "id": "arcade",
+     "label": "Public arcade 2.4 (colonnade)",
+     "rect": [
+      -10.0,
+      0.8,
+      10.0,
+      3.2
+     ],
+     "kind": "covered",
+     "edge": "open"
+    },
+    {
+     "id": "lobby",
+     "label": "Residents lobby",
+     "rect": [
+      -1.3,
+      3.2,
+      1.3,
+      5.4
+     ],
+     "kind": "circulation"
+    },
+    {
+     "id": "stair",
+     "label": "Common stair",
+     "rect": [
+      -1.3,
+      5.4,
+      1.3,
+      9.6
+     ],
+     "kind": "stair"
+    },
+    {
+     "id": "shopA",
+     "label": "Shop A: kirana",
+     "rect": [
+      -10.0,
+      3.2,
+      -5.65,
+      9.6
+     ],
+     "kind": "room",
+     "use": "shop"
+    },
+    {
+     "id": "shopB",
+     "label": "Shop B: cloth",
+     "rect": [
+      -5.65,
+      3.2,
+      -1.3,
+      9.6
+     ],
+     "kind": "room",
+     "use": "shop"
+    },
+    {
+     "id": "shopC",
+     "label": "Shop C (shutter down)",
+     "rect": [
+      1.3,
+      3.2,
+      5.65,
+      9.6
+     ],
+     "kind": "room",
+     "use": "shop"
+    },
+    {
+     "id": "shopD",
+     "label": "Shop D (shutter down)",
+     "rect": [
+      5.65,
+      3.2,
+      10.0,
+      9.6
+     ],
+     "kind": "room",
+     "use": "shop"
+    }
+   ],
+   "openings": [
+    {
+     "a": "front_steps",
+     "b": "arcade",
+     "at": [
+      0,
+      0.8
+     ],
+     "w": 20.0,
+     "dir": "x",
+     "kind": "steps",
+     "level_a": "site"
+    },
+    {
+     "a": "arcade",
+     "b": "lobby",
+     "at": [
+      0,
+      3.2
+     ],
+     "w": 1.2,
+     "dir": "x",
+     "kind": "door",
+     "label": "Lobby door 1.2 (two leaves)",
+     "leaves": 2,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min"
+    },
+    {
+     "a": "lobby",
+     "b": "stair",
+     "at": [
+      0.65,
+      5.4
+     ],
+     "w": 1.1,
+     "dir": "x",
+     "kind": "open",
+     "label": "Stair foot",
+     "head": 2.1
+    },
+    {
+     "a": "arcade",
+     "b": "shopA",
+     "at": [
+      -7.825,
+      3.2
+     ],
+     "w": 3.4,
+     "dir": "x",
+     "kind": "shutter",
+     "label": "Shutter 3.4 (rolled up)",
+     "head": 2.7
+    },
+    {
+     "a": "shopA",
+     "b": "shopA_steps",
+     "at": [
+      -7.825,
+      9.6
+     ],
+     "w": 1.0,
+     "dir": "x",
+     "kind": "door",
+     "label": "Goods door 1.0",
+     "leaves": 1,
+     "swing": "a",
+     "head": 2.1,
+     "hinge": "min",
+     "level_a": "site",
+     "normally_shut": [
+      false
+     ]
+    },
+    {
+     "a": "arcade",
+     "b": "shopB",
+     "at": [
+      -3.475,
+      3.2
+     ],
+     "w": 3.4,
+     "dir": "x",
+     "kind": "shutter",
+     "head": 2.7
+    },
+    {
+     "a": "shopB",
+     "b": "shopB_steps",
+     "at": [
+      -3.475,
+      9.6
+     ],
+     "w": 1.0,
+     "dir": "x",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "a",
+     "head": 2.1,
+     "hinge": "min",
+     "level_a": "site",
+     "normally_shut": [
+      false
+     ]
+    },
+    {
+     "a": "arcade",
+     "b": "shopC",
+     "at": [
+      3.475,
+      3.2
+     ],
+     "w": 3.4,
+     "dir": "x",
+     "kind": "shutter",
+     "label": "Shutter 3.4 (down: closed shop)",
+     "head": 2.7,
+     "down": true
+    },
+    {
+     "a": "shopC",
+     "b": "shopC_steps",
+     "at": [
+      3.475,
+      9.6
+     ],
+     "w": 1.0,
+     "dir": "x",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min",
+     "level_a": "site",
+     "normally_shut": [
+      true
+     ]
+    },
+    {
+     "a": "arcade",
+     "b": "shopD",
+     "at": [
+      7.825,
+      3.2
+     ],
+     "w": 3.4,
+     "dir": "x",
+     "kind": "shutter",
+     "head": 2.7,
+     "down": true
+    },
+    {
+     "a": "shopD",
+     "b": "shopD_steps",
+     "at": [
+      7.825,
+      9.6
+     ],
+     "w": 1.0,
+     "dir": "x",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "a",
+     "head": 2.1,
+     "hinge": "min",
+     "level_a": "site",
+     "normally_shut": [
+      true
+     ]
+    }
+   ],
+   "windows": [
+    {
+     "at": [
+      -9.225,
+      9.6
+     ],
+     "dir": "x",
+     "w": 0.9,
+     "sill": 1.8,
+     "head": 2.4,
+     "kind": "vent"
+    },
+    {
+     "at": [
+      -4.875,
+      9.6
+     ],
+     "dir": "x",
+     "w": 0.9,
+     "sill": 1.8,
+     "head": 2.4,
+     "kind": "vent"
+    },
+    {
+     "at": [
+      4.875,
+      9.6
+     ],
+     "dir": "x",
+     "w": 0.9,
+     "sill": 1.8,
+     "head": 2.4,
+     "kind": "vent"
+    },
+    {
+     "at": [
+      9.225,
+      9.6
+     ],
+     "dir": "x",
+     "w": 0.9,
+     "sill": 1.8,
+     "head": 2.4,
+     "kind": "vent"
+    }
+   ],
+   "furniture": [
+    {
+     "type": "column",
+     "at": [
+      -9.8,
+      1.0
+     ],
+     "rot": 0
+    },
+    {
+     "type": "column",
+     "at": [
+      -5.65,
+      1.0
+     ],
+     "rot": 0
+    },
+    {
+     "type": "column",
+     "at": [
+      -1.3,
+      1.0
+     ],
+     "rot": 0
+    },
+    {
+     "type": "column",
+     "at": [
+      1.3,
+      1.0
+     ],
+     "rot": 0
+    },
+    {
+     "type": "column",
+     "at": [
+      5.65,
+      1.0
+     ],
+     "rot": 0
+    },
+    {
+     "type": "column",
+     "at": [
+      9.8,
+      1.0
+     ],
+     "rot": 0
+    },
+    {
+     "type": "sign_board",
+     "at": [
+      -7.825,
+      3.03
+     ],
+     "rot": 0,
+     "z": 2.8,
+     "lib": "sign_board_shop",
+     "lib_params": {
+      "cell_name": "sign_kirana_b",
+      "variant": 0
+     }
+    },
+    {
+     "type": "sign_board",
+     "at": [
+      -3.475,
+      3.03
+     ],
+     "rot": 0,
+     "z": 2.8,
+     "lib": "sign_board_shop",
+     "lib_params": {
+      "cell_name": "sign_cloth",
+      "variant": 1
+     }
+    },
+    {
+     "type": "sign_board",
+     "at": [
+      3.475,
+      3.03
+     ],
+     "rot": 0,
+     "z": 2.8,
+     "lib": "sign_board_shop",
+     "lib_params": {
+      "cell_name": "sign_closed",
+      "variant": 2
+     }
+    },
+    {
+     "type": "sign_board",
+     "at": [
+      7.825,
+      3.03
+     ],
+     "rot": 0,
+     "z": 2.8,
+     "lib": "sign_board_shop",
+     "lib_params": {
+      "cell_name": "sign_closed",
+      "variant": 3
+     }
+    },
+    {
+     "type": "shop_counter",
+     "at": [
+      -6.9,
+      4.2
+     ],
+     "rot": 180,
+     "lib": "shop_counter_a",
+     "lib_params": {}
+    },
+    {
+     "type": "gaddi",
+     "at": [
+      -6.9,
+      5.05
+     ],
+     "rot": 0
+    },
+    {
+     "type": "spice_display",
+     "at": [
+      -9.4,
+      3.95
+     ],
+     "rot": 90
+    },
+    {
+     "type": "kirana_rack",
+     "at": [
+      -9.63,
+      6.6
+     ],
+     "rot": 90,
+     "lib": "kirana_rack",
+     "lib_params": {}
+    },
+    {
+     "type": "kirana_rack",
+     "at": [
+      -6.0,
+      6.8
+     ],
+     "rot": 270,
+     "lib": "kirana_rack",
+     "lib_params": {}
+    },
+    {
+     "type": "sack_open",
+     "at": [
+      -8.2,
+      4.4
+     ],
+     "rot": 0,
+     "lib": "sack_open",
+     "lib_params": {}
+    },
+    {
+     "type": "sack_open",
+     "at": [
+      -8.75,
+      4.4
+     ],
+     "rot": 0,
+     "lib": "sack_open",
+     "lib_params": {}
+    },
+    {
+     "type": "sack_stack",
+     "at": [
+      -9.2,
+      8.2
+     ],
+     "rot": 0
+    },
+    {
+     "type": "visi_cooler",
+     "at": [
+      -6.0,
+      8.7
+     ],
+     "rot": 270,
+     "lib": "visi_cooler",
+     "lib_params": {}
+    },
+    {
+     "type": "shelves",
+     "at": [
+      -9.3,
+      9.25
+     ],
+     "rot": 180,
+     "lib": "store_rack_steel",
+     "lib_params": {}
+    },
+    {
+     "type": "cloth_rack",
+     "at": [
+      -5.36,
+      6.4
+     ],
+     "rot": 90,
+     "lib": "cloth_rack",
+     "lib_params": {}
+    },
+    {
+     "type": "cloth_rack",
+     "at": [
+      -1.65,
+      6.4
+     ],
+     "rot": 270,
+     "lib": "cloth_rack",
+     "lib_params": {}
+    },
+    {
+     "type": "gaddi",
+     "at": [
+      -3.5,
+      7.2
+     ],
+     "rot": 0
+    },
+    {
+     "type": "shop_counter",
+     "at": [
+      -3.5,
+      6.0
+     ],
+     "rot": 180,
+     "lib": "shop_counter_a",
+     "lib_params": {}
+    },
+    {
+     "type": "garment_rail",
+     "at": [
+      -4.6,
+      8.6
+     ],
+     "rot": 90,
+     "lib": "garment_rail",
+     "lib_params": {}
+    },
+    {
+     "type": "stool",
+     "at": [
+      -3.5,
+      5.2
+     ],
+     "rot": 0,
+     "lib": "stool_plastic",
+     "lib_params": {}
+    },
+    {
+     "type": "meter_board",
+     "at": [
+      -1.16,
+      4.6
+     ],
+     "rot": 90,
+     "z": 1.1
+    },
+    {
+     "type": "voice_box",
+     "at": [
+      0.9,
+      3.0
+     ],
+     "rot": 0,
+     "z": 1.2
+    }
+   ]
+  },
+  {
+   "id": "ff",
+   "name": "First floor: flats (+4.05)",
+   "z": 4.05,
+   "rooms": [
+    {
+     "id": "land_ff",
+     "label": "Landing",
+     "rect": [
+      -1.3,
+      3.2,
+      1.3,
+      5.4
+     ],
+     "kind": "circulation"
+    },
+    {
+     "id": "stair_ff",
+     "label": "Stair",
+     "rect": [
+      -1.3,
+      5.4,
+      1.3,
+      9.6
+     ],
+     "kind": "stair"
+    },
+    {
+     "id": "win_ff",
+     "label": "Common balcony",
+     "rect": [
+      -1.3,
+      0.8,
+      1.3,
+      3.2
+     ],
+     "kind": "covered"
+    },
+    {
+     "id": "ff_w_balc",
+     "label": "Balcony (parapet 1.15)",
+     "rect": [
+      -10,
+      0.8,
+      -1.3,
+      3.2
+     ],
+     "kind": "covered"
+    },
+    {
+     "id": "ff_w_living",
+     "label": "Living + dining",
+     "rect": [
+      -6.4,
+      3.2,
+      -1.3,
+      6.6
+     ],
+     "kind": "room",
+     "use": "habitable"
+    },
+    {
+     "id": "ff_w_bed1",
+     "label": "Bedroom 1",
+     "rect": [
+      -10,
+      3.2,
+      -6.4,
+      6.6
+     ],
+     "kind": "room",
+     "use": "habitable"
+    },
+    {
+     "id": "ff_w_kitchen",
+     "label": "Kitchen",
+     "rect": [
+      -3.6,
+      6.6,
+      -1.3,
+      9.6
+     ],
+     "kind": "room",
+     "use": "kitchen"
+    },
+    {
+     "id": "ff_w_bath",
+     "label": "Bath",
+     "rect": [
+      -5.2,
+      6.6,
+      -3.6,
+      9.6
+     ],
+     "kind": "wet"
+    },
+    {
+     "id": "ff_w_lob",
+     "label": "Lobby",
+     "rect": [
+      -6.4,
+      6.6,
+      -5.2,
+      9.6
+     ],
+     "kind": "circulation"
+    },
+    {
+     "id": "ff_w_bed2",
+     "label": "Bedroom 2",
+     "rect": [
+      -10,
+      6.6,
+      -6.4,
+      9.6
+     ],
+     "kind": "room",
+     "use": "habitable"
+    },
+    {
+     "id": "ff_e_balc",
+     "label": "Balcony (parapet 1.15)",
+     "rect": [
+      1.3,
+      0.8,
+      10,
+      3.2
+     ],
+     "kind": "covered"
+    },
+    {
+     "id": "ff_e_living",
+     "label": "Living + dining",
+     "rect": [
+      1.3,
+      3.2,
+      6.4,
+      6.6
+     ],
+     "kind": "room",
+     "use": "habitable"
+    },
+    {
+     "id": "ff_e_bed1",
+     "label": "Bedroom 1",
+     "rect": [
+      6.4,
+      3.2,
+      10,
+      6.6
+     ],
+     "kind": "room",
+     "use": "habitable"
+    },
+    {
+     "id": "ff_e_kitchen",
+     "label": "Kitchen",
+     "rect": [
+      1.3,
+      6.6,
+      3.6,
+      9.6
+     ],
+     "kind": "room",
+     "use": "kitchen"
+    },
+    {
+     "id": "ff_e_bath",
+     "label": "Bath",
+     "rect": [
+      3.6,
+      6.6,
+      5.2,
+      9.6
+     ],
+     "kind": "wet"
+    },
+    {
+     "id": "ff_e_lob",
+     "label": "Lobby",
+     "rect": [
+      5.2,
+      6.6,
+      6.4,
+      9.6
+     ],
+     "kind": "circulation"
+    },
+    {
+     "id": "ff_e_bed2",
+     "label": "Bedroom 2",
+     "rect": [
+      6.4,
+      6.6,
+      10,
+      9.6
+     ],
+     "kind": "room",
+     "use": "habitable"
+    }
+   ],
+   "openings": [
+    {
+     "a": "stair",
+     "b": "stair_ff",
+     "at": [
+      0,
+      7.5
+     ],
+     "w": 2.6,
+     "dir": "x",
+     "kind": "stairlink",
+     "level_a": "gf"
+    },
+    {
+     "a": "stair_ff",
+     "b": "land_ff",
+     "at": [
+      0,
+      5.4
+     ],
+     "w": 2.6,
+     "dir": "x",
+     "kind": "open"
+    },
+    {
+     "a": "land_ff",
+     "b": "win_ff",
+     "at": [
+      0,
+      3.2
+     ],
+     "w": 1.2,
+     "dir": "x",
+     "kind": "open",
+     "head": 2.1
+    },
+    {
+     "a": "land_ff",
+     "b": "ff_w_living",
+     "at": [
+      -1.3,
+      4.3
+     ],
+     "w": 1.0,
+     "dir": "y",
+     "kind": "door",
+     "label": "Flat door 1.0",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min",
+     "normally_shut": [
+      false
+     ]
+    },
+    {
+     "a": "ff_w_living",
+     "b": "ff_w_balc",
+     "at": [
+      -3.8,
+      3.2
+     ],
+     "w": 1.2,
+     "dir": "x",
+     "kind": "door",
+     "leaves": 2,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min"
+    },
+    {
+     "a": "ff_w_living",
+     "b": "ff_w_bed1",
+     "at": [
+      -6.4,
+      6.0
+     ],
+     "w": 0.9,
+     "dir": "y",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "max"
+    },
+    {
+     "a": "ff_w_living",
+     "b": "ff_w_kitchen",
+     "at": [
+      -2.45,
+      6.6
+     ],
+     "w": 1.2,
+     "dir": "x",
+     "kind": "open",
+     "head": 2.1
+    },
+    {
+     "a": "ff_w_living",
+     "b": "ff_w_lob",
+     "at": [
+      -5.8,
+      6.6
+     ],
+     "w": 1.0,
+     "dir": "x",
+     "kind": "open",
+     "head": 2.1
+    },
+    {
+     "a": "ff_w_lob",
+     "b": "ff_w_bath",
+     "at": [
+      -5.2,
+      7.6
+     ],
+     "w": 0.8,
+     "dir": "y",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min"
+    },
+    {
+     "a": "ff_w_lob",
+     "b": "ff_w_bed2",
+     "at": [
+      -6.4,
+      7.2
+     ],
+     "w": 0.9,
+     "dir": "y",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min"
+    },
+    {
+     "a": "land_ff",
+     "b": "ff_e_living",
+     "at": [
+      1.3,
+      4.3
+     ],
+     "w": 1.0,
+     "dir": "y",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min",
+     "normally_shut": [
+      true
+     ]
+    },
+    {
+     "a": "ff_e_living",
+     "b": "ff_e_balc",
+     "at": [
+      3.8,
+      3.2
+     ],
+     "w": 1.2,
+     "dir": "x",
+     "kind": "door",
+     "leaves": 2,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min"
+    },
+    {
+     "a": "ff_e_living",
+     "b": "ff_e_bed1",
+     "at": [
+      6.4,
+      6.0
+     ],
+     "w": 0.9,
+     "dir": "y",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "max"
+    },
+    {
+     "a": "ff_e_living",
+     "b": "ff_e_kitchen",
+     "at": [
+      2.45,
+      6.6
+     ],
+     "w": 1.2,
+     "dir": "x",
+     "kind": "open",
+     "head": 2.1
+    },
+    {
+     "a": "ff_e_living",
+     "b": "ff_e_lob",
+     "at": [
+      5.8,
+      6.6
+     ],
+     "w": 1.0,
+     "dir": "x",
+     "kind": "open",
+     "head": 2.1
+    },
+    {
+     "a": "ff_e_lob",
+     "b": "ff_e_bath",
+     "at": [
+      5.2,
+      7.6
+     ],
+     "w": 0.8,
+     "dir": "y",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min"
+    },
+    {
+     "a": "ff_e_lob",
+     "b": "ff_e_bed2",
+     "at": [
+      6.4,
+      7.2
+     ],
+     "w": 0.9,
+     "dir": "y",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min"
+    }
+   ],
+   "windows": [
+    {
+     "at": [
+      -8.2,
+      3.2
+     ],
+     "dir": "x",
+     "w": 1.5,
+     "sill": 0.9,
+     "head": 2.1,
+     "kind": "window"
+    },
+    {
+     "at": [
+      -2.45,
+      9.6
+     ],
+     "dir": "x",
+     "w": 1.2,
+     "sill": 1.05,
+     "head": 2.1,
+     "kind": "window"
+    },
+    {
+     "at": [
+      -4.4,
+      9.6
+     ],
+     "dir": "x",
+     "w": 0.6,
+     "sill": 1.5,
+     "head": 2.1,
+     "kind": "vent"
+    },
+    {
+     "at": [
+      -8.2,
+      9.6
+     ],
+     "dir": "x",
+     "w": 1.5,
+     "sill": 0.9,
+     "head": 2.1,
+     "kind": "window"
+    },
+    {
+     "at": [
+      8.2,
+      3.2
+     ],
+     "dir": "x",
+     "w": 1.5,
+     "sill": 0.9,
+     "head": 2.1,
+     "kind": "window"
+    },
+    {
+     "at": [
+      2.45,
+      9.6
+     ],
+     "dir": "x",
+     "w": 1.2,
+     "sill": 1.05,
+     "head": 2.1,
+     "kind": "window"
+    },
+    {
+     "at": [
+      4.4,
+      9.6
+     ],
+     "dir": "x",
+     "w": 0.6,
+     "sill": 1.5,
+     "head": 2.1,
+     "kind": "vent"
+    },
+    {
+     "at": [
+      8.2,
+      9.6
+     ],
+     "dir": "x",
+     "w": 1.5,
+     "sill": 0.9,
+     "head": 2.1,
+     "kind": "window"
+    }
+   ],
+   "furniture": [
+    {
+     "type": "planter",
+     "at": [
+      0.0,
+      1.2
+     ],
+     "rot": 0,
+     "lib": "planter_pot",
+     "lib_params": {
+      "kind": "terracotta"
+     }
+    },
+    {
+     "type": "sofa3",
+     "at": [
+      -5.9,
+      4.3
+     ],
+     "rot": 90,
+     "lib": "sofa_3seat",
+     "lib_params": {
+      "wood": "sheesham_honey",
+      "fabric": "cotton_mustard",
+      "wear": 0.25,
+      "width": 2.0,
+      "depth": 0.85
+     }
+    },
+    {
+     "type": "coffee_table",
+     "at": [
+      -4.95,
+      4.3
+     ],
+     "rot": 90,
+     "lib": "coffee_table",
+     "lib_params": {
+      "wood": "sheesham_honey",
+      "wear": 0.25
+     }
+    },
+    {
+     "type": "wall_screen",
+     "at": [
+      -1.4,
+      5.6
+     ],
+     "rot": 270,
+     "z": 1.0,
+     "lib": "tv_wall",
+     "lib_params": {}
+    },
+    {
+     "type": "outdoor_table",
+     "at": [
+      -3.0,
+      5.7
+     ],
+     "rot": 0,
+     "lib": "table_garden_round",
+     "lib_params": {
+      "colour": "plastic_white"
+     }
+    },
+    {
+     "type": "chair",
+     "at": [
+      -2.45,
+      5.7
+     ],
+     "rot": 270,
+     "lib": "dining_chair",
+     "lib_params": {
+      "wood": "sheesham_honey",
+      "fabric": "cotton_beige",
+      "wear": 0.25
+     }
+    },
+    {
+     "type": "chair",
+     "at": [
+      -3.55,
+      5.7
+     ],
+     "rot": 90,
+     "lib": "dining_chair",
+     "lib_params": {
+      "wood": "sheesham_honey",
+      "fabric": "cotton_beige",
+      "wear": 0.25
+     }
+    },
+    {
+     "type": "counter_n",
+     "at": [
+      -2.45,
+      9.18
+     ],
+     "rot": 0,
+     "lib": "kitchen_platform_a",
+     "lib_params": {
+      "sink": true,
+      "width": 2.14
+     }
+    },
+    {
+     "type": "fridge",
+     "at": [
+      -3.18,
+      8.2
+     ],
+     "rot": 90,
+     "lib": "fridge_single",
+     "lib_params": {}
+    },
+    {
+     "type": "wc",
+     "at": [
+      -4.4,
+      9.12
+     ],
+     "rot": 0,
+     "lib": "wc_western",
+     "lib_params": {}
+    },
+    {
+     "type": "basin",
+     "at": [
+      -3.9,
+      7.2
+     ],
+     "rot": 270,
+     "lib": "basin_mirror_a",
+     "lib_params": {}
+    },
+    {
+     "type": "shower",
+     "at": [
+      -4.65,
+      7.1
+     ],
+     "rot": 0,
+     "lib": "shower_set_a",
+     "lib_params": {}
+    },
+    {
+     "type": "bed_double",
+     "at": [
+      -8.85,
+      4.19
+     ],
+     "rot": 90,
+     "lib": "bed_double",
+     "lib_params": {
+      "wood": "sheesham_teak",
+      "sheet": "jaipuri_red",
+      "fabric": "cotton_maroon",
+      "wear": 0.25,
+      "width": 1.6,
+      "length": 2.0
+     }
+    },
+    {
+     "type": "almirah_steel",
+     "at": [
+      -8.6,
+      6.24
+     ],
+     "rot": 0,
+     "lib": "almirah_steel",
+     "lib_params": {
+      "finish": "almirah_grey"
+     }
+    },
+    {
+     "type": "nightstand",
+     "at": [
+      -7.2,
+      3.55
+     ],
+     "rot": 0,
+     "lib": "nightstand",
+     "lib_params": {
+      "wood": "sheesham_teak",
+      "wear": 0.25
+     }
+    },
+    {
+     "type": "bed_double",
+     "at": [
+      -8.85,
+      8.3
+     ],
+     "rot": 90,
+     "lib": "bed_double",
+     "lib_params": {
+      "wood": "sheesham_teak",
+      "sheet": "jaipuri_red",
+      "fabric": "cotton_maroon",
+      "wear": 0.25,
+      "width": 1.6,
+      "length": 2.0
+     }
+    },
+    {
+     "type": "desk",
+     "at": [
+      -7.1,
+      9.17
+     ],
+     "rot": 0,
+     "lib": "study_desk",
+     "lib_params": {
+      "wood": "mango_natural",
+      "wear": 0.25
+     }
+    },
+    {
+     "type": "chair",
+     "at": [
+      -7.1,
+      8.62
+     ],
+     "rot": 180,
+     "lib": "dining_chair",
+     "lib_params": {
+      "wood": "sheesham_honey",
+      "fabric": "cotton_beige",
+      "wear": 0.25
+     }
+    },
+    {
+     "type": "charpai",
+     "at": [
+      -6.0,
+      2.0
+     ],
+     "rot": 270,
+     "lib": "charpai",
+     "lib_params": {
+      "wood": "mango_natural",
+      "width": 0.9,
+      "length": 1.9
+     }
+    },
+    {
+     "type": "planter",
+     "at": [
+      -9.5,
+      1.2
+     ],
+     "rot": 0,
+     "lib": "planter_pot",
+     "lib_params": {
+      "kind": "terracotta"
+     }
+    },
+    {
+     "type": "clothes_line",
+     "at": [
+      -3.6,
+      1.2
+     ],
+     "rot": 0
+    },
+    {
+     "type": "ac_unit",
+     "at": [
+      -9.5,
+      2.9
+     ],
+     "rot": 0,
+     "z": 2.2
+    }
+   ]
+  },
+  {
+   "id": "sf",
+   "name": "Second floor: flats (+7.05)",
+   "z": 7.05,
+   "rooms": [
+    {
+     "id": "land_sf",
+     "label": "Landing",
+     "rect": [
+      -1.3,
+      3.2,
+      1.3,
+      5.4
+     ],
+     "kind": "circulation"
+    },
+    {
+     "id": "stair_sf",
+     "label": "Stair",
+     "rect": [
+      -1.3,
+      5.4,
+      1.3,
+      9.6
+     ],
+     "kind": "stair"
+    },
+    {
+     "id": "win_sf",
+     "label": "Common balcony",
+     "rect": [
+      -1.3,
+      0.8,
+      1.3,
+      3.2
+     ],
+     "kind": "covered"
+    },
+    {
+     "id": "sf_w_balc",
+     "label": "Balcony (parapet 1.15)",
+     "rect": [
+      -10,
+      0.8,
+      -1.3,
+      3.2
+     ],
+     "kind": "covered"
+    },
+    {
+     "id": "sf_w_living",
+     "label": "Living + dining",
+     "rect": [
+      -6.4,
+      3.2,
+      -1.3,
+      6.6
+     ],
+     "kind": "room",
+     "use": "habitable"
+    },
+    {
+     "id": "sf_w_bed1",
+     "label": "Bedroom 1",
+     "rect": [
+      -10,
+      3.2,
+      -6.4,
+      6.6
+     ],
+     "kind": "room",
+     "use": "habitable"
+    },
+    {
+     "id": "sf_w_kitchen",
+     "label": "Kitchen",
+     "rect": [
+      -3.6,
+      6.6,
+      -1.3,
+      9.6
+     ],
+     "kind": "room",
+     "use": "kitchen"
+    },
+    {
+     "id": "sf_w_bath",
+     "label": "Bath",
+     "rect": [
+      -5.2,
+      6.6,
+      -3.6,
+      9.6
+     ],
+     "kind": "wet"
+    },
+    {
+     "id": "sf_w_lob",
+     "label": "Lobby",
+     "rect": [
+      -6.4,
+      6.6,
+      -5.2,
+      9.6
+     ],
+     "kind": "circulation"
+    },
+    {
+     "id": "sf_w_bed2",
+     "label": "Bedroom 2",
+     "rect": [
+      -10,
+      6.6,
+      -6.4,
+      9.6
+     ],
+     "kind": "room",
+     "use": "habitable"
+    },
+    {
+     "id": "sf_e_balc",
+     "label": "Balcony (parapet 1.15)",
+     "rect": [
+      1.3,
+      0.8,
+      10,
+      3.2
+     ],
+     "kind": "covered"
+    },
+    {
+     "id": "sf_e_living",
+     "label": "Living + dining",
+     "rect": [
+      1.3,
+      3.2,
+      6.4,
+      6.6
+     ],
+     "kind": "room",
+     "use": "habitable"
+    },
+    {
+     "id": "sf_e_bed1",
+     "label": "Bedroom 1",
+     "rect": [
+      6.4,
+      3.2,
+      10,
+      6.6
+     ],
+     "kind": "room",
+     "use": "habitable"
+    },
+    {
+     "id": "sf_e_kitchen",
+     "label": "Kitchen",
+     "rect": [
+      1.3,
+      6.6,
+      3.6,
+      9.6
+     ],
+     "kind": "room",
+     "use": "kitchen"
+    },
+    {
+     "id": "sf_e_bath",
+     "label": "Bath",
+     "rect": [
+      3.6,
+      6.6,
+      5.2,
+      9.6
+     ],
+     "kind": "wet"
+    },
+    {
+     "id": "sf_e_lob",
+     "label": "Lobby",
+     "rect": [
+      5.2,
+      6.6,
+      6.4,
+      9.6
+     ],
+     "kind": "circulation"
+    },
+    {
+     "id": "sf_e_bed2",
+     "label": "Bedroom 2",
+     "rect": [
+      6.4,
+      6.6,
+      10,
+      9.6
+     ],
+     "kind": "room",
+     "use": "habitable"
+    }
+   ],
+   "openings": [
+    {
+     "a": "stair_ff",
+     "b": "stair_sf",
+     "at": [
+      0,
+      7.5
+     ],
+     "w": 2.6,
+     "dir": "x",
+     "kind": "stairlink",
+     "level_a": "ff"
+    },
+    {
+     "a": "stair_sf",
+     "b": "land_sf",
+     "at": [
+      0,
+      5.4
+     ],
+     "w": 2.6,
+     "dir": "x",
+     "kind": "open"
+    },
+    {
+     "a": "land_sf",
+     "b": "win_sf",
+     "at": [
+      0,
+      3.2
+     ],
+     "w": 1.2,
+     "dir": "x",
+     "kind": "open",
+     "head": 2.1
+    },
+    {
+     "a": "land_sf",
+     "b": "sf_w_living",
+     "at": [
+      -1.3,
+      4.3
+     ],
+     "w": 1.0,
+     "dir": "y",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min",
+     "normally_shut": [
+      true
+     ]
+    },
+    {
+     "a": "sf_w_living",
+     "b": "sf_w_balc",
+     "at": [
+      -3.8,
+      3.2
+     ],
+     "w": 1.2,
+     "dir": "x",
+     "kind": "door",
+     "leaves": 2,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min"
+    },
+    {
+     "a": "sf_w_living",
+     "b": "sf_w_bed1",
+     "at": [
+      -6.4,
+      6.0
+     ],
+     "w": 0.9,
+     "dir": "y",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "max"
+    },
+    {
+     "a": "sf_w_living",
+     "b": "sf_w_kitchen",
+     "at": [
+      -2.45,
+      6.6
+     ],
+     "w": 1.2,
+     "dir": "x",
+     "kind": "open",
+     "head": 2.1
+    },
+    {
+     "a": "sf_w_living",
+     "b": "sf_w_lob",
+     "at": [
+      -5.8,
+      6.6
+     ],
+     "w": 1.0,
+     "dir": "x",
+     "kind": "open",
+     "head": 2.1
+    },
+    {
+     "a": "sf_w_lob",
+     "b": "sf_w_bath",
+     "at": [
+      -5.2,
+      7.6
+     ],
+     "w": 0.8,
+     "dir": "y",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min"
+    },
+    {
+     "a": "sf_w_lob",
+     "b": "sf_w_bed2",
+     "at": [
+      -6.4,
+      7.2
+     ],
+     "w": 0.9,
+     "dir": "y",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min"
+    },
+    {
+     "a": "land_sf",
+     "b": "sf_e_living",
+     "at": [
+      1.3,
+      4.3
+     ],
+     "w": 1.0,
+     "dir": "y",
+     "kind": "door",
+     "label": "Flat door 1.0",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min",
+     "normally_shut": [
+      false
+     ]
+    },
+    {
+     "a": "sf_e_living",
+     "b": "sf_e_balc",
+     "at": [
+      3.8,
+      3.2
+     ],
+     "w": 1.2,
+     "dir": "x",
+     "kind": "door",
+     "leaves": 2,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min"
+    },
+    {
+     "a": "sf_e_living",
+     "b": "sf_e_bed1",
+     "at": [
+      6.4,
+      6.0
+     ],
+     "w": 0.9,
+     "dir": "y",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "max"
+    },
+    {
+     "a": "sf_e_living",
+     "b": "sf_e_kitchen",
+     "at": [
+      2.45,
+      6.6
+     ],
+     "w": 1.2,
+     "dir": "x",
+     "kind": "open",
+     "head": 2.1
+    },
+    {
+     "a": "sf_e_living",
+     "b": "sf_e_lob",
+     "at": [
+      5.8,
+      6.6
+     ],
+     "w": 1.0,
+     "dir": "x",
+     "kind": "open",
+     "head": 2.1
+    },
+    {
+     "a": "sf_e_lob",
+     "b": "sf_e_bath",
+     "at": [
+      5.2,
+      7.6
+     ],
+     "w": 0.8,
+     "dir": "y",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min"
+    },
+    {
+     "a": "sf_e_lob",
+     "b": "sf_e_bed2",
+     "at": [
+      6.4,
+      7.2
+     ],
+     "w": 0.9,
+     "dir": "y",
+     "kind": "door",
+     "leaves": 1,
+     "swing": "b",
+     "head": 2.1,
+     "hinge": "min"
+    }
+   ],
+   "windows": [
+    {
+     "at": [
+      -8.2,
+      3.2
+     ],
+     "dir": "x",
+     "w": 1.5,
+     "sill": 0.9,
+     "head": 2.1,
+     "kind": "window"
+    },
+    {
+     "at": [
+      -2.45,
+      9.6
+     ],
+     "dir": "x",
+     "w": 1.2,
+     "sill": 1.05,
+     "head": 2.1,
+     "kind": "window"
+    },
+    {
+     "at": [
+      -4.4,
+      9.6
+     ],
+     "dir": "x",
+     "w": 0.6,
+     "sill": 1.5,
+     "head": 2.1,
+     "kind": "vent"
+    },
+    {
+     "at": [
+      -8.2,
+      9.6
+     ],
+     "dir": "x",
+     "w": 1.5,
+     "sill": 0.9,
+     "head": 2.1,
+     "kind": "window"
+    },
+    {
+     "at": [
+      8.2,
+      3.2
+     ],
+     "dir": "x",
+     "w": 1.5,
+     "sill": 0.9,
+     "head": 2.1,
+     "kind": "window"
+    },
+    {
+     "at": [
+      2.45,
+      9.6
+     ],
+     "dir": "x",
+     "w": 1.2,
+     "sill": 1.05,
+     "head": 2.1,
+     "kind": "window"
+    },
+    {
+     "at": [
+      4.4,
+      9.6
+     ],
+     "dir": "x",
+     "w": 0.6,
+     "sill": 1.5,
+     "head": 2.1,
+     "kind": "vent"
+    },
+    {
+     "at": [
+      8.2,
+      9.6
+     ],
+     "dir": "x",
+     "w": 1.5,
+     "sill": 0.9,
+     "head": 2.1,
+     "kind": "window"
+    }
+   ],
+   "furniture": [
+    {
+     "type": "planter",
+     "at": [
+      0.0,
+      1.2
+     ],
+     "rot": 0,
+     "lib": "planter_pot",
+     "lib_params": {
+      "kind": "terracotta"
+     }
+    },
+    {
+     "type": "sofa3",
+     "at": [
+      5.9,
+      4.3
+     ],
+     "rot": 270,
+     "lib": "sofa_3seat",
+     "lib_params": {
+      "wood": "sheesham_honey",
+      "fabric": "cotton_mustard",
+      "wear": 0.25,
+      "width": 2.0,
+      "depth": 0.85
+     }
+    },
+    {
+     "type": "coffee_table",
+     "at": [
+      4.95,
+      4.3
+     ],
+     "rot": 270,
+     "lib": "coffee_table",
+     "lib_params": {
+      "wood": "sheesham_honey",
+      "wear": 0.25
+     }
+    },
+    {
+     "type": "wall_screen",
+     "at": [
+      1.4,
+      5.6
+     ],
+     "rot": 90,
+     "z": 1.0,
+     "lib": "tv_wall",
+     "lib_params": {}
+    },
+    {
+     "type": "outdoor_table",
+     "at": [
+      3.0,
+      5.7
+     ],
+     "rot": 0,
+     "lib": "table_garden_round",
+     "lib_params": {
+      "colour": "plastic_white"
+     }
+    },
+    {
+     "type": "chair",
+     "at": [
+      2.45,
+      5.7
+     ],
+     "rot": 90,
+     "lib": "dining_chair",
+     "lib_params": {
+      "wood": "sheesham_honey",
+      "fabric": "cotton_beige",
+      "wear": 0.25
+     }
+    },
+    {
+     "type": "chair",
+     "at": [
+      3.55,
+      5.7
+     ],
+     "rot": 270,
+     "lib": "dining_chair",
+     "lib_params": {
+      "wood": "sheesham_honey",
+      "fabric": "cotton_beige",
+      "wear": 0.25
+     }
+    },
+    {
+     "type": "counter_n",
+     "at": [
+      2.45,
+      9.18
+     ],
+     "rot": 0,
+     "lib": "kitchen_platform_a",
+     "lib_params": {
+      "sink": true,
+      "width": 2.14
+     }
+    },
+    {
+     "type": "fridge",
+     "at": [
+      3.18,
+      8.2
+     ],
+     "rot": 270,
+     "lib": "fridge_single",
+     "lib_params": {}
+    },
+    {
+     "type": "wc",
+     "at": [
+      4.4,
+      9.12
+     ],
+     "rot": 0,
+     "lib": "wc_western",
+     "lib_params": {}
+    },
+    {
+     "type": "basin",
+     "at": [
+      3.9,
+      7.2
+     ],
+     "rot": 90,
+     "lib": "basin_mirror_a",
+     "lib_params": {}
+    },
+    {
+     "type": "shower",
+     "at": [
+      4.65,
+      7.1
+     ],
+     "rot": 0,
+     "lib": "shower_set_a",
+     "lib_params": {}
+    },
+    {
+     "type": "bed_double",
+     "at": [
+      8.85,
+      4.19
+     ],
+     "rot": 270,
+     "lib": "bed_double",
+     "lib_params": {
+      "wood": "sheesham_teak",
+      "sheet": "jaipuri_red",
+      "fabric": "cotton_maroon",
+      "wear": 0.25,
+      "width": 1.6,
+      "length": 2.0
+     }
+    },
+    {
+     "type": "almirah_steel",
+     "at": [
+      8.6,
+      6.24
+     ],
+     "rot": 0,
+     "lib": "almirah_steel",
+     "lib_params": {
+      "finish": "almirah_grey"
+     }
+    },
+    {
+     "type": "nightstand",
+     "at": [
+      7.2,
+      3.55
+     ],
+     "rot": 0,
+     "lib": "nightstand",
+     "lib_params": {
+      "wood": "sheesham_teak",
+      "wear": 0.25
+     }
+    },
+    {
+     "type": "bed_double",
+     "at": [
+      8.85,
+      8.3
+     ],
+     "rot": 270,
+     "lib": "bed_double",
+     "lib_params": {
+      "wood": "sheesham_teak",
+      "sheet": "jaipuri_red",
+      "fabric": "cotton_maroon",
+      "wear": 0.25,
+      "width": 1.6,
+      "length": 2.0
+     }
+    },
+    {
+     "type": "desk",
+     "at": [
+      7.1,
+      9.17
+     ],
+     "rot": 0,
+     "lib": "study_desk",
+     "lib_params": {
+      "wood": "mango_natural",
+      "wear": 0.25
+     }
+    },
+    {
+     "type": "chair",
+     "at": [
+      7.1,
+      8.62
+     ],
+     "rot": 180,
+     "lib": "dining_chair",
+     "lib_params": {
+      "wood": "sheesham_honey",
+      "fabric": "cotton_beige",
+      "wear": 0.25
+     }
+    },
+    {
+     "type": "charpai",
+     "at": [
+      6.0,
+      2.0
+     ],
+     "rot": 90,
+     "lib": "charpai",
+     "lib_params": {
+      "wood": "mango_natural",
+      "width": 0.9,
+      "length": 1.9
+     }
+    },
+    {
+     "type": "planter",
+     "at": [
+      9.5,
+      1.2
+     ],
+     "rot": 0,
+     "lib": "planter_pot",
+     "lib_params": {
+      "kind": "terracotta"
+     }
+    },
+    {
+     "type": "clothes_line",
+     "at": [
+      3.6,
+      1.2
+     ],
+     "rot": 0
+    },
+    {
+     "type": "ac_unit",
+     "at": [
+      9.5,
+      2.9
+     ],
+     "rot": 0,
+     "z": 2.2
+    }
+   ]
+  },
+  {
+   "id": "roof",
+   "name": "Roof (+10.05)",
+   "z": 10.05,
+   "rooms": [
+    {
+     "id": "mumty",
+     "label": "Stair cabin (mumty), tanks over",
+     "rect": [
+      -1.3,
+      5.4,
+      1.3,
+      9.6
+     ],
+     "kind": "stair"
+    },
+    {
+     "id": "roof_c",
+     "label": "Roof landing",
+     "rect": [
+      -1.3,
+      0.8,
+      1.3,
+      5.4
+     ],
+     "kind": "terrace"
+    },
+    {
+     "id": "roof_w",
+     "label": "Shared roof terrace (drying, sleeping)",
+     "rect": [
+      -10.0,
+      0.8,
+      -1.3,
+      9.6
+     ],
+     "kind": "terrace"
+    },
+    {
+     "id": "roof_e",
+     "label": "Roof terrace: solar, tanks",
+     "rect": [
+      1.3,
+      0.8,
+      10.0,
+      9.6
+     ],
+     "kind": "terrace"
+    }
+   ],
+   "openings": [
+    {
+     "a": "stair_sf",
+     "b": "mumty",
+     "at": [
+      0,
+      7.5
+     ],
+     "w": 2.6,
+     "dir": "x",
+     "kind": "stairlink",
+     "level_a": "sf"
+    },
+    {
+     "a": "mumty",
+     "b": "roof_c",
+     "at": [
+      -0.65,
+      5.4
+     ],
+     "w": 0.9,
+     "dir": "x",
+     "kind": "door",
+     "label": "Roof door 0.9",
+     "leaves": 1,
+     "swing": "a",
+     "head": 2.1,
+     "hinge": "min"
+    },
+    {
+     "a": "roof_c",
+     "b": "roof_w",
+     "at": [
+      -1.3,
+      3.1
+     ],
+     "w": 4.6,
+     "dir": "y",
+     "kind": "open"
+    },
+    {
+     "a": "roof_c",
+     "b": "roof_e",
+     "at": [
+      1.3,
+      3.1
+     ],
+     "w": 4.6,
+     "dir": "y",
+     "kind": "open"
+    }
+   ],
+   "windows": [],
+   "furniture": [
+    {
+     "type": "water_tank",
+     "at": [
+      0.0,
+      7.5
+     ],
+     "rot": 0,
+     "on": "mumty_roof"
+    },
+    {
+     "type": "solar_rack",
+     "at": [
+      4.0,
+      5.0
+     ],
+     "rot": 0
+    },
+    {
+     "type": "solar_rack",
+     "at": [
+      6.6,
+      5.0
+     ],
+     "rot": 0
+    },
+    {
+     "type": "solar_rack",
+     "at": [
+      4.0,
+      7.6
+     ],
+     "rot": 0
+    },
+    {
+     "type": "solar_rack",
+     "at": [
+      6.6,
+      7.6
+     ],
+     "rot": 0
+    },
+    {
+     "type": "awg_unit",
+     "at": [
+      9.2,
+      8.8
+     ],
+     "rot": 0
+    },
+    {
+     "type": "clothes_line",
+     "at": [
+      -5.0,
+      7.5
+     ],
+     "rot": 0
+    },
+    {
+     "type": "clothes_line",
+     "at": [
+      -5.0,
+      8.6
+     ],
+     "rot": 0
+    },
+    {
+     "type": "charpai",
+     "at": [
+      -8.0,
+      3.0
+     ],
+     "rot": 0,
+     "lib": "charpai",
+     "lib_params": {
+      "wood": "mango_natural",
+      "width": 0.9,
+      "length": 1.9
+     }
+    },
+    {
+     "type": "charpai",
+     "at": [
+      -6.6,
+      3.0
+     ],
+     "rot": 0,
+     "lib": "charpai",
+     "lib_params": {
+      "wood": "mango_natural",
+      "width": 0.9,
+      "length": 1.9
+     }
+    },
+    {
+     "type": "planter",
+     "at": [
+      -9.5,
+      1.2
+     ],
+     "rot": 0,
+     "lib": "planter_pot",
+     "lib_params": {
+      "kind": "terracotta"
+     }
+    }
+   ]
+  }
+ ],
+ "stairs": [
+  {
+   "id": "common_stair",
+   "rooms": [
+    "stair",
+    "stair_ff",
+    "stair_sf",
+    "mumty"
+   ],
+   "levels": [
+    "gf",
+    "ff",
+    "sf",
+    "roof"
+   ],
+   "box": [
+    -1.3,
+    5.4,
+    1.3,
+    9.6
+   ],
+   "mid_wall": [
+    -0.05,
+    0.05
+   ],
+   "landing": [
+    8.5,
+    9.6
+   ],
+   "tread": 0.27,
+   "first_flight": "east",
+   "climb": "+y",
+   "solid_below": "gf",
+   "note": "Common dog-leg 2.6 x 4.2 behind the lobby. Shop storey 3.6 m = 22 risers of 0.164; home storeys 3.0 m = 18 of 0.167; treads 0.27."
+  }
+ ],
+ "canopies": [],
+ "compound": [
+  {
+   "from": [
+    -10.0,
+    9.6
+   ],
+   "to": [
+    -10.0,
+    16.0
+   ],
+   "kind": "compound",
+   "h": 1.8
+  },
+  {
+   "from": [
+    10.0,
+    9.6
+   ],
+   "to": [
+    10.0,
+    16.0
+   ],
+   "kind": "compound",
+   "h": 1.8
+  },
+  {
+   "from": [
+    -10.0,
+    16.0
+   ],
+   "to": [
+    10.0,
+    16.0
+   ],
+   "kind": "compound",
+   "h": 1.8
+  }
+ ],
+ "anchors": [
+  {
+   "id": "kirana_keeper",
+   "level": "gf",
+   "at": [
+    -6.9,
+    5.8
+   ],
+   "label": "Kirana keeper (behind the counter)"
+  },
+  {
+   "id": "kirana_customer",
+   "level": "gf",
+   "at": [
+    -6.9,
+    3.5
+   ],
+   "label": "Customer at the kirana counter"
+  },
+  {
+   "id": "cloth_keeper",
+   "level": "gf",
+   "at": [
+    -3.0,
+    8.1
+   ],
+   "label": "Cloth seller (on the gaddi)"
+  },
+  {
+   "id": "cloth_customer",
+   "level": "gf",
+   "at": [
+    -4.4,
+    5.2
+   ],
+   "label": "Customer at the cloth counter"
+  },
+  {
+   "id": "arcade_1",
+   "level": "gf",
+   "at": [
+    -3.0,
+    2.0
+   ],
+   "label": "Arcade: passers-by"
+  },
+  {
+   "id": "arcade_2",
+   "level": "gf",
+   "at": [
+    4.0,
+    2.0
+   ],
+   "label": "Arcade: sitting by the closed shop"
+  },
+  {
+   "id": "porter",
+   "level": "site",
+   "at": [
+    -5.0,
+    12.0
+   ],
+   "label": "Porter: goods in from the back lane"
+  },
+  {
+   "id": "cook_ff",
+   "level": "ff",
+   "at": [
+    -2.45,
+    8.4
+   ],
+   "label": "Cooking (first floor west)"
+  },
+  {
+   "id": "meal_ff",
+   "level": "ff",
+   "at": [
+    -3.0,
+    4.9
+   ],
+   "label": "Meal (first floor west)"
+  },
+  {
+   "id": "sleep_sf",
+   "level": "sf",
+   "at": [
+    7.4,
+    4.9
+   ],
+   "label": "Sleeping (second floor east)"
+  },
+  {
+   "id": "roof_dry",
+   "level": "roof",
+   "at": [
+    -5.0,
+    6.8
+   ],
+   "label": "Drying, sleeping on the roof"
+  },
+  {
+   "id": "coop_1",
+   "level": "site",
+   "at": [
+    -4.0,
+    -1.0
+   ],
+   "label": "Co-op arrival (footway)"
+  },
+  {
+   "id": "coop_2",
+   "level": "site",
+   "at": [
+    0.0,
+    -1.0
+   ],
+   "label": "Co-op arrival"
+  },
+  {
+   "id": "coop_3",
+   "level": "site",
+   "at": [
+    4.0,
+    -1.0
+   ],
+   "label": "Co-op arrival"
+  }
+ ],
+ "routes": [
+  {
+   "agent": "player",
+   "label": "Player: footway -> arcade -> lobby -> stair -> both flats' floors -> roof",
+   "from": [
+    "site",
+    [
+     0.0,
+     -1.0
+    ]
+   ],
+   "via": [
+    [
+     "gf",
+     [
+      0.0,
+      2.0
+     ]
+    ],
+    [
+     "gf",
+     [
+      0.0,
+      4.2
+     ]
+    ],
+    [
+     "ff",
+     [
+      -4.0,
+      4.4
+     ]
+    ],
+    [
+     "sf",
+     [
+      4.0,
+      4.4
+     ]
+    ]
+   ],
+   "to": [
+    "roof",
+    [
+     -5.0,
+     4.0
+    ]
+   ]
+  },
+  {
+   "agent": "player",
+   "label": "Player: arcade -> kirana -> goods door -> yard -> back lane",
+   "from": [
+    "gf",
+    [
+     -7.8,
+     2.0
+    ]
+   ],
+   "via": [
+    [
+     "gf",
+     [
+      -7.8,
+      7.0
+     ]
+    ],
+    [
+     "site",
+     [
+      -7.8,
+      12.0
+     ]
+    ]
+   ],
+   "to": [
+    "site",
+    [
+     6.0,
+     18.0
+    ]
+   ]
+  },
+  {
+   "agent": "npc",
+   "label": "Porter: back lane -> yard -> cloth shop goods door -> arcade -> footway",
+   "from": [
+    "site",
+    [
+     6.0,
+     18.0
+    ]
+   ],
+   "via": [
+    [
+     "site",
+     [
+      -3.5,
+      11.5
+     ]
+    ],
+    [
+     "gf",
+     [
+      -3.5,
+      8.6
+     ]
+    ],
+    [
+     "gf",
+     [
+      -2.4,
+      4.5
+     ]
+    ],
+    [
+     "gf",
+     [
+      -3.5,
+      2.0
+     ]
+    ]
+   ],
+   "to": [
+    "site",
+    [
+     -3.5,
+     -1.0
+    ]
+   ]
+  },
+  {
+   "agent": "npc",
+   "label": "Resident: first floor west kitchen -> stair -> lobby -> arcade -> kirana",
+   "from": [
+    "ff",
+    [
+     -2.45,
+     8.4
+    ]
+   ],
+   "via": [
+    [
+     "ff",
+     [
+      0.0,
+      4.2
+     ]
+    ],
+    [
+     "gf",
+     [
+      0.0,
+      4.2
+     ]
+    ],
+    [
+     "gf",
+     [
+      -3.0,
+      2.0
+     ]
+    ]
+   ],
+   "to": [
+    "gf",
+    [
+     -6.9,
+     3.5
+    ]
+   ]
+  }
+ ],
+ "eye_views": [
+  [
+   "Eye_Bazaar_Street",
+   "site",
+   [
+    6.5,
+    -6.2
+   ],
+   [
+    -2.0,
+    5.0,
+    4.0
+   ],
+   20
+  ],
+  [
+   "Eye_Under_the_Arcade",
+   "gf",
+   [
+    9.0,
+    2.0
+   ],
+   [
+    -9.0,
+    2.0,
+    1.4
+   ],
+   17
+  ],
+  [
+   "Int_Kirana_from_the_Shutter",
+   "gf",
+   [
+    -7.8,
+    3.3
+   ],
+   [
+    -8.0,
+    9.4,
+    1.1
+   ],
+   15
+  ],
+  [
+   "Int_Cloth_Shop",
+   "gf",
+   [
+    -2.2,
+    3.4
+   ],
+   [
+    -4.6,
+    9.3,
+    1.1
+   ],
+   15
+  ],
+  [
+   "Int_Lobby_and_Stair",
+   "gf",
+   [
+    -0.6,
+    3.4
+   ],
+   [
+    0.6,
+    9.4,
+    1.8
+   ],
+   15
+  ],
+  [
+   "Int_First_West_Living",
+   "ff",
+   [
+    -1.6,
+    4.5
+   ],
+   [
+    -6.2,
+    3.4,
+    1.0
+   ],
+   15
+  ],
+  [
+   "Int_First_West_Kitchen",
+   "ff",
+   [
+    -2.4,
+    6.9
+   ],
+   [
+    -2.4,
+    9.6,
+    1.0
+   ],
+   15
+  ],
+  [
+   "Int_Second_East_Bedroom",
+   "sf",
+   [
+    6.8,
+    6.2
+   ],
+   [
+    9.6,
+    3.6,
+    0.8
+   ],
+   15
+  ],
+  [
+   "Int_Roof_Terrace",
+   "roof",
+   [
+    -9.4,
+    1.2
+   ],
+   [
+    6.0,
+    8.0,
+    1.2
+   ],
+   16
+  ],
+  [
+   "Eye_Service_Yard",
+   "site",
+   [
+    6.0,
+    15.6
+   ],
+   [
+    -4.0,
+    9.6,
+    2.0
+   ],
+   18
+  ]
+ ],
+ "home": {
+  "id": "E_home_arcade_flats",
+  "building": "E_ArcadeBlock",
+  "label": "Arcade flats: the Mehtas (first floor west) and a newer flat (second floor east)",
+  "household": {
+   "members": "first floor: an older couple and their son; second floor: two young professionals",
+   "occupation": "kirana owner below; app designers",
+   "income": "middle / comfortable",
+   "taste": "settled / new and bold",
+   "wear": 0.25,
+   "tier": "advanced"
+  },
+  "finishes": [
+   {
+    "level": "gf",
+    "room": "shopA",
+    "wall": "paint_green",
+    "dado": "paint_green",
+    "dado_h": 1.0,
+    "skirting": "kota_stone",
+    "floor_tex": "kota_tex",
+    "conduit": false,
+    "thresholds": [
+     [
+      -8.325,
+      9.475,
+      -7.325,
+      9.725
+     ]
+    ]
+   },
+   {
+    "level": "gf",
+    "room": "shopB",
+    "wall": "paint_cream",
+    "dado": "paint_pink",
+    "dado_h": 1.0,
+    "skirting": "kota_stone",
+    "floor_tex": "honey_parquet",
+    "conduit": false,
+    "thresholds": [
+     [
+      -3.975,
+      9.475,
+      -2.975,
+      9.725
+     ]
+    ]
+   },
+   {
+    "level": "ff",
+    "room": "ff_w_living",
+    "wall": "home_soft_peach",
+    "dado": "home_soft_peach",
+    "dado_h": 0.1,
+    "skirting": "kota_stone",
+    "floor_tex": "oxide_tex",
+    "conduit": false,
+    "thresholds": [
+     [
+      -1.425,
+      3.8,
+      -1.175,
+      4.8
+     ],
+     [
+      -4.4,
+      3.075,
+      -3.2,
+      3.325
+     ],
+     [
+      -6.525,
+      5.55,
+      -6.275,
+      6.45
+     ],
+     [
+      -3.05,
+      6.475,
+      -1.85,
+      6.725
+     ],
+     [
+      -6.3,
+      6.475,
+      -5.3,
+      6.725
+     ]
+    ]
+   },
+   {
+    "level": "ff",
+    "room": "ff_w_lob",
+    "wall": "home_soft_peach",
+    "dado": "home_soft_peach",
+    "dado_h": 0.1,
+    "skirting": "kota_stone",
+    "floor_tex": "oxide_tex",
+    "conduit": false,
+    "thresholds": [
+     [
+      -5.325,
+      7.2,
+      -5.075,
+      8.0
+     ],
+     [
+      -6.525,
+      6.75,
+      -6.275,
+      7.65
+     ]
+    ]
+   },
+   {
+    "level": "ff",
+    "room": "ff_w_bed1",
+    "wall": "home_pistachio",
+    "dado": "home_pistachio",
+    "dado_h": 0.1,
+    "skirting": "kota_stone",
+    "floor_tex": "oxide_tex",
+    "conduit": false,
+    "thresholds": []
+   },
+   {
+    "level": "ff",
+    "room": "ff_w_bed2",
+    "wall": "home_dusty_blue",
+    "dado": "home_dusty_blue",
+    "dado_h": 0.1,
+    "skirting": "kota_stone",
+    "floor_tex": "oxide_tex",
+    "conduit": false,
+    "thresholds": []
+   },
+   {
+    "level": "ff",
+    "room": "ff_w_kitchen",
+    "wall": "home_cream",
+    "dado": "home_tile_cream",
+    "dado_h": 1.5,
+    "skirting": "kota_stone",
+    "floor_tex": "kota_tex",
+    "conduit": false,
+    "thresholds": []
+   },
+   {
+    "level": "sf",
+    "room": "sf_e_living",
+    "wall": "home_warm_white",
+    "dado": "home_warm_white",
+    "dado_h": 0.1,
+    "skirting": "kota_stone",
+    "floor_tex": "travertine",
+    "wall_tex": "peacock_arc",
+    "tex_walls": [
+     "x1"
+    ],
+    "conduit": false,
+    "thresholds": [
+     [
+      1.175,
+      3.8,
+      1.425,
+      4.8
+     ],
+     [
+      3.2,
+      3.075,
+      4.4,
+      3.325
+     ],
+     [
+      6.275,
+      5.55,
+      6.525,
+      6.45
+     ],
+     [
+      1.85,
+      6.475,
+      3.05,
+      6.725
+     ],
+     [
+      5.3,
+      6.475,
+      6.3,
+      6.725
+     ]
+    ]
+   },
+   {
+    "level": "sf",
+    "room": "sf_e_lob",
+    "wall": "home_warm_white",
+    "dado": "home_warm_white",
+    "dado_h": 0.1,
+    "skirting": "kota_stone",
+    "floor_tex": "travertine",
+    "conduit": false,
+    "thresholds": [
+     [
+      5.075,
+      7.2,
+      5.325,
+      8.0
+     ],
+     [
+      6.275,
+      6.75,
+      6.525,
+      7.65
+     ]
+    ]
+   },
+   {
+    "level": "sf",
+    "room": "sf_e_bed1",
+    "wall": "home_warm_white",
+    "dado": "home_warm_white",
+    "dado_h": 0.1,
+    "skirting": "kota_stone",
+    "floor_tex": "travertine",
+    "conduit": false,
+    "thresholds": []
+   },
+   {
+    "level": "sf",
+    "room": "sf_e_bed2",
+    "wall": "home_light_aqua",
+    "dado": "home_light_aqua",
+    "dado_h": 0.1,
+    "skirting": "kota_stone",
+    "floor_tex": "travertine",
+    "conduit": false,
+    "thresholds": []
+   },
+   {
+    "level": "sf",
+    "room": "sf_e_kitchen",
+    "wall": "home_warm_white",
+    "dado": "home_tile_cream",
+    "dado_h": 1.5,
+    "skirting": "kota_stone",
+    "floor_tex": "graphite_mosaic",
+    "conduit": false,
+    "thresholds": []
+   }
+  ],
+  "furniture_dressed": 55,
+  "props": 0
+ },
+ "finish_pass": {
+  "source": "BuildingApproval/KesarBuildingSet_v1/E_ArcadeBlock",
+  "note": "Arcade flats: the Mehtas (first floor west) and a newer flat (second floor east)"
+ },
+ "palette": {
+  "facade": "pista_facade",
+  "plinth": "basalt_plinth",
+  "bath": "bath_jade"
+ }
+}

@@ -242,6 +242,8 @@ public class EnemyArchetype : ScriptableObject
 
         Dress(enemy);
         Tint(enemy);
+        if (displayName == "Grunt" && enemy.GetComponent<BodyDeformation>() == null)
+            enemy.AddComponent<BodyDeformation>();
     }
 
     /// <summary>

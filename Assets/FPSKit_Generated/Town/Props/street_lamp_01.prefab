@@ -155,17 +155,17 @@ PrefabInstance:
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: afc2fdfd2b3721828bd9ad7e358c13f0, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 293591908164291370}
+      addedObject: {fileID: 659208442992842645}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: afc2fdfd2b3721828bd9ad7e358c13f0, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 5078461424995660624}
+      addedObject: {fileID: 8806370815184449043}
   m_SourcePrefab: {fileID: 100100000, guid: afc2fdfd2b3721828bd9ad7e358c13f0, type: 3}
 --- !u!1 &303549955453150507 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: afc2fdfd2b3721828bd9ad7e358c13f0, type: 3}
   m_PrefabInstance: {fileID: 645990304537892986}
   m_PrefabAsset: {fileID: 0}
---- !u!65 &293591908164291370
+--- !u!65 &659208442992842645
 BoxCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -186,7 +186,7 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.0016242558, y: 0.0016242503, z: 0.03860558}
   m_Center: {x: -0.0000000039115546, y: -0.0000000047683715, z: -0.019402772}
---- !u!65 &5078461424995660624
+--- !u!65 &8806370815184449043
 BoxCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}

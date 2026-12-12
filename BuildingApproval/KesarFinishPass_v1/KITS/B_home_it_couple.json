@@ -1,0 +1,191 @@
+{
+ "id": "B_home_it_couple",
+ "label": "Young IT couple (flagship home)",
+ "base": "BuildingApproval/KesarBuildingSet_v1/B_TwoBedHouse",
+ "household": {
+  "members": "two software engineers who work from home",
+  "occupation": "remote software work",
+  "income": "comfortable",
+  "taste": "modern",
+  "wear": 0.05,
+  "tier": "highly_futuristic",
+  "age": "new household"
+ },
+ "types": {
+  "sofa3": {
+   "params": {
+    "style": "upholstered",
+    "fabric": "cotton_grey",
+    "wood": "sheesham_teak",
+    "wear": 0.0
+   }
+  },
+  "armchair": {
+   "params": {
+    "wood": "sheesham_teak",
+    "fabric": "cotton_grey",
+    "wear": 0.0
+   }
+  },
+  "chair": {
+   "params": {
+    "wood": "sheesham_teak",
+    "fabric": "cotton_grey",
+    "wear": 0.0
+   }
+  },
+  "dining_table": {
+   "params": {
+    "wood": "sheesham_teak",
+    "wear": 0.0
+   }
+  },
+  "bed_double": {
+   "params": {
+    "wood": "sheesham_walnut",
+    "sheet": "plain_white",
+    "fabric": "cotton_grey",
+    "wear": 0.0
+   }
+  },
+  "rug": {
+   "params": {
+    "colour": "blue_dhurrie"
+   }
+  }
+ },
+ "props": [
+  {
+   "level": "gf",
+   "on": "counter_w",
+   "n": 0,
+   "lib": "kitchen_robot_arm",
+   "dx": -0.6,
+   "dy": 0.05
+  },
+  {
+   "level": "gf",
+   "on": "counter_w",
+   "n": 0,
+   "lib": "induction_hob",
+   "dx": 0.4,
+   "dy": 0.02
+  },
+  {
+   "level": "gf",
+   "on": "counter_n",
+   "n": 0,
+   "lib": "water_purifier",
+   "dx": 0.75,
+   "dy": 0.12
+  },
+  {
+   "level": "gf",
+   "on": "nightstand",
+   "n": 0,
+   "lib": "voice_hub",
+   "dx": 0.0,
+   "dy": 0.0
+  },
+  {
+   "level": "gf",
+   "on": "shoe_cabinet",
+   "n": 0,
+   "lib": "charge_dock",
+   "dx": 0.0,
+   "dy": 0.0
+  },
+  {
+   "level": "gf",
+   "on": "pooja_shelf",
+   "n": 0,
+   "lib": "holo_diya",
+   "dx": 0.0,
+   "dy": 0.0
+  },
+  {
+   "level": "gf",
+   "on": "coffee_table",
+   "n": 0,
+   "lib": "laptop_fold",
+   "dx": 0.0,
+   "dy": 0.0
+  },
+  {
+   "level": "ff",
+   "on": "desk",
+   "n": 0,
+   "lib": "laptop_fold",
+   "dx": 0.0,
+   "dy": -0.05
+  },
+  {
+   "level": "ff",
+   "on": "nightstand",
+   "n": 0,
+   "lib": "voice_hub",
+   "dx": 0.0,
+   "dy": 0.0
+  }
+ ],
+ "finishes": [
+  {
+   "level": "gf",
+   "room": "living",
+   "wall": "home_warm_white",
+   "dado": "home_warm_white",
+   "dado_h": 0.1,
+   "skirting": "kota_stone",
+   "floor_tex": "travertine"
+  },
+  {
+   "level": "gf",
+   "room": "kitchen",
+   "wall": "home_warm_white",
+   "dado": "home_tile_cream",
+   "dado_h": 1.5,
+   "skirting": "kota_stone",
+   "floor_tex": "graphite_mosaic"
+  },
+  {
+   "level": "gf",
+   "room": "bed1",
+   "wall": "home_warm_white",
+   "dado": "home_warm_white",
+   "dado_h": 0.1,
+   "skirting": "kota_stone",
+   "floor_tex": "travertine",
+   "wall_tex": "saffron_ribbon",
+   "tex_walls": [
+    "y0"
+   ]
+  },
+  {
+   "level": "ff",
+   "room": "bed2",
+   "wall": "home_light_aqua",
+   "dado": "home_light_aqua",
+   "dado_h": 0.1,
+   "skirting": "kota_stone",
+   "floor_tex": "travertine"
+  },
+  {
+   "level": "gf",
+   "room": "lobby",
+   "wall": "home_warm_white",
+   "dado": "home_warm_white",
+   "dado_h": 0.1,
+   "skirting": "kota_stone",
+   "floor_tex": "travertine"
+  },
+  {
+   "level": "ff",
+   "room": "lobby_ff",
+   "wall": "home_light_aqua",
+   "dado": "home_light_aqua",
+   "dado_h": 0.1,
+   "skirting": "kota_stone",
+   "floor_tex": "travertine"
+  }
+ ]
+}

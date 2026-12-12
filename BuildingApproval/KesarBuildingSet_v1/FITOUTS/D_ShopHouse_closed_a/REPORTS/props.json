@@ -1,0 +1,263 @@
+{
+ "props": [
+  {
+   "id": "crate_bottles",
+   "cls": "movable",
+   "material": "plastic",
+   "mass": 9,
+   "hp": 40,
+   "threshold": 2.0,
+   "hit_scale": 0.6,
+   "v_safe": 2.0,
+   "fall_scale": 0.5,
+   "stages": [
+    {
+     "at": 0.3,
+     "effect": "spill"
+    }
+   ],
+   "grabbable": false,
+   "contents": "bottles (glass)",
+   "restock": "per crate",
+   "com": [
+    0.0,
+    0.0,
+    0.144
+   ],
+   "placement": {
+    "at": [
+     0.18,
+     2.35
+    ],
+    "z": 0.0,
+    "rot": 270,
+    "slot": "front_east"
+   }
+  },
+  {
+   "id": "ceiling_fan",
+   "cls": "mounted",
+   "material": "plastic",
+   "mass": 2.0,
+   "hp": 40,
+   "threshold": 2.0,
+   "hit_scale": 0.6,
+   "v_safe": 2.0,
+   "fall_scale": 0.5,
+   "stages": [],
+   "grabbable": false,
+   "mount": {
+    "break_impulse": 15,
+    "keep_parts": false
+   },
+   "com": [
+    0.124,
+    0.0,
+    -0.415
+   ],
+   "placement": {
+    "at": [
+     -1.2,
+     5.2
+    ],
+    "z": 0.0,
+    "rot": 0,
+    "slot": null
+   }
+  },
+  {
+   "id": "sign_board_shop",
+   "cls": "mounted",
+   "material": "painted_wood",
+   "mass": 18,
+   "hp": 80,
+   "threshold": 2.0,
+   "hit_scale": 0.6,
+   "v_safe": 2.0,
+   "fall_scale": 0.5,
+   "stages": [
+    {
+     "at": 0.5,
+     "effect": "scuff"
+    },
+    {
+     "at": 0.2,
+     "effect": "unmount"
+    }
+   ],
+   "grabbable": false,
+   "mount": {
+    "break_impulse": 150,
+    "keep_parts": true
+   },
+   "com": [
+    0.0,
+    -0.032,
+    0.382
+   ],
+   "placement": {
+    "at": [
+     -1.2,
+     1.62
+    ],
+    "z": 2.72,
+    "rot": 0,
+    "slot": null
+   }
+  },
+  {
+   "id": "wall_print",
+   "cls": "mounted",
+   "material": "paper",
+   "mass": 0.05,
+   "hp": 5,
+   "threshold": 2.0,
+   "hit_scale": 0.6,
+   "v_safe": 2.0,
+   "fall_scale": 0.5,
+   "stages": [
+    {
+     "at": 0.5,
+     "effect": "tear"
+    }
+   ],
+   "grabbable": false,
+   "mount": {
+    "break_impulse": 1,
+    "keep_parts": false
+   },
+   "com": [
+    0.0,
+    -0.002,
+    0.0
+   ],
+   "placement": {
+    "at": [
+     0.8,
+     1.68
+    ],
+    "z": 1.45,
+    "rot": 0,
+    "slot": null
+   }
+  }
+ ],
+ "static": [
+  {
+   "id": "shop_counter_a",
+   "cls": "static",
+   "material": "sheesham",
+   "mass": 80,
+   "hp": 40,
+   "threshold": 2.0,
+   "hit_scale": 0.6,
+   "v_safe": 2.0,
+   "fall_scale": 0.5,
+   "stages": [
+    {
+     "at": 0.5,
+     "effect": "crack_texture"
+    }
+   ],
+   "grabbable": false,
+   "com": [
+    0.0,
+    0.0,
+    0.623
+   ],
+   "placement": {
+    "at": [
+     -1.85,
+     3.25
+    ],
+    "z": 0.0,
+    "rot": 0,
+    "slot": "counter"
+   }
+  },
+  {
+   "id": "kirana_rack",
+   "cls": "static",
+   "material": "sheesham",
+   "mass": 60,
+   "hp": 40,
+   "threshold": 2.0,
+   "hit_scale": 0.6,
+   "v_safe": 2.0,
+   "fall_scale": 0.5,
+   "stages": [],
+   "grabbable": false,
+   "restock": "grouped stock: written off and restocked whole on the delivery day",
+   "com": [
+    0.0,
+    -0.002,
+    1.207
+   ],
+   "placement": {
+    "at": [
+     -2.655,
+     5.75
+    ],
+    "z": 0.0,
+    "rot": 90,
+    "slot": "wall_w1"
+   }
+  },
+  {
+   "id": "kirana_rack",
+   "cls": "static",
+   "material": "sheesham",
+   "mass": 60,
+   "hp": 40,
+   "threshold": 2.0,
+   "hit_scale": 0.6,
+   "v_safe": 2.0,
+   "fall_scale": 0.5,
+   "stages": [],
+   "grabbable": false,
+   "restock": "grouped stock: written off and restocked whole on the delivery day",
+   "com": [
+    0.0,
+    -0.002,
+    1.207
+   ],
+   "placement": {
+    "at": [
+     -2.655,
+     7.6
+    ],
+    "z": 0.0,
+    "rot": 90,
+    "slot": "wall_w2"
+   }
+  },
+  {
+   "id": "shutter_curtain",
+   "cls": "static",
+   "material": "steel",
+   "mass": 60,
+   "hp": 40,
+   "threshold": 2.0,
+   "hit_scale": 0.6,
+   "v_safe": 2.0,
+   "fall_scale": 0.5,
+   "stages": [],
+   "grabbable": false,
+   "com": [
+    0.0,
+    -0.05,
+    1.091
+   ],
+   "placement": {
+    "at": [
+     -1.2,
+     1.74
+    ],
+    "z": 0.0,
+    "rot": 0,
+    "slot": null
+   }
+  }
+ ],
+ "note": "PropSpec.cs schema (bungalow physics prototype); static entries are built-in fixtures, not exported as props; placement is per shop"
+}

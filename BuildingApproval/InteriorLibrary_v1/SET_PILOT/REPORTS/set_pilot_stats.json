@@ -1,0 +1,447 @@
+{
+ "stats": {
+  "Platform_A_granite_tile": {
+   "lod0": 156,
+   "lod1": 110,
+   "materials": 4,
+   "budget_lod0": 400,
+   "within_budget": true
+  },
+  "Platform_B_kota_worn": {
+   "lod0": 156,
+   "lod1": 110,
+   "materials": 3,
+   "budget_lod0": 400,
+   "within_budget": true
+  },
+  "Stove_A": {
+   "lod0": 106,
+   "lod1": 42,
+   "materials": 2,
+   "budget_lod0": 150,
+   "within_budget": true
+  },
+  "Fridge_A_white": {
+   "lod0": 98,
+   "lod1": 72,
+   "materials": 3,
+   "budget_lod0": 200,
+   "within_budget": true
+  },
+  "Fridge_B_cream_worn": {
+   "lod0": 98,
+   "lod1": 72,
+   "materials": 3,
+   "budget_lod0": 200,
+   "within_budget": true
+  },
+  "Almirah_A_grey": {
+   "lod0": 144,
+   "lod1": 114,
+   "materials": 3,
+   "budget_lod0": 200,
+   "within_budget": true
+  },
+  "Almirah_B_maroon_worn": {
+   "lod0": 144,
+   "lod1": 114,
+   "materials": 3,
+   "budget_lod0": 200,
+   "within_budget": true
+  },
+  "Counter_A_teak_glass": {
+   "lod0": 106,
+   "lod1": 66,
+   "materials": 3,
+   "budget_lod0": 300,
+   "within_budget": true
+  },
+  "Counter_B_honey_plain": {
+   "lod0": 64,
+   "lod1": 64,
+   "materials": 2,
+   "budget_lod0": 300,
+   "within_budget": true
+  },
+  "Shelf_A_honey": {
+   "lod0": 78,
+   "lod1": 68,
+   "materials": 1,
+   "budget_lod0": 150,
+   "within_budget": true
+  },
+  "Stock_tins": {
+   "lod0": 200,
+   "lod1": 18,
+   "materials": 2,
+   "budget_lod0": 300,
+   "within_budget": true
+  },
+  "Stock_packets": {
+   "lod0": 100,
+   "lod1": 100,
+   "materials": 4,
+   "budget_lod0": 150,
+   "within_budget": true
+  },
+  "Stock_cloth": {
+   "lod0": 160,
+   "lod1": 40,
+   "materials": 4,
+   "budget_lod0": 300,
+   "within_budget": true
+  },
+  "WC_A": {
+   "lod0": 164,
+   "lod1": 118,
+   "materials": 3,
+   "budget_lod0": 200,
+   "within_budget": true
+  },
+  "Shop_bay_assembled (bay + 4 stock)": {
+   "lod0": 638
+  },
+  "_set": {
+   "materials": 33,
+   "textures": "the 6 shared 512 grayscale masters (no new texture files)"
+  }
+ },
+ "qa": {
+  "Platform_A_granite_tile_lod0": {
+   "inside_box": true,
+   "extent": [
+    -1.2,
+    -0.3,
+    0.0,
+    1.2,
+    0.3,
+    1.15
+   ],
+   "floor": true
+  },
+  "Platform_A_granite_tile_lod1": {
+   "inside_box": true,
+   "extent": [
+    -1.2,
+    -0.3,
+    0.0,
+    1.2,
+    0.3,
+    0.904
+   ],
+   "floor": true
+  },
+  "Platform_B_kota_worn_lod0": {
+   "inside_box": true,
+   "extent": [
+    -1.2,
+    -0.3,
+    0.0,
+    1.2,
+    0.3,
+    1.15
+   ],
+   "floor": true
+  },
+  "Platform_B_kota_worn_lod1": {
+   "inside_box": true,
+   "extent": [
+    -1.2,
+    -0.3,
+    0.0,
+    1.2,
+    0.3,
+    0.904
+   ],
+   "floor": true
+  },
+  "Stove_A_lod0": {
+   "inside_box": true,
+   "extent": [
+    -0.35,
+    -0.2,
+    0.0,
+    0.35,
+    0.2,
+    0.1
+   ],
+   "floor": true
+  },
+  "Stove_A_lod1": {
+   "inside_box": true,
+   "extent": [
+    -0.35,
+    -0.2,
+    0.0,
+    0.35,
+    0.2,
+    0.077
+   ],
+   "floor": true
+  },
+  "Fridge_A_white_lod0": {
+   "inside_box": true,
+   "extent": [
+    -0.3,
+    -0.325,
+    0.0,
+    0.3,
+    0.325,
+    1.5
+   ],
+   "floor": true
+  },
+  "Fridge_A_white_lod1": {
+   "inside_box": true,
+   "extent": [
+    -0.3,
+    -0.325,
+    0.0,
+    0.3,
+    0.325,
+    1.5
+   ],
+   "floor": true
+  },
+  "Fridge_B_cream_worn_lod0": {
+   "inside_box": true,
+   "extent": [
+    -0.3,
+    -0.325,
+    0.0,
+    0.3,
+    0.325,
+    1.5
+   ],
+   "floor": true
+  },
+  "Fridge_B_cream_worn_lod1": {
+   "inside_box": true,
+   "extent": [
+    -0.3,
+    -0.325,
+    0.0,
+    0.3,
+    0.325,
+    1.5
+   ],
+   "floor": true
+  },
+  "Almirah_A_grey_lod0": {
+   "inside_box": true,
+   "extent": [
+    -0.45,
+    -0.25,
+    0.0,
+    0.45,
+    0.25,
+    1.8
+   ],
+   "floor": true
+  },
+  "Almirah_A_grey_lod1": {
+   "inside_box": true,
+   "extent": [
+    -0.45,
+    -0.25,
+    0.0,
+    0.45,
+    0.25,
+    1.8
+   ],
+   "floor": true
+  },
+  "Almirah_B_maroon_worn_lod0": {
+   "inside_box": true,
+   "extent": [
+    -0.45,
+    -0.25,
+    0.0,
+    0.45,
+    0.25,
+    1.8
+   ],
+   "floor": true
+  },
+  "Almirah_B_maroon_worn_lod1": {
+   "inside_box": true,
+   "extent": [
+    -0.45,
+    -0.25,
+    0.0,
+    0.45,
+    0.25,
+    1.8
+   ],
+   "floor": true
+  },
+  "Counter_A_teak_glass_lod0": {
+   "inside_box": true,
+   "extent": [
+    -1.0,
+    -0.3,
+    0.0,
+    1.0,
+    0.3,
+    0.95
+   ],
+   "floor": true
+  },
+  "Counter_A_teak_glass_lod1": {
+   "inside_box": true,
+   "extent": [
+    -1.0,
+    -0.3,
+    0.0,
+    1.0,
+    0.3,
+    0.95
+   ],
+   "floor": true
+  },
+  "Counter_B_honey_plain_lod0": {
+   "inside_box": true,
+   "extent": [
+    -1.0,
+    -0.3,
+    0.0,
+    1.0,
+    0.3,
+    0.95
+   ],
+   "floor": true
+  },
+  "Counter_B_honey_plain_lod1": {
+   "inside_box": true,
+   "extent": [
+    -1.0,
+    -0.3,
+    0.0,
+    1.0,
+    0.3,
+    0.95
+   ],
+   "floor": true
+  },
+  "Shelf_A_honey_lod0": {
+   "inside_box": true,
+   "extent": [
+    -0.9,
+    -0.225,
+    0.0,
+    0.9,
+    0.225,
+    2.2
+   ],
+   "floor": true
+  },
+  "Shelf_A_honey_lod1": {
+   "inside_box": true,
+   "extent": [
+    -0.9,
+    -0.225,
+    0.0,
+    0.9,
+    0.225,
+    2.2
+   ],
+   "floor": true
+  },
+  "Stock_tins_lod0": {
+   "inside_box": true,
+   "extent": [
+    -0.84,
+    -0.172,
+    0.0,
+    0.83,
+    0.17,
+    0.28
+   ],
+   "floor": true
+  },
+  "Stock_tins_lod1": {
+   "inside_box": true,
+   "extent": [
+    -0.83,
+    -0.18,
+    0.0,
+    0.83,
+    0.17,
+    0.24
+   ],
+   "floor": true
+  },
+  "Stock_packets_lod0": {
+   "inside_box": true,
+   "extent": [
+    -0.83,
+    -0.17,
+    0.0,
+    0.8,
+    0.15,
+    0.34
+   ],
+   "floor": true
+  },
+  "Stock_packets_lod1": {
+   "inside_box": true,
+   "extent": [
+    -0.83,
+    -0.17,
+    0.0,
+    0.8,
+    0.17,
+    0.34
+   ],
+   "floor": true
+  },
+  "Stock_cloth_lod0": {
+   "inside_box": true,
+   "extent": [
+    -0.82,
+    -0.16,
+    0.0,
+    0.84,
+    0.16,
+    0.317
+   ],
+   "floor": true
+  },
+  "Stock_cloth_lod1": {
+   "inside_box": true,
+   "extent": [
+    -0.82,
+    -0.16,
+    0.0,
+    0.84,
+    0.16,
+    0.317
+   ],
+   "floor": true
+  },
+  "WC_A_lod0": {
+   "inside_box": true,
+   "extent": [
+    -0.2,
+    -0.231,
+    0.0,
+    0.2,
+    0.305,
+    0.8
+   ],
+   "floor": true
+  },
+  "WC_A_lod1": {
+   "inside_box": true,
+   "extent": [
+    -0.2,
+    -0.216,
+    0.0,
+    0.2,
+    0.305,
+    0.8
+   ],
+   "floor": true
+  }
+ }
+}

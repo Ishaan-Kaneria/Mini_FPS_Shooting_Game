@@ -1,0 +1,84 @@
+{
+ "settled": {
+  "FF_kitchen_platform_a_11": [
+   "faces",
+   3
+  ],
+  "FF_kitchen_platform_a_13": [
+   "faces",
+   2
+  ],
+  "FF_Interior_Walls": [
+   "faces",
+   4
+  ],
+  "FF_Sunshade_07": [
+   "moved",
+   24
+  ],
+  "FF_Parapets": [
+   "faces",
+   8
+  ],
+  "ST_Compound_Wall_and_Fence_Base": [
+   "faces",
+   4
+  ],
+  "SF_Parapets": [
+   "faces",
+   4
+  ],
+  "RF_Parapets": [
+   "faces",
+   5
+  ],
+  "GF_Staircases": [
+   "faces",
+   1
+  ],
+  "FF_Slab": [
+   "faces",
+   1
+  ],
+  "SF_Slab": [
+   "faces",
+   1
+  ],
+  "RF_Slab": [
+   "faces",
+   1
+  ],
+  "FF_Staircases": [
+   "faces",
+   1
+  ],
+  "GF_Interior_Walls": [
+   "faces",
+   6
+  ],
+  "GF_Shutter_otla_shop": [
+   "moved",
+   1
+  ],
+  "GF_Floor_Inlays": [
+   "faces",
+   1
+  ],
+  "ST_Entrance_and_Back_Steps": [
+   "faces",
+   2
+  ],
+  "SF_Staircases": [
+   "faces",
+   1
+  ],
+  "SF_Interior_Walls": [
+   "faces",
+   6
+  ],
+  "ST_Ground_Surfaces": [
+   "faces",
+   1
+  ]
+ }
+}

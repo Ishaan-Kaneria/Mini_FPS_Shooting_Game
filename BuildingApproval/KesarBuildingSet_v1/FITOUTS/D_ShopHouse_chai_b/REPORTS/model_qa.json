@@ -1,0 +1,312 @@
+{
+ "extent_m": {
+  "x": [
+   -3.115,
+   4.3
+  ],
+  "y": [
+   -1.2,
+   16.17
+  ],
+  "z": [
+   0.0,
+   13.5
+  ]
+ },
+ "plot": [
+  -3.0,
+  0.0,
+  3.0,
+  16.0
+ ],
+ "outside_plot": [
+  "ST_tactile_strip_05"
+ ],
+ "scales_not_one": [],
+ "faces_checked": 4634,
+ "duplicate_faces": 0,
+ "zero_area_faces": 0,
+ "normal_rays": 4614,
+ "faces_starting_inside_or_flush_against_a_solid": 577,
+ "note_rays": "A first back-face hit within 0.3 m: a face flush against another part (frames in jambs, sunshades, furniture against walls) or inside an overlapping sub-part. Flipped faces are checked visually in RENDERS/QA_Backface_Culling_*.",
+ "faces_inside_or_flush_by_pair": [
+  [
+   "GF_visi_cooler -> itself",
+   57
+  ],
+  [
+   "FF_kitchen_platform_a -> itself",
+   29
+  ],
+  [
+   "FF_Exterior -> SF",
+   22
+  ],
+  [
+   "SF_Interior -> RF",
+   21
+  ],
+  [
+   "SF_Exterior -> RF",
+   20
+  ],
+  [
+   "SF_Exterior -> SF_Window",
+   20
+  ],
+  [
+   "GF_Exterior -> FF",
+   19
+  ],
+  [
+   "GF_PROP_kettle_chai -> GF_chai_prep_counter",
+   19
+  ],
+  [
+   "FF_Exterior -> FF_Window",
+   18
+  ],
+  [
+   "SF_almirah_steel -> itself",
+   18
+  ],
+  [
+   "GF_crate_bottles -> GF_PROP_crate_bottles",
+   16
+  ],
+  [
+   "GF_PROP_jar_barni -> itself",
+   16
+  ],
+  [
+   "GF_chai_prep_counter -> itself",
+   13
+  ],
+  [
+   "FF_kitchen_platform_a -> FF_Exterior",
+   12
+  ],
+  [
+   "GF_chai_prep_counter -> GF_PROP_jar_barni",
+   12
+  ],
+  [
+   "GF_PROP_wall_shelf_stock -> itself",
+   12
+  ],
+  [
+   "FF_Interior -> SF",
+   11
+  ],
+  [
+   "GF_Interior -> FF",
+   11
+  ],
+  [
+   "FF_wc_western -> itself",
+   10
+  ],
+  [
+   "GF_PROP_patila -> itself",
+   10
+  ],
+  [
+   "GF_wc_western -> itself",
+   10
+  ],
+  [
+   "SF_wc_western -> itself",
+   10
+  ],
+  [
+   "Gate_back_lane-rear_yard -> ST_Compound_Wall_and_Fence",
+   8
+  ],
+  [
+   "GF_Interior -> GF_Finish",
+   8
+  ],
+  [
+   "RF -> RF_Mumty",
+   8
+  ],
+  [
+   "ST_Entrance_and_Back -> itself",
+   7
+  ],
+  [
+   "FF_gas_stove_2b -> itself",
+   6
+  ],
+  [
+   "GF_chai_prep_counter -> GF_PROP_kettle_chai",
+   6
+  ],
+  [
+   "GF_sack_stack -> itself",
+   6
+  ],
+  [
+   "GF_Shutter_otla -> GF_Exterior",
+   6
+  ]
+ ],
+ "floating_or_sunk_objects": [
+  [
+   "GF_PROP_ceiling_fan_10",
+   3.1,
+   0.0
+  ],
+  [
+   "GF_PROP_crate_bottles_09",
+   0.87,
+   0.42
+  ],
+  [
+   "GF_PROP_jar_barni_06",
+   1.3,
+   0.85
+  ],
+  [
+   "GF_PROP_jar_barni_07",
+   1.3,
+   0.85
+  ],
+  [
+   "GF_PROP_kettle_chai_03",
+   1.315,
+   0.865
+  ],
+  [
+   "GF_PROP_kettle_chai_04",
+   1.3,
+   0.85
+  ],
+  [
+   "GF_PROP_kulhad_stack_24",
+   1.3,
+   0.85
+  ],
+  [
+   "GF_PROP_kulhad_stack_25",
+   1.3,
+   0.85
+  ],
+  [
+   "GF_PROP_mcb_box_15",
+   2.275,
+   2.0
+  ],
+  [
+   "GF_PROP_milk_can_08",
+   0.45,
+   0.0
+  ],
+  [
+   "GF_PROP_patila_01",
+   1.38,
+   0.93
+  ],
+  [
+   "GF_PROP_payment_tile_26",
+   1.3,
+   0.85
+  ],
+  [
+   "GF_PROP_rate_board_21",
+   1.945,
+   1.75
+  ],
+  [
+   "GF_PROP_sign_board_shop_23",
+   3.15,
+   2.72
+  ],
+  [
+   "GF_PROP_sound_beacon_13",
+   2.69,
+   2.35
+  ],
+  [
+   "GF_PROP_strainer_05",
+   1.3,
+   0.85
+  ],
+  [
+   "GF_PROP_switch_board_14",
+   1.74,
+   1.35
+  ],
+  [
+   "GF_PROP_tapeli_02",
+   1.38,
+   0.93
+  ],
+  [
+   "GF_PROP_tube_light_11",
+   3.175,
+   2.75
+  ],
+  [
+   "GF_PROP_tube_light_12",
+   3.275,
+   2.85
+  ],
+  [
+   "GF_PROP_wall_clock_16",
+   2.6,
+   2.3
+  ],
+  [
+   "GF_PROP_wall_print_17",
+   1.84,
+   1.6
+  ],
+  [
+   "GF_PROP_wall_print_22",
+   1.75,
+   1.45
+  ],
+  [
+   "GF_PROP_wall_print_27",
+   2.5,
+   2.2
+  ],
+  [
+   "GF_PROP_wall_shelf_stock_18",
+   1.8,
+   1.55
+  ],
+  [
+   "GF_PROP_wall_shelf_stock_19",
+   1.8,
+   1.55
+  ],
+  [
+   "GF_PROP_wall_shelf_stock_20",
+   1.85,
+   1.6
+  ]
+ ],
+ "hinges": 19,
+ "leaves_parented_to_hinges": 19,
+ "collections": [
+  "00_Module_Library",
+  "01_Site",
+  "02_Foundation",
+  "03_Exterior_Walls",
+  "04_Interior_Walls",
+  "05_Doors",
+  "06_Windows",
+  "07_Roof",
+  "08_Floors",
+  "09_Staircases",
+  "10_Furniture",
+  "11_Gates_and_Fencing",
+  "12_Garden",
+  "13_Utilities",
+  "14_Collision_Preview",
+  "15_Review_Cameras",
+  "16_Context"
+ ]
+}

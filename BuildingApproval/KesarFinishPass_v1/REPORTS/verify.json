@@ -1,0 +1,339 @@
+[
+ {
+  "file": "BuildingApproval/KesarFinishPass_v1/BUNGALOW/MODEL/KesarBungalow_finish.blend",
+  "images": 31,
+  "unresolved": [],
+  "finish_materials": [
+   "indigo_ikat",
+   "loom_wall",
+   "neem_silhouette"
+  ],
+  "stale": [],
+  "uv_faces": 32,
+  "uv_bad": [],
+  "grid_bad": [],
+  "export_missing": [],
+  "ok": true
+ },
+ {
+  "file": "BuildingApproval/KesarFinishPass_v1/HOMES/B_home_it_couple/MODEL/home_it_couple.blend",
+  "images": 45,
+  "unresolved": [],
+  "finish_materials": [
+   "graphite_mosaic",
+   "saffron_ribbon",
+   "travertine"
+  ],
+  "stale": [],
+  "uv_faces": 24,
+  "uv_bad": [],
+  "grid_bad": [],
+  "export_missing": [],
+  "ok": true
+ },
+ {
+  "file": "BuildingApproval/KesarFinishPass_v1/HOMES/B_home_teacher/MODEL/home_teacher.blend",
+  "images": 63,
+  "unresolved": [],
+  "finish_materials": [
+   "celadon_cement",
+   "kota_tex",
+   "loom_wall"
+  ],
+  "stale": [],
+  "uv_faces": 24,
+  "uv_bad": [],
+  "grid_bad": [],
+  "export_missing": [],
+  "ok": true
+ },
+ {
+  "file": "BuildingApproval/KesarFinishPass_v1/HOMES/C_home_rowhouse_pair/MODEL/home_rowhouse_pair.blend",
+  "images": 45,
+  "unresolved": [],
+  "finish_materials": [
+   "celadon_cement",
+   "graphite_mosaic",
+   "honey_parquet",
+   "kota_tex",
+   "saffron_ribbon",
+   "stepwell_wall"
+  ],
+  "stale": [],
+  "uv_faces": 51,
+  "uv_bad": [],
+  "grid_bad": [],
+  "export_missing": [],
+  "ok": true
+ },
+ {
+  "file": "BuildingApproval/KesarFinishPass_v1/HOMES/D_home_ambika_cloth/MODEL/home_ambika_cloth.blend",
+  "images": 93,
+  "unresolved": [],
+  "finish_materials": [
+   "honey_parquet",
+   "kota_tex",
+   "stepwell_wall",
+   "travertine"
+  ],
+  "stale": [],
+  "uv_faces": 25,
+  "uv_bad": [],
+  "grid_bad": [],
+  "export_missing": [],
+  "ok": true
+ },
+ {
+  "file": "BuildingApproval/KesarFinishPass_v1/HOMES/D_home_patel_kirana/MODEL/home_patel_kirana.blend",
+  "images": 87,
+  "unresolved": [],
+  "finish_materials": [
+   "kota_tex",
+   "oxide_tex",
+   "saffron_ribbon"
+  ],
+  "stale": [],
+  "uv_faces": 27,
+  "uv_bad": [],
+  "grid_bad": [],
+  "export_missing": [],
+  "ok": true
+ },
+ {
+  "file": "BuildingApproval/KesarFinishPass_v1/HOMES/D_home_vani_electronics/MODEL/home_vani_electronics.blend",
+  "images": 67,
+  "unresolved": [],
+  "finish_materials": [
+   "graphite_mosaic",
+   "honey_parquet",
+   "peacock_arc"
+  ],
+  "stale": [],
+  "uv_faces": 24,
+  "uv_bad": [],
+  "grid_bad": [],
+  "export_missing": [],
+  "ok": true
+ },
+ {
+  "file": "BuildingApproval/KesarFinishPass_v1/HOMES/E_home_arcade_flats/MODEL/home_arcade_flats.blend",
+  "images": 75,
+  "unresolved": [],
+  "finish_materials": [
+   "graphite_mosaic",
+   "honey_parquet",
+   "kota_tex",
+   "oxide_tex",
+   "peacock_arc",
+   "travertine"
+  ],
+  "stale": [],
+  "uv_faces": 31,
+  "uv_bad": [],
+  "grid_bad": [],
+  "export_missing": [],
+  "ok": true
+ },
+ {
+  "file": "BuildingApproval/KesarFinishPass_v1/HOMES/F_home_pol_house2/MODEL/home_pol_house2.blend",
+  "images": 39,
+  "unresolved": [],
+  "finish_materials": [
+   "kota_tex",
+   "neem_silhouette",
+   "oxide_tex",
+   "stepwell_wall"
+  ],
+  "stale": [],
+  "uv_faces": 26,
+  "uv_bad": [],
+  "grid_bad": [],
+  "export_missing": [],
+  "ok": true
+ },
+ {
+  "file": "BuildingApproval/KesarFinishPass_v1/HOMES/G_home_chawl_three/MODEL/home_chawl_three.blend",
+  "images": 31,
+  "unresolved": [],
+  "finish_materials": [
+   "celadon_cement",
+   "indigo_ikat",
+   "kota_tex",
+   "oxide_tex"
+  ],
+  "stale": [],
+  "uv_faces": 13,
+  "uv_bad": [],
+  "grid_bad": [],
+  "export_missing": [],
+  "ok": true
+ },
+ {
+  "file": "BuildingApproval/KesarFinishPass_v1/SHOPS/D_ShopHouse_chai_a/MODEL/ShopHouse_chai_a.blend",
+  "images": 46,
+  "unresolved": [],
+  "finish_materials": [
+   "oxide_tex"
+  ],
+  "stale": [],
+  "uv_faces": 3,
+  "uv_bad": [],
+  "grid_bad": [],
+  "export_missing": [],
+  "ok": true
+ },
+ {
+  "file": "BuildingApproval/KesarFinishPass_v1/SHOPS/D_ShopHouse_chai_b/MODEL/ShopHouse_chai_b.blend",
+  "images": 48,
+  "unresolved": [],
+  "finish_materials": [
+   "graphite_mosaic"
+  ],
+  "stale": [],
+  "uv_faces": 3,
+  "uv_bad": [],
+  "grid_bad": [],
+  "export_missing": [],
+  "ok": true
+ },
+ {
+  "file": "BuildingApproval/KesarFinishPass_v1/SHOPS/D_ShopHouse_closed_a/MODEL/ShopHouse_closed_a.blend",
+  "images": 27,
+  "unresolved": [],
+  "finish_materials": [
+   "kota_tex"
+  ],
+  "stale": [],
+  "uv_faces": 3,
+  "uv_bad": [],
+  "grid_bad": [],
+  "export_missing": [],
+  "ok": true
+ },
+ {
+  "file": "BuildingApproval/KesarFinishPass_v1/SHOPS/D_ShopHouse_cloth_a/MODEL/ShopHouse_cloth_a.blend",
+  "images": 48,
+  "unresolved": [],
+  "finish_materials": [
+   "honey_parquet"
+  ],
+  "stale": [],
+  "uv_faces": 3,
+  "uv_bad": [],
+  "grid_bad": [],
+  "export_missing": [],
+  "ok": true
+ },
+ {
+  "file": "BuildingApproval/KesarFinishPass_v1/SHOPS/D_ShopHouse_electronics_a/MODEL/ShopHouse_electronics_a.blend",
+  "images": 36,
+  "unresolved": [],
+  "finish_materials": [
+   "graphite_mosaic"
+  ],
+  "stale": [],
+  "uv_faces": 3,
+  "uv_bad": [],
+  "grid_bad": [],
+  "export_missing": [],
+  "ok": true
+ },
+ {
+  "file": "BuildingApproval/KesarFinishPass_v1/SHOPS/D_ShopHouse_hardware_a/MODEL/ShopHouse_hardware_a.blend",
+  "images": 39,
+  "unresolved": [],
+  "finish_materials": [
+   "kota_tex"
+  ],
+  "stale": [],
+  "uv_faces": 3,
+  "uv_bad": [],
+  "grid_bad": [],
+  "export_missing": [],
+  "ok": true
+ },
+ {
+  "file": "BuildingApproval/KesarFinishPass_v1/SHOPS/D_ShopHouse_kirana_a/MODEL/ShopHouse_kirana_a.blend",
+  "images": 53,
+  "unresolved": [],
+  "finish_materials": [
+   "kota_tex"
+  ],
+  "stale": [],
+  "uv_faces": 3,
+  "uv_bad": [],
+  "grid_bad": [],
+  "export_missing": [],
+  "ok": true
+ },
+ {
+  "file": "BuildingApproval/KesarFinishPass_v1/SHOPS/D_ShopHouse_kirana_b/MODEL/ShopHouse_kirana_b.blend",
+  "images": 45,
+  "unresolved": [],
+  "finish_materials": [
+   "celadon_cement"
+  ],
+  "stale": [],
+  "uv_faces": 3,
+  "uv_bad": [],
+  "grid_bad": [],
+  "export_missing": [],
+  "ok": true
+ },
+ {
+  "file": "BuildingApproval/KesarFinishPass_v1/SHOPS/D_ShopHouse_pharmacy_a/MODEL/ShopHouse_pharmacy_a.blend",
+  "images": 35,
+  "unresolved": [],
+  "finish_materials": [
+   "celadon_cement"
+  ],
+  "stale": [],
+  "uv_faces": 3,
+  "uv_bad": [],
+  "grid_bad": [],
+  "export_missing": [],
+  "ok": true
+ },
+ {
+  "file": "BuildingApproval/KesarFinishPass_v1/SHOPS/D_ShopHouse_stationery_a/MODEL/ShopHouse_stationery_a.blend",
+  "images": 32,
+  "unresolved": [],
+  "finish_materials": [
+   "oxide_tex"
+  ],
+  "stale": [],
+  "uv_faces": 3,
+  "uv_bad": [],
+  "grid_bad": [],
+  "export_missing": [],
+  "ok": true
+ },
+ {
+  "file": "BuildingApproval/KesarFinishPass_v1/SHOPS/D_ShopHouse_sweets_a/MODEL/ShopHouse_sweets_a.blend",
+  "images": 48,
+  "unresolved": [],
+  "finish_materials": [
+   "travertine"
+  ],
+  "stale": [],
+  "uv_faces": 3,
+  "uv_bad": [],
+  "grid_bad": [],
+  "export_missing": [],
+  "ok": true
+ },
+ {
+  "file": "BuildingApproval/KesarFinishPass_v1/SHOPS/D_ShopHouse_tailor_a/MODEL/ShopHouse_tailor_a.blend",
+  "images": 47,
+  "unresolved": [],
+  "finish_materials": [
+   "honey_parquet"
+  ],
+  "stale": [],
+  "uv_faces": 3,
+  "uv_bad": [],
+  "grid_bad": [],
+  "export_missing": [],
+  "ok": true
+ }
+]

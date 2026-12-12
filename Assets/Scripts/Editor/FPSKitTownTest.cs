@@ -171,6 +171,69 @@ namespace FPSKit.EditorTools
             else notes.AppendLine($"  interiors: {houses} houses, {reached}/{rooms} rooms reached from the door, {upsReached}/{ups} of them upstairs");
         }
 
+        static void CheckSchool(List<string> problems, StringBuilder notes)
+        {
+            var school = GameObject.Find("School");
+            if (school == null) { problems.Add("no Desert Outpost school was generated"); return; }
+            var model = school.transform.Find("DesertOutpostSchool");
+            if (model == null) { problems.Add("the school model instance is missing"); return; }
+
+            var renderers = model.GetComponentsInChildren<Renderer>(true);
+            var colliders = model.GetComponentsInChildren<MeshCollider>(true);
+            if (renderers.Length == 0) problems.Add("the school model has no renderers");
+            if (colliders.Length == 0) problems.Add("the school model has no structural/glass mesh colliders");
+
+            var entry = model.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "SchoolEntrance");
+            if (entry == null)
+            {
+                problems.Add("the school entrance marker is missing");
+                return;
+            }
+            if (!NavMesh.SamplePosition(entry.position, out var from, 4f, NavMesh.AllAreas))
+            {
+                string nearest = NavMesh.SamplePosition(entry.position, out var far, 100f, NavMesh.AllAreas)
+                    ? $"nearest navmesh point {far.position:F1} ({Vector3.Distance(entry.position, far.position):0.0} m away)"
+                    : "no navmesh point within 100 m";
+                problems.Add($"school entrance at {entry.position:F1} is not on the town navmesh; {nearest}");
+                return;
+            }
+
+            var path = new NavMeshPath();
+            int reached = 0;
+            for (int floor = 0; floor < 3; floor++)
+            {
+                var room = model.GetComponentsInChildren<Transform>(true)
+                    .FirstOrDefault(t => t.name.StartsWith($"SchoolRoom_F{floor}_"));
+                if (room == null)
+                {
+                    problems.Add($"the school has no classroom marker on floor {floor + 1}");
+                    continue;
+                }
+                if (!NavMesh.SamplePosition(room.position, out var to, 1.5f, NavMesh.AllAreas))
+                {
+                    string nearest = NavMesh.SamplePosition(room.position, out var far, 100f, NavMesh.AllAreas)
+                        ? $"nearest navmesh point {far.position:F1} ({Vector3.Distance(room.position, far.position):0.0} m away)"
+                        : "no navmesh point within 100 m";
+                    problems.Add($"school floor {floor + 1} marker at {room.position:F1} has no nearby navmesh; {nearest}");
+                    continue;
+                }
+                float heightDelta = Mathf.Abs(to.position.y - room.position.y);
+                if (heightDelta > 1f)
+                {
+                    problems.Add($"school floor {floor + 1} marker at {room.position:F1} sampled at {to.position:F1} ({heightDelta:0.0} m vertically away)");
+                    continue;
+                }
+                bool calculated = NavMesh.CalculatePath(from.position, to.position, NavMesh.AllAreas, path);
+                if (!calculated || path.status != NavMeshPathStatus.PathComplete)
+                {
+                    problems.Add($"school floor {floor + 1} is disconnected from the entrance (path {path.status}, calculated {calculated})");
+                    continue;
+                }
+                reached++;
+            }
+            if (reached == 3) notes.AppendLine($"  school: {renderers.Length} renderers, {colliders.Length} mesh colliders, all three floors reachable");
+        }
+
         /// <summary>Every collider of the town that a round can strike carries a surface physics material (FPSImpactManager).</summary>
         static void CheckSurfaces(List<string> problems, StringBuilder notes)
         {
@@ -233,6 +296,7 @@ namespace FPSKit.EditorTools
             CheckDynamicLighting(problems, notes);
             CheckSurfaces(problems, notes);
             CheckInteriors(problems, notes);
+            CheckSchool(problems, notes);
 
             // ---- famous locations ----
             var places = new List<(string name, Vector3 at)>

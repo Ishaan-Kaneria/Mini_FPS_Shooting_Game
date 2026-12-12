@@ -1,0 +1,70 @@
+{
+ "shop": "D_ShopHouse_closed_a",
+ "note": "Blender estimates: objects x material slots; not Unity measurements",
+ "four_material": {
+  "lod0": {
+   "stage": "optimised LOD0 (palette + atlases, static merged)",
+   "objects": 5,
+   "triangles": 968,
+   "material_slots": 10,
+   "unique_materials": 4,
+   "est_draw_calls": 10,
+   "interactive_objects": 4
+  },
+  "lod1": {
+   "stage": "LOD1 (mid, one object)",
+   "objects": 1,
+   "triangles": 604,
+   "material_slots": 4,
+   "unique_materials": 4,
+   "est_draw_calls": 4
+  }
+ },
+ "single_texture": {
+  "lod0": {
+   "stage": "LOD0, one 2048 texture (+ kota floor)",
+   "objects": 5,
+   "triangles": 968,
+   "material_slots": 6,
+   "unique_materials": 2,
+   "est_draw_calls": 6
+  },
+  "lod1": {
+   "stage": "LOD1, one 2048 texture (+ kota floor)",
+   "objects": 1,
+   "triangles": 604,
+   "material_slots": 2,
+   "unique_materials": 2,
+   "est_draw_calls": 2
+  }
+ },
+ "uv_corners_clamped": 0,
+ "texture": {
+  "size": "2048 x 2048",
+  "layout": {
+   "shop": [
+    0.0,
+    0.5,
+    1.0,
+    1.0
+   ],
+   "set": [
+    0.0,
+    0.0,
+    0.5,
+    0.5
+   ],
+   "palette": [
+    0.5,
+    0.0,
+    1.0,
+    0.5
+   ]
+  },
+  "memory_estimate": {
+   "etc2_rgb_with_mips_mb": 2.67,
+   "astc_6x6_with_mips_mb": 1.19,
+   "replaces": "palette 512 + shop atlas 2048x1024 + set atlas 1024 per shop"
+  }
+ }
+}

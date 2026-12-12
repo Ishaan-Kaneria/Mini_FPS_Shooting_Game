@@ -38,6 +38,7 @@ public static class BloodFX
     static Transform s_root;
     static ParticleSystem s_spray;
     static ParticleSystem s_mist;
+    static ParticleSystem s_liquid;
     static readonly List<MeshRenderer> Decals = new List<MeshRenderer>();
 
     /// <summary>
@@ -63,6 +64,7 @@ public static class BloodFX
         s_root = null;
         s_spray = null;
         s_mist = null;
+        s_liquid = null;
         Decals.Clear();
         Pools.Clear();
         Growing.Clear();
@@ -144,13 +146,34 @@ public static class BloodFX
             return;
         }
 
+        // Liquid sheets open at the wound and break into the smaller ballistic drops.
+        if (s_liquid != null)
+        {
+            int sheets = 2 + Mathf.RoundToInt(3f * severity * DropScale);
+            for (int i = 0; i < sheets; i++)
+            {
+                var sheet = new ParticleSystem.EmitParams
+                {
+                    position = point + normal * 0.025f + Random.insideUnitSphere * 0.065f,
+                    velocity = normal * (0.7f + severity) + direction * 0.4f
+                        + Vector3.up * 0.25f + Random.insideUnitSphere * 1.4f,
+                    startSize = (0.22f + 0.28f * severity) * Mathf.Sqrt(library.splash) * Random.Range(0.65f, 1.1f),
+                    startLifetime = Random.Range(0.18f, 0.3f),
+                    rotation = Random.Range(0f, 360f),
+                    startColor = Color.white,
+                    applyShapeToPosition = false
+                };
+                s_liquid.Emit(sheet, 1);
+            }
+        }
+
         // The cloud at the wound, blown back out of it toward the shooter.
-        Mist(point, normal * 1.1f + direction * 0.4f, (0.16f + 0.26f * severity) * library.splash,
-             library.mistColor, 1 + Mathf.RoundToInt(2 * severity));
+        Mist(point, normal * 1.1f + direction * 0.4f, (0.07f + 0.12f * severity) * Mathf.Sqrt(library.splash),
+             library.mistColor, 1);
 
         // Droplets out of the far side, along the round. Most of what the eye reads as
         // "that went through him".
-        int drops = Mathf.Max(6, Mathf.RoundToInt(library.dropsPerHit * (0.6f + 1.4f * severity) * DropScale));
+        int drops = Mathf.Max(6, Mathf.RoundToInt(library.dropsPerHit * (0.6f + 1.4f * severity) * DropScale * 1.8f));
         Spray(point, direction, 2.2f + 4.5f * severity, drops, library.dropColor);
         // The heavy gouts in it, slower and falling sooner: what makes it read as liquid and not as dust.
         Spray(point, direction, 1.4f + 2.2f * severity, Mathf.Max(2, drops / 4), library.dropColor, 2.2f);
@@ -164,14 +187,14 @@ public static class BloodFX
             Physics.Raycast(point + direction * 0.3f, direction, out RaycastHit wall,
                             2.5f + 3.5f * severity, SurfaceMask, QueryTriggerInteraction.Ignore))
         {
-            Splat(wall.point, wall.normal, (Random.Range(0.3f, 0.55f) + 0.7f * severity) * library.splash, direction);
+            Splat(wall.point, wall.normal, (Random.Range(0.12f, 0.22f) + 0.25f * severity) * Mathf.Sqrt(library.splash), direction);
         }
 
         // And the floor under the wound: a heavy hit throws several, out along the round.
         int floorDrops = 2 + Mathf.RoundToInt(5f * severity);
         for (int i = 0; i < floorDrops; i++)
             Drip(point + direction * Random.Range(0f, 2f * severity) + Random.insideUnitSphere * 0.5f,
-                 (Random.Range(0.16f, 0.3f) + 0.3f * severity) * library.splash);
+                 (Random.Range(0.035f, 0.075f) + 0.06f * severity) * Mathf.Sqrt(library.splash));
     }
 
     /// <summary>
@@ -492,6 +515,8 @@ public static class BloodFX
 
         if (library.mistPrefab != null)
             s_mist = Object.Instantiate(library.mistPrefab, s_root);
+        if (library.liquidPrefab != null)
+            s_liquid = Object.Instantiate(library.liquidPrefab, s_root);
 
         return true;
     }

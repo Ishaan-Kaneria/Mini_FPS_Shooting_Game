@@ -32,7 +32,17 @@ namespace FPSKit.EditorTools
         {
             EnsureFolder();
 
-            var splat = Texture("BloodSplat", 512, SplatAtlas);
+            var liquid = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/Blood/LiquidSplashAtlas.png");
+            if (liquid != null && AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(liquid)) is TextureImporter liquidImporter)
+            {
+                liquidImporter.alphaIsTransparency = true;
+                liquidImporter.wrapMode = TextureWrapMode.Clamp;
+                liquidImporter.mipmapEnabled = true;
+                liquidImporter.maxTextureSize = 2048;
+                liquidImporter.textureCompression = TextureImporterCompression.Uncompressed;
+                liquidImporter.SaveAndReimport();
+            }
+            var splat = liquid != null ? liquid : Texture("BloodSplat", 512, SplatAtlas);
             var pool = Texture("BloodPool", 256, Pool);
             var wound = Texture("BloodWound", 128, Wound);
             var bruise = Texture("BloodBruise", 128, Bruise);
@@ -49,7 +59,7 @@ namespace FPSKit.EditorTools
             // Fresh blood is nearly black-red, wet and smooth (BloodSurface: the room's light, reflections brought to it).
             // Under URP Lit the sheen was the sky's at outdoor strength: lilac at 0.6 smoothness outdoors, and cream-white
             // indoors once the eye opened up for the room (2026-10-31). Values: smoothness where thick, at the thin edge.
-            library.splatMaterial = BloodSurface("Blood_Splat", splat, new Color(0.28f, 0.006f, 0.008f, 0.97f), 0.84f, 0.5f);
+            library.splatMaterial = BloodSurface("Blood_Splat", splat, liquid != null ? new Color(0.7f, 0.7f, 0.7f, 0.97f) : new Color(0.28f, 0.006f, 0.008f, 0.97f), 0.84f, 0.5f);
             library.poolMaterial = BloodSurface("Blood_Pool", pool, new Color(0.14f, 0.003f, 0.006f, 0.98f), 0.9f, 0.6f);
             library.woundMaterial = BloodSurface("Blood_Wound", wound, new Color(0.24f, 0.008f, 0.01f, 1f), 0.72f, 0.45f);
             // A bruise is skin, not blood: dark purple-red, mostly matte, its edge fading out uneven.
@@ -62,6 +72,9 @@ namespace FPSKit.EditorTools
 
             library.sprayPrefab = ParticlePrefab("BloodSpray", dropMat, spray: true);
             library.mistPrefab = ParticlePrefab("BloodMist", mistMat, spray: false);
+            library.liquidPrefab = liquid != null
+                ? ParticlePrefab("BloodLiquid", Particle("Blood_Liquid", liquid), spray: false, liquid: true)
+                : null;
 
             EditorUtility.SetDirty(library);
             AssetDatabase.SaveAssets();
@@ -259,7 +272,7 @@ namespace FPSKit.EditorTools
         /// emission, no shape, never played. It only decides how a particle, once made,
         /// falls and fades.
         /// </summary>
-        static ParticleSystem ParticlePrefab(string name, Material material, bool spray)
+        static ParticleSystem ParticlePrefab(string name, Material material, bool spray, bool liquid = false)
         {
             string path = $"{Folder}/{name}.prefab";
 
@@ -271,10 +284,11 @@ namespace FPSKit.EditorTools
             main.playOnAwake = false;
             main.loop = false;
             main.simulationSpace = ParticleSystemSimulationSpace.World;
-            main.maxParticles = spray ? 800 : 160;
+            main.maxParticles = liquid ? 96 : spray ? 800 : 160;
             main.startSpeed = 0f;
             main.startLifetime = spray ? 0.6f : 0.35f;
-            main.gravityModifier = spray ? 1.6f : 0.08f;
+            main.gravityModifier = liquid ? 1f : spray ? 1.6f : 0.08f;
+            if (liquid) main.startRotation = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
             main.scalingMode = ParticleSystemScalingMode.Hierarchy;
 
             var emission = ps.emission;
@@ -298,12 +312,24 @@ namespace FPSKit.EditorTools
                                  new GradientAlphaKey(0f, 1f) });
             colour.color = fade;
 
-            if (!spray)
+            if (!spray && !liquid)
             {
                 var drag = ps.limitVelocityOverLifetime;
                 drag.enabled = true;
                 drag.drag = 4f;
                 drag.multiplyDragByParticleSize = false;
+            }
+
+            if (liquid)
+            {
+                var atlas = ps.textureSheetAnimation;
+                atlas.enabled = true;
+                atlas.numTilesX = 2;
+                atlas.numTilesY = 2;
+                atlas.frameOverTime = new ParticleSystem.MinMaxCurve(0f);
+                atlas.startFrame = new ParticleSystem.MinMaxCurve(0f, 1f);
+                size.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(
+                    new Keyframe(0f, 0.45f), new Keyframe(0.3f, 1f), new Keyframe(1f, 0.85f)));
             }
 
             var renderer = go.GetComponent<ParticleSystemRenderer>();

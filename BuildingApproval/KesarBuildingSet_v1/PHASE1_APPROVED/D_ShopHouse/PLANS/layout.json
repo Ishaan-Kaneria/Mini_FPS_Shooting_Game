@@ -1,0 +1,715 @@
+{
+ "name": "Kesar Shop-House (dukaan below, ghar above)",
+ "short": "D",
+ "version": "v1 (Phase 1 proposal, schematic)",
+ "units": "metres; x across the plot, y away from the street (street toward -y), z up; origin = front boundary centre at ground",
+ "plot": [
+  -3.0,
+  0.0,
+  3.0,
+  16.0
+ ],
+ "heights": {
+  "plinth": 0.45,
+  "floor_to_floor": 3.0,
+  "shop_floor_to_floor": 3.3,
+  "slab": 0.15,
+  "front_compound_wall": 0.0,
+  "side_rear_compound_wall": 1.8
+ },
+ "walls": {
+  "external": 0.23,
+  "internal": 0.115
+ },
+ "player": {
+  "height": 1.63,
+  "radius": 0.3,
+  "step": 0.35,
+  "eye": 1.48,
+  "jump": 1.5
+ },
+ "npc_agent": {
+  "height": 2.0,
+  "radius": 0.4
+ },
+ "barriers": {
+  "parapet": 1.15,
+  "rail": 1.15,
+  "guard_collider_top": 2.0,
+  "note": "CGDCR 2017 Part III 13.1.11: railings and parapets at least 1.15 m, perforations at most 0.15 m. The player's feet rise 1.5 m on a jump (PlayerMotor.jumpHeight), so every barrier also gets an invisible guard collider up to 2.0 m above its floor (the KesarBungalow convention)."
+ },
+ "code_class": "DW2+M1",
+ "purpose": "A narrow attached shop with the owner's home above, the unit that lines the Spice Arcade and Scrap shops streets. Separate shop and home doors; goods and bins through a back lane.",
+ "district": "Spice Arcade and Scrap shops streets (bazaar core)",
+ "section_x": -1.1,
+ "explore": "All of it: otla, shop, store, rear service yard, residential stair, both home floors, roof terrace.",
+ "levels": [
+  {
+   "id": "site",
+   "name": "Site (street level)",
+   "z": 0.0,
+   "rooms": [
+    {
+     "id": "street",
+     "label": "Bazaar street",
+     "rect": [
+      -6,
+      -6,
+      6,
+      0
+     ],
+     "kind": "street"
+    },
+    {
+     "id": "front_steps",
+     "label": "3 steps",
+     "rect": [
+      -3,
+      0,
+      3,
+      0.8
+     ],
+     "kind": "paving"
+    },
+    {
+     "id": "rear_yard",
+     "label": "Service yard: tank, meters, bins",
+     "rect": [
+      -3,
+      11.0,
+      3,
+      16.0
+     ],
+     "kind": "paving"
+    },
+    {
+     "id": "back_lane",
+     "label": "Back lane 3.0",
+     "rect": [
+      -6,
+      16.0,
+      6,
+      19.0
+     ],
+     "kind": "street"
+    }
+   ],
+   "openings": [
+    {
+     "a": "street",
+     "b": "front_steps",
+     "at": [
+      0,
+      0
+     ],
+     "w": 6.0,
+     "dir": "x",
+     "kind": "open"
+    },
+    {
+     "a": "back_lane",
+     "b": "rear_yard",
+     "at": [
+      1.5,
+      16.0
+     ],
+     "w": 1.2,
+     "dir": "x",
+     "kind": "gate",
+     "label": "Back gate 1.2 (inward)"
+    }
+   ]
+  },
+  {
+   "id": "gf",
+   "name": "Ground floor: shop (+0.45)",
+   "z": 0.45,
+   "rooms": [
+    {
+     "id": "otla",
+     "label": "Otla (shop front)",
+     "rect": [
+      -3,
+      0.8,
+      3,
+      1.8
+     ],
+     "kind": "covered"
+    },
+    {
+     "id": "shop",
+     "label": "Shop 3.8 x 6.8",
+     "rect": [
+      -3,
+      1.8,
+      0.8,
+      8.6
+     ],
+     "kind": "room",
+     "use": "shop"
+    },
+    {
+     "id": "hall",
+     "label": "Home entrance",
+     "rect": [
+      0.8,
+      1.8,
+      3,
+      3.0
+     ],
+     "kind": "circulation"
+    },
+    {
+     "id": "stair",
+     "label": "Home stair",
+     "rect": [
+      0.8,
+      3.0,
+      3,
+      6.6
+     ],
+     "kind": "stair"
+    },
+    {
+     "id": "wc_shop",
+     "label": "Shop WC",
+     "rect": [
+      0.8,
+      6.6,
+      3,
+      8.6
+     ],
+     "kind": "wet"
+    },
+    {
+     "id": "store",
+     "label": "Store (godown)",
+     "rect": [
+      -3,
+      8.6,
+      3,
+      11.0
+     ],
+     "kind": "service"
+    }
+   ],
+   "openings": [
+    {
+     "a": "front_steps",
+     "b": "otla",
+     "at": [
+      -1.0,
+      0.8
+     ],
+     "w": 3.5,
+     "dir": "x",
+     "kind": "steps",
+     "level_a": "site"
+    },
+    {
+     "a": "otla",
+     "b": "shop",
+     "at": [
+      -1.1,
+      1.8
+     ],
+     "w": 3.4,
+     "dir": "x",
+     "kind": "shutter",
+     "label": "Rolling shutter 3.4"
+    },
+    {
+     "a": "otla",
+     "b": "hall",
+     "at": [
+      1.9,
+      1.8
+     ],
+     "w": 1.0,
+     "dir": "x",
+     "kind": "door",
+     "label": "Home door 1.0"
+    },
+    {
+     "a": "hall",
+     "b": "stair",
+     "at": [
+      1.9,
+      3.0
+     ],
+     "w": 2.2,
+     "dir": "x",
+     "kind": "open"
+    },
+    {
+     "a": "shop",
+     "b": "wc_shop",
+     "at": [
+      0.8,
+      7.6
+     ],
+     "w": 0.9,
+     "dir": "y",
+     "kind": "door"
+    },
+    {
+     "a": "shop",
+     "b": "store",
+     "at": [
+      -1.1,
+      8.6
+     ],
+     "w": 1.2,
+     "dir": "x",
+     "kind": "door"
+    },
+    {
+     "a": "store",
+     "b": "rear_yard",
+     "at": [
+      0.0,
+      11.0
+     ],
+     "w": 1.2,
+     "dir": "x",
+     "kind": "door",
+     "label": "Goods door 1.2",
+     "level_a": "site"
+    }
+   ]
+  },
+  {
+   "id": "ff",
+   "name": "First floor: home (+3.75)",
+   "z": 3.75,
+   "rooms": [
+    {
+     "id": "balcony",
+     "label": "Balcony",
+     "rect": [
+      -3,
+      0.8,
+      3,
+      1.8
+     ],
+     "kind": "covered"
+    },
+    {
+     "id": "living",
+     "label": "Living + dining",
+     "rect": [
+      -3,
+      1.8,
+      0.8,
+      8.6
+     ],
+     "kind": "room",
+     "use": "habitable"
+    },
+    {
+     "id": "land_ff",
+     "label": "Landing",
+     "rect": [
+      0.8,
+      1.8,
+      3,
+      3.0
+     ],
+     "kind": "circulation"
+    },
+    {
+     "id": "stair_ff",
+     "label": "Stair",
+     "rect": [
+      0.8,
+      3.0,
+      3,
+      6.6
+     ],
+     "kind": "stair"
+    },
+    {
+     "id": "bath_ff",
+     "label": "Bath",
+     "rect": [
+      0.8,
+      6.6,
+      3,
+      8.6
+     ],
+     "kind": "wet"
+    },
+    {
+     "id": "kitchen",
+     "label": "Kitchen",
+     "rect": [
+      -3,
+      8.6,
+      3,
+      11.0
+     ],
+     "kind": "room",
+     "use": "kitchen"
+    }
+   ],
+   "openings": [
+    {
+     "a": "stair",
+     "b": "stair_ff",
+     "at": [
+      1.9,
+      4.0
+     ],
+     "w": 1.0,
+     "dir": "x",
+     "kind": "stairlink",
+     "level_a": "gf"
+    },
+    {
+     "a": "stair_ff",
+     "b": "land_ff",
+     "at": [
+      1.9,
+      3.0
+     ],
+     "w": 2.2,
+     "dir": "x",
+     "kind": "open"
+    },
+    {
+     "a": "land_ff",
+     "b": "living",
+     "at": [
+      0.8,
+      2.4
+     ],
+     "w": 1.0,
+     "dir": "y",
+     "kind": "door",
+     "label": "Flat door"
+    },
+    {
+     "a": "living",
+     "b": "balcony",
+     "at": [
+      -1.1,
+      1.8
+     ],
+     "w": 1.2,
+     "dir": "x",
+     "kind": "door"
+    },
+    {
+     "a": "living",
+     "b": "bath_ff",
+     "at": [
+      0.8,
+      7.6
+     ],
+     "w": 0.9,
+     "dir": "y",
+     "kind": "door"
+    },
+    {
+     "a": "living",
+     "b": "kitchen",
+     "at": [
+      -1.1,
+      8.6
+     ],
+     "w": 2.0,
+     "dir": "x",
+     "kind": "open"
+    }
+   ]
+  },
+  {
+   "id": "sf",
+   "name": "Second floor: home (+6.75)",
+   "z": 6.75,
+   "rooms": [
+    {
+     "id": "balcony_sf",
+     "label": "Balcony",
+     "rect": [
+      -3,
+      0.8,
+      3,
+      1.8
+     ],
+     "kind": "covered"
+    },
+    {
+     "id": "bed1",
+     "label": "Bedroom 1",
+     "rect": [
+      -3,
+      1.8,
+      -0.4,
+      6.0
+     ],
+     "kind": "room",
+     "use": "habitable"
+    },
+    {
+     "id": "corr_sf",
+     "label": "Passage 1.2",
+     "rect": [
+      -0.4,
+      1.8,
+      0.8,
+      8.6
+     ],
+     "kind": "circulation"
+    },
+    {
+     "id": "land_sf",
+     "label": "Landing",
+     "rect": [
+      0.8,
+      1.8,
+      3,
+      3.0
+     ],
+     "kind": "circulation"
+    },
+    {
+     "id": "stair_sf",
+     "label": "Stair",
+     "rect": [
+      0.8,
+      3.0,
+      3,
+      6.6
+     ],
+     "kind": "stair"
+    },
+    {
+     "id": "bath_sf",
+     "label": "Bath",
+     "rect": [
+      0.8,
+      6.6,
+      3,
+      8.6
+     ],
+     "kind": "wet"
+    },
+    {
+     "id": "bed2",
+     "label": "Bedroom 2",
+     "rect": [
+      -3,
+      6.0,
+      -0.4,
+      11.0
+     ],
+     "kind": "room",
+     "use": "habitable"
+    },
+    {
+     "id": "study",
+     "label": "Prayer room + store",
+     "rect": [
+      -0.4,
+      8.6,
+      3,
+      11.0
+     ],
+     "kind": "service"
+    }
+   ],
+   "openings": [
+    {
+     "a": "stair_ff",
+     "b": "stair_sf",
+     "at": [
+      1.9,
+      4.0
+     ],
+     "w": 1.0,
+     "dir": "x",
+     "kind": "stairlink",
+     "level_a": "ff"
+    },
+    {
+     "a": "stair_sf",
+     "b": "land_sf",
+     "at": [
+      1.9,
+      3.0
+     ],
+     "w": 2.2,
+     "dir": "x",
+     "kind": "open"
+    },
+    {
+     "a": "land_sf",
+     "b": "corr_sf",
+     "at": [
+      0.8,
+      2.4
+     ],
+     "w": 1.0,
+     "dir": "y",
+     "kind": "door"
+    },
+    {
+     "a": "corr_sf",
+     "b": "bed1",
+     "at": [
+      -0.4,
+      4.5
+     ],
+     "w": 1.0,
+     "dir": "y",
+     "kind": "door"
+    },
+    {
+     "a": "bed1",
+     "b": "balcony_sf",
+     "at": [
+      -1.7,
+      1.8
+     ],
+     "w": 1.0,
+     "dir": "x",
+     "kind": "door"
+    },
+    {
+     "a": "corr_sf",
+     "b": "bath_sf",
+     "at": [
+      0.8,
+      7.6
+     ],
+     "w": 0.9,
+     "dir": "y",
+     "kind": "door"
+    },
+    {
+     "a": "corr_sf",
+     "b": "bed2",
+     "at": [
+      -0.4,
+      7.4
+     ],
+     "w": 1.0,
+     "dir": "y",
+     "kind": "door"
+    },
+    {
+     "a": "corr_sf",
+     "b": "study",
+     "at": [
+      0.2,
+      8.6
+     ],
+     "w": 1.0,
+     "dir": "x",
+     "kind": "door"
+    }
+   ]
+  },
+  {
+   "id": "roof",
+   "name": "Roof (+9.75)",
+   "z": 9.75,
+   "rooms": [
+    {
+     "id": "mumty",
+     "label": "Mumty + tank",
+     "rect": [
+      0.8,
+      1.8,
+      3,
+      6.6
+     ],
+     "kind": "stair"
+    },
+    {
+     "id": "roof_terrace",
+     "label": "Roof terrace (kites, drying)",
+     "rect": [
+      -3,
+      0.8,
+      0.8,
+      11.0
+     ],
+     "kind": "terrace"
+    },
+    {
+     "id": "roof_r",
+     "label": "Roof",
+     "rect": [
+      0.8,
+      6.6,
+      3,
+      11.0
+     ],
+     "kind": "terrace"
+    }
+   ],
+   "openings": [
+    {
+     "a": "stair_sf",
+     "b": "mumty",
+     "at": [
+      1.9,
+      4.0
+     ],
+     "w": 1.0,
+     "dir": "x",
+     "kind": "stairlink",
+     "level_a": "sf"
+    },
+    {
+     "a": "mumty",
+     "b": "roof_terrace",
+     "at": [
+      0.8,
+      2.4
+     ],
+     "w": 1.0,
+     "dir": "y",
+     "kind": "door"
+    },
+    {
+     "a": "roof_terrace",
+     "b": "roof_r",
+     "at": [
+      0.8,
+      8.8
+     ],
+     "w": 4.4,
+     "dir": "y",
+     "kind": "open"
+    }
+   ]
+  }
+ ],
+ "stairs": [
+  {
+   "rooms": [
+    "stair",
+    "stair_ff",
+    "stair_sf",
+    "mumty"
+   ],
+   "type": "dogleg",
+   "flight_axis": "y"
+  }
+ ],
+ "party_walls": [
+  [
+   -3.0,
+   0.8,
+   11.0
+  ],
+  [
+   3.0,
+   0.8,
+   11.0
+  ]
+ ]
+}

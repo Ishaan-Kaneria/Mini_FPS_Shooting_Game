@@ -1,0 +1,260 @@
+{
+ "kicker": "Kesar  /  Building approval  /  Set v1, Phase 2: checkpoint 2",
+ "title": "Kesar Building Set: D Shop-House and B Two-Bed House",
+ "subtitle": "The first two types modelled in Blender from the approved layouts, in the order you set. Furnished, with doors on hinges, collision previews, routes and life anchors. Workbench flat colours: no textures yet.",
+ "banner": "**Checkpoint 2: your visual approval is needed before any further type or any Unity work.** Every space, route and anchor passes for the player and the r0.3 resident. D 6,126 and B 6,716 triangles. Open points are at the end of the checkpoint report.",
+ "galleries": [
+  {
+   "heading": "D Shop-House: exterior",
+   "note": "Street and rear views, elevations, eye level from the street. Neighbours are grey context massing, not part of the asset.",
+   "images": [
+    {
+     "path": "D_ShopHouse/RENDERS/Sheet_Exterior.jpg",
+     "caption": "Exterior sheet",
+     "credit": "Blender Workbench, flat colours"
+    }
+   ]
+  },
+  {
+   "heading": "D Shop-House: plans",
+   "note": "Top-down renders with room names and sizes; then the checked plan drawings (detail and collision).",
+   "images": [
+    {
+     "path": "D_ShopHouse/RENDERS/Labelled_Plan_GF.jpg",
+     "caption": "Plan GF",
+     "credit": "Blender"
+    },
+    {
+     "path": "D_ShopHouse/RENDERS/Labelled_Plan_FF.jpg",
+     "caption": "Plan FF",
+     "credit": "Blender"
+    },
+    {
+     "path": "D_ShopHouse/RENDERS/Labelled_Plan_SF.jpg",
+     "caption": "Plan SF",
+     "credit": "Blender"
+    },
+    {
+     "path": "D_ShopHouse/RENDERS/Labelled_Plan_ROOF.jpg",
+     "caption": "Plan ROOF",
+     "credit": "Blender"
+    },
+    {
+     "path": "D_ShopHouse/PLANS/10_detail_site.png",
+     "caption": "10 detail site",
+     "credit": "building_check.py"
+    },
+    {
+     "path": "D_ShopHouse/PLANS/11_detail_gf.png",
+     "caption": "11 detail gf",
+     "credit": "building_check.py"
+    },
+    {
+     "path": "D_ShopHouse/PLANS/12_detail_ff.png",
+     "caption": "12 detail ff",
+     "credit": "building_check.py"
+    },
+    {
+     "path": "D_ShopHouse/PLANS/13_detail_sf.png",
+     "caption": "13 detail sf",
+     "credit": "building_check.py"
+    },
+    {
+     "path": "D_ShopHouse/PLANS/14_detail_roof.png",
+     "caption": "14 detail roof",
+     "credit": "building_check.py"
+    }
+   ]
+  },
+  {
+   "heading": "D Shop-House: furnished cutaways",
+   "note": "Each floor with the floors above hidden, front and rear; doors open.",
+   "images": [
+    {
+     "path": "D_ShopHouse/RENDERS/Sheet_Cutaways.jpg",
+     "caption": "Furnished cutaways",
+     "credit": "Blender"
+    }
+   ]
+  },
+  {
+   "heading": "D Shop-House: eye-level interiors",
+   "note": "1.48 m eye height, doors open (bolted leaves shut).",
+   "images": [
+    {
+     "path": "D_ShopHouse/RENDERS/Sheet_Eye_Level.jpg",
+     "caption": "Eye-level interiors",
+     "credit": "Blender"
+    }
+   ]
+  },
+  {
+   "heading": "D Shop-House: collision previews and routes",
+   "note": "Simple boxes and stair ramps; orange player and blue resident routes; back-face QA.",
+   "images": [
+    {
+     "path": "D_ShopHouse/RENDERS/Sheet_Collision_and_Routes.jpg",
+     "caption": "Collision previews and routes",
+     "credit": "Blender"
+    }
+   ]
+  },
+  {
+   "heading": "D Shop-House: collision plans and wireframe",
+   "note": "Walkable cells at r0.3 per floor; every counted edge.",
+   "images": [
+    {
+     "path": "D_ShopHouse/PLANS/20_collision_site.png",
+     "caption": "20 collision site",
+     "credit": "building_check.py"
+    },
+    {
+     "path": "D_ShopHouse/PLANS/21_collision_gf.png",
+     "caption": "21 collision gf",
+     "credit": "building_check.py"
+    },
+    {
+     "path": "D_ShopHouse/PLANS/22_collision_ff.png",
+     "caption": "22 collision ff",
+     "credit": "building_check.py"
+    },
+    {
+     "path": "D_ShopHouse/PLANS/23_collision_sf.png",
+     "caption": "23 collision sf",
+     "credit": "building_check.py"
+    },
+    {
+     "path": "D_ShopHouse/PLANS/24_collision_roof.png",
+     "caption": "24 collision roof",
+     "credit": "building_check.py"
+    },
+    {
+     "path": "D_ShopHouse/RENDERS/Wireframe_Overview.png",
+     "caption": "Wireframe",
+     "credit": "Blender edges"
+    }
+   ]
+  },
+  {
+   "heading": "B Two-Bed House: exterior",
+   "note": "Street and rear views, elevations, eye level from the street. Neighbours are grey context massing, not part of the asset.",
+   "images": [
+    {
+     "path": "B_TwoBedHouse/RENDERS/Sheet_Exterior.jpg",
+     "caption": "Exterior sheet",
+     "credit": "Blender Workbench, flat colours"
+    }
+   ]
+  },
+  {
+   "heading": "B Two-Bed House: plans",
+   "note": "Top-down renders with room names and sizes; then the checked plan drawings (detail and collision).",
+   "images": [
+    {
+     "path": "B_TwoBedHouse/RENDERS/Labelled_Plan_GF.jpg",
+     "caption": "Plan GF",
+     "credit": "Blender"
+    },
+    {
+     "path": "B_TwoBedHouse/RENDERS/Labelled_Plan_FF.jpg",
+     "caption": "Plan FF",
+     "credit": "Blender"
+    },
+    {
+     "path": "B_TwoBedHouse/RENDERS/Labelled_Plan_ROOF.jpg",
+     "caption": "Plan ROOF",
+     "credit": "Blender"
+    },
+    {
+     "path": "B_TwoBedHouse/PLANS/10_detail_site.png",
+     "caption": "10 detail site",
+     "credit": "building_check.py"
+    },
+    {
+     "path": "B_TwoBedHouse/PLANS/11_detail_gf.png",
+     "caption": "11 detail gf",
+     "credit": "building_check.py"
+    },
+    {
+     "path": "B_TwoBedHouse/PLANS/12_detail_ff.png",
+     "caption": "12 detail ff",
+     "credit": "building_check.py"
+    },
+    {
+     "path": "B_TwoBedHouse/PLANS/13_detail_roof.png",
+     "caption": "13 detail roof",
+     "credit": "building_check.py"
+    }
+   ]
+  },
+  {
+   "heading": "B Two-Bed House: furnished cutaways",
+   "note": "Each floor with the floors above hidden, front and rear; doors open.",
+   "images": [
+    {
+     "path": "B_TwoBedHouse/RENDERS/Sheet_Cutaways.jpg",
+     "caption": "Furnished cutaways",
+     "credit": "Blender"
+    }
+   ]
+  },
+  {
+   "heading": "B Two-Bed House: eye-level interiors",
+   "note": "1.48 m eye height, doors open (bolted leaves shut).",
+   "images": [
+    {
+     "path": "B_TwoBedHouse/RENDERS/Sheet_Eye_Level.jpg",
+     "caption": "Eye-level interiors",
+     "credit": "Blender"
+    }
+   ]
+  },
+  {
+   "heading": "B Two-Bed House: collision previews and routes",
+   "note": "Simple boxes and stair ramps; orange player and blue resident routes; back-face QA.",
+   "images": [
+    {
+     "path": "B_TwoBedHouse/RENDERS/Sheet_Collision_and_Routes.jpg",
+     "caption": "Collision previews and routes",
+     "credit": "Blender"
+    }
+   ]
+  },
+  {
+   "heading": "B Two-Bed House: collision plans and wireframe",
+   "note": "Walkable cells at r0.3 per floor; every counted edge.",
+   "images": [
+    {
+     "path": "B_TwoBedHouse/PLANS/20_collision_site.png",
+     "caption": "20 collision site",
+     "credit": "building_check.py"
+    },
+    {
+     "path": "B_TwoBedHouse/PLANS/21_collision_gf.png",
+     "caption": "21 collision gf",
+     "credit": "building_check.py"
+    },
+    {
+     "path": "B_TwoBedHouse/PLANS/22_collision_ff.png",
+     "caption": "22 collision ff",
+     "credit": "building_check.py"
+    },
+    {
+     "path": "B_TwoBedHouse/PLANS/23_collision_roof.png",
+     "caption": "23 collision roof",
+     "credit": "building_check.py"
+    },
+    {
+     "path": "B_TwoBedHouse/RENDERS/Wireframe_Overview.png",
+     "caption": "Wireframe",
+     "credit": "Blender edges"
+    }
+   ]
+  }
+ ],
+ "documents": [
+  "REPORTS/CHECKPOINT2.md",
+  "D_ShopHouse/REPORTS/phase2_checks.md",
+  "B_TwoBedHouse/REPORTS/phase2_checks.md"
+ ]
+}

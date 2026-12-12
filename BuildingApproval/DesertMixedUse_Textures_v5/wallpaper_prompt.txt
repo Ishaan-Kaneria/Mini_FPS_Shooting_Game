@@ -1,0 +1,6 @@
+Use case: stylized-concept
+Asset type: flat diffuse/albedo wallpaper texture for a realistic Middle Eastern apartment game environment.
+Primary request: Create an original elegant repeating arabesque / ogee botanical wallpaper print, small refined stylised leaf and rosette motifs woven into a regular lattice. Flat orthographic surface scan, square composition, edge-to-edge material artwork only.
+Colour palette: warm ivory paper background, dusty sage and muted blue-green ink, tiny restrained muted peach details. Fairly clear medium contrast so the printed design remains visible on a feature wall. Preserve a large amount of ivory negative space.
+Materials/textures: matte printed paper with very subtle real paper fibres and slight age variation; fine, crisp ink outlines, tasteful inhabited-apartment wallpaper. No heavy damage.
+Constraints: a seamless repeating pattern at all four edges if possible, balanced regular motif spacing, uniform neutral diffuse colour with no cast shadows or baked lighting. No wall, room, furniture, perspective, rolled paper, frame, border, sample board, labels, writing, logos, gradients, shiny foil, metallic gold or watermark. This is a usable wallpaper texture, not a mockup of a room.

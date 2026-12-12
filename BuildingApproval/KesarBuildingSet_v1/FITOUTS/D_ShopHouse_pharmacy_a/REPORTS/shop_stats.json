@@ -1,0 +1,31 @@
+{
+ "shop": "D_ShopHouse_pharmacy_a",
+ "owner": "Sanjeevani Medical Store",
+ "objects": 21,
+ "triangles_lod0": 7264,
+ "triangles_lod1": 2984,
+ "draw_calls_as_built": 58,
+ "draw_calls_palette_merge": 21,
+ "unique_materials": 23,
+ "items": {
+  "bench_steel": 1,
+  "counter_glass_alu": 1,
+  "kirana_rack": 3,
+  "ceiling_fan": 1,
+  "mcb_box": 1,
+  "payment_tile": 1,
+  "scale_digital": 1,
+  "sign_board_shop": 1,
+  "sound_beacon": 1,
+  "switch_board": 1,
+  "tube_light": 2,
+  "wall_clock": 1,
+  "wall_print": 3,
+  "stool_plastic": 1,
+  "visi_cooler": 1
+ },
+ "interactive": 5,
+ "mounted": 11,
+ "static_not_exported": 4,
+ "grouped_stock": 3
+}

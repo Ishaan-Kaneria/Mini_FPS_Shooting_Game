@@ -1,0 +1,43 @@
+{
+ "spaces": 56,
+ "player": 56,
+ "resident": 56,
+ "humanoid": 2,
+ "gaps": 0,
+ "boundary_gaps": 0,
+ "floor_holes": 0,
+ "loose_tops": 0,
+ "min_headroom": 2.57,
+ "swings": 0,
+ "furniture_walls": 0,
+ "furniture_overlaps": 0,
+ "colliders": 473,
+ "openings": 56,
+ "openings_resident": 56,
+ "openings_humanoid": 2,
+ "routes": [
+  [
+   "Player: footway -> arcade -> lobby -> stair -> both flats' floors -> roof",
+   "player",
+   52.96812408671319
+  ],
+  [
+   "Player: arcade -> kirana -> goods door -> yard -> back lane",
+   "player",
+   54.56812408671319
+  ],
+  [
+   "Porter: back lane -> yard -> cloth shop goods door -> arcade -> footway",
+   "npc",
+   42.10660171779821
+  ],
+  [
+   "Resident: first floor west kitchen -> stair -> lobby -> arcade -> kirana",
+   "npc",
+   25.471067811865474
+  ]
+ ],
+ "anchors_player": 14,
+ "anchors_resident": 14,
+ "anchors": 14
+}

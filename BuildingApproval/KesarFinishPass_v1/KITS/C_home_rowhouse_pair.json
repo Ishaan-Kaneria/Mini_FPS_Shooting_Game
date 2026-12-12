@@ -1,0 +1,176 @@
+{
+ "id": "C_home_rowhouse_pair",
+ "label": "Row houses: the Desai family (unit 1) and the Shahs (unit 2)",
+ "base": "BuildingApproval/KesarBuildingSet_v1/C_RowHouses",
+ "household": {
+  "members": "unit 1: parents, grandmother, a boy; unit 2: a young couple and a baby",
+  "occupation": "solar-yard technicians",
+  "income": "middle",
+  "taste": "unit 1 traditional, unit 2 young and bright",
+  "wear": 0.3,
+  "tier": "moderate"
+ },
+ "types": {
+  "sofa3": {
+   "params": {
+    "fabric": "cotton_maroon"
+   }
+  }
+ },
+ "props": [],
+ "finishes": [
+  {
+   "level": "gf",
+   "room": "u1_living",
+   "wall": "home_soft_peach",
+   "dado": "home_soft_peach",
+   "dado_h": 0.1,
+   "skirting": "kota_stone",
+   "floor_tex": "kota_tex",
+   "wall_tex": "stepwell_wall",
+   "tex_walls": [
+    "x0"
+   ]
+  },
+  {
+   "level": "gf",
+   "room": "u1_hall",
+   "wall": "home_soft_peach",
+   "dado": "home_soft_peach",
+   "dado_h": 0.1,
+   "skirting": "kota_stone",
+   "floor_tex": "kota_tex"
+  },
+  {
+   "level": "gf",
+   "room": "u1_pass",
+   "wall": "home_soft_peach",
+   "dado": "home_soft_peach",
+   "dado_h": 0.1,
+   "skirting": "kota_stone",
+   "floor_tex": "kota_tex"
+  },
+  {
+   "level": "gf",
+   "room": "u1_kitchen",
+   "wall": "home_cream",
+   "dado": "home_tile_cream",
+   "dado_h": 1.5,
+   "skirting": "kota_stone",
+   "floor_tex": "celadon_cement"
+  },
+  {
+   "level": "ff",
+   "room": "u1_bed1",
+   "wall": "home_pistachio",
+   "dado": "home_pistachio",
+   "dado_h": 0.1,
+   "skirting": "kota_stone",
+   "floor_tex": "kota_tex"
+  },
+  {
+   "level": "ff",
+   "room": "u1_land",
+   "wall": "home_pistachio",
+   "dado": "home_pistachio",
+   "dado_h": 0.1,
+   "skirting": "kota_stone",
+   "floor_tex": "kota_tex"
+  },
+  {
+   "level": "ff",
+   "room": "u1_pass_ff",
+   "wall": "home_pistachio",
+   "dado": "home_pistachio",
+   "dado_h": 0.1,
+   "skirting": "kota_stone",
+   "floor_tex": "kota_tex"
+  },
+  {
+   "level": "ff",
+   "room": "u1_bed2",
+   "wall": "home_pistachio",
+   "dado": "home_pistachio",
+   "dado_h": 0.1,
+   "skirting": "kota_stone",
+   "floor_tex": "kota_tex"
+  },
+  {
+   "level": "gf",
+   "room": "u2_living",
+   "wall": "home_warm_white",
+   "dado": "home_warm_white",
+   "dado_h": 0.1,
+   "skirting": "kota_stone",
+   "floor_tex": "honey_parquet"
+  },
+  {
+   "level": "gf",
+   "room": "u2_hall",
+   "wall": "home_warm_white",
+   "dado": "home_warm_white",
+   "dado_h": 0.1,
+   "skirting": "kota_stone",
+   "floor_tex": "honey_parquet"
+  },
+  {
+   "level": "gf",
+   "room": "u2_pass",
+   "wall": "home_warm_white",
+   "dado": "home_warm_white",
+   "dado_h": 0.1,
+   "skirting": "kota_stone",
+   "floor_tex": "honey_parquet"
+  },
+  {
+   "level": "gf",
+   "room": "u2_kitchen",
+   "wall": "home_warm_white",
+   "dado": "home_tile_cream",
+   "dado_h": 1.5,
+   "skirting": "kota_stone",
+   "floor_tex": "graphite_mosaic"
+  },
+  {
+   "level": "ff",
+   "room": "u2_bed1",
+   "wall": "home_light_aqua",
+   "dado": "home_light_aqua",
+   "dado_h": 0.1,
+   "skirting": "kota_stone",
+   "floor_tex": "honey_parquet"
+  },
+  {
+   "level": "ff",
+   "room": "u2_land",
+   "wall": "home_warm_white",
+   "dado": "home_warm_white",
+   "dado_h": 0.1,
+   "skirting": "kota_stone",
+   "floor_tex": "honey_parquet"
+  },
+  {
+   "level": "ff",
+   "room": "u2_pass_ff",
+   "wall": "home_warm_white",
+   "dado": "home_warm_white",
+   "dado_h": 0.1,
+   "skirting": "kota_stone",
+   "floor_tex": "honey_parquet"
+  },
+  {
+   "level": "ff",
+   "room": "u2_bed2",
+   "wall": "home_warm_white",
+   "dado": "home_warm_white",
+   "dado_h": 0.1,
+   "skirting": "kota_stone",
+   "floor_tex": "honey_parquet",
+   "wall_tex": "saffron_ribbon",
+   "tex_walls": [
+    "y1"
+   ]
+  }
+ ],
+ "map_extra": true
+}

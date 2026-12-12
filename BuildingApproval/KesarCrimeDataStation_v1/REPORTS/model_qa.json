@@ -1,0 +1,190 @@
+{
+ "extent_m": {
+  "x": [
+   -14.115,
+   14.15
+  ],
+  "y": [
+   -0.17,
+   34.17
+  ],
+  "z": [
+   0.0,
+   10.258
+  ]
+ },
+ "plot": [
+  -14.0,
+  0.0,
+  14.0,
+  34.0
+ ],
+ "outside_plot": [],
+ "scales_not_one": [],
+ "faces_checked": 18378,
+ "duplicate_faces": 0,
+ "zero_area_faces": 0,
+ "normal_rays": 18358,
+ "faces_starting_inside_or_flush_against_a_solid": 2660,
+ "note_rays": "A first back-face hit within 0.3 m: a face flush against another part (frames in jambs, sunshades, furniture against walls) or inside an overlapping sub-part. Flipped faces are checked visually in RENDERS/QA_Backface_Culling_*.",
+ "faces_inside_or_flush_by_pair": [
+  [
+   "FF_study_chair -> itself",
+   279
+  ],
+  [
+   "GF_study_chair -> itself",
+   248
+  ],
+  [
+   "FF_dining_chair -> itself",
+   196
+  ],
+  [
+   "FF_server_rack -> itself",
+   140
+  ],
+  [
+   "FF_study_desk -> itself",
+   128
+  ],
+  [
+   "GF_study_desk -> itself",
+   128
+  ],
+  [
+   "GF_evidence_shelving -> itself",
+   118
+  ],
+  [
+   "FF_wc_western -> itself",
+   78
+  ],
+  [
+   "GF_wc_western -> itself",
+   78
+  ],
+  [
+   "FF_wc_western -> tseat_FF_wc_western",
+   76
+  ],
+  [
+   "GF_wc_western -> tseat_GF_wc_western",
+   76
+  ],
+  [
+   "GF_Interior -> FF",
+   67
+  ],
+  [
+   "FF_bookshelf_open -> itself",
+   60
+  ],
+  [
+   "FF_sofa_3seat -> itself",
+   55
+  ],
+  [
+   "GF_almirah_steel -> itself",
+   54
+  ],
+  [
+   "RF_water_tank -> itself",
+   50
+  ],
+  [
+   "GF_Exterior -> FF",
+   45
+  ],
+  [
+   "FF_Exterior -> FF_Window",
+   42
+  ],
+  [
+   "FF_Exterior -> RF",
+   40
+  ],
+  [
+   "FF_shower_set_a -> itself",
+   40
+  ],
+  [
+   "FF_almirah_steel -> itself",
+   37
+  ],
+  [
+   "FF_Interior -> RF",
+   37
+  ],
+  [
+   "FF_operator_desk -> itself",
+   30
+  ],
+  [
+   "GF_Exterior -> GF_Window",
+   30
+  ],
+  [
+   "ST_charge_post -> itself",
+   26
+  ],
+  [
+   "FF_shelves_steel -> itself",
+   24
+  ],
+  [
+   "GF_basin_mirror_a -> itself",
+   20
+  ],
+  [
+   "FF_mat_bed -> itself",
+   18
+  ],
+  [
+   "FF_kitchen_platform_a -> itself",
+   14
+  ],
+  [
+   "Gate_footway-drive -> ST_Compound_Wall_and_Fence",
+   14
+  ]
+ ],
+ "floating_or_sunk_objects": [
+  [
+   "FF_listening_wall_11",
+   4.35,
+   4.05
+  ],
+  [
+   "FF_listening_wall_12",
+   4.35,
+   4.05
+  ],
+  [
+   "GF_sample_freezer_27",
+   0.48,
+   0.45
+  ]
+ ],
+ "hinges": 45,
+ "leaves_parented_to_hinges": 54,
+ "collections": [
+  "00_Module_Library",
+  "01_Site",
+  "02_Foundation",
+  "03_Exterior_Walls",
+  "04_Interior_Walls",
+  "05_Doors",
+  "06_Windows",
+  "07_Roof",
+  "08_Floors",
+  "09_Staircases",
+  "10_Furniture",
+  "11_Gates_and_Fencing",
+  "12_Garden",
+  "13_Utilities",
+  "14_Collision_Preview",
+  "15_Review_Cameras",
+  "16_Context"
+ ]
+}

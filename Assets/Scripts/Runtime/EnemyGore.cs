@@ -80,6 +80,7 @@ public class EnemyGore : MonoBehaviour
         if (_health == null) return;
 
         _health.Damaged += OnDamaged;
+        _health.CorpseHit += OnCorpseHit;
         _health.Died += OnDied;
     }
 
@@ -88,6 +89,7 @@ public class EnemyGore : MonoBehaviour
         if (_health == null) return;
 
         _health.Damaged -= OnDamaged;
+        _health.CorpseHit -= OnCorpseHit;
         _health.Died -= OnDied;
     }
 
@@ -132,6 +134,14 @@ public class EnemyGore : MonoBehaviour
 
     /// <summary>The archetype's scale, so a boss bleeds like the size it is.</summary>
     float Size => Mathf.Max(0.4f, transform.lossyScale.y);
+
+    void OnCorpseHit(Health health, DamageInfo info)
+    {
+        if (!BloodFX.Enabled || library == null) return;
+        float severity = Mathf.Clamp01(info.amount / Mathf.Max(1f, health.maxHealth * 0.33f));
+        BloodFX.Hit(library, info.point, info.normal, info.direction, severity * 0.6f);
+        AddWound(info, severity);
+    }
 
     void OnDamaged(Health health, DamageInfo info)
     {

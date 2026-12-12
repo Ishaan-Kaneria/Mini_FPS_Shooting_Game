@@ -1,0 +1,792 @@
+[
+ {
+  "group": "shop",
+  "id": "D_ShopHouse_kirana_a",
+  "source": "BuildingApproval/KesarBuildingSet_v1/FITOUTS/D_ShopHouse_kirana_a",
+  "floor": "kota_tex",
+  "walls": "approved paint (calm)",
+  "note": "classic grain-merchant kota, worn smooth",
+  "plan_repairs": [
+   "gf sign sign_kirana_a: 3.0x0.6 at z 2.72 -> 2.6x0.65 at z 2.46 (top 3.56 under the soffit 3.60)"
+  ],
+  "palette": [
+   "jaipur_rose",
+   "basalt_plinth",
+   "bath_pearl"
+  ]
+ },
+ {
+  "group": "shop",
+  "id": "D_ShopHouse_kirana_b",
+  "source": "BuildingApproval/KesarBuildingSet_v1/FITOUTS/D_ShopHouse_kirana_b",
+  "floor": "celadon_cement",
+  "walls": "approved paint (calm)",
+  "note": "the newer owner: cement tiles, easy to mop",
+  "plan_repairs": [
+   "gf sign sign_kirana_b: 3.0x0.6 at z 2.72 -> 2.6x0.65 at z 2.46 (top 3.56 under the soffit 3.60)"
+  ],
+  "palette": [
+   "jaipur_rose",
+   "basalt_plinth",
+   "bath_pearl"
+  ]
+ },
+ {
+  "group": "shop",
+  "id": "D_ShopHouse_chai_a",
+  "source": "BuildingApproval/KesarBuildingSet_v1/FITOUTS/D_ShopHouse_chai_a",
+  "floor": "oxide_tex",
+  "walls": "approved paint (calm)",
+  "note": "red oxide, hides tea stains",
+  "plan_repairs": [
+   "gf sign sign_chai_a: 3.0x0.6 at z 2.72 -> 2.6x0.65 at z 2.46 (top 3.56 under the soffit 3.60)"
+  ],
+  "palette": [
+   "marigold_ochre",
+   "porch_brick",
+   "bath_jade"
+  ]
+ },
+ {
+  "group": "shop",
+  "id": "D_ShopHouse_chai_b",
+  "source": "BuildingApproval/KesarBuildingSet_v1/FITOUTS/D_ShopHouse_chai_b",
+  "floor": "graphite_mosaic",
+  "walls": "approved paint (calm)",
+  "note": "dark mosaic under the pink walls",
+  "plan_repairs": [
+   "gf sign sign_chai_b: 3.0x0.6 at z 2.72 -> 2.6x0.65 at z 2.46 (top 3.56 under the soffit 3.60)"
+  ],
+  "palette": [
+   "blue_courtyard",
+   "basalt_plinth",
+   "bath_pearl"
+  ]
+ },
+ {
+  "group": "shop",
+  "id": "D_ShopHouse_cloth_a",
+  "source": "BuildingApproval/KesarBuildingSet_v1/FITOUTS/D_ShopHouse_cloth_a",
+  "floor": "honey_parquet",
+  "walls": "approved paint (calm)",
+  "note": "warm wood where bolts are unrolled",
+  "plan_repairs": [
+   "gf sign sign_cloth: 3.0x0.6 at z 2.72 -> 2.6x0.65 at z 2.46 (top 3.56 under the soffit 3.60)"
+  ],
+  "palette": [
+   "jaipur_rose",
+   "porch_brick",
+   "bath_jade"
+  ]
+ },
+ {
+  "group": "shop",
+  "id": "D_ShopHouse_electronics_a",
+  "source": "BuildingApproval/KesarBuildingSet_v1/FITOUTS/D_ShopHouse_electronics_a",
+  "floor": "graphite_mosaic",
+  "walls": "approved paint (calm)",
+  "note": "dark, technical; the white boxes stand out",
+  "plan_repairs": [
+   "gf sign sign_electronics: 3.0x0.6 at z 2.72 -> 2.6x0.65 at z 2.46 (top 3.56 under the soffit 3.60)"
+  ],
+  "palette": [
+   "blue_courtyard",
+   "porch_brick",
+   "bath_pearl"
+  ]
+ },
+ {
+  "group": "shop",
+  "id": "D_ShopHouse_hardware_a",
+  "source": "BuildingApproval/KesarBuildingSet_v1/FITOUTS/D_ShopHouse_hardware_a",
+  "floor": "kota_tex",
+  "walls": "approved paint (calm)",
+  "note": "rugged stone for steel and pipe",
+  "plan_repairs": [
+   "gf sign sign_hardware: 3.0x0.6 at z 2.72 -> 2.6x0.65 at z 2.46 (top 3.56 under the soffit 3.60)"
+  ],
+  "palette": [
+   "pista_facade",
+   "porch_brick",
+   "bath_jade"
+  ]
+ },
+ {
+  "group": "shop",
+  "id": "D_ShopHouse_pharmacy_a",
+  "source": "BuildingApproval/KesarBuildingSet_v1/FITOUTS/D_ShopHouse_pharmacy_a",
+  "floor": "celadon_cement",
+  "walls": "approved paint (calm)",
+  "note": "pale, clean, clinical",
+  "plan_repairs": [
+   "gf sign sign_pharmacy: 3.0x0.6 at z 2.72 -> 2.6x0.65 at z 2.46 (top 3.56 under the soffit 3.60)"
+  ],
+  "palette": [
+   "blue_courtyard",
+   "basalt_plinth",
+   "bath_pearl"
+  ]
+ },
+ {
+  "group": "shop",
+  "id": "D_ShopHouse_stationery_a",
+  "source": "BuildingApproval/KesarBuildingSet_v1/FITOUTS/D_ShopHouse_stationery_a",
+  "floor": "oxide_tex",
+  "walls": "approved paint (calm)",
+  "note": "school-shop red oxide",
+  "plan_repairs": [
+   "gf sign sign_stationery: 3.0x0.6 at z 2.72 -> 2.6x0.65 at z 2.46 (top 3.56 under the soffit 3.60)"
+  ],
+  "palette": [
+   "marigold_ochre",
+   "porch_brick",
+   "bath_jade"
+  ]
+ },
+ {
+  "group": "shop",
+  "id": "D_ShopHouse_sweets_a",
+  "source": "BuildingApproval/KesarBuildingSet_v1/FITOUTS/D_ShopHouse_sweets_a",
+  "floor": "travertine",
+  "walls": "approved paint (calm)",
+  "note": "white stone, the mithai shop look",
+  "plan_repairs": [
+   "gf sign sign_sweets: 3.0x0.6 at z 2.72 -> 2.6x0.65 at z 2.46 (top 3.56 under the soffit 3.60)"
+  ],
+  "palette": [
+   "pista_facade",
+   "basalt_plinth",
+   "bath_pearl"
+  ]
+ },
+ {
+  "group": "shop",
+  "id": "D_ShopHouse_tailor_a",
+  "source": "BuildingApproval/KesarBuildingSet_v1/FITOUTS/D_ShopHouse_tailor_a",
+  "floor": "honey_parquet",
+  "walls": "approved paint (calm)",
+  "note": "wood under the cutting table",
+  "plan_repairs": [
+   "gf sign sign_tailor: 3.0x0.6 at z 2.72 -> 2.6x0.65 at z 2.46 (top 3.56 under the soffit 3.60)"
+  ],
+  "palette": [
+   "jaipur_rose",
+   "porch_brick",
+   "bath_jade"
+  ]
+ },
+ {
+  "group": "shop",
+  "id": "D_ShopHouse_closed_a",
+  "source": "BuildingApproval/KesarBuildingSet_v1/FITOUTS/D_ShopHouse_closed_a",
+  "floor": "kota_tex",
+  "walls": "approved paint (calm)",
+  "note": "unchanged kota behind the shutter",
+  "plan_repairs": [
+   "gf sign sign_closed: 3.0x0.6 at z 2.72 -> 2.6x0.65 at z 2.46 (top 3.56 under the soffit 3.60)"
+  ],
+  "palette": [
+   "pista_facade",
+   "porch_brick",
+   "bath_jade"
+  ]
+ },
+ {
+  "group": "home",
+  "id": "D_home_patel_kirana",
+  "base": "BuildingApproval/KesarFinishPass_v1/SHOPS/D_ShopHouse_kirana_a",
+  "note": "traditional grain merchants: red oxide through the home, a saffron headboard wall for the children",
+  "finishes": [
+   [
+    "ff",
+    "living",
+    "oxide_tex",
+    null
+   ],
+   [
+    "ff",
+    "kitchen",
+    "kota_tex",
+    null
+   ],
+   [
+    "sf",
+    "bed1",
+    "oxide_tex",
+    null
+   ],
+   [
+    "sf",
+    "bed2",
+    "oxide_tex",
+    "saffron_ribbon"
+   ],
+   [
+    "ff",
+    "land_ff",
+    "oxide_tex",
+    null
+   ],
+   [
+    "sf",
+    "corr_sf",
+    "oxide_tex",
+    null
+   ],
+   [
+    "sf",
+    "land_sf",
+    "oxide_tex",
+    null
+   ]
+  ],
+  "plan_repairs": [],
+  "palette": [
+   "jaipur_rose",
+   "basalt_plinth",
+   "bath_pearl"
+  ]
+ },
+ {
+  "group": "home",
+  "id": "D_home_ambika_cloth",
+  "base": "BuildingApproval/KesarFinishPass_v1/SHOPS/D_ShopHouse_cloth_a",
+  "note": "devout cloth sellers: white travertine, a stepwell-lattice wall behind the sofa",
+  "finishes": [
+   [
+    "ff",
+    "living",
+    "travertine",
+    "stepwell_wall"
+   ],
+   [
+    "ff",
+    "kitchen",
+    "kota_tex",
+    null
+   ],
+   [
+    "sf",
+    "bed1",
+    "travertine",
+    null
+   ],
+   [
+    "sf",
+    "bed2",
+    "travertine",
+    null
+   ],
+   [
+    "ff",
+    "land_ff",
+    "travertine",
+    null
+   ],
+   [
+    "sf",
+    "corr_sf",
+    "travertine",
+    null
+   ],
+   [
+    "sf",
+    "land_sf",
+    "travertine",
+    null
+   ],
+   [
+    "sf",
+    "prayer",
+    "travertine",
+    null
+   ]
+  ],
+  "plan_repairs": [],
+  "palette": [
+   "pista_facade",
+   "basalt_plinth",
+   "bath_jade"
+  ]
+ },
+ {
+  "group": "home",
+  "id": "D_home_vani_electronics",
+  "base": "BuildingApproval/KesarFinishPass_v1/SHOPS/D_ShopHouse_electronics_a",
+  "note": "modern electronics family: honey parquet, graphite kitchen, Peacock Arc behind the parents' bed",
+  "finishes": [
+   [
+    "ff",
+    "living",
+    "honey_parquet",
+    null
+   ],
+   [
+    "ff",
+    "kitchen",
+    "graphite_mosaic",
+    null
+   ],
+   [
+    "sf",
+    "bed1",
+    "honey_parquet",
+    "peacock_arc"
+   ],
+   [
+    "sf",
+    "bed2",
+    "honey_parquet",
+    null
+   ],
+   [
+    "ff",
+    "land_ff",
+    "honey_parquet",
+    null
+   ],
+   [
+    "sf",
+    "corr_sf",
+    "honey_parquet",
+    null
+   ],
+   [
+    "sf",
+    "land_sf",
+    "honey_parquet",
+    null
+   ]
+  ],
+  "plan_repairs": [],
+  "palette": [
+   "marigold_ochre",
+   "basalt_plinth",
+   "bath_pearl"
+  ]
+ },
+ {
+  "group": "home",
+  "id": "B_home_teacher",
+  "base": "BuildingApproval/KesarBuildingSet_v1/B_TwoBedHouse",
+  "note": "teacher and books: kota with a loom-weave wall behind the sofa, celadon kitchen",
+  "finishes": [
+   [
+    "gf",
+    "living",
+    "kota_tex",
+    "loom_wall"
+   ],
+   [
+    "gf",
+    "kitchen",
+    "celadon_cement",
+    null
+   ],
+   [
+    "gf",
+    "bed1",
+    "kota_tex",
+    null
+   ],
+   [
+    "ff",
+    "bed2",
+    "kota_tex",
+    null
+   ],
+   [
+    "gf",
+    "lobby",
+    "kota_tex",
+    null
+   ],
+   [
+    "ff",
+    "lobby_ff",
+    "kota_tex",
+    null
+   ]
+  ],
+  "plan_repairs": [],
+  "palette": [
+   "pista_facade",
+   "porch_brick",
+   "bath_jade"
+  ]
+ },
+ {
+  "group": "home",
+  "id": "B_home_it_couple",
+  "base": "BuildingApproval/KesarBuildingSet_v1/B_TwoBedHouse",
+  "note": "IT couple, futuristic tier: travertine, graphite kitchen, Saffron Ribbon at the elder's bedhead",
+  "finishes": [
+   [
+    "gf",
+    "living",
+    "travertine",
+    null
+   ],
+   [
+    "gf",
+    "kitchen",
+    "graphite_mosaic",
+    null
+   ],
+   [
+    "gf",
+    "bed1",
+    "travertine",
+    "saffron_ribbon"
+   ],
+   [
+    "ff",
+    "bed2",
+    "travertine",
+    null
+   ],
+   [
+    "gf",
+    "lobby",
+    "travertine",
+    null
+   ],
+   [
+    "ff",
+    "lobby_ff",
+    "travertine",
+    null
+   ]
+  ],
+  "plan_repairs": [],
+  "palette": [
+   "blue_courtyard",
+   "basalt_plinth",
+   "bath_pearl"
+  ]
+ },
+ {
+  "group": "home",
+  "id": "C_home_rowhouse_pair",
+  "base": "BuildingApproval/KesarBuildingSet_v1/C_RowHouses",
+  "note": "Row houses: the Desai family (unit 1) and the Shahs (unit 2)",
+  "finishes": [
+   [
+    "gf",
+    "u1_living",
+    "kota_tex",
+    "stepwell_wall"
+   ],
+   [
+    "gf",
+    "u1_hall",
+    "kota_tex",
+    null
+   ],
+   [
+    "gf",
+    "u1_pass",
+    "kota_tex",
+    null
+   ],
+   [
+    "gf",
+    "u1_kitchen",
+    "celadon_cement",
+    null
+   ],
+   [
+    "ff",
+    "u1_bed1",
+    "kota_tex",
+    null
+   ],
+   [
+    "ff",
+    "u1_land",
+    "kota_tex",
+    null
+   ],
+   [
+    "ff",
+    "u1_pass_ff",
+    "kota_tex",
+    null
+   ],
+   [
+    "ff",
+    "u1_bed2",
+    "kota_tex",
+    null
+   ],
+   [
+    "gf",
+    "u2_living",
+    "honey_parquet",
+    null
+   ],
+   [
+    "gf",
+    "u2_hall",
+    "honey_parquet",
+    null
+   ],
+   [
+    "gf",
+    "u2_pass",
+    "honey_parquet",
+    null
+   ],
+   [
+    "gf",
+    "u2_kitchen",
+    "graphite_mosaic",
+    null
+   ],
+   [
+    "ff",
+    "u2_bed1",
+    "honey_parquet",
+    null
+   ],
+   [
+    "ff",
+    "u2_land",
+    "honey_parquet",
+    null
+   ],
+   [
+    "ff",
+    "u2_pass_ff",
+    "honey_parquet",
+    null
+   ],
+   [
+    "ff",
+    "u2_bed2",
+    "honey_parquet",
+    "saffron_ribbon"
+   ]
+  ],
+  "plan_repairs": [
+   "route 'Player: street -> wicket -> otla -> livi': roof leg (-8.55,9.95)->(-4.05,9.95) crossed a rail; now through the open at (-6.00,8.00)"
+  ],
+  "palette": [
+   "jaipur_rose",
+   "porch_brick",
+   "bath_pearl"
+  ]
+ },
+ {
+  "group": "home",
+  "id": "E_home_arcade_flats",
+  "base": "BuildingApproval/KesarBuildingSet_v1/E_ArcadeBlock",
+  "note": "Arcade flats: the Mehtas (first floor west) and a newer flat (second floor east)",
+  "finishes": [
+   [
+    "gf",
+    "shopA",
+    "kota_tex",
+    null
+   ],
+   [
+    "gf",
+    "shopB",
+    "honey_parquet",
+    null
+   ],
+   [
+    "ff",
+    "ff_w_living",
+    "oxide_tex",
+    null
+   ],
+   [
+    "ff",
+    "ff_w_lob",
+    "oxide_tex",
+    null
+   ],
+   [
+    "ff",
+    "ff_w_bed1",
+    "oxide_tex",
+    null
+   ],
+   [
+    "ff",
+    "ff_w_bed2",
+    "oxide_tex",
+    null
+   ],
+   [
+    "ff",
+    "ff_w_kitchen",
+    "kota_tex",
+    null
+   ],
+   [
+    "sf",
+    "sf_e_living",
+    "travertine",
+    "peacock_arc"
+   ],
+   [
+    "sf",
+    "sf_e_lob",
+    "travertine",
+    null
+   ],
+   [
+    "sf",
+    "sf_e_bed1",
+    "travertine",
+    null
+   ],
+   [
+    "sf",
+    "sf_e_bed2",
+    "travertine",
+    null
+   ],
+   [
+    "sf",
+    "sf_e_kitchen",
+    "graphite_mosaic",
+    null
+   ]
+  ],
+  "plan_repairs": [
+   "gf door shopC-shopC_steps: swing a->b, hinge min->min (the open leaf crossed a player route)",
+   "roof door mumty-roof_c: swing b->a, hinge min->min (the open leaf crossed a player route)",
+   "route 'Player: arcade -> kirana -> goods door -': site leg (2.95,10.05)->(-7.45,10.05) ran side-on across shopA_steps; now round its low side"
+  ],
+  "palette": [
+   "pista_facade",
+   "basalt_plinth",
+   "bath_jade"
+  ]
+ },
+ {
+  "group": "home",
+  "id": "F_home_pol_house2",
+  "base": "BuildingApproval/KesarBuildingSet_v1/F_PolKhadki",
+  "note": "Pol house 2: the Trivedi joint family",
+  "finishes": [
+   [
+    "gf",
+    "h2_delo",
+    "kota_tex",
+    null
+   ],
+   [
+    "gf",
+    "h2_gal",
+    "kota_tex",
+    null
+   ],
+   [
+    "gf",
+    "h2_parsal",
+    "kota_tex",
+    "stepwell_wall"
+   ],
+   [
+    "gf",
+    "h2_ordo",
+    "oxide_tex",
+    null
+   ],
+   [
+    "gf",
+    "h2_rasodu",
+    "oxide_tex",
+    null
+   ],
+   [
+    "ff",
+    "h2_front",
+    "oxide_tex",
+    null
+   ],
+   [
+    "ff",
+    "h2_land",
+    "oxide_tex",
+    null
+   ],
+   [
+    "ff",
+    "h2_gal_ff",
+    "oxide_tex",
+    null
+   ],
+   [
+    "ff",
+    "h2_meda",
+    "oxide_tex",
+    "neem_silhouette"
+   ]
+  ],
+  "plan_repairs": [
+   "ff door h3_meda-h3_agashi: swing b->b, hinge min->max (the open leaf crossed a player route)",
+   "route 'Player: lane -> khadki -> court -> house': site leg (0.65,6.55)->(4.85,6.55) ran side-on across h2_steps; now round its low side",
+   "route 'Player: lane -> khadki -> court -> house': site leg (4.75,6.55)->(0.45,6.55) ran side-on across h2_steps; now round its low side"
+  ],
+  "palette": [
+   "blue_courtyard",
+   "porch_brick",
+   "bath_pearl"
+  ]
+ },
+ {
+  "group": "home",
+  "id": "G_home_chawl_three",
+  "base": "BuildingApproval/KesarBuildingSet_v1/G_MillChawl",
+  "note": "Chawl homes: W1 (ground), E3 (first), W5 (second)",
+  "finishes": [
+   [
+    "gf",
+    "gf_w1_room",
+    "kota_tex",
+    null
+   ],
+   [
+    "gf",
+    "gf_w1_kit",
+    "kota_tex",
+    null
+   ],
+   [
+    "ff",
+    "ff_e3_room",
+    "celadon_cement",
+    "indigo_ikat"
+   ],
+   [
+    "ff",
+    "ff_e3_kit",
+    "celadon_cement",
+    null
+   ],
+   [
+    "sf",
+    "sf_w5_room",
+    "oxide_tex",
+    null
+   ],
+   [
+    "sf",
+    "sf_w5_kit",
+    "oxide_tex",
+    null
+   ]
+  ],
+  "plan_repairs": [],
+  "palette": [
+   "marigold_ochre",
+   "basalt_plinth",
+   "bath_jade"
+  ]
+ }
+]

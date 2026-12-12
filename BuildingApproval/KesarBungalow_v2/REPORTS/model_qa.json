@@ -1,0 +1,490 @@
+{
+ "extent_m": {
+  "x": [
+   -7.615,
+   7.615
+  ],
+  "y": [
+   -0.17,
+   24.115
+  ],
+  "z": [
+   0.0,
+   10.2
+  ]
+ },
+ "house_walls_extent_m": {
+  "x": [
+   -5.615,
+   5.615
+  ],
+  "y": [
+   5.885,
+   20.115
+  ],
+  "expected": "x -5.615..5.615, y 5.885..20.115 (5.5 + half of 0.23 m walls)"
+ },
+ "scales_not_one": [],
+ "faces_checked": 4727,
+ "duplicate_faces": 0,
+ "zero_area_faces": 0,
+ "normal_rays": 4689,
+ "faces_starting_inside_or_flush_against_a_solid": 447,
+ "note_rays": "A first back-face hit within 0.3 m: a face flush against another part (window frames in their jambs, sunshades, grille on the fence base, furniture against walls) or inside an overlapping sub-part. Flipped faces are checked visually: RENDERS/QA_Backface_Culling_*.png render with back faces culled, so an inward face shows as a hole.",
+ "faces_inside_or_flush_by_pair": [
+  [
+   "GF_Exterior -> FF",
+   54
+  ],
+  [
+   "GF_Exterior -> GF_Window",
+   53
+  ],
+  [
+   "GF_Interior -> FF",
+   42
+  ],
+  [
+   "FF_Exterior -> RF",
+   33
+  ],
+  [
+   "FF_Exterior -> FF_Window",
+   26
+  ],
+  [
+   "GF_Sunshade -> GF_Exterior",
+   16
+  ],
+  [
+   "SITE_Grille_01 -> ST_Compound_Wall_and_Fence",
+   12
+  ],
+  [
+   "SITE_Grille_03 -> ST_Compound_Wall_and_Fence",
+   12
+  ],
+  [
+   "FF_Interior -> RF",
+   11
+  ],
+  [
+   "GF_Balustrade_01 -> GF_Verandah_Column",
+   11
+  ],
+  [
+   "RF -> RF_Mumty",
+   10
+  ],
+  [
+   "ROOF_Rail_03 -> RF",
+   8
+  ],
+  [
+   "SITE_Grille_02 -> ST_Compound_Wall_and_Fence",
+   8
+  ],
+  [
+   "FF_Sunshade -> FF_Exterior",
+   7
+  ],
+  [
+   "ST_Entrance_and_Back -> itself",
+   7
+  ],
+  [
+   "GF_Balustrade_01 -> itself",
+   6
+  ],
+  [
+   "GF_Window -> GF_Window",
+   6
+  ],
+  [
+   "GF_Balustrade_03 -> GF_Exterior",
+   5
+  ],
+  [
+   "GF_Balustrade_04 -> GF_Verandah_Column",
+   5
+  ],
+  [
+   "GF_Balustrade_04 -> GF_Exterior",
+   5
+  ],
+  [
+   "FF_Rail_01 -> FF_Interior",
+   4
+  ],
+  [
+   "FF_Window -> FF_Window",
+   4
+  ],
+  [
+   "GF_bed_double -> GF_Exterior",
+   4
+  ],
+  [
+   "GF_Window -> itself",
+   4
+  ],
+  [
+   "ST -> itself",
+   4
+  ],
+  [
+   "FF_desk -> FF_Exterior",
+   3
+  ],
+  [
+   "FF_Rail_02 -> FF",
+   3
+  ],
+  [
+   "GF_Window -> FF",
+   3
+  ],
+  [
+   "Door_mumty-roof_gal -> RF",
+   2
+  ],
+  [
+   "FF_bed_double -> FF_Exterior",
+   2
+  ],
+  [
+   "FF_Exterior -> FF_sofa3",
+   2
+  ],
+  [
+   "FF_sofa3 -> FF_Exterior",
+   2
+  ],
+  [
+   "FF_Stair_First_to -> FF_Exterior",
+   2
+  ],
+  [
+   "FF_Stair_First_to -> FF",
+   2
+  ],
+  [
+   "FF_Stair_First_to -> FF_Interior",
+   2
+  ],
+  [
+   "GF_Balustrade_02 -> itself",
+   2
+  ],
+  [
+   "GF_bed_double -> itself",
+   2
+  ],
+  [
+   "GF_counter_n -> itself",
+   2
+  ],
+  [
+   "GF_counter_n -> GF_Exterior",
+   2
+  ],
+  [
+   "GF_counter_w -> itself",
+   2
+  ]
+ ],
+ "faces_inside_or_flush_examples": [
+  [
+   "Door_mumty-roof_gal_R",
+   [
+    3.0,
+    16.6,
+    8.55
+   ],
+   "RF_Roof"
+  ],
+  [
+   "Door_mumty-roof_gal_R",
+   [
+    3.0,
+    17.09,
+    7.51
+   ],
+   "RF_Parapets"
+  ],
+  [
+   "FF_bed_double_10",
+   [
+    5.39,
+    8.6,
+    3.6
+   ],
+   "FF_Exterior_Walls"
+  ],
+  [
+   "FF_bed_double_10",
+   [
+    5.39,
+    8.6,
+    4.07
+   ],
+   "FF_Exterior_Walls"
+  ],
+  [
+   "FF_bookshelf_09",
+   [
+    0.94,
+    9.7,
+    4.35
+   ],
+   "FF_Interior_Walls"
+  ],
+  [
+   "FF_desk_07",
+   [
+    0.0,
+    8.11,
+    4.18
+   ],
+   "FF_Exterior_Walls"
+  ],
+  [
+   "FF_desk_07",
+   [
+    0.58,
+    8.11,
+    3.81
+   ],
+   "FF_Exterior_Walls"
+  ],
+  [
+   "FF_desk_07",
+   [
+    -0.37,
+    8.11,
+    3.81
+   ],
+   "FF_Exterior_Walls"
+  ],
+  [
+   "FF_Exterior_Walls",
+   [
+    -4.81,
+    8.0,
+    6.3
+   ],
+   "RF_Slab"
+  ],
+  [
+   "FF_Exterior_Walls",
+   [
+    -3.25,
+    8.0,
+    6.3
+   ],
+   "RF_Slab"
+  ],
+  [
+   "FF_Exterior_Walls",
+   [
+    -2.0,
+    8.0,
+    6.3
+   ],
+   "RF_Slab"
+  ],
+  [
+   "FF_Exterior_Walls",
+   [
+    -1.22,
+    8.0,
+    6.3
+   ],
+   "RF_Slab"
+  ],
+  [
+   "FF_Exterior_Walls",
+   [
+    -4.86,
+    12.5,
+    6.3
+   ],
+   "RF_Slab"
+  ],
+  [
+   "FF_Exterior_Walls",
+   [
+    -3.5,
+    12.5,
+    6.3
+   ],
+   "RF_Slab"
+  ],
+  [
+   "FF_Exterior_Walls",
+   [
+    -2.17,
+    12.5,
+    6.3
+   ],
+   "RF_Slab"
+  ],
+  [
+   "FF_Exterior_Walls",
+   [
+    -1.25,
+    12.5,
+    6.3
+   ],
+   "RF_Slab"
+  ],
+  [
+   "FF_Exterior_Walls",
+   [
+    -5.5,
+    8.67,
+    6.3
+   ],
+   "RF_Slab"
+  ],
+  [
+   "FF_Exterior_Walls",
+   [
+    -5.5,
+    9.45,
+    4.88
+   ],
+   "FF_Window_18"
+  ],
+  [
+   "FF_Exterior_Walls",
+   [
+    -5.5,
+    9.98,
+    4.35
+   ],
+   "FF_Window_18"
+  ],
+  [
+   "FF_Exterior_Walls",
+   [
+    -5.39,
+    9.98,
+    3.9
+   ],
+   "FF_sofa3_01"
+  ],
+  [
+   "FF_Exterior_Walls",
+   [
+    -5.5,
+    9.98,
+    5.55
+   ],
+   "FF_Window_18"
+  ],
+  [
+   "FF_Exterior_Walls",
+   [
+    -5.5,
+    9.98,
+    6.3
+   ],
+   "RF_Slab"
+  ],
+  [
+   "FF_Exterior_Walls",
+   [
+    -5.5,
+    10.73,
+    4.35
+   ],
+   "FF_Window_19"
+  ],
+  [
+   "FF_Exterior_Walls",
+   [
+    -5.39,
+    10.73,
+    3.9
+   ],
+   "FF_sofa3_01"
+  ],
+  [
+   "FF_Exterior_Walls",
+   [
+    -5.5,
+    10.73,
+    5.55
+   ],
+   "FF_Window_19"
+  ],
+  [
+   "FF_Exterior_Walls",
+   [
+    -5.5,
+    10.73,
+    6.3
+   ],
+   "RF_Slab"
+  ],
+  [
+   "FF_Exterior_Walls",
+   [
+    -5.5,
+    11.78,
+    6.3
+   ],
+   "RF_Slab"
+  ],
+  [
+   "FF_Exterior_Walls",
+   [
+    -5.5,
+    10.95,
+    4.88
+   ],
+   "FF_Window_19"
+  ],
+  [
+   "FF_Exterior_Walls",
+   [
+    -0.83,
+    8.0,
+    6.3
+   ],
+   "RF_Slab"
+  ],
+  [
+   "FF_Exterior_Walls",
+   [
+    -0.6,
+    8.0,
+    4.88
+   ],
+   "FF_Window_20"
+  ]
+ ],
+ "floating_or_sunk_objects": [],
+ "hinges": 19,
+ "leaves_parented_to_hinges": 19,
+ "roof_collection_hides_alone": true,
+ "collections": [
+  "00_Module_Library",
+  "01_Site",
+  "02_Foundation",
+  "03_Exterior_Walls",
+  "04_Interior_Walls",
+  "05_Doors",
+  "06_Windows",
+  "07_Roof",
+  "08_Floors",
+  "09_Staircases",
+  "10_Furniture",
+  "11_Gates_and_Fencing",
+  "12_Garden",
+  "13_Utilities",
+  "14_Collision_Preview",
+  "15_Review_Cameras"
+ ]
+}

@@ -1,0 +1,193 @@
+{
+ "id": "D_home_vani_electronics",
+ "label": "Young couple above the repair shop",
+ "base": "BuildingApproval/KesarBuildingSet_v1/FITOUTS/D_ShopHouse_electronics_a",
+ "household": {
+  "members": "the repairman and his wife (a nurse)",
+  "occupation": "phone and ear-link repair",
+  "income": "middle",
+  "taste": "modern",
+  "wear": 0.05,
+  "tier": "advanced",
+  "age": "new household, one generation"
+ },
+ "types": {
+  "sofa3": {
+   "params": {
+    "style": "upholstered",
+    "fabric": "cotton_grey",
+    "wood": "sheesham_teak",
+    "wear": 0.05
+   }
+  },
+  "chair": {
+   "params": {
+    "wood": "sheesham_honey",
+    "fabric": "cotton_grey",
+    "wear": 0.05
+   }
+  },
+  "dining_table": {
+   "params": {
+    "wood": "sheesham_honey",
+    "wear": 0.05
+   }
+  },
+  "bed_double": {
+   "params": {
+    "wood": "mango_natural",
+    "sheet": "jaipuri_indigo",
+    "fabric": "cotton_indigo",
+    "storage": false,
+    "wear": 0.05
+   }
+  },
+  "wardrobe": {
+   "params": {
+    "finish": "almirah_grey",
+    "wear": 0.05
+   }
+  },
+  "swing": {
+   "params": {
+    "wood": "mango_natural",
+    "fabric": "cotton_grey"
+   }
+  }
+ },
+ "props": [
+  {
+   "level": "ff",
+   "on": "counter_w",
+   "n": 0,
+   "lib": "kitchen_robot_arm",
+   "dx": -0.6,
+   "dy": 0.05
+  },
+  {
+   "level": "ff",
+   "on": "counter_w",
+   "n": 0,
+   "lib": "induction_hob",
+   "dx": 0.4,
+   "dy": 0.02
+  },
+  {
+   "level": "ff",
+   "on": "counter_n",
+   "n": 0,
+   "lib": "water_purifier",
+   "dx": 0.75,
+   "dy": 0.12
+  },
+  {
+   "level": "ff",
+   "on": "coffee_table",
+   "n": 0,
+   "lib": "voice_hub",
+   "dx": 0.3,
+   "dy": 0.0
+  },
+  {
+   "level": "ff",
+   "on": "dining_table",
+   "n": 0,
+   "lib": "water_bottle_steel",
+   "dx": 0.0,
+   "dy": 0.1
+  },
+  {
+   "level": "gf",
+   "on": "shoe_cabinet",
+   "n": 0,
+   "lib": "charge_dock",
+   "dx": 0.0,
+   "dy": 0.0
+  },
+  {
+   "level": "sf",
+   "on": "desk",
+   "n": 0,
+   "lib": "laptop_fold",
+   "dx": 0.0,
+   "dy": -0.05
+  },
+  {
+   "level": "sf",
+   "on": "bookshelf",
+   "n": 0,
+   "lib": "voice_hub",
+   "dx": 0.3,
+   "dy": 0.0
+  }
+ ],
+ "finishes": [
+  {
+   "level": "ff",
+   "room": "living",
+   "wall": "home_warm_white",
+   "dado": "home_warm_white",
+   "dado_h": 0.1,
+   "skirting": "kota_stone",
+   "floor_tex": "honey_parquet"
+  },
+  {
+   "level": "ff",
+   "room": "kitchen",
+   "wall": "home_warm_white",
+   "dado": "home_tile_cream",
+   "dado_h": 1.5,
+   "skirting": "kota_stone",
+   "floor_tex": "graphite_mosaic"
+  },
+  {
+   "level": "sf",
+   "room": "bed1",
+   "wall": "home_petrol_pale",
+   "dado": "home_petrol_pale",
+   "dado_h": 0.1,
+   "skirting": "kota_stone",
+   "floor_tex": "honey_parquet",
+   "wall_tex": "peacock_arc",
+   "tex_walls": [
+    "y1"
+   ]
+  },
+  {
+   "level": "sf",
+   "room": "bed2",
+   "wall": "home_sage",
+   "dado": "home_sage",
+   "dado_h": 0.1,
+   "skirting": "kota_stone",
+   "floor_tex": "honey_parquet"
+  },
+  {
+   "level": "ff",
+   "room": "land_ff",
+   "wall": "home_warm_white",
+   "dado": "home_warm_white",
+   "dado_h": 0.1,
+   "skirting": "kota_stone",
+   "floor_tex": "honey_parquet"
+  },
+  {
+   "level": "sf",
+   "room": "corr_sf",
+   "wall": "home_sage",
+   "dado": "home_sage",
+   "dado_h": 0.1,
+   "skirting": "kota_stone",
+   "floor_tex": "honey_parquet"
+  },
+  {
+   "level": "sf",
+   "room": "land_sf",
+   "wall": "home_sage",
+   "dado": "home_sage",
+   "dado_h": 0.1,
+   "skirting": "kota_stone",
+   "floor_tex": "honey_parquet"
+  }
+ ]
+}

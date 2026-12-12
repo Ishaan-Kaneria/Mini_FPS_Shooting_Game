@@ -1,0 +1,430 @@
+{
+ "id": "D_ShopHouse.shop",
+ "building": "D_ShopHouse",
+ "base": "BuildingApproval/KesarBuildingSet_v1/D_ShopHouse_pilot_interior",
+ "note": "D's shop (3.6 x 6.8, gf) as a fit-out shell. Slot boxes are local (before rot); the checker re-runs on every fit-out.",
+ "level": "gf",
+ "room": "shop",
+ "slots": {
+  "counter": {
+   "at": [
+    -1.85,
+    3.25
+   ],
+   "rot": 0,
+   "box": [
+    2.0,
+    0.68
+   ],
+   "use": "faces the street (-y); the keeper stands or sits behind"
+  },
+  "seat": {
+   "at": [
+    -1.85,
+    4.15
+   ],
+   "rot": 0,
+   "box": [
+    2.0,
+    0.9
+   ],
+   "use": "the keeper's gaddi, or empty floor"
+  },
+  "front_display": {
+   "at": [
+    -2.3,
+    2.35
+   ],
+   "rot": 0,
+   "box": [
+    1.1,
+    0.62
+   ],
+   "use": "inside the shutter, west side, in front of the counter"
+  },
+  "wall_w1": {
+   "at": [
+    -2.655,
+    5.75
+   ],
+   "rot": 90,
+   "box": [
+    1.8,
+    0.46
+   ],
+   "use": "west wall bay"
+  },
+  "wall_w2": {
+   "at": [
+    -2.655,
+    7.6
+   ],
+   "rot": 90,
+   "box": [
+    1.8,
+    0.46
+   ],
+   "use": "west wall bay"
+  },
+  "wall_e": {
+   "at": [
+    0.31,
+    6.0
+   ],
+   "rot": 270,
+   "box": [
+    1.8,
+    0.46
+   ],
+   "use": "east wall bay"
+  },
+  "otla": {
+   "at": [
+    -1.95,
+    1.1
+   ],
+   "rot": 0,
+   "box": [
+    1.5,
+    0.5
+   ],
+   "use": "on the otla in front of the shutter"
+  },
+  "sign": {
+   "at": [
+    -1.2,
+    0.86
+   ],
+   "rot": 0,
+   "box": [
+    3.0,
+    0.08
+   ],
+   "z": 2.75,
+   "use": "fascia over the shutter"
+  },
+  "front_east": {
+   "at": [
+    0.18,
+    2.35
+   ],
+   "rot": 270,
+   "box": [
+    0.62,
+    0.62
+   ],
+   "use": "inside the shutter, east corner (cooler, matka)"
+  }
+ },
+ "anchor_points": {
+  "keeper": {
+   "at": [
+    -1.85,
+    5.0
+   ]
+  },
+  "keeper_stand": {
+   "at": [
+    -1.85,
+    3.95
+   ]
+  },
+  "customer": {
+   "at": [
+    -1.6,
+    2.5
+   ]
+  },
+  "otla": {
+   "at": [
+    -0.2,
+    1.3
+   ]
+  },
+  "sitter_w1": {
+   "at": [
+    -2.1,
+    5.75
+   ]
+  },
+  "sitter_w2": {
+   "at": [
+    -2.1,
+    7.6
+   ]
+  },
+  "sitter_otla": {
+   "at": [
+    -1.95,
+    1.55
+   ]
+  }
+ },
+ "replaces": [
+  {
+   "type": "shop_counter",
+   "at": [
+    -1.85,
+    3.25
+   ]
+  },
+  {
+   "type": "gaddi",
+   "at": [
+    -1.85,
+    4.15
+   ]
+  },
+  {
+   "type": "spice_display",
+   "at": [
+    -2.3,
+    2.35
+   ]
+  },
+  {
+   "type": "shop_shelf",
+   "at": [
+    -2.66,
+    5.75
+   ]
+  },
+  {
+   "type": "shop_shelf",
+   "at": [
+    -2.66,
+    7.6
+   ]
+  },
+  {
+   "type": "shop_shelf",
+   "at": [
+    0.315,
+    6.0
+   ]
+  },
+  {
+   "type": "stock_block_tins",
+   "at": [
+    -2.66,
+    5.75
+   ]
+  },
+  {
+   "type": "stock_block_tins",
+   "at": [
+    -2.66,
+    7.6
+   ]
+  },
+  {
+   "type": "stock_block_tins",
+   "at": [
+    0.315,
+    6.0
+   ]
+  },
+  {
+   "type": "stock_block_packets",
+   "at": [
+    -2.66,
+    5.75
+   ]
+  },
+  {
+   "type": "stock_block_packets",
+   "at": [
+    -2.66,
+    7.6
+   ]
+  },
+  {
+   "type": "stock_block_packets",
+   "at": [
+    0.315,
+    6.0
+   ]
+  },
+  {
+   "type": "stock_block_cloth",
+   "at": [
+    -2.66,
+    5.75
+   ]
+  },
+  {
+   "type": "stock_block_cloth",
+   "at": [
+    -2.66,
+    7.6
+   ]
+  },
+  {
+   "type": "stock_block_cloth",
+   "at": [
+    0.315,
+    6.0
+   ]
+  },
+  {
+   "type": "sign_board",
+   "at": [
+    -1.2,
+    0.86
+   ]
+  }
+ ],
+ "replaces_anchors": [
+  "shopkeeper",
+  "customer_1",
+  "customer_2"
+ ],
+ "mounts": {
+  "fan": {
+   "at": [
+    -1.2,
+    5.2
+   ],
+   "rot": 0,
+   "z": 0.0,
+   "ceiling": true
+  },
+  "tube_w": {
+   "at": [
+    -2.875,
+    4.4
+   ],
+   "rot": 90,
+   "z": 2.75
+  },
+  "tube_e": {
+   "at": [
+    0.5425,
+    4.6
+   ],
+   "rot": 270,
+   "z": 2.85
+  },
+  "strips": {
+   "at": [
+    -1.85,
+    2.88
+   ],
+   "rot": 0,
+   "z": 2.6
+  },
+  "beacon": {
+   "at": [
+    0.55,
+    1.68
+   ],
+   "rot": 0,
+   "z": 2.35
+  },
+  "switch": {
+   "at": [
+    0.535,
+    3.6
+   ],
+   "rot": 270,
+   "z": 1.35
+  },
+  "frame_back": {
+   "at": [
+    -2.35,
+    8.49
+   ],
+   "rot": 0,
+   "z": 2.2
+  },
+  "clock_back": {
+   "at": [
+    0.05,
+    8.49
+   ],
+   "rot": 0,
+   "z": 2.3
+  },
+  "sign": {
+   "at": [
+    -1.2,
+    1.62
+   ],
+   "rot": 0,
+   "z": 2.72
+  },
+  "shelf_w1": {
+   "at": [
+    -2.885,
+    5.75
+   ],
+   "rot": 90,
+   "z": 1.55
+  },
+  "shelf_w2": {
+   "at": [
+    -2.885,
+    7.6
+   ],
+   "rot": 90,
+   "z": 1.55
+  },
+  "shelf_e": {
+   "at": [
+    0.5425,
+    6.3
+   ],
+   "rot": 270,
+   "z": 1.6
+  },
+  "menu_e": {
+   "at": [
+    0.5425,
+    4.6
+   ],
+   "rot": 270,
+   "z": 1.75
+  },
+  "board_w": {
+   "at": [
+    -2.885,
+    4.1
+   ],
+   "rot": 90,
+   "z": 1.75
+  },
+  "calendar_back": {
+   "at": [
+    0.3,
+    8.54
+   ],
+   "rot": 0,
+   "z": 1.6
+  },
+  "poster_street": {
+   "at": [
+    0.8,
+    1.68
+   ],
+   "rot": 0,
+   "z": 1.45
+  },
+  "mcb_e": {
+   "at": [
+    0.5425,
+    3.2
+   ],
+   "rot": 270,
+   "z": 2.0
+  },
+  "shutter_line": {
+   "at": [
+    -1.2,
+    1.74
+   ],
+   "rot": 0,
+   "z": 0.0
+  }
+ },
+ "note_mounts": "Mounted items face -y in their own frame: west wall rot 90, east wall rot 270, back wall rot 0, street face rot 0."
+}

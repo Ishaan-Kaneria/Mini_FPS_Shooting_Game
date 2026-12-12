@@ -1,0 +1,644 @@
+{
+ "props": [
+  {
+   "id": "sewing_table",
+   "cls": "heavy",
+   "material": "steel",
+   "mass": 40,
+   "hp": 200,
+   "threshold": 2.0,
+   "hit_scale": 0.6,
+   "v_safe": 2.0,
+   "fall_scale": 0.5,
+   "stages": [],
+   "grabbable": false,
+   "com": [
+    0.0,
+    0.0,
+    0.765
+   ],
+   "placement": {
+    "at": [
+     -2.25,
+     4.25
+    ],
+    "z": 0.0,
+    "rot": 0,
+    "slot": "seat"
+   }
+  },
+  {
+   "id": "stool_plastic",
+   "cls": "movable",
+   "material": "plastic",
+   "mass": 1.2,
+   "hp": 40,
+   "threshold": 2.0,
+   "hit_scale": 0.6,
+   "v_safe": 2.0,
+   "fall_scale": 0.5,
+   "stages": [],
+   "grabbable": true,
+   "com": [
+    0.0,
+    0.0,
+    0.297
+   ],
+   "placement": {
+    "at": [
+     -1.25,
+     4.35
+    ],
+    "z": 0.0,
+    "rot": 0,
+    "slot": "seat"
+   }
+  },
+  {
+   "id": "dress_form",
+   "cls": "movable",
+   "material": "fabric",
+   "mass": 6,
+   "hp": 40,
+   "threshold": 2.0,
+   "hit_scale": 0.6,
+   "v_safe": 2.0,
+   "fall_scale": 0.5,
+   "stages": [],
+   "grabbable": false,
+   "com": [
+    0.027,
+    -0.001,
+    0.974
+   ],
+   "placement": {
+    "at": [
+     0.18,
+     2.35
+    ],
+    "z": 0.0,
+    "rot": 270,
+    "slot": "front_east"
+   }
+  },
+  {
+   "id": "bench_steel",
+   "cls": "heavy",
+   "material": "steel",
+   "mass": 14,
+   "hp": 200,
+   "threshold": 2.0,
+   "hit_scale": 0.6,
+   "v_safe": 2.0,
+   "fall_scale": 0.5,
+   "stages": [],
+   "grabbable": false,
+   "com": [
+    0.0,
+    0.0,
+    0.355
+   ],
+   "placement": {
+    "at": [
+     0.31,
+     6.0
+    ],
+    "z": 0.0,
+    "rot": 270,
+    "slot": "wall_e"
+   }
+  },
+  {
+   "id": "rate_board",
+   "cls": "mounted",
+   "material": "painted_wood",
+   "mass": 3,
+   "hp": 30,
+   "threshold": 2.0,
+   "hit_scale": 0.6,
+   "v_safe": 2.0,
+   "fall_scale": 0.5,
+   "stages": [],
+   "grabbable": false,
+   "mount": {
+    "break_impulse": 25,
+    "keep_parts": false
+   },
+   "com": [
+    0.0,
+    -0.014,
+    0.0
+   ],
+   "placement": {
+    "at": [
+     -2.885,
+     4.1
+    ],
+    "z": 1.75,
+    "rot": 90,
+    "slot": null
+   }
+  },
+  {
+   "id": "ceiling_fan",
+   "cls": "mounted",
+   "material": "plastic",
+   "mass": 2.0,
+   "hp": 40,
+   "threshold": 2.0,
+   "hit_scale": 0.6,
+   "v_safe": 2.0,
+   "fall_scale": 0.5,
+   "stages": [],
+   "grabbable": false,
+   "mount": {
+    "break_impulse": 15,
+    "keep_parts": false
+   },
+   "com": [
+    0.124,
+    0.0,
+    -0.415
+   ],
+   "placement": {
+    "at": [
+     -1.2,
+     5.2
+    ],
+    "z": 0.0,
+    "rot": 0,
+    "slot": null
+   }
+  },
+  {
+   "id": "tube_light",
+   "cls": "mounted",
+   "material": "plastic",
+   "mass": 0.6,
+   "hp": 10,
+   "threshold": 2.0,
+   "hit_scale": 0.6,
+   "v_safe": 2.0,
+   "fall_scale": 0.5,
+   "stages": [
+    {
+     "at": 0.6,
+     "effect": "scuff"
+    },
+    {
+     "at": 0.0,
+     "effect": "shatter"
+    }
+   ],
+   "grabbable": false,
+   "mount": {
+    "break_impulse": 8,
+    "keep_parts": false
+   },
+   "com": [
+    0.0,
+    -0.023,
+    0.0
+   ],
+   "placement": {
+    "at": [
+     -2.875,
+     4.4
+    ],
+    "z": 2.75,
+    "rot": 90,
+    "slot": null
+   }
+  },
+  {
+   "id": "tube_light",
+   "cls": "mounted",
+   "material": "plastic",
+   "mass": 0.6,
+   "hp": 10,
+   "threshold": 2.0,
+   "hit_scale": 0.6,
+   "v_safe": 2.0,
+   "fall_scale": 0.5,
+   "stages": [
+    {
+     "at": 0.6,
+     "effect": "scuff"
+    },
+    {
+     "at": 0.0,
+     "effect": "shatter"
+    }
+   ],
+   "grabbable": false,
+   "mount": {
+    "break_impulse": 8,
+    "keep_parts": false
+   },
+   "com": [
+    0.0,
+    -0.023,
+    0.0
+   ],
+   "placement": {
+    "at": [
+     0.5425,
+     4.6
+    ],
+    "z": 2.85,
+    "rot": 270,
+    "slot": null
+   }
+  },
+  {
+   "id": "sound_beacon",
+   "cls": "mounted",
+   "material": "brass",
+   "mass": 1,
+   "hp": 40,
+   "threshold": 2.0,
+   "hit_scale": 0.6,
+   "v_safe": 2.0,
+   "fall_scale": 0.5,
+   "stages": [
+    {
+     "at": 0.4,
+     "effect": "screen"
+    }
+   ],
+   "grabbable": false,
+   "mount": {
+    "break_impulse": 20,
+    "keep_parts": false
+   },
+   "com": [
+    0.0,
+    -0.028,
+    0.026
+   ],
+   "placement": {
+    "at": [
+     0.55,
+     1.68
+    ],
+    "z": 2.35,
+    "rot": 0,
+    "slot": null
+   }
+  },
+  {
+   "id": "switch_board",
+   "cls": "mounted",
+   "material": "plastic",
+   "mass": 2.0,
+   "hp": 40,
+   "threshold": 2.0,
+   "hit_scale": 0.6,
+   "v_safe": 2.0,
+   "fall_scale": 0.5,
+   "stages": [],
+   "grabbable": false,
+   "mount": {
+    "break_impulse": 15,
+    "keep_parts": false
+   },
+   "com": [
+    0.0,
+    -0.006,
+    0.0
+   ],
+   "placement": {
+    "at": [
+     0.535,
+     3.6
+    ],
+    "z": 1.35,
+    "rot": 270,
+    "slot": null
+   }
+  },
+  {
+   "id": "mcb_box",
+   "cls": "mounted",
+   "material": "steel",
+   "mass": 6,
+   "hp": 40,
+   "threshold": 2.0,
+   "hit_scale": 0.6,
+   "v_safe": 2.0,
+   "fall_scale": 0.5,
+   "stages": [],
+   "grabbable": false,
+   "mount": {
+    "break_impulse": 120,
+    "keep_parts": true
+   },
+   "com": [
+    0.0,
+    -0.046,
+    0.188
+   ],
+   "placement": {
+    "at": [
+     0.5425,
+     3.2
+    ],
+    "z": 2.0,
+    "rot": 270,
+    "slot": null
+   }
+  },
+  {
+   "id": "wall_clock",
+   "cls": "mounted",
+   "material": "sheesham",
+   "mass": 2.0,
+   "hp": 40,
+   "threshold": 2.0,
+   "hit_scale": 0.6,
+   "v_safe": 2.0,
+   "fall_scale": 0.5,
+   "stages": [],
+   "grabbable": false,
+   "mount": {
+    "break_impulse": 15,
+    "keep_parts": false
+   },
+   "com": [
+    0.0,
+    -0.018,
+    0.01
+   ],
+   "placement": {
+    "at": [
+     0.05,
+     8.49
+    ],
+    "z": 2.3,
+    "rot": 0,
+    "slot": null
+   }
+  },
+  {
+   "id": "wall_print",
+   "cls": "mounted",
+   "material": "paper",
+   "mass": 0.05,
+   "hp": 5,
+   "threshold": 2.0,
+   "hit_scale": 0.6,
+   "v_safe": 2.0,
+   "fall_scale": 0.5,
+   "stages": [
+    {
+     "at": 0.5,
+     "effect": "tear"
+    }
+   ],
+   "grabbable": false,
+   "mount": {
+    "break_impulse": 1,
+    "keep_parts": false
+   },
+   "com": [
+    0.0,
+    -0.002,
+    0.0
+   ],
+   "placement": {
+    "at": [
+     0.3,
+     8.54
+    ],
+    "z": 1.6,
+    "rot": 0,
+    "slot": null
+   }
+  },
+  {
+   "id": "wall_print",
+   "cls": "mounted",
+   "material": "paper",
+   "mass": 0.05,
+   "hp": 5,
+   "threshold": 2.0,
+   "hit_scale": 0.6,
+   "v_safe": 2.0,
+   "fall_scale": 0.5,
+   "stages": [
+    {
+     "at": 0.5,
+     "effect": "tear"
+    }
+   ],
+   "grabbable": false,
+   "mount": {
+    "break_impulse": 1,
+    "keep_parts": false
+   },
+   "com": [
+    0.0,
+    -0.002,
+    0.0
+   ],
+   "placement": {
+    "at": [
+     0.8,
+     1.68
+    ],
+    "z": 1.45,
+    "rot": 0,
+    "slot": null
+   }
+  },
+  {
+   "id": "photo_frame",
+   "cls": "mounted",
+   "material": "sheesham",
+   "mass": 2.0,
+   "hp": 40,
+   "threshold": 2.0,
+   "hit_scale": 0.6,
+   "v_safe": 2.0,
+   "fall_scale": 0.5,
+   "stages": [],
+   "grabbable": false,
+   "mount": {
+    "break_impulse": 15,
+    "keep_parts": false
+   },
+   "com": [
+    0.0,
+    -0.012,
+    0.051
+   ],
+   "placement": {
+    "at": [
+     -2.35,
+     8.49
+    ],
+    "z": 2.2,
+    "rot": 0,
+    "slot": null
+   }
+  },
+  {
+   "id": "sign_board_shop",
+   "cls": "mounted",
+   "material": "painted_wood",
+   "mass": 18,
+   "hp": 80,
+   "threshold": 2.0,
+   "hit_scale": 0.6,
+   "v_safe": 2.0,
+   "fall_scale": 0.5,
+   "stages": [
+    {
+     "at": 0.5,
+     "effect": "scuff"
+    },
+    {
+     "at": 0.2,
+     "effect": "unmount"
+    }
+   ],
+   "grabbable": false,
+   "mount": {
+    "break_impulse": 150,
+    "keep_parts": true
+   },
+   "com": [
+    0.0,
+    -0.032,
+    0.382
+   ],
+   "placement": {
+    "at": [
+     -1.2,
+     1.62
+    ],
+    "z": 2.72,
+    "rot": 0,
+    "slot": null
+   }
+  }
+ ],
+ "static": [
+  {
+   "id": "shop_counter_a",
+   "cls": "static",
+   "material": "sheesham",
+   "mass": 80,
+   "hp": 40,
+   "threshold": 2.0,
+   "hit_scale": 0.6,
+   "v_safe": 2.0,
+   "fall_scale": 0.5,
+   "stages": [
+    {
+     "at": 0.5,
+     "effect": "crack_texture"
+    }
+   ],
+   "grabbable": false,
+   "com": [
+    0.0,
+    0.0,
+    0.723
+   ],
+   "placement": {
+    "at": [
+     -1.85,
+     3.25
+    ],
+    "z": 0.0,
+    "rot": 0,
+    "slot": "counter"
+   }
+  },
+  {
+   "id": "cloth_rack",
+   "cls": "static",
+   "material": "sheesham",
+   "mass": 60,
+   "hp": 40,
+   "threshold": 2.0,
+   "hit_scale": 0.6,
+   "v_safe": 2.0,
+   "fall_scale": 0.5,
+   "stages": [],
+   "grabbable": false,
+   "restock": "grouped stock",
+   "com": [
+    0.0,
+    -0.015,
+    1.058
+   ],
+   "placement": {
+    "at": [
+     -2.655,
+     5.75
+    ],
+    "z": 0.0,
+    "rot": 90,
+    "slot": "wall_w1"
+   }
+  },
+  {
+   "id": "cloth_rack",
+   "cls": "static",
+   "material": "sheesham",
+   "mass": 60,
+   "hp": 40,
+   "threshold": 2.0,
+   "hit_scale": 0.6,
+   "v_safe": 2.0,
+   "fall_scale": 0.5,
+   "stages": [],
+   "grabbable": false,
+   "restock": "grouped stock",
+   "com": [
+    0.0,
+    -0.015,
+    1.058
+   ],
+   "placement": {
+    "at": [
+     -2.655,
+     7.6
+    ],
+    "z": 0.0,
+    "rot": 90,
+    "slot": "wall_w2"
+   }
+  },
+  {
+   "id": "stock_block_cloth",
+   "cls": "static",
+   "material": "sheesham",
+   "mass": 20,
+   "hp": 40,
+   "threshold": 2.0,
+   "hit_scale": 0.6,
+   "v_safe": 2.0,
+   "fall_scale": 0.5,
+   "stages": [],
+   "grabbable": false,
+   "com": [
+    0.01,
+    0.0,
+    0.158
+   ],
+   "placement": {
+    "at": [
+     -2.05,
+     3.3
+    ],
+    "z": 0.95,
+    "rot": 0,
+    "slot": null
+   }
+  }
+ ],
+ "note": "PropSpec.cs schema (bungalow physics prototype); static entries are built-in fixtures, not exported as props; placement is per shop"
+}

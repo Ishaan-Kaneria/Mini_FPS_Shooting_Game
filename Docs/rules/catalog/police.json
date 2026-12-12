@@ -91,7 +91,7 @@
   {
     "id": "POLICE-005",
     "title": "Prison",
-    "revision": 3,
+    "revision": 4,
     "approval": "approved",
     "implementation": "none",
     "testing": "none",
@@ -106,17 +106,19 @@
     "parameters": {
       "base_sentence_game_days": 0.5,
       "counts": "playing time only",
-      "sentence_rules": "TBD per crime"
+      "sentence_rules": "TBD per crime",
+      "inside_prison": "anything a free person can do, inside the prison"
     },
     "example": "A second offence earns a longer sentence.",
     "questions": [
-      "What can a prisoner do while serving (walk the yard, work, talk), or is it a wait?"
+      "Can a prisoner try to escape, and is an escape a new crime?"
     ],
     "evidence": [],
     "changes": [
       "r1 2026-12-12 from Rulebook v1.0 §7",
       "r2 2026-12-12 Question raised by TIME-002",
-      "r3 2026-12-12 Ishaan: only playing time counts; short sentences (~0.5 game day) varying by crime"
+      "r3 2026-12-12 Ishaan: only playing time counts; short sentences (~0.5 game day) varying by crime",
+      "r4 2026-12-12 Ishaan: prisoners can do anything (inside the prison)"
     ]
   },
   {

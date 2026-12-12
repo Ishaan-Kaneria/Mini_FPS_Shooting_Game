@@ -135,7 +135,7 @@
   {
     "id": "HEALTH-006",
     "title": "Waking a sleeping NPC",
-    "revision": 2,
+    "revision": 3,
     "approval": "approved",
     "implementation": "none",
     "testing": "none",
@@ -143,20 +143,71 @@
     "owner": "health",
     "depends_on": [
       "HEALTH-001",
-      "HEALTH-002"
+      "HEALTH-002",
+      "FEAR-002"
     ],
     "source": "Ishaan 2026-12-12",
     "when": "Someone wakes a sleeping NPC.",
-    "rule": "Sleeping NPCs can be woken. On waking, the NPC either responds or goes back to sleep, depending on its health (sleep debt, illness, injury). NPCs follow the same sleep and health rules as players.",
+    "rule": "Sleeping NPCs can be woken. On waking, the NPC reads the waker's profile and may be afraid (FEAR-002), then responds or goes back to sleep depending on its health (sleep debt, illness, injury). NPCs follow the same sleep and health rules as players.",
     "parameters": {},
     "example": "A rested shopkeeper woken at night answers the door; an exhausted one turns over and sleeps on.",
-    "questions": [
-      "Does the woken NPC also read the waker's profile (FEAR-002), so a known killer at the bedside frightens it?"
-    ],
+    "questions": [],
     "evidence": [],
     "changes": [
       "r1 2026-12-12 Ishaan 2026-12-12",
-      "r2 2026-12-12 approved: Ishaan's own rule"
+      "r2 2026-12-12 approved: Ishaan's own rule",
+      "r3 2026-12-12 Ishaan: yes, a woken NPC can be afraid of the waker"
+    ]
+  },
+  {
+    "id": "HEALTH-007",
+    "title": "Sleep here and quit",
+    "revision": 2,
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "M3",
+    "owner": "health",
+    "depends_on": [
+      "HEALTH-004",
+      "TIME-002"
+    ],
+    "source": "Ishaan 2026-12-12",
+    "when": "The player lies down in a bed.",
+    "rule": "The game offers 'Sleep here and quit'. Choosing it saves and closes the game; on reopening, the time away counts as sleep (HEALTH-004) and the player wakes in the same bed.",
+    "parameters": {},
+    "example": "Bed at 23:00, quit, reopen 40 real minutes later: 8 game hours slept, awake in the same bed.",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-12 Ishaan 2026-12-12",
+      "r2 2026-12-12 approved: Ishaan 2026-12-12"
+    ]
+  },
+  {
+    "id": "HEALTH-008",
+    "title": "A sleeping player is vulnerable",
+    "revision": 2,
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "M7",
+    "owner": "health",
+    "depends_on": [
+      "HEALTH-001"
+    ],
+    "source": "Ishaan 2026-12-12: other players can harm a sleeper, so security matters",
+    "when": "A player sleeps with the game open.",
+    "rule": "The sleeping body stays in the world and others (players, NPCs) can harm it. Safety and security, such as a locked home or a guard, are part of survival.",
+    "parameters": {},
+    "example": "Sleeping on a park bench in co-op invites a robbery; a locked bedroom does not.",
+    "questions": [
+      "In co-op, when a guest chooses Sleep here and quit, does the body stay in the host's world, still vulnerable, or leave it, safe (HEALTH-005)?"
+    ],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-12 Ishaan 2026-12-12: other players can harm a sleeper, so security matters",
+      "r2 2026-12-12 approved: Ishaan 2026-12-12"
     ]
   }
 ]

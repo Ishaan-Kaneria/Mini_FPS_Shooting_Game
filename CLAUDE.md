@@ -14,13 +14,16 @@ changing a system it covers. Where anything disagrees with a generic Unity skill
 
 ## Foundation and authority (highest priority; every session follows this)
 
-Set 2026-12-12 on Ishaan's instruction. Changed only on his instruction.
+Set 2026-12-12 on Ishaan's instruction. **Every session obeys the rule catalogue. Only the rules keeper session changes
+it** (or this section): the keeper is listed in `.claude/rules-keeper.json` (first: "Kesar game rulebook and CLAUDE.md
+foundation", 2026-12-12) and enforced by `Tools/hooks/guard-rules-keeper.py`. Any other session that needs a rule
+changed appends it to `Docs/rules/REQUESTS.md` and tells Ishaan; it never works around the guard.
 
 1. **Precedence:** Ishaan's words in the current conversation > approved rules in `Docs/rules/catalog/` (what the game
    does) > this file (how it is built) > other docs. A disagreement between them is raised with him, never settled
    silently by a session; until he answers, the higher one stands.
 2. **Game rules live only in the catalogue** (`Docs/rules/CATALOG.md` = process; `Docs/rules/RULES_INDEX.md` = generated
-   view, open questions, all tunables). New ideas go in as `proposed`. Only he approves, changes the meaning of,
+   view, open questions, all tunables). The keeper adds his new ideas and its own as `proposed`. Only he approves, changes the meaning of,
    disables or retires a rule; each change is a revision with a `changes` line plus a `DECISIONS.md` line. IDs are
    never reused or renumbered.
 3. **Code cites rule IDs** (`// LAW-006`) in the owner system and its test; rule numbers come from the rule's

@@ -18,6 +18,16 @@
             "timeout": 10
           }
         ]
+      },
+      {
+        "matcher": "Bash|Edit|Write|MultiEdit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/Tools/hooks/guard-rules-keeper.py\"",
+            "timeout": 10
+          }
+        ]
       }
     ]
   }

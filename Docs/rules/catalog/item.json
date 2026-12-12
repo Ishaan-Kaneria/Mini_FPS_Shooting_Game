@@ -23,7 +23,7 @@
   {
     "id": "ITEM-002",
     "title": "Food and drinks expire",
-    "revision": 3,
+    "revision": 4,
     "approval": "approved",
     "implementation": "none",
     "testing": "none",
@@ -31,25 +31,26 @@
     "owner": "inventory",
     "depends_on": [
       "ITEM-001",
-      "TIME-001"
+      "TIME-001",
+      "HEALTH-003"
     ],
     "source": "Handwritten notes 2026-12-12, page 'Sound-based robots / zombies' (objects)",
     "when": "A food or drink item is made, bought or checked.",
-    "rule": "Each copy records its game date of manufacture and its expiry date. Eating or drinking an expired item costs 2% of health per item of x grams.",
+    "rule": "Each copy records its game date of manufacture and its expiry date. Eating or drinking an expired item costs health in proportion to its own weight: 2% per reference weight. Health can reach zero, which sends the eater to hospital like any other collapse.",
     "parameters": {
       "expired_health_loss": 0.02,
-      "per_item_grams": "x (TBD)"
+      "per_reference_grams": "TBD"
     },
-    "example": "Milk bought on day 3 expires on day 6; drinking it on day 8 costs health.",
+    "example": "Two expired 100 g biscuits cost twice what one does; a whole expired 1 kg bag can be fatal-level.",
     "questions": [
-      "What is x: one serving (e.g. 100 g), or the item's own weight so a 1 kg bag costs more than a 50 g biscuit?",
-      "Can expired food reduce health to zero (then the hospital, HEALTH-003), or does it stop at a floor?"
+      "2% for how many grams: per 100 g? (Then a 1 kg expired bag costs 20%.)"
     ],
     "evidence": [],
     "changes": [
       "r1 2026-12-12 from Handwritten notes 2026-12-12, page 'Sound-based robots / zombies' (objects)",
       "r2 2026-12-12 Ishaan: expired food makes the eater ill (health reduced)",
-      "r3 2026-12-12 Ishaan: 2% health per expired item of x grams"
+      "r3 2026-12-12 Ishaan: 2% health per expired item of x grams",
+      "r4 2026-12-12 Ishaan: loss follows the item's own weight; health can reach zero"
     ]
   },
   {

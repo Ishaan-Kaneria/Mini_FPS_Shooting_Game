@@ -7,7 +7,11 @@ his three note pages of the same day and his approved 2026-12-10 crime decision.
 
 ## Who decides
 
-- **Ishaan approves.** A session may add `proposed` rules and questions. Changing an approved rule's meaning,
+- **Ishaan approves; the rules keeper writes.** Only the keeper session (`.claude/rules-keeper.json`, enforced by
+  `Tools/hooks/guard-rules-keeper.py`) changes this catalogue, its tools or the index. Other sessions read the rules,
+  run `rules.py show/impact` and the checker, and put change requests in `REQUESTS.md`. He hands the role over with
+  `! python3 Tools/hooks/guard-rules-keeper.py --add-keeper <session-id> "<name>"` (typed by him, with `!`).
+- The keeper adds `proposed` rules and questions. Changing an approved rule's meaning,
   disabling or retiring it needs his words in that conversation; record it as a revision and one `DECISIONS.md` line.
 - A conflict between a rule and anything else (code, another doc, another rule) is raised with him, never settled
   silently. Until he answers, the approved rule stands.

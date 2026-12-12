@@ -185,8 +185,8 @@
   },
   {
     "id": "LAW-009",
-    "title": "Sound gives a location, never an identity",
-    "revision": 2,
+    "title": "A heard killing reports name and location",
+    "revision": 3,
     "approval": "approved",
     "implementation": "none",
     "testing": "none",
@@ -197,17 +197,16 @@
       "LAW-003"
     ],
     "source": "DECISIONS.md 2026-12-10 (approved, Crime-Data Station)",
-    "when": "A killing is heard but not seen (through a wall, out of sight).",
-    "rule": "The report gives the police a location to investigate, never the offender's identity. Identifying an offender needs evidence: a witness who saw, a report, a camera, an item, an observation.",
+    "when": "A killing is heard but not seen (through a wall, out of sight) inside the witness radius.",
+    "rule": "It is reported like a seen killing: the wireless report carries the offender's name and location automatically (LAW-003).",
     "parameters": {},
-    "example": "A gunshot behind a wall brings a patrol to the house, but no name goes on a record.",
-    "questions": [
-      "You said reports carry the name and location automatically. For a killing only HEARD through a wall (not seen), should the name be sent too? That reverses the 2026-12-10 rule (sound = location only); it stays until you confirm."
-    ],
+    "example": "A gunshot behind a wall: the neighbour's device reports the shooter by name and the house's location.",
+    "questions": [],
     "evidence": [],
     "changes": [
       "r1 2026-12-12 from DECISIONS.md 2026-12-10 (approved, Crime-Data Station)",
-      "r2 2026-12-12 Asked again: his answer may reverse the 2026-12-10 decision"
+      "r2 2026-12-12 Asked again: his answer may reverse the 2026-12-10 decision",
+      "r3 2026-12-12 Ishaan: a heard killing sends the name too; replaces the 2026-12-10 decision (sound = location only)"
     ]
   },
   {
@@ -258,7 +257,7 @@
   {
     "id": "LAW-012",
     "title": "NPC offenders follow the law, villains do not",
-    "revision": 3,
+    "revision": 4,
     "approval": "approved",
     "implementation": "none",
     "testing": "none",
@@ -270,18 +269,18 @@
     ],
     "source": "Suggested 2026-12-12 (foundation session)",
     "when": "An NPC (gang member, villain, bodyguard) kills someone.",
-    "rule": "An ordinary NPC who kills is under the same witness, record and police rules as a player. Important villains (VILLAIN-001) are above the law: their crimes create no records and the police do not pursue them.",
+    "rule": "An ordinary NPC who kills is under the same witness, record and police rules as a player. Important villains (VILLAIN-001) are above the law: their crimes create no records, police do not pursue them, and killing a villain is not a crime. Killing a villain's bodyguard is a crime like any other killing.",
     "parameters": {},
     "example": "A gang killing in the bazaar seen by a shopkeeper creates a record against the gang member.",
     "questions": [
-      "Are their bodyguards and gang members above the law too, or only the villains themselves?",
-      "Can a player who kills a villain be charged for it?"
+      "Are the bodyguards' own crimes recorded (they are not above the law), or do they share the villain's protection while on duty?"
     ],
     "evidence": [],
     "changes": [
       "r1 2026-12-12 from Suggested 2026-12-12 (foundation session)",
       "r2 2026-12-12 approved: Ishaan approved all suggestions, 2026-12-12",
-      "r3 2026-12-12 Ishaan: villains are ahead of the law"
+      "r3 2026-12-12 Ishaan: villains are ahead of the law",
+      "r4 2026-12-12 Ishaan: killing a villain is no crime; killing a bodyguard is"
     ]
   },
   {

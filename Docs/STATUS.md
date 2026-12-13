@@ -118,7 +118,7 @@ objects (merged meshes, instancing, time-sliced activation): `WORLD_ARCHITECTURE
 - G1.4: the laptop walk on the generated tiles, at a time he picks; G2 only with his approval.
 - After the D Shop-House optimisation pilot: his phone test and approval before the other seven types (his rule 2026-12-13).
 - What to do with groups A-E above.
-- Rule catalogue: 93 rules approved, no open questions (2026-12-12); numbers marked TBD are tuned by play-testing.
+- Rule catalogue: 97 rules approved, no open questions (2026-12-13); numbers marked TBD are tuned by play-testing.
 
 ## Next step
 

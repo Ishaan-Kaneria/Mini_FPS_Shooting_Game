@@ -168,8 +168,8 @@
   {
     "id": "WORLD-008",
     "title": "Driving side",
-    "revision": 1,
-    "approval": "proposed",
+    "revision": 3,
+    "approval": "approved",
     "implementation": "none",
     "testing": "none",
     "milestone": "G3",
@@ -177,17 +177,17 @@
     "depends_on": [],
     "source": "G3a session request 2026-12-13",
     "when": "Lanes, traffic, junction turns or road markings are generated or simulated in the Vara Basin.",
-    "rule": "Vara Basin roads are left-hand traffic. One parameter reverses every lane.",
+    "rule": "Vara Basin roads are left-hand traffic. One parameter reverses every lane. The old desert arena's right-hand traffic is not part of the Vara Basin and stays as it is.",
     "parameters": {
       "driving_side": "left"
     },
     "example": "Cars in Kesar keep to the left; a right turn crosses oncoming traffic.",
-    "questions": [
-      "The old desert arena traffic (TrafficDirector) drives on the right and is not part of the Vara Basin; keep it as is?"
-    ],
+    "questions": [],
     "evidence": [],
     "changes": [
-      "r1 2026-12-13 G3a session request 2026-12-13 (REQUESTS.md); Save v2 needs it before G3b"
+      "r1 2026-12-13 G3a session request 2026-12-13 (REQUESTS.md); Save v2 needs it before G3b",
+      "r2 2026-12-13 Ishaan 2026-12-13: approve as recommended",
+      "r3 2026-12-13 approved: Ishaan 2026-12-13: approve as recommended"
     ]
   }
 ]

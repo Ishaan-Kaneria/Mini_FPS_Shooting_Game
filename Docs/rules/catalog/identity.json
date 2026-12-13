@@ -74,8 +74,8 @@
   {
     "id": "IDENTITY-004",
     "title": "Characters moving between hosts' worlds",
-    "revision": 1,
-    "approval": "proposed",
+    "revision": 3,
+    "approval": "approved",
     "implementation": "none",
     "testing": "none",
     "milestone": "later",
@@ -86,16 +86,15 @@
     ],
     "source": "Save v2 proposal Q5; G3a session request 2026-12-13",
     "when": "A player joins another host's world with a character from their own world.",
-    "rule": "Undecided: what of a character may move into another host's world.",
+    "rule": "A character may join another host's world with its appearance, skills and relationships, but never its items or money; the host's world save stays the only authority in that world.",
     "parameters": {},
-    "example": "Your friend joins your game. Does she bring her own character, and with her money and gun?",
-    "questions": [
-      "Choose: (a) a character belongs to one world only; (b) it moves with appearance, skills and relationships but no items or money; (c) it moves with a whitelist of carried items.",
-      "Does money move too (ECON)? Only the host writes the host world save, which prevents duplication."
-    ],
+    "example": "Your friend joins your Kesar as herself, empty-handed, and earns or buys what she needs there.",
+    "questions": [],
     "evidence": [],
     "changes": [
-      "r1 2026-12-13 G3a session request 2026-12-13 (REQUESTS.md); Save v2 needs it before G3b"
+      "r1 2026-12-13 G3a session request 2026-12-13 (REQUESTS.md); Save v2 needs it before G3b",
+      "r2 2026-12-13 Ishaan 2026-12-13: approve as recommended",
+      "r3 2026-12-13 approved: Ishaan 2026-12-13: approve as recommended"
     ]
   }
 ]

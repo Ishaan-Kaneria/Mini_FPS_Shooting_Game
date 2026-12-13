@@ -115,8 +115,8 @@
   {
     "id": "NPC-006",
     "title": "Which NPCs persist",
-    "revision": 1,
-    "approval": "proposed",
+    "revision": 3,
+    "approval": "approved",
     "implementation": "none",
     "testing": "none",
     "milestone": "G3",
@@ -129,17 +129,15 @@
     ],
     "source": "Save v2 proposal Q3; G3a session request 2026-12-13",
     "when": "An NPC is created, interacts with a player, or a region is saved or reloaded.",
-    "rule": "An NPC is persistent (saved by its stable id, never regenerated) when it owns property, is employed, takes part in a mission, or has had a meaningful interaction with a player. Every other NPC is ambient and regenerated from its seed.",
+    "rule": "An NPC becomes persistent (saved by its stable id, never regenerated) when it owns property, is employed, takes part in a mission, or has a meaningful interaction with a player: a crime by or against it, an injury, or a relationship. Everyday buying and selling is not meaningful. Once persistent, an NPC never becomes ambient again. Every other NPC is ambient and regenerated from its seed.",
     "parameters": {},
     "example": "The Patel Kirana owner is the same person, with the same memory of you, every day. A passer-by you never spoke to may be a different person tomorrow.",
-    "questions": [
-      "What counts as meaningful: trade, a crime against or by them, a dialogue choice, an injury?",
-      "Can a persistent NPC ever become ambient again (for example after years without contact)?",
-      "Ishaan provisional preference 2026-12-13: property owners, employees, mission characters, meaningfully interacted NPCs."
-    ],
+    "questions": [],
     "evidence": [],
     "changes": [
-      "r1 2026-12-13 G3a session request 2026-12-13 (REQUESTS.md); Save v2 needs it before G3b"
+      "r1 2026-12-13 G3a session request 2026-12-13 (REQUESTS.md); Save v2 needs it before G3b",
+      "r2 2026-12-13 Ishaan 2026-12-13: approve as recommended",
+      "r3 2026-12-13 approved: Ishaan 2026-12-13: approve as recommended"
     ]
   }
 ]

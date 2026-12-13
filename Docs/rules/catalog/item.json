@@ -82,8 +82,8 @@
   {
     "id": "ITEM-004",
     "title": "How long dropped items stay in the world",
-    "revision": 1,
-    "approval": "proposed",
+    "revision": 3,
+    "approval": "approved",
     "implementation": "none",
     "testing": "none",
     "milestone": "G3",
@@ -94,18 +94,17 @@
     ],
     "source": "Save v2 proposal Q4; G3a session request 2026-12-13",
     "when": "An item is dropped, thrown or left in the world outside storage.",
-    "rule": "Undecided: a dropped item stays in the world for a period set by dropped_item_days, then is removed.",
+    "rule": "A dropped valuable (weapon, money, phone, or any item marked valuable) stays in the world forever, saved per region. Other dropped items are removed after dropped_item_days game days. Food keeps spoiling while it lies there (ITEM-002). Items in storage are not dropped items.",
     "parameters": {
-      "dropped_item_days": "TBD"
+      "dropped_item_days": 3
     },
-    "example": "A bottle dropped in the bazaar is still there tomorrow; after dropped_item_days it is gone.",
-    "questions": [
-      "Choose: (a) forever, saved per region; (b) N game days then removed; (c) valuables forever, junk N days; (d) until the region unloads.",
-      "Food left on the ground keeps spoiling under ITEM-002 either way."
-    ],
+    "example": "A pistol dropped in a gali is still there a week later. A dropped bottle is gone after 3 game days (6 real hours).",
+    "questions": [],
     "evidence": [],
     "changes": [
-      "r1 2026-12-13 G3a session request 2026-12-13 (REQUESTS.md); Save v2 needs it before G3b"
+      "r1 2026-12-13 G3a session request 2026-12-13 (REQUESTS.md); Save v2 needs it before G3b",
+      "r2 2026-12-13 Ishaan 2026-12-13: approve as recommended",
+      "r3 2026-12-13 approved: Ishaan 2026-12-13: approve as recommended"
     ]
   }
 ]

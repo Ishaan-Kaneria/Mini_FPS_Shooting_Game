@@ -1,9 +1,13 @@
-# G1 implementation plan (proposed, 2026-12-13)
+# G1 implementation plan (authorised 2026-12-13)
 
-Status: **proposal. G1 starts only after Ishaan approves the revised M4 maps** (his instruction 2026-12-13: "wait for my
-visual approval of the revised maps before freezing the final map layout and beginning G1"). The goal is the first
-playable: the Kesar neighbourhood (3 x 3 tiles, family home, Old Stepwell, bazaar, station) walkable in Unity, built by
-the pipeline from the approved map. All times below are estimates of working sessions, not measurements.
+Status: **authorised by Ishaan on 2026-12-13, for G1.0 to G1.4 only.** Stop after G1.4; G2 needs his approval. Two
+items wait on him:
+- the G1.4 laptop walk, at a time he picks;
+- the D-pilot phone test (later).
+
+The goal is the first playable: the Kesar neighbourhood (3 x 3 tiles, family home, Old Stepwell, bazaar, station),
+walkable in Unity and built by the pipeline from the approved map. Times below are estimates of working sessions, not
+measurements. Progress is in `STATUS.md`; each stage is committed and pushed when it is verified.
 
 ## What G1 is
 
@@ -95,3 +99,22 @@ These are not part of G1 to FP1:
 - NPC AI, households, justice and traffic;
 - full building optimisation beyond the D pilot;
 - mobile testing until the pilot.
+
+## Recorded for later stages (his list, 2026-12-13)
+
+- **G3:**
+  - recheck skyline landmark visibility once real buildings stand (M4 measured terrain only);
+  - the D Shop-House is the first building-optimisation pilot. Then **stop** until his phone test and approval.
+- **G4:** validate navigation between neighbouring tiles (navmesh seams) and measure Addressables packaging (the
+  1,024 m storage region).
+- **G5 / M8:**
+  - test building optimisation on physical hardware;
+  - check performance with realistic NPC populations;
+  - measure memory, rendering and streaming.
+- **Outside G1:**
+  - final terrain, full road and building generation, full city construction;
+  - advanced NPC intelligence, households, criminal justice, traffic;
+  - multiplayer expansion;
+  - full building optimisation;
+  - mobile device testing.
+

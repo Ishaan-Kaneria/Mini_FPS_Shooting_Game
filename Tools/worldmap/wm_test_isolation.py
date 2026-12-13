@@ -24,31 +24,10 @@ WORK = ROOT / "Build" / "WorldPlan_isolation"
 REPORT = ROOT / "Build" / "WorldPlan" / "ISOLATION.md"
 
 DUMP = r'''
-import hashlib, json, sys
-import wm_build
+import json, sys
+import wm_build, wm_baseline
 w, nb, R = wm_build.build(verbose=False)
-def h(x):
-    return hashlib.sha1(json.dumps(x, sort_keys=True, separators=(",", ":")).encode()).hexdigest()[:12]
-E = {}
-def put(group, key, id_, geom, at):
-    E[f"{group}:{key}"] = {"id": id_, "geom": h(geom), "at": [round(float(at[0]), 1), round(float(at[1]), 1)]}
-for s in R["settlements"]:
-    put("settlement", s["key"], s["id"], [s["outline"], s.get("fabric")], s["centre"])
-for d in R["kesar"]["districts"]:
-    P = d["polygon"]
-    put("district", d["key"], d["id"], [P, d.get("fabric"), d.get("style")], [sum(p[0] for p in P) / len(P), sum(p[1] for p in P) / len(P)])
-for r in R["roads"]:
-    put("road", r["key"], r["id"], r["points"], r["points"][len(r["points"]) // 2])
-for s in R["neighbourhood"]["slots"]:
-    put("slot", s["key"], s["id"], [s["polygon"], s.get("design"), s.get("kind"), s.get("overrides")], s["centre"])
-for g in ("chowks", "gates"):
-    for c in R["neighbourhood"].get(g, []):
-        put(g[:-1], c["key"], c["id"], c["at"], c["at"])
-for L in R["kesar"].get("skyline", []):
-    put("skyline", L["key"], L["id"], L["at"], L["at"])
-for q in R.get("countryside", []):
-    put("poi", q["key"], q["id"], q["at"], q["at"])
-json.dump(E, open(sys.argv[1], "w"))
+json.dump(wm_baseline.elements(R), open(sys.argv[1], "w"))
 '''
 
 
@@ -59,7 +38,7 @@ def build(name, edit=None):
     shutil.copytree(ROOT / "WorldPlan" / "layers", d / "layers")
     if edit:
         edit(d / "layers")
-    env = dict(os.environ, WM_LAYERS=str(d / "layers"), WM_OUT=str(d / "out"))
+    env = dict(os.environ, WM_LAYERS=str(d / "layers"), WM_OUT=str(d / "out"), WM_FROZEN_GUARD="0")
     out = d / "elements.json"
     subprocess.run([sys.executable, "-c", DUMP, str(out)], cwd=HERE, env=env, check=True)
     ids = json.loads((d / "layers" / "ids.json").read_text())

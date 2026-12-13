@@ -58,6 +58,23 @@ edit changes only what it touches (`--isolation` proves it). A retired key that 
 record stays as `key#retired-<id>`. Quotas are local too: a block-interior plot becomes a house when its own score
 passes `interiors.house_score_min` (calibrated so the approved layers give exactly 309), never by a global ranking.
 
-**Freeze on approval.** The registry was started fresh on 2026-12-13 (trial ids are in commit 2d269363). When Ishaan
-approves the plan, `ids.json` is frozen: from then on it is never deleted or edited by hand; changes to the layers only
-add ids or retire them. Saves and placements refer to these ids.
+**Frozen: the approved M4 baseline** (Ishaan, 2026-12-13; git tag `m4-approved` on commit 7cc1c6cf).
+- `baseline/m4-approved.json` records:
+  - every frozen key and id: 1,454 active, 650 retired;
+  - the registry's SHA-256;
+  - the layer hashes and seed 230012;
+  - the validation results;
+  - a geometry hash per element (1,269).
+- `ids.json` is never deleted or edited by hand. Layer changes may only add ids. A frozen id may retire only with his
+  approval, listed in `baseline/approved_retirements.json` (empty).
+- **Enforced:**
+  - the build refuses to write a registry that loses or changes a frozen id;
+  - check V30 fails on any such problem;
+  - the G1 importer refuses a map missing a frozen id.
+- **Commands:**
+  - `run.sh --baseline` rebuilds and compares with the baseline. At the freeze the result was identical.
+  - `run.sh --tests` runs the registry tests.
+- **For G1** (`wm_export.py`): `export/m4_map.json` (the map Unity generates from), `baseline/m4-frozen-ids.json` and
+  `fixtures/g1_vectors.json` (seed and grid vectors that C# must reproduce).
+
+Saves and placements refer to these ids.

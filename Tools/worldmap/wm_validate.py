@@ -654,6 +654,14 @@ def validate(w, nb, R):
     rep.add("V29", "Street patterns: old city organic, modern grid and avenues, hill societies on contours, GIDC freight roads (indicative)",
             rep.ok(all(d_.get("fabric", {}).get("pattern") for d_ in R["kesar"]["districts"] if d_["style"] not in ("reserve",))),
             f"{sum(1 for d_ in R['kesar']['districts'] if d_.get('fabric', {}).get('streets'))} districts with streets", "every built district patterned", fdet)
+    # V30 the frozen M4 baseline (approved 2026-12-13, tag m4-approved): every frozen id kept
+    import wm_baseline
+    base = wm_baseline.load_baseline()
+    if base:
+        probs = wm_baseline.check_frozen(C.IdRegistry().data, base)
+        rep.add("V30", f"Frozen M4 baseline ({base['tag']}, {base['commit']}): every frozen id present and unchanged, retired ids never reissued",
+                rep.ok(not probs), f"{len(base['frozen_ids'])} frozen ids, {len(base['retired'])} retired at the freeze; problems {len(probs)}",
+                "0 (a frozen id leaves only with his approval, listed in WorldPlan/baseline/approved_retirements.json)", probs[:30])
     return {"checks": rep.items, "summary": summarise(rep.items), "perf": dict(perf_assumptions(R), model=pm)}
 
 

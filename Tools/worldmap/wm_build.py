@@ -6,6 +6,7 @@ Outputs (git-ignored, regenerable): Build/WorldPlan/derived/*. Tracked: WorldPla
 import base64
 import datetime
 import math
+import os
 import time
 
 import numpy as np
@@ -278,6 +279,15 @@ def build(verbose=True):
                        "data": base64.b64encode(c128.astype(np.uint8).tobytes()).decode("ascii")}
 
     retired = ids.retire_unseen()
+    if os.environ.get("WM_FROZEN_GUARD", "1") != "0":
+        # the approved M4 baseline (2026-12-13): a build never writes a registry that loses or changes a frozen id;
+        # only Ishaan approves that (WorldPlan/baseline/approved_retirements.json). Test copies set WM_FROZEN_GUARD=0.
+        import wm_baseline
+        probs = wm_baseline.check_frozen(ids.data)
+        if probs:
+            raise SystemExit("REFUSED: this build would change frozen M4 ids; the registry was not written:\n  "
+                             + "\n  ".join(probs[:20]) + "\nA frozen id may only retire with Ishaan's approval "
+                             "(WorldPlan/baseline/approved_retirements.json).")
     ids.save()
     R["meta"]["ids_issued"] = len(ids.data["by_key"])
     R["meta"]["ids_retired_this_run"] = retired

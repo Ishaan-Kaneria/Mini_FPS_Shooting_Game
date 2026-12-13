@@ -1,6 +1,6 @@
-# M4 world map plan (final refinement, for visual approval)
+# M4 world map plan (approved and frozen 2026-12-13)
 
-Status 2026-12-13: Ishaan approved the water Option B, the Low-phone strategy with the D pilot first, half-built
+Status: **approved and frozen 2026-12-13** (tag `m4-approved` = 7cc1c6cf, `WorldPlan/baseline/`). Before that, Ishaan approved the water Option B, the Low-phone strategy with the D pilot first, half-built
 interiors, the family home and East Pass. Those decisions are applied, and the one final refinement pass is built and
 validated.
 

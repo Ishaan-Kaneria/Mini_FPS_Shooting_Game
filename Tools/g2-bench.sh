@@ -2,7 +2,10 @@
 # G2 graphical benchmark on the laptop: PREPARED, NOT RUN. Ishaan approves every laptop run (2026-12-13), so this refuses
 # to start unless FPSKIT_BENCH_APPROVED=yes is set for that one run.
 #
-#   FPSKIT_BENCH_APPROVED=yes Tools/g2-bench.sh <FPSKitG2Bench.x86_64> [A|B] [seconds]
+#   FPSKIT_BENCH_APPROVED=yes Tools/g2-bench.sh <FPSKitG2Bench.x86_64> [A|B|AB] [seconds]
+#   AB = one approved run of both: A, then B after the laptop cools below the start limit again (at most 10 min);
+#   stops before B if A failed or the heat guard froze it (his rule 2026-12-13: report and stop, no reruns).
+#   FPSKIT_BENCH_START_BELOW = CPU package limit at each start (default 80; his 2026-12-13 run: 60).
 #
 # What it does:
 #   preflight   mains power, CPU package below 80 C and the board below 68 C, no Unity or other player running, low load;
@@ -19,39 +22,59 @@
 #               A run with no rendered frames is INVALID (the player exits 3) and is reported as such.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-PLAYER="${1:?usage: FPSKIT_BENCH_APPROVED=yes Tools/g2-bench.sh <player.x86_64> [A|B] [seconds]}"
+PLAYER="${1:?usage: FPSKIT_BENCH_APPROVED=yes Tools/g2-bench.sh <player.x86_64> [A|B|AB] [seconds]}"
 MODE="${2:-B}"; SECS="${3:-120}"
 [ "${FPSKIT_BENCH_APPROVED:-}" = yes ] || { echo "g2-bench: refused: a laptop benchmark needs Ishaan's approval for this run (FPSKIT_BENCH_APPROVED=yes)"; exit 2; }
 [ -x "$PLAYER" ] || { echo "g2-bench: no player at $PLAYER"; exit 2; }
 . Tools/heat.sh
-OUT="Build/G2Bench/$(date +%Y%m%d-%H%M%S)-$MODE"; mkdir -p "$OUT"
+START_BELOW="${FPSKIT_BENCH_START_BELOW:-80}"
+RUN="Build/G2Bench/$(date +%Y%m%d-%H%M%S)-$MODE"; mkdir -p "$RUN"
 
-# ---- preflight
-fail() { echo "g2-bench: preflight failed: $*" | tee "$OUT/preflight.txt"; exit 4; }
-online=0; for f in /sys/class/power_supply/*/online; do [ -f "$f" ] && [ "$(cat "$f")" = 1 ] && online=1; done
-[ "$online" = 1 ] || fail "not on mains (benchmarks on battery ran a third slower)"
-p="$(heat_pkg)"; s="$(heat_sen)"
-[ -n "$p" ] && [ "$p" -lt 80 ] || fail "CPU package ${p:-unknown} C (start below 80)"
-[ "$s" -lt 68 ] || fail "board sensor $s C (start below 68)"
-pgrep -f 'Editor/Unity|\.x86_64' >/dev/null && fail "Unity or another player is running"
-load="$(cut -d' ' -f1 /proc/loadavg)"; awk -v l="$load" 'BEGIN{exit !(l < 2.0)}' || fail "load average $load (start below 2.0)"
-{ echo "preflight OK $(date '+%F %T'): mains, $(heat_now), load $load, mode $MODE, $SECS s"; } | tee "$OUT/preflight.txt"
+# ---- preflight (before each mode)
+preflight() {  # $1 = output folder, $2 = mode
+  local out="$1" online=0 p s load
+  fail() { echo "g2-bench: preflight failed: $*" | tee "$out/preflight.txt"; exit 4; }
+  for f in /sys/class/power_supply/*/online; do [ -f "$f" ] && [ "$(cat "$f")" = 1 ] && online=1; done
+  [ "$online" = 1 ] || fail "not on mains (benchmarks on battery ran a third slower)"
+  p="$(heat_pkg)"; s="$(heat_sen)"
+  [ -n "$p" ] && [ "$p" -lt "$START_BELOW" ] || fail "CPU package ${p:-unknown} C (start below $START_BELOW)"
+  [ "$s" -lt 68 ] || fail "board sensor $s C (start below 68)"
+  pgrep -f 'Editor/Unity|\.x86_64' >/dev/null && fail "Unity or another player is running"
+  load="$(cut -d' ' -f1 /proc/loadavg)"; awk -v l="$load" 'BEGIN{exit !(l < 2.0)}' || fail "load average $load (start below 2.0)"
+  { echo "preflight OK $(date '+%F %T'): mains, $(heat_now), load $load, mode $2, $SECS s, start limit $START_BELOW C"; } | tee "$out/preflight.txt"
+}
 
-# ---- run, guarded
+# ---- one mode, guarded; temperatures every 2 s to temps.txt (the analysis reports the peak)
+run_one() {  # $1 = mode
+  local m="$1" out="$RUN/$1" ipid pid paused=0 code
+  mkdir -p "$out"; preflight "$out" "$m"
+  systemd-inhibit --what=sleep:idle:handle-lid-switch --who=g2-bench --why="G2 benchmark" \
+    "$PLAYER" -screen-fullscreen 0 -screen-width 1280 -screen-height 720 -logFile "$out/player.log" \
+    -fpskitBench -fpskitBenchScene "$m" -fpskitBenchSeconds "$SECS" -fpskitBenchOut "$out/bench.json" &
+  ipid=$!
+  sleep 1; pid="$(pgrep -f -n "$(basename "$PLAYER")" || echo "$ipid")"
+  : > "$out/freezes.txt"; : > "$out/temps.txt"
+  while kill -0 "$ipid" 2>/dev/null; do
+    echo "$(date +%s) $(heat_pkg) $(heat_sen)" >> "$out/temps.txt"
+    if [ "$paused" = 0 ] && heat_hot; then kill -STOP "$pid" 2>/dev/null || true; paused=1; echo "freeze $(date +%s.%N) $(heat_now)" >> "$out/freezes.txt"; fi
+    if [ "$paused" = 1 ] && heat_cool; then kill -CONT "$pid" 2>/dev/null || true; paused=0; echo "resume $(date +%s.%N) $(heat_now)" >> "$out/freezes.txt"; fi
+    sleep 2
+  done
+  set +e; wait "$ipid"; code=$?; set -e
+  echo "player exit $code" | tee -a "$out/preflight.txt"
+  python3 Tools/g2-bench-analyse.py "$out" | tee "$out/analysis.txt"
+  return "$code"
+}
+
 heat_log_start "g2-bench $MODE"
 trap 'heat_log_stop; power_restore' EXIT
-systemd-inhibit --what=sleep:idle:handle-lid-switch --who=g2-bench --why="G2 benchmark" \
-  "$PLAYER" -screen-fullscreen 0 -screen-width 1280 -screen-height 720 -logFile "$OUT/player.log" \
-  -fpskitBench -fpskitBenchScene "$MODE" -fpskitBenchSeconds "$SECS" -fpskitBenchOut "$OUT/bench.json" &
-IPID=$!
-sleep 1; PID="$(pgrep -f -n "$(basename "$PLAYER")" || echo "$IPID")"
-paused=0; : > "$OUT/freezes.txt"
-while kill -0 "$IPID" 2>/dev/null; do
-  if [ "$paused" = 0 ] && heat_hot; then kill -STOP "$PID" 2>/dev/null || true; paused=1; echo "freeze $(date +%s.%N) $(heat_now)" >> "$OUT/freezes.txt"; fi
-  if [ "$paused" = 1 ] && heat_cool; then kill -CONT "$PID" 2>/dev/null || true; paused=0; echo "resume $(date +%s.%N) $(heat_now)" >> "$OUT/freezes.txt"; fi
-  sleep 2
-done
-set +e; wait "$IPID"; code=$?; set -e
-echo "player exit $code" | tee -a "$OUT/preflight.txt"
-python3 Tools/g2-bench-analyse.py "$OUT" | tee "$OUT/analysis.txt"
-exit "$code"
+if [ "$MODE" = AB ]; then
+  set +e; run_one A; ca=$?; set -e
+  if [ "$ca" != 0 ]; then echo "g2-bench: A failed (exit $ca): stopping before B (no reruns)" | tee "$RUN/stopped.txt"; exit "$ca"; fi
+  if grep -q '^freeze' "$RUN/A/freezes.txt"; then echo "g2-bench: the heat guard froze A: stopping before B (his rule: report and stop)" | tee "$RUN/stopped.txt"; exit 5; fi
+  for i in $(seq 1 60); do p="$(heat_pkg)"; [ -n "$p" ] && [ "$p" -lt "$START_BELOW" ] && break; sleep 10; done
+  p="$(heat_pkg)"; if [ -z "$p" ] || [ "$p" -ge "$START_BELOW" ]; then echo "g2-bench: did not cool below $START_BELOW C in 10 min after A ($p C): stopping before B" | tee "$RUN/stopped.txt"; exit 6; fi
+  run_one B
+else
+  run_one "$MODE"
+fi

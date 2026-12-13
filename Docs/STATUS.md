@@ -22,10 +22,14 @@ Updated 2026-12-13 (G3a). Keep under about 60 lines; history goes in git and `DE
   `VerifyWorldGenG3a` in one Studio job.
 - Studio sync protection live (2d85daa8): protected generated folders, deletion/meta/GUID guard; off with
   `Tools/Cloud/sync-rollback.sh` (`CLOUD_DEVELOPMENT.md` "Sync protection").
-- **Waiting on Ishaan:** his G3a review; terrain approach (A/B); the laptop graphics benchmark (`Tools/g2-bench.sh`,
-  now with draw calls, `-fpskitBenchStage G3a`; his approval per run); Save v2 (`Docs/proposals/SAVE_V2_PROPOSAL.md`)
-  and REQUESTS.md items 1-4 (keeper) before G3b; G3a's provisional items (driving side, vehicle sizes, street budgets,
-  open-ground gali links); G3b start.
+- **G3a approved 2026-12-13** (b882cb52). Follow-ups cfb4c8d1: WORLD-008 driving side read from rule data
+  (`Tools/rules-params.py` -> `Assets/Resources/RuleParameters.json` -> `RuleParams`); entrance walks paved, other
+  open-ground walks unpaved; mesh memory computed from the layout. Studio: G3a 36/36, G1, G2 pass.
+- **Save v2 built and verified 2026-12-13** (42f2b1f9, job 20261213-155601-check: `VerifySaveV2` 17/17 on isolated data,
+  `VerifyWorldFlow` pass). v1 stays the reader and is written as before; v2 is a verified mirror at every safe point.
+  Switching the reader to v2 needs his approval. Rollback: `Tools/save-v2-rollback.sh`.
+- **Waiting on Ishaan:** the one approved laptop benchmark (needs mains power and CPU below 60 C at the start);
+  then his A/B choice; G3b start. Vehicle sizes and street budgets stay provisional.
 - `Assets/Scripts/Editor/FPSKitBuildingTypes.cs.meta` committed with the Studio's original GUID `47219b19…`, checked
   identical to the preserved Studio copy and unique (his instruction, 2026-12-13).
 - **For the Kesar building / inspection sessions:**
@@ -122,7 +126,7 @@ objects (merged meshes, instancing, time-sliced activation): `WORLD_ARCHITECTURE
 
 ## Next step
 
-His review of `G3A_REPORT.md`; then the Save v2 decisions and G3b (building placement) only on his go-ahead.
+The approved laptop benchmark (A then B, one run); his A/B choice; G3b (building placement) only on his go-ahead.
 His play-test of the phone APK; the M1.5 lossy connection issue; the M1.25 pilot on his go-ahead (one heavy Unity
 job at a time).
 

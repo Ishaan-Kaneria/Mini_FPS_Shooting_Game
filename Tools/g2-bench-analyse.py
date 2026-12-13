@@ -36,6 +36,12 @@ res = {"status": b["status"], "cap": b["cap"], "workload": b["workload"], "strea
        # per rendered frame, from the Render profiler counters (an unavailable counter is reported, never shown as zero)
        "render": {r["counter"]: ({"median": r["median"], "p95": r["p95"], "max": r["max"], "mean": r["mean"], "frames": r["frames"]} if r["available"] else "unavailable in this player")
                   for r in b.get("render", [])} or "not recorded (older benchmark player)"}
+# peak temperatures during the run (g2-bench.sh logs the CPU package and the board sensor every 2 s)
+tp = os.path.join(d, "temps.txt")
+rows = [l.split() for l in open(tp)] if os.path.exists(tp) else []
+pk = [int(r[1]) for r in rows if len(r) >= 2 and r[1].isdigit()]; bd = [int(r[2]) for r in rows if len(r) >= 3 and r[2].isdigit()]
+res["temperature"] = {"samples": len(rows), "peakPackageC": max(pk) if pk else None, "peakBoardC": max(bd) if bd else None,
+                      "startPackageC": pk[0] if pk else None} if rows else "not recorded"
 json.dump(res, open(os.path.join(d, "analysis.json"), "w"), indent=1)
 v = "INVALID (no rendered frames)" if b["framesRendered"] == 0 else b["status"]
 e = res["excludingFreezes"]
@@ -52,3 +58,5 @@ if isinstance(r, dict):
     print("  render per frame: " + "; ".join(f"{k} median {v['median']}, P95 {v['p95']}, max {v['max']}" if isinstance(v, dict) else f"{k} {v}" for k, v in r.items()))
 else:
     print("  render per frame: " + r)
+t = res["temperature"]
+if isinstance(t, dict): print(f"  temperature: package {t['startPackageC']} C at start, peak {t['peakPackageC']} C; board peak {t['peakBoardC']} C ({t['samples']} samples)")

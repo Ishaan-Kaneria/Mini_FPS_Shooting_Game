@@ -7,7 +7,22 @@ Updated 2026-12-13. Keep under about 60 lines; history goes in git and `DECISION
 **M4 approved and frozen** 2026-12-13 (tag `m4-approved` = 7cc1c6cf; `WorldPlan/baseline/`; 1,454 ids frozen).
 **G1 generation framework (authorised 2026-12-13, G1.0-G1.4, stop after G1.4)** (`G1_PLAN.md`):
 - G1.0 to G1.4 done and verified on the Studio (`G1_REPORT.md`): seeds match Python, tests 1-10 pass, a real kill
-  recovers, 25 tiles built. **Awaiting the scheduled walkthrough** (his time); G2 waits for his approval.
+  recovers, 25 tiles built.
+- G1.4 laptop walk run once on 2026-12-13. It completed, but the heat guard froze Unity once during the walk and
+  batch mode rendered 0 frames, so it measured CPU frame cost only (`G1_REPORT.md`). **Waiting for his decision**;
+  G1 is not finalised and G2 has not started.
+- **For the Kesar building / inspection sessions:**
+  - The G1 Studio sync of 2026-12-13 14:23 moved 2,571 Studio-only generated files into the sync backup:
+    `Assets/FPSKit_Generated/BuildingTypes/*` (all 23 types, including KesarCrimeDataStation), the generated
+    `Assets/FPSKit_Generated/Inspection/*` and `FPSKitBuildingTypes.cs.meta`. These are Studio-only because the
+    laptop does not have them, and the sync mirrors the laptop.
+  - They are preserved on the Studio, outside the 5-copy rotation, at `~/FPSKitCloud/Preserved/sync-20261213-142340/`
+    (4,026 files, 124 MB). The rotating copy is `~/FPSKitCloud/Backups/sync-20261213-142340/`.
+  - Nothing tracked was lost: the approved station models' SHA-256 checksums match. The assets reference the tracked
+    `Runtime/BuildingType.cs` GUID (`3447006e…`), which is intact. `FPSKitBuildingTypes.cs.meta` was never tracked;
+    the laptop copy now carries the Studio's GUID `47219b19…`.
+  - The outputs regenerate with `FPSKitBuildingTypes.ConvertAll` (or restore them from the preserved copy). Nothing
+    was regenerated or restored: that is for the owning session.
 **M1.25 asset optimisation**: audit done (`ASSET_OPTIMIZATION.md` "Findings"); the pilot plan awaits his go-ahead.
 **M1.5 network foundation: built, verified on a clean loopback, one known issue under packet loss** (d2d80bed); see
 `MULTIPLAYER.md` "Results". G1 after M1.25's policies.

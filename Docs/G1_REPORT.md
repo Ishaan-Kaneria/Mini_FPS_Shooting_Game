@@ -8,8 +8,55 @@ Covers G1.0 to G1.4, built and checked on 2026-12-13. Everything here was measur
 
 Raw reports: `Build/WorldGen/g1-*.json` on the Studio, and the fetched logs in `Build/Cloud/<job>/logs/`.
 
-**Status:** G1.0 to G1.4 are built and verified. G1 is **awaiting the scheduled walkthrough**: the G1.4 laptop walk runs
-when Ishaan chooses. G2 has not been started.
+**Status:** G1.0 to G1.4 are built and verified. The G1.4 laptop walk ran once (below) and is **awaiting his decision**: the heat guard intervened and nothing rendered.
+G2 has not been started.
+
+## G1.4 laptop walk (run once, 2026-12-13 14:50-14:54, authorised by Ishaan)
+
+**Result: it completed, but it is not accepted as the G1.4 benchmark.** The thermal guard intervened during the
+measured walk, and the camera rendered nothing. Following his failure rule, I am waiting for his decision; it was not
+re-run.
+
+**Preflight** (all passed):
+- mains power on (ADP1 online, battery full);
+- CPU package at 54 °C;
+- no Unity editor open;
+- load 0.5 and 11.4 GB memory free;
+- heat guard and memory guard active.
+
+**Measured** (`Build/WorldGen/g1-walk.json`; logs in `Build/WorldGen/g1-walk-logs/`):
+
+| What | Value |
+|---|---|
+| Total execution | 3 min 42 s for the whole runner (editor start, script compile, tile build 4.3 s, walk); 127 s inside Unity |
+| Walk | 120.0 s, 960 m covered (1.2 laps of the 799 m family home -> station -> kirana -> stepwell -> home loop) |
+| Frames | 295,022 |
+| Average FPS | 2,458 (CPU player loop only; see the note on rendering below) |
+| Mean / median frame | 0.41 / 0.39 ms |
+| P95 / P99 frame | 0.50 / 0.56 ms |
+| Longest frame | 3,398.9 ms at 50.2 s: the heat guard froze Unity (package spike to 95 °C or more) |
+| Spikes | 1 frame over 50 ms (the freeze). 418 frames over twice the median, all under 50 ms |
+| Memory, Unity process | peak 1,929 MB resident, 1,899 MB at the end; Unity allocations peak 404 MB, 395 MB at the end |
+| Memory, job tree | peak 5,276 MB (includes the editor's compile workers) |
+| Peak CPU temperature | Package 100 °C (the guard's 3 s readings). The 10 s heat log peaked at 79 °C and the board at 59 °C |
+| Heat guard | Unity was frozen 3 times (100, 97 and 97 °C), once inside the measured walk |
+| Streaming | **Not active.** All 25 tiles were preloaded in one scene, so there were no loads or unloads |
+
+**Not measured:** tile-loading hitches, the slowest load, unloading, memory recovery and gaps. They wait for a
+dedicated streaming test.
+
+**What these numbers mean:**
+- **Rendering:** the walk drew **0 frames**. Unity in batch mode runs the player loop but does not render the camera,
+  even with the real Vulkan device (Intel Arc). The frame times are CPU-side costs only. They say nothing about GPU or
+  rendering performance.
+- **The 74.6 ms comparison:** the desert figure was also the longest frame of a batch walk that rendered nothing, but
+  with the full M1 game running (player, enemies, director, a whole-desert scene). This walk had no gameplay. Without
+  the heat freeze its longest frame was under 50 ms, so it is the same measuring method on a much lighter workload.
+- **Recommendation (needs his approval before any laptop run):**
+  1. Measure rendering with a small windowed Linux player build of the tiles scene. It can be built on the Studio;
+     a windowed player renders where batch mode does not. Or use the open editor's Game view through the MCP.
+  2. Pin it to fewer CPU threads (`UNITY_CPUS`) so the package stays under the guard.
+  3. Report any frozen frames separately and leave them out of the percentiles.
 
 ## Frozen baseline (G1.0)
 

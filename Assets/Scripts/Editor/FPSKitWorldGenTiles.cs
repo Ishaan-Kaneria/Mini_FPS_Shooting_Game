@@ -182,65 +182,142 @@ namespace FPSKit.EditorTools
 
         // ================================================================== G1.4 laptop walk (ONLY when Ishaan picks the time)
 
-        /// <summary>The camera walks a fixed loop through the neighbourhood's streets at sprint speed, 1.7 m above the generated
-        /// ground, for a fixed time. It records each frame. This is a camera-only walk: no player, enemies or population, so
-        /// it measures the cost of the tiles. The 74.6 ms whole-desert figure was measured with the full M1 game running,
-        /// so the report states that difference. Run as
-        /// <c>UNITY_GRAPHICS=1 Tools/unity-batch.sh FPSKitBatch.MeasureWorldTiles</c> on mains (benchmarks-need-mains).</summary>
+        /// <summary>The camera walks a fixed route at 8 m/s (the M1 walk's sprint), 1.7 m above the generated ground, for
+        /// 120 s of real time. The route runs family home -> crime-data station -> Patel Kirana -> Old Stepwell -> home,
+        /// between their entrances, in basin metres (<see cref="RouteBasin"/>), so the G2 terrain comparison can reuse it.
+        /// Every frame is recorded.
+        ///
+        /// It is a camera-only walk: no player, enemies, population or streaming (all tiles are in one preloaded scene).
+        /// The 74.6 ms whole-desert figure was the longest frame of a CPU-only walk with the full M1 game running, so the
+        /// two are different workloads. It builds the tiles first in the same process if the scene is missing.
+        /// Run it only when Ishaan has scheduled it:
+        /// <c>UNITY_GRAPHICS=1 Tools/unity-batch.sh FPSKitBatch.MeasureWorldTiles</c>, on mains.</summary>
         public static void MeasureWalk()
         {
-            if (!File.Exists(ScenePath)) { Debug.LogError("[WorldGenTiles] no tiles scene: run FPSKitBatch.BuildWorldTiles first"); FPSKitBatch.Exit(1); return; }
+            _walkClock = Stopwatch.StartNew();
+            _buildNote = "tiles scene already present";
+            if (!File.Exists(ScenePath))
+            {
+                var t = Stopwatch.StartNew();
+                if (Build() != 0) { Debug.LogError("[WorldGenTiles] tile build failed; no walk"); FPSKitBatch.Exit(1); return; }
+                _buildNote = $"tiles built in this process first ({t.Elapsed.TotalSeconds:F1} s)";
+            }
+            var map = WorldGenMap.Load();
+            _route = RouteBasin(map).Select(p => new Vector2((float)(p.x - map.neighbourhood.x), (float)(p.y - map.neighbourhood.z))).ToArray();
             EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
             FPSKitPlayMode.SuspendStartScene();
-            _frames.Clear();
-            _walkStart = -1;
             EditorApplication.playModeStateChanged -= OnPlay;
             EditorApplication.playModeStateChanged += OnPlay;
             EditorApplication.isPlaying = true;
         }
 
-        static readonly List<float> _frames = new List<float>();
-        static double _walkStart;
+        /// <summary>The walk's route in basin metres: the entrances of four slots of the first neighbourhood, closed into a loop.</summary>
+        public static List<Vector2d> RouteBasin(WorldGenMap.Map map)
+        {
+            var keys = new[] { "slot.k.family-home", "slot.k.crime-data-station", "slot.k.patel-kirana", "slot.k.old-stepwell", "slot.k.family-home" };
+            var pts = new List<Vector2d>();
+            foreach (var k in keys)
+            {
+                var s = map.slots.First(x => x.key == k);
+                bool hasEntrance = s.entrances != null && s.entrances.Length >= 2;
+                pts.Add(new Vector2d(hasEntrance ? s.entrances[0] : s.cx, hasEntrance ? s.entrances[1] : s.cz));
+            }
+            return pts;
+        }
+
+        public struct Vector2d { public double x, y; public Vector2d(double x, double y) { this.x = x; this.y = y; } }
+
+        [Serializable]
+        public class WalkReport
+        {
+            public string utc, gpu, note, build, streaming;
+            public double executionSeconds, walkSeconds, distanceM, routeLoopM;
+            public int frames, framesRendered, spikesOver2xMedian, spikesOver50ms;
+            public double fpsMean, meanMs, medianMs, p95Ms, p99Ms, longestMs, longestAtS;
+            public long peakResidentMB, endResidentMB, peakUnityAllocMB, endUnityAllocMB;
+            public List<string> spikes = new List<string>();
+        }
+
+        static Stopwatch _walkClock;
+        static string _buildNote;
+        static Vector2[] _route;
         const float WalkSeconds = 120f, Speed = 8f;
 
         static void OnPlay(PlayModeStateChange s)
         {
             if (s != PlayModeStateChange.EnteredPlayMode) return;
             EditorApplication.playModeStateChanged -= OnPlay;
-            var go = new GameObject("G1 walk");
-            go.AddComponent<WalkDriver>();
+            new GameObject("G1 walk").AddComponent<WalkDriver>();
         }
 
-        /// <summary>A loop of street corners inside the 768 m neighbourhood (scene metres).</summary>
-        static readonly Vector2[] Loop = { new Vector2(120, 120), new Vector2(650, 120), new Vector2(650, 650), new Vector2(120, 650), new Vector2(384, 384), new Vector2(120, 120) };
+        static long Proc(string key)
+        {
+            try
+            {
+                foreach (var l in File.ReadAllLines("/proc/self/status"))
+                    if (l.StartsWith(key)) return long.Parse(new string(l.Substring(key.Length).Where(char.IsDigit).ToArray())) * 1024;
+            }
+            catch { }
+            return 0;
+        }
 
         class WalkDriver : MonoBehaviour
         {
-            float _t, _d;
+            int _rendered;
+            void Count(ScriptableRenderContext c, Camera cam) { if (cam == Camera.main) _rendered++; }
+
             IEnumerator Start()
             {
                 var cam = Camera.main;
+                RenderPipelineManager.endCameraRendering += Count;
                 for (int i = 0; i < 30; i++) yield return null;   // warm-up frames are not counted
-                float total = 0; for (int i = 1; i < Loop.Length; i++) total += Vector2.Distance(Loop[i - 1], Loop[i]);
-                while (_t < WalkSeconds)
+                _rendered = 0;
+                var seg = new float[_route.Length - 1];
+                for (int i = 0; i < seg.Length; i++) seg[i] = Vector2.Distance(_route[i], _route[i + 1]);
+                float loop = seg.Sum();
+                var frames = new List<float>(); var at = new List<float>();
+                float t = 0, d = 0; long peakRss = 0, peakAlloc = 0;
+                while (t < WalkSeconds)
                 {
-                    _t += Time.unscaledDeltaTime;
-                    _frames.Add(Time.unscaledDeltaTime * 1000f);
-                    _d = (_d + Speed * Time.unscaledDeltaTime) % total;
-                    float d = _d; int k = 1;
-                    while (k < Loop.Length - 1 && d > Vector2.Distance(Loop[k - 1], Loop[k])) { d -= Vector2.Distance(Loop[k - 1], Loop[k]); k++; }
-                    var p = Vector2.Lerp(Loop[k - 1], Loop[k], d / Mathf.Max(0.01f, Vector2.Distance(Loop[k - 1], Loop[k])));
-                    var dir = (Loop[k] - Loop[k - 1]).normalized;
-                    float y = Physics.Raycast(new Vector3(p.x, 500, p.y), Vector3.down, out var hit, 1000) ? hit.point.y : 0;
-                    cam.transform.SetPositionAndRotation(new Vector3(p.x, y + 1.7f, p.y), Quaternion.LookRotation(new Vector3(dir.x, 0, dir.y)));
+                    float dt = Time.unscaledDeltaTime;
+                    t += dt; d += Speed * dt;
+                    frames.Add(dt * 1000f); at.Add(t);
+                    float r = d % loop; int k = 0;
+                    while (k < seg.Length - 1 && r > seg[k]) { r -= seg[k]; k++; }
+                    var p = Vector2.Lerp(_route[k], _route[k + 1], r / Mathf.Max(0.01f, seg[k]));
+                    var dir = (_route[k + 1] - _route[k]).normalized;
+                    // G1 ground is flat at the scene's 0; G2 replaces this with the terrain height under the camera
+                    cam.transform.SetPositionAndRotation(new Vector3(p.x, 1.7f, p.y), Quaternion.LookRotation(new Vector3(dir.x, 0, dir.y)));
+                    if ((frames.Count & 15) == 0) { peakRss = Math.Max(peakRss, Proc("VmRSS:")); peakAlloc = Math.Max(peakAlloc, UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong()); }
                     yield return null;
                 }
-                var sorted = _frames.OrderBy(f => f).ToList();
+                RenderPipelineManager.endCameraRendering -= Count;
+                var sorted = frames.OrderBy(f => f).ToList();
                 float P(float q) => sorted[Mathf.Clamp((int)(q * sorted.Count), 0, sorted.Count - 1)];
-                string line = $"G1.4 walk: {sorted.Count} frames over {WalkSeconds:F0} s; mean {sorted.Average():F1} ms, p50 {P(0.5f):F1}, p95 {P(0.95f):F1}, p99 {P(0.99f):F1}, " +
-                              $"max {sorted.Last():F1} ms; baseline (whole desert, full M1 game) 74.6 ms; {SystemInfo.graphicsDeviceName}; camera-only walk";
-                Debug.Log("[WorldGenTiles] " + line);
-                File.WriteAllText(Path.Combine(WorldGenMap.ProjectRoot, "Build", "WorldGen", "g1-walk.txt"), line + "\n");
+                int li = frames.IndexOf(sorted.Last());
+                float med = P(0.5f);
+                var rep = new WalkReport
+                {
+                    utc = DateTime.UtcNow.ToString("o"), gpu = SystemInfo.graphicsDeviceName + " / " + SystemInfo.graphicsDeviceType,
+                    build = _buildNote,
+                    streaming = "none: all 25 tiles are preloaded in one scene; tile load/unload hitches, slowest load, memory recovery and gaps are pending a dedicated streaming test",
+                    note = "camera-only walk at 8 m/s, no player/enemies/population; not comparable 1:1 with the 74.6 ms whole-desert longest frame (CPU-only batch walk with the full M1 game)",
+                    walkSeconds = t, distanceM = d, routeLoopM = loop, frames = frames.Count, framesRendered = _rendered,
+                    fpsMean = frames.Count / t, meanMs = frames.Average(), medianMs = med, p95Ms = P(0.95f), p99Ms = P(0.99f),
+                    longestMs = sorted.Last(), longestAtS = at[li],
+                    spikesOver2xMedian = frames.Count(f => f > 2 * med), spikesOver50ms = frames.Count(f => f > 50),
+                    peakResidentMB = Math.Max(peakRss, Proc("VmHWM:")) / 1048576, endResidentMB = Proc("VmRSS:") / 1048576,
+                    peakUnityAllocMB = peakAlloc / 1048576, endUnityAllocMB = UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong() / 1048576,
+                };
+                for (int i = 0; i < frames.Count && rep.spikes.Count < 20; i++)
+                    if (frames[i] > Math.Max(50f, 2 * med)) rep.spikes.Add($"{frames[i]:F1} ms at {at[i]:F1} s");
+                rep.executionSeconds = _walkClock.Elapsed.TotalSeconds;
+                var dir2 = Path.Combine(WorldGenMap.ProjectRoot, "Build", "WorldGen");
+                Directory.CreateDirectory(dir2);
+                File.WriteAllText(Path.Combine(dir2, "g1-walk.json"), JsonUtility.ToJson(rep, true));
+                Debug.Log($"[WorldGenTiles] G1.4 walk: {rep.frames} frames ({rep.framesRendered} rendered) in {rep.walkSeconds:F1} s, {rep.distanceM:F0} m; " +
+                          $"{rep.fpsMean:F1} fps, mean {rep.meanMs:F2} ms, median {rep.medianMs:F2}, p95 {rep.p95Ms:F2}, p99 {rep.p99Ms:F2}, longest {rep.longestMs:F1} ms at {rep.longestAtS:F1} s; " +
+                          $"spikes >50 ms {rep.spikesOver50ms}; resident peak {rep.peakResidentMB} MB end {rep.endResidentMB} MB; {rep.gpu}");
                 EditorApplication.isPlaying = false;
                 EditorApplication.delayCall += () => FPSKitBatch.Exit(0);
             }

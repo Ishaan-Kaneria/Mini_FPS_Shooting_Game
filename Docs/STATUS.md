@@ -8,9 +8,13 @@ Updated 2026-12-13. Keep under about 60 lines; history goes in git and `DECISION
 **G1 generation framework (authorised 2026-12-13, G1.0-G1.4, stop after G1.4)** (`G1_PLAN.md`):
 - G1.0 to G1.4 done and verified on the Studio (`G1_REPORT.md`): seeds match Python, tests 1-10 pass, a real kill
   recovers, 25 tiles built.
-- G1.4 laptop walk run once on 2026-12-13. It completed, but the heat guard froze Unity once during the walk and
-  batch mode rendered 0 frames, so it measured CPU frame cost only (`G1_REPORT.md`). **Waiting for his decision**;
-  G1 is not finalised and G2 has not started.
+- **G1 closed 2026-12-13 as functionally complete** (his option 2). The G1.4 walk was CPU-only: 0 frames rendered and 3
+  heat-guard freezes (`G1_REPORT.md`). Graphical and streaming performance are **unverified**, carried to the G2 player
+  benchmark and G4. No laptop Unity, Blender or benchmark runs without his approval.
+- **G2 (authorised 2026-12-13): in progress.** Terrain, water, ghats, seams, horizon, A/B terrain evaluation, previews.
+  Stop after G2.
+- `Assets/Scripts/Editor/FPSKitBuildingTypes.cs.meta` committed with the Studio's original GUID `47219b19…`, checked
+  identical to the preserved Studio copy and unique (his instruction, 2026-12-13).
 - **For the Kesar building / inspection sessions:**
   - The G1 Studio sync of 2026-12-13 14:23 moved 2,571 Studio-only generated files into the sync backup:
     `Assets/FPSKit_Generated/BuildingTypes/*` (all 23 types, including KesarCrimeDataStation), the generated

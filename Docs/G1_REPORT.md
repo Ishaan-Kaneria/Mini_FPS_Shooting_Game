@@ -8,14 +8,23 @@ Covers G1.0 to G1.4, built and checked on 2026-12-13. Everything here was measur
 
 Raw reports: `Build/WorldGen/g1-*.json` on the Studio, and the fetched logs in `Build/Cloud/<job>/logs/`.
 
-**Status:** G1.0 to G1.4 are built and verified. The G1.4 laptop walk ran once (below) and is **awaiting his decision**: the heat guard intervened and nothing rendered.
-G2 has not been started.
+**Status: G1 is closed as functionally complete** (Ishaan, 2026-12-13, his option 2).
+- **Unverified, carried forward:** graphical performance and dynamic streaming performance. The graphical check moves
+  to the G2 Terrain-vs-mesh player benchmark; streaming moves to G4.
+- **The laptop walk is not repeated.** Heavy work stays on the Studio.
 
 ## G1.4 laptop walk (run once, 2026-12-13 14:50-14:54, authorised by Ishaan)
 
-**Result: it completed, but it is not accepted as the G1.4 benchmark.** The thermal guard intervened during the
-measured walk, and the camera rendered nothing. Following his failure rule, I am waiting for his decision; it was not
-re-run.
+**Result: accepted as a CPU-only walkthrough (his decision, 2026-12-13).**
+- **0 frames were rendered**, so graphical performance is **unverified**.
+- **Three thermal protection events:** the guard froze Unity at a package temperature of 100, 97 and 97 °C. One
+  freeze fell inside the measured walk.
+- **Dynamic streaming is unverified:** no tiles loaded or unloaded.
+- **The 2,458 FPS is not graphical performance.** It is the uncapped CPU player loop.
+- **The uncapped loop probably contributed to the overheating:** with nothing to wait for (no vsync, no frame cap,
+  no rendering), it ran flat out about 2,400 times a second for two minutes.
+- **The logs and measurements are preserved:** `Build/WorldGen/g1-walk.json` and `Build/WorldGen/g1-walk-logs/`
+  (Unity log, runner output, heat log).
 
 **Preflight** (all passed):
 - mains power on (ADP1 online, battery full);
@@ -52,11 +61,12 @@ dedicated streaming test.
 - **The 74.6 ms comparison:** the desert figure was also the longest frame of a batch walk that rendered nothing, but
   with the full M1 game running (player, enemies, director, a whole-desert scene). This walk had no gameplay. Without
   the heat freeze its longest frame was under 50 ms, so it is the same measuring method on a much lighter workload.
-- **Recommendation (needs his approval before any laptop run):**
-  1. Measure rendering with a small windowed Linux player build of the tiles scene. It can be built on the Studio;
-     a windowed player renders where batch mode does not. Or use the open editor's Game view through the MCP.
-  2. Pin it to fewer CPU threads (`UNITY_CPUS`) so the package stays under the guard.
-  3. Report any frozen frames separately and leave them out of the percentiles.
+- **Carried forward to G2 (his instructions, 2026-12-13):** a standalone Linux player benchmark built on the Studio.
+  - It renders real frames and proves it.
+  - It is capped at 60 FPS by default; an uncapped run needs his approval.
+  - It keeps the heat guard and temperature monitoring, and does not rely on CPU affinity alone.
+  - It reports thermal interruptions separately.
+  - It runs on the laptop only with his approval.
 
 ## Frozen baseline (G1.0)
 

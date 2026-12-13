@@ -1,6 +1,6 @@
 # Development status
 
-Updated 2026-12-13. Keep under about 60 lines; history goes in git and `DECISIONS.md`.
+Updated 2026-12-13 (G3a). Keep under about 60 lines; history goes in git and `DECISIONS.md`.
 
 ## Current milestone
 
@@ -15,10 +15,17 @@ Updated 2026-12-13. Keep under about 60 lines; history goes in git and `DECISION
   ghats, water, horizon for the 3 x 3 tiles; 26/26 checks (seams 0 mm, max slope 22.9 deg, ids stable, incremental,
   crash recovery, floating origin, Qila/Spire 100%). A vs B measured on CPU; **B (mesh chunks) provisional**, his choice
   after the graphical test. Previews: `Build/WorldGen/g2/index.html`. Regenerate: `FPSKitBatch.VerifyWorldGenG2` (Studio).
-- **Waiting on Ishaan:** terrain approach (A/B); the laptop graphics benchmark (`Tools/g2-bench.sh`, prepared, needs his
-  approval per run; player from `FPSKitBatch.BuildG2Bench`, job 20261213-095029-check); Save v2
-  (`Docs/proposals/SAVE_V2_PROPOSAL.md`, before G3b); the sync-exclusion change (`Docs/proposals/SYNC_EXCLUSION_PROPOSAL.md`,
-  Tools/Cloud unchanged until approved); G3 start.
+- G2's CPU side approved 2026-12-13; B (mesh chunks) still provisional until the graphical/Android test.
+- **G3a done and verified on the Studio 2026-12-13; stopped before G3b** (`G3A_REPORT.md`, job 20261213-145711-check):
+  streets, footways, crossings, bridge, lane + walking graphs on the 3 x 3 tiles; 35/35 checks, 4 graphics checks
+  pending; G1/G2 regressions pass. Previews `Build/WorldGen/g3a/index.html`. Rerun: `FPSKitBatch.VerifyWorldGenG2` then
+  `VerifyWorldGenG3a` in one Studio job.
+- Studio sync protection live (2d85daa8): protected generated folders, deletion/meta/GUID guard; off with
+  `Tools/Cloud/sync-rollback.sh` (`CLOUD_DEVELOPMENT.md` "Sync protection").
+- **Waiting on Ishaan:** his G3a review; terrain approach (A/B); the laptop graphics benchmark (`Tools/g2-bench.sh`,
+  now with draw calls, `-fpskitBenchStage G3a`; his approval per run); Save v2 (`Docs/proposals/SAVE_V2_PROPOSAL.md`)
+  and REQUESTS.md items 1-4 (keeper) before G3b; G3a's provisional items (driving side, vehicle sizes, street budgets,
+  open-ground gali links); G3b start.
 - `Assets/Scripts/Editor/FPSKitBuildingTypes.cs.meta` committed with the Studio's original GUID `47219b19…`, checked
   identical to the preserved Studio copy and unique (his instruction, 2026-12-13).
 - **For the Kesar building / inspection sessions:**
@@ -115,7 +122,7 @@ objects (merged meshes, instancing, time-sliced activation): `WORLD_ARCHITECTURE
 
 ## Next step
 
-G1 (G1.1 -> G1.4) on the Studio; then his walk time for G1.4 and the final G1 report.
+His review of `G3A_REPORT.md`; then the Save v2 decisions and G3b (building placement) only on his go-ahead.
 His play-test of the phone APK; the M1.5 lossy connection issue; the M1.25 pilot on his go-ahead (one heavy Unity
 job at a time).
 

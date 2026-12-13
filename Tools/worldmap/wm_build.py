@@ -99,7 +99,7 @@ def build(verbose=True):
     R = {"meta": {"version": 1, "generated": datetime.datetime.now().isoformat(timespec="seconds"), "seed": w.seed,
                   "grid": cfg["grid"], "terrain_sample_m": w.step,
                   "layers": {n: C.file_hash(C.LAYERS / n) for n in
-                             ("config.json", "world.json", "kesar.json", "designs.json", "neighbourhood.json")},
+                             ("config.json", "world.json", "kesar.json", "designs.json", "neighbourhood.json", "perf.json")},
                   "notes": w.notes, "slope_cap": w.cap_stats}}
 
     # ---------------- world vectors

@@ -46,6 +46,10 @@
     {"key": "slot.k.talkies-ruin", "placeholder": "ruin", "name": "Kesar Talkies (abandoned cinema)", "front": [45, 706], "street_dir": [0, -1], "size": [50, 45], "street": "st.vav"},
     {"key": "slot.k.dev-north", "placeholder": "development", "name": "Development plot (Vav Road north)", "front": [555, 706], "street_dir": [0, -1], "size": [70, 50], "street": "st.vav"}
   ],
+  "interiors": {
+    "_about": "Block interiors are planned now as reserved infill slots on a fixed module with galis (interior lanes) between them, so a density option can fill them later without moving any road or plot (WORLD-002/004). The module fits the house designs (B 12 x 18 m).",
+    "module_m": [12, 18], "gali_m": 3, "back_setback_m": 2, "min_free_area_m2": 400, "name": "Block interior plot"
+  },
   "ghats": {
     "_about": "Ghat slots sit between the promenade and the water, generated from the river edge; each is a secured placeholder until a ghat design exists.",
     "depth_m": 26,

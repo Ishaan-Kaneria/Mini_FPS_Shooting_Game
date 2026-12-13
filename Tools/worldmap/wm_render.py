@@ -66,7 +66,7 @@ KIND_COL = {  # neighbourhood slots
     "pol-house": (204, 150, 104), "chawl": (190, 170, 140), "bungalow": (244, 214, 170), "police station": (110, 120, 200),
     "ghat": (150, 190, 210), "stepwell": (120, 170, 200), "shrine": (240, 180, 80), "playground": (150, 200, 120),
     "school": (170, 150, 220), "ruin": (160, 150, 140), "parking": (190, 190, 190), "utility": (140, 190, 220),
-    "development": (230, 230, 220),
+    "development": (230, 230, 220), "infill": (236, 226, 200),
 }
 
 
@@ -787,7 +787,9 @@ def render_neighbourhood(D, path):
     for s in N["slots"]:
         P = v.pts(s["polygon"])
         col = KIND_COL.get(s["kind"], (200, 200, 200))
-        if s.get("secured"):
+        if s.get("interior"):
+            d.polygon(P, fill=(238, 228, 204), outline=(196, 160, 112))
+        elif s.get("secured"):
             d.polygon(P, fill=(245, 238, 220), outline=(200, 110, 30))
             xs = [p[0] for p in P]
             ys = [p[1] for p in P]
@@ -840,7 +842,7 @@ def render_neighbourhood(D, path):
         cx, cz = s["centre"]
         x, y = v.px(cx, cz)
         num = s["id"].split("-")[1].lstrip("0")
-        if s.get("fixed") or s.get("secured"):
+        if s.get("fixed") or (s.get("secured") and not s.get("interior")):
             continue
         P = np.asarray(s["polygon"])
         wpx = (P[:, 0].max() - P[:, 0].min()) / v.mpp
@@ -848,7 +850,7 @@ def render_neighbourhood(D, path):
         size = 8 if min(wpx, hpx) < 30 else 9
         text(d, (x, y), num, size * ss, fill=(40, 30, 20), halo=(255, 255, 255), hw=ss)
     for s in N["slots"]:
-        if not (s.get("fixed") or s.get("secured")):
+        if not (s.get("fixed") or s.get("secured")) or s.get("interior"):
             continue
         x, y = v.px(*s["centre"])
         label = s["name"]
@@ -889,11 +891,13 @@ def render_neighbourhood(D, path):
     for s in N["slots"]:
         if not s.get("secured") and s["kind"] not in seen:
             seen.append(s["kind"])
+    n_inf = sum(1 for s in N["slots"] if s.get("interior"))
     for k in seen:
         n = sum(1 for s in N["slots"] if s["kind"] == k and not s.get("secured"))
         items.append(("box", KIND_COL.get(k, (200, 200, 200)), f"{k} ({n})"))
-    nsec = sum(1 for s in N["slots"] if s.get("secured"))
+    nsec = sum(1 for s in N["slots"] if s.get("secured") and not s.get("interior"))
     items += [("hatch", (200, 110, 30), f"Reserved, secured: '{{name}} - coming soon' ({nsec})"),
+              ("box", (238, 228, 204), f"Block interior plot, reserved for infill ({n_inf})"),
               ("dot", (30, 30, 30), "Entrance (from the design's contract)"),
               ("head", None, "Movement"),
               ("box", (120, 120, 124), "Carriageway (arterial, collector)"), ("box", (150, 148, 146), "Street, lane, pol"),
@@ -1082,6 +1086,11 @@ def draw_nbh_roofs(D, v, d, detail=True):
     }
     for s in N["slots"]:
         P = s["polygon"]
+        if s.get("interior"):
+            d.polygon(v.pts(P), fill=(168, 150, 120) if detail else (160, 146, 122))
+            if detail:
+                d.line(v.pts(P + [P[0]]), fill=(140, 120, 96), width=1)
+            continue
         if s.get("secured"):
             kind = s["kind"]
             fill = {"ghat": (176, 160, 130), "stepwell": (120, 110, 96), "playground": (120, 140, 80),
@@ -1173,7 +1182,7 @@ def render_sat_nbh(D, path, px=3072, bare=False):
         return
     draw_nbh_roofs(D, v, d, detail=True)
     for s in N["slots"]:
-        if s.get("secured"):
+        if s.get("secured") and not s.get("interior"):
             x, y = v.px(*s["centre"])
             text(d, (x, y), N["placeholder_text"].replace("{name}", s["name"]), 13, fill=(255, 236, 200), halo=(40, 30, 20), bold=True)
     text(d, (14, 24), f"{N['name']}: satellite-style preview (0.25 m per pixel)", 22, fill=(240, 240, 240),

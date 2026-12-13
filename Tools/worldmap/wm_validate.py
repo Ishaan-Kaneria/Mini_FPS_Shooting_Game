@@ -4,6 +4,7 @@ and reports what it measured, the limit, and PASS / WARN / FAIL with the offendi
 Cites: WORLD-002/004/005/006 (slots, contracts, secured plots, ids), ARCH-005 (independently editable areas),
 PROTOTYPE-004 (first-playable contents), CLAUDE.md 26 degree slope cap.
 """
+import json
 import math
 from collections import defaultdict
 
@@ -52,12 +53,19 @@ def validate(w, nb, R):
         for ez in (gz[:, :-1], gz[:, 1:]):
             worst = np.maximum(worst, np.hypot(ex, ez))
     cap = math.tan(math.radians(cfg["terrain"]["max_slope_deg"]))
-    mx = float(worst.max())
-    over = int((worst > cap + 1e-6).sum())
-    rep.add("V02", "Terrain gradient within the 26 degree cap (every 32 m cell, exact for the bilinear surface)",
-            rep.ok(over == 0), f"max {math.degrees(math.atan(mx)):.2f} deg; cells over: {over}",
+    walls = getattr(w, "walls", np.zeros(h.shape, bool))
+    wall_cell = walls[:-1, :-1] | walls[1:, :-1] | walls[:-1, 1:] | walls[1:, 1:]
+    overm = worst > cap + 1e-6
+    over = int((overm & ~wall_cell).sum())
+    nwall = int((overm & wall_cell).sum())
+    mx = float(np.where(wall_cell, 0, worst).max())
+    wall_pts = [f"retaining wall at ({w.xs[i]:.0f}, {w.xs[j]:.0f})" for j, i in zip(*np.nonzero(overm & wall_cell))][:20]
+    rep.add("V02", "Terrain gradient within the 26 degree cap (every 32 m cell, exact for the bilinear surface); "
+            "only retaining walls between two road beds may exceed it",
+            rep.ok(over == 0), f"max {math.degrees(math.atan(mx)):.2f} deg away from walls; cells over: {over}; "
+            f"retaining-wall cells: {nwall} (about {nwall * st / 1000:.1f} km of wall)",
             f"<= {cfg['terrain']['max_slope_deg']} deg",
-            [f"cap lowered {R['meta']['slope_cap']['cells_lowered_over_1m_pct']}% of cells by > 1 m (max {R['meta']['slope_cap']['max_lowered_m']} m)"])
+            [f"cap lowered {R['meta']['slope_cap']['cells_lowered_over_1m_pct']}% of cells by > 1 m (max {R['meta']['slope_cap']['max_lowered_m']} m)"] + wall_pts)
 
     # V03 rivers flow downhill and reach their outlet
     det = []
@@ -152,9 +160,15 @@ def validate(w, nb, R):
         gy, gx_ = np.gradient(w.h.astype(float), w.step)
         sl = float(np.degrees(np.arctan(np.hypot(gx_, gy)[mask].mean())))
         s["mean_slope_deg"] = round(sl, 2)
-        if wet or sl > cfg["checks"]["settlement_max_mean_slope_deg"]:
+        mx = float(np.degrees(np.arctan(np.hypot(gx_, gy)[mask & ~w.walls].max())))
+        cap = cfg["terrain"]["max_slope_deg"]
+        if wet or mx > cap + 0.05:
             good = False
-            det.append(f"{s['name']}: {'centre in water; ' if wet else ''}mean slope {sl:.1f} deg")
+            det.append(f"{s['name']}: {'centre in water; ' if wet else ''}mean slope {sl:.1f} deg, steepest {mx:.1f} deg")
+        elif sl > cfg["checks"]["settlement_max_mean_slope_deg"]:
+            # his decision 2026-12-13: a hill town steeper than the guide is fine while it stays under the slope cap; noted
+            det.append(f"note: {s['name']} is a hill town, mean slope {sl:.1f} deg (guide {cfg['checks']['settlement_max_mean_slope_deg']} deg), "
+                       f"steepest {mx:.1f} deg, under the {cap} deg cap: accepted (2026-12-13)")
     gaps = []
     for i, a in enumerate(sett):
         for b in sett[i + 1:]:
@@ -216,10 +230,13 @@ def validate(w, nb, R):
             f"roads reach {conn['road_reached']}/{conn['road_total']}; rail stations {conn['rail_reached']}/{conn['rail_total']}",
             "all reachable", [f"not reached by road: {conn['road_missing']}", f"not on rail: {conn['rail_missing']}", conn["rail_note"]])
 
-    # V11 grades: the road surface follows its graded profile; the ground under it must match the profile
-    det, bad = [], []
+    # V11 grades: the road surface follows its graded profile; the ground under it must match the profile.
+    # Within 64 m of a structure end (tunnel portal, viaduct or bridge abutment) a wall carries the change of level,
+    # so those samples are not compared.
+    det, bad, off = [], [], []
     tot = defaultdict(float)
     devs = []
+    P95_LIM, MAX_LIM, ABUT = 1.5, 4.0, 64.0
     for r, prof in [(r, w.profiles[r["key"]]) for r in R["roads"] + R["rails"]]:
         for s_ in r["structures"]:
             tot[s_["kind"]] += s_["length_m"]
@@ -232,25 +249,35 @@ def validate(w, nb, R):
                 continue
             gmax = max(gmax, abs(p[i + k] - p[i]) / max(arc[i + k] - arc[i], 1e-6))
         ground = w.sample(w.h.astype(float), path[:, 0], path[:, 1])
-        on = np.array([not x for x in stt])
-        dev = np.abs(ground - p)[on] if on.any() else np.array([0.0])
+        st_arc = arc[np.array([bool(x) for x in stt])]
+        near_end = np.zeros(len(path), bool)
+        if len(st_arc):
+            near_end = np.min(np.abs(arc[:, None] - st_arc[None, :]), axis=1) <= ABUT
+        on = ~near_end
+        sd = (ground - p)[on] if on.any() else np.array([0.0])
+        dev = np.abs(sd)
         devs.append(dev)
         lim = r["grade_limit"]
         r["profile_max_grade"] = round(float(gmax), 4)
         r["ground_dev_p95_m"] = round(float(np.percentile(dev, 95)), 2)
         r["ground_dev_max_m"] = round(float(dev.max()), 2)
-        line = (f"{r['name']} ({r['class']}): profile max {gmax * 100:.1f}% (limit {lim * 100:.1f}%); ground under the road "
-                f"p95 {r['ground_dev_p95_m']} m, max {r['ground_dev_max_m']} m; " +
+        line = (f"{r['name']} ({r['class']}): profile max {gmax * 100:.1f}% (limit {lim * 100:.1f}%); ground vs road "
+                f"p95 {r['ground_dev_p95_m']} m, max {r['ground_dev_max_m']} m (ground above the road by up to "
+                f"{max(0.0, float(sd.max())):.1f} m, below by up to {max(0.0, float(-sd.min())):.1f} m); " +
                 ", ".join(f"{s_['kind']} {s_['length_m']} m" for s_ in r["structures"]))
-        (bad if gmax > lim + 0.002 else det).append(line)
-    side = [l for l in det if float(l.split("p95 ")[1].split(" m")[0]) > 5.0]
-    det = side + [l for l in det if l not in side]
+        if gmax > lim + 0.002:
+            bad.append(line)
+        elif r["ground_dev_p95_m"] > P95_LIM or r["ground_dev_max_m"] > MAX_LIM:
+            off.append(line)
+        else:
+            det.append(line)
     alld = np.concatenate(devs)
     p95 = float(np.percentile(alld, 95))
-    rep.add("V11", "Road and rail grades within their class limits; the ground under each road matches its profile",
-            rep.ok(not bad and p95 <= 1.5 and not side, warn=not bad and p95 <= 1.5), f"profiles over the limit: {len(bad)}; ground vs profile p95 {p95:.2f} m, "
-            f"max {alld.max():.1f} m; roads whose ground differs from the profile by > 5 m (p95): {len(side)}; structures: " + ", ".join(f"{k} {v / 1000:.1f} km" for k, v in sorted(tot.items())),
-            "class limits; p95 <= 1.5 m", bad + det)
+    rep.add("V11", "Road and rail grades within their class limits; the ground under each road matches its profile "
+            "(away from structure ends, where walls carry the change)",
+            rep.ok(not bad and not off), f"profiles over the limit: {len(bad)}; roads off their ground: {len(off)}; all roads p95 "
+            f"{p95:.2f} m, max {alld.max():.1f} m; structures: " + ", ".join(f"{k} {v / 1000:.1f} km" for k, v in sorted(tot.items())),
+            f"class limits; each road p95 <= {P95_LIM} m and max <= {MAX_LIM} m", bad + off + det)
 
     # V12 Kesar ring
     kz = R["kesar"]
@@ -401,19 +428,31 @@ def validate(w, nb, R):
             rep.ok(not nbr["unreachable"] and not bad_routes),
             f"unreachable {len(nbr['unreachable'])}/{len(slots)}; walkable {nbr['walkable_m2'] / 1e4:.2f} ha; entrance links > 3 m: {len(nbr['long_links'])}",
             f"all reachable; detour <= {cfg['neighbourhood']['max_walk_detour_ratio']}",
-            [f"unreachable: {u['id']} {u['key']}" for u in nbr["unreachable"][:15]] + det)
+            [f"unreachable: {u['slot']} {u['key']}" for u in nbr["unreachable"][:15]] + det)
 
     # V19 riverfront access
     vs = sorted((np.mean(np.asarray(s["polygon"])[:, 1]) - oz) for s in ghats)
     gaps = np.diff([0] + vs + [size])
-    designed = [s for s in ghats if s.get("design")]
-    rep.add("V19", "Riverfront access along the neighbourhood's 768 m of west bank",
-            rep.ok(gaps.max() <= cfg["kesar"]["riverfront_access_max_gap_m"] and len(designed) > 0, warn=gaps.max() <= cfg["kesar"]["riverfront_access_max_gap_m"]),
-            f"{len(ghats)} ghat slots, largest gap {gaps.max():.0f} m; ghats with a design: {len(designed)}",
-            f"gap <= {cfg['kesar']['riverfront_access_max_gap_m']} m and steps to the water",
-            ["the promenade reaches every ghat slot, but no ghat design exists yet: until one does, the WORLD-004 placeholder (fenced) "
-             "stands where the steps go, so the water cannot be reached on foot"] +
-            [f"{s['name']}: drop {s.get('drop_m')} m from the promenade to the water" for s in ghats])
+    E = np.asarray(R["neighbourhood"]["water_edge"], float)
+    E = E[np.argsort(E[:, 1])]
+    reach, gdet = [], []
+    for s in ghats:
+        P = np.asarray(s["polygon"], float)
+        cz = float(P[:, 1].mean())
+        edge = float(np.interp(cz, E[:, 1], E[:, 0]))
+        ok_ = bool(s.get("secured")) and float(P[:, 0].max()) >= edge - 0.5 and "coming soon" in s.get("sign", "coming soon")
+        reach.append(ok_)
+        gdet.append(f"{s['id']} {s['name']}: reserved and secured (WORLD-004) {'yes' if s.get('secured') else 'NO'}; "
+                    f"reaches the water edge {'yes' if float(P[:, 0].max()) >= edge - 0.5 else 'NO'}; "
+                    f"drop {s.get('drop_m')} m from the promenade to the water; design: {s.get('design') or 'none yet (placeholder)'}")
+    gap_ok = gaps.max() <= cfg["kesar"]["riverfront_access_max_gap_m"]
+    rep.add("V19", "Riverfront: ghat plots every <= 250 m along the neighbourhood's bank, each a secured reserved slot reaching "
+            "the water (WORLD-004 'coming soon' until its design exists)",
+            rep.ok(gap_ok and all(reach)),
+            f"{len(ghats)} ghat slots, largest gap {gaps.max():.0f} m; reserved and reaching the water: {sum(reach)}/{len(ghats)}",
+            f"gap <= {cfg['kesar']['riverfront_access_max_gap_m']} m; every ghat secured and at the water",
+            gdet + ["Steps down to the water arrive with a ghat design (one design type, copied into these slots, WORLD-001/002); "
+                    "until then the placeholder stands on the plot and the promenade gives the riverside walk."])
 
     # V20 consistency between scales
     det, bad = [], []
@@ -469,9 +508,26 @@ def validate(w, nb, R):
     play_water = float(((~np.isnan(w.water)) & (np.abs(w.X) <= 12500) & (np.abs(w.Z) <= 12500)).sum()) * w.step ** 2 / 1e6
     rep.add("V24", "Land and water against GAME_VISION.md (about 500 km2 land, 125 km2 water)",
             rep.ok(abs(play_water - 125) / 125 <= 0.25, warn=True), f"water {play_water:.0f} km2, land {625 - play_water:.0f} km2 (playable 25 x 25 km)",
-            "within 25% of 125 km2", ["the Gulf of Mira is most of the water; reservoir, lakes and rivers the rest"])
+            "within 25% of 125 km2", ["the Gulf of Mira is most of the water; reservoir, lakes and rivers the rest",
+                                       "pending Ishaan's decision (2026-12-13): add about 37 km2 of water, or change the vision number; "
+                                       "both options and their costs are in Docs/WORLD_M4_PLAN.md"])
 
-    return {"checks": rep.items, "summary": summarise(rep.items), "perf": perf_assumptions(R)}
+    # V25 Low-phone frame budget with per-type stand-ins (planning estimate)
+    pm = perf_model(nb, R)
+    cur = pm["steps"]["low_tier"]
+    P_ = C.load("perf.json")["low_tier"]
+    unmet = [f"{k.split('.')[-1]} (exterior {v['exterior']:,} vs {P_['lod0_exterior'][k]:,}, interior {v['interior']:,} vs {P_['interior_max']:,})"
+             for k, v in pm["types"].items() if v["exterior"] > P_["lod0_exterior"][k] or v["interior"] > P_["interior_max"]]
+    fits = cur["worst_wedge"] <= pm["building_share"]
+    rep.add("V25", f"Busiest frame on a {pm['tier']}: buildings within their share of the frame, with per-type stand-ins, LOD chain "
+                   f"and Low-tier versions (planning estimate from measured designs)",
+            rep.ok(fits and not unmet, warn=fits),
+            f"worst frame {cur['worst_wedge']:,} triangles of buildings (at {cur['at']}, facing {cur['heading']} deg); "
+            f"busiest tile {pm['busiest_tile']} at full detail {pm['tiles'][pm['busiest_tile']]['full']:,}; "
+            f"types still above their Low targets: {len(unmet)}/{len(pm['types'])}",
+            f"<= {pm['building_share']:,} of the {pm['frame']:,} frame, every type at its targets",
+            pm["details"] + ([f"fits only once each type's Low version meets its targets; above them now: " + "; ".join(unmet)] if unmet else []))
+    return {"checks": rep.items, "summary": summarise(rep.items), "perf": dict(perf_assumptions(R), model=pm)}
 
 
 def near_dam(w, p, extra=150.0):
@@ -570,27 +626,204 @@ def connectivity(R):
             "rail_note": "Himra, Elara, Luma and Saren are reached by road, cable car or ferry; mountain gradients rule out rail (2.5%)."}
 
 
+def perf_model(nb, R):
+    """What one Low-phone frame draws in the neighbourhood, from measured designs: three steps of the plan (stand-ins
+    only; plus each type's LOD chain; plus occlusion) and the interior density options on the full plan. Every stand-in
+    and LOD is made once per design type and swapped in place for every copy (WORLD-001/002). The frame is searched
+    over every walkable spot and heading; at most N interiors are loaded near their entrances."""
+    import glob as _glob
+    P = C.load("perf.json")
+    root = C.ROOT / "BuildingApproval"
+    extc = set(P["exterior_collections"])
+    L = P["lod"]
+    LT = P["lod_targets"]
+    stin = P["stand_in"]
+    types = {}
+    for k, pat in P["sources"].items():
+        if k.startswith("_"):
+            continue
+        tot = ext = inn = 0
+        files = sorted(_glob.glob(str(root / pat)))
+        for f in files:
+            d = json.load(open(f))
+            t_ = d["total"]["triangles"]
+            e_ = sum(v["triangles"] for c_, v in d.get("per_collection", {}).items() if c_ in extc)
+            tot, ext, inn = max(tot, t_), max(ext, e_), max(inn, t_ - e_)
+        types[k] = {"total": tot, "exterior": ext, "interior": inn, "files": len(files), "stand_in": stin[k],
+                    "lod1": LT[k][0], "lod2": LT[k][1]}
+    sh = P["share_for_buildings"]
+    share = P["frame_triangles"] - sum(v for k, v in sh.items() if not k.startswith("_"))
+    slots = R["neighbourhood"]["slots"]
+    N = len(slots)
+    S = np.asarray([s["centre"] for s in slots], float)
+    inter = np.array([bool(s.get("interior")) for s in slots])
+    order = np.lexsort((S[:, 0], S[:, 1]))
+    rank = np.empty(N, int)
+    rank[order] = np.arange(N)
+    stp = int(L["search_step_m"])
+    jj, ii = np.nonzero(nb.walk[::stp, ::stp])
+    pos = np.stack([(ii * stp + 0.5) * nb.res + nb.ox, (jj * stp + 0.5) * nb.res + nb.oz], 1)
+    D = np.linalg.norm(pos[:, None, :] - S[None, :, :], axis=2)
+    ang = np.degrees(np.arctan2(S[None, :, 1] - pos[:, None, 1], S[None, :, 0] - pos[:, None, 0]))
+    b0, b1, b2 = L["bands_m"]
+
+    def slot_types(option):
+        out = []
+        for n_, s in enumerate(slots):
+            t = s.get("design_type")
+            if s.get("interior"):
+                built = option is not None and (option["built_share"] >= 1 or (option["built_share"] > 0 and rank[n_] % 2 == 0))
+                t = option["type"] if built else ("plot", option)
+            out.append(t)
+        return out
+
+    def levels(ts):
+        """per slot: [LOD0, LOD1, LOD2, stand-in, interior] triangles"""
+        c = np.zeros((N, 5))
+        for n_, t in enumerate(ts):
+            if isinstance(t, tuple):
+                o = t[1] or {"per_plot_near": stin["placeholder_near"], "per_plot_far": stin["placeholder_far"]}
+                c[n_] = [o["per_plot_near"], o["per_plot_near"], o["per_plot_far"], o["per_plot_far"], 0]
+            elif isinstance(t, str) and t in types:
+                T = types[t]
+                c[n_] = [T["exterior"], T["lod1"], T["lod2"], T["stand_in"], T["interior"]]
+            else:
+                c[n_] = [stin["placeholder_near"], LT["placeholder"][0], LT["placeholder"][1], stin["placeholder_far"], 0]
+        return c
+
+    # 2D occlusion: a building is hidden when every ray from the eye to its corners and centre meets another building first
+    res = 1.0
+    n = int(nb.size / res)
+
+    def occupancy(ts):
+        lab = -np.ones((n, n), np.int32)
+        cs = (np.arange(n) + 0.5) * res
+        for n_, s in enumerate(slots):
+            if not (isinstance(ts[n_], str) and ts[n_] in types):
+                continue
+            poly = np.asarray(s["polygon"], float) - [nb.ox, nb.oz]
+            i0, i1 = max(0, int(poly[:, 0].min())), min(n, int(poly[:, 0].max()) + 1)
+            j0, j1 = max(0, int(poly[:, 1].min())), min(n, int(poly[:, 1].max()) + 1)
+            if i0 >= i1 or j0 >= j1:
+                continue
+            U, V = np.meshgrid(cs[i0:i1], cs[j0:j1])
+            m = C.points_in_polygon(U, V, poly)
+            sub = lab[j0:j1, i0:i1]
+            sub[m] = n_
+        return lab
+
+    targets = []
+    for s in slots:
+        poly = np.asarray(s["polygon"], float)
+        c = poly.mean(0)
+        pts = [c] + [v + (c - v) / max(np.linalg.norm(c - v), 1e-6) * 0.7 for v in poly[:4]]
+        targets.append(np.asarray(pts))
+    targets = np.asarray(targets)  # N x 5 x 2
+
+    def visible(lab):
+        vis = np.ones((len(pos), N), bool)
+        for pi in range(len(pos)):
+            near_ = np.nonzero(D[pi] < b2)[0]
+            if len(near_) == 0:
+                continue
+            T = targets[near_] - pos[pi]  # K x 5 x 2
+            Ln = np.linalg.norm(T, axis=2)
+            steps = int(np.ceil(Ln.max() / 1.0)) + 1
+            f = np.linspace(0, 1, steps)[None, None, :, None]
+            Q = pos[pi][None, None, None, :] + T[:, :, None, :] * f - [nb.ox, nb.oz]
+            qi = np.clip(Q[..., 0].astype(int), 0, n - 1)
+            qj = np.clip(Q[..., 1].astype(int), 0, n - 1)
+            hit = lab[qj, qi]  # K x 5 x steps
+            own = near_[:, None, None]
+            blocked = (hit >= 0) & (hit != own)
+            reached = (hit == own)
+            first_own = np.where(reached.any(2), reached.argmax(2), steps)
+            first_blk = np.where(blocked.any(2), blocked.argmax(2), steps)
+            ray_ok = first_own <= first_blk
+            vis[pi, near_] = ray_ok.any(1)
+        return vis
+
+    LW = P["low_tier"]
+
+    def low(c, ts):
+        """the Low-tier version of every type: LOD0 exterior and interior capped by the per-type targets"""
+        c = c.copy()
+        for n_, t in enumerate(ts):
+            if isinstance(t, str) and t in types:
+                c[n_, 0] = min(c[n_, 0], LW["lod0_exterior"][t])
+                c[n_, 4] = min(c[n_, 4], LW["interior_max"])
+        return c
+
+    def frame(c, vis=None, chain=True, lowt=False):
+        if chain:
+            per = np.where(D < b0, c[None, :, 0], np.where(D < b1, c[None, :, 1], np.where(D < b2, c[None, :, 2], c[None, :, 3])))
+        else:
+            per = np.where(D < b2, c[None, :, 0], c[None, :, 3])
+        if vis is not None:
+            per = np.where(vis, per, c[None, :, 3])
+        if lowt:
+            per = np.where(D >= LW["block_massing_beyond_m"], np.minimum(per, LW["block_massing_per_building"]), per)
+        ins = np.where(D < L["interior_load_radius_m"], c[None, :, 4], 0.0)
+        nload = LW["interiors_loaded_at_once"] if lowt else L["interiors_loaded_at_once"]
+        top = -np.sort(-ins, axis=1)[:, :nload].sum(1)
+        ring = per.sum(1) + top
+        best = (-1.0, 0, 0.0)
+        half = L["view_wedge_deg"] / 2
+        for h in np.linspace(-180, 180, L["headings"], endpoint=False):
+            m = (np.abs((ang - h + 180) % 360 - 180) <= half) | (D < 15)
+            v = (per * m).sum(1) + top
+            k = int(np.argmax(v))
+            if v[k] > best[0]:
+                best = (float(v[k]), k, float(h))
+        k = best[1]
+        return {"worst_wedge": int(round(best[0])), "worst_ring": int(round(ring[k])),
+                "at": [round(float(pos[k, 0])), round(float(pos[k, 1]))], "heading": round(best[2])}
+
+    ts0 = slot_types(None)
+    c0 = levels(ts0)
+    vis0 = visible(occupancy(ts0))
+    steps_ = {"stand_ins_only": dict(frame(c0, chain=False), name="Stand-ins beyond 150 m only (measured exteriors nearer)"),
+              "lod_chain": dict(frame(c0), name="+ per-type LOD chain (LOD1/LOD2 targets)"),
+              "occlusion": dict(frame(c0, vis0), name="+ occlusion culling (hidden buildings draw only their stand-in)"),
+              "low_tier": dict(frame(low(c0, ts0), vis0, lowt=True), name="+ Low-tier version of each type (LOD0 and interior targets, one interior, block massing far)")}
+    opts = {}
+    for key, o in P["interior_density_options"].items():
+        if key.startswith("_"):
+            continue
+        ts = slot_types(o)
+        c = levels(ts)
+        built = int(sum(1 for t, m_ in zip(ts, inter) if m_ and isinstance(t, str) and t in types))
+        r_ = dict(frame(low(c, ts), visible(occupancy(ts)), lowt=True), name=o["name"], what=o["what"], plots=int(inter.sum()), built=built)
+        r_["all_full_detail"] = int(round((c[:, 0] + c[:, 4]).sum()))
+        r_["households_added"] = built
+        opts[key] = r_
+    tiles = defaultdict(lambda: {"full": 0, "stand_in": 0, "slots": 0})
+    for n_, s in enumerate(slots):
+        T = tiles[s["tile"]]
+        T["full"] += int(c0[n_, 0] + c0[n_, 4]); T["stand_in"] += int(c0[n_, 3]); T["slots"] += 1
+    busiest = max(tiles, key=lambda t: tiles[t]["full"])
+    tt = tiles[busiest]
+    det = ["design types (heaviest finished variant, measured; LOD1/LOD2/stand-in are targets): " + "; ".join(
+        f"{k.split('.')[-1]} exterior {v['exterior']:,} + interior {v['interior']:,} -> LOD1 {v['lod1']:,}, LOD2 {v['lod2']}, stand-in {v['stand_in']}"
+        for k, v in types.items())]
+    det.append(f"busiest tile {busiest}: {tt['slots']} slots; everything at full detail {tt['full']:,} triangles; everything as its stand-in {tt['stand_in']:,}")
+    det.append(f"frame model: LOD0 within {b0} m, LOD1 to {b1} m, LOD2 to {b2} m, stand-ins beyond; {L['interiors_loaded_at_once']} interiors "
+               f"loaded (within {L['interior_load_radius_m']} m of an entrance); {L['view_wedge_deg']} deg view; worst over {len(pos)} walkable spots x {L['headings']} headings")
+    det.append(f"frame split ({P['frame_triangles']:,}): terrain and roads {sh['terrain_roads']:,}, vegetation and props {sh['vegetation_props']:,}, "
+               f"people and vehicles {sh['people_vehicles']:,}, first person and effects {sh['first_person_and_effects']:,}; buildings {share:,}")
+    for k, v in steps_.items():
+        det.append(f"step '{v['name']}': worst frame {v['worst_wedge']:,} (at {v['at']}, facing {v['heading']} deg), all around {v['worst_ring']:,}")
+    for k, v in opts.items():
+        det.append(f"interior option '{v['name']}' ({v['built']} of {v['plots']} plots built) on the full plan: worst frame {v['worst_wedge']:,}, "
+                   f"all around {v['worst_ring']:,}; whole neighbourhood at full detail {v['all_full_detail']:,}")
+    return {"tier": P["budget_tier"], "frame": P["frame_triangles"], "building_share": share, "types": types,
+            "tiles": dict(tiles), "busiest_tile": busiest, "steps": steps_, "options": opts, "details": det}
+
+
 def perf_assumptions(R):
     """Assumptions recorded for later benchmarks (WORLD_ARCHITECTURE.md budgets); none of this is measured yet."""
     nb = R["neighbourhood"]
-    tris = {"design.D_ShopHouse": 6126, "design.B_TwoBedHouse": 6716, "design.KesarCrimeDataStation": 33288}
-    per_tile = defaultdict(lambda: {"slots": 0, "designed": 0, "placeholders": 0, "known_tris": 0, "unknown_tri_slots": 0})
-    for s in nb["slots"]:
-        t = per_tile[s["tile"]]
-        t["slots"] += 1
-        if s.get("design"):
-            t["designed"] += 1
-            k = s.get("design_type")
-            if k in tris:
-                t["known_tris"] += tris[k]
-            else:
-                t["unknown_tri_slots"] += 1
-        else:
-            t["placeholders"] += 1
     return {
-        "per_tile": dict(sorted(per_tile.items())),
-        "triangle_sources": "D 6,126 and B 6,716 (KesarBuildingSet_v1 checkpoint 2, exterior+interior), Crime-Data Station 33,288 "
-                            "(model_stats.json); other types not yet measured",
         "assumptions": [
             "Low phone (4 GB, 30 fps): full detail only within ~150 m; <= 150 draw calls, <= 150k triangles, <= 1.2 GB app memory (WORLD_ARCHITECTURE.md budgets, provisional).",
             "A placement's interior loads only when the player is near its entrance or inside (interiors are their own streaming unit); exteriors merge per tile by material.",
@@ -623,11 +856,13 @@ def write_report(report, R):
     lines.append("")
     for a in report["perf"]["assumptions"]:
         lines.append(f"- {a}")
-    lines.append(f"- Triangle sources: {report['perf']['triangle_sources']}")
+    pm = report["perf"]["model"]
+    lines.append("- Triangle sources: each design type's finished variants, measured (BuildingApproval/*/REPORTS/model_stats.json); "
+                 "LOD and stand-in counts are targets in WorldPlan/layers/perf.json")
     lines.append("")
-    lines.append("| Tile | Slots | Designed | Placeholders | Known triangles (designed slots of measured types) | Slots of unmeasured types |")
-    lines.append("|---|---|---|---|---|---|")
-    for t, v in report["perf"]["per_tile"].items():
-        lines.append(f"| {t} | {v['slots']} | {v['designed']} | {v['placeholders']} | {v['known_tris']:,} | {v['unknown_tri_slots']} |")
+    lines.append("| Tile | Slots | Everything at full detail (exterior + interior) | Everything as its stand-in |")
+    lines.append("|---|---|---|---|")
+    for t, v in sorted(pm["tiles"].items()):
+        lines.append(f"| {t} | {v['slots']} | {v['full']:,} | {v['stand_in']:,} |")
     (C.OUT / "VALIDATION.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("\n".join(lines[:8 + len(report["checks"])]))

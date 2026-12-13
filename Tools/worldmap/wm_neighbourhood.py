@@ -168,6 +168,101 @@ class Neighbourhood:
                          "drop_m": round(self.nb["ground_m"] - lev, 2)})
             self.add_slot(g["key"], poly, [u0, g["v"]], [1, 0], info, [[u0, g["v"]]])
 
+    # ------------------------------------------------------------ block interiors (reserved infill slots)
+    def place_interiors(self):
+        """Lay the land left inside each block out as reserved infill slots on a fixed module, with galis (interior
+        lanes) between them, so a density option can later fill them without moving any road or plot. Every plot is
+        a secured WORLD-004 placeholder until a design is placed into it."""
+        cfgi = self.nb.get("interiors")
+        self.gali = None
+        if not cfgi:
+            return
+        res = 1.0
+        n = int(self.size / res)
+        cs = (np.arange(n) + 0.5) * res
+        U, V = np.meshgrid(cs, cs)
+        occ = np.zeros((n, n), bool)
+
+        def stamp(poly):
+            poly = np.asarray(poly, float)
+            i0 = max(0, int(math.floor(poly[:, 0].min())) - 1)
+            i1 = min(n, int(math.ceil(poly[:, 0].max())) + 1)
+            j0 = max(0, int(math.floor(poly[:, 1].min())) - 1)
+            j1 = min(n, int(math.ceil(poly[:, 1].max())) + 1)
+            if i0 < i1 and j0 < j1:
+                occ[j0:j1, i0:i1] |= C.points_in_polygon(U[j0:j1, i0:i1], V[j0:j1, i0:i1], poly)
+
+        for _, poly in self.blockers():
+            stamp(poly)
+        # water and the promenade
+        for j in range(n):
+            edge, _, _ = self.water_edge_u(cs[j])
+            occ[j, int(max(0, min(n, edge))):] = True
+        # back setback behind every building and street
+        sb = int(round(cfgi["back_setback_m"] / res))
+        grown = occ.copy()
+        for dy in range(-sb, sb + 1):
+            for dx in range(-sb, sb + 1):
+                grown |= _shift(occ, dy, dx)
+        free = ~grown
+        # connected components (4-neighbour label propagation)
+        lab = np.where(free, np.arange(n * n).reshape(n, n) + 1, 0)
+        while True:
+            m = lab.copy()
+            for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                sh = _shift(lab, dy, dx)
+                m = np.where(free & (sh > 0), np.minimum(np.where(m > 0, m, sh), sh), m)
+            if np.array_equal(m, lab):
+                break
+            lab = m
+        mw, md = cfgi["module_m"]
+        g = cfgi["gali_m"]
+        taken = np.zeros((n, n), bool)
+        ids = [k for k in np.unique(lab) if k > 0]
+        count = 0
+        for k in ids:
+            comp = lab == k
+            area = int(comp.sum())
+            if area < cfgi["min_free_area_m2"]:
+                continue
+            J, I = np.nonzero(comp)
+            integ = np.pad(comp.astype(np.int32).cumsum(0).cumsum(1), ((1, 0), (1, 0)))
+
+            def full(u0, v0, w_, d_):
+                if u0 < 0 or v0 < 0 or u0 + w_ > n or v0 + d_ > n:
+                    return False
+                tot = integ[v0 + d_, u0 + w_] - integ[v0, u0 + w_] - integ[v0 + d_, u0] + integ[v0, u0]
+                return tot == w_ * d_
+
+            best = []
+            for (w_, d_) in ((mw, md), (md, mw)):
+                got = []
+                for v0 in range(int(J.min()) + g, int(J.max()) + 1, d_ + g):
+                    for u0 in range(int(I.min()) + g, int(I.max()) + 1, w_ + g):
+                        if full(u0, v0, w_, d_):
+                            got.append((u0, v0, w_, d_))
+                if len(got) > len(best):
+                    best = got
+            for (u0, v0, w_, d_) in best:
+                taken[v0:v0 + d_, u0:u0 + w_] = True
+                poly = np.array([[u0, v0], [u0 + w_, v0], [u0 + w_, v0 + d_], [u0, v0 + d_]], float)
+                # entrance: middle of the first side that opens onto the gali
+                cands = [((u0 + w_ / 2, v0 - 0.5), (0, 1)), ((u0 + w_ / 2, v0 + d_ + 0.5), (0, -1)),
+                         ((u0 - 0.5, v0 + d_ / 2), (1, 0)), ((u0 + w_ + 0.5, v0 + d_ / 2), (-1, 0))]
+                ent, ay = cands[0]
+                for (eu, ev), a_ in cands:
+                    jj, ii = int(ev), int(eu)
+                    if 0 <= jj < n and 0 <= ii < n and comp[jj, ii]:
+                        ent, ay = (eu, ev), a_
+                        break
+                info = self.placeholder_info("infill", cfgi["name"])
+                info.update({"fixed": False, "interior": True, "module_m": [w_, d_]})
+                self.add_slot(f"inf:@{u0},{v0}", poly, list(ent), list(ay), info, [list(map(float, ent))])
+                count += 1
+        # walkable: the galis and every unbuilt strip behind and between buildings (the old city's lanes)
+        self.gali = ~occ & ~taken
+        self.interior_count = count
+
     def blockers(self):
         out = [(k, p) for k, p in self.static_obstacles()]
         for s in self.slots:
@@ -340,6 +435,9 @@ class Neighbourhood:
             for a_ in s["access"]:
                 u0, v0, u1, v1 = a_
                 stamp_poly(np.array([[u0, v0], [u1, v0], [u1, v1], [u0, v1]], float))
+        # galis: the lanes between block-interior plots are walkable
+        if getattr(self, "gali", None) is not None and self.gali.shape == walk.shape:
+            walk |= self.gali
         self.walk = walk
         self.res = res
         return walk
@@ -400,6 +498,7 @@ class Neighbourhood:
     def build(self):
         self.place_fixed()
         self.place_frontages()
+        self.place_interiors()
         self.walk_raster()
         by_key = {s["key"]: s for s in self.slots}
         home = by_key["slot.k.family-home"]
@@ -466,3 +565,10 @@ def rdp(pts, eps):
     if d[k] > eps:
         return np.vstack([rdp(pts[:k + 1], eps)[:-1], rdp(pts[k:], eps)])
     return np.array([a, b])
+
+
+def _shift(a, dy, dx):
+    out = np.zeros_like(a)
+    H, W = a.shape
+    out[max(dy, 0):H + min(dy, 0), max(dx, 0):W + min(dx, 0)] = a[max(-dy, 0):H + min(-dy, 0), max(-dx, 0):W + min(-dx, 0)]
+    return out

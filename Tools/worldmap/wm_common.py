@@ -85,7 +85,7 @@ PREFIX = {
     "country": "CTY", "border": "BDR", "water": "WAT", "river": "WAT", "lake": "WAT", "island": "ISL",
     "reef": "REF", "relief": "REL", "zone": "ZON", "set": "SET", "lmk": "LMK", "pad": "PAD", "road": "RD",
     "rail": "RL", "transit": "TRN", "bridge": "BR", "xing": "XNG", "dam": "DAM", "dist": "DIS", "ruin": "RUN",
-    "gs": "GSP", "place": "PLC", "jn": "JN", "st": "RD", "slot": "SLT", "lot": "SLT", "design": "DSN",
+    "gs": "GSP", "place": "PLC", "jn": "JN", "st": "RD", "slot": "SLT", "lot": "SLT", "inf": "SLT", "design": "DSN",
     "os": "OSP", "route": "RTE", "nb": "NBH",
 }
 

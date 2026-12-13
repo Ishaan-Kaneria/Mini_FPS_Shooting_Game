@@ -182,16 +182,16 @@ the persistent world base). Every tile is found through a generated manifest and
 
 | Unit | Size | Role |
 |---|---|---|
-| Authoring cell | 100 m (as specified in the 2026-12-07 brief; `DECISIONS.md` records 128 m from 2026-12-06: his call) | generation, ownership, seeds, dirty tracking |
-| Runtime tile | 256 m, subject to benchmarks | what loads and unloads |
+| Authoring cell | **128 m** (approved by Ishaan 2026-12-12; replaces the 100 m of the 2026-12-07 brief) | generation, ownership, seeds, dirty tracking |
+| Runtime tile | **256 m** (approved 2026-12-12; still benchmarked at G5) | what loads and unloads |
 | Storage region | from measurement (512 / 1,024 / 2,048 m) | one Addressables group; its bundles |
 
-- 100 m cells do not divide 256 m tiles. A tile reads 3 or 4 cells per side, so 9 to 16 cells; a changed cell dirties
-  1 to 4 tiles. That is the cost of 100 m over the 128 m compared above. It is bounded and costs only rebuild time,
-  never a seam.
-- Cells are an authoring unit only and are never packaged, so a cell straddling a tile or region edge is harmless.
-- Height samples at 4 m: 4 divides both 100 and 256, so every cell edge and tile edge falls on a sample and seams stay
-  exact by construction. 8 m does not divide 100.
+- A tile is exactly 2 x 2 cells, so a changed cell dirties exactly one tile and a tile reads exactly four cells.
+- Cells are an authoring unit only and are never packaged, so a cell straddling a region edge is harmless.
+- Height samples at 8 m: 16 per cell edge, 32 per tile edge, so every cell and tile edge falls on a sample and seams
+  stay exact by construction (4 m also divides both, if G2 measures that 8 m is too coarse).
+- The M4 plan (`WORLD_M4_PLAN.md`, `WorldPlan/`) is laid out on this grid: cells `C_xxx_zzz`, tiles `T_xxx_zzz`,
+  regions `R_xx_zz`, and the first playable neighbourhood is 3 x 3 tiles at origin (-4608, 768).
 
 **Tile manifest (generated, never hand-edited).** One file per region. Per tile:
 - id (x, z) and true bounds;

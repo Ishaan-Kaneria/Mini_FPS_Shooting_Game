@@ -261,7 +261,8 @@ class World:
         self.rail_list = self.rails()
         h = self.grade(h, self.road_list + [dict(r, **{"class": "rail"}) for r in self.rail_list])
         self.h_after_grading = h.copy()
-        h = self.capped(h, final=True)
+        h = self.capped(h, final=True, pinned=self.road_bed)
+        self.walls = self.over_cap_cells(h)
         self.h = h.astype(np.float32)
         self.biome = self.biomes()
         self.country = self.countries()
@@ -312,8 +313,10 @@ class World:
         R = hl["radius_m"]
         return np.where(d < R, hl["height_m"] * 0.5 * (1 + np.cos(np.pi * np.clip(d / R, 0, 1))), 0.0)
 
-    def road_profile(self, h, road, cls):
-        """Grade-limited profile along a road; spans over water become bridges (linear between abutments)."""
+    def road_profile(self, h, road, cls, locked=None):
+        """Grade-limited profile along a road; spans over water become bridges (linear between abutments). Where the
+        road meets the bed of an earlier, higher-class road (locked) at its ends, or crosses it within 3 m of its
+        level, the profile is held at that bed's level: a junction at grade."""
         g = self.cfg["grades"].get(cls, 0.08)
         path = C.resample(road["path"], 32.0)
         ds = np.linalg.norm(np.diff(path, axis=0), axis=1)
@@ -331,14 +334,50 @@ class World:
         k = 7
         ker = np.ones(k) / k
         sm = np.convolve(np.pad(terr, k // 2, mode="edge"), ker, mode="valid")
-        p = sm.copy()
-        for _ in range(4):
-            for i in range(1, len(p)):
-                if not wet[i]:
-                    p[i] = np.clip(p[i], p[i - 1] - g * ds[i - 1], p[i - 1] + g * ds[i - 1])
-            for i in range(len(p) - 2, -1, -1):
-                if not wet[i]:
-                    p[i] = np.clip(p[i], p[i + 1] - g * ds[i], p[i + 1] + g * ds[i])
+        fixed = np.zeros(len(path), bool)
+        on_bed = np.zeros(len(path), bool)
+        if locked is not None and not road.get("elevated"):
+            ii = np.clip(np.rint((path[:, 0] - self.grid.origin) / self.step).astype(int), 0, self.n - 1)
+            jj = np.clip(np.rint((path[:, 1] - self.grid.origin) / self.step).astype(int), 0, self.n - 1)
+            on_bed = locked[jj, ii] & ~wet
+            arc = np.concatenate([[0], np.cumsum(ds)])
+            # one held sample per junction: the bed sample nearest each end (within 96 m), and the middle of each
+            # mid-road crossing within 3 m of the bed's level (never for rail: it cannot climb to meet it)
+            idx = np.nonzero(on_bed)[0]
+            st_i = [i for i in idx if arc[i] <= 96]
+            en_i = [i for i in idx if arc[i] >= arc[-1] - 96]
+            if st_i:
+                fixed[st_i[0]] = True
+            if en_i:
+                fixed[en_i[-1]] = True
+            if cls != "rail":
+                i = 0
+                while i < len(on_bed):
+                    if on_bed[i]:
+                        j = i
+                        while j + 1 < len(on_bed) and on_bed[j + 1]:
+                            j += 1
+                        m_ = (i + j) // 2
+                        if 96 < arc[m_] < arc[-1] - 96 and abs(sm[m_] - terr[m_]) < 3.0:
+                            fixed[m_] = True
+                        i = j + 1
+                    else:
+                        i += 1
+        for _attempt in range(6):
+            p = np.where(fixed, terr, sm)
+            for _ in range(4):
+                for i in range(1, len(p)):
+                    if not wet[i] and not fixed[i]:
+                        p[i] = np.clip(p[i], p[i - 1] - g * ds[i - 1], p[i - 1] + g * ds[i - 1])
+                for i in range(len(p) - 2, -1, -1):
+                    if not wet[i] and not fixed[i]:
+                        p[i] = np.clip(p[i], p[i + 1] - g * ds[i], p[i + 1] + g * ds[i])
+            steep = np.abs(np.diff(p)) > g * ds + 1e-6
+            bad = [i for i in np.nonzero(fixed)[0] if (i > 0 and steep[i - 1]) or (i < len(steep) and steep[i])]
+            if not bad:
+                break
+            fixed[bad] = False  # a hold the grade cannot honour: the road passes on a structure instead
+        self._on_bed = on_bed
         # bridge spans: deck between abutments, at least 6 m over the water
         i = 0
         while i < len(p):
@@ -389,11 +428,25 @@ class World:
         order = sorted(roads, key=lambda r: self.PRIORITY.index(r["class"]) if r["class"] in self.PRIORITY else 99)
         for r in order:
             cls = r["class"]
-            path, p, wet_s, terr = self.road_profile(h, r, cls)
+            path, p, wet_s, terr = self.road_profile(h, r, cls, locked)
             band_lvl = self.sample(np.nan_to_num(self.band_level, nan=-9999), path[:, 0], path[:, 1])
             below_water = (band_lvl > -9000) & (p < band_lvl + 2.0) & ~wet_s
             structure = np.where(wet_s, "bridge", np.where((p - terr > fill_lim) | below_water, "viaduct",
-                                                           np.where(terr - p > cut_lim, "tunnel", "")))
+                                                           np.where(terr - p > cut_lim, "tunnel", ""))).astype("<U16")
+            # across an earlier road's bed at a different level: grade separation (never a shared, re-cut bed)
+            sep = self._on_bed & (structure == "") & (np.abs(p - terr) > 1.5)
+            i = 0
+            while i < len(sep):
+                if not sep[i]:
+                    i += 1
+                    continue
+                j = i
+                while j + 1 < len(sep) and sep[j + 1]:
+                    j += 1
+                over = float(np.mean(p[i:j + 1] - terr[i:j + 1])) > 0
+                long_run = (j - i + 1) * 32.0 > 160
+                structure[i:j + 1] = ("viaduct" if long_run else "flyover") if over else ("walled cutting" if long_run else "underpass")
+                i = j + 1
             if r.get("elevated"):
                 structure[:] = "viaduct"
             self.profiles[r["key"]] = {"path": path, "profile": p, "wet": wet_s, "terrain": terr, "class": cls, "structure": structure}
@@ -426,21 +479,43 @@ class World:
         self.road_bed = locked
         return h
 
-    def slope_cap(self, h):
-        """Lower-only slope envelope: every cell is at most (limit x true distance) above every cell within 3 cells,
-        over a stencil of 7 x 7 directions, so the cones are near-round (no 4-way diamond sawtooth on trimmed walls).
-        The limit is tan(cap)/sqrt(2) per metre; the axis steps are in the stencil, so no 32 m cell edge exceeds it
-        and the bilinear surface never exceeds the cap in any direction (corner gradient <= sqrt(2) x edge grade)."""
+    def _stencil(self):
         cap = math.tan(math.radians(self.cfg["terrain"]["max_slope_deg"]))
         lim = cap / math.sqrt(2) * self.step * 0.999
         offs = [(dy, dx) for dy in range(-3, 4) for dx in range(-3, 4)
                 if (dy or dx) and math.gcd(abs(dy), abs(dx)) == 1]
+        return lim, offs
+
+    def fill_from(self, h, pinned):
+        """Embankments: raise dry ground that lies more than (limit x distance) below a pinned road bed up to that
+        envelope, which falls away from the bed at exactly the cap's limit (a max of slope-limited cones, so it keeps
+        the 26 degree guarantee). Water and other beds never move."""
+        lim, offs = self._stencil()
+        E = np.where(pinned, h, -np.inf)
+        while True:
+            m = E.copy()
+            for dy, dx in offs:
+                m = np.maximum(m, shift(E, dy, dx, fill=-np.inf) - lim * math.hypot(dy, dx))
+            if float(np.max(np.where(np.isfinite(m), m - np.where(np.isfinite(E), E, -1e9), 0))) < 1e-4:
+                break
+            E = m
+        dry = np.isnan(self.water) & ~pinned
+        return np.where(dry, np.maximum(h, E), h)
+
+    def slope_cap(self, h, pinned=None):
+        """Lower-only slope envelope: every cell is at most (limit x true distance) above every cell within 3 cells,
+        over a stencil of 7 x 7 directions, so the cones are near-round (no 4-way diamond sawtooth on trimmed walls).
+        The limit is tan(cap)/sqrt(2) per metre; the axis steps are in the stencil, so no 32 m cell edge exceeds it
+        and the bilinear surface never exceeds the cap in any direction (corner gradient <= sqrt(2) x edge grade)."""
+        lim, offs = self._stencil()
         it = 0
         while True:
             it += 1
             m = h.copy()
             for dy, dx in offs:
                 m = np.minimum(m, shift(h, dy, dx, fill=np.inf) + lim * math.hypot(dy, dx))
+            if pinned is not None:
+                m = np.where(pinned, h, m)  # road beds keep their graded height; the ground around them is cut
             change = float(np.max(h - m))
             h = m
             if change < 1e-4 or it > 2000:
@@ -448,19 +523,21 @@ class World:
         self.notes.append(f"slope cap converged in {it} passes")
         return h
 
-    def capped(self, h, final=False):
+    def capped(self, h, final=False, pinned=None):
         """The cap, then (twice) a blur where it cut and the cap again. A blur of a slope-limited field is itself
         slope-limited (a convex mix of shifted copies), so it only removes the envelope's parity comb; the second
         cap trims the small residue at the blend's edge and keeps the guarantee exact. Water never moves."""
         pre = h.copy()
-        c = self.slope_cap(h)
+        c = self.slope_cap(h, pinned)
         if final:
             self.record_cap(pre, c)
         for _ in range(2):
-            c = self.blur_where_cut(pre, c)
+            c = self.blur_where_cut(pre, c, pinned)
+        if pinned is not None:
+            c = self.slope_cap(self.fill_from(c, pinned), pinned)
         return c
 
-    def blur_where_cut(self, pre, c):
+    def blur_where_cut(self, pre, c, pinned=None):
         m = ((pre - c) > 0.1).astype(float)
         for _ in range(3):
             m = np.maximum(m, (shift(m, 1, 0) + shift(m, -1, 0) + shift(m, 0, 1) + shift(m, 0, -1)) / 4 * 1.6)
@@ -472,8 +549,23 @@ class World:
         dry = np.isnan(self.water)
         if hasattr(self, "near_water"):
             dry &= ~self.near_water
+        if pinned is not None:
+            dry &= ~pinned
         out = np.where(dry, c + m * (b - c), c)
-        return self.slope_cap(out)
+        return self.slope_cap(out, pinned)
+
+    def over_cap_cells(self, h):
+        """Cells with an edge steeper than the cap's edge limit. With beds pinned these can only be retaining walls
+        (two road beds too close for their difference in height); the validator reports them as structures."""
+        lim, _ = self._stencil()
+        over = np.zeros(h.shape, bool)
+        dx = np.abs(np.diff(h, axis=1)) > lim / 0.999 + 1e-3
+        dz = np.abs(np.diff(h, axis=0)) > lim / 0.999 + 1e-3
+        over[:, 1:] |= dx
+        over[:, :-1] |= dx
+        over[1:, :] |= dz
+        over[:-1, :] |= dz
+        return over
 
     def record_cap(self, pre, c):
         cut = pre - c

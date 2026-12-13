@@ -65,6 +65,7 @@ def build_data(R):
                 "id": s["id"], "key": s["key"], "name": s["name"], "kind": s["kind"], "use": s.get("use"),
                 "design": s.get("design"), "design_type": s.get("design_type"), "secured": bool(s.get("secured")),
                 "provisional": bool(s.get("provisional")), "fixed": bool(s.get("fixed")), "note": s.get("note"),
+                "interior": bool(s.get("interior")),
                 "polygon": r1(s["polygon"], 2), "centre": r1([s["centre"]], 1)[0], "cell": s["cell"], "tile": s["tile"],
                 "region": s["region"], "walk": s.get("walk_from_home_m"), "facing": s.get("facing_deg"),
                 "entrances": r1(s.get("entrances", [])[:4], 2),
@@ -336,6 +337,7 @@ function draw() {
   }
   if (on.slots && m < 4) for (const s of D.nbh.slots) {
     const res = s.secured;
+    if (s.interior) { fill(s.polygon, on.reserved ? "rgba(255,190,110,.45)" : "rgba(236,226,200,.55)", "rgba(180,140,90,.8)", 0.8); continue; }
     fill(s.polygon, res ? (on.reserved ? "rgba(255,150,40,.75)" : "rgba(245,235,215,.85)") : KIND[s.kind] || "#ccc", res ? "#e08a2a" : "rgba(40,30,20,.7)", res ? 2 : 0.8);
     if (m < 0.35) label(s.id.slice(4).replace(/^0+/, ""), sx(s.centre[0]), sy(s.centre[1]), 10, "#222", false, "rgba(255,255,255,.8)");
     if (m < 1.2 && (res || s.fixed)) label(res ? D.nbh.placeholder.replace("{name}", s.name) : s.name, sx(s.centre[0]), sy(s.centre[1]), 11, "#fff", true);

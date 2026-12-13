@@ -1,0 +1,80 @@
+{
+  "_about": "Planning model for what one frame draws on a Low phone (WORLD_ARCHITECTURE.md budgets). Triangle counts are read from each design type's measured model_stats.json (the heaviest finished variant of the type), never typed here. Stand-ins are made once per design type and swapped in place of every copy of that type (WORLD-001/002). Estimates, to be measured at G5/M8.",
+  "budget_tier": "Low phone",
+  "frame_triangles": 150000,
+  "frame_draw_calls": 150,
+  "share_for_buildings": {
+    "_about": "How the 150k frame is split (assumption): buildings get what is left after terrain and roads, vegetation and props, people and cars, and the first-person view.",
+    "terrain_roads": 25000,
+    "vegetation_props": 20000,
+    "people_vehicles": 25000,
+    "first_person_and_effects": 10000
+  },
+  "lod": {
+    "_about": "Per design type, one optimised chain made once and swapped in place for every copy (WORLD-001/002): LOD0 = the measured exterior, LOD1 and LOD2 = per-type targets below, then the stand-in. Interiors stream separately and only near their entrance.",
+    "bands_m": [12, 60, 150],
+    "interiors_loaded_at_once": 2,
+    "interior_load_radius_m": 25,
+    "view_wedge_deg": 100,
+    "search_step_m": 8,
+    "headings": 36,
+    "occluded_draws": "stand_in"
+  },
+  "lod_targets": {
+    "_about": "Triangles per copy for LOD1 (facade relief, details as texture, shutters and AC units as cards) and LOD2 (massing with window bays in texture). Proposals; each type's optimised version must meet them.",
+    "design.D_ShopHouse": [1500, 350],
+    "design.B_TwoBedHouse": [1500, 350],
+    "design.C_RowHouses": [2500, 600],
+    "design.E_ArcadeBlock": [2500, 600],
+    "design.F_PolKhadki": [2500, 600],
+    "design.G_MillChawl": [3000, 700],
+    "design.KesarBungalow": [2000, 500],
+    "design.KesarCrimeDataStation": [3000, 700],
+    "placeholder": [300, 80]
+  },
+  "low_tier": {
+    "_about": "The Low-phone version of each design type (WORLD-002: the optimised version swapped in place): its LOD0 exterior and its interior must meet these, one interior is loaded at a time, and beyond block_massing_beyond_m a tile's stand-ins are merged into one block massing per row. Targets, to be met by each type's optimisation pass.",
+    "lod0_exterior": {
+      "design.D_ShopHouse": 4000, "design.B_TwoBedHouse": 4000, "design.C_RowHouses": 6000, "design.E_ArcadeBlock": 6000,
+      "design.F_PolKhadki": 5000, "design.G_MillChawl": 7000, "design.KesarBungalow": 4000, "design.KesarCrimeDataStation": 5000
+    },
+    "interior_max": 15000,
+    "interiors_loaded_at_once": 1,
+    "block_massing_beyond_m": 300,
+    "block_massing_per_building": 15
+  },
+  "sources": {
+    "_about": "Globs under BuildingApproval/ for each design type's finished variants; exterior = collections in exterior_collections, interior = the rest.",
+    "design.D_ShopHouse": "KesarFinishPass_v1/*/D_*/REPORTS/model_stats.json",
+    "design.B_TwoBedHouse": "KesarFinishPass_v1/HOMES/B_*/REPORTS/model_stats.json",
+    "design.C_RowHouses": "KesarFinishPass_v1/HOMES/C_*/REPORTS/model_stats.json",
+    "design.E_ArcadeBlock": "KesarFinishPass_v1/HOMES/E_*/REPORTS/model_stats.json",
+    "design.F_PolKhadki": "KesarFinishPass_v1/HOMES/F_*/REPORTS/model_stats.json",
+    "design.G_MillChawl": "KesarFinishPass_v1/HOMES/G_*/REPORTS/model_stats.json",
+    "design.KesarBungalow": "KesarBungalow_v7_baseline/REPORTS/model_stats.json",
+    "design.KesarCrimeDataStation": "KesarCrimeDataStation_v1/REPORTS/model_stats.json"
+  },
+  "exterior_collections": ["01_Site", "02_Foundation", "03_Exterior_Walls", "05_Doors", "06_Windows", "07_Roof", "07_Roof_Equipment", "11_Gates_and_Fencing", "12_Garden", "13_Utilities"],
+  "stand_in": {
+    "_about": "Triangles of each type's stand-in: its footprint massing with parapet, stair head and water tank (party walls dropped in terraces), faces carrying one baked 256 px facade atlas (ASSET_OPTIMIZATION.md 'distant buildings 128-256'). A tile's stand-ins merge into one mesh per atlas.",
+    "design.D_ShopHouse": 60,
+    "design.B_TwoBedHouse": 60,
+    "design.C_RowHouses": 100,
+    "design.E_ArcadeBlock": 100,
+    "design.F_PolKhadki": 140,
+    "design.G_MillChawl": 160,
+    "design.KesarBungalow": 100,
+    "design.KesarCrimeDataStation": 140,
+    "placeholder_near": 300,
+    "placeholder_far": 30
+  },
+  "interior_density_options": {
+    "_about": "What the reserved block-interior plots could become later; none is chosen. Each fills the same slots, so no road or plot moves.",
+    "courts": {"name": "Courts and gardens", "built_share": 0.0, "type": null, "per_plot_near": 300, "per_plot_far": 30,
+               "what": "every interior plot stays open: courtyards, kitchen gardens, trees, a low wall (instanced vegetation)"},
+    "half": {"name": "Half built", "built_share": 0.5, "type": "design.B_TwoBedHouse", "per_plot_near": 300, "per_plot_far": 30,
+             "what": "every other plot gets a back house (B type), the rest stay courts"},
+    "dense": {"name": "Old-city dense", "built_share": 1.0, "type": "design.B_TwoBedHouse", "per_plot_near": 0, "per_plot_far": 0,
+              "what": "every interior plot built (B type); the galis are the only open space"}
+  }
+}

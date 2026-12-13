@@ -59,7 +59,8 @@
       {"key": "design.none.ruin", "kind": "ruin", "name": "Ruin"},
       {"key": "design.none.parking", "kind": "parking", "name": "Parking and auto stand"},
       {"key": "design.none.utility", "kind": "utility", "name": "Water ATM and public toilet"},
-      {"key": "design.none.development", "kind": "development", "name": "Development plot"}
+      {"key": "design.none.development", "kind": "development", "name": "Development plot"},
+      {"key": "design.none.infill", "kind": "infill", "name": "Block interior plot"}
     ]
   }
 }

@@ -32,7 +32,7 @@ namespace FPSKit.EditorTools
     /// at the neighbourhood's level, 8 m samples), <c>surface</c> (ground colour by district and street), <c>massing</c>
     /// (every slot as a block of its design's height, or a placeholder slab and post when reserved, WORLD-004).
     /// </summary>
-    public static class WorldGen
+    public static partial class WorldGen
     {
         // ================================================================== stages
 
@@ -66,13 +66,16 @@ namespace FPSKit.EditorTools
         public sealed class Context
         {
             public readonly WorldGenMap.Map Map;
+            /// <summary>G2 terrain source (the approved M4 heights, river and ghats; read-only, thread-safe).</summary>
+            public readonly WorldGenTerrain.Source Terrain;
             public readonly Dictionary<Cell, List<WorldGenMap.Slot>> SlotsByCell = new Dictionary<Cell, List<WorldGenMap.Slot>>();
             public readonly Dictionary<Cell, List<WorldGenMap.District>> DistrictsByCell = new Dictionary<Cell, List<WorldGenMap.District>>();
             public readonly Dictionary<Cell, List<WorldGenMap.Road>> StreetsByCell = new Dictionary<Cell, List<WorldGenMap.Road>>();
 
-            public Context(WorldGenMap.Map map, IEnumerable<Cell> cells)
+            public Context(WorldGenMap.Map map, IEnumerable<Cell> cells, WorldGenTerrain.Source terrain = null)
             {
                 Map = map;
+                Terrain = terrain ?? WorldGenTerrain.Source.LoadDefault();
                 foreach (var c in cells)
                 {
                     var (x0, z0, x1, z1) = c.Bounds;
@@ -110,22 +113,48 @@ namespace FPSKit.EditorTools
         public static string Sha(byte[] b) { using (var h = SHA256.Create()) return Hex(h.ComputeHash(b)); }
         static string Hex(byte[] b) { var sb = new StringBuilder(b.Length * 2); foreach (var x in b) sb.Append(x.ToString("x2")); return sb.ToString(); }
 
-        /// <summary>The G1 stages, in dependency order.</summary>
-        public static IStage[] Stages => new IStage[] { new HeightStage(), new SurfaceStage(), new MassingStage() };
+        /// <summary>The stages, in dependency order (G2: the terrain replaces G1's flat ground; water added).</summary>
+        public static IStage[] Stages => new IStage[] { new HeightStage(), new SurfaceStage(), new WaterStage(), new MassingStage() };
 
-        /// <summary>Flat ground for G1 (G2 replaces it with the real terrain): 17 x 17 samples at 8 m, at the neighbourhood's level.</summary>
+        /// <summary>G2 terrain heights: 17 x 17 samples at 8 m from <see cref="WorldGenTerrain.Source.HeightAt"/> (the
+        /// approved M4 ground, river channel, banks and ghats refined to 8 m). Each sample is a pure function of its
+        /// basin position, so two cells compute identical values on their shared edge: seams are exact by construction.
+        /// Inputs are only the source data that can reach this cell (localised regeneration).</summary>
         public sealed class HeightStage : IStage
         {
             public const int N = 17;
             public string Id => "height";
-            public int Version => 1;
+            public int Version => 2;
             public string[] Upstream => Array.Empty<string>();
-            public byte[] Inputs(Context ctx, Cell c) => new Bytes().D(ctx.Map.neighbourhood.ground).Done();
+            public byte[] Inputs(Context ctx, Cell c)
+            {
+                var (x0, z0, x1, z1) = c.Bounds;
+                var b = new Bytes();
+                ctx.Terrain.AppendInputs(b, x0, z0, x1, z1);
+                return b.Done();
+            }
             public byte[] Generate(Context ctx, Cell c, Func<string, byte[]> up)
             {
-                var b = new Bytes().S("height").I(1).I(c.I).I(c.J).I(N);
-                for (int k = 0; k < N * N; k++) b.F((float)ctx.Map.neighbourhood.ground);
+                var (x0, z0, _, _) = c.Bounds;
+                double step = WorldGrid.CellM / (double)(N - 1);
+                var b = new Bytes().S("height").I(2).I(c.I).I(c.J).I(N);
+                for (int j = 0; j < N; j++)
+                    for (int i = 0; i < N; i++)
+                        b.F((float)ctx.Terrain.HeightAt(x0 + i * step, z0 + j * step));
                 return b.Done();
+            }
+
+            /// <summary>The 17 x 17 heights of a height output, row by row (z, then x).</summary>
+            public static float[] Read(byte[] heightOut)
+            {
+                using (var r = new BinaryReader(new MemoryStream(heightOut)))
+                {
+                    r.ReadString(); r.ReadInt32(); r.ReadInt32(); r.ReadInt32();
+                    int n = r.ReadInt32();
+                    var h = new float[n * n];
+                    for (int k = 0; k < h.Length; k++) h[k] = r.ReadSingle();
+                    return h;
+                }
             }
 
             public static float Sample(byte[] heightOut, Cell c, double x, double z)
@@ -147,12 +176,14 @@ namespace FPSKit.EditorTools
             }
         }
 
-        /// <summary>Ground colour per 32 m vertex: the district under it (later districts win), darker on a street.</summary>
+        /// <summary>The ground mesh of a cell at 8 m (17 x 17 vertices on the height samples), coloured per vertex: the
+        /// district under it (later districts win), darker on a street, stone on a ghat, mud below the water line.
+        /// This is the mesh-chunk ground (option B); option A (Unity Terrain) takes its heights and colours.</summary>
         public sealed class SurfaceStage : IStage
         {
-            const int N = 5;
+            const int N = HeightStage.N;
             public string Id => "surface";
-            public int Version => 1;
+            public int Version => 2;
             public string[] Upstream => new[] { "height" };
 
             public byte[] Inputs(Context ctx, Cell c)
@@ -161,12 +192,16 @@ namespace FPSKit.EditorTools
                 foreach (var d in ctx.Districts(c)) b.S(d.id).S(d.style).S(d.use).Ds(d.poly);
                 b.S("|");
                 foreach (var r in ctx.Streets(c)) b.S(r.id).S(r.cls).Ds(r.poly);
+                b.S("|");
+                var (x0, z0, x1, z1) = c.Bounds;
+                ctx.Terrain.AppendWaterInputs(b, x0, z0, x1, z1, 8);
+                ctx.Terrain.AppendGhatInputs(b, x0, z0, x1, z1);
                 return b.Done();
             }
 
             public byte[] Generate(Context ctx, Cell c, Func<string, byte[]> up)
             {
-                var hOut = up("height");
+                var hs = HeightStage.Read(up("height"));
                 var (x0, z0, _, _) = c.Bounds;
                 var verts = new List<Vector3>(); var cols = new List<Color32>(); var tris = new List<int>();
                 double step = WorldGrid.CellM / (double)(N - 1);
@@ -174,8 +209,9 @@ namespace FPSKit.EditorTools
                     for (int i = 0; i < N; i++)
                     {
                         double x = x0 + i * step, z = z0 + j * step;
-                        verts.Add(new Vector3((float)x, HeightStage.Sample(hOut, c, x, z), (float)z));
-                        cols.Add(ColourAt(ctx, c, x, z));
+                        float y = hs[j * N + i];   // the grid value itself: identical on a shared edge
+                        verts.Add(new Vector3((float)x, y, (float)z));
+                        cols.Add(ColourAt(ctx, c, x, z, y));
                     }
                 for (int j = 0; j < N - 1; j++)
                     for (int i = 0; i < N - 1; i++)
@@ -186,13 +222,16 @@ namespace FPSKit.EditorTools
                 return MeshBytes.Write("surface", c, verts, cols, tris, new List<MeshBytes.Element>());
             }
 
-            static Color32 ColourAt(Context ctx, Cell c, double x, double z)
+            static Color32 ColourAt(Context ctx, Cell c, double x, double z, float y)
             {
                 Color32 col = new Color32(196, 178, 146, 255);
                 foreach (var d in ctx.Districts(c))
                     if (WorldGenMap.PointInPoly(x, z, d.poly)) col = StyleColour(d.style);
                 foreach (var r in ctx.Streets(c))
                     if (WorldGenMap.PointInPoly(x, z, r.poly)) col = new Color32(96, 94, 92, 255);
+                if (ctx.Terrain.InGhat(x, z)) col = new Color32(168, 150, 120, 255);
+                double lv = ctx.Terrain.WaterLevelAt(x, z, 8);
+                if (!double.IsNaN(lv) && y < lv - 0.05) col = new Color32(110, 96, 74, 255);
                 return col;
             }
 
@@ -446,6 +485,8 @@ namespace FPSKit.EditorTools
             public Store Store;
             public WorldGenMap.Map Map;
             public WorldGenMap.Frozen Frozen;
+            /// <summary>G2 terrain source; null = the approved export (WorldPlan/export/g2_terrain.json).</summary>
+            public WorldGenTerrain.Source Terrain;
             public List<Cell> Cells;
             public int Workers = 1;
             public int MaxAttempts = 3;
@@ -497,7 +538,7 @@ namespace FPSKit.EditorTools
                 return rep;
             }
             RecoverPublish(o.Store, rep.notes);
-            var ctx = new Context(o.Map, o.Cells);
+            var ctx = new Context(o.Map, o.Cells, o.Terrain);
             var regions = o.Cells.Select(c => c.Region).Distinct().OrderBy(r => r, StringComparer.Ordinal).ToList();
             var manifests = regions.ToDictionary(r => r, r => o.Store.LoadManifest(r, rep.notes));
             int completed = 0;

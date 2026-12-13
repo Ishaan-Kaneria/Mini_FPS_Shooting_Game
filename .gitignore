@@ -254,3 +254,6 @@ Tools/Cloud/cloud.local.conf
 # G1.4 generated tiles of the first neighbourhood (FPSKitWorldGenTiles; regenerable from WorldPlan/export)
 /Assets/FPSKit_Generated/WorldG1/
 /Assets/FPSKit_Generated/WorldG1.meta
+# G2 generated terrain (both approaches) of the first neighbourhood (FPSKitWorldGenG2; regenerable from WorldPlan/export)
+/Assets/FPSKit_Generated/WorldG2/
+/Assets/FPSKit_Generated/WorldG2.meta

@@ -11,8 +11,14 @@ Updated 2026-12-13. Keep under about 60 lines; history goes in git and `DECISION
 - **G1 closed 2026-12-13 as functionally complete** (his option 2). The G1.4 walk was CPU-only: 0 frames rendered and 3
   heat-guard freezes (`G1_REPORT.md`). Graphical and streaming performance are **unverified**, carried to the G2 player
   benchmark and G4. No laptop Unity, Blender or benchmark runs without his approval.
-- **G2 (authorised 2026-12-13): in progress.** Terrain, water, ghats, seams, horizon, A/B terrain evaluation, previews.
-  Stop after G2.
+- **G2 done and verified on the Studio 2026-12-13; stopped before G3** (`G2_REPORT.md`): 8 m terrain, river, banks,
+  ghats, water, horizon for the 3 x 3 tiles; 26/26 checks (seams 0 mm, max slope 22.9 deg, ids stable, incremental,
+  crash recovery, floating origin, Qila/Spire 100%). A vs B measured on CPU; **B (mesh chunks) provisional**, his choice
+  after the graphical test. Previews: `Build/WorldGen/g2/index.html`. Regenerate: `FPSKitBatch.VerifyWorldGenG2` (Studio).
+- **Waiting on Ishaan:** terrain approach (A/B); the laptop graphics benchmark (`Tools/g2-bench.sh`, prepared, needs his
+  approval per run; player from `FPSKitBatch.BuildG2Bench`, job 20261213-095029-check); Save v2
+  (`Docs/proposals/SAVE_V2_PROPOSAL.md`, before G3b); the sync-exclusion change (`Docs/proposals/SYNC_EXCLUSION_PROPOSAL.md`,
+  Tools/Cloud unchanged until approved); G3 start.
 - `Assets/Scripts/Editor/FPSKitBuildingTypes.cs.meta` committed with the Studio's original GUID `47219b19…`, checked
   identical to the preserved Studio copy and unique (his instruction, 2026-12-13).
 - **For the Kesar building / inspection sessions:**

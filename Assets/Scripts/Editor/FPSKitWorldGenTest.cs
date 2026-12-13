@@ -153,12 +153,13 @@ namespace FPSKit.EditorTools
             _frozen = WorldGenMap.LoadFrozen();
             var cells = WorldGen.NeighbourhoodArea(map);
             var regions = cells.Select(c => c.Region).Distinct().OrderBy(r => r).ToList();
+            int S = WorldGen.Stages.Length * cells.Count;   // cell-stage outputs in the area (G1: 3 x 64; G2: 4 x 64)
             Check("G1.2 test area: 8 x 8 cells across storage regions", cells.Count == 64 && regions.Count >= 2, $"{cells.Count} cells, regions {string.Join(" ", regions)}");
 
             // ---- 1. identical inputs -> identical results; and a second run regenerates nothing
             var a = Opt(TestRoot("a"), map, cells, 1);
             var ra = WorldGen.Run(a);
-            Check("G1.2 a clean run generates and publishes every cell stage", ra.ok && ra.generated == 64 * 3 && ra.published == regions.Count,
+            Check("G1.2 a clean run generates and publishes every cell stage", ra.ok && ra.generated == S && ra.published == regions.Count,
                   $"generated {ra.generated}, published {ra.published}, {ra.wallMs:F0} ms; {string.Join("; ", ra.notes.Take(3))}");
             var hashA = OutputHashes(a);
             var idsA = GeneratedIds(a);
@@ -170,7 +171,7 @@ namespace FPSKit.EditorTools
             Check("2. every slot of the area is generated under its stable id", idsA.Count == slotsInArea && map.slots.Where(InArea).All(s => idsA.ContainsKey(s.id)),
                   $"{idsA.Count} ids generated, {slotsInArea} slots in the area");
             var ra2 = WorldGen.Run(a);
-            Check("1. a rerun with identical inputs regenerates nothing and changes nothing", ra2.ok && ra2.generated == 0 && ra2.skipped == 192 && ra2.outputHash == ra.outputHash,
+            Check("1. a rerun with identical inputs regenerates nothing and changes nothing", ra2.ok && ra2.generated == 0 && ra2.skipped == S && ra2.outputHash == ra.outputHash,
                   $"generated {ra2.generated}, skipped {ra2.skipped}");
             foreach (int w in new[] { 2, 4 })
             {
@@ -204,7 +205,7 @@ namespace FPSKit.EditorTools
                   $"{target.id} {target.key} storeys +1: regenerated {string.Join(", ", r3.regenerated)}; changed {string.Join(", ", changed3)}");
             var ids3 = GeneratedIds(o3);
             Check("5. unchanged placements keep their stable ids and cells", Diff(idsA, ids3).Count == 0, $"{ids3.Count} ids compared");
-            Check("10. a local edit does not rebuild the world", r3.generated == 1 && r3.skipped == 191, $"{r3.generated} of 192 cell stages regenerated");
+            Check("10. a local edit does not rebuild the world", r3.generated == 1 && r3.skipped == S - 1, $"{r3.generated} of {S} cell stages regenerated");
 
             // ---- 4. edit one district: only cells it touches regenerate their surface; no building changes
             var m4 = WorldGenMap.Clone(m3);
@@ -221,7 +222,7 @@ namespace FPSKit.EditorTools
             Check("4. editing one district regenerates only the cells it covers, and no building",
                   r4.ok && changed4.All(k => touched.Contains(k)) && r4.regenerated.All(k => touched.Contains(k)) && !changed4.Any(k => k.StartsWith("massing")),
                   $"{dist.id} {dist.key} style changed: {r4.regenerated.Count} regenerated (it covers {touched.Count} cells); changed {changed4.Count}");
-            Check("10. a district edit regenerates only its own cells", r4.generated == touched.Count && touched.Count < 64, $"{r4.generated} of 192 cell stages");
+            Check("10. a district edit regenerates only its own cells", r4.generated == touched.Count && touched.Count < 64, $"{r4.generated} of {S} cell stages");
 
             // ---- 7. saved state on occupied slots survives regeneration (resolved against the published output)
             var pubIds = new HashSet<string>(regions.SelectMany(r => WorldGen.PublishedIds(o4.Store, r)));
@@ -280,7 +281,7 @@ namespace FPSKit.EditorTools
             var o9r = Opt(o9.Store.Root, map, cells, 2);
             var r9 = WorldGen.Run(o9r);
             Check("9a a run killed between an output and its checkpoint resumes, and ends identical to a clean run",
-                  crashed && r9.ok && r9.outputHash == cleanHash && r9.skipped >= 69 && r9.generated <= 192 - 69,
+                  crashed && r9.ok && r9.outputHash == cleanHash && r9.skipped >= 69 && r9.generated <= S - 69,
                   $"crashed {crashed}; resume generated {r9.generated}, skipped {r9.skipped}");
 
             // damaged checkpoint: a truncated manifest is kept as .bad and rebuilt from the outputs

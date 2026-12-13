@@ -104,6 +104,77 @@ def export_vectors(base):
     return len(seeds), len(grid_v)
 
 
+G2_TERRAIN = ROOT / "WorldPlan" / "export" / "g2_terrain.json"
+
+
+def export_g2(R, base):
+    """G2 terrain source: the approved M4 height field (32 m, graded and slope-capped so that its bilinear surface never
+    exceeds 26 degrees) over a window covering the first neighbourhood and both skyline landmarks; the Vara's centreline,
+    water levels and half widths (the same path M4 carved); the ghats; the roads crossing the 3 x 3 tiles with their
+    structures; M4's retaining-wall cells in the window; the 128 m basin for the horizon. Unity refines it to 8 m
+    without adding geography (Docs/G2_PLAN.md)."""
+    import numpy as np
+    H = np.load(C.OUT / "derived" / "height_32m.npy").astype(np.float64)
+    Wt = np.load(C.OUT / "derived" / "water_32m.npy").astype(np.float64)
+    cfg = C.load("config.json")
+    o, st = base["grid"]["origin_m"], 32
+    N = R["neighbourhood"]
+    nx0, nz0, S = N["origin"][0], N["origin"][1], N["size_m"]
+    sky = R["kesar"]["skyline"]
+    xs = [nx0, nx0 + S] + [p[0] for L in sky for p in L["polygon"]]
+    zs = [nz0, nz0 + S] + [p[1] for L in sky for p in L["polygon"]]
+    i0 = int((min(xs) - 512 - o) // st); i1 = int((max(xs) + 512 - o) // st) + 1
+    j0 = int((min(zs) - 512 - o) // st); j1 = int((max(zs) + 512 - o) // st) + 1
+    win = H[j0:j1 + 1, i0:i1 + 1]
+    box = (nx0 - 1500, nz0 - 1500, nx0 + S + 1500, nz0 + S + 1500)
+    rivers = []
+    for rv in R["rivers"]:
+        P = rv["points"]
+        keep = [k for k, p in enumerate(P) if box[0] <= p[0] <= box[2] and box[1] <= p[1] <= box[3]]
+        if not keep:
+            continue
+        a, b = max(0, keep[0] - 2), min(len(P), keep[-1] + 3)
+        rivers.append({"id": rv["id"], "key": rv["key"], "name": rv["name"], "pts": flat(P[a:b]),
+                       "levels": [round(float(v), 3) for v in rv["levels"][a:b]],
+                       "halfWidths": [round(float(v), 3) for v in rv["half_widths"][a:b]]})
+    roads = []
+    for r in R["roads"]:
+        P = r["points"]
+        if any(nx0 - 64 <= p[0] <= nx0 + S + 64 and nz0 - 64 <= p[1] <= nz0 + S + 64 for p in P):
+            roads.append({"id": r["id"], "key": r["key"], "cls": r["class"], "pts": flat(P),
+                          "bridges": [v for s_ in r.get("structures", []) for v in (s_["from"] + s_["to"])]})
+    ghats = [{"id": s["id"], "key": s["key"], "name": s.get("name", ""), "waterLevel": float(s["water_level_m"]),
+              "datum": float(s["ground_m"]), "poly": flat(s["polygon"])}
+             for s in N["slots"] if s.get("placeholder") == "ghat" and s.get("water_level_m") is not None]
+    walls = []
+    for chk in R["validation"]["checks"]:
+        if chk["id"] == "V02":
+            for d_ in chk.get("details", []):
+                if d_.startswith("retaining wall at ("):
+                    x, z = (float(v) for v in d_[len("retaining wall at ("):-1].split(","))
+                    walls += [x, z]
+    b128 = H[::4, ::4]
+    w128 = Wt[::4, ::4]
+    data = {
+        "_about": "G2 terrain source from the approved M4 baseline (wm_export.py); never edited by hand.",
+        "version": 1, "tag": base["tag"], "commit": base["commit"],
+        "params": {"sampleM": cfg["terrain"]["final_sample_m"], "maxSlopeDeg": cfg["terrain"]["max_slope_deg"],
+                   "bankFreeboardM": cfg["terrain"]["river_bank_freeboard_m"], "leveeGrade": cfg["terrain"]["levee_grade"],
+                   "ghatDepthM": 26.0, "ghatWaterStepM": 0.3, "eyeM": 1.7},
+        "grades": {k: v for k, v in cfg["grades"].items() if not k.startswith("_") and isinstance(v, (int, float))},
+        "base": {"x0": o + i0 * st, "z0": o + j0 * st, "step": st, "nx": win.shape[1], "nz": win.shape[0],
+                 "h": [round(float(v), 3) for v in win.ravel()]},
+        "basin": {"x0": o, "z0": o, "step": 128, "nx": b128.shape[1], "nz": b128.shape[0],
+                  "h": [round(float(v), 2) for v in b128.ravel()],
+                  "water": [round(float(v), 2) if np.isfinite(v) else -9999.0 for v in w128.ravel()]},
+        "rivers": rivers, "roads": roads, "ghats": ghats, "walls": walls,
+        "landmarks": [{"id": L["id"], "key": L["key"], "name": L["name"], "x": L["at"][0], "z": L["at"][1],
+                       "ground": L["ground_m"], "height": float(L["height_m"])} for L in sky],
+    }
+    write_json(G2_TERRAIN, data)
+    return data
+
+
 def main():
     base = wm_baseline.load_baseline()
     R = json.loads((C.OUT / "derived" / "world_resolved.json").read_text())
@@ -113,10 +184,13 @@ def main():
     d = export_map(R, base)
     export_frozen(base, d)
     ns, ng = export_vectors(base)
-    for p in (EXPORT, FROZEN, VECTORS):
+    g2 = export_g2(R, base)
+    for p in (EXPORT, FROZEN, VECTORS, G2_TERRAIN):
         print(f"wrote {p.relative_to(ROOT)} ({p.stat().st_size / 1024:.0f} KB, sha256 {wm_baseline.sha256(p)[:16]})")
     print(f"slots {len(d['slots'])}, districts {len(d['districts'])}, roads {len(d['roads'])}, points {len(d['points'])}; "
-          f"seed vectors {ns}, grid vectors {ng}")
+          f"seed vectors {ns}, grid vectors {ng}; g2 base {g2['base']['nx']}x{g2['base']['nz']} at 32 m, "
+          f"basin {g2['basin']['nx']}x{g2['basin']['nz']} at 128 m, rivers {len(g2['rivers'])}, roads {len(g2['roads'])}, "
+          f"ghats {len(g2['ghats'])}, wall cells {len(g2['walls']) // 2}")
 
 
 if __name__ == "__main__":

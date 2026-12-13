@@ -1,0 +1,46 @@
+#!/usr/bin/env python3
+"""Analyses one G2 benchmark run (Tools/g2-bench.sh output folder): frame-time statistics with the heat guard's freeze
+windows cut out, the interruptions reported separately, and an INVALID verdict when nothing was rendered.
+Usage: python3 Tools/g2-bench-analyse.py Build/G2Bench/<run>"""
+import json, os, sys
+
+d = sys.argv[1]
+b = json.load(open(os.path.join(d, "bench.json")))
+fr = []
+for line in open(os.path.join(d, "freezes.txt")) if os.path.exists(os.path.join(d, "freezes.txt")) else []:
+    k, t = line.split()[:2]
+    if k == "freeze": fr.append([float(t), None])
+    elif k == "resume" and fr and fr[-1][1] is None: fr[-1][1] = float(t)
+fr = [(a, z if z is not None else 1e18) for a, z in fr]
+off = b["startWallUnixS"] - b["startRealtime"]
+ms, ends = b["frameMs"], b["frameEnd"]
+keep, cut = [], []
+for m, e in zip(ms, ends):
+    w_end = e + off; w_start = w_end - m / 1000.0
+    (cut if any(a - 2.5 < w_end and w_start < z + 0.5 for a, z in fr) else keep).append(m)   # 2 s poll + margin
+
+
+def stats(v):
+    if not v: return {}
+    s = sorted(v); P = lambda q: s[min(len(s) - 1, int(q * (len(s) - 1)))]
+    return {"frames": len(s), "meanMs": sum(s) / len(s), "medianMs": P(.5), "p95Ms": P(.95), "p99Ms": P(.99), "maxMs": s[-1],
+            "fps": 1000 * len(s) / sum(s), "over33ms": sum(x > 33.4 for x in s), "over100ms": sum(x > 100 for x in s)}
+
+
+res = {"status": b["status"], "cap": b["cap"], "workload": b["workload"], "streaming": b["streaming"], "gpu": b["gpu"], "api": b["api"],
+       "scene": b["scene"], "framesRendered": b["framesRendered"], "screen": f'{b["screenW"]}x{b["screenH"]}',
+       "excludingFreezes": stats(keep), "allFrames": stats(ms),
+       "thermal": {"freezes": len(fr), "frozenSeconds": sum(min(z, 1e12) - a for a, z in fr if z < 1e17), "framesCut": len(cut)},
+       "memory": {"peakAllocatedMB": b["peakAllocatedBytes"] / 1048576, "peakReservedMB": b["peakReservedBytes"] / 1048576,
+                  "peakGraphicsDriverMB": b["peakGraphicsDriverBytes"] / 1048576}}
+json.dump(res, open(os.path.join(d, "analysis.json"), "w"), indent=1)
+v = "INVALID (no rendered frames)" if b["framesRendered"] == 0 else b["status"]
+e = res["excludingFreezes"]
+print(f"G2 benchmark {res['scene']}: {v}; {res['workload']}; cap {res['cap']}; streaming {res['streaming']}; {res['gpu']} ({res['api']}) {res['screen']}")
+if e:
+    print(f"  excluding heat freezes: {e['frames']} frames, {e['fps']:.1f} fps, mean {e['meanMs']:.2f} ms, median {e['medianMs']:.2f}, P95 {e['p95Ms']:.2f}, "
+          f"P99 {e['p99Ms']:.2f}, longest {e['maxMs']:.1f} ms, >33 ms {e['over33ms']}, >100 ms {e['over100ms']}")
+t = res["thermal"]
+print(f"  thermal interruptions (reported separately): {t['freezes']} freezes, {t['frozenSeconds']:.1f} s frozen, {t['framesCut']} frames cut")
+m = res["memory"]
+print(f"  memory peaks: allocated {m['peakAllocatedMB']:.0f} MB, reserved {m['peakReservedMB']:.0f} MB, graphics driver {m['peakGraphicsDriverMB']:.0f} MB")

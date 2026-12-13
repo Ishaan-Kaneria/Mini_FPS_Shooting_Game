@@ -614,6 +614,29 @@ namespace FPSKit.EditorTools
         /// <summary>G1.4: builds the per-tile meshes of the first neighbourhood from the published generation (FPSKitWorldGenTiles).</summary>
         public static void BuildWorldTiles() => Exit(FPSKitWorldGenTiles.Build());
 
+        /// <summary>G2: terrain + water for the 3 x 3 Kesar tiles, both terrain approaches (A Unity Terrain, B mesh chunks), validation, measurements and preview dumps (FPSKitWorldGenG2).</summary>
+        public static void VerifyWorldGenG2() => Exit(FPSKitWorldGenG2.Verify());
+
+        /// <summary>G2 graphical benchmark player (Linux x86_64) holding both G2 scenes; needs VerifyWorldGenG2 earlier in
+        /// the same job (the scenes are git-ignored output). -fpskitOut dir. Built on the Studio; run on the laptop only
+        /// with Ishaan's approval, through Tools/g2-bench.sh.</summary>
+        public static void BuildG2Bench()
+        {
+            var scenes = new[] { FPSKitWorldGenG2.SceneB, FPSKitWorldGenG2.SceneA };
+            var missing = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Where(scenes, x => !File.Exists(x)));
+            if (missing.Length > 0) { Debug.LogError("[G2Bench] missing " + string.Join(", ", missing) + ": run FPSKitBatch.VerifyWorldGenG2 first in the same job"); Exit(1); return; }
+            string dir = ReadArg("-fpskitOut") ?? "Build/G2Bench";
+            Directory.CreateDirectory(dir);
+            var report = UnityEditor.BuildPipeline.BuildPlayer(new UnityEditor.BuildPlayerOptions
+            {
+                scenes = scenes, locationPathName = Path.Combine(dir, "FPSKitG2Bench.x86_64"),
+                target = UnityEditor.BuildTarget.StandaloneLinux64, targetGroup = UnityEditor.BuildTargetGroup.Standalone, options = UnityEditor.BuildOptions.None,
+            });
+            var sm = report.summary;
+            Debug.Log($"[G2Bench] build {sm.result}: {sm.totalSize / 1048576f:0.0} MB, {sm.totalTime.TotalSeconds:0} s -> {dir}");
+            Exit(sm.result == UnityEditor.Build.Reporting.BuildResult.Succeeded ? 0 : 1);
+        }
+
         /// <summary>G1.4 laptop walk over the generated tiles. ONLY when Ishaan picks the time (graphics, mains, cool laptop).</summary>
         public static void MeasureWorldTiles() => FPSKitWorldGenTiles.MeasureWalk();
 

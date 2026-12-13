@@ -67,6 +67,41 @@ fresh machine never gets it. `Search.settings` (the Search window's UI preferenc
 **Not sent:** `Assets/FPSKit_Generated/Stream/` (git-ignored, about 290 MB; the Studio builds its own with
 `BuildDesertStreamPatch`, and excluded paths are never removed by `--delete`).
 
+### Sync protection (2026-12-13, approved by Ishaan in the G3a authorisation; tested isolated before use)
+
+Why: on 2026-12-13 a sync moved 2,571 Studio-generated files (`BuildingTypes/`, `Inspection/`) and a Studio-only
+`FPSKitBuildingTypes.cs.meta` into `Backups/`, and a later one 160 `WorldG2/` files
+(`Docs/proposals/SYNC_EXCLUSION_PROPOSAL.md`). The laptop also holds stale `Inspection/` and `WorldG1/` copies that a sync
+would have sent over the Studio's newer builds.
+
+- **Protected generated output** (`sync-exclude.txt`, between `PROTECTED-BEGIN` and `PROTECTED-END`):
+  `Assets/FPSKit_Generated/` `BuildingTypes/`, `Inspection/`, `WorldG1/`, `WorldG2/`, `WorldG3a/` and their folder `.meta`s.
+  Excluded, so a sync never removes them from the Studio and never sends a laptop copy over them. Sources still sync:
+  only those folders are matched. Add a new Studio-generated folder here, never a folder a laptop tool writes.
+- **The guard** (in `cloud-sync.sh`): one dry run of exactly the transfer, read before anything is sent (about 2-4 s). It
+  refuses when:
+  - **exit 7, missing `.meta`:** an asset or folder under `Assets/` would be sent without a `.meta`. Unity would invent a
+    GUID on the Studio. When the Studio already has that `.meta`, its GUID is printed: copy it home and commit it.
+  - **exit 8, GUID change:** the sync would change the GUID in a `.meta` the Studio already has.
+  - **exit 9, unexpected removal:** any removal under `Assets/FPSKit_Generated/`, any `.cs.meta`, or more than 50 files
+    (`FPSKIT_SYNC_MAX_DELETES`).
+
+  Each refusal can be overridden for one run, after a look: `FPSKIT_SYNC_ALLOW_MISSING_META=1`,
+  `FPSKIT_SYNC_ALLOW_GUID_CHANGE=1`, `FPSKIT_SYNC_ALLOW_DELETES=1`. A dry run (`--dry-run`) runs the same guard.
+- **Kept:** `--backup` into `Backups/sync-<time>/` (newest 5), `Preserved/`, the LFS-pointer and running-job refusals.
+- **Rollback, one command:** `Tools/Cloud/sync-rollback.sh` turns all of it off: no guard, and the PROTECTED exclusions
+  left out. The transfer is then line for line the pre-protection tooling's (tested). `--on` turns it back on, and
+  `--status` shows which is in force. The switch is the git-ignored file `Tools/Cloud/sync-protection.off`, so no commit is
+  needed. `Tools/Cloud/sync-rollback.sh --restore sync-<time>` puts back on the Studio what that sync moved into
+  `Backups/`. It never overwrites newer files, refuses while a job runs, and keeps the backup.
+- **Test:** `Tools/Cloud/test-sync-protection.sh` (laptop, seconds, no Unity, no network). It works on a scratch project
+  and a scratch "Studio" folder, through a stand-in `ssh` that runs the remote side locally. The real scripts run
+  unchanged, and the pre-protection versions come from git (8bc0d386). 21 checks: the dry run before and after (only the
+  protected folders differ), sources still sync, Studio output survives, stale copies cannot overwrite, the deletion
+  guard and its override, missing `.meta` (including the Studio-GUID hint and folder `.meta`s), GUID preservation,
+  backups and restore, `Preserved/` untouched, rollback equivalence, and back on. Result 2026-12-13: **21/21 passed**.
+  On the real project a local full listing of `Assets/` (11,773 entries) found no asset without a `.meta`.
+
 ## Jobs and safety
 
 - **One Unity job at a time** (flock on `Jobs/unity.lock`); a second start is refused (exit 3) with the running job's id.

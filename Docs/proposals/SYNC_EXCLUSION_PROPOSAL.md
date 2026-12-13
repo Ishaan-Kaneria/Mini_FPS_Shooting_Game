@@ -1,7 +1,9 @@
-# Studio sync exclusions: proposal (2026-12-13, G2) — NOT APPLIED
+# Studio sync exclusions: proposal (2026-12-13, G2) — APPLIED in G3a
 
-Status: **proposal for Ishaan's review. `Tools/Cloud/` has not been changed** (his instruction, 2026-12-13: no change to
-shared cloud tooling until he approves it).
+Status: **approved by Ishaan in the G3a authorisation (subject to isolated testing), implemented and tested 21/21 on a
+scratch project; documented in `Docs/CLOUD_DEVELOPMENT.md` "Sync protection"**, with his additions: GUID preservation,
+stale-copy protection, `WorldG3a/`, and a one-command rollback (`Tools/Cloud/sync-rollback.sh`). `BuildingTypes/` is
+still not git-ignored: that change is his call. The text below is the original proposal, kept for history.
 
 ## What happened
 

@@ -10,6 +10,15 @@
 # those five folders, but moved, not deleted: they and every file overwritten go to ~/FPSKitCloud/Backups/sync-<time>/ (the
 # newest 5 are kept). Everything else on the Studio (Library/, builds, logs, other folders) is never touched. Refuses while a
 # Unity job is running there, or while any file is an unresolved Git LFS pointer. Each run is recorded in Build/Cloud/sync-history.csv.
+#
+# Sync protection (2026-12-13; Docs/CLOUD_DEVELOPMENT.md "Sync protection"), checked on a dry run before anything is sent:
+#   - Studio-generated output folders (sync-exclude.txt, PROTECTED section) are never removed nor overwritten from the laptop;
+#   - refuses when an asset or folder under Assets/ that would be sent has no .meta (Unity would invent a GUID on the Studio),
+#     naming the Studio's GUID when the Studio has that .meta;
+#   - refuses when a sync would change the GUID in a .meta the Studio already has (references there would break);
+#   - refuses unexpected removals: any under Assets/FPSKit_Generated/, any .cs.meta, or more than FPSKIT_SYNC_MAX_DELETES (50).
+# Overrides, one run each: FPSKIT_SYNC_ALLOW_DELETES=1, FPSKIT_SYNC_ALLOW_GUID_CHANGE=1, FPSKIT_SYNC_ALLOW_MISSING_META=1.
+# Tools/Cloud/sync-rollback.sh turns all of it off (exactly the earlier behaviour) and back on.
 . "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 DRY=0; [ "${1:-}" = "--dry-run" ] && DRY=1
 cd "$PROJECT"
@@ -29,21 +38,87 @@ if cloud "[ -f $REMOTE_ROOT/Jobs/current ] && ! flock -n $REMOTE_ROOT/Jobs/unity
 fi
 cloud "mkdir -p $REMOTE_ROOT/Project $REMOTE_ROOT/bin $REMOTE_ROOT/Backups" || exit $?
 
+# Protection off (Tools/Cloud/sync-rollback.sh): the PROTECTED section of the exclusions is left out, no guard runs.
+PROTECT=1; [ -f "$CLOUD_DIR/sync-protection.off" ] && PROTECT=0
+EXCLUDES="$CLOUD_DIR/sync-exclude.txt"
+if [ "$PROTECT" = 0 ]; then
+  EXCLUDES="$(mktemp)"; trap 'rm -f "$EXCLUDES"' EXIT
+  sed '/^# PROTECTED-BEGIN/,/^# PROTECTED-END/d' "$CLOUD_DIR/sync-exclude.txt" > "$EXCLUDES"
+  echo "cloud-sync: sync protection is OFF (Tools/Cloud/sync-protection.off; turn it on with Tools/Cloud/sync-rollback.sh --on)" >&2
+fi
+
 TS="$(date +%Y%m%d-%H%M%S)"
 LIST="$LOCAL_OUT/sync-$TS.txt"
 FLAGS=(-rlt --relative --partial --delete --backup "--backup-dir=$REMOTE_ROOT/Backups/sync-$TS"
-       --exclude-from="$CLOUD_DIR/sync-exclude.txt" --compress --compress-choice=zstd --compress-level=1
+       --exclude-from="$EXCLUDES" --compress --compress-choice=zstd --compress-level=1
        --out-format='%i %l %n' --stats -e "ssh ${SSH_OPTS[*]}")
 [ "$DRY" = 1 ] && FLAGS+=(--dry-run)
 
 t0=$(date +%s)
+EXTRA=(); for f in UserSettings/Search.index; do [ -f "$f" ] && EXTRA+=("$f"); done   # explained below
+
+# ---- the guard: one dry run of exactly this transfer, read before anything is sent
+if [ "$PROTECT" = 1 ]; then
+  PRE="$LOCAL_OUT/sync-$TS.guard.txt"
+  set +e
+  nice -n 10 rsync "${FLAGS[@]}" --dry-run Assets Packages ProjectSettings Tools WorldPlan "${EXTRA[@]}" "$FPSKIT_CLOUD_HOST:$REMOTE_ROOT/Project/" > "$PRE" 2> "$PRE.err"
+  rc=$?
+  set -e
+  if [ "$rc" != 0 ]; then echo "cloud-sync: the guard's dry run failed (exit $rc):" >&2; tail -5 "$PRE.err" >&2; exit "$rc"; fi
+  rm -f "$PRE.err"
+  refuse=0
+  # 1. assets and folders under Assets/ that would be sent without a .meta (hidden and ~ names are ignored by Unity)
+  nometa=$(grep -E '^[<c][fd]' "$PRE" | awk '{print substr($0, index($0, $3))}' | sed 's#/$##' | grep '^Assets/.' | grep -v '\.meta$' |
+           grep -vE '(^|/)\.|~$' | while IFS= read -r p; do [ -e "$p.meta" ] || echo "$p"; done || true)
+  if [ -n "$nometa" ] && [ "${FPSKIT_SYNC_ALLOW_MISSING_META:-0}" != 1 ]; then
+    echo "cloud-sync: REFUSED: $(echo "$nometa" | wc -l) asset(s) or folder(s) would be sent without a .meta (Unity would give them a new GUID there):" >&2
+    echo "$nometa" | head -20 | while IFS= read -r p; do
+      g=$(cloud "grep -m1 '^guid:' $(printf '%q' "$REMOTE_ROOT/Project/$p.meta") 2>/dev/null" 2>/dev/null || true)
+      echo "  $p${g:+   (the Studio has $p.meta, $g: copy it home and commit it)}" >&2
+    done
+    echo "cloud-sync: let Unity write the .meta on the laptop (or copy the Studio's), commit it, sync again. Override once: FPSKIT_SYNC_ALLOW_MISSING_META=1" >&2
+    refuse=7
+  fi
+  # 2. GUID preservation: a .meta the Studio has that this sync would overwrite with a different GUID
+  changed=$(grep -E '^<f' "$PRE" | grep -vE '^<f\+{9}' | awk '{print substr($0, index($0, $3))}' | grep '\.meta$' || true)
+  if [ -n "$changed" ]; then
+    remote=$(printf '%s\n' "$changed" | cloud "cd $(printf '%q' "$REMOTE_ROOT/Project") && while IFS= read -r f; do printf '%s\t%s\n' \"\$f\" \"\$(grep -m1 '^guid:' \"\$f\" 2>/dev/null)\"; done" || true)
+    guid_bad=$(printf '%s\n' "$remote" | while IFS=$'\t' read -r f rg; do
+      [ -n "$f" ] && [ -n "$rg" ] || continue
+      lg=$(grep -m1 '^guid:' "$f" 2>/dev/null || true)
+      [ "$lg" = "$rg" ] || echo "$f: Studio $rg, laptop ${lg:-none}"
+    done)
+    if [ -n "$guid_bad" ] && [ "${FPSKIT_SYNC_ALLOW_GUID_CHANGE:-0}" != 1 ]; then
+      echo "cloud-sync: REFUSED: this sync would change the GUID of $(echo "$guid_bad" | wc -l) .meta file(s) on the Studio (assets there reference the old one):" >&2
+      echo "$guid_bad" | head -20 | sed 's/^/  /' >&2
+      echo "cloud-sync: keep one GUID: copy the Studio's .meta home (or confirm the laptop's is right). Override once: FPSKIT_SYNC_ALLOW_GUID_CHANGE=1" >&2
+      [ "$refuse" = 0 ] && refuse=8   # the first reason found is the exit code
+    fi
+  fi
+  # 3. unexpected removals
+  dels=$(grep '^\*deleting' "$PRE" | sed -E 's/^\*deleting +[0-9]+ //' || true)   # the line is '*deleting <size 0> <path>'
+  ndel=$(printf '%s' "$dels" | grep -c . || true)
+  odd=$(printf '%s\n' "$dels" | grep -E '^Assets/FPSKit_Generated/|\.cs\.meta$' || true)
+  if { [ -n "$odd" ] || [ "$ndel" -gt "${FPSKIT_SYNC_MAX_DELETES:-50}" ]; } && [ "${FPSKIT_SYNC_ALLOW_DELETES:-0}" != 1 ]; then
+    echo "cloud-sync: REFUSED: unexpected removal from the Studio: $ndel file(s)$([ -n "$odd" ] && echo ", $(echo "$odd" | wc -l) of them generated output or script .meta"):" >&2
+    printf '%s\n' "${odd:-$dels}" | head -20 | sed 's/^/  /' >&2
+    echo "cloud-sync: if they are really gone on purpose: FPSKIT_SYNC_ALLOW_DELETES=1 Tools/Cloud/cloud-sync.sh (they still go to Backups/sync-<time>/)" >&2
+    [ "$refuse" = 0 ] && refuse=9
+  fi
+  if [ "$refuse" != 0 ]; then
+    echo "cloud-sync: nothing was sent$([ "$DRY" = 1 ] && echo ' (dry run)'). Guard report: ${PRE#$PROJECT/}" >&2
+    exit "$refuse"
+  fi
+  echo "cloud-sync: guard passed (metas present, GUIDs kept, $ndel removal(s) expected); protected generated folders untouched"
+  [ "$DRY" = 1 ] && rm -f "$PRE"
+fi
+
 set +e
 # Unity Search's default index definition: without it the editor throws in SearchDatabase.GetDefaultSearchDatabase on every
 # start-up, and the play-mode checks count that exception as a failure (2026-12-07). Unity creates it only through the Search onboarding wizard of an interactive editor; batch mode never does, so a fresh
 # machine never gets it (2026-12-07: dozens of batch runs on the Studio, still absent). Search.settings, the window's UI
 # preferences, is not needed and stays home. Index: 287 bytes, relative roots only, no paths or names;
 # the rest of UserSettings/ stays on the laptop.
-EXTRA=(); for f in UserSettings/Search.index; do [ -f "$f" ] && EXTRA+=("$f"); done
 nice -n 10 rsync "${FLAGS[@]}" Assets Packages ProjectSettings Tools WorldPlan "${EXTRA[@]}" "$FPSKIT_CLOUD_HOST:$REMOTE_ROOT/Project/" > "$LIST" 2> "$LIST.err"
 rc=$?
 set -e

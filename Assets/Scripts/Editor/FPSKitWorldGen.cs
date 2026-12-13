@@ -114,7 +114,8 @@ namespace FPSKit.EditorTools
         static string Hex(byte[] b) { var sb = new StringBuilder(b.Length * 2); foreach (var x in b) sb.Append(x.ToString("x2")); return sb.ToString(); }
 
         /// <summary>The stages, in dependency order (G2: the terrain replaces G1's flat ground; water added).</summary>
-        public static IStage[] Stages => new IStage[] { new HeightStage(), new SurfaceStage(), new WaterStage(), new MassingStage() };
+        public static IStage[] Stages => new IStage[] { new HeightStage(), new SurfaceStage(), new WaterStage(), new MassingStage(),
+                                                        new WorldGenStreets.StreetsStage(), new WorldGenStreets.StreetDecoStage() };   // G3a
 
         /// <summary>G2 terrain heights: 17 x 17 samples at 8 m from <see cref="WorldGenTerrain.Source.HeightAt"/> (the
         /// approved M4 ground, river channel, banks and ghats refined to 8 m). Each sample is a pure function of its

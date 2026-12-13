@@ -6,6 +6,38 @@ The keeper moves handled entries to the bottom with the outcome.
 
 ## Open
 
-(none)
+All four from the G3a session (2026-12-13), on Ishaan's instruction ("prepare these three questions for the
+rules-keeper session as proposed rules before G3b"; Save v2 proposal `Docs/proposals/SAVE_V2_PROPOSAL.md` section 8).
+None is decided. Only his provisional preference is recorded; it is not a rule until he approves it through the keeper.
+
+1. **new (proposed): which NPCs persist** (Save v2 Q3).
+   - Proposed rule: "An NPC is persistent (saved by id, never regenerated) when it owns property, is employed,
+     takes part in a mission, or has had a meaningful interaction with a player. Every other NPC is ambient and
+     regenerated from its seed."
+   - His provisional preference (2026-12-13): property owners, employees, mission characters, meaningfully interacted
+     NPCs.
+   - To decide: what counts as "meaningful" (trade, crime, dialogue choice, injury?); whether promotion can ever
+     reverse.
+   - Related: PROTOTYPE-003 (permanent residents later), FAMILY-002 (permanent residence, assigned home), NPC-003
+     (individual identity), NPC-005 (player and NPC are the same kind of record).
+   - Affects: Save v2 `npcs/<region>.json`; G3b household and slot records.
+2. **new (proposed): how long dropped items stay in the world** (Save v2 Q4). Decision pending.
+   - Options: (a) forever (saved per region); (b) N in-game days then removed; (c) forever for valuables, N days
+     for junk; (d) until the region unloads.
+   - Parameter to add: `dropped_item_days` (or none).
+   - Related: ITEM-001 (object categories), ITEM-002/003 (spoilage keeps running on dropped food), HEALTH-008
+     (`accidental_drop_grace`).
+   - Affects: Save v2 `buildings/<region>.json` "item in the world" records and save size.
+3. **new (proposed): characters moving between hosts' worlds** (Save v2 Q5). Decision pending.
+   - Options: (a) a character belongs to one world; (b) the character moves with appearance, skills and
+     relationships but no items or money; (c) it moves with a whitelist of carried items.
+   - To decide: whether money comes too (ECON), and how duplication is prevented (the host's copy decides in the
+     host's world).
+   - Related: NPC-005, PROTOTYPE-003; `MULTIPLAYER.md` authority (only the host writes the world save).
+   - Affects: Save v2 `roster.json` and `characters/`; co-op join flow.
+4. **new (proposed): driving side.** The G3a lane graph needs a direction of travel. Kesar is an Indian-styled city,
+   so G3a uses **left-hand traffic** as a graph parameter (`drivingSide = left`; one switch reverses every lane).
+   - The desert town's existing traffic drives on the right (`TrafficDirector`, FPSKitTownLife); that is unchanged.
+   - Proposed rule: "Vara Basin roads are left-hand traffic." Pending his decision; provisional in G3a.
 
 ## Handled

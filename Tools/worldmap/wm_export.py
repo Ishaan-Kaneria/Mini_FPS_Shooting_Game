@@ -175,6 +175,54 @@ def export_g2(R, base):
     return data
 
 
+G3A_STREETS = ROOT / "WorldPlan" / "export" / "g3a_streets.json"
+
+
+def export_g3a(R, base, g2):
+    """G3a input: the neighbourhood's street network exactly as M4 resolved it (streets, sidewalk widths, crossings,
+    block-interior lanes, chowks, pol gates, open spaces, slot access corridors, routes) plus the trunk roads' bridge
+    spans from the G2 export. Nothing is re-planned here; Unity builds the geometry and the lane graph from this.
+    Interior lanes have no M4 id: their stable key is their kind and end points (unique, checked)."""
+    N = R["neighbourhood"]
+    cfg = json.loads((C.LAYERS / "neighbourhood.json").read_text())
+    streets = []
+    for st in sorted(N["streets"], key=lambda s: s["id"]):
+        streets.append({"id": st["id"], "key": st["key"], "name": st["name"], "cls": st["class"], "width": float(st["width"]),
+                        "pts": flat(st["points"]), "poly": flat(st["polygon"]), "pedestrianPriority": bool(st.get("pedestrian_priority")),
+                        "gatedAt": flat([st["gated_at"]]) if st.get("gated_at") else []})
+    crossings, per = [], {}
+    sid = {st["key"]: st["id"] for st in N["streets"]}
+    for c in sorted(N["crossings"], key=lambda c: (sid[c["street"]], c["at"][0], c["at"][1])):
+        k = per[c["street"]] = per.get(c["street"], 0) + 1
+        crossings.append({"id": f"{sid[c['street']]}:X{k:02d}", "street": sid[c["street"]], "x": c["at"][0], "z": c["at"][1], "kind": c["kind"]})
+    lanes, seen = [], set()
+    for l in N["lanes"]:
+        a_, b_ = l["points"][0], l["points"][-1]
+        key = f"gali.{l['kind'].replace(' ', '-')}@{a_[0]:.0f},{a_[1]:.0f}>{b_[0]:.0f},{b_[1]:.0f}"
+        assert key not in seen, key
+        seen.add(key)
+        lanes.append({"key": key, "kind": l["kind"], "width": float(l["width"]), "pts": flat(l["points"])})
+    lanes.sort(key=lambda l: l["key"])
+    access = [{"slot": s_["id"], "rects": [round(float(v), 3) for r_ in s_["access"] for v in r_]} for s_ in sorted(N["slots"], key=lambda s: s["id"]) if s_.get("access")]
+    data = {
+        "_about": "G3a street network input (Tools/worldmap/wm_export.py, from the approved M4 baseline). Never edited by hand.",
+        "version": 1, "tag": base["tag"], "commit": base["commit"],
+        "origin": {"x": N["origin"][0], "z": N["origin"][1], "size": N["size_m"]},
+        "sidewalks": [{"cls": k, "width": float(v)} for k, v in sorted(cfg["sidewalk_m"].items())],
+        "crossingMaxSpacingM": float(json.loads((C.LAYERS / "config.json").read_text())["neighbourhood"]["crossing_max_spacing_m"]),
+        "streets": streets, "crossings": crossings, "lanes": lanes,
+        "chowks": [{"id": c["id"], "key": c["key"], "x": c["at"][0], "z": c["at"][1], "r": float(c.get("radius_m", 0))} for c in sorted(N["chowks"], key=lambda c: c["id"])],
+        "gates": [{"id": g_["id"], "key": g_["key"], "x": g_["at"][0], "z": g_["at"][1], "street": sid.get(g_.get("street"), "")} for g_ in sorted(N["gates"], key=lambda g: g["id"])],
+        "openSpaces": [{"id": o["id"], "key": o["key"], "name": o["name"], "poly": flat(o["polygon"])} for o in sorted(N["open_spaces"], key=lambda o: o["id"])],
+        "waterEdge": flat(N["water_edge"]),
+        "access": access,
+        "routes": [{"id": r_["id"], "key": r_["key"], "name": r_["name"], "from": r_["from"], "to": r_["to"], "lengthM": float(r_["length_m"])} for r_ in N["routes"] if r_.get("ok")],
+        "trunk": [{"id": r_["id"], "key": r_["key"], "cls": r_["cls"], "pts": r_["pts"], "bridges": r_["bridges"]} for r_ in g2["roads"]],
+    }
+    write_json(G3A_STREETS, data)
+    return data
+
+
 def main():
     base = wm_baseline.load_baseline()
     R = json.loads((C.OUT / "derived" / "world_resolved.json").read_text())
@@ -185,12 +233,14 @@ def main():
     export_frozen(base, d)
     ns, ng = export_vectors(base)
     g2 = export_g2(R, base)
-    for p in (EXPORT, FROZEN, VECTORS, G2_TERRAIN):
+    g3 = export_g3a(R, base, g2)
+    for p in (EXPORT, FROZEN, VECTORS, G2_TERRAIN, G3A_STREETS):
         print(f"wrote {p.relative_to(ROOT)} ({p.stat().st_size / 1024:.0f} KB, sha256 {wm_baseline.sha256(p)[:16]})")
     print(f"slots {len(d['slots'])}, districts {len(d['districts'])}, roads {len(d['roads'])}, points {len(d['points'])}; "
           f"seed vectors {ns}, grid vectors {ng}; g2 base {g2['base']['nx']}x{g2['base']['nz']} at 32 m, "
           f"basin {g2['basin']['nx']}x{g2['basin']['nz']} at 128 m, rivers {len(g2['rivers'])}, roads {len(g2['roads'])}, "
-          f"ghats {len(g2['ghats'])}, wall cells {len(g2['walls']) // 2}")
+          f"ghats {len(g2['ghats'])}, wall cells {len(g2['walls']) // 2}; g3a streets {len(g3['streets'])}, crossings "
+          f"{len(g3['crossings'])}, lanes {len(g3['lanes'])}, chowks {len(g3['chowks'])}, gates {len(g3['gates'])}")
 
 
 if __name__ == "__main__":

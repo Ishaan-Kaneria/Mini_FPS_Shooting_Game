@@ -104,6 +104,36 @@ namespace FPSKit.EditorTools
             public Func<WorldGenStreets.Network> rebuild;                // the same input again
         }
 
+        /// <summary>WORLD-008: on which side of its own direction of travel each lane runs (left of the segment's centreline
+        /// when looking along the lane = left-hand traffic). Lanes on the centreline (single shared lanes) count as centre.</summary>
+        public static (int left, int right, int centre) TrafficSides(RoadGraph g)
+        {
+            var segs = g.segments.ToDictionary(s => s.id);
+            int l = 0, r = 0, c = 0;
+            foreach (var ln in g.lanes)
+            {
+                if (!segs.TryGetValue(ln.segment, out var sg) || ln.pts == null || ln.pts.Length < 6 || sg.pts.Length < 6) continue;
+                int n = ln.pts.Length / 3;
+                double ax = ln.pts[0], az = ln.pts[2], bx = ln.pts[(n - 1) * 3], bz = ln.pts[(n - 1) * 3 + 2];
+                double mx = ln.pts[(n / 2) * 3], mz = ln.pts[(n / 2) * 3 + 2];
+                // nearest point on the segment's centreline
+                double best = double.MaxValue, px = 0, pz = 0;
+                for (int k = 0; k + 1 < sg.pts.Length / 3; k++)
+                {
+                    double x0 = sg.pts[k * 3], z0 = sg.pts[k * 3 + 2], x1 = sg.pts[k * 3 + 3], z1 = sg.pts[k * 3 + 5];
+                    double dx = x1 - x0, dz = z1 - z0, L2 = dx * dx + dz * dz;
+                    double t = L2 < 1e-12 ? 0 : Math.Max(0, Math.Min(1, ((mx - x0) * dx + (mz - z0) * dz) / L2));
+                    double qx = x0 + t * dx, qz = z0 + t * dz, d2 = (mx - qx) * (mx - qx) + (mz - qz) * (mz - qz);
+                    if (d2 < best) { best = d2; px = qx; pz = qz; }
+                }
+                double ux = bx - ax, uz = bz - az;
+                double side = (mx - px) * -uz + (mz - pz) * ux;   // > 0: the lane lies to the left of its own travel
+                double ul = Math.Sqrt(ux * ux + uz * uz);
+                if (ul < 1e-9 || Math.Abs(side) / ul < 0.05) c++; else if (side > 0) l++; else r++;
+            }
+            return (l, r, c);
+        }
+
         public static string GraphHash(RoadGraph g)
         {
             var b = new WorldGen.Bytes().S(g.drivingSide).S(g.baseline);

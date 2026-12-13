@@ -50,7 +50,7 @@ namespace FPSKit.EditorTools
         {
             public string tile;
             public int solidTris, decoTris, solidVerts, decoVerts, renderers, materials, colliders;
-            public long assetBytes, runtimeMemoryBytes;
+            public long assetBytes, runtimeMemoryBytes;   // runtimeMemoryBytes: MeshMemory (vertex + index buffers, + the CPU copy if readable)
             public double mergeMs, colliderBakeMs;
             public string trisByCategory;
         }
@@ -172,6 +172,9 @@ namespace FPSKit.EditorTools
                 rebuild = () => WorldGenStreets.Network.Build(WorldGenStreets.LoadData(), src, map),
             });
             foreach (var r in dump.results) Add(r);
+            DrivingSide(n, data, src, map);
+            Measure($"open-ground walks (his decision 2026-12-13: unpaved paths, paved where an entrance opens onto them): {n.OpenGround.Count} unpaved, {n.OpenGround.Sum(x => x.lengthM):F0} m; " +
+                    $"{n.PavedPaths.Count} paved, {n.PavedPaths.Sum(x => x.lengthM):F0} m ({string.Join(", ", n.PavedPaths.Select(x => x.refId))})");
             foreach (var m in dump.measurements) Measure(m);
             _rep.graphHash = dump.graphHash;
             Measure($"network checks ran in {sw.Elapsed.TotalMilliseconds:F0} ms");
@@ -210,9 +213,45 @@ namespace FPSKit.EditorTools
             Pending("LOD and distance culling of the street detail (Backdrop layer cull distance)");
         }
 
+        /// <summary>WORLD-008: the driving side comes from the rule's parameter, and that one parameter reverses every lane
+        /// (fails if the side were typed into the generator: the override would change nothing).</summary>
+        static void DrivingSide(WorldGenStreets.Network n, WorldGenStreets.Data data, WorldGenTerrain.Source src, WorldGenMap.Map map)
+        {
+            string rule = RuleParams.Text("WORLD-008", "driving_side");
+            var a = WorldGenStreetsCheck.TrafficSides(n.Graph);
+            string other = rule == "left" ? "right" : "left";
+            (int left, int right, int centre) b;
+            int lanesB;
+            try
+            {
+                WorldGenStreets.P.DrivingSideOverride = other;
+                var nb = WorldGenStreets.Network.Build(data, src, map);
+                b = WorldGenStreetsCheck.TrafficSides(nb.Graph); lanesB = nb.Graph.lanes.Length;
+            }
+            finally { WorldGenStreets.P.DrivingSideOverride = null; }
+            bool okA = n.Graph.drivingSide == rule && (rule == "left" ? a.right == 0 && a.left > 0 : a.left == 0 && a.right > 0);
+            bool okB = lanesB == n.Graph.lanes.Length && (rule == "left" ? b.left == 0 && b.right == a.left : b.right == 0 && b.left == a.right) && b.centre == a.centre;
+            Check("G3A-W8", "WORLD-008: the graph drives on the rule's side (driving_side from the rule's data), and that one parameter reverses every lane",
+                  okA && okB, $"rule driving_side = {rule} (catalogue {RuleParams.CatalogHash}); graph {n.Graph.drivingSide}: {a.left} lanes left of their travel, {a.right} right, {a.centre} on the centreline; " +
+                  $"with driving_side = {other}: {b.left} left, {b.right} right, {b.centre} centre, {lanesB} lanes");
+        }
+
         static string Short(string h) => string.IsNullOrEmpty(h) ? "-" : h.Substring(0, Math.Min(12, h.Length));
 
         // ================================================================== tiles
+
+        /// <summary>A mesh's memory computed from its own layout: vertex buffers (stride x vertices, every stream) plus the
+        /// index buffer, doubled when the mesh keeps a CPU-readable copy. Replaces Profiler.GetRuntimeMemorySizeLong, which
+        /// moved from about 400 to 680 KB per tile between two runs with fewer triangles (it depends on the editor's load
+        /// state); this figure depends only on the mesh. GPU memory as the driver allocates it is still a graphics test.</summary>
+        static long MeshMemory(Mesh m)
+        {
+            long vb = 0;
+            for (int st = 0; st < m.vertexBufferCount; st++) vb += (long)m.GetVertexBufferStride(st) * m.vertexCount;
+            long ib = 0;
+            for (int sm = 0; sm < m.subMeshCount; sm++) ib += (long)m.GetIndexCount(sm) * (m.indexFormat == UnityEngine.Rendering.IndexFormat.UInt16 ? 2 : 4);
+            return (vb + ib) * (m.isReadable ? 2 : 1);
+        }
 
         static string TileDir => OutRoot + "/tiles";
         static string TileDirA => OutRoot + "/tilesA";
@@ -264,7 +303,7 @@ namespace FPSKit.EditorTools
                 {
                     ts.assetBytes += new FileInfo(Path.Combine(ProjectRoot, f)).Length;
                     var m = AssetDatabase.LoadAssetAtPath<Mesh>(f);
-                    if (m != null) ts.runtimeMemoryBytes += UnityEngine.Profiling.Profiler.GetRuntimeMemorySizeLong(m);
+                    if (m != null) ts.runtimeMemoryBytes += MeshMemory(m);
                 }
             Measure("option A street tiles (Unity Terrain's diagonal): " + string.Join("; ", _tilesA.Select(t => $"{t.tile} solid {t.solidTris} / detail {t.decoTris} tris, assets {t.assetBytes / 1024} KB, memory {t.runtimeMemoryBytes / 1024} KB")));
         }
@@ -303,7 +342,7 @@ namespace FPSKit.EditorTools
                 {
                     ts.assetBytes += new FileInfo(Path.Combine(ProjectRoot, f)).Length;
                     var m = AssetDatabase.LoadAssetAtPath<Mesh>(f);
-                    if (m != null) ts.runtimeMemoryBytes += UnityEngine.Profiling.Profiler.GetRuntimeMemorySizeLong(m);
+                    if (m != null) ts.runtimeMemoryBytes += MeshMemory(m);
                 }
             if (only == null && dir == TileDir) _rep.tiles = stats.Values.OrderBy(t => t.tile, StringComparer.Ordinal).ToList();
             return stats;
@@ -468,7 +507,7 @@ namespace FPSKit.EditorTools
                   $"{BudgetColliders} collider, assets and runtime mesh memory <= {BudgetAssetBytes >> 20} MB each (option B and option A tiles)", ok && _rep.tiles.Count == 9, string.Join("; ", lines));
             foreach (var l in lines.Take(_rep.tiles.Count)) Measure("tile " + l);
             Estimate($"draw calls per tile: 2 (one per street mesh, one material, no submeshes) before batching; the real figure needs a rendered frame (pending)");
-            Estimate($"streets in all 9 tiles: {_rep.tiles.Sum(t => t.solidTris + t.decoTris)} triangles, {_rep.tiles.Sum(t => t.runtimeMemoryBytes) / 1024} KB of mesh memory (CPU-side measure of the assets; GPU memory pending)");
+            Estimate($"streets in all 9 tiles: {_rep.tiles.Sum(t => t.solidTris + t.decoTris)} triangles, {_rep.tiles.Sum(t => t.runtimeMemoryBytes) / 1024} KB of mesh memory (computed from the mesh layout: vertex + index buffers, x2 while a CPU copy is kept; GPU allocation pending)");
         }
 
         // ================================================================== incremental rebuild and recovery

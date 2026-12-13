@@ -69,7 +69,18 @@ namespace FPSKit.EditorTools
             public const double MinDeckOverWater = 6.0; // M4's bridge rule (wm_world.road_profile)
             public const double PedClearance = 2.4;     // headroom a walkway needs under a structure
             public const double Clear = 0.2;            // vehicle body clearance to a kerb in the swept-path checks
-            public static string DrivingSide = "left";  // provisional (Docs/rules/REQUESTS.md, open request 4)
+            // WORLD-008: Vara Basin roads are left-hand traffic; one parameter (driving_side) reverses every lane. Read from
+            // the rule's data, never typed here. A test may override it (the reversal check), null = the rule's value.
+            public static string DrivingSideOverride;
+            public static string DrivingSide
+            {
+                get
+                {
+                    var v = DrivingSideOverride ?? RuleParams.Text("WORLD-008", "driving_side");
+                    if (v != "left" && v != "right") throw new InvalidOperationException($"WORLD-008 driving_side must be left or right, not '{v}'");
+                    return v;
+                }
+            }
             public static double DesignKerbRadius(string cls) => cls == "arterial" || cls == "collector" ? 6 : cls == "street" ? 4 : 3;
             public static double Grade(string cls) => cls == "arterial" ? 0.06 : cls == "collector" ? 0.08 : cls == "street" ? 0.08 : 0.10;   // M4 config grades
         }
@@ -366,6 +377,7 @@ namespace FPSKit.EditorTools
                 MakePieces();
                 MakeVehicleGraph();
                 MakePedGraph();
+                if (PaveEntranceWalks()) MakePedGraph();   // the paths are now paving: heights and link kinds change
                 var hb = new WorldGen.Bytes().S(D.tag).S(D.commit).S(P.DrivingSide);
                 foreach (var p in Pieces) hb.S(p.hash);
                 foreach (var w in Walls) hb.S(w.hash);
@@ -752,12 +764,12 @@ namespace FPSKit.EditorTools
 
             /// <summary>Where raised paving (the 1:12 run-out behind a footway) meets bare ground or a plot, a face down into the
             /// ground closes the step (visual detail, like the footway's back edge).</summary>
-            void PavingEdges()
+            void PavingEdges(IEnumerable<Piece> only = null)
             {
                 ResetIndex();
                 var subs = new HashSet<string> { "gali", "passage", "chowk", "plaza", "promenade" };
                 var add = new List<Wall>();
-                foreach (var pc in Pieces.Where(p => p.kind == "pavement" && subs.Contains(p.sub) && p.rule.t.Length > 0))
+                foreach (var pc in (only ?? Pieces).Where(p => p.kind == "pavement" && subs.Contains(p.sub) && p.rule.t.Length > 0).ToList())
                 {
                     bool ccw = Area(pc.poly) > 0;
                     for (int i = 0; i < pc.poly.Count; i++)
@@ -960,13 +972,14 @@ namespace FPSKit.EditorTools
                 foreach (var ac in D.access ?? Array.Empty<Ac>())
                     for (int k = 0; k + 3 < ac.rects.Length; k += 4)
                         Paving(ac.slot + ":ACCESS", "passage", Col.Gali, new List<V2> { new V2(ac.rects[k], ac.rects[k + 1]), new V2(ac.rects[k + 2], ac.rects[k + 1]), new V2(ac.rects[k + 2], ac.rects[k + 3]), new V2(ac.rects[k], ac.rects[k + 3]) });
-                foreach (var g in D.lanes)
+                void PavePath(string id, string sub, List<V2> raw0, double width)
                 {
+                    var g = (key: id, kind: sub, width: width);
                     // Mitred joints: consecutive segments share one mitre line, computed once, so no segment overlaps the next.
                     // (Overlapping rectangles and joint discs, cut out of each other, left 866 slivers under 5 mm that float32
                     // vertices and PhysX cooking cannot hold: rays fell through them, G3A-21a.) A sharp or tight joint keeps
                     // flat ends and a disc.
-                    var raw = Pts(g.pts); var pts = raw.Where((p, i) => i == 0 || (p - raw[i - 1]).Len >= 1e-6).ToList();
+                    var raw = raw0; var pts = raw.Where((p, i) => i == 0 || (p - raw[i - 1]).Len >= 1e-6).ToList();
                     double hw = g.width / 2;
                     var mit = new (V2 r, V2 l)?[pts.Count];
                     for (int k = 1; k + 1 < pts.Count; k++)
@@ -986,6 +999,8 @@ namespace FPSKit.EditorTools
                         if (i > 0 && mit[i] == null) Paving(g.key, "gali", Col.Gali, Disc(pts[i], hw, 8));
                     }
                 }
+                _pavePath = PavePath;
+                foreach (var g in D.lanes) PavePath(g.key, g.kind == "passage" ? "passage" : "gali", Pts(g.pts), g.width);
                 // the ghat promenade: paved from the ghat road's footway to 1 m short of the water, in 16 m strips, skipping
                 // the ghats (their own slots) and the bridge's embankment, where the deck leaves no headroom
                 var prom = D.openSpaces.FirstOrDefault(o => o.key == "os.promenade");
@@ -1265,6 +1280,8 @@ namespace FPSKit.EditorTools
 
             void MakePedGraph()
             {
+                Islands.Clear(); OpenGround.Clear(); PavedPaths.Clear(); _unreachable.Clear(); _entranceWalks.Clear();
+                if (_pedNotesFrom >= 0) Notes.RemoveRange(_pedNotesFrom, Notes.Count - _pedNotesFrom); else _pedNotesFrom = Notes.Count;   // a rebuild replaces its notes
                 var lines = new List<WLine>();
                 void L(List<V2> pts, string kind, string refId, double w) { if (pts.Count >= 2) lines.Add(new WLine { pts = pts, kind = kind, refId = refId, width = w }); }
                 foreach (var s in Streets)
@@ -1458,14 +1475,17 @@ namespace FPSKit.EditorTools
                     }
                     var (pts, il, isS, ml, ms) = walk.Value;
                     var gate = D.gates.Where(gt => pts.Any(q => (q - new V2(gt.x, gt.z)).Len < 4)).Select(gt => gt.id).FirstOrDefault();
-                    var wl = new WLine { pts = pts, kind = "open-ground", refId = gate ?? il.refId, width = 1.5 };
+                    // his decision 2026-12-13: an open-ground walk stays an unpaved path, unless it leads straight to a building
+                    // entrance (an entrance attaches to it): then it is paved (PaveEntranceWalks) and walked as a passage
+                    bool paved = _pavedWalks.Contains(WalkKey(pts));
+                    var wl = new WLine { pts = pts, kind = paved ? "passage" : "open-ground", refId = gate ?? il.refId, width = 1.5 };
                     wl.cum = new double[pts.Count]; for (int i = 1; i < pts.Count; i++) wl.cum[i] = wl.cum[i - 1] + (pts[i] - pts[i - 1]).Len;
                     wl.cuts.Add(0); wl.cuts.Add(wl.cum[pts.Count - 1]);
                     il.cuts.Add(isS); ml.cuts.Add(ms);
                     lines.Add(wl); index[wl] = lines.Count - 1;
                     Array.Resize(ref uf, lines.Count); uf[lines.Count - 1] = lines.Count - 1;
                     Union(index[wl], index[il]); Union(index[wl], index[ml]);
-                    OpenGround.Add((wl.refId, wl.cum[pts.Count - 1]));
+                    if (paved) PavedPaths.Add((wl.refId, wl.cum[pts.Count - 1])); else OpenGround.Add((wl.refId, wl.cum[pts.Count - 1]));
                 }
                 // 3. attachments (entrances, chowks, gates, ghat ends)
                 var attach = new List<(string id, V2 at, string kind, V2 on, WLine line)>();
@@ -1477,6 +1497,7 @@ namespace FPSKit.EditorTools
                     foreach (var o in lines) { var r = Near(o, at); if (r.d < best.d) { best = r; bestL = o; } }
                     if (bestL == null || best.d > 30) { attach.Add((id, at, kind, at, null)); continue; }
                     bestL.cuts.Add(best.s);
+                    if (kind == "entrance" && bestL.kind == "open-ground" && !_entranceWalks.Contains(bestL)) _entranceWalks.Add(bestL);
                     attach.Add((id, at, kind, best.p, bestL));
                 }
                 // 4. nodes and links
@@ -1539,6 +1560,29 @@ namespace FPSKit.EditorTools
             }
 
             readonly HashSet<int> _unreachable = new HashSet<int>();
+            readonly List<WLine> _entranceWalks = new List<WLine>();
+            int _pedNotesFrom = -1;
+            readonly HashSet<string> _pavedWalks = new HashSet<string>(StringComparer.Ordinal);
+            Action<string, string, List<V2>, double> _pavePath;
+            static string WalkKey(List<V2> pts) => $"{pts[0].x:F3},{pts[0].z:F3}>{pts[pts.Count - 1].x:F3},{pts[pts.Count - 1].z:F3}";
+            /// <summary>Open-ground walks paved because a building entrance opens onto them (ref id, length).</summary>
+            public List<(string refId, double lengthM)> PavedPaths = new List<(string, double)>();
+
+            /// <summary>Paves the open-ground walks an entrance attaches to (his decision 2026-12-13), through the same paving
+            /// as the galis (streets, paving and plots cut out, ramp zones by footways), with their edge faces. True if any.</summary>
+            bool PaveEntranceWalks()
+            {
+                if (_entranceWalks.Count == 0 || _pavePath == null) return false;
+                int before = Pieces.Count;
+                foreach (var w in _entranceWalks.OrderBy(w => WalkKey(w.pts), StringComparer.Ordinal))
+                {
+                    _pavedWalks.Add(WalkKey(w.pts));
+                    var p0 = w.pts[0];
+                    _pavePath($"{w.refId}:path@{p0.x:F1},{p0.z:F1}", "passage", w.pts, w.width);
+                }
+                PavingEdges(Pieces.Skip(before).ToList());
+                return true;
+            }
             sbyte[] _blocked;
             /// <summary>Walk lines left without any open-ground path to the main network inside the tiles (a frozen-layout
             /// finding): their ref ids, and whether they reach the edge of the area (so continue outside the tiles).</summary>
@@ -1900,7 +1944,7 @@ namespace FPSKit.EditorTools
         static string ContentKey(string streets, WorldGenTerrain.Source t, WorldGenMap.Map m)
         {
             var b = new WorldGen.Bytes();
-            b.S(streets).S(JsonUtility.ToJson(t.D));
+            b.S(streets).S(JsonUtility.ToJson(t.D)).S(P.DrivingSide);   // WORLD-008: the side changes every lane
             foreach (var sl in m.slots.OrderBy(x => x.id, StringComparer.Ordinal))
             {
                 b.S(sl.id).S(sl.kind ?? "");

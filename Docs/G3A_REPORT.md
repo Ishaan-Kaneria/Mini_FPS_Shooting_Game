@@ -94,7 +94,9 @@ approach is at most 6.00 %. **No conflict with the frozen layout was found. Noth
   - Connectors: turn, permitted vehicles, radius, encroachment.
   - Crossings: kind, tactile, signal.
   - Walking links: kind, width, length, max grade, step-free.
-- **Traffic.** Left-hand, `drivingSide = left` [provisional; REQUESTS.md item 4]. One switch reverses every lane.
+- **Traffic.** Left-hand, from WORLD-008 (approved 2026-12-13). The generator reads `driving_side` from the rule data
+  (`RuleParams`, `Assets/Resources/RuleParameters.json`), and the cache key includes it. Check G3A-W8: 78 of 78 lanes on
+  the left; with the parameter set to right, 78 of 78 on the right.
 - **Connectivity.** Every lane is reachable from an entry and leads to an exit, for each class:
   - car: 64 lanes;
   - auto-rickshaw and two-wheeler: 78;
@@ -229,9 +231,12 @@ renderers, 1 material, 1 collider, assets 2 MB, mesh memory 2 MB.
 
 - **Triangles and assets [measured].** Every tile is within its budget. The worst tile, the bridge's, uses 53 % of the
   solid budget.
-- **Mesh memory [measured, CPU-side, not trustworthy].** `Profiler.GetRuntimeMemorySizeLong` reported about 400 KB per
-  tile in the first run and about 680 KB in this one, although the meshes now have fewer triangles. The figure depends
-  on the editor's state, so treat it as an order of magnitude. GPU memory is pending.
+- **Mesh memory [fixed 2026-12-13: computed from the mesh layout].** The old figure (`Profiler.GetRuntimeMemorySizeLong`,
+  about 400 then 680 KB per tile) depended on the editor's state. The check now adds the vertex buffers (stride x vertex
+  count) and the index buffers, doubled while a CPU copy is kept (`isReadable`). Studio job 20261213-153214-check: 677,
+  779, 744 KB ... per tile; 6,035 KB for all 9 tiles. The CPU copy explains the jump to 680 KB: the GPU half is about
+  340 KB a tile. G3b decides whether the street meshes stay readable (runtime collider rebuilds) or drop the CPU copy
+  (half the memory). GPU allocation itself is measured only by a rendered run.
 - **Draw calls [estimate].** 2 per tile (one solid mesh, one detail mesh, one shared material), so about 18 for the
   area before batching. The real number needs a rendered frame (section 12).
 - **Colliders.** 1 MeshCollider per tile, which bakes in 2-4 ms [measured].
@@ -301,7 +306,7 @@ Nothing was implemented; the save format is unchanged. The proposal is `Docs/pro
   - Which NPCs persist: proposed, with his provisional preference recorded.
   - How long dropped items stay.
   - Characters moving between hosts.
-- **Item 4: driving side.** Left-hand traffic, provisional in G3a.
+- **Item 4: driving side.** Settled by WORLD-008 (left-hand; the old desert arena unchanged).
 
 No rule was converted, approved or edited by this session. To bring back before G3b.
 
@@ -314,8 +319,9 @@ No rule was converted, approved or edited by this session. To bring back before 
 - **M4 data findings, handled without changing M4:**
   - Two pairs of crossings 0.5 m apart are built as one zebra each, keeping both ids.
   - Some galis stop short of any street in M4. They join the network by 23 short **open-ground** walks (368 m in all,
-    unpaved, outside every plot), listed in the walking graph as `open-ground`. This is a layout question for G3b or
-    for him: pave them as passages, or leave them as open ground.
+    unpaved, outside every plot), listed in the walking graph as `open-ground`. **His decision 2026-12-13:** they stay
+    unpaved paths, except where a building entrance opens onto one; those are paved as footpaths (`passage`). Measured
+    on the Studio: 13 unpaved (255 m) and 5 paved (113 m). The figure 23 counted links; the walking graph holds 18 walks.
 - **The promenade** is cut under the bridge deck where headroom is below 2.4 m (west of x -3932.5).
 - **Walking links on steep ground** (galis and open ground) follow M4's terrain: 187 links are steeper than 1:12. Ramps
   or steps there would come with buildings (G3b).

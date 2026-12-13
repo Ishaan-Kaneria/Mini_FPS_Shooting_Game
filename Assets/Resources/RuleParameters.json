@@ -1,0 +1,674 @@
+{
+ "generatedBy": "Tools/rules-params.py",
+ "catalogHash": "1371e0115924d598",
+ "rules": [
+  {
+   "id": "ARCH-001",
+   "revision": 1,
+   "parameters": []
+  },
+  {
+   "id": "ARCH-002",
+   "revision": 1,
+   "parameters": []
+  },
+  {
+   "id": "ARCH-003",
+   "revision": 1,
+   "parameters": []
+  },
+  {
+   "id": "ARCH-004",
+   "revision": 1,
+   "parameters": []
+  },
+  {
+   "id": "ARCH-005",
+   "revision": 1,
+   "parameters": []
+  },
+  {
+   "id": "ARCH-006",
+   "revision": 1,
+   "parameters": []
+  },
+  {
+   "id": "ARCH-007",
+   "revision": 1,
+   "parameters": []
+  },
+  {
+   "id": "ARCH-008",
+   "revision": 1,
+   "parameters": []
+  },
+  {
+   "id": "ARCH-009",
+   "revision": 1,
+   "parameters": []
+  },
+  {
+   "id": "ARCH-010",
+   "revision": 1,
+   "parameters": []
+  },
+  {
+   "id": "ARCH-011",
+   "revision": 2,
+   "parameters": []
+  },
+  {
+   "id": "ARCH-012",
+   "revision": 2,
+   "parameters": []
+  },
+  {
+   "id": "ARCH-013",
+   "revision": 2,
+   "parameters": []
+  },
+  {
+   "id": "ARCH-014",
+   "revision": 2,
+   "parameters": []
+  },
+  {
+   "id": "ECON-001",
+   "revision": 1,
+   "parameters": []
+  },
+  {
+   "id": "ECON-002",
+   "revision": 1,
+   "parameters": []
+  },
+  {
+   "id": "ECON-003",
+   "revision": 1,
+   "parameters": []
+  },
+  {
+   "id": "FAMILY-001",
+   "revision": 1,
+   "parameters": [
+    {
+     "name": "maximum",
+     "value": "7",
+     "kind": "number"
+    },
+    {
+     "name": "minimum",
+     "value": "3",
+     "kind": "number"
+    }
+   ]
+  },
+  {
+   "id": "FAMILY-002",
+   "revision": 1,
+   "parameters": []
+  },
+  {
+   "id": "FAMILY-003",
+   "revision": 1,
+   "parameters": []
+  },
+  {
+   "id": "FAMILY-004",
+   "revision": 1,
+   "parameters": []
+  },
+  {
+   "id": "FAMILY-005",
+   "revision": 3,
+   "parameters": [
+    {
+     "name": "days_before_report",
+     "value": "TBD",
+     "kind": "tbd"
+    }
+   ]
+  },
+  {
+   "id": "FEAR-001",
+   "revision": 1,
+   "parameters": []
+  },
+  {
+   "id": "FEAR-002",
+   "revision": 1,
+   "parameters": [
+    {
+     "name": "weights",
+     "value": "TBD",
+     "kind": "tbd"
+    }
+   ]
+  },
+  {
+   "id": "FEAR-003",
+   "revision": 3,
+   "parameters": []
+  },
+  {
+   "id": "FEAR-004",
+   "revision": 1,
+   "parameters": []
+  },
+  {
+   "id": "FEAR-005",
+   "revision": 1,
+   "parameters": []
+  },
+  {
+   "id": "FEAR-006",
+   "revision": 2,
+   "parameters": []
+  },
+  {
+   "id": "HEALTH-001",
+   "revision": 2,
+   "parameters": [
+    {
+     "name": "minimum_sleep_game_hours",
+     "value": "6",
+     "kind": "number"
+    }
+   ]
+  },
+  {
+   "id": "HEALTH-002",
+   "revision": 2,
+   "parameters": [
+    {
+     "name": "penalty_per_short_day",
+     "value": "0.1",
+     "kind": "number"
+    },
+    {
+     "name": "recovery_per_good_night",
+     "value": "0.2",
+     "kind": "number"
+    },
+    {
+     "name": "stacks",
+     "value": "true",
+     "kind": "bool"
+    }
+   ]
+  },
+  {
+   "id": "HEALTH-003",
+   "revision": 3,
+   "parameters": [
+    {
+     "name": "collapse_after_short_days",
+     "value": "10",
+     "kind": "number"
+    }
+   ]
+  },
+  {
+   "id": "HEALTH-004",
+   "revision": 2,
+   "parameters": []
+  },
+  {
+   "id": "HEALTH-005",
+   "revision": 4,
+   "parameters": []
+  },
+  {
+   "id": "HEALTH-006",
+   "revision": 3,
+   "parameters": []
+  },
+  {
+   "id": "HEALTH-007",
+   "revision": 2,
+   "parameters": []
+  },
+  {
+   "id": "HEALTH-008",
+   "revision": 4,
+   "parameters": [
+    {
+     "name": "accidental_drop_grace",
+     "value": "short (MULTIPLAYER.md proposes 3 real minutes)",
+     "kind": "text"
+    }
+   ]
+  },
+  {
+   "id": "IDENTITY-001",
+   "revision": 1,
+   "parameters": []
+  },
+  {
+   "id": "IDENTITY-002",
+   "revision": 5,
+   "parameters": []
+  },
+  {
+   "id": "IDENTITY-003",
+   "revision": 1,
+   "parameters": []
+  },
+  {
+   "id": "IDENTITY-004",
+   "revision": 3,
+   "parameters": []
+  },
+  {
+   "id": "ITEM-001",
+   "revision": 1,
+   "parameters": []
+  },
+  {
+   "id": "ITEM-002",
+   "revision": 5,
+   "parameters": [
+    {
+     "name": "expired_health_loss",
+     "value": "0.02",
+     "kind": "number"
+    },
+    {
+     "name": "per_reference_grams",
+     "value": "100",
+     "kind": "number"
+    }
+   ]
+  },
+  {
+   "id": "ITEM-003",
+   "revision": 3,
+   "parameters": [
+    {
+     "name": "outside_fridge_spoil_multiplier",
+     "value": "2",
+     "kind": "number"
+    }
+   ]
+  },
+  {
+   "id": "ITEM-004",
+   "revision": 3,
+   "parameters": [
+    {
+     "name": "dropped_item_days",
+     "value": "3",
+     "kind": "number"
+    }
+   ]
+  },
+  {
+   "id": "LAW-001",
+   "revision": 3,
+   "parameters": [
+    {
+     "name": "radius_centre",
+     "value": "attacker",
+     "kind": "text"
+    },
+    {
+     "name": "radius_m",
+     "value": "10",
+     "kind": "number"
+    }
+   ]
+  },
+  {
+   "id": "LAW-002",
+   "revision": 1,
+   "parameters": []
+  },
+  {
+   "id": "LAW-003",
+   "revision": 2,
+   "parameters": []
+  },
+  {
+   "id": "LAW-004",
+   "revision": 1,
+   "parameters": []
+  },
+  {
+   "id": "LAW-005",
+   "revision": 1,
+   "parameters": []
+  },
+  {
+   "id": "LAW-006",
+   "revision": 1,
+   "parameters": []
+  },
+  {
+   "id": "LAW-007",
+   "revision": 1,
+   "parameters": []
+  },
+  {
+   "id": "LAW-008",
+   "revision": 1,
+   "parameters": []
+  },
+  {
+   "id": "LAW-009",
+   "revision": 3,
+   "parameters": []
+  },
+  {
+   "id": "LAW-010",
+   "revision": 1,
+   "parameters": []
+  },
+  {
+   "id": "LAW-011",
+   "revision": 2,
+   "parameters": []
+  },
+  {
+   "id": "LAW-012",
+   "revision": 5,
+   "parameters": []
+  },
+  {
+   "id": "LAW-013",
+   "revision": 2,
+   "parameters": [
+    {
+     "name": "severity_table",
+     "value": "TBD",
+     "kind": "tbd"
+    }
+   ]
+  },
+  {
+   "id": "LIFE-001",
+   "revision": 1,
+   "parameters": []
+  },
+  {
+   "id": "LIFE-002",
+   "revision": 1,
+   "parameters": []
+  },
+  {
+   "id": "LIFE-003",
+   "revision": 1,
+   "parameters": []
+  },
+  {
+   "id": "LIFE-004",
+   "revision": 1,
+   "parameters": [
+    {
+     "name": "probabilities",
+     "value": "TBD (the example is illustrative)",
+     "kind": "text"
+    }
+   ]
+  },
+  {
+   "id": "LIFE-005",
+   "revision": 1,
+   "parameters": [
+    {
+     "name": "photocopy_interval_days",
+     "value": "[15, 20]",
+     "kind": "json"
+    }
+   ]
+  },
+  {
+   "id": "LIFE-006",
+   "revision": 1,
+   "parameters": []
+  },
+  {
+   "id": "LIFE-007",
+   "revision": 1,
+   "parameters": []
+  },
+  {
+   "id": "NPC-001",
+   "revision": 1,
+   "parameters": [
+    {
+     "name": "female_models",
+     "value": "2",
+     "kind": "number"
+    },
+    {
+     "name": "male_models",
+     "value": "2",
+     "kind": "number"
+    }
+   ]
+  },
+  {
+   "id": "NPC-002",
+   "revision": 1,
+   "parameters": []
+  },
+  {
+   "id": "NPC-003",
+   "revision": 1,
+   "parameters": []
+  },
+  {
+   "id": "NPC-004",
+   "revision": 1,
+   "parameters": []
+  },
+  {
+   "id": "NPC-005",
+   "revision": 2,
+   "parameters": []
+  },
+  {
+   "id": "NPC-006",
+   "revision": 3,
+   "parameters": []
+  },
+  {
+   "id": "POLICE-001",
+   "revision": 1,
+   "parameters": []
+  },
+  {
+   "id": "POLICE-002",
+   "revision": 1,
+   "parameters": []
+  },
+  {
+   "id": "POLICE-003",
+   "revision": 2,
+   "parameters": []
+  },
+  {
+   "id": "POLICE-004",
+   "revision": 1,
+   "parameters": [
+    {
+     "name": "severity_table",
+     "value": "TBD",
+     "kind": "tbd"
+    }
+   ]
+  },
+  {
+   "id": "POLICE-005",
+   "revision": 5,
+   "parameters": [
+    {
+     "name": "base_sentence_game_days",
+     "value": "0.5",
+     "kind": "number"
+    },
+    {
+     "name": "counts",
+     "value": "playing time only",
+     "kind": "text"
+    },
+    {
+     "name": "inside_prison",
+     "value": "anything a free person can do, inside the prison",
+     "kind": "text"
+    },
+    {
+     "name": "sentence_rules",
+     "value": "TBD per crime",
+     "kind": "text"
+    }
+   ]
+  },
+  {
+   "id": "POLICE-006",
+   "revision": 1,
+   "parameters": []
+  },
+  {
+   "id": "POLICE-007",
+   "revision": 3,
+   "parameters": [
+    {
+     "name": "caught_escape_penalty_multiplier",
+     "value": "2",
+     "kind": "number"
+    }
+   ]
+  },
+  {
+   "id": "PROTOTYPE-001",
+   "revision": 1,
+   "parameters": []
+  },
+  {
+   "id": "PROTOTYPE-002",
+   "revision": 1,
+   "parameters": [
+    {
+     "name": "replacement_policy",
+     "value": "TBD",
+     "kind": "tbd"
+    }
+   ]
+  },
+  {
+   "id": "PROTOTYPE-003",
+   "revision": 1,
+   "parameters": []
+  },
+  {
+   "id": "PROTOTYPE-004",
+   "revision": 1,
+   "parameters": []
+  },
+  {
+   "id": "PROTOTYPE-005",
+   "revision": 1,
+   "parameters": []
+  },
+  {
+   "id": "TIME-001",
+   "revision": 2,
+   "parameters": [
+    {
+     "name": "real_minutes_per_game_day",
+     "value": "120",
+     "kind": "number"
+    }
+   ]
+  },
+  {
+   "id": "TIME-002",
+   "revision": 2,
+   "parameters": []
+  },
+  {
+   "id": "TIME-003",
+   "revision": 3,
+   "parameters": [
+    {
+     "name": "max_catch_up_game_days",
+     "value": "none",
+     "kind": "text"
+    }
+   ]
+  },
+  {
+   "id": "VILLAIN-001",
+   "revision": 1,
+   "parameters": []
+  },
+  {
+   "id": "VILLAIN-002",
+   "revision": 1,
+   "parameters": []
+  },
+  {
+   "id": "VILLAIN-003",
+   "revision": 1,
+   "parameters": []
+  },
+  {
+   "id": "VILLAIN-004",
+   "revision": 2,
+   "parameters": []
+  },
+  {
+   "id": "WORLD-001",
+   "revision": 1,
+   "parameters": []
+  },
+  {
+   "id": "WORLD-002",
+   "revision": 1,
+   "parameters": []
+  },
+  {
+   "id": "WORLD-003",
+   "revision": 1,
+   "parameters": []
+  },
+  {
+   "id": "WORLD-004",
+   "revision": 2,
+   "parameters": [
+    {
+     "name": "placeholder_text",
+     "value": "{name} - coming soon",
+     "kind": "text"
+    }
+   ]
+  },
+  {
+   "id": "WORLD-005",
+   "revision": 2,
+   "parameters": []
+  },
+  {
+   "id": "WORLD-006",
+   "revision": 2,
+   "parameters": []
+  },
+  {
+   "id": "WORLD-007",
+   "revision": 2,
+   "parameters": []
+  },
+  {
+   "id": "WORLD-008",
+   "revision": 3,
+   "parameters": [
+    {
+     "name": "driving_side",
+     "value": "left",
+     "kind": "text"
+    }
+   ]
+  }
+ ]
+}

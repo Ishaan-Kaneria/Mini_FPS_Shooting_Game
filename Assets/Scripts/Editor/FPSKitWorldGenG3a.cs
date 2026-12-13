@@ -196,6 +196,7 @@ namespace FPSKit.EditorTools
 
             // ---- street tiles in both G2 scenes; colliders, floating origin, Option A compatibility, budgets
             BuildTiles(opt, cells, n, src, ox, oz, null);
+            BuildTilesA(opt, cells, n);
             foreach (var mode in new[] { "B", "A" }) SceneChecks(mode, n, ox, oz);
             Budgets();
 
@@ -214,6 +215,59 @@ namespace FPSKit.EditorTools
         // ================================================================== tiles
 
         static string TileDir => OutRoot + "/tiles";
+        static string TileDirA => OutRoot + "/tilesA";
+        static List<TileStats> _tilesA = new List<TileStats>();
+
+        /// <summary>Option A's street tiles: the same network draped on Unity Terrain's triangles (the other diagonal of each
+        /// 8 m square; measured: draped on B's split, streets sank up to 270 mm under Unity Terrain, G3A-A). Built from the
+        /// same height outputs, in the same float steps as a stage output merged into a tile. Option B's stage outputs are
+        /// unchanged; when A is chosen this becomes a stage variant.</summary>
+        static void BuildTilesA(WorldGen.Options opt, List<WorldGen.Cell> cells, WorldGenStreets.Network n)
+        {
+            Directory.CreateDirectory(Path.Combine(ProjectRoot, TileDirA));
+            _tilesA.Clear();
+            foreach (var grp in cells.GroupBy(c => c.Tile).OrderBy(x => x.Key, StringComparer.Ordinal))
+            {
+                var (ti, tj) = WorldGrid.TileOfCell(grp.First().I, grp.First().J);
+                var torg = new Vector3((float)(WorldGrid.OriginM + ti * (double)WorldGrid.TileM), 0, (float)(WorldGrid.OriginM + tj * (double)WorldGrid.TileM));
+                var sv = new List<Vector3>(); var sc = new List<Color32>(); var st = new List<int>();
+                var dv = new List<Vector3>(); var dc = new List<Color32>(); var dt = new List<int>();
+                foreach (var c in grp.OrderBy(c => c.J).ThenBy(c => c.I))
+                {
+                    var (x0, z0, x1, z1) = c.Bounds;
+                    var hs = WorldGen.HeightStage.Read(File.ReadAllBytes(opt.Store.OutPath("height", c)));
+                    var (so, de) = WorldGenStreets.Tessellate(n, x0, z0, x1, z1, WorldGenStreets.CellTerrain(hs, x0, z0, true),
+                                                              x1 >= n.ox + n.size - 1e-6, z1 >= n.oz + n.size - 1e-6, true);
+                    foreach (var (t, v, col, tri) in new[] { (so, sv, sc, st), (de, dv, dc, dt) })
+                    {
+                        int b0 = v.Count;
+                        for (int i = 0; i < t.v.Count; i += 3)
+                        {
+                            var w = new Vector3((float)t.v[i], (float)t.v[i + 1], (float)t.v[i + 2]);   // as a stage output stores it
+                            v.Add(new Vector3(w.x - torg.x, w.y, w.z - torg.z));                           // as Merge moves it
+                        }
+                        col.AddRange(t.col); tri.AddRange(t.tri.Select(k => k + b0));
+                    }
+                }
+                Mesh Make(string name, List<Vector3> v, List<Color32> col, List<int> tri)
+                {
+                    var m = new Mesh { name = name, indexFormat = v.Count > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16 };
+                    m.SetVertices(v); m.SetColors(col); m.SetTriangles(tri, 0); m.RecalculateNormals(); m.RecalculateBounds(); return m;
+                }
+                FPSKitWorldGenG2.SaveMesh(Make(grp.Key + "_streets", sv, sc, st), $"{TileDirA}/{grp.Key}_streets.asset");
+                FPSKitWorldGenG2.SaveMesh(Make(grp.Key + "_streetdeco", dv, dc, dt), $"{TileDirA}/{grp.Key}_streetdeco.asset");
+                _tilesA.Add(new TileStats { tile = grp.Key, solidTris = st.Count / 3, decoTris = dt.Count / 3, solidVerts = sv.Count, decoVerts = dv.Count });
+            }
+            AssetDatabase.SaveAssets();
+            foreach (var ts in _tilesA)
+                foreach (var f in new[] { $"{TileDirA}/{ts.tile}_streets.asset", $"{TileDirA}/{ts.tile}_streetdeco.asset" })
+                {
+                    ts.assetBytes += new FileInfo(Path.Combine(ProjectRoot, f)).Length;
+                    var m = AssetDatabase.LoadAssetAtPath<Mesh>(f);
+                    if (m != null) ts.runtimeMemoryBytes += UnityEngine.Profiling.Profiler.GetRuntimeMemorySizeLong(m);
+                }
+            Measure("option A street tiles (Unity Terrain's diagonal): " + string.Join("; ", _tilesA.Select(t => $"{t.tile} solid {t.solidTris} / detail {t.decoTris} tris, assets {t.assetBytes / 1024} KB, memory {t.runtimeMemoryBytes / 1024} KB")));
+        }
 
         /// <summary>Merges each tile's street and detail cells into two tile-local meshes (assets).</summary>
         static Dictionary<string, TileStats> BuildTiles(WorldGen.Options opt, List<WorldGen.Cell> cells, WorldGenStreets.Network n, WorldGenTerrain.Source src, double ox, double oz, HashSet<string> only, string dir = null)
@@ -269,8 +323,9 @@ namespace FPSKit.EditorTools
             foreach (Transform t in root.transform)
             {
                 if (!t.name.StartsWith("T_")) continue;
-                var sm = AssetDatabase.LoadAssetAtPath<Mesh>($"{TileDir}/{t.name}_streets.asset");
-                var dm = AssetDatabase.LoadAssetAtPath<Mesh>($"{TileDir}/{t.name}_streetdeco.asset");
+                string tdir = mode == "A" ? TileDirA : TileDir;
+                var sm = AssetDatabase.LoadAssetAtPath<Mesh>($"{tdir}/{t.name}_streets.asset");
+                var dm = AssetDatabase.LoadAssetAtPath<Mesh>($"{tdir}/{t.name}_streetdeco.asset");
                 if (sm == null || dm == null) continue;
                 var so = FPSKitWorldGenG2.AddMesh(t.gameObject, "streets", sm, mat, false);
                 var b0 = Stopwatch.StartNew();
@@ -295,7 +350,7 @@ namespace FPSKit.EditorTools
                   $"Backdrop layer {backdrop}; {decoObjs.Count} detail objects; {colliders} colliders on {renderers} street renderers; NavMeshModifiers {navMods}; collider bake {bakeMs:F0} ms");
 
             // collider = visual surface: rays from above onto points inside the solid pieces (excluding bridge walls)
-            var pts = SamplePoints(n);
+            var pts = SamplePoints(n, mode == "A");
             var hits = Probe(pts, ox, oz, Vector3.zero);
             double worst = 0; int miss = 0; string worstAt = "";
             for (int k = 0; k < pts.Count; k++)
@@ -321,10 +376,10 @@ namespace FPSKit.EditorTools
 
             if (mode == "A")
             {
-                // Option A: the streets are draped on the 8 m triangles of option B's mesh; Unity Terrain interpolates the same
-                // heights (16-bit) and may split cells on the other diagonal. Measured: the street surface's clearance over it.
+                // Option A: its street tiles are draped on Unity Terrain's own triangles (BuildTilesA); Unity stores the heights
+                // in 16 bits. Measured: every street sample's clearance over the Unity Terrain surface (draped and deck).
                 double minClear = double.MaxValue, maxClear = double.MinValue; string at = ""; int below = 0, nDraped = 0;
-                foreach (var p in pts.Where(q => q.draped))
+                foreach (var p in pts)
                 {
                     var world = new Vector3((float)(p.p.x - ox), 0, (float)(p.p.z - oz));
                     var ter = TerrainAt(root, world);
@@ -335,8 +390,8 @@ namespace FPSKit.EditorTools
                     maxClear = Math.Max(maxClear, cl);
                     if (cl < 0) below++;
                 }
-                Check("G3A-A", "Option A compatibility: no draped street sample lies below the Unity Terrain surface", below == 0,
-                      $"{nDraped} samples; clearance over Unity Terrain min {minClear * 1000:F1} mm ({at}), max {maxClear * 1000:F1} mm (designed 40 mm over option B's triangles); {below} below");
+                Check("G3A-A", "Option A compatibility: no street sample lies below the Unity Terrain surface (A's tiles follow Unity's triangles)", below == 0,
+                      $"{nDraped} samples; clearance over Unity Terrain min {minClear * 1000:F1} mm ({at}), max {maxClear * 1000:F1} mm (designed 40 mm for roads, 190 mm for kerbed footways; more on the deck); {below} below");
             }
 
             var cam = Camera.main;
@@ -358,7 +413,7 @@ namespace FPSKit.EditorTools
 
         /// <summary>Points inside the solid top pieces (each piece's centre and points 10% in from its corners), with the
         /// height the network gives there.</summary>
-        static List<Sample> SamplePoints(WorldGenStreets.Network n)
+        static List<Sample> SamplePoints(WorldGenStreets.Network n, bool unity = false)
         {
             var list = new List<Sample>();
             foreach (var pc in n.Pieces.Where(p => p.kind != "deco" && p.sub != "soffit" && p.sub != "parapet"))
@@ -369,11 +424,13 @@ namespace FPSKit.EditorTools
                 foreach (var q in ps)
                 {
                     if (!WorldGenStreets.Inside(pc.poly, q)) continue;
+                    // only where the tiles are: a gali running past the area's edge has no collider beyond it (56 such points)
+                    if (q.x < n.ox || q.x > n.ox + n.size || q.z < n.oz || q.z > n.oz + n.size) continue;
                     // the topmost solid piece at this point decides (a piece under the deck is not what a ray meets)
                     double top = double.MinValue; string id = pc.id; bool draped = pc.rule.drape;
                     foreach (var o in n.Pieces)
                         if (o.kind != "deco" && o.sub != "soffit" && q.x >= o.x0 && q.x <= o.x1 && q.z >= o.z0 && q.z <= o.z1 && WorldGenStreets.Inside(o.poly, q))
-                        { double h = n.Height(o.rule, q); if (h > top) { top = h; id = o.id + "/" + o.sub; draped = o.rule.drape; } }
+                        { double h = n.Height(o.rule, q) + (o.rule.drape && unity ? n.TerrainTri(q.x, q.z, true) - n.TerrainTri(q.x, q.z) : 0); if (h > top) { top = h; id = o.id + "/" + o.sub; draped = o.rule.drape; } }
                     list.Add(new Sample { id = id, p = q, y = top, draped = draped });
                 }
             }
@@ -403,9 +460,13 @@ namespace FPSKit.EditorTools
                 lines.Add($"{t.tile}{(tOk ? "" : " OVER")}: solid {t.solidTris} tris / {t.solidVerts} verts, detail {t.decoTris} tris / {t.decoVerts} verts ({t.trisByCategory}); " +
                           $"assets {t.assetBytes / 1024} KB, runtime mesh memory {t.runtimeMemoryBytes / 1024} KB; merge {t.mergeMs:F0} ms, collider bake {t.colliderBakeMs:F0} ms");
             }
+            // option A's tiles (other diagonal) must fit the same budget
+            var overA = _tilesA.Where(t => t.solidTris > BudgetSolidTris || t.decoTris > BudgetDecoTris || t.assetBytes > BudgetAssetBytes || t.runtimeMemoryBytes > BudgetMemoryBytes).Select(t => t.tile).ToList();
+            ok &= _tilesA.Count == 9 && overA.Count == 0;
+            lines.Add($"option A tiles: {_tilesA.Count}, max solid {(_tilesA.Count > 0 ? _tilesA.Max(t => t.solidTris) : 0)} tris, max detail {(_tilesA.Count > 0 ? _tilesA.Max(t => t.decoTris) : 0)} tris, over: {(overA.Count == 0 ? "none" : string.Join(" ", overA))}");
             Check("G3A-22", $"Budgets per tile (provisional, proposed in G3a): solid <= {BudgetSolidTris} and detail <= {BudgetDecoTris} triangles, <= {BudgetDraws} renderers on {BudgetMaterials} shared material, " +
-                  $"{BudgetColliders} collider, assets and runtime mesh memory <= {BudgetAssetBytes >> 20} MB each", ok && _rep.tiles.Count == 9, string.Join("; ", lines));
-            foreach (var l in lines) Measure("tile " + l);
+                  $"{BudgetColliders} collider, assets and runtime mesh memory <= {BudgetAssetBytes >> 20} MB each (option B and option A tiles)", ok && _rep.tiles.Count == 9, string.Join("; ", lines));
+            foreach (var l in lines.Take(_rep.tiles.Count)) Measure("tile " + l);
             Estimate($"draw calls per tile: 2 (one per street mesh, one material, no submeshes) before batching; the real figure needs a rendered frame (pending)");
             Estimate($"streets in all 9 tiles: {_rep.tiles.Sum(t => t.solidTris + t.decoTris)} triangles, {_rep.tiles.Sum(t => t.runtimeMemoryBytes) / 1024} KB of mesh memory (CPU-side measure of the assets; GPU memory pending)");
         }

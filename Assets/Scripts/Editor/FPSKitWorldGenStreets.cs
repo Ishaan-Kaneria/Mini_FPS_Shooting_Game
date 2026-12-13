@@ -133,6 +133,14 @@ namespace FPSKit.EditorTools
             return ClipHalf(p, new V2(0, 1), z1, true);
         }
 
+        /// <summary>A convex polygon's thickness: its area over its longest chord.</summary>
+        public static double Width(List<V2> p)
+        {
+            double d = 0;
+            for (int i = 0; i < p.Count; i++) for (int j = i + 1; j < p.Count; j++) d = Math.Max(d, (p[i] - p[j]).Len);
+            return d > 0 ? Math.Abs(Area(p)) / d : 0;
+        }
+
         public static double Area(List<V2> p) { double a = 0; for (int i = 0; i < p.Count; i++) { var u = p[i]; var v = p[(i + 1) % p.Count]; a += u.x * v.z - v.x * u.z; } return a / 2; }
 
         /// <summary>A convex polygon minus a convex polygon, as convex pieces (successive half-plane splits).</summary>
@@ -147,7 +155,8 @@ namespace FPSKit.EditorTools
                 var e = (b - a); var n = ccw ? new V2(e.z, -e.x) : new V2(-e.z, e.x);   // outward normal
                 double c = a.Dot(n);
                 var outside = ClipHalf(rest, n, c, false);
-                if (outside.Count >= 3 && Math.Abs(Area(outside)) > 1e-6) outPieces.Add(outside);
+                // a piece under 1 mm wide is not kept: float32 tile vertices and PhysX cooking cannot hold it (G3A-21a)
+                if (outside.Count >= 3 && Math.Abs(Area(outside)) > 1e-6 && Width(outside) >= 1e-3) outPieces.Add(outside);
                 rest = ClipHalf(rest, n, c, true);
             }
             return outPieces;
@@ -285,12 +294,22 @@ namespace FPSKit.EditorTools
                 Build(d, t, EntrancesOf(m), m.slots.Where(s => s.poly != null && s.poly.Length >= 6).Select(s => (s.id, Pts(s.poly))).ToList());
 
             // ---- terrain: the triangle surface exactly as SurfaceStage meshes it (diagonal (i, j+1)-(i+1, j))
-            public double TerrainTri(double x, double z)
+            public double TerrainTri(double x, double z) => TerrainTri(x, z, false);
+
+            /// <summary>The terrain triangle height; unity = Unity Terrain's split (diagonal (i, j)-(i+1, j+1), option A),
+            /// measured in G3a: the opposite diagonal reproduces Unity's SampleHeight to 0.5 mm.</summary>
+            public double TerrainTri(double x, double z, bool unity)
             {
                 double o = WorldGrid.OriginM, L = WorldGenTerrain.LatticeM;
                 double fi = (x - o) / L, fj = (z - o) / L;
                 long i = (long)Math.Floor(fi), j = (long)Math.Floor(fj);
                 double tx = fi - i, tz = fj - j;
+                if (unity)
+                {
+                    double h00 = (float)T.Node(i, j), h11 = (float)T.Node(i + 1, j + 1);
+                    return tx >= tz ? h00 + ((float)T.Node(i + 1, j) - h00) * tx + (h11 - (float)T.Node(i + 1, j)) * tz
+                                    : h00 + ((float)T.Node(i, j + 1) - h00) * tz + (h11 - (float)T.Node(i, j + 1)) * tx;
+                }
                 if (tx + tz <= 1)
                 {
                     double a = (float)T.Node(i, j), b = (float)T.Node(i + 1, j), c = (float)T.Node(i, j + 1);
@@ -943,12 +962,28 @@ namespace FPSKit.EditorTools
                         Paving(ac.slot + ":ACCESS", "passage", Col.Gali, new List<V2> { new V2(ac.rects[k], ac.rects[k + 1]), new V2(ac.rects[k + 2], ac.rects[k + 1]), new V2(ac.rects[k + 2], ac.rects[k + 3]), new V2(ac.rects[k], ac.rects[k + 3]) });
                 foreach (var g in D.lanes)
                 {
-                    var pts = Pts(g.pts);
+                    // Mitred joints: consecutive segments share one mitre line, computed once, so no segment overlaps the next.
+                    // (Overlapping rectangles and joint discs, cut out of each other, left 866 slivers under 5 mm that float32
+                    // vertices and PhysX cooking cannot hold: rays fell through them, G3A-21a.) A sharp or tight joint keeps
+                    // flat ends and a disc.
+                    var raw = Pts(g.pts); var pts = raw.Where((p, i) => i == 0 || (p - raw[i - 1]).Len >= 1e-6).ToList();
+                    double hw = g.width / 2;
+                    var mit = new (V2 r, V2 l)?[pts.Count];
+                    for (int k = 1; k + 1 < pts.Count; k++)
+                    {
+                        V2 a = pts[k] - pts[k - 1], b = pts[k + 1] - pts[k];
+                        double cos = Math.Max(-1, Math.Min(1, a.Unit.Dot(b.Unit))), half = Math.Acos(cos) / 2;
+                        if (half > Math.PI / 6 || hw * Math.Tan(half) > 0.4 * Math.Min(a.Len, b.Len)) continue;   // sharp or tight
+                        var m = (a.Unit.Left + b.Unit.Left).Unit * (hw / Math.Cos(half));
+                        mit[k] = (pts[k] - m, pts[k] + m);
+                    }
                     for (int i = 0; i + 1 < pts.Count; i++)
                     {
-                        var d = pts[i + 1] - pts[i]; if (d.Len < 1e-6) continue;
-                        Paving(g.key, g.kind == "passage" ? "passage" : "gali", Col.Gali, Rect(pts[i], d.Unit, 0, d.Len, -g.width / 2, g.width / 2));
-                        if (i > 0) Paving(g.key, "gali", Col.Gali, Disc(pts[i], g.width / 2, 8));
+                        var u = (pts[i + 1] - pts[i]).Unit; var v = u.Left;
+                        var s = mit[i] ?? (pts[i] - v * hw, pts[i] + v * hw);
+                        var e = mit[i + 1] ?? (pts[i + 1] - v * hw, pts[i + 1] + v * hw);
+                        Paving(g.key, g.kind == "passage" ? "passage" : "gali", Col.Gali, new List<V2> { s.r, e.r, e.l, s.l });
+                        if (i > 0 && mit[i] == null) Paving(g.key, "gali", Col.Gali, Disc(pts[i], hw, 8));
                     }
                 }
                 // the ghat promenade: paved from the ghat road's footway to 1 m short of the water, in 16 m strips, skipping
@@ -1642,7 +1677,7 @@ namespace FPSKit.EditorTools
         }
 
         /// <summary>Terrain triangle height inside one cell from its 17 x 17 height samples (the SurfaceStage mesh exactly).</summary>
-        public static Func<double, double, double> CellTerrain(float[] hs, double x0, double z0)
+        public static Func<double, double, double> CellTerrain(float[] hs, double x0, double z0, bool unity = false)
         {
             const int N = 17; const double L = 8;
             return (x, z) =>
@@ -1650,6 +1685,12 @@ namespace FPSKit.EditorTools
                 double fi = (x - x0) / L, fj = (z - z0) / L;
                 int i = Math.Max(0, Math.Min(N - 2, (int)Math.Floor(fi))), j = Math.Max(0, Math.Min(N - 2, (int)Math.Floor(fj)));
                 double tx = fi - i, tz = fj - j;
+                if (unity)
+                {
+                    // option A: Unity Terrain's triangles, diagonal (i, j)-(i+1, j+1)
+                    double h00 = hs[j * N + i], h10 = hs[j * N + i + 1], h01 = hs[(j + 1) * N + i], h11 = hs[(j + 1) * N + i + 1];
+                    return tx >= tz ? h00 + (h10 - h00) * tx + (h11 - h10) * tz : h00 + (h01 - h00) * tz + (h11 - h01) * tx;
+                }
                 if (tx + tz <= 1)
                 {
                     double a = hs[j * N + i], b = hs[j * N + i + 1], c = hs[(j + 1) * N + i];
@@ -1680,7 +1721,7 @@ namespace FPSKit.EditorTools
 
         /// <summary>The planar pieces of a polygon inside one cell: each inside one terrain triangle (draped rules) and between
         /// two breakpoints of its profile, so a flat triangle fan reproduces the height rule exactly.</summary>
-        public static IEnumerable<List<V2>> Planar(List<V2> poly, Rule r, double x0, double z0, double x1, double z1)
+        public static IEnumerable<List<V2>> Planar(List<V2> poly, Rule r, double x0, double z0, double x1, double z1, bool unity = false)
         {
             var q = ClipRect(poly, x0, z0, x1, z1);
             if (q.Count < 3 || Math.Abs(Area(q)) < 1e-7) yield break;
@@ -1696,7 +1737,8 @@ namespace FPSKit.EditorTools
                         double sx = o + i * L, sz = o + j * L;
                         var sq = ClipRect(q, sx, sz, sx + L, sz + L);
                         if (sq.Count < 3) continue;
-                        var lo = ClipHalf(sq, new V2(1, 1), sx + sz + L, true); var hi = ClipHalf(sq, new V2(1, 1), sx + sz + L, false);
+                        var dn = unity ? new V2(1, -1) : new V2(1, 1); double dc = unity ? sx - sz : sx + sz + L;
+                        var lo = ClipHalf(sq, dn, dc, true); var hi = ClipHalf(sq, dn, dc, false);
                         if (lo.Count >= 3) parts.Add(lo); if (hi.Count >= 3) parts.Add(hi);
                     }
             }
@@ -1735,7 +1777,7 @@ namespace FPSKit.EditorTools
         }
 
         /// <summary>Breakpoints (parameters 0..1) where a segment crosses lattice lines, terrain diagonals or rule breaks.</summary>
-        static List<double> WallBreaks(V2 a, V2 b, params Rule[] rules)
+        static List<double> WallBreaks(V2 a, V2 b, bool unity, params Rule[] rules)
         {
             var ts = new SortedSet<double> { 0, 1 };
             double o = WorldGrid.OriginM, L = WorldGenTerrain.LatticeM;
@@ -1745,7 +1787,8 @@ namespace FPSKit.EditorTools
                 double lo = Math.Min(fa, fb), hi = Math.Max(fa, fb);
                 for (double k = Math.Ceiling((lo - off) / L); off + k * L <= hi; k++) { double t = (off + k * L - fa) / (fb - fa); if (t > 1e-9 && t < 1 - 1e-9) ts.Add(t); }
             }
-            Family(a.x, b.x, o); Family(a.z, b.z, o); Family(a.x + a.z, b.x + b.z, 2 * o);
+            Family(a.x, b.x, o); Family(a.z, b.z, o);
+            if (unity) Family(a.x - a.z, b.x - b.z, 0); else Family(a.x + a.z, b.x + b.z, 2 * o);
             foreach (var r in rules)
             {
                 double fa = a.Dot(r.axis), fb = b.Dot(r.axis);
@@ -1757,7 +1800,7 @@ namespace FPSKit.EditorTools
 
         /// <summary>Everything of the network inside one cell, split into the solid layer (roads, junctions, pavements,
         /// bridge: collider) and the deco layer (markings, tactile paving: Backdrop, no collider).</summary>
-        public static (Tess solid, Tess deco) Tessellate(Network n, double x0, double z0, double x1, double z1, Func<double, double, double> terrain, bool lastI, bool lastJ)
+        public static (Tess solid, Tess deco) Tessellate(Network n, double x0, double z0, double x1, double z1, Func<double, double, double> terrain, bool lastI, bool lastJ, bool unity = false)
         {
             var solid = new Tess(); var deco = new Tess();
             double H(Rule r, V2 p) => (r.drape ? terrain(p.x, p.z) : 0) + r.Eval(p);
@@ -1777,7 +1820,7 @@ namespace FPSKit.EditorTools
                 var t = pc.kind == "deco" ? deco : solid;
                 Open(t, pc.id, pc.sub, pc.kind);
                 bool up = pc.sub != "soffit";
-                foreach (var part in Planar(pc.poly, pc.rule, x0, z0, x1, z1))
+                foreach (var part in Planar(pc.poly, pc.rule, x0, z0, x1, z1, unity))
                     Emit(t, part.Select(p => (p.x, H(pc.rule, p), p.z)).ToList(), pc.col, up);
             }
             foreach (var w in walls)
@@ -1796,7 +1839,7 @@ namespace FPSKit.EditorTools
                 var wt = w.kind == "bridge" ? solid : deco;   // kerb faces and edges are visual detail (Backdrop, no collider)
                 Open(wt, w.id, w.sub, w.kind);
                 var facing = new V2(d.z, -d.x).Unit;
-                var br = WallBreaks(pa, pb, w.bottom, w.top);
+                var br = WallBreaks(pa, pb, unity, w.bottom, w.top);
                 for (int k = 0; k + 1 < br.Count; k++)
                 {
                     var p0 = pa + (pb - pa) * br[k]; var p1 = pa + (pb - pa) * br[k + 1];

@@ -340,7 +340,7 @@ namespace FPSKit.EditorTools
             return WorldGen.Run(new WorldGen.Options { Store = new WorldGen.Store(root), Map = map, Frozen = frozen, Cells = cells, Workers = 2, Terrain = src, Log = s => { } });
         }
 
-        static void CopyDir(string from, string to)
+        internal static void CopyDir(string from, string to)
         {
             foreach (var d in Directory.GetDirectories(from, "*", SearchOption.AllDirectories)) Directory.CreateDirectory(d.Replace(from, to));
             Directory.CreateDirectory(to);
@@ -390,14 +390,14 @@ namespace FPSKit.EditorTools
             return new Horizon { mesh = AssetDatabase.LoadAssetAtPath<Mesh>(p), path = p, tris = tris.Count / 3 };
         }
 
-        static void SaveMesh(Mesh m, string path)
+        internal static void SaveMesh(Mesh m, string path)
         {
             var existing = AssetDatabase.LoadAssetAtPath<Mesh>(path);
             if (existing != null) { existing.Clear(); EditorUtility.CopySerialized(m, existing); EditorUtility.SetDirty(existing); }
             else AssetDatabase.CreateAsset(m, path);
         }
 
-        static Material VertexColourMaterial(string name)
+        internal static Material VertexColourMaterial(string name)
         {
             string p = OutRoot + "/" + name + ".mat";
             var m = AssetDatabase.LoadAssetAtPath<Material>(p);
@@ -544,7 +544,7 @@ namespace FPSKit.EditorTools
             return m;
         }
 
-        static GameObject AddMesh(GameObject parent, string name, Mesh mesh, Material mat, bool shadows)
+        internal static GameObject AddMesh(GameObject parent, string name, Mesh mesh, Material mat, bool shadows)
         {
             var go = new GameObject(name);
             go.transform.SetParent(parent.transform, false);
@@ -566,7 +566,7 @@ namespace FPSKit.EditorTools
         }
 
         /// <summary>Merges the tile's cell outputs of one stage into one tile-local mesh (+ skirts on outer edges).</summary>
-        static Mesh Merge(WorldGen.Options opt, IEnumerable<WorldGen.Cell> group, string stage, Vector3 tileOrigin, bool[] skirtEdges, float skirt)
+        internal static Mesh Merge(WorldGen.Options opt, IEnumerable<WorldGen.Cell> group, string stage, Vector3 tileOrigin, bool[] skirtEdges, float skirt)
         {
             var verts = new List<Vector3>(); var cols = new List<Color32>(); var tris = new List<int>();
             foreach (var c in group.OrderBy(c => c.J).ThenBy(c => c.I))

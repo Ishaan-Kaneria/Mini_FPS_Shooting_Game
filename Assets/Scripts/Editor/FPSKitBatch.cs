@@ -617,12 +617,18 @@ namespace FPSKit.EditorTools
         /// <summary>G2: terrain + water for the 3 x 3 Kesar tiles, both terrain approaches (A Unity Terrain, B mesh chunks), validation, measurements and preview dumps (FPSKitWorldGenG2).</summary>
         public static void VerifyWorldGenG2() => Exit(FPSKitWorldGenG2.Verify());
 
+        /// <summary>G3a: roads, streets, footways, the bridge, the lane and walking graphs for the 3 x 3 Kesar tiles; street tiles
+        /// added to copies of both G2 scenes; checks G3A-01..23 (FPSKitWorldGenG3a). Needs VerifyWorldGenG2 earlier in the same job.</summary>
+        public static void VerifyWorldGenG3a() => Exit(FPSKitWorldGenG3a.Verify());
+
         /// <summary>G2 graphical benchmark player (Linux x86_64) holding both G2 scenes; needs VerifyWorldGenG2 earlier in
         /// the same job (the scenes are git-ignored output). -fpskitOut dir. Built on the Studio; run on the laptop only
         /// with Ishaan's approval, through Tools/g2-bench.sh.</summary>
         public static void BuildG2Bench()
         {
-            var scenes = new[] { FPSKitWorldGenG2.SceneB, FPSKitWorldGenG2.SceneA };
+            // the G3a scenes (G2 ground plus street tiles) go in too when VerifyWorldGenG3a ran earlier in the job: -fpskitBenchStage G3a
+            var scenes = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Concat(new[] { FPSKitWorldGenG2.SceneB, FPSKitWorldGenG2.SceneA },
+                System.Linq.Enumerable.Where(new[] { FPSKitWorldGenG3a.SceneB, FPSKitWorldGenG3a.SceneA }, File.Exists)));
             var missing = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Where(scenes, x => !File.Exists(x)));
             if (missing.Length > 0) { Debug.LogError("[G2Bench] missing " + string.Join(", ", missing) + ": run FPSKitBatch.VerifyWorldGenG2 first in the same job"); Exit(1); return; }
             string dir = ReadArg("-fpskitOut") ?? "Build/G2Bench";

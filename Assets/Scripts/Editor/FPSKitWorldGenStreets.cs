@@ -1846,7 +1846,12 @@ namespace FPSKit.EditorTools
         }
         public static void Use(WorldGenMap.Map m, WorldGenTerrain.Source t, Network n)
         {
-            lock (_lock) { _used.RemoveAll(u => !u.m.TryGetTarget(out var um) || um == m && u.t.TryGetTarget(out var ut) && ut == t); _used.Add((new WeakReference<WorldGenMap.Map>(m), new WeakReference<WorldGenTerrain.Source>(t), n)); }
+            // n == null removes the registration (m == null: all of them)
+            lock (_lock)
+            {
+                _used.RemoveAll(u => m == null || !u.m.TryGetTarget(out var um) || um == m && u.t.TryGetTarget(out var ut) && ut == t);
+                if (m != null && n != null) _used.Add((new WeakReference<WorldGenMap.Map>(m), new WeakReference<WorldGenTerrain.Source>(t), n));
+            }
         }
 
         static string ContentKey(string streets, WorldGenTerrain.Source t, WorldGenMap.Map m)

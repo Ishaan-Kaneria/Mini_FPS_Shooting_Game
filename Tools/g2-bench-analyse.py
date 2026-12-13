@@ -32,7 +32,10 @@ res = {"status": b["status"], "cap": b["cap"], "workload": b["workload"], "strea
        "excludingFreezes": stats(keep), "allFrames": stats(ms),
        "thermal": {"freezes": len(fr), "frozenSeconds": sum(min(z, 1e12) - a for a, z in fr if z < 1e17), "framesCut": len(cut)},
        "memory": {"peakAllocatedMB": b["peakAllocatedBytes"] / 1048576, "peakReservedMB": b["peakReservedBytes"] / 1048576,
-                  "peakGraphicsDriverMB": b["peakGraphicsDriverBytes"] / 1048576}}
+                  "peakGraphicsDriverMB": b["peakGraphicsDriverBytes"] / 1048576},
+       # per rendered frame, from the Render profiler counters (an unavailable counter is reported, never shown as zero)
+       "render": {r["counter"]: ({"median": r["median"], "p95": r["p95"], "max": r["max"], "mean": r["mean"], "frames": r["frames"]} if r["available"] else "unavailable in this player")
+                  for r in b.get("render", [])} or "not recorded (older benchmark player)"}
 json.dump(res, open(os.path.join(d, "analysis.json"), "w"), indent=1)
 v = "INVALID (no rendered frames)" if b["framesRendered"] == 0 else b["status"]
 e = res["excludingFreezes"]
@@ -44,3 +47,8 @@ t = res["thermal"]
 print(f"  thermal interruptions (reported separately): {t['freezes']} freezes, {t['frozenSeconds']:.1f} s frozen, {t['framesCut']} frames cut")
 m = res["memory"]
 print(f"  memory peaks: allocated {m['peakAllocatedMB']:.0f} MB, reserved {m['peakReservedMB']:.0f} MB, graphics driver {m['peakGraphicsDriverMB']:.0f} MB")
+r = res["render"]
+if isinstance(r, dict):
+    print("  render per frame: " + "; ".join(f"{k} median {v['median']}, P95 {v['p95']}, max {v['max']}" if isinstance(v, dict) else f"{k} {v}" for k, v in r.items()))
+else:
+    print("  render per frame: " + r)

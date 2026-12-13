@@ -47,6 +47,22 @@ stages on top of it.
 Rough total to FP1: **14-19 sessions** (G1 about 5-6, G2-G4 first-playable parts 9-13). This is an estimate. The
 largest unknowns are the Terrain vs mesh decision (G2) and navmesh seams (G4).
 
+## As built (G1.1-G1.4, 2026-12-13)
+
+| Part | Where |
+|---|---|
+| Map export (Python -> Unity) | `Tools/worldmap/wm_export.py` writes `WorldPlan/export/m4_map.json` (slots, districts, streets, points, with ids and grid names), `WorldPlan/baseline/m4-frozen-ids.json` and `WorldPlan/fixtures/g1_vectors.json` (3,162 seed and 510 grid vectors) |
+| Grid, seeds | `Runtime/WorldGrid.cs`, `Runtime/WorldKeySeed.cs` (pure C#, thread-safe) |
+| Import + validation | `Editor/FPSKitWorldGenMap.cs`: refuses a map with a missing or moved frozen id, a reused retired id, a duplicate id, or grid names that differ from `WorldGrid` |
+| Framework | `Editor/FPSKitWorldGen.cs`: stages `height -> surface`, `height -> massing`; manifest per 1,024 m region (the checkpoint, written atomically after each cell); input hash = stage version + map inputs of the cell + upstream output hashes; workers on threads, main thread writes; retry (3 attempts), cancel, pause (`PAUSE` file), heat hook; validate then publish per region (`.new` -> swap, `.bak` recovered after a crash); refuses to publish a region that would drop an occupied id |
+| Tiles | `Editor/FPSKitWorldGenTiles.cs`: per-tile merged mesh (one material) into the git-ignored `Assets/FPSKit_Generated/WorldG1/`, rebuilt only when its cells' published outputs change |
+| Checks | `FPSKitBatch.VerifyWorldGenSeeds` (G1.1), `VerifyWorldGen` (tests 1-10 and timings, on copies under `Temp/WorldGenTests/`), `Tools/worldgen-kill-test.sh` (a real SIGKILL, then resume), `BuildWorldTiles` (G1.4); reports in `Build/WorldGen/g1-*.json` |
+| The walk (his time only) | `UNITY_GRAPHICS=1 Tools/unity-batch.sh FPSKitBatch.MeasureWorldTiles` on the laptop, on mains, after `BuildWorldTiles` has run locally; camera-only walk, 120 s, frame-time percentiles in `Build/WorldGen/g1-walk.txt` |
+
+**Save dependency (test 7).** WorldSave v1 has no placement state. Test 7 uses a test-only store keyed by stable id, as
+Save v2 "entities" proposes, and the framework's rule that publishing never drops an occupied id. The real save needs
+Save v2, which is not built and needs his decision; nothing in G1 changes the save format.
+
 ## Lightning AI Studio (free tier, 4 vCPU, CPU only)
 
 Suitable for:

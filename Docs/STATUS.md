@@ -6,7 +6,8 @@ Updated 2026-12-13. Keep under about 60 lines; history goes in git and `DECISION
 
 **M4 approved and frozen** 2026-12-13 (tag `m4-approved` = 7cc1c6cf; `WorldPlan/baseline/`; 1,454 ids frozen).
 **G1 generation framework (authorised 2026-12-13, G1.0-G1.4, stop after G1.4)** (`G1_PLAN.md`):
-- G1.0 freeze: done. Next: G1.1, the C# grid, ids and seeds, cross-checked on the Studio.
+- G1.0 to G1.4 done and verified on the Studio (`G1_REPORT.md`): seeds match Python, tests 1-10 pass, a real kill
+  recovers, 25 tiles built. **Awaiting the scheduled walkthrough** (his time); G2 waits for his approval.
 **M1.25 asset optimisation**: audit done (`ASSET_OPTIMIZATION.md` "Findings"); the pilot plan awaits his go-ahead.
 **M1.5 network foundation: built, verified on a clean loopback, one known issue under packet loss** (d2d80bed); see
 `MULTIPLAYER.md` "Results". G1 after M1.25's policies.

@@ -4,9 +4,10 @@
 #   Tools/Cloud/cloud-sync.sh --dry-run    what would be sent, how much, what would be removed; changes nothing
 #   Tools/Cloud/cloud-sync.sh              send it
 #
-# One way only, laptop -> Studio; nothing on the laptop is ever written. Only Assets/, Packages/, ProjectSettings/ and Tools/
-# are sent, less Tools/Cloud/sync-exclude.txt. Files that no longer exist on the laptop are removed from the Studio's copy of
-# those four folders, but moved, not deleted: they and every file overwritten go to ~/FPSKitCloud/Backups/sync-<time>/ (the
+# One way only, laptop -> Studio; nothing on the laptop is ever written. Only Assets/, Packages/, ProjectSettings/, Tools/ and
+# WorldPlan/ (the frozen M4 map G1 generates from, 2026-12-13) are sent, less Tools/Cloud/sync-exclude.txt. Files that no
+# longer exist on the laptop are removed from the Studio's copy of
+# those five folders, but moved, not deleted: they and every file overwritten go to ~/FPSKitCloud/Backups/sync-<time>/ (the
 # newest 5 are kept). Everything else on the Studio (Library/, builds, logs, other folders) is never touched. Refuses while a
 # Unity job is running there, or while any file is an unresolved Git LFS pointer. Each run is recorded in Build/Cloud/sync-history.csv.
 . "$(dirname "${BASH_SOURCE[0]}")/common.sh"
@@ -43,7 +44,7 @@ set +e
 # preferences, is not needed and stays home. Index: 287 bytes, relative roots only, no paths or names;
 # the rest of UserSettings/ stays on the laptop.
 EXTRA=(); for f in UserSettings/Search.index; do [ -f "$f" ] && EXTRA+=("$f"); done
-nice -n 10 rsync "${FLAGS[@]}" Assets Packages ProjectSettings Tools "${EXTRA[@]}" "$FPSKIT_CLOUD_HOST:$REMOTE_ROOT/Project/" > "$LIST" 2> "$LIST.err"
+nice -n 10 rsync "${FLAGS[@]}" Assets Packages ProjectSettings Tools WorldPlan "${EXTRA[@]}" "$FPSKIT_CLOUD_HOST:$REMOTE_ROOT/Project/" > "$LIST" 2> "$LIST.err"
 rc=$?
 set -e
 secs=$(( $(date +%s) - t0 ))

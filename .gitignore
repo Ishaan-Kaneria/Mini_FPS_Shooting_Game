@@ -251,3 +251,6 @@ Tools/Cloud/cloud.local.conf
 # World map tool (M4): its own Python environment
 /Tools/worldmap/.venv/
 /Tools/worldmap/__pycache__/
+# G1.4 generated tiles of the first neighbourhood (FPSKitWorldGenTiles; regenerable from WorldPlan/export)
+/Assets/FPSKit_Generated/WorldG1/
+/Assets/FPSKit_Generated/WorldG1.meta

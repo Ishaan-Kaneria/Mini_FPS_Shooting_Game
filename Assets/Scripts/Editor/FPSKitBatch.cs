@@ -598,6 +598,25 @@ namespace FPSKit.EditorTools
         /// <summary>Build Settings registration of the git-ignored stream patch and the pre-build scene check (FPSKitSceneRegistry).</summary>
         public static void VerifySceneRegistry() => Run(FPSKitSceneRegistry.Verify);
 
+        /// <summary>G1.1: C# grid names and key seeds equal Python's on WorldPlan/fixtures/g1_vectors.json; the approved map imports clean.</summary>
+        public static void VerifyWorldGenSeeds() => Exit(FPSKitWorldGenTest.Seeds());
+
+        /// <summary>G1.2-G1.3: the generation framework tests 1-10 (on copies under Temp/WorldGenTests) and the 1/2/4-worker timings.</summary>
+        public static void VerifyWorldGen() => Exit(FPSKitWorldGenTest.Framework());
+
+        /// <summary>G1.3 real-kill recovery, two processes (Tools/worldgen-kill-test.sh): -fpskitPhase kill|resume -fpskitAfter N.</summary>
+        public static void WorldGenKill()
+        {
+            int after = int.TryParse(ReadArg("-fpskitAfter"), out var n) ? n : 70;
+            Exit(FPSKitWorldGenTest.Kill(ReadArg("-fpskitPhase") ?? "resume", after));
+        }
+
+        /// <summary>G1.4: builds the per-tile meshes of the first neighbourhood from the published generation (FPSKitWorldGenTiles).</summary>
+        public static void BuildWorldTiles() => Exit(FPSKitWorldGenTiles.Build());
+
+        /// <summary>G1.4 laptop walk over the generated tiles. ONLY when Ishaan picks the time (graphics, mains, cool laptop).</summary>
+        public static void MeasureWorldTiles() => FPSKitWorldGenTiles.MeasureWalk();
+
         /// <summary>M1.5: the small headless Linux player that Tools/net-test.sh runs as hosts and clients (FPSKitNetTest).</summary>
         public static void BuildNetTest() => Run(FPSKitNetTest.Build);
 

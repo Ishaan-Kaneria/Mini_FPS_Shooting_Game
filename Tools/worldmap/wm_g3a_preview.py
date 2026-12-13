@@ -47,6 +47,8 @@ class View:
 
     def pts(self, flat): return [self.p(flat[i], flat[i + 1]) for i in range(0, len(flat) - 1, 2)]
 
+    def pts3(self, flat): return [self.p(flat[i], flat[i + 2]) for i in range(0, len(flat) - 2, 3)]   # graph points: x, y, z
+
     def inside(self, flat, m=0):
         xs, zs = flat[0::2], flat[1::2]
         return max(xs) >= self.x0 - m and min(xs) <= self.x1 + m and max(zs) >= self.z0 - m and min(zs) <= self.z1 + m
@@ -124,6 +126,9 @@ def seg_by_name(*names):
     return [s for s in g["segments"] if any(n in s["name"] for n in names)]
 
 
+def xz(flat3): return [v for i in range(0, len(flat3) - 2, 3) for v in (flat3[i], flat3[i + 2])]   # graph x, y, z -> x, z
+
+
 def bbox_of(flats, pad):
     xs = [x for f in flats for x in f[0::2]]; zs = [z for f in flats for z in f[1::2]]
     return min(xs) - pad, min(zs) - pad, max(xs) + pad, max(zs) + pad
@@ -149,7 +154,7 @@ scale_bar(dr, FULL); save(im, "g3a_A_overview.png", "A. Overview")
 # ---- B hierarchy
 im = ground(FULL); dr = ImageDraw.Draw(im); draw_plots(dr, FULL, (232, 226, 214), (200, 192, 176))
 for s in sorted(g["segments"], key=lambda s: ["lane", "street", "collector", "arterial"].index(s["cls"]) if s["cls"] in CLS_COL else 0):
-    dr.line(FULL.pts(s["pts"]), fill=CLS_COL.get(s["cls"], (0, 0, 0)), width=max(2, int(s["width"] * FULL.ppm)))
+    dr.line(FULL.pts3(s["pts"]), fill=CLS_COL.get(s["cls"], (0, 0, 0)), width=max(2, int(s["width"] * FULL.ppm)))
 for k, (c, col) in enumerate(CLS_COL.items()):
     dr.rectangle([FULL.w - 170, 40 + 18 * k, FULL.w - 150, 52 + 18 * k], fill=col); dr.text((FULL.w - 144, 40 + 18 * k), c, fill=(20, 20, 20))
 frame(dr, FULL, "B  Street hierarchy (drawn at the M4 width; nothing widened)", ["arterial 20 m, collector 14 m, street 10-12 m, lane 6-9 m"])
@@ -160,7 +165,7 @@ im = ground(FULL); dr = ImageDraw.Draw(im); draw_plots(dr, FULL, (232, 226, 214)
 for l in [p for p in d["pieces"] if p["kind"] == "pavement" and p["sub"] in ("gali", "passage")]:
     if FULL.inside(l["poly"]): dr.polygon(FULL.pts(l["poly"]), fill=ACC_COL["pedestrian"])
 for s in g["segments"]:
-    dr.line(FULL.pts(s["pts"]), fill=ACC_COL.get(s["accessClass"], (0, 0, 0)), width=max(2, int(s["carriageway"] * FULL.ppm)))
+    dr.line(FULL.pts3(s["pts"]), fill=ACC_COL.get(s["accessClass"], (0, 0, 0)), width=max(2, int(s["carriageway"] * FULL.ppm)))
 for k, (c, txt) in enumerate([("car", "car (all vehicles)"), ("small-vehicle", "smaller vehicles only (auto, two-wheeler)"), ("pedestrian", "pedestrian only (galis, passages)")]):
     dr.rectangle([FULL.w - 300, 40 + 18 * k, FULL.w - 280, 52 + 18 * k], fill=ACC_COL[c]); dr.text((FULL.w - 274, 40 + 18 * k), txt, fill=(20, 20, 20))
 from collections import Counter
@@ -171,14 +176,14 @@ scale_bar(dr, FULL); save(im, "g3a_C_vehicle_access.png", "C. Vehicle access")
 # ---- D lanes and junctions
 V = View(OX, OZ, OX + SZ, OZ + SZ, 2.5)
 im = Image.new("RGB", (V.w, V.h), (245, 243, 238)); dr = ImageDraw.Draw(im)
-for s in g["segments"]: dr.line(V.pts(s["pts"]), fill=(225, 220, 210), width=max(2, int(s["carriageway"] * V.ppm)))
+for s in g["segments"]: dr.line(V.pts3(s["pts"]), fill=(225, 220, 210), width=max(2, int(s["carriageway"] * V.ppm)))
 for l in g["lanes"]:
-    pts = V.pts(l["pts"])
+    pts = V.pts3(l["pts"])
     col = (60, 110, 200) if l["access"] & 1 else (230, 150, 40)
     dr.line(pts, fill=col, width=1)
     if len(pts) >= 2: arrow(dr, pts[len(pts) // 2 - 1] if len(pts) > 2 else pts[0], pts[len(pts) // 2], col)
 for c in g["connectors"]:
-    dr.line(V.pts(c["pts"]), fill=(200, 60, 60) if c["encroaches"] else (120, 120, 120), width=1)
+    dr.line(V.pts3(c["pts"]), fill=(200, 60, 60) if c["encroaches"] else (120, 120, 120), width=1)
 for n in g["nodes"]:
     x, y = V.p(n["x"], n["z"]); r = 5 if n["kind"] == "junction" else 4
     dr.ellipse([x - r, y - r, x + r, y + r], fill={"junction": (20, 20, 20), "external": (150, 150, 150), "gate": (80, 170, 80)}.get(n["kind"], (180, 80, 160)))
@@ -188,7 +193,7 @@ scale_bar(dr, V); save(im, "g3a_D_lane_graph.png", "D. Lane and junction graph")
 
 
 def zoom(name, title, segs, pad, ppm, lines=(), extra=None):
-    x0, z0, x1, z1 = bbox_of([s["pts"] for s in segs], pad)
+    x0, z0, x1, z1 = bbox_of([xz(s["pts"]) for s in segs], pad)
     ppm = min(ppm, 2400 / max(x1 - x0, z1 - z0))   # stays viewable (no side over 2400 px)
     v = View(x0, z0, x1, z1, ppm)
     im = ground(v); dr = ImageDraw.Draw(im); draw_plots(dr, v); draw_pieces(dr, v)
@@ -199,8 +204,9 @@ def zoom(name, title, segs, pad, ppm, lines=(), extra=None):
 # ---- E bazaar, F pols
 def labels(dr, v):
     for s in g["segments"]:
-        if v.inside(s["pts"]):
-            m = len(s["pts"]) // 4 * 2; x, y = v.p(s["pts"][m], s["pts"][m + 1])
+        f = xz(s["pts"])
+        if v.inside(f):
+            m = len(f) // 4 * 2; x, y = v.p(f[m], f[m + 1])
             dr.text((x + 3, y + 3), f"{s['name']} ({s['cls']}, {s['width']:.0f} m, {s['accessClass']})", fill=(20, 20, 20))
 
 

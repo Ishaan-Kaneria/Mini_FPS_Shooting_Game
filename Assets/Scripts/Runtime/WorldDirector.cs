@@ -146,13 +146,14 @@ public class WorldDirector : MonoBehaviour
         }
         if (bank) WorldSession.BankCarried(_director != null ? _director : GameDirector.Instance, 0f);
         WorldSave.Save();
+        SaveV2Live.AtSafePoint(NetSession.IsAuthority);   // Save v2 mirror: v1 above stays the reader
     }
 
     /// <summary>Leaving to the menu: bank everything, save, stop hosting, end the session. Called by GameDirector.</summary>
     public static void LeaveWorld()
     {
         if (Instance != null) Instance.SaveNow(bank: true);
-        else WorldSave.Save();
+        else { WorldSave.Save(); SaveV2Live.AtSafePoint(NetSession.IsAuthority); }
         NetSession.Stop();
         WorldSession.Leave();
     }

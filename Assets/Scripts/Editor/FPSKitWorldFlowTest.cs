@@ -204,6 +204,13 @@ namespace FPSKit.EditorTools
                         Expect(read.hasPosition, "the save has no position");
                         Expect(read.deaths == 1, $"the save has {read.deaths} deaths");
                         Expect(read.districts.Exists(x => x.key == District && x.kills > 0), "the save lost the district's kills");
+                        // Save v2 mirror at the same safe point: migrated once, written, read back identical, matches v1
+                        Expect(SaveV2Live.LastResult.Contains("read back identical"), $"Save v2 at leaving: {SaveV2Live.LastResult}");
+                        var mk = SaveV2Migration.ReadMarker();
+                        var v2w = mk != null ? SaveV2.Load(mk.worldId) : null;
+                        Expect(v2w != null && v2w.story.deaths == read.deaths && v2w.characters.TryGetValue(SaveV2Migration.LocalCharacter, out var v2c)
+                               && v2c.district == read.district && Math.Abs(v2c.x - read.position.x) < 1e-3 && Math.Abs(v2c.z - read.position.z) < 1e-3,
+                               "Save v2 does not mirror the v1 save (deaths, district, position)");
                         Finish();
                         return;
                     }
@@ -242,6 +249,10 @@ namespace FPSKit.EditorTools
             _savedWorld = _hadWorld ? File.ReadAllText(WorldSave.FilePath) : null;
             _coins = PlayerPrefs.GetInt("FPSKit.Coins", 0);
             _earned = PlayerPrefs.GetInt("FPSKit.CoinsEarned", 0);
+            // Save v2 writes only into an isolated folder during the test, never next to his real save
+            string v2 = Path.Combine(Path.GetDirectoryName(Application.dataPath), "Temp", "WorldFlowSaveV2", SaveV2.Folder);
+            if (Directory.Exists(Path.GetDirectoryName(v2))) Directory.Delete(Path.GetDirectoryName(v2), true);
+            SaveV2.RootOverride = v2;
             _borrowed = true;
         }
 
@@ -249,6 +260,7 @@ namespace FPSKit.EditorTools
         {
             if (!_borrowed) return;
             _borrowed = false;
+            SaveV2.RootOverride = null;
             try
             {
                 if (_hadWorld) File.WriteAllText(WorldSave.FilePath, _savedWorld);

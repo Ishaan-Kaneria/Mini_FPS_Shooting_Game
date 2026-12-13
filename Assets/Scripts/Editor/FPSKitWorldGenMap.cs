@@ -79,6 +79,15 @@ namespace FPSKit.EditorTools
             m.slots.Select(s => (s.id, s.key)).Concat(m.districts.Select(d => (d.id, d.key)))
              .Concat(m.roads.Select(r => (r.id, r.key))).Concat(m.points.Select(p => (p.id, p.key)));
 
+        /// <summary>Save v2 occupied-slot protection (SAVE_V2_PROPOSAL.md section 4): the save's occupied slots (SaveV2.OccupiedSlots)
+        /// join the frozen ids, so a re-plan or design swap that drops one fails validation before anything is published.</summary>
+        public static Frozen WithOccupied(Frozen f, IEnumerable<string> occupied)
+        {
+            var c = new Frozen { tag = f?.tag, commit = f?.commit, frozen = f?.frozen.ToList() ?? new List<FrozenEntry>(), retired = f?.retired.ToList() ?? new List<string>() };
+            c.generationIds = (f?.generationIds ?? new List<string>()).Concat(occupied).Distinct().ToList();
+            return c;
+        }
+
         /// <summary>Problems that refuse generation; empty = the map may be generated.</summary>
         public static List<string> Validate(Map m, Frozen f)
         {

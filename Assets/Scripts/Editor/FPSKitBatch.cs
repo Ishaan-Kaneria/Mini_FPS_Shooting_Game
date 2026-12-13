@@ -621,6 +621,10 @@ namespace FPSKit.EditorTools
         /// added to copies of both G2 scenes; checks G3A-01..23 (FPSKitWorldGenG3a). Needs VerifyWorldGenG2 earlier in the same job.</summary>
         public static void VerifyWorldGenG3a() => Exit(FPSKitWorldGenG3a.Verify());
 
+        /// <summary>Save v2 on isolated data (Temp/SaveV2Test): store, interrupted writes, migration, rollback, NPC-006,
+        /// ITEM-004, IDENTITY-004. Never touches the real save. Report Build/SaveV2/save-v2-report.json.</summary>
+        public static void VerifySaveV2() => Exit(FPSKitSaveV2Test.Verify());
+
         /// <summary>G2 graphical benchmark player (Linux x86_64) holding both G2 scenes; needs VerifyWorldGenG2 earlier in
         /// the same job (the scenes are git-ignored output). -fpskitOut dir. Built on the Studio; run on the laptop only
         /// with Ishaan's approval, through Tools/g2-bench.sh.</summary>

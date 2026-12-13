@@ -1,7 +1,10 @@
-# Save v2: proposal (2026-12-13, G2) — NOT APPROVED, NOT BUILT
+# Save v2: proposal (2026-12-13, G2) — APPROVED 2026-12-13, BUILT AS ITS OWN STAGE BEFORE G3b
 
-Status: **proposal for Ishaan's review.** Save v2 must be approved before G3b begins. Nothing here changes the current
-save format, `WorldSave.Version` (1) or `SaveMigration.Version`; no code has been written for it. It refines
+Status: **approved by Ishaan 2026-12-13** ("G3a APPROVED": update to the approved rules, then implement before G3b;
+copy-not-convert, v1 intact, `SaveMigration.Version` never raised, tests on isolated data, one-command rollback).
+Questions 3-5 of section 8 are answered by the approved rules NPC-006, ITEM-004 and IDENTITY-004 (rules keeper,
+1fdc41ce). Built: `Assets/Scripts/Runtime/SaveV2.cs`, `SaveV2Migration.cs`; checks `FPSKitBatch.VerifySaveV2`;
+rollback `Tools/save-v2-rollback.sh` (section 9). `WorldSave.Version` (1) and `SaveMigration.Version` are unchanged. It refines
 `Docs/WORLD_ARCHITECTURE.md` "Save v2" and "Designs, placements and slots" (WORLD-001..007), and `MULTIPLAYER.md`.
 
 ## 1. What exists today (measured from the code, 2026-12-13)
@@ -50,7 +53,7 @@ that is re-planned can be checked against exactly one save file.
 | Door | slot id + part id (`door.front`) | `open`, `locked`, `broken`, `keyHolders` | part ids come from the design's contract (stateful parts) |
 | Container | slot id + part id (`fridge.1`, `almirah.2`) | `items[]` (item id, count, condition, owner), `locked` | every fridge/almirah is real per-copy storage (2026-12-11 rule) |
 | Furniture/appliance | slot id + part id | `moved` (local transform within the placement), `broken`, `powered`, `removed` | positions are local to the placement, so a district re-plan keeps them |
-| Item in the world | item instance id (`IT-` + monotonic) | item id, count, where (container key / character / ground with region-local position), owner | ground items in a region file; despawn rules are game rules (catalogue) |
+| Item in the world | item instance id (`IT-` + monotonic) | item id, count, where (container key / character / ground with region-local position), owner, drop day | ground items in a region file; **ITEM-004 (approved):** valuables (weapons, money, phones, anything marked valuable) stay forever; other dropped items are removed after `dropped_item_days` (3) game days (TIME-001: 120 real minutes per game day); food keeps spoiling (ITEM-002); items in storage are not dropped items. Owner: `DroppedItems` |
 
 **Occupied-slot protection.** A slot with any saved state (owner, contents, household, moved furniture) is *occupied*.
 The generator already refuses to drop an occupied id (G1: `WorldGen` refuses a publish that removes an id in the frozen
@@ -60,20 +63,22 @@ its items to the owner's spare storage (WORLD-007); never deletes.
 
 ## 5. NPC persistence
 
-- Tiers (CHARACTERS.md): **persistent** NPCs (named, with relationships, owners, employees, anyone the player has
-  interacted with) get a record in `npcs/<home region>.json`: CharacterId, home slot, job slot, needs, relationships, inventory,
-  alive/dead, last known position (region + local), schedule state. **Ambient** NPCs are regenerated from the seed and
-  never saved.
-- Promotion: an ambient NPC becomes persistent on the first lasting interaction (trade, crime, dialogue choice); its id
-  is derived from its seed so promotion is deterministic.
+- **NPC-006 (approved):** an NPC is persistent when it owns property, is employed, takes part in a mission, or has had a
+  meaningful interaction with a player: a crime by or against it, an injury, or a relationship. **Everyday buying and
+  selling is not meaningful.** A persistent NPC never becomes ambient again. Persistent NPCs get a record in
+  `npcs/<home region>.json`: CharacterId, home slot, job slot, needs, relationships, inventory, alive/dead, last known
+  position (region + local), schedule state, and the reasons it persists. **Ambient** NPCs are regenerated from the seed
+  and never saved. Owner: `NpcPersistence` (SaveV2.cs).
+- Promotion is deterministic (the id derives from the NPC's seed); nothing demotes.
 - Death is recorded (the body may despawn; the record stays: Humanity, revenge, inheritance of property to the household).
 
 ## 6. Multiplayer authority
 
 - The host owns `worlds/<WorldId>/` and is the only writer. Clients send intents; the host validates and applies them
   (`IsAuthority`), then saves at safe points (autosave, leaving, death).
-- Each client keeps `characters/<own id>.json` mirrored locally as a **portable copy** for its own records (name, look,
-  skills) but the host's copy decides in the host's world (no item duplication by rejoining).
+- **IDENTITY-004 (approved):** a character may join another host's world with its appearance, skills and relationships,
+  **never its items or money**; the host's world save stays the only authority in that world (`PortableCharacter`;
+  `SaveV2.Write` refuses a non-authority).
 - Ledger transactions carry ids, so a replayed message cannot pay twice. Containers carry a version counter; a stale
   take is refused.
 - Save at a safe point is atomic per world: all changed sections written as `.new`, then the manifest swapped.
@@ -93,10 +98,27 @@ its items to the owner's spare storage (WORLD-007); never deletes.
    migration run twice (applies once), rollback, corrupt section (`.bad`, rest loads), re-plan of a district with an
    occupied slot (refused), design version dropping a container part (items moved), co-op replayed intent (refused).
 
-## 8. Decisions needed from Ishaan before G3b
+## 8. Decisions (answered 2026-12-13)
 
-1. Approve the folder layout and per-region building/NPC files (or prefer one file).
-2. Approve "copy, never convert" migration and keeping PlayerPrefs as the menu's reader until the ledger is verified.
-3. Which NPCs are persistent by default (owners + employees + interacted, as proposed)?
-4. Ground items: despawn after N in-game days, or keep forever? (a game rule: goes to the catalogue via the keeper)
-5. Co-op: may a client take its character to another host's world (portable character), and with which items?
+1. Folder layout and per-region files: approved.
+2. Copy, never convert; PlayerPrefs stays the menu's reader until the ledger is verified: approved.
+3. Persistent NPCs: NPC-006.
+4. Ground items: ITEM-004 (`dropped_item_days` = 3).
+5. Portable characters: IDENTITY-004 (appearance, skills, relationships; never items or money).
+
+## 9. As built (2026-12-13)
+
+- **Commit point.** Each save writes changed sections as new generation files (`story.000042.json`), then writes the
+  manifest aside and swaps it in one rename, then deletes files no manifest names. A crash at any step leaves the old
+  save or the new one (tested at every file step). Before writing, the world is settled to exactly what JSON can hold
+  (float positions widened to double, fractional game days), so memory, disk and the read-back are identical.
+- **Verified 2026-12-13** on the Studio, job 20261213-155601-check: CompileCheck; `VerifySaveV2` 17/17 on isolated data
+  (`Temp/SaveV2Test`); `VerifyWorldFlow` with the live mirror in an isolated folder (it found the number issue above).
+- **Live use.** At every v1 safe point (autosave, leaving, death, return to start) the authority migrates once, mirrors
+  v1 (story, position, district) and the Wallet (ledger mirror transactions) into v2, prunes expired dropped items
+  (ITEM-004), writes and reads back. **v1 stays the game's reader and is written exactly as before**: switching the reader
+  to v2 is a later step for his approval, after v2 has been verified in play.
+- **Occupied slots.** `SaveV2.OccupiedSlots` + `WorldGenMap.WithOccupied` make a re-plan that drops an occupied slot fail
+  validation. Shrinking a footprint is checked with buildings in G3b.
+- **Rollback.** `Tools/save-v2-rollback.sh` moves `worlds/` aside (kept) and writes `savev2.off`; `--on` re-enables
+  (the next safe point migrates afresh); `--status`. v1 is never touched.

@@ -86,9 +86,7 @@ public static class WorldSave
 
         try
         {
-            var state = JsonUtility.FromJson<State>(File.ReadAllText(path));
-            if (state == null) throw new InvalidDataException("empty document");
-            return Upgrade(state);
+            return Parse(File.ReadAllText(path));
         }
         catch (Exception e)
         {
@@ -96,6 +94,14 @@ public static class WorldSave
             try { File.Copy(path, path + ".bad", overwrite: true); } catch (Exception) { /* keeping it is best effort */ }
             return new State();
         }
+    }
+
+    /// <summary>Reads a v1 document's text without touching any file (Save v2's migration copies from it).</summary>
+    public static State Parse(string json)
+    {
+        var state = JsonUtility.FromJson<State>(json);
+        if (state == null) throw new InvalidDataException("empty document");
+        return Upgrade(state);
     }
 
     /// <summary>Brings an older document up to <see cref="Version"/>. Nothing to do yet: version 1 is the first.</summary>

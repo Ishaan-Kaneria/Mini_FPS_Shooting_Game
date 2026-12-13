@@ -4,9 +4,13 @@ Updated 2026-12-13. Keep under about 60 lines; history goes in git and `DECISION
 
 ## Current milestone
 
-**M4 world map plan: built and validated, awaiting his approval** (`WORLD_M4_PLAN.md`; `Tools/worldmap/run.sh` writes
-maps A-E and `Build/WorldPlan/VALIDATION.md`: 23 pass, V24 water is his decision, V25 the Low-phone frame is over
-budget until each design type has its Low version). G1 starts only after his approval.
+**M4 world map: final refinement built and validated, awaiting his visual approval** (`WORLD_M4_PLAN.md`).
+- His 2026-12-13 decisions are applied: water Option B, the Low strategy with the D pilot first then a stop,
+  309 interior houses, the family home, East Pass.
+- `Build/WorldPlan/VALIDATION.md`: 28 pass, 1 warn. The warning is V25: the Low frame fits (estimate) only once each
+  type has its Low version.
+- `ISOLATION.md`: reproducibility and local edits.
+- On his approval: freeze the layout and the ids, then G1 (`G1_PLAN.md`).
 **M1.25 asset optimisation**: audit done (`ASSET_OPTIMIZATION.md` "Findings"); the pilot plan awaits his go-ahead.
 **M1.5 network foundation: built, verified on a clean loopback, one known issue under packet loss** (d2d80bed); see
 `MULTIPLAYER.md` "Results". G1 after M1.25's policies.
@@ -82,14 +86,14 @@ objects (merged meshes, instancing, time-sliced activation): `WORLD_ARCHITECTURE
 - `MULTIPLAYER.md` "Decisions" (co-op sleep, reconnect grace, Relay project).
 - `ECONOMY.md`: currency names; old coins' conversion rate.
 - His Android phone's details (model, RAM, chip).
-- M4 approval: maps A-E; water (add about 37 km2, or change the vision's 125 km2); the Low-phone frame gap and the
-  per-type targets; block-interior density (courts / half built / old-city dense). `WORLD_M4_PLAN.md` "For approval".
+- M4: his visual approval of the revised maps A-E and the before/after images (`WORLD_M4_PLAN.md` "For approval").
+- After the D Shop-House optimisation pilot: his phone test and approval before the other seven types (his rule 2026-12-13).
 - What to do with groups A-E above.
 - Rule catalogue: 93 rules approved, no open questions (2026-12-12); numbers marked TBD are tuned by play-testing.
 
 ## Next step
 
-M4: his approval of the world map plan, then G1 to the approved map.
+M4: his visual approval of the revised maps, then freeze and G1 (`G1_PLAN.md`).
 His play-test of the phone APK; the M1.5 lossy connection issue; the M1.25 pilot on his go-ahead (one heavy Unity
 job at a time).
 

@@ -14,8 +14,9 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
-LAYERS = ROOT / "WorldPlan" / "layers"
-OUT = ROOT / "Build" / "WorldPlan"
+# WM_LAYERS / WM_OUT let a test build from a copy of the layers into its own folder (isolated-edit tests)
+LAYERS = Path(os.environ.get("WM_LAYERS", ROOT / "WorldPlan" / "layers"))
+OUT = Path(os.environ.get("WM_OUT", ROOT / "Build" / "WorldPlan"))
 RULES_DIR = ROOT / "Docs" / "rules" / "catalog"
 
 
@@ -85,7 +86,7 @@ PREFIX = {
     "country": "CTY", "border": "BDR", "water": "WAT", "river": "WAT", "lake": "WAT", "island": "ISL",
     "reef": "REF", "relief": "REL", "zone": "ZON", "set": "SET", "lmk": "LMK", "pad": "PAD", "road": "RD",
     "rail": "RL", "transit": "TRN", "bridge": "BR", "xing": "XNG", "dam": "DAM", "dist": "DIS", "ruin": "RUN",
-    "gs": "GSP", "place": "PLC", "jn": "JN", "st": "RD", "slot": "SLT", "lot": "SLT", "inf": "SLT", "design": "DSN",
+    "gs": "GSP", "place": "PLC", "jn": "JN", "st": "RD", "slot": "SLT", "lot": "SLT", "inf": "SLT", "poi": "POI", "sky": "SKY", "gate": "GTE", "design": "DSN",
     "os": "OSP", "route": "RTE", "nb": "NBH",
 }
 
@@ -109,7 +110,10 @@ class IdRegistry:
         if key in by_key:
             return by_key[key]
         if key in self.data["retired"]:
-            raise ValueError(f"key {key} was retired; a retired key gets no new id")
+            # the key comes back (e.g. a plot at a retired plot's position): it is a new thing, so it gets a new id;
+            # the retired id stays retired under a suffixed record and is never issued again (WORLD-006)
+            old = self.data["retired"].pop(key)
+            self.data["retired"][f"{key}#retired-{old['id']}"] = old
         prefix = PREFIX[key.split(".")[0].split(":")[0]]
         n = self.data["next"].get(prefix, 1)
         self.data["next"][prefix] = n + 1
@@ -130,6 +134,15 @@ class IdRegistry:
 
 
 # ---------------------------------------------------------------- geometry
+
+def key_seed(key, base=0):
+    """A seed derived from a stable key, so each element's variation depends only on its own key (local edits stay local)."""
+    return (int(hashlib.sha1(f"{base}:{key}".encode()).hexdigest()[:8], 16) + base) % (2 ** 31)
+
+
+def key_rng(key, base=0):
+    return np.random.default_rng(key_seed(key, base))
+
 
 def catmull_rom(points, step):
     """Smooth a waypoint polyline (centripetal-ish uniform Catmull-Rom), resampled about every `step` metres."""

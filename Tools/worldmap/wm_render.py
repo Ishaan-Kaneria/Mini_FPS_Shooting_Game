@@ -67,13 +67,55 @@ KIND_COL = {  # neighbourhood slots
     "ghat": (150, 190, 210), "stepwell": (120, 170, 200), "shrine": (240, 180, 80), "playground": (150, 200, 120),
     "school": (170, 150, 220), "ruin": (160, 150, 140), "parking": (190, 190, 190), "utility": (140, 190, 220),
     "development": (230, 230, 220), "infill": (236, 226, 200),
+    "courtyard": (232, 214, 170), "garden": (160, 196, 120), "gathering": (240, 204, 130), "vacant": (226, 220, 200),
+    "abandoned": (150, 136, 122),
 }
+POI_COL = {  # countryside reservations
+    "petrol": (220, 120, 20), "dhaba": (200, 80, 40), "service": (160, 100, 40), "roadside_shop": (230, 160, 60),
+    "rest_area": (120, 150, 60), "viewpoint": (40, 140, 90), "hamlet": (150, 130, 60), "ruin": (120, 90, 70),
+    "abandoned": (110, 110, 110), "mission": (190, 30, 60),
+}
+FABRIC_STYLE = {  # street class -> (carto colour, satellite colour, minimum px)
+    "lane": ((252, 248, 238), (128, 120, 108), 0.8), "street": ((255, 255, 255), (110, 108, 104), 1.0),
+    "avenue": ((255, 255, 250), (90, 90, 92), 1.6), "freight road": ((236, 228, 210), (96, 96, 96), 1.6),
+    "contour road": ((255, 248, 228), (120, 112, 100), 1.0), "approach road": ((255, 236, 200), (110, 104, 96), 1.4),
+    "service track": ((220, 214, 200), (140, 136, 128), 0.6), "park path": ((214, 196, 150), (170, 150, 110), 0.6),
+}
+
+
+def draw_fabric(d, v, fab, sat=False, scale=1.0):
+    """A district's (or village's) street pattern and squares."""
+    for st in fab.get("streets", []):
+        c_carto, c_sat, mn = FABRIC_STYLE.get(st["class"], FABRIC_STYLE["street"])
+        wpx = max(mn * v.ss, v.m(st["width"]) * scale)
+        if not sat:
+            line(d, v, st["points"], (150, 140, 125, 200), wpx + v.ss)
+        line(d, v, st["points"], c_sat if sat else c_carto, wpx)
+    for q in fab.get("squares", []):
+        x, y = v.px(*q["at"])
+        r = max(2 * v.ss, v.m(q.get("radius_m", 10)))
+        col = {"plaza": (236, 226, 200), "chowk": (232, 214, 170), "loading yard": (200, 196, 186),
+               "viewpoint": (120, 170, 110), "market": (240, 200, 120)}.get(q["kind"], (230, 220, 200))
+        d.ellipse([x - r, y - r, x + r, y + r], fill=(*col, 230), outline=(120, 100, 80) if not sat else None)
+
+
+def draw_skyline_marker(d, v, L, ss, big=True):
+    x, y = v.px(*L["at"])
+    s_ = (11 if big else 7) * ss
+    if L["kind"] == "hill fort":
+        d.rectangle([x - s_, y - s_ * 0.7, x + s_, y + s_ * 0.7], fill=(150, 90, 50), outline=(255, 255, 255), width=2 * ss)
+        for k in (-1, 0, 1):
+            d.rectangle([x + k * s_ * 0.7 - s_ * 0.18, y - s_ * 1.0, x + k * s_ * 0.7 + s_ * 0.18, y - s_ * 0.7], fill=(150, 90, 50))
+    else:
+        d.polygon([(x, y - s_ * 1.5), (x + s_ * 0.55, y + s_ * 0.8), (x - s_ * 0.55, y + s_ * 0.8)], fill=(40, 120, 190), outline=(255, 255, 255))
+
 
 
 # ---------------------------------------------------------------- data
 class Data:
     def __init__(self):
         self.R = json.loads((DERIVED / "world_resolved.json").read_text())
+        self.storeys = {dz["design"]: dz.get("storeys", 2) for dz in self.R.get("designs", []) if "design" in dz}
         self.h = np.load(DERIVED / "height_32m.npy").astype(np.float64)
         self.water = np.load(DERIVED / "water_32m.npy").astype(np.float64)
         self.biome = np.load(DERIVED / "biome_32m.npy")
@@ -374,12 +416,18 @@ def render_world(D, path, sat=False, px=2400, bare=False):
 
     # settlements: urban footprint
     for s in R["settlements"]:
-        r = v.m(s["radius_m"])
-        x, y = v.px(*s["centre"])
+        if s.get("start"):  # Kesar: its real districts are its urban extent (its outline only keeps other towns clear)
+            for ds in R["kesar"]["districts"]:
+                if ds["style"] != "reserve":
+                    d.polygon(v.pts(ds["polygon"]), fill=(150, 140, 128, 120) if sat else (205, 170, 150, 140))
+            continue
+        P = v.pts(s["outline"])
         if sat:
-            d.ellipse([x - r, y - r, x + r, y + r], fill=(150, 140, 128, 120))
+            d.polygon(P, fill=(150, 140, 128, 120))
         else:
-            d.ellipse([x - r, y - r, x + r, y + r], fill=(205, 170, 150, 120), outline=(150, 100, 80, 160), width=ss)
+            d.polygon(P, fill=(205, 170, 150, 120), outline=(150, 100, 80, 160))
+        if s.get("fabric"):
+            draw_fabric(d, v, s["fabric"], sat=sat, scale=0.6)
 
     # roads and railways
     roads = [r for r in R["roads"] if r["scope"] == "world" or r["class"] in ("expressway", "arterial")]
@@ -433,6 +481,13 @@ def render_world(D, path, sat=False, px=2400, bare=False):
             d.ellipse([x - 5 * ss, y - 5 * ss, x + 5 * ss, y + 5 * ss], fill=(255, 255, 255), outline=(90, 40, 120), width=2 * ss)
             d.ellipse([x - 2 * ss, y - 2 * ss, x + 2 * ss, y + 2 * ss], fill=(90, 40, 120))
             text(d, (x + 9 * ss, y), lm["name"], 10.5 * ss, fill=(80, 30, 110), anchor="lm", serif=True)
+        for q in R.get("countryside", []):
+            x, y = v.px(*q["at"])
+            col = POI_COL.get(q["kind"], (90, 90, 90))
+            r_ = 3.2 * ss
+            d.rectangle([x - r_, y - r_, x + r_, y + r_], fill=col, outline=(255, 255, 255), width=ss)
+        for L in R["kesar"].get("skyline", []):
+            draw_skyline_marker(d, v, L, ss, big=False)
         for rl in R["relief"]:
             if rl.get("kind") == "ridge" and rl.get("points"):
                 P = rl["points"]
@@ -492,7 +547,8 @@ def render_world(D, path, sat=False, px=2400, bare=False):
     else:
         text(d, (v.ml * ss, 32 * ss), "Vara Basin: world map (M4 plan)", 30 * ss, bold=True, anchor="lm", hw=0)
         text(d, (v.ml * ss, 66 * ss), "Three countries, nine cities, nine villages; 25 x 25 km; basin metres, x east, z north; "
-             "grid lines every 1,024 m region (ids on the frame)", 14 * ss, anchor="lm", hw=0, fill=(70, 70, 70))
+             f"grid lines every 1,024 m region; wild country kept: {R['wilderness']['share_of_land']:.0%} of land is over 1 km from any road, "
+             "town or reservation", 14 * ss, anchor="lm", hw=0, fill=(70, 70, 70))
         d.rectangle([v.ml * ss, v.mt * ss, (v.ml + v.w) * ss, (v.mt + v.hgt) * ss], outline=(40, 40, 40), width=2 * ss)
         scale_bar(d, v, (v.ml + 20) * ss, (v.mt + v.hgt + 22) * ss, 5000, ss)
         north_arrow(d, (v.ml + v.w - 30) * ss, (v.mt + 50) * ss, ss)
@@ -513,7 +569,15 @@ def render_world(D, path, sat=False, px=2400, bare=False):
         for b in ("desert", "dunes", "salt", "scrub", "steppe", "farmland", "pine_forest", "woodland", "wetland", "rock", "snow", "urban"):
             items.append(("box", CARTO[b], b.replace("_", " ").capitalize()))
         items += [("box", CARTO["sea"], "Sea, lakes, rivers"), ("dot", (90, 40, 120), "Landmark"),
-                  ("line", (150, 150, 150), "Contours every 100 m")]
+                  ("line", (150, 150, 150), "Contours every 100 m"),
+                  ("head", None, f"Countryside reservations ({len(R.get('countryside', []))}, WORLD-004)")]
+        kinds_ = {}
+        for q in R.get("countryside", []):
+            kinds_[q["kind"]] = kinds_.get(q["kind"], 0) + 1
+        for k_, n_ in sorted(kinds_.items(), key=lambda t: -t[1]):
+            items.append(("box", POI_COL.get(k_, (90, 90, 90)), f"{next(q['name'] for q in R['countryside'] if q['kind'] == k_)} ({n_})"))
+        items += [("box", (150, 90, 50), "Kesar skyline: hill fort"), ("box", (40, 120, 190), "Kesar skyline: tower"),
+                  ("box", (205, 170, 150), "Urban extent (organic outline)")]
         legend(d, lx, (v.mt + 10) * ss, items, ss, size=13, title="Legend")
     finish(img, v, path)
 
@@ -598,6 +662,8 @@ def render_kesar(D, path):
         else:
             d.polygon(P, fill=(*col, 150), outline=(*[int(c * 0.6) for c in col], 255))
             d.line(P + [P[0]], fill=(*[int(c * 0.6) for c in col], 255), width=2 * ss)
+    for ds in K["districts"]:
+        draw_fabric(d, v, ds.get("fabric", {}))
     for rn in K["ruins"]:
         if rn["kind"] == "area":
             d.polygon(v.pts(rn["polygon"]), fill=(140, 120, 110, 120), outline=(90, 70, 60))
@@ -669,6 +735,16 @@ def render_kesar(D, path):
             text(d, (x - 10 * ss, y) if home else (x + 10 * ss, y), "Family home" if home else "Old Stepwell", 12 * ss,
                  fill=(160, 60, 0), bold=True, anchor="rm" if home else "lm")
 
+    # skyline landmarks (reserved)
+    for L in K.get("skyline", []):
+        draw_skyline_marker(d, v, L, ss)
+        x, y = v.px(*L["at"])
+        vis = L["visibility"]
+        text(d, (x + 16 * ss, y - 8 * ss), f"{L['name']} (reserved)", 12 * ss, fill=(60, 40, 30), bold=True, anchor="lm")
+        text(d, (x + 16 * ss, y + 8 * ss), f"{L['height_m']} m on {L['ground_m']:.0f} m ground; seen from {vis['major roads']['share']:.0%} of "
+             f"major-road points, {vis['neighbourhood public spaces']['share']:.0%} of the old city's public spaces (terrain only)",
+             10.5 * ss, fill=(60, 40, 30), anchor="lm")
+
     # district labels
     for ds in K["districts"]:
         others = [o["polygon"] for o in K["districts"] if o is not ds]
@@ -700,7 +776,14 @@ def render_kesar(D, path):
     items = [("head", None, "Districts by use")]
     for u in ("mixed", "residential", "commercial", "civic", "park", "transport", "industrial", "utility"):
         items.append(("box", USE_COL[u], u.capitalize()))
-    items += [("hatch", (120, 120, 100), "Future expansion reserve"), ("box", (140, 120, 110), "Ruin (area)"),
+    items += [("head", None, "Street patterns by district (indicative, for G3)"),
+              ("line", FABRIC_STYLE["lane"][0], "Old Kesar, Mill Lines, tenements: organic lanes"),
+              ("line", FABRIC_STYLE["avenue"][0], "Modern Kesar: avenues and streets (grid)"),
+              ("line", FABRIC_STYLE["contour road"][0], "Hill Society: contour roads, approach"),
+              ("line", FABRIC_STYLE["freight road"][0], "GIDC: freight roads, loading yards"),
+              ("dot", (232, 214, 170), "Chowk, plaza, loading yard, viewpoint"),
+              ("box", (150, 90, 50), "Skyline: Kesar Qila (hill fort)"), ("box", (40, 120, 190), "Skyline: Vara Spire (tower)"),
+              ("hatch", (120, 120, 100), "Future expansion reserve"), ("box", (140, 120, 110), "Ruin (area)"),
               ("dash", (110, 80, 70), "Abandoned flyover / dead metro viaduct"),
               ("head", None, "Roads")]
     for cls in ("expressway", "arterial", "collector", "lane"):
@@ -783,12 +866,21 @@ def render_neighbourhood(D, path):
             b = v.px(cx_ + uz * half, cz_ - ux * half)
             d.line([a, b], fill=(255, 255, 255, 230), width=int(v.m(0.5)))
 
+    # pol lanes, passages, chowks (block interiors)
+    for ln in N.get("lanes", []):
+        line(d, v, ln["points"], (196, 188, 172), v.m(ln["width"]))
+    for ch in N.get("chowks", []):
+        x, y = v.px(*ch["at"])
+        r = v.m(ch["radius_m"])
+        d.ellipse([x - r, y - r, x + r, y + r], fill=(226, 214, 186), outline=(160, 140, 110))
+        d.ellipse([x - r * 0.35, y - r * 0.35, x + r * 0.35, y + r * 0.35], fill=(90, 130, 70))
+
     # slots
     for s in N["slots"]:
         P = v.pts(s["polygon"])
         col = KIND_COL.get(s["kind"], (200, 200, 200))
-        if s.get("interior"):
-            d.polygon(P, fill=(238, 228, 204), outline=(196, 160, 112))
+        if s.get("interior") and s.get("secured"):
+            d.polygon(P, fill=KIND_COL.get(s["kind"], (238, 228, 204)), outline=(170, 130, 90))
         elif s.get("secured"):
             d.polygon(P, fill=(245, 238, 220), outline=(200, 110, 30))
             xs = [p[0] for p in P]
@@ -808,6 +900,10 @@ def render_neighbourhood(D, path):
             x0_, z0_, x1_, z1_ = acc
             d.rectangle([*v.px(min(x0_, x1_), max(z0_, z1_)), *v.px(max(x0_, x1_), min(z0_, z1_))],
                         fill=(214, 208, 196), outline=(200, 110, 30, 160), width=ss)
+
+    for g in N.get("gates", []):
+        x, y = v.px(*g["at"])
+        d.rectangle([x - 5 * ss, y - 5 * ss, x + 5 * ss, y + 5 * ss], fill=(110, 60, 30), outline=(255, 255, 255), width=ss)
 
     # water edge, ghat promenade
     line(d, v, N["water_edge"], (60, 120, 170), 2 * ss)
@@ -891,13 +987,21 @@ def render_neighbourhood(D, path):
     for s in N["slots"]:
         if not s.get("secured") and s["kind"] not in seen:
             seen.append(s["kind"])
-    n_inf = sum(1 for s in N["slots"] if s.get("interior"))
     for k in seen:
         n = sum(1 for s in N["slots"] if s["kind"] == k and not s.get("secured"))
-        items.append(("box", KIND_COL.get(k, (200, 200, 200)), f"{k} ({n})"))
+        ni = sum(1 for s in N["slots"] if s["kind"] == k and not s.get("secured") and s.get("interior"))
+        items.append(("box", KIND_COL.get(k, (200, 200, 200)), f"{k} ({n}{f', {ni} inside blocks' if ni else ''})"))
     nsec = sum(1 for s in N["slots"] if s.get("secured") and not s.get("interior"))
     items += [("hatch", (200, 110, 30), f"Reserved, secured: '{{name}} - coming soon' ({nsec})"),
-              ("box", (238, 228, 204), f"Block interior plot, reserved for infill ({n_inf})"),
+              ("head", None, f"Block interiors: reserved plots ({sum(1 for s in N['slots'] if s.get('interior') and s.get('secured'))})")]
+    uses_ = {}
+    for s in N["slots"]:
+        if s.get("interior") and s.get("secured"):
+            uses_[s["kind"]] = uses_.get(s["kind"], 0) + 1
+    for k, n in sorted(uses_.items(), key=lambda t: -t[1]):
+        items.append(("box", KIND_COL.get(k, (220, 220, 220)), f"{next(s['name'] for s in N['slots'] if s['kind'] == k and s.get('interior'))} ({n})"))
+    items += [("line", (196, 188, 172), f"Pol lane / passage ({len(N.get('lanes', []))})"),
+              ("dot", (226, 214, 186), f"Chowk ({len(N.get('chowks', []))})"), ("box", (110, 60, 30), f"Pol gate ({len(N.get('gates', []))})"),
               ("dot", (30, 30, 30), "Entrance (from the design's contract)"),
               ("head", None, "Movement"),
               ("box", (120, 120, 124), "Carriageway (arterial, collector)"), ("box", (150, 148, 146), "Street, lane, pol"),
@@ -933,6 +1037,113 @@ STYLE_MASS = {  # illustrative massing per district style: (min, max footprint m
     "transport": (30, 80, 30, [(180, 180, 180)], 0.35),
     "solar": None, "park": None, "reserve": None,
 }
+
+
+MASS = {  # buildings along each district's streets: (frontage m, depth m, setback m, gap m, rows, roofs, storeys)
+    "old_dense": ((6, 12), (8, 13), (0, 1), (0, 0.6), 6, [(176, 150, 128), (190, 168, 140), (160, 130, 110), (200, 186, 160)], (2, 4)),
+    "old_mixed": ((7, 14), (9, 15), (0, 2), (0.5, 1.5), 4, [(180, 160, 135), (196, 178, 150), (170, 150, 130)], (1, 3)),
+    "tenements": ((14, 24), (12, 18), (2, 4), (3, 5), 3, [(170, 165, 158), (186, 180, 170), (150, 146, 140)], (2, 4)),
+    "mill": ((10, 24), (12, 30), (2, 6), (3, 8), 2, [(150, 140, 130), (130, 122, 114), (170, 160, 148)], (1, 3)),
+    "civic": ((30, 60), (20, 40), (10, 16), (12, 20), 1, [(205, 200, 190), (180, 176, 170)], (2, 6)),
+    "villas": ((12, 18), (10, 14), (5, 8), (8, 14), 1, [(170, 90, 70), (190, 180, 170), (150, 80, 66)], (2, 3)),
+    "towers": ((26, 40), (26, 40), (10, 16), (16, 26), 1, [(120, 140, 160), (150, 165, 180), (190, 196, 200)], (12, 40)),
+    "commercial": ((40, 80), (30, 50), (8, 14), (10, 18), 1, [(200, 205, 210), (170, 176, 182)], (3, 8)),
+    "societies": ((28, 42), (14, 18), (8, 12), (12, 20), 2, [(215, 205, 190), (200, 190, 175), (225, 220, 210)], (7, 14)),
+    "industrial": ((40, 90), (30, 60), (10, 16), (14, 24), 1, [(165, 170, 175), (140, 150, 160), (190, 192, 194), (120, 128, 136)], (1, 3)),
+    "transport": ((30, 80), (20, 30), (10, 20), (20, 40), 1, [(180, 180, 180)], (1, 4)),
+}
+
+
+def massing_fabric(D, v, d, avoid_mask):
+    """Illustrative buildings that follow each district's street pattern and character (outside the real
+    neighbourhood): dense rows in the old city, slabs in societies, towers in the CBD, villas along contours, sheds in
+    GIDC. Seeded per district key."""
+    R = D.R
+    N = R["neighbourhood"]
+    ox, oz, S = N["origin"][0], N["origin"][1], N["size_m"]
+    am = np.asarray(avoid_mask)
+    occ = {}
+    for ds in R["kesar"]["districts"]:
+        st_ = MASS.get(ds["style"])
+        P = np.asarray(ds["polygon"], float)
+        if ds["style"] == "solar":
+            xmin, zmin = P.min(axis=0)
+            xmax, zmax = P.max(axis=0)
+            for z in np.arange(zmin + 10, zmax - 10, 9):
+                for x in np.arange(xmin + 10, xmax - 10, 44):
+                    if C.point_in_polygon((x, z), P.tolist()):
+                        d.rectangle([*v.px(x, z + 4), *v.px(x + 40, z)], fill=(36, 48, 78))
+            continue
+        if ds["style"] == "park":
+            rr = C.key_rng(ds["key"], 3)
+            for _ in range(int(ds["area_km2"] * 2500)):
+                x, z = rr.uniform(P[:, 0].min(), P[:, 0].max()), rr.uniform(P[:, 1].min(), P[:, 1].max())
+                if C.point_in_polygon((x, z), P.tolist()):
+                    r = rr.uniform(3, 7)
+                    cx, cy = v.px(x, z)
+                    d.ellipse([cx - v.m(r), cy - v.m(r), cx + v.m(r), cy + v.m(r)], fill=(54, 80, 44))
+            continue
+        if st_ is None:
+            continue
+        (fw0, fw1), (dp0, dp1), (sb0, sb1), (g0, g1), rows, roofs, (s0, s1) = st_
+        rr = C.key_rng(ds["key"], 4)
+        cell = 1.5
+        dmask = Image.new("L", (am.shape[1], am.shape[0]), 0)
+        ImageDraw.Draw(dmask).polygon(v.pts(ds["polygon"]), fill=255)
+        allowed = (np.asarray(dmask) > 0) & (am == 0)
+        nbx0, nby0 = v.px(ox - 6, oz + S + 6)
+        nbx1, nby1 = v.px(ox + S + 6, oz - 6)
+        allowed[max(0, int(nby0)):max(0, int(nby1)), max(0, int(nbx0)):max(0, int(nbx1))] = False
+
+        def free(poly):
+            A = np.asarray(poly)
+            keys = set()
+            for q in np.linspace(0, 1, 4):
+                for r_ in np.linspace(0, 1, 4):
+                    pt = A[0] + (A[1] - A[0]) * q + (A[3] - A[0]) * r_
+                    px_, py_ = v.px(*pt)
+                    if not (0 <= int(px_) < am.shape[1] and 0 <= int(py_) < am.shape[0]) or not allowed[int(py_), int(px_)]:
+                        return None
+                    k = (int(pt[0] // cell), int(pt[1] // cell))
+                    if k in occ:
+                        return None
+                    keys.add(k)
+            return keys
+
+        for st in ds.get("fabric", {}).get("streets", []):
+            pts = np.asarray(C.resample(st["points"], 1.0), float)
+            if len(pts) < 3:
+                continue
+            for side in (1, -1):
+                t = 0
+                while t < len(pts) - 2:
+                    dvec = pts[min(t + 2, len(pts) - 1)] - pts[t]
+                    if np.linalg.norm(dvec) < 1e-6:
+                        t += 1
+                        continue
+                    dvec /= np.linalg.norm(dvec)
+                    nrm = np.array([-dvec[1], dvec[0]]) * side
+                    fw, dp = rr.uniform(fw0, fw1), rr.uniform(dp0, dp1)
+                    off = st["width"] / 2 + rr.uniform(sb0, sb1)
+                    placed = False
+                    for row in range(rows):
+                        base = pts[t] + nrm * (off + row * (dp + rr.uniform(g0, g1) + 1))
+                        poly = [base, base + dvec * fw, base + dvec * fw + nrm * dp, base + nrm * dp]
+                        keys = free(poly)
+                        if keys is None:
+                            break
+                        for k in keys:
+                            occ[k] = 1
+                        col = roofs[rr.integers(len(roofs))]
+                        jit = rr.uniform(-10, 10)
+                        col = tuple(int(np.clip(c + jit, 0, 255)) for c in col)
+                        storeys = rr.uniform(s0, s1)
+                        sh = min(3.2 * storeys, 60) * 0.6
+                        A = np.asarray(poly)
+                        d.polygon(v.pts((A + [sh * 0.7, -sh * 0.7]).tolist()), fill=(26, 24, 22, 110))
+                        d.polygon(v.pts(A.tolist()), fill=col, outline=tuple(int(c * 0.8) for c in col))
+                        placed = True
+                    t += int(round(fw + rr.uniform(g0, g1))) if placed else 2
 
 
 def massing(D, v, d, img, avoid_mask):
@@ -1048,7 +1259,24 @@ def render_sat_kesar(D, path, px=3072, bare=False):
         md.line(v.pts(r["points"]), fill=255, width=max(2, int(v.m(22))))
     wm = Image.fromarray((water * 255).astype(np.uint8)).resize((v.w * ss, v.hgt * ss))
     mask.paste(255, (v.ml * ss, v.mt * ss), wm)
-    massing(D, v, d, img, mask)
+    for ds in R["kesar"]["districts"]:
+        for st in ds.get("fabric", {}).get("streets", []):
+            md.line(v.pts(st["points"]), fill=255, width=max(1, int(v.m(st["width"] + 2))))
+    for ds in R["kesar"]["districts"]:
+        draw_fabric(d, v, ds.get("fabric", {}), sat=True)
+    massing_fabric(D, v, d, mask)
+    for L in R["kesar"].get("skyline", []):
+        A = v.pts(L["polygon"])
+        if L["kind"] == "hill fort":
+            d.polygon(A, fill=(150, 120, 90), outline=(90, 70, 50))
+            c_ = np.asarray(L["polygon"]).mean(0)
+            Q = (c_ + (np.asarray(L["polygon"]) - c_) * 0.6).tolist()
+            d.polygon(v.pts(Q), fill=(170, 140, 104), outline=(90, 70, 50))
+        else:
+            x, y = v.px(*L["at"])
+            r_ = v.m(26)
+            d.polygon([(x + v.m(40), y - v.m(40)), (x + r_ + v.m(40), y - v.m(40) + r_), (x + r_, y + r_), (x - r_, y - r_)], fill=(20, 20, 24, 140))
+            d.ellipse([x - r_, y - r_, x + r_, y + r_], fill=(150, 180, 205), outline=(230, 240, 250))
     # rivers/lakes again on top (clean banks), roads, rails
     for lk in R["lakes"]:
         d.polygon(v.pts(lk["polygon"]), fill=(46, 88, 96))
@@ -1086,16 +1314,31 @@ def draw_nbh_roofs(D, v, d, detail=True):
     }
     for s in N["slots"]:
         P = s["polygon"]
-        if s.get("interior"):
-            d.polygon(v.pts(P), fill=(168, 150, 120) if detail else (160, 146, 122))
-            if detail:
-                d.line(v.pts(P + [P[0]]), fill=(140, 120, 96), width=1)
-            continue
         if s.get("secured"):
             kind = s["kind"]
             fill = {"ghat": (176, 160, 130), "stepwell": (120, 110, 96), "playground": (120, 140, 80),
-                    "parking": (110, 110, 110), "ruin": (110, 100, 90)}.get(kind, (168, 156, 136))
-            d.polygon(v.pts(P), fill=fill, outline=(220, 140, 40) if detail else None)
+                    "parking": (110, 110, 110), "ruin": (110, 100, 90), "courtyard": (188, 172, 140), "garden": (104, 128, 72),
+                    "gathering": (196, 180, 150), "vacant": (170, 152, 120), "abandoned": (96, 88, 80),
+                    "development": (176, 166, 146)}.get(kind, (168, 156, 136))
+            interior = s.get("interior")
+            d.polygon(v.pts(P), fill=fill, outline=(220, 140, 40) if detail and not interior else None)
+            if detail and kind in ("garden", "courtyard", "gathering") and interior:
+                rr = C.key_rng(s["key"], 11)
+                A = np.asarray(P)
+                for _ in range(2 if kind == "courtyard" else 5):
+                    q = A[0] + (A[1] - A[0]) * rr.uniform(0.2, 0.8) + (A[3] - A[0]) * rr.uniform(0.2, 0.8)
+                    x, y = v.px(*q)
+                    r_ = v.m(rr.uniform(1.8, 3.2))
+                    d.ellipse([x - r_, y - r_, x + r_, y + r_], fill=(56, 80, 44, 230))
+            if detail and kind == "parking" and interior:
+                A = np.asarray(P)
+                for t in np.linspace(0.15, 0.85, 5):
+                    d.line([v.px(*(A[0] + (A[1] - A[0]) * t)), v.px(*(A[3] + (A[2] - A[3]) * t))], fill=(200, 200, 200), width=1)
+            if detail and kind in ("abandoned", "ruin") and interior:
+                A = np.asarray(P)
+                c_ = A.mean(0)
+                Q = (c_ + (A - c_) * 0.7).tolist()
+                d.line(v.pts(Q + [Q[0]]), fill=(70, 62, 56), width=max(1, int(v.m(0.6))))
             if kind == "stepwell" and detail:
                 A = np.asarray(P)
                 for k in range(1, 6):
@@ -1105,22 +1348,27 @@ def draw_nbh_roofs(D, v, d, detail=True):
                     d.polygon(v.pts(Q), outline=(80, 70, 60))
             continue
         cols = roof.get(s["kind"], [(180, 170, 160)])
-        col = cols[rng.integers(len(cols))]
-        jit = rng.uniform(-12, 12)
+        rr = C.key_rng(s["key"], 12)
+        col = cols[rr.integers(len(cols))]
+        jit = rr.uniform(-12, 12)
         col = tuple(int(np.clip(c + jit, 0, 255)) for c in col)
         A = np.asarray(P, dtype=float)
-        sh = 3.0 if detail else 2.0
+        storeys = D.storeys.get(s.get("design"), 2)
+        removed = (s.get("overrides") or {}).get("roof_parts_removed", [])
+        sh = (1.1 * storeys + (0 if "stair head room" in removed else 1.0)) * (1.0 if detail else 0.7)
         d.polygon(v.pts((A + [sh * 0.7, -sh * 0.7]).tolist()), fill=(28, 26, 24, 120))
         d.polygon(v.pts(P), fill=col, outline=tuple(int(c * 0.78) for c in col))
         if detail:
-            # roof detail: water tank or solar panel, parapet line
+            # roof detail from the placement's overrides (WORLD-002): stair head room, water tank, else solar panel
             c = A.mean(axis=0)
-            if rng.random() < 0.45:
-                r = 0.9
-                x, y = v.px(*c)
-                d.ellipse([x - v.m(r), y - v.m(r), x + v.m(r), y + v.m(r)], fill=(40, 40, 44))
-            elif rng.random() < 0.4:
-                d.rectangle([*v.px(c[0] - 1.6, c[1] + 1), *v.px(c[0] + 1.6, c[1] - 1)], fill=(40, 52, 84))
+            if "stair head room" not in removed:
+                d.rectangle([*v.px(c[0] - 1.8, c[1] + 1.4), *v.px(c[0] + 0.6, c[1] - 1.2)], fill=tuple(int(x * 0.86) for x in col),
+                            outline=tuple(int(x * 0.7) for x in col))
+            if "water tank" not in removed:
+                x, y = v.px(c[0] + 2.0, c[1] + 1.5)
+                d.ellipse([x - v.m(0.9), y - v.m(0.9), x + v.m(0.9), y + v.m(0.9)], fill=(40, 40, 44))
+            elif rr.random() < 0.5:
+                d.rectangle([*v.px(c[0] - 1.6, c[1] - 2), *v.px(c[0] + 1.6, c[1] - 4)], fill=(40, 52, 84))
 
 
 def render_sat_nbh(D, path, px=3072, bare=False):
@@ -1177,10 +1425,21 @@ def render_sat_nbh(D, path, px=3072, bare=False):
                 r = rng.uniform(2, 4)
                 cx, cy = v.px(x, z)
                 d.ellipse([cx - v.m(r), cy - v.m(r), cx + v.m(r), cy + v.m(r)], fill=(56, 78, 44, 220))
+    for ln in N.get("lanes", []):
+        line(d, v, ln["points"], (150, 142, 130), v.m(ln["width"]))
+    for ch in N.get("chowks", []):
+        x, y = v.px(*ch["at"])
+        r = v.m(ch["radius_m"])
+        d.ellipse([x - r, y - r, x + r, y + r], fill=(178, 166, 140))
+        r2 = v.m(ch["radius_m"] * 0.55)
+        d.ellipse([x - r2, y - r2, x + r2, y + r2], fill=(56, 80, 44, 235))
     if bare:
         img.save(path, quality=82)
         return
     draw_nbh_roofs(D, v, d, detail=True)
+    for g in N.get("gates", []):
+        x, y = v.px(*g["at"])
+        d.rectangle([x - v.m(2.2), y - v.m(2.2), x + v.m(2.2), y + v.m(2.2)], fill=(120, 74, 44), outline=(60, 36, 20))
     for s in N["slots"]:
         if s.get("secured") and not s.get("interior"):
             x, y = v.px(*s["centre"])

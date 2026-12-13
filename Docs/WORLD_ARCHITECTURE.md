@@ -85,6 +85,17 @@ the material; no geometry stage reads a texture, so nothing else is stale.
   (`Unity.Mathematics.Random` initialised per item, or a hash of (seed, index)), **never** a shared generator.
 - Workers write only their own cell's output buffers. Results are sorted by stable id before writing, so worker count
   and order cannot change the bytes. Verified by hashing every output (benchmark 7 below).
+- **Built in M4 (2026-12-13).** Every map element draws its variation from its own key: `key_seed(key, base)` in
+  `Tools/worldmap/wm_common.py` (sha1 of base and key). This covers plot sizes, setbacks, orientations, heights,
+  densities, street curves, courtyards, trees, district edges and outlines. G1 ports the same function to C#.
+  - So an edit moves only the elements it touches. `run.sh --isolation` proves this on copies of the layers: two builds
+    are identical, a frontage edit changes one block, and a district edit changes one district.
+  - District edges use a world-space noise field, so two districts sharing an edge displace it identically.
+- **The id registry is the source of truth, not the seed** (`WorldPlan/layers/ids.json`, WORLD-006):
+  - A key that disappears is retired with its id.
+  - A retired key that later comes back gets a **new** id. The old record is kept as `key#retired-<id>`, so a retired
+    id is never given to anything again.
+  - Unchanged keys keep their ids through any rebuild.
 
 ### Parallel vs main thread
 

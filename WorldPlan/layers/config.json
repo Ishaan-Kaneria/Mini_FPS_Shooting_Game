@@ -86,6 +86,45 @@
     "crossing_max_spacing_m": 150,
     "max_walk_detour_ratio": 2.2
   },
+  "vision": {
+    "water_km2": [88, 90],
+    "land_km2": [535, 537],
+    "_source": "Ishaan 2026-12-13: option B, keep about 88-90 km2 of water and 535-537 km2 of land (GAME_VISION.md updated)"
+  },
+  "urban": {
+    "_about": "M4 refinement (Ishaan 2026-12-13): natural outlines, district edges and street patterns, skyline landmarks, countryside reservations. Every element is seeded by its own key.",
+    "outline_vertices": 96, "outline_wobble": 0.35, "outline_max_slope_deg": 16,
+    "district_edge_amp_m": 75, "district_edge_wavelength_m": 520,
+    "skyline": {
+      "observer_radius_m": 7000, "min_road_share": 0.6, "min_public_share": 0.6,
+      "landmarks": [
+        {"key": "sky.k.fort", "name": "Kesar Qila (hill fort)", "kind": "hill fort", "site": "high_ground_west", "height_m": 28,
+         "footprint_m": [140, 100], "why": "historical: the old city's fort on the highest ground west of the Vara, seen from the old city, the ring road and the western approaches"},
+        {"key": "sky.k.tower", "name": "Vara Spire (futuristic tower)", "kind": "futuristic tower", "site": "dist.k.cbd", "height_m": 240,
+         "footprint_m": [60, 60], "why": "year 2300: the CBD's tower, seen across the river from the old city and along the expressways; with the fort it gives east and west at a glance"}
+      ]
+    },
+    "countryside": {
+      "max_site_slope_deg": 12,
+      "roadside": {
+        "classes": ["expressway", "highway", "regional", "mountain"],
+        "offset_m": 40,
+        "kinds": [["petrol", 9000, 2500], ["dhaba", 6000, 3000], ["service", 18000, 5000], ["roadside_shop", 4500, 1500], ["rest_area", 14000, 7000]],
+        "sizes": {"petrol": [50, 35], "dhaba": [40, 30], "service": [45, 35], "roadside_shop": [15, 12], "rest_area": [60, 40]}
+      },
+      "viewpoint_min_prominence_m": 60, "viewpoint_spacing_m": 3000,
+      "offroad_patch_m": 512,
+      "offroad": [
+        ["hamlet", ["farmland", "steppe", "meadow", "scrub"], [150, 1500], 3200],
+        ["ruin", ["desert", "scrub", "steppe", "rock", "dunes", "woodland"], [400, 3500], 2800],
+        ["abandoned", ["desert", "scrub", "steppe", "salt", "salt_pans", "dunes"], [150, 2500], 2800],
+        ["mission", [], [1500, 6000], 4500]
+      ],
+      "offroad_sizes": {"hamlet": [120, 90], "ruin": [50, 40], "abandoned": [35, 25], "mission": [60, 60]},
+      "wilderness_distance_m": 1000,
+      "wilderness_min_share": 0.25
+    }
+  },
   "checks": {
     "min_settlement_spacing_m": 1500,
     "settlement_max_mean_slope_deg": 6,

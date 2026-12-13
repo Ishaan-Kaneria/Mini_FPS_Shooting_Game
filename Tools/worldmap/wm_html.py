@@ -36,7 +36,16 @@ def build_data(R):
                    "polygon": l["polygon"]} for l in R["lakes"]],
         "dams": R["dams"],
         "settlements": [{k: s.get(k) for k in ("id", "name", "country", "rank", "centre", "radius_m", "ground_m", "character",
-                                                "start", "cell", "tile", "region", "mean_slope_deg")} for s in R["settlements"]],
+                                                "start", "cell", "tile", "region", "mean_slope_deg")} | {"outline": r1(s["outline"], 0)} for s in R["settlements"]],
+        "fabric": [{"d": d["id"], "streets": [{"c": st["class"], "w": st["width"], "p": r1(st["points"], 0)} for st in d.get("fabric", {}).get("streets", [])],
+                    "squares": d.get("fabric", {}).get("squares", [])} for d in K["districts"]] +
+                  [{"d": s["id"], "streets": [{"c": st["class"], "w": st["width"], "p": r1(st["points"], 0)} for st in s.get("fabric", {}).get("streets", [])],
+                    "squares": s.get("fabric", {}).get("squares", [])} for s in R["settlements"] if s.get("fabric")],
+        "skyline": [{k: L.get(k) for k in ("id", "key", "name", "kind", "at", "height_m", "ground_m", "visibility", "sign", "district", "cell", "tile")}
+                    for L in K.get("skyline", [])],
+        "poi": [{k: q.get(k) for k in ("id", "key", "name", "kind", "at", "sign", "along", "chainage_km", "cell", "tile", "region", "ground_m", "slope_deg")}
+                for q in R.get("countryside", [])],
+        "wild": R.get("wilderness"),
         "landmarks": R["landmarks"],
         "bridges": R["bridges"],
         "xings": R["border_crossings"],
@@ -59,6 +68,9 @@ def build_data(R):
                          "points": s["points"]} for s in N["streets"]],
             "open": [{"id": o["id"], "name": o["name"], "polygon": r1(o["polygon"])} for o in N["open_spaces"]],
             "crossings": N["crossings"],
+            "lanes": [{"w": l["width"], "p": r1(l["points"], 1), "kind": l.get("kind")} for l in N.get("lanes", [])],
+            "chowks": [{k: c.get(k) for k in ("id", "key", "name", "at", "radius_m")} for c in N.get("chowks", [])],
+            "gates": [{k: g.get(k) for k in ("id", "key", "name", "at")} for g in N.get("gates", [])],
             "routes": [{k: rt.get(k) for k in ("id", "name", "ok", "length_m", "straight_m", "detour", "points")} for rt in N["routes"]],
             "water_edge": r1(N["water_edge"]),
             "slots": [{
@@ -221,7 +233,8 @@ const LAYERS = [
   ["cover", "Land cover", false], ["borders", "Borders and posts", true], ["water", "Rivers, lakes, dams", true],
   ["roads", "Roads (by hierarchy)", true], ["structures", "Tunnels and viaducts", true], ["rail", "Railways", true],
   ["transit", "Public transport", false], ["settlements", "Settlements", true], ["landmarks", "Landmarks", true],
-  ["districts", "Kesar districts", true], ["places", "Kesar places", true], ["ruins", "Ruins", true],
+  ["districts", "Kesar districts", true], ["fabric", "Street patterns (districts, villages)", true], ["places", "Kesar places", true], ["ruins", "Ruins", true],
+  ["skyline", "Skyline landmarks (reserved)", true], ["poi", "Countryside reservations", true], ["lanes", "Pol lanes, chowks, gates", true],
   ["slots", "Building slots", true], ["reserved", "Highlight reserved plots", false], ["streets", "Neighbourhood streets", true],
   ["routes", "Walking routes", false], ["crossings", "Crossings", true], ["regions", "Regions (1,024 m)", false],
   ["tiles", "Streaming tiles (256 m)", false], ["cells", "Generation cells (128 m)", false],
@@ -284,6 +297,9 @@ const RW = { expressway: [34, "#f08c3c", 2.6], highway: [26, "#f8b25a", 2.2], ar
 RW.mountain[1] = "#eccea0";
 const ORDER = ["lane", "street", "collector", "restricted", "mountain", "regional", "arterial", "highway", "expressway"];
 const USE = { mixed: "#e2a878", residential: "#eccda0", civic: "#b0a0d2", commercial: "#e68c78", park: "#a0cd8c", transport: "#bebebe", industrial: "#af96be", utility: "#96bedc", reserve: "#ebebe1" };
+const USEKIND = { courtyard: "rgba(232,214,170,.85)", garden: "rgba(140,190,110,.85)", gathering: "rgba(240,204,130,.85)", vacant: "rgba(226,220,200,.75)",
+  abandoned: "rgba(150,136,122,.85)", ruin: "rgba(160,150,140,.85)", parking: "rgba(190,190,190,.85)", playground: "rgba(150,200,120,.85)", development: "rgba(230,230,220,.8)" };
+const POICOL = { petrol: "#dc7814", dhaba: "#c85028", service: "#a06428", roadside_shop: "#e6a03c", rest_area: "#78963c", viewpoint: "#288c5a", hamlet: "#96823c", ruin: "#785a46", abandoned: "#6e6e6e", mission: "#be1e3c" };
 const KIND = { "shop-house": "#e48c60", arcade: "#d67056", house: "#ecc896", "row-houses": "#e2ba82", "pol-house": "#cc9668", chawl: "#beaa8c", bungalow: "#f4d6aa", "police station": "#6e78c8", ghat: "#96bed2", stepwell: "#78aac8", shrine: "#f0b450", playground: "#96c878", school: "#aa96dc", ruin: "#a09690", parking: "#bebebe", utility: "#8cbedc", development: "#e6e6dc" };
 
 let selected = null, hover = null;
@@ -305,6 +321,10 @@ function draw() {
   }
   if (on.districts && m < 14) for (const d of D.districts) {
     fill(d.polygon, USE[d.use] + (d.use === "reserve" ? "55" : "66"), USE[d.use], 1.2);
+  }
+  if (on.fabric && m < 14) for (const f of D.fabric) {
+    for (const st of f.streets) stroke(st.p, { "freight road": "#d8cbb0", "park path": "#c9b27a", "service track": "#bdb6a6", "contour road": "#fff0d0", "approach road": "#ffe0b0" }[st.c] || "rgba(255,250,240,.85)", Math.max(st.c === "lane" ? 0.7 : 1, st.w / m));
+    if (m < 6) for (const q of f.squares) { ctx.beginPath(); ctx.arc(sx(q.at[0]), sy(q.at[1]), Math.max(2, (q.radius_m || 10) / m), 0, 7); ctx.fillStyle = "rgba(236,214,170,.9)"; ctx.fill(); }
   }
   if (on.ruins && m < 14) for (const r of D.ruins) {
     if (r.polygon) fill(r.polygon, "rgba(120,100,90,.55)", "#6e5a50", 1); else stroke(r.points, "#8a6a5a", Math.max(2, 10 / m), [6, 5]);
@@ -335,9 +355,14 @@ function draw() {
     stroke(t.points, col, 2, [5, 4]);
     if (t.stops && m < 8) for (const s of t.stops) { ctx.beginPath(); ctx.arc(sx(s[0]), sy(s[1]), 3.5, 0, 7); ctx.fillStyle = "#fff"; ctx.fill(); ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.stroke(); }
   }
+  if (on.lanes && m < 4) {
+    for (const l of D.nbh.lanes) stroke(l.p, "rgba(196,188,172,.95)", Math.max(1, l.w / m));
+    for (const c of D.nbh.chowks) { ctx.beginPath(); ctx.arc(sx(c.at[0]), sy(c.at[1]), Math.max(3, c.radius_m / m), 0, 7); ctx.fillStyle = "rgba(226,214,186,.95)"; ctx.fill(); ctx.strokeStyle = "#5a7a46"; ctx.lineWidth = 2; ctx.stroke(); }
+  }
   if (on.slots && m < 4) for (const s of D.nbh.slots) {
     const res = s.secured;
-    if (s.interior) { fill(s.polygon, on.reserved ? "rgba(255,190,110,.45)" : "rgba(236,226,200,.55)", "rgba(180,140,90,.8)", 0.8); continue; }
+    if (s.interior && res) { fill(s.polygon, on.reserved ? "rgba(255,190,110,.6)" : (USEKIND[s.kind] || "rgba(236,226,200,.7)"), "rgba(160,120,80,.9)", 0.8);
+      if (m < 0.6) label(D.nbh.placeholder.replace("{name}", s.name), sx(s.centre[0]), sy(s.centre[1]), 10, "#fff", false); continue; }
     fill(s.polygon, res ? (on.reserved ? "rgba(255,150,40,.75)" : "rgba(245,235,215,.85)") : KIND[s.kind] || "#ccc", res ? "#e08a2a" : "rgba(40,30,20,.7)", res ? 2 : 0.8);
     if (m < 0.35) label(s.id.slice(4).replace(/^0+/, ""), sx(s.centre[0]), sy(s.centre[1]), 10, "#222", false, "rgba(255,255,255,.8)");
     if (m < 1.2 && (res || s.fixed)) label(res ? D.nbh.placeholder.replace("{name}", s.name) : s.name, sx(s.centre[0]), sy(s.centre[1]), 11, "#fff", true);
@@ -357,9 +382,19 @@ function draw() {
     if (m < 20) label(l.name, x, y - 11, 11, "#ead2ff");
   }
   if (on.borders && m > 2) for (const x of D.xings) { const px = sx(x.at[0]), py = sy(x.at[1]); ctx.fillStyle = "#b0304a"; ctx.beginPath(); ctx.moveTo(px, py - 5); ctx.lineTo(px + 5, py); ctx.lineTo(px, py + 5); ctx.lineTo(px - 5, py); ctx.fill(); }
+  if (on.lanes && m < 4) for (const g of D.nbh.gates) { ctx.fillStyle = "#7a4a26"; ctx.fillRect(sx(g.at[0]) - 4, sy(g.at[1]) - 4, 8, 8); }
+  if (on.poi) for (const q of D.poi) {
+    const x = sx(q.at[0]), y = sy(q.at[1]); ctx.fillStyle = POICOL[q.kind] || "#888"; ctx.fillRect(x - 4, y - 4, 8, 8); ctx.strokeStyle = "#fff"; ctx.lineWidth = 1; ctx.strokeRect(x - 4, y - 4, 8, 8);
+    if (m < 4) label(q.name, x, y - 11, 10, "#fff");
+  }
+  if (on.skyline) for (const L of D.skyline) {
+    const x = sx(L.at[0]), y = sy(L.at[1]); ctx.beginPath(); ctx.moveTo(x, y - 12); ctx.lineTo(x + 7, y + 6); ctx.lineTo(x - 7, y + 6); ctx.closePath();
+    ctx.fillStyle = L.kind === "hill fort" ? "#b06a30" : "#3c8ad0"; ctx.fill(); ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.5; ctx.stroke();
+    if (m < 30) label(L.name + " (reserved)", x, y - 18, 12, "#ffe2b0", true);
+  }
   if (on.settlements) for (const s of D.settlements) {
-    const x = sx(s.centre[0]), y = sy(s.centre[1]), r = s.radius_m / m;
-    if (m > 6) { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.strokeStyle = "rgba(255,240,220,.45)"; ctx.lineWidth = 1; ctx.stroke(); }
+    const x = sx(s.centre[0]), y = sy(s.centre[1]);
+    if (m > 6) { ctx.beginPath(); s.outline.forEach((p, i) => i ? ctx.lineTo(sx(p[0]), sy(p[1])) : ctx.moveTo(sx(p[0]), sy(p[1]))); ctx.closePath(); ctx.strokeStyle = "rgba(255,240,220,.55)"; ctx.lineWidth = 1; ctx.stroke(); }
     if (m > 3) {
       ctx.beginPath(); ctx.arc(x, y, s.rank === "village" ? 3.5 : 5.5, 0, 7); ctx.fillStyle = s.rank === "capital" ? "#ffd27a" : "#fff"; ctx.fill(); ctx.strokeStyle = "#111"; ctx.lineWidth = 1.5; ctx.stroke();
       label(s.name + (s.rank === "capital" ? " (capital)" : ""), x, y - 13, s.rank === "village" ? 11 : 14, s.start ? "#ffb050" : "#fff", s.rank !== "village");
@@ -413,6 +448,10 @@ function pick(x, z) {
   if (on.slots && m < 4) for (const s of D.nbh.slots) if (inPoly(x, z, s.polygon)) return { type: "slot", ...s };
   for (const s of D.settlements) if (Math.hypot(x - s.centre[0], z - s.centre[1]) < 9 * m) return { type: "settlement", ...s };
   if (on.places) for (const p of D.places) if (Math.hypot(x - p.at[0], z - p.at[1]) < 8 * m) return { type: "place", ...p, centre: p.at };
+  if (on.skyline) for (const p of D.skyline) if (Math.hypot(x - p.at[0], z - p.at[1]) < 10 * m) return { type: "skyline landmark", ...p, centre: p.at };
+  if (on.poi) for (const p of D.poi) if (Math.hypot(x - p.at[0], z - p.at[1]) < 7 * m) return { type: "countryside reservation", ...p, centre: p.at };
+  if (on.lanes && m < 4) { for (const p of [...D.nbh.chowks]) if (Math.hypot(x - p.at[0], z - p.at[1]) < Math.max(p.radius_m, 6 * m)) return { type: "chowk", ...p, centre: p.at };
+    for (const p of D.nbh.gates) if (Math.hypot(x - p.at[0], z - p.at[1]) < 6 * m) return { type: "pol gate", ...p, centre: p.at }; }
   if (on.landmarks) for (const p of D.landmarks) if (Math.hypot(x - p.at[0], z - p.at[1]) < 8 * m) return { type: "landmark", ...p, centre: p.at };
   if (on.streets && m < 6) for (const s of D.nbh.streets) if (inPoly(x, z, s.polygon)) return { type: "street", ...s };
   if (on.roads) { let best = null, bd = 7 * m; for (const r of [...D.roads, ...D.rails.map((r) => ({ ...r, cls: "rail" }))]) { const d = segDist(x, z, r.points); if (d < bd) { bd = d; best = r; } } if (best) return { type: best.cls === "rail" ? "railway" : "road", ...best }; }
@@ -442,7 +481,14 @@ function showInfo(f) {
   } else if (f.type === "settlement") {
     add("id", f.id); add("name", f.name); add("rank", f.rank); add("country", (f.country || "").replace("country.", ""));
     add("radius", f.radius_m + " m"); add("ground", f.ground_m + " m"); add("mean slope", f.mean_slope_deg + " deg"); add("character", f.character); add("cell", f.cell);
-  } else { for (const k of ["id", "name", "kind", "cell", "tile", "region"]) add(k, f[k]); }
+  } else if (f.type === "skyline landmark") {
+    add("id", f.id); add("key", f.key); add("name", f.name); add("sign", f.sign); add("reserved height", f.height_m + " m"); add("ground", f.ground_m + " m");
+    for (const [k, v] of Object.entries(f.visibility || {})) add("seen from " + k, Math.round(v.share * 100) + "% (" + v.seen + " of " + v.of + ", terrain only)");
+    add("cell", f.cell); add("tile", f.tile);
+  } else if (f.type === "countryside reservation") {
+    add("id", f.id); add("key", f.key); add("sign", f.sign); add("kind", f.kind); add("on road", f.road); add("chainage", f.chainage_km != null ? f.chainage_km + " km" : "");
+    add("ground", f.ground_m != null ? f.ground_m + " m" : ""); add("slope", f.slope_deg != null ? f.slope_deg + " deg" : ""); add("cell", f.cell); add("tile", f.tile); add("region", f.region);
+  } else { for (const k of ["id", "key", "name", "kind", "cell", "tile", "region"]) add(k, f[k]); }
   el.innerHTML = "<table>" + rows.map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join("") + "</table>";
 }
 
@@ -490,6 +536,8 @@ document.getElementById("find").addEventListener("keydown", (e) => {
   if (e.key !== "Enter") return; const q = e.target.value.trim().toLowerCase(); if (!q) return;
   const all = [...D.nbh.slots.map((s) => ({ type: "slot", ...s })), ...D.settlements.map((s) => ({ type: "settlement", ...s })),
     ...D.places.map((p) => ({ type: "place", ...p, centre: p.at })), ...D.landmarks.map((p) => ({ type: "landmark", ...p, centre: p.at })),
+    ...D.skyline.map((p) => ({ type: "skyline landmark", ...p, centre: p.at })), ...D.poi.map((p) => ({ type: "countryside reservation", ...p, centre: p.at })),
+    ...D.nbh.chowks.map((p) => ({ type: "chowk", ...p, centre: p.at })), ...D.nbh.gates.map((p) => ({ type: "pol gate", ...p, centre: p.at })),
     ...D.districts.map((d) => ({ type: "district", ...d, centre: d.polygon.reduce((a, p) => [a[0] + p[0] / d.polygon.length, a[1] + p[1] / d.polygon.length], [0, 0]) }))];
   const f = all.find((s) => (s.id || "").toLowerCase() === q) || all.find((s) => (s.key || "").toLowerCase() === q) || all.find((s) => (s.name || "").toLowerCase().includes(q));
   if (!f) { document.getElementById("info").innerHTML = '<span class="sub">No match.</span>'; return; }

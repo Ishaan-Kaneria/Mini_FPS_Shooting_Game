@@ -168,100 +168,217 @@ class Neighbourhood:
                          "drop_m": round(self.nb["ground_m"] - lev, 2)})
             self.add_slot(g["key"], poly, [u0, g["v"]], [1, 0], info, [[u0, g["v"]]])
 
-    # ------------------------------------------------------------ block interiors (reserved infill slots)
+    # ------------------------------------------------------------ block interiors (organic lanes and plots)
     def place_interiors(self):
-        """Lay the land left inside each block out as reserved infill slots on a fixed module, with galis (interior
-        lanes) between them, so a density option can later fill them without moving any road or plot. Every plot is
-        a secured WORLD-004 placeholder until a design is placed into it."""
+        """Old Kesar's block interiors as they grow over generations: winding lanes and passages from the block edge,
+        dead ends, small chowks at junctions, and irregular plots facing the lanes with varied setbacks. Each block is
+        laid out from a seed derived from its own position, so editing one block leaves every other block unchanged.
+        House plots use the B design's contract footprint; leftover pockets become smaller plots for other uses.
+        allocate_interiors() then decides which plots are houses (approved: 309) and what the rest are."""
         cfgi = self.nb.get("interiors")
         self.gali = None
+        self.lanes = []
+        self.chowks = []
+        self.gates = []
+        self.interior_candidates = []
         if not cfgi:
             return
-        res = 1.0
-        n = int(self.size / res)
-        cs = (np.arange(n) + 0.5) * res
-        U, V = np.meshgrid(cs, cs)
+        n = int(self.size)
+        cs = np.arange(n) + 0.5
         occ = np.zeros((n, n), bool)
-
-        def stamp(poly):
-            poly = np.asarray(poly, float)
-            i0 = max(0, int(math.floor(poly[:, 0].min())) - 1)
-            i1 = min(n, int(math.ceil(poly[:, 0].max())) + 1)
-            j0 = max(0, int(math.floor(poly[:, 1].min())) - 1)
-            j1 = min(n, int(math.ceil(poly[:, 1].max())) + 1)
-            if i0 < i1 and j0 < j1:
-                occ[j0:j1, i0:i1] |= C.points_in_polygon(U[j0:j1, i0:i1], V[j0:j1, i0:i1], poly)
-
         for _, poly in self.blockers():
-            stamp(poly)
-        # water and the promenade
+            _stamp(occ, poly, cs)
         for j in range(n):
             edge, _, _ = self.water_edge_u(cs[j])
             occ[j, int(max(0, min(n, edge))):] = True
-        # back setback behind every building and street
-        sb = int(round(cfgi["back_setback_m"] / res))
+        sb = int(round(cfgi["back_setback_m"]))
         grown = occ.copy()
         for dy in range(-sb, sb + 1):
             for dx in range(-sb, sb + 1):
                 grown |= _shift(occ, dy, dx)
         free = ~grown
-        # connected components (4-neighbour label propagation)
-        lab = np.where(free, np.arange(n * n).reshape(n, n) + 1, 0)
-        while True:
-            m = lab.copy()
-            for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-                sh = _shift(lab, dy, dx)
-                m = np.where(free & (sh > 0), np.minimum(np.where(m > 0, m, sh), sh), m)
-            if np.array_equal(m, lab):
-                break
-            lab = m
-        mw, md = cfgi["module_m"]
-        g = cfgi["gali_m"]
+        lab = _label(free)
         taken = np.zeros((n, n), bool)
-        ids = [k for k in np.unique(lab) if k > 0]
-        count = 0
-        for k in ids:
-            comp = lab == k
-            area = int(comp.sum())
-            if area < cfgi["min_free_area_m2"]:
+        taken_g = np.zeros((n, n), bool)  # plots grown by 1 m: a sub-cell sliver can never overlap (1 m cell-centre test)
+        lane_all = np.zeros((n, n), bool)
+        open_all = np.zeros((n, n), bool)
+        house_designs = cfgi["house_designs"]
+        gate_streets = set(cfgi.get("gate_streets", []))
+        comps = []
+        for k in np.unique(lab):
+            if k == 0:
                 continue
-            J, I = np.nonzero(comp)
-            integ = np.pad(comp.astype(np.int32).cumsum(0).cumsum(1), ((1, 0), (1, 0)))
-
-            def full(u0, v0, w_, d_):
-                if u0 < 0 or v0 < 0 or u0 + w_ > n or v0 + d_ > n:
-                    return False
-                tot = integ[v0 + d_, u0 + w_] - integ[v0, u0 + w_] - integ[v0 + d_, u0] + integ[v0, u0]
-                return tot == w_ * d_
-
-            best = []
-            for (w_, d_) in ((mw, md), (md, mw)):
-                got = []
-                for v0 in range(int(J.min()) + g, int(J.max()) + 1, d_ + g):
-                    for u0 in range(int(I.min()) + g, int(I.max()) + 1, w_ + g):
-                        if full(u0, v0, w_, d_):
-                            got.append((u0, v0, w_, d_))
-                if len(got) > len(best):
-                    best = got
-            for (u0, v0, w_, d_) in best:
-                taken[v0:v0 + d_, u0:u0 + w_] = True
-                poly = np.array([[u0, v0], [u0 + w_, v0], [u0 + w_, v0 + d_], [u0, v0 + d_]], float)
-                # entrance: middle of the first side that opens onto the gali
-                cands = [((u0 + w_ / 2, v0 - 0.5), (0, 1)), ((u0 + w_ / 2, v0 + d_ + 0.5), (0, -1)),
-                         ((u0 - 0.5, v0 + d_ / 2), (1, 0)), ((u0 + w_ + 0.5, v0 + d_ / 2), (-1, 0))]
-                ent, ay = cands[0]
-                for (eu, ev), a_ in cands:
-                    jj, ii = int(ev), int(eu)
-                    if 0 <= jj < n and 0 <= ii < n and comp[jj, ii]:
-                        ent, ay = (eu, ev), a_
-                        break
-                info = self.placeholder_info("infill", cfgi["name"])
-                info.update({"fixed": False, "interior": True, "module_m": [w_, d_]})
-                self.add_slot(f"inf:@{u0},{v0}", poly, list(ent), list(ay), info, [list(map(float, ent))])
-                count += 1
-        # walkable: the galis and every unbuilt strip behind and between buildings (the old city's lanes)
+            m = lab == k
+            if m.sum() < cfgi["min_free_area_m2"]:
+                continue
+            J, I = np.nonzero(m)
+            comps.append((int(J.min()), int(I.min()), int(J.max()) + 1, int(I.max()) + 1, k))
+        for (j0, i0, j1, i1, k) in sorted(comps):
+            anchor = f"interior@{i0},{j0}"
+            rng = C.key_rng(anchor, 230012)
+            pad = 2
+            wj0, wi0, wj1, wi1 = max(0, j0 - pad), max(0, i0 - pad), min(n, j1 + pad), min(n, i1 + pad)
+            comp = (lab[wj0:wj1, wi0:wi1] == k)
+            lanes, paths, junctions, mouths = _pol_lanes(comp, rng, cfgi)
+            # chowks: some lane junctions open into a small square
+            open_ = np.zeros_like(comp)
+            yy, xx = np.ogrid[:comp.shape[0], :comp.shape[1]]
+            for (jx, jy) in junctions:
+                if rng.random() < cfgi["chowk_chance"] and all(math.hypot(jx + wi0 - c_["at_local"][0], jy + wj0 - c_["at_local"][1]) > 45 for c_ in self.chowks):
+                    r_ = rng.uniform(5, 8)
+                    open_ |= ((yy - jy) ** 2 + (xx - jx) ** 2 <= r_ * r_) & comp
+                    self.chowks.append({"at_local": [jx + wi0, jy + wj0], "radius_m": round(float(r_), 1)})
+            lane_all[wj0:wj1, wi0:wi1] |= lanes
+            open_all[wj0:wj1, wi0:wi1] |= open_
+            for pth, wid, kind in paths:
+                pts = pth[::4].tolist() + [pth[-1].tolist()]
+                self.lanes.append({"points": [[float(x + wi0), float(y + wj0)] for x, y in pts], "width": wid, "kind": kind})
+            # pol gates: lane mouths that open towards a pol or residential street
+            for (gx, gy) in mouths[:cfgi["gates_per_block"]]:
+                gu, gv = gx + wi0, gy + wj0
+                near = min(((C.dist_point_polyline([gu, gv], np.asarray(st["points"], float))[0], st["key"])
+                            for st in self.nb["streets"]), key=lambda t: t[0])
+                if near[0] < 45 and near[1] in gate_streets:
+                    self.gates.append({"key": f"gate.k@{int(gu)},{int(gv)}", "at_local": [float(gu), float(gv)], "street": near[1]})
+            # plots along the lanes, both sides, facing the lane
+            avail = comp & ~lanes & ~open_
+            win = {"j0": wj0, "i0": wi0, "shape": comp.shape}
+            for mode, (pth, wid, kind) in [(m_, pw) for m_ in ("house", "small") for pw in paths]:
+                for side in (1, -1):
+                    t = 0
+                    while t < len(pth) - 2:
+                        a_, b_ = pth[t], pth[min(t + 2, len(pth) - 1)]
+                        d = b_ - a_
+                        if np.linalg.norm(d) < 1e-6:
+                            t += 1
+                            continue
+                        d = d / np.linalg.norm(d)
+                        nrm = np.array([-d[1], d[0]]) * side
+                        placed = None
+                        for setback in ((float(rng.choice(cfgi["setbacks_m"])), 0.0) if mode == "house" else ()):
+                            f = a_ + [wi0, wj0] + nrm * (wid / 2 + 0.3 + setback)
+                            design = house_designs[int(rng.integers(len(house_designs)))]
+                            poly, ents, ax, ay = self.design_slot_geom(design, f, -nrm)
+                            poly = poly + ax * 0.0
+                            if _fits_raster(poly, avail, taken_g, win):
+                                placed = (poly, ents, ay, design, setback, f)
+                                break
+                        if placed is None and mode == "small":
+                            for _ in range(3):
+                                fw, fd = rng.uniform(*cfgi["small_plot_w"]), rng.uniform(*cfgi["small_plot_d"])
+                                f = a_ + [wi0, wj0] + nrm * (wid / 2 + 0.3)
+                                ax_ = np.array([nrm[1], -nrm[0]])
+                                pl = np.array([f - ax_ * fw / 2, f + ax_ * fw / 2, f + ax_ * fw / 2 + nrm * fd, f - ax_ * fw / 2 + nrm * fd])
+                                if _fits_raster(pl, avail, taken_g, win):
+                                    placed = (pl, [list(f)], nrm, None, 0.0, f)
+                                    break
+                        if placed is None:
+                            t += 1
+                            continue
+                        poly, ents, ay, design, setback, f = placed
+                        _stamp(taken, poly, cs)
+                        _stamp(taken_g, _grow(poly, 1.0), cs)
+                        cx, cz = poly.mean(0)
+                        self.interior_candidates.append({
+                            "key": f"inf:@{int(round(cx))},{int(round(cz))}", "poly": poly, "front": list(map(float, f)),
+                            "axis_y": list(map(float, ay)), "entrances": [list(map(float, e)) for e in ents],
+                            "house_design": design, "area_m2": round(float(C.polygon_area(poly)), 1), "setback_m": setback,
+                            "block": anchor})
+                        wdt = float(np.linalg.norm(poly[1] - poly[0]))
+                        t += max(1, int(round(wdt + rng.uniform(0, 1.0))))
+        for ch in self.chowks:
+            ch["key"] = f"os.chowk@{int(ch['at_local'][0])},{int(ch['at_local'][1])}"
+        self.lane_raster = lane_all
+        self.open_raster = open_all
+        # walkable: lanes, chowks and every unbuilt pocket (courtyards behind buildings)
         self.gali = ~occ & ~taken
-        self.interior_count = count
+        self.allocate_interiors()
+
+    def allocate_interiors(self):
+        """Half built (approved 2026-12-13): the approved number of plots become houses, chosen by a smooth seeded
+        field plus the street context (quieter interiors favour homes), never an alternating pattern; every other plot
+        gets a use from its surroundings. Each plot's own choice is seeded by its own key."""
+        cfgi = self.nb["interiors"]
+        cands = self.interior_candidates
+        if not cands:
+            self.interior_count = 0
+            return
+        P = np.array([c_["poly"].mean(0) for c_ in cands])
+        X, Z = P[:, 0] + self.ox, P[:, 1] + self.oz
+        field = C.value_noise(X, Z, cfgi["house_field_wavelength_m"], 230113)
+        def dist_to(keys):
+            out = np.full(len(P), 1e9)
+            for st in self.nb["streets"]:
+                if st["key"] in keys:
+                    L = np.asarray(st["points"], float)
+                    out = np.minimum(out, [C.dist_point_polyline(p, L)[0] for p in P])
+            return out
+        d_main = dist_to({"st.station", "st.ghat"})
+        d_bazaar = dist_to({"st.bazaar", "st.bazaar-south", "st.vav"})
+        d_mill = dist_to({"st.mill", "st.chawl"})
+        d_pol = dist_to({"st.pol-lane", "st.kansara", "st.mochi", "st.pol"})
+        hist = np.full(len(P), 1e9)
+        for s in self.slots:
+            if s.get("kind") in ("stepwell", "ruin", "ghat", "shrine"):
+                c0 = s["poly"].mean(0)
+                hist = np.minimum(hist, np.linalg.norm(P - c0, axis=1))
+        quiet = np.clip(d_main / 90.0, 0, 1) * 0.6 + np.clip(d_bazaar / 60.0, 0, 1) * 0.4
+        score = 0.65 * field + 0.35 * quiet
+        capable = np.array([c_["house_design"] is not None for c_ in cands])
+        want = cfgi["houses"]
+        ranked = [i for i in np.argsort(-score) if capable[i]]
+        # the threshold that gives exactly the approved count on the approved layers (reported, used to calibrate)
+        self.house_threshold_calibrated = float((score[ranked[want - 1]] + score[ranked[want]]) / 2) if len(ranked) > want else None
+        thr = cfgi.get("house_score_min")
+        house = np.zeros(len(cands), bool)
+        if thr is not None:
+            # local: each plot decides from its own score, so an edit elsewhere can never flip it (isolation test)
+            house[:] = capable & (score >= thr)
+        else:
+            house[ranked[:want]] = True
+        self.house_threshold = thr
+        self.house_shortfall = max(0, want - int(house.sum()))
+        uses = cfgi["other_uses"]
+        names = {u["kind"]: u["name"] for u in uses}
+        counts = {}
+        for i, c_ in enumerate(cands):
+            if house[i]:
+                design = c_["house_design"]
+                ct = self.contracts[design]
+                info = {"design": design, "design_type": ct["type"], "name": ct["name"], "kind": ct["kind"], "use": ct["use"],
+                        "secured": False, "fixed": False, "interior": True}
+            else:
+                w_ = {}
+                for u in uses:
+                    v = u["weight"]
+                    if c_["area_m2"] < u.get("min_area_m2", 0):
+                        v = 0.0
+                    if d_main[i] < 70 or d_bazaar[i] < 40:
+                        v *= u.get("near_main", 1.0)
+                    if hist[i] < 120:
+                        v *= u.get("near_historic", 1.0)
+                    if d_mill[i] < 90:
+                        v *= u.get("near_mill", 1.0)
+                    if d_pol[i] < 60:
+                        v *= u.get("near_pol", 1.0)
+                    w_[u["kind"]] = v
+                tot = sum(w_.values())
+                r_ = C.key_rng(c_["key"], 230114).random() * tot
+                kind = None
+                for kk, v in w_.items():
+                    r_ -= v
+                    if r_ <= 0:
+                        kind = kk
+                        break
+                kind = kind or "vacant"
+                info = self.placeholder_info(kind, names[kind])
+                info.update({"fixed": False, "interior": True})
+            info.update({"setback_m": c_["setback_m"], "block": c_["block"], "area_m2": c_["area_m2"]})
+            counts[info["kind"]] = counts.get(info["kind"], 0) + 1
+            self.add_slot(c_["key"], c_["poly"], c_["front"], c_["axis_y"], info, c_["entrances"])
+        self.interior_count = len(cands)
+        self.interior_uses = counts
+        self.interior_houses = int(house.sum())
 
     def blockers(self):
         out = [(k, p) for k, p in self.static_obstacles()]
@@ -316,13 +433,22 @@ class Neighbourhood:
                 if pos + w > end + 1e-6:
                     break
                 front = a + d * (pos + w / 2) + n * (s["width"] / 2)
-                poly, ents, ax, ay = self.design_slot_geom(design, front, -n)
+                key = f"lot:{f['key']}@{int(round(pos))}"
+                rng_ = C.key_rng(key, 230115)
+                setback = 0.0 if c["terraced"] else float(rng_.choice(self.nb["interiors"]["setbacks_m"]))
+                poly, ents, ax, ay = self.design_slot_geom(design, front + n * setback, -n)
                 ok, why = self.fits(poly, blockers, s["key"])
+                if not ok and setback > 0:
+                    setback = 0.0
+                    poly, ents, ax, ay = self.design_slot_geom(design, front, -n)
+                    ok, why = self.fits(poly, blockers, s["key"])
                 if ok:
-                    key = f"lot:{f['key']}@{int(round(pos))}"
+                    roof = self.nb["interiors"]["roof_overrides"]
                     info = {"design": design, "design_type": c["type"], "name": c["name"], "kind": c["kind"], "use": c["use"],
-                            "secured": False, "frontage": f["key"], "fixed": False}
-                    slot = self.add_slot(key, poly, front, ay, info, ents)
+                            "secured": False, "frontage": f["key"], "fixed": False, "setback_m": setback,
+                            # WORLD-002 override (a part removed): rooflines vary without a new design
+                            "overrides": {"roof_parts_removed": roof[int(rng_.integers(len(roof)))]}}
+                    slot = self.add_slot(key, poly, list(front + n * setback), ay, info, ents)
                     blockers.append(("slot:" + key, slot["poly"]))
                     pos += w + f["gap"]
                     k += 1
@@ -572,3 +698,270 @@ def _shift(a, dy, dx):
     H, W = a.shape
     out[max(dy, 0):H + min(dy, 0), max(dx, 0):W + min(dx, 0)] = a[max(-dy, 0):H + min(-dy, 0), max(-dx, 0):W + min(-dx, 0)]
     return out
+
+
+
+def _stamp(mask, poly, cs):
+    poly = np.asarray(poly, float)
+    n = mask.shape[0]
+    i0 = max(0, int(math.floor(poly[:, 0].min())) - 1)
+    i1 = min(n, int(math.ceil(poly[:, 0].max())) + 1)
+    j0 = max(0, int(math.floor(poly[:, 1].min())) - 1)
+    j1 = min(n, int(math.ceil(poly[:, 1].max())) + 1)
+    if i0 < i1 and j0 < j1:
+        U, V = np.meshgrid(cs[i0:i1], cs[j0:j1])
+        mask[j0:j1, i0:i1] |= C.points_in_polygon(U, V, poly)
+
+
+def _grow(poly, d):
+    """a convex polygon pushed out by about d along both adjacent edges at every corner (exact for a rectangle)"""
+    P = np.asarray(poly, float)
+    n = len(P)
+    out = []
+    for i in range(n):
+        a = P[i] - P[(i + 1) % n]
+        b = P[i] - P[i - 1]
+        out.append(P[i] + d * (a / (np.linalg.norm(a) or 1) + b / (np.linalg.norm(b) or 1)))
+    return np.asarray(out)
+
+
+def _fits_raster(poly, avail, taken, win):
+    """every 1 m cell under the polygon is available (inside the block, off lanes and chowks) and not yet taken"""
+    j0w, i0w = win["j0"], win["i0"]
+    H, W = win["shape"]
+    loc = np.asarray(poly, float) - [i0w, j0w]
+    if loc[:, 0].min() < 0 or loc[:, 1].min() < 0 or loc[:, 0].max() > W or loc[:, 1].max() > H:
+        return False
+    i0, i1 = int(math.floor(loc[:, 0].min())), int(math.ceil(loc[:, 0].max()))
+    j0, j1 = int(math.floor(loc[:, 1].min())), int(math.ceil(loc[:, 1].max()))
+    U, V = np.meshgrid(np.arange(i0, i1) + 0.5, np.arange(j0, j1) + 0.5)
+    m = C.points_in_polygon(U, V, loc)
+    if not m.any():
+        return False
+    a = avail[j0:j1, i0:i1]
+    t = taken[j0 + j0w:j1 + j0w, i0 + i0w:i1 + i0w]
+    return bool(a[m].all() and not t[m].any())
+
+
+def _label(free):
+    """4-neighbour connected components (iterative min-label propagation)"""
+    n = free.shape[0]
+    lab = np.where(free, np.arange(free.size).reshape(free.shape) + 1, 0)
+    while True:
+        m = lab.copy()
+        for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            sh = _shift(lab, dy, dx)
+            m = np.where(free & (sh > 0), np.minimum(np.where(m > 0, m, sh), sh), m)
+        if np.array_equal(m, lab):
+            return lab
+        lab = m
+
+
+def _chamfer(mask, maxd):
+    d = np.where(mask, 0.0, 1e9)
+    for _ in range(int(maxd)):
+        nd = d
+        for dy, dx, c in ((1, 0, 1.0), (-1, 0, 1.0), (0, 1, 1.0), (0, -1, 1.0),
+                          (1, 1, 1.414), (1, -1, 1.414), (-1, 1, 1.414), (-1, -1, 1.414)):
+            sh = _shift(d, dy, dx) if True else None
+            sh = np.where(_shift(np.ones_like(mask), dy, dx), sh, 1e9)
+            nd = np.minimum(nd, sh + c)
+        if np.array_equal(nd, d):
+            break
+        d = nd
+    return d
+
+
+def _grow_lanes(comp, rng, cfgi):
+    """Winding lanes from the block edge inwards: persistent random walks that stop at the far edge, at another lane
+    (a junction) or after a seeded length (a dead end), with occasional branches; then more lanes until every spot of
+    the block is within cover_m of one. Returns the lane raster, the centre paths (with widths), junctions and mouths."""
+    H, W = comp.shape
+    lanes = np.zeros_like(comp)
+    paths, junctions, mouths = [], [], []
+    inner = comp & _shift(comp, 1, 0) & _shift(comp, -1, 0) & _shift(comp, 0, 1) & _shift(comp, 0, -1)
+    edge = comp & ~inner
+    EJ, EI = np.nonzero(edge)
+    if len(EJ) == 0:
+        return lanes, paths, junctions, mouths
+    cy, cx = np.nonzero(comp)
+    cy, cx = cy.mean(), cx.mean()
+    yy, xx = np.ogrid[:H, :W]
+
+    def stamp(y, x, r):
+        y0, y1, x0, x1 = max(0, int(y - r - 1)), min(H, int(y + r + 2)), max(0, int(x - r - 1)), min(W, int(x + r + 2))
+        sub = (yy[y0:y1] - y) ** 2 + (xx[:, x0:x1] - x) ** 2 <= r * r
+        lanes[y0:y1, x0:x1] |= sub & comp[y0:y1, x0:x1]
+
+    def walk(y, x, hd, max_len, wid, allow_branch=True, depth=0):
+        pth = [(int(y), int(x))]
+        own = set()
+        L = 0.0
+        while L < max_len:
+            hd += rng.normal(0, math.radians(cfgi["lane_wander_deg"]))
+            ny, nx = y + 2 * math.sin(hd), x + 2 * math.cos(hd)
+            iy, ix = int(ny), int(nx)
+            if not (0 <= iy < H and 0 <= ix < W) or not comp[iy, ix]:
+                break
+            if lanes[iy, ix] and (iy, ix) not in own and L > 6:
+                junctions.append((iy, ix))
+                pth.append((iy, ix))
+                break
+            y, x = ny, nx
+            L += 2
+            pth.append((iy, ix))
+            stamp(y, x, wid / 2)
+            for dy in (-1, 0, 1):
+                for dx in (-1, 0, 1):
+                    own.add((iy + dy, ix + dx))
+            if len(pth) > 4:
+                for q in pth[-5:]:
+                    for dy in range(-2, 3):
+                        for dx in range(-2, 3):
+                            own.add((q[0] + dy, q[1] + dx))
+            if allow_branch and depth < 2 and rng.random() < cfgi["branch_chance"]:
+                bh = hd + rng.choice([-1, 1]) * math.radians(rng.uniform(60, 100))
+                bw = cfgi["passage_m"] if rng.random() < cfgi["passage_share"] else cfgi["lane_m"]
+                walk(y, x, bh, rng.uniform(*cfgi["branch_len_m"]), bw, True, depth + 1)
+        if len(pth) >= 4:
+            paths.append((pth, wid))
+        return pth
+
+    perim = len(EJ)
+    n_entries = max(1, int(perim / cfgi["entry_every_m"]))
+    ang = np.arctan2(EJ - cy, EI - cx)
+    order = np.argsort(ang)
+    start = int(rng.integers(len(order)))
+    for e in range(n_entries):
+        q = order[(start + int(e * len(order) / n_entries)) % len(order)]
+        y, x = float(EJ[q]), float(EI[q])
+        mouths.append((int(y), int(x)))
+        hd = math.atan2(cy - y, cx - x) + rng.normal(0, math.radians(20))
+        walk(y, x, hd, rng.uniform(*cfgi["lane_len_m"]), cfgi["lane_m"])
+    # cover: a new lane through the least-served spot until every spot is within cover_m of a lane or the block edge
+    for _ in range(60):
+        d = _chamfer(lanes | edge, cfgi["cover_m"] + 2)
+        far = comp & (d > cfgi["cover_m"])
+        if not far.any():
+            break
+        J, I = np.nonzero(far)
+        k = int(np.argmax(d[far]))
+        y, x = float(J[k]), float(I[k])
+        hd = rng.uniform(-math.pi, math.pi)
+        walk(y, x, hd, 600, cfgi["lane_m"], allow_branch=False)
+        walk(y, x, hd + math.pi, 600, cfgi["lane_m"], allow_branch=False)
+    return lanes, paths, junctions, mouths
+
+
+def _smooth_path(ctrl, step=1.0):
+    ctrl = np.asarray(ctrl, float)
+    if len(ctrl) < 2:
+        return ctrl
+    pts = C.catmull_rom([list(p) for p in ctrl], step) if len(ctrl) > 2 else C.resample([list(p) for p in ctrl], step)
+    return np.asarray(pts, float)
+
+
+def _inside_runs(path, comp, min_len=8):
+    H, W = comp.shape
+    ok = np.array([0 <= int(y) < H and 0 <= int(x) < W and comp[int(y), int(x)] for x, y in path])
+    runs, i = [], 0
+    while i < len(ok):
+        if ok[i]:
+            j = i
+            while j + 1 < len(ok) and ok[j + 1]:
+                j += 1
+            if j - i + 1 >= min_len:
+                runs.append(path[i:j + 1])
+            i = j + 1
+        else:
+            i += 1
+    return runs
+
+
+def _pol_lanes(comp, rng, cfgi):
+    """A pol's lanes: one gently bending main lane through the block's long axis and side lanes off it every
+    34-46 m, staggered so junctions are T's, some stopping short (dead ends), some narrow passages. Paths are (x, y)
+    in the window, 1 m apart. Returns the lane raster, [(path, width, kind)], junctions and mouths (x, y)."""
+    H, W = comp.shape
+    lanes = np.zeros_like(comp)
+    paths, junctions, mouths = [], [], []
+    Y, X = np.nonzero(comp)
+    if len(X) == 0:
+        return lanes, paths, junctions, mouths
+    P = np.stack([X + 0.5, Y + 0.5], 1)
+    c = P.mean(0)
+    ev, evec = np.linalg.eigh(np.cov((P - c).T))
+    u = evec[:, 1]
+    v = np.array([-u[1], u[0]])
+    pu, pv = (P - c) @ u, (P - c) @ v
+    a0, a1, b0, b1 = pu.min(), pu.max(), pv.min(), pv.max()
+    yy, xx = np.ogrid[:H, :W]
+
+    def stamp(path, wid):
+        r = wid / 2
+        for x, y in path[::1]:
+            y0, y1, x0, x1 = max(0, int(y - r - 1)), min(H, int(y + r + 2)), max(0, int(x - r - 1)), min(W, int(x + r + 2))
+            lanes[y0:y1, x0:x1] |= ((yy[y0:y1] - y) ** 2 + (xx[:, x0:x1] - x) ** 2 <= r * r) & comp[y0:y1, x0:x1]
+
+    def bend_line(p0, direction, normal, length, jitter):
+        n_ = max(2, int(length / 28) + 1)
+        ctrl = [p0 + direction * (length * k / (n_ - 1)) + normal * (rng.uniform(-jitter, jitter) if 0 < k < n_ - 1 else 0)
+                for k in range(n_)]
+        return _smooth_path(ctrl)
+
+    lane_m, pas = cfgi["lane_m"], cfgi["passage_m"]
+    width_short = b1 - b0
+    main = []
+    if width_short > 2 * 18 + lane_m + 8:
+        vm = (b0 + b1) / 2 + rng.uniform(-0.12, 0.12) * width_short
+        p0 = c + u * (a0 - 10) + v * vm
+        full = bend_line(p0, u, v, (a1 - a0) + 20, 5.0)
+        for run in _inside_runs(full, comp, 12):
+            main.append(run)
+            paths.append((run, lane_m, "main lane"))
+            stamp(run, lane_m)
+            mouths.append(tuple(run[0]))
+            mouths.append(tuple(run[-1]))
+    # side lanes
+    sp = cfgi["side_lane_spacing_m"]
+    t = a0 + rng.uniform(sp[0] * 0.6, sp[1] * 0.9)
+    while t < a1 - 10:
+        for sgn in (1, -1):
+            off = rng.uniform(-6, 6)                      # stagger: the two sides do not line up
+            wid = pas if rng.random() < cfgi["passage_share"] else lane_m
+            if main:
+                # start on the main lane nearest this station
+                tt = t + off
+                best = None
+                for run in main:
+                    q = (run - c) @ u
+                    k = int(np.argmin(np.abs(q - tt)))
+                    if abs(q[k] - tt) < 3 and (best is None):
+                        best = run[k]
+                if best is None:
+                    continue
+                reach = (b1 if sgn > 0 else -b0) + 10
+                dead = rng.random() < cfgi["dead_end_share"]
+                length = reach * (rng.uniform(0.45, 0.8) if dead else 1.0)
+                line = bend_line(best, v * sgn, u, length, 3.0)
+                runs = _inside_runs(line, comp, 8)
+                if not runs:
+                    continue
+                run = runs[0]
+                paths.append((run, wid, "passage" if wid < lane_m else "side lane"))
+                stamp(run, wid)
+                junctions.append(tuple(run[0]))
+                if not dead and len(runs) == 1:
+                    mouths.append(tuple(run[-1]))
+            elif sgn > 0:
+                p0 = c + u * (t + off) + v * (b0 - 10)
+                line = bend_line(p0, v, u, width_short + 20, 3.0)
+                for run in _inside_runs(line, comp, 8):
+                    dead = rng.random() < cfgi["dead_end_share"]
+                    if dead:
+                        run = run[: max(8, int(len(run) * rng.uniform(0.5, 0.8)))]
+                    paths.append((run, wid, "passage" if wid < lane_m else "side lane"))
+                    stamp(run, wid)
+                    mouths.append(tuple(run[0]))
+        t += rng.uniform(*sp)
+    return lanes, paths, junctions, mouths

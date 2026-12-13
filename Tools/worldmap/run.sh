@@ -3,6 +3,7 @@
 # maps A-D and the interactive page E. Outputs go to Build/WorldPlan/ (git-ignored, regenerable).
 # Usage: Tools/worldmap/run.sh            build + validate + all maps + map.html
 #        Tools/worldmap/run.sh --check    build + validate only (no drawing)
+#        Tools/worldmap/run.sh --isolation  determinism + local-edit test on copies of the layers (Build/WorldPlan/ISOLATION.md)
 # The only tracked file a run may change is WorldPlan/layers/ids.json (new keys get new stable ids, WORLD-006).
 set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -14,6 +15,9 @@ if [ ! -x .venv/bin/python ]; then
 fi
 py=.venv/bin/python
 start=$(date +%s)
+if [ "${1:-}" = "--isolation" ]; then
+  exec $py wm_test_isolation.py
+fi
 $py wm_build.py
 if [ "${1:-}" != "--check" ]; then
   $py wm_render.py

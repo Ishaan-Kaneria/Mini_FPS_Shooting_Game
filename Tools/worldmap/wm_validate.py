@@ -6,7 +6,8 @@ PROTOTYPE-004 (first-playable contents), CLAUDE.md 26 degree slope cap.
 """
 import json
 import math
-from collections import defaultdict
+import time
+from collections import Counter, defaultdict
 
 import numpy as np
 
@@ -18,8 +19,11 @@ class Report:
         self.items = []
 
     def add(self, cid, name, status, measured, limit="", details=None):
+        now = time.time()
+        secs = round(now - getattr(self, "_t", now), 1)
+        self._t = now
         self.items.append({"id": cid, "check": name, "status": status, "measured": measured, "limit": limit,
-                           "details": details or []})
+                           "details": details or [], "seconds": secs})
 
     def ok(self, cond, warn=False):
         return "PASS" if cond else ("WARN" if warn else "FAIL")
@@ -27,6 +31,7 @@ class Report:
 
 def validate(w, nb, R):
     rep = Report()
+    rep._t = time.time()
     cfg = w.cfg
     grid = w.grid
     g = cfg["grid"]
@@ -172,12 +177,26 @@ def validate(w, nb, R):
     gaps = []
     for i, a in enumerate(sett):
         for b in sett[i + 1:]:
-            gap = math.dist(a["centre"], b["centre"]) - a["radius_m"] - b["radius_m"]
+            if math.dist(a["centre"], b["centre"]) > 2.6 * (a["radius_m"] + b["radius_m"]):
+                continue
+            gap = -1.0 if polys_intersect(a["outline"], b["outline"]) else poly_distance(a["outline"], b["outline"])
             gaps.append((gap, a["name"], b["name"]))
     gaps.sort()
-    min_gap = gaps[0]
+    min_gap = gaps[0] if gaps else (math.inf, "-", "-")
     good &= min_gap[0] >= 0
-    det.append(f"closest edges: {min_gap[1]} - {min_gap[2]} {min_gap[0]:.0f} m; next {gaps[1][1]} - {gaps[1][2]} {gaps[1][0]:.0f} m")
+    wet_o = []
+    for s_ in sett:
+        O = np.asarray(s_["outline"], float)
+        wet_share = float(np.mean(~np.isnan(w.sample(w.water, O[:, 0], O[:, 1]))))
+        rr = np.hypot(O[:, 0] - s_["centre"][0], O[:, 1] - s_["centre"][1])
+        s_["outline_irregularity"] = round(float(rr.std() / rr.mean()), 3)
+        if wet_share > 0.25:
+            wet_o.append(f"{s_['name']}: {wet_share:.0%} of its outline in water")
+    det.append(f"closest outlines: {min_gap[1]} - {min_gap[2]} {min_gap[0]:.0f} m" + (f"; next {gaps[1][1]} - {gaps[1][2]} {gaps[1][0]:.0f} m" if len(gaps) > 1 else ""))
+    det.append("urban outlines (organic, seeded per settlement, pulled in on steep or wet ground): radius spread "
+               + ", ".join(f"{s_['name']} {s_['outline_irregularity']:.2f}" for s_ in sett) + " (0 = a circle)")
+    det += [f"note: {x} (a waterfront town; the water edge is the town's edge)" for x in wet_o]
+    det.append("East Pass road at 7.5% grade approved 2026-12-13 (V11 checks it against its class limit and the 26 deg cap)")
     rep.add("V07", "Settlements on dry land, gentle ground, not overlapping", rep.ok(good, warn=min_gap[0] >= 0),
             f"{len(sett)} settlements", f"mean slope <= {cfg['checks']['settlement_max_mean_slope_deg']} deg; edges apart", det)
 
@@ -343,7 +362,33 @@ def validate(w, nb, R):
             if polys_intersect(a_["polygon"], b_["polygon"]):
                 overl.append(f"{a_['name']} / {b_['name']}")
     det.append("district overlaps (later one has priority): " + ("; ".join(overl) if overl else "none"))
-    rep.add("V13", "Kesar: old city west of the Vara, modern east; industry kept from housing", rep.ok(not bad),
+    rects = []
+    nbx, nbz = R["neighbourhood"]["origin"]
+    nbs = R["neighbourhood"]["size_m"]
+    vara = np.asarray(next(r for r in R["rivers"] if r["key"] == "river.vara")["points"], float)
+    for d_ in ds:
+        P = np.asarray(d_["polygon"], float)
+        e = np.diff(np.vstack([P, P[:1]]), axis=0)
+        mid = P + e / 2
+        on_box = (np.minimum.reduce([np.abs(mid[:, 0] - nbx), np.abs(mid[:, 0] - nbx - nbs), np.abs(mid[:, 1] - nbz), np.abs(mid[:, 1] - nbz - nbs)]) < 12) & \
+                 (mid[:, 0] > nbx - 12) & (mid[:, 0] < nbx + nbs + 12) & (mid[:, 1] > nbz - 12) & (mid[:, 1] < nbz + nbs + 12)
+        vk = vara[np.argmin(np.hypot(vara[:, 0, None] - mid[None, :, 0], vara[:, 1, None] - mid[None, :, 1]), axis=0)]
+        on_river = np.hypot(*(vk - mid).T) < 160
+        keep = ~(on_box | on_river)
+        ang = np.degrees(np.arctan2(e[:, 1], e[:, 0])) % 90
+        lens = np.hypot(e[:, 0], e[:, 1]) * keep
+        axis_share = float(lens[(np.minimum(ang, 90 - ang) < 3)].sum() / max(lens.sum(), 1e-9))
+        d_["fixed_edge_share"] = round(float(1 - lens.sum() / max(np.hypot(e[:, 0], e[:, 1]).sum(), 1e-9)), 2)
+        d_["edge_vertices"] = len(P)
+        d_["axis_aligned_share"] = round(axis_share, 2)
+        if len(P) < 12 or axis_share > 0.5:
+            rects.append(f"{d_['name']}: {len(P)} vertices, {axis_share:.0%} of its edge on the grid axes")
+    bad += rects
+    det.append("district edges (world-space noise, shared edges identical; edges on the neighbourhood box, fixed by the approved 768 m plan, "
+               "and along the Vara's banks are kept as they are and left out of the measure): "
+               + ", ".join(f"{d_['name'].replace('Old Kesar: ', '')} {d_['edge_vertices']} vertices, {d_['axis_aligned_share']:.0%} of the free edge on axis "
+                           f"({d_['fixed_edge_share']:.0%} fixed)" for d_ in ds))
+    rep.add("V13", "Kesar: old city west of the Vara, modern east; industry kept from housing; district edges natural, not rectangular", rep.ok(not bad),
             f"{len(ds)} districts; industry buffer {sep[0][0]:.0f} m" if sep else f"{len(ds)} districts", f">= {need} m", bad + det)
 
     # V14 Kesar crossings of the Vara only at its four bridges
@@ -506,11 +551,12 @@ def validate(w, nb, R):
     water_km2 = float((~np.isnan(w.water)).sum()) * w.step ** 2 / 1e6
     land_km2 = 25.088 ** 2 - water_km2
     play_water = float(((~np.isnan(w.water)) & (np.abs(w.X) <= 12500) & (np.abs(w.Z) <= 12500)).sum()) * w.step ** 2 / 1e6
-    rep.add("V24", "Land and water against GAME_VISION.md (about 500 km2 land, 125 km2 water)",
-            rep.ok(abs(play_water - 125) / 125 <= 0.25, warn=True), f"water {play_water:.0f} km2, land {625 - play_water:.0f} km2 (playable 25 x 25 km)",
-            "within 25% of 125 km2", ["the Gulf of Mira is most of the water; reservoir, lakes and rivers the rest",
-                                       "pending Ishaan's decision (2026-12-13): add about 37 km2 of water, or change the vision number; "
-                                       "both options and their costs are in Docs/WORLD_M4_PLAN.md"])
+    vw, vl = cfg["vision"]["water_km2"], cfg["vision"]["land_km2"]
+    okw = vw[0] - 0.5 <= play_water <= vw[1] + 0.5 and vl[0] - 0.5 <= 625 - play_water <= vl[1] + 0.5
+    rep.add("V24", f"Land and water against GAME_VISION.md (Option B, approved 2026-12-13: about {vw[0]}-{vw[1]} km2 water, {vl[0]}-{vl[1]} km2 land)",
+            rep.ok(okw), f"water {play_water:.1f} km2, land {625 - play_water:.1f} km2 (playable 25 x 25 km)",
+            f"water {vw[0]}-{vw[1]} km2, land {vl[0]}-{vl[1]} km2", ["the Gulf of Mira is most of the water; reservoir, lakes and rivers the rest",
+                                       "the vision number was changed to the measured world (Option B); no water was added"])
 
     # V25 Low-phone frame budget with per-type stand-ins (planning estimate)
     pm = perf_model(nb, R)
@@ -527,6 +573,87 @@ def validate(w, nb, R):
             f"types still above their Low targets: {len(unmet)}/{len(pm['types'])}",
             f"<= {pm['building_share']:,} of the {pm['frame']:,} frame, every type at its targets",
             pm["details"] + ([f"fits only once each type's Low version meets its targets; above them now: " + "; ".join(unmet)] if unmet else []))
+    # V26 block interiors: 309 houses, the rest public or reserved uses, clustered (never alternating)
+    cfgi = nb.nb["interiors"]
+    nbr_ = R["neighbourhood"]
+    ins = [s_ for s_ in slots if s_.get("interior")]
+    houses = [s_ for s_ in ins if s_.get("design")]
+    uses = Counter(s_["kind"] for s_ in ins if not s_.get("design"))
+    A_ = np.asarray([s_["centre"] for s_ in ins], float)
+    hv = np.array([1.0 if s_.get("design") else 0.0 for s_ in ins])
+    Dm = np.hypot(A_[:, None, 0] - A_[None, :, 0], A_[:, None, 1] - A_[None, :, 1]) + np.eye(len(ins)) * 1e9
+    nn = np.argmin(Dm, axis=1)
+    same = float(np.mean(hv == hv[nn]))
+    p_ = hv.mean()
+    expect = p_ ** 2 + (1 - p_) ** 2
+    unsec = [s_["key"] for s_ in ins if not s_.get("design") and not s_.get("secured")]
+    good = len(houses) == cfgi["houses"] and not unsec and same >= expect
+    rep.add("V26", "Block interiors (approved 2026-12-13): 309 houses, the other plots public, open or reserved uses; seeded by a "
+            "smooth field and street context, clustered rather than alternating",
+            rep.ok(good), f"{len(ins)} interior plots: {len(houses)} houses, {len(ins) - len(houses)} other uses; "
+            f"nearest neighbour same use {same:.0%} (random {expect:.0%}, alternating 0%)",
+            f"{cfgi['houses']} houses; every other plot secured; clustering >= random",
+            [f"uses: " + ", ".join(f"{k} {v}" for k, v in uses.most_common()),
+             f"designs: " + ", ".join(f"{k.split('.')[-1]} {v}" for k, v in Counter(s_['design'] for s_ in houses).items()),
+             f"each plot decides from its own score (field and street context) against the threshold {nbr_.get('house_threshold')} "
+             f"calibrated on the approved layers ({nbr_.get('house_threshold_calibrated')}), so an edit elsewhere never flips a plot",
+             f"house shortfall {nbr_.get('house_shortfall', 0)}; lanes {len(nbr_.get('lanes', []))}, chowks {len(nbr_.get('chowks', []))}, "
+             f"pol gates {len(nbr_.get('gates', []))}; plots were 618 boxes in the first pass and are {len(ins)} organic plots now "
+             "(lanes, chowks and courtyards take the difference)"] + [f"unsecured: {k}" for k in unsec[:10]])
+
+    # V27 skyline landmarks reserved and visible
+    sk = R["kesar"].get("skyline", [])
+    cs = cfg["urban"]["skyline"]
+    sdet, sbad = [], []
+    for L in sk:
+        vis = L["visibility"]
+        if vis["major roads"]["share"] < cs["min_road_share"] or vis["neighbourhood public spaces"]["share"] < cs["min_public_share"]:
+            sbad.append(f"{L['name']}: seen from too little")
+        if not L.get("secured") or "coming soon" not in L.get("sign", ""):
+            sbad.append(f"{L['name']}: not a secured WORLD-004 reservation")
+        sdet.append(f"{L['id']} {L['name']}: {L['height_m']} m on {L['ground_m']:.0f} m ground at ({L['at'][0]:.0f}, {L['at'][1]:.0f}); seen from "
+                    + ", ".join(f"{k} {v['share']:.0%} ({v['seen']}/{v['of']})" for k, v in vis.items()) + f"; sign '{L.get('sign')}'")
+    sdet.append("terrain line of sight only (buildings not modelled yet); measured again in G3 from the built city")
+    rep.add("V27", "Skyline: one or two Kesar landmarks reserved where major roads and public spaces see them",
+            rep.ok(1 <= len(sk) <= 2 and not sbad), f"{len(sk)} reserved", f">= {cs['min_road_share']:.0%} of major-road points, "
+            f">= {cs['min_public_share']:.0%} of public spaces", sbad + sdet)
+
+    # V28 countryside reservations and wilderness
+    cc = cfg["urban"]["countryside"]
+    cq = R.get("countryside", [])
+    cbad = []
+    gy, gx_ = np.gradient(w.h.astype(float), w.step)
+    slope = np.degrees(np.arctan(np.hypot(gx_, gy)))
+    for q in cq:
+        x, z = q["at"]
+        if not np.isnan(w.sample(w.water, x, z)) or w.sample(slope, x, z) > cfg["terrain"]["max_slope_deg"]:
+            cbad.append(f"{q['id']} {q['name']}: in water or over the slope cap")
+        if any(math.dist(q["at"], s_["centre"]) < s_["radius_m"] * 0.9 for s_ in R["settlements"]):
+            cbad.append(f"{q['id']} {q['name']}: inside a town")
+        if not q.get("secured"):
+            cbad.append(f"{q['id']}: not secured")
+    wild = R["wilderness"]["share_of_land"]
+    kinds = Counter(q["kind"] for q in cq)
+    by_country = Counter(min(R["settlements"], key=lambda s_: math.dist(s_["centre"], q["at"]))["country"] for q in cq)
+    rep.add("V28", "Countryside: WORLD-004 reservations along routes and in the hills, on land, off towns; wild country kept",
+            rep.ok(not cbad and wild >= cc["wilderness_min_share"]),
+            f"{len(cq)} reservations; wild land (> {cc['wilderness_distance_m']} m from roads, towns and reservations) {wild:.0%}",
+            f"on dry land under the cap, outside towns; wild >= {cc['wilderness_min_share']:.0%}",
+            cbad[:15] + ["kinds: " + ", ".join(f"{k} {v}" for k, v in kinds.most_common()),
+                         "by country (of the nearest town): " + ", ".join(f"{k.replace('country.', '')} {v}" for k, v in by_country.items())])
+
+    # V29 street patterns per district (indicative fabric for G3)
+    fdet = []
+    for d_ in R["kesar"]["districts"]:
+        f_ = d_.get("fabric", {})
+        L = sum(np.hypot(*np.diff(np.asarray(st["points"], float), axis=0).T).sum() for st in f_.get("streets", []))
+        fdet.append(f"{d_['name'].replace('Old Kesar: ', '')} ({d_['style']}): {f_.get('pattern', '-')}, {L / 1000:.1f} km of street, "
+                    f"{len(f_.get('squares', []))} squares")
+    vf = [s_ for s_ in R["settlements"] if s_.get("fabric")]
+    fdet.append(f"villages with an organic street pattern and a market square: {len(vf)}")
+    rep.add("V29", "Street patterns: old city organic, modern grid and avenues, hill societies on contours, GIDC freight roads (indicative)",
+            rep.ok(all(d_.get("fabric", {}).get("pattern") for d_ in R["kesar"]["districts"] if d_["style"] not in ("reserve",))),
+            f"{sum(1 for d_ in R['kesar']['districts'] if d_.get('fabric', {}).get('streets'))} districts with streets", "every built district patterned", fdet)
     return {"checks": rep.items, "summary": summarise(rep.items), "perf": dict(perf_assumptions(R), model=pm)}
 
 
@@ -813,8 +940,12 @@ def perf_model(nb, R):
                f"people and vehicles {sh['people_vehicles']:,}, first person and effects {sh['first_person_and_effects']:,}; buildings {share:,}")
     for k, v in steps_.items():
         det.append(f"step '{v['name']}': worst frame {v['worst_wedge']:,} (at {v['at']}, facing {v['heading']} deg), all around {v['worst_ring']:,}")
+    nh = sum(1 for s in slots if s.get("interior") and s.get("design"))
+    det.append(f"the approved plan is the one measured above: {nh} houses inside the blocks (half built, approved 2026-12-13), "
+               f"worst Low frame {steps_['low_tier']['worst_wedge']:,}; whole neighbourhood at full detail {int(round((c0[:, 0] + c0[:, 4]).sum())):,}")
     for k, v in opts.items():
-        det.append(f"interior option '{v['name']}' ({v['built']} of {v['plots']} plots built) on the full plan: worst frame {v['worst_wedge']:,}, "
+        det.append(f"for comparison only, the 2026-12-13 option '{v['name']}' ({v['built']} of {v['plots']} plots built"
+                   f"{', strict alternation' if 0 < v['built'] < v['plots'] else ''}): worst frame {v['worst_wedge']:,}, "
                    f"all around {v['worst_ring']:,}; whole neighbourhood at full detail {v['all_full_detail']:,}")
     return {"tier": P["budget_tier"], "frame": P["frame_triangles"], "building_share": share, "types": types,
             "tiles": dict(tiles), "busiest_tile": busiest, "steps": steps_, "options": opts, "details": det}

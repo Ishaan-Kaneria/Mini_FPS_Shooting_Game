@@ -12,6 +12,7 @@ import numpy as np
 
 import wm_common as C
 import wm_neighbourhood
+import wm_urban
 import wm_world
 
 
@@ -140,7 +141,8 @@ def build(verbose=True):
         R["settlements"].append(dict({"id": gid(s["key"]), "key": s["key"], "name": s["name"], "country": s["country"],
                                       "rank": s["rank"], "centre": s["centre"], "radius_m": s["radius_m"],
                                       "pad_m": w.pad_levels[s["key"]], "ground_m": round(float(w.sample(w.h, x, z)), 1),
-                                      "character": s.get("character", ""), "start": s.get("start", False)}, **cells_of(x, z)))
+                                      "character": s.get("character", ""), "start": s.get("start", False),
+                                      "outline": wm_urban.settlement_outline(w, s, cfg["urban"])}, **cells_of(x, z)))
     R["candidate_names"] = W["candidate_names"]["names"]
     R["landmarks"] = [dict(l, id=gid(l["key"]), ground_m=round(float(w.sample(w.h, *l["at"])), 1)) for l in W["landmarks"]]
     R["pads"] = [dict(p, id=gid(p["key"]), level=w.pad_levels[p["key"]]) for p in W["pads"]]
@@ -160,6 +162,9 @@ def build(verbose=True):
     R["roads"] = [line_record(r, w.profiles[r["key"]], r["scope"]) for r in w.road_list]
     R["rails"] = [line_record(r, w.profiles[r["key"]], "world") for r in w.rail_list]
     R["transit"] = [dict(t, id=gid(t["key"])) for t in W["transit"]]
+    for s in R["settlements"]:
+        if s["rank"] == "village":
+            s["fabric"] = wm_urban.village_fabric(w, s, s["outline"], R["roads"], cfg["urban"])
 
     # ---------------- Kesar
     ring = K["ring"]
@@ -170,9 +175,16 @@ def build(verbose=True):
                                             round(c[1] + Rr * math.sin(math.radians(j["angle_deg"])), 1)]}
                                     for j in ring["interchanges"]]}}
     kz["districts"] = []
+    nbl = C.load("neighbourhood.json")
+    box = [nbl["origin"][0], nbl["origin"][1], nbl["origin"][0] + nbl["size_m"], nbl["origin"][1] + nbl["size_m"]]
+    vara = np.asarray(w.river_paths["river.vara"][0], float)[::4]
+    U = cfg["urban"]
     for d in K["districts"]:
-        kz["districts"].append(dict({k: v for k, v in d.items()}, id=gid(d["key"]),
-                                    area_km2=round(C.polygon_area(d["polygon"]) / 1e6, 3)))
+        poly = wm_urban.wobble_polygon(d["polygon"], [box], vara, U["district_edge_amp_m"], U["district_edge_wavelength_m"], w.seed + 501)
+        rec = dict({k: v for k, v in d.items()}, id=gid(d["key"]), plan_polygon=d["polygon"], polygon=poly,
+                   area_km2=round(C.polygon_area(poly) / 1e6, 3))
+        rec["fabric"] = wm_urban.district_fabric(w, rec, U, [box])
+        kz["districts"].append(rec)
     kz["ruins"] = [dict(r, id=gid(r["key"])) for r in K["ruins"]]
     kz["places"] = [dict(p, id=gid(p["key"]), **cells_of(*p["at"])) for p in K["places"]]
     kz["transit"] = []
@@ -187,7 +199,7 @@ def build(verbose=True):
     # ---------------- neighbourhood
     nb = wm_neighbourhood.Neighbourhood(w, ids).build()
     ox, oz = nb.ox, nb.oz
-    tw = lambda p: [round(float(p[0]) + ox, 2), round(float(p[1]) + oz, 2)]
+    tw = lambda p: [round(float(p[0]) + ox, 3), round(float(p[1]) + oz, 3)]  # mm: rotated contract footprints stay exact
     slots = []
     for s in nb.slots:
         cx = float(np.mean(s["poly"][:, 0])) + ox
@@ -224,7 +236,25 @@ def build(verbose=True):
         "water_edge": edge, "routes": nb.routes, "frontage_counts": nb.frontage_stats,
         "unreachable": nb.unreachable, "long_links": nb.long_links, "walkable_m2": int(walk.sum() * nb.res ** 2),
         "placeholder_text": nb.placeholder_text,
+        "lanes": [dict(l_, points=[tw(p) for p in l_["points"]]) for l_ in nb.lanes],
+        "chowks": [{"id": gid(c_["key"]), "key": c_["key"], "at": tw(c_["at_local"]), "radius_m": c_["radius_m"]} for c_ in nb.chowks],
+        "gates": [{"id": gid(g_["key"]), "key": g_["key"], "at": tw(g_["at_local"]), "street": g_["street"], "kind": "pol gate"} for g_ in nb.gates],
+        "interior_plots": nb.interior_count, "interior_houses": nb.interior_houses, "interior_uses": nb.interior_uses,
+        "house_shortfall": nb.house_shortfall, "house_threshold": nb.house_threshold,
+        "house_threshold_calibrated": nb.house_threshold_calibrated,
     }
+    # ---------------- skyline landmarks and countryside reservations (WORLD-004 reserved slots)
+    sky = wm_urban.skyline(w, R, cfg["urban"]["skyline"])
+    R["kesar"]["skyline"] = [dict(x, id=gid(x["key"]), sign=nb.placeholder_text.format(name=x["name"]), **cells_of(*x["at"])) for x in sky]
+    outlines = {s["key"]: s["outline"] for s in R["settlements"]}
+    pois = wm_urban.countryside(w, R, outlines, cfg["urban"]["countryside"])
+    names = {p_["kind"]: p_["name"] for p_ in nb.placeholders.values()}
+    R["countryside"] = [dict(q, id=gid(q["key"]), name=names.get(q["kind"], q["kind"]),
+                             sign=nb.placeholder_text.format(name=names.get(q["kind"], q["kind"])), **cells_of(*q["at"])) for q in pois]
+    share, wild = wm_urban.wilderness_share(w, R, pois, outlines, cfg["urban"]["countryside"]["wilderness_distance_m"])
+    R["wilderness"] = {"share_of_land": share, "distance_m": cfg["urban"]["countryside"]["wilderness_distance_m"]}
+    (C.OUT / "derived").mkdir(parents=True, exist_ok=True)
+    np.save(C.OUT / "derived" / "wild_128m.npy", wild)
     R["designs"] = [dict(cn, id=gid(k)) for k, cn in nb.contracts.items()]
     R["placeholder_designs"] = [dict(p, id=gid(p["key"])) for p in nb.placeholders.values()]
 

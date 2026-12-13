@@ -60,7 +60,21 @@
       {"key": "design.none.parking", "kind": "parking", "name": "Parking and auto stand"},
       {"key": "design.none.utility", "kind": "utility", "name": "Water ATM and public toilet"},
       {"key": "design.none.development", "kind": "development", "name": "Development plot"},
-      {"key": "design.none.infill", "kind": "infill", "name": "Block interior plot"}
+      {"key": "design.none.infill", "kind": "infill", "name": "Block interior plot"},
+      {"key": "design.none.courtyard", "kind": "courtyard", "name": "Courtyard"},
+      {"key": "design.none.garden", "kind": "garden", "name": "Community garden"},
+      {"key": "design.none.gathering", "kind": "gathering", "name": "Gathering space"},
+      {"key": "design.none.vacant", "kind": "vacant", "name": "Vacant land"},
+      {"key": "design.none.abandoned", "kind": "abandoned", "name": "Abandoned structure"},
+      {"key": "design.none.dhaba", "kind": "dhaba", "name": "Roadside dhaba"},
+      {"key": "design.none.petrol", "kind": "petrol", "name": "Petrol pump"},
+      {"key": "design.none.roadside_shop", "kind": "roadside_shop", "name": "Roadside shop"},
+      {"key": "design.none.service", "kind": "service", "name": "Vehicle service centre"},
+      {"key": "design.none.hamlet", "kind": "hamlet", "name": "Agricultural settlement"},
+      {"key": "design.none.viewpoint", "kind": "viewpoint", "name": "Scenic viewpoint"},
+      {"key": "design.none.rest_area", "kind": "rest_area", "name": "Rest area"},
+      {"key": "design.none.mission", "kind": "mission", "name": "Mission location"},
+      {"key": "design.none.skyline", "kind": "skyline", "name": "Skyline landmark"}
     ]
   }
 }

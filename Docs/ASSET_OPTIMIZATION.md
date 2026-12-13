@@ -111,6 +111,30 @@ with its previous value in a pilot manifest, with one command to apply and one t
    tile) and the one-frame missing ground in the first run (suspected: a single centre ray at a ledge; the sphere test
    hid it, so it is re-run with the old ray and the colliders under the player logged).
 
+## Buildings: approved Low-phone strategy (2026-12-13)
+
+Approved by Ishaan with the M4 refinement (`DECISIONS.md` 2026-12-13). The targets are in `WorldPlan/layers/perf.json`;
+the M4 frame model (`VALIDATION.md` V25) is a planning estimate, not a Unity measurement.
+
+- **What each design type gets:**
+  - a LOD chain (LOD1, LOD2);
+  - occlusion culling;
+  - a stand-in beyond 150 m;
+  - a simplified Low-tier version: its LOD0 exterior and its interior capped by the per-type targets.
+- **Full detail within 12 m** on Low (the first LOD band, `bands_m`[0]). This distance is configurable per tier.
+- **Higher quality** options stay for capable phones and PCs (Medium and High use the full designs).
+- **The original high-detail assets are never overwritten.** Low versions and LODs are separate assets beside them.
+- **Pilot first: the D Shop-House.** The pilot shows:
+  - the visuals at each distance;
+  - the LOD transitions and any popping;
+  - exterior and interior triangles;
+  - memory;
+  - rendering time;
+  - measured performance on the target hardware.
+- **Stop rule:** after the shop-house pilot, **no optimisation work on the other seven building types** until Ishaan
+  has tested the pilot on his phone and approved the results. Mobile testing is deferred; this rule does not block
+  geography planning or G1.
+
 ## Permanent policies
 
 Written after the pilot has measured them.

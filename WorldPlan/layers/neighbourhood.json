@@ -47,8 +47,28 @@
     {"key": "slot.k.dev-north", "placeholder": "development", "name": "Development plot (Vav Road north)", "front": [555, 706], "street_dir": [0, -1], "size": [70, 50], "street": "st.vav"}
   ],
   "interiors": {
-    "_about": "Block interiors are planned now as reserved infill slots on a fixed module with galis (interior lanes) between them, so a density option can fill them later without moving any road or plot (WORLD-002/004). The module fits the house designs (B 12 x 18 m).",
-    "module_m": [12, 18], "gali_m": 3, "back_setback_m": 2, "min_free_area_m2": 400, "name": "Block interior plot"
+    "_about": "Old Kesar's block interiors, grown over generations (approved refinement 2026-12-13): winding lanes and 2 m passages from each block's edge, dead ends, chowks at some junctions, plots facing the lanes with varied setbacks. Each block is laid out from a seed derived from its own position, so editing one block leaves the rest unchanged. Half built (approved 2026-12-13): 'houses' plots become B houses, chosen by a smooth seeded field plus street context; every other plot is a reserved WORLD-004 slot whose use comes from its surroundings.",
+    "back_setback_m": 2, "min_free_area_m2": 400, "name": "Block interior plot",
+    "lane_m": 3, "passage_m": 2, "passage_share": 0.35, "lane_wander_deg": 9, "entry_every_m": 70,
+    "lane_len_m": [40, 150], "branch_chance": 0.025, "branch_len_m": [12, 60], "cover_m": 22,
+    "chowk_chance": 0.35, "gates_per_block": 2, "side_lane_spacing_m": [36, 44], "dead_end_share": 0.2,
+    "gate_streets": ["st.pol-lane", "st.kansara", "st.mochi", "st.pol", "st.vav", "st.mill", "st.chawl"],
+    "house_designs": ["design.B.teacher", "design.B.it-couple"],
+    "setbacks_m": [0, 0, 0.5, 1, 1.5, 2],
+    "small_plot_w": [8, 16], "small_plot_d": [8, 20],
+    "houses": 309, "house_score_min": 0.02717069109000858, "house_field_wavelength_m": 110,
+    "roof_overrides": [[], [], ["stair head room"], ["water tank"], ["stair head room", "water tank"]],
+    "other_uses": [
+      {"kind": "courtyard", "name": "Courtyard", "weight": 3.0, "near_pol": 2.0, "near_main": 0.5},
+      {"kind": "garden", "name": "Community garden", "weight": 2.0, "min_area_m2": 120, "near_pol": 1.5},
+      {"kind": "playground", "name": "Small playground", "weight": 1.0, "min_area_m2": 180},
+      {"kind": "gathering", "name": "Gathering space", "weight": 1.2, "near_main": 2.0, "near_historic": 1.5},
+      {"kind": "parking", "name": "Parking", "weight": 0.8, "min_area_m2": 150, "near_main": 3.0},
+      {"kind": "vacant", "name": "Vacant land", "weight": 1.5, "near_mill": 2.0},
+      {"kind": "abandoned", "name": "Abandoned structure", "weight": 0.9, "near_mill": 3.0},
+      {"kind": "ruin", "name": "Historical ruin", "weight": 0.5, "near_historic": 3.0},
+      {"kind": "development", "name": "Future development plot", "weight": 1.0, "min_area_m2": 150, "near_main": 2.0}
+    ]
   },
   "ghats": {
     "_about": "Ghat slots sit between the promenade and the water, generated from the river edge; each is a secured placeholder until a ghat design exists.",

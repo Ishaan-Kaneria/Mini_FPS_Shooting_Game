@@ -32,7 +32,8 @@ crossings, tactile paving). Blood stays red (half human, half machine), with spa
 
 ## The world: the Vara Basin (Earth)
 
-25 x 25 km (about 500 km2 land, 125 km2 water). Geography first, then settlements, infrastructure and borders. Each
+25 x 25 km (about 535-537 km2 land, 88-90 km2 water: the Gulf of Mira, reservoirs, lakes and rivers; changed from
+500 and 125 to the measured M4 map, his Option B, 2026-12-13). Geography first, then settlements, infrastructure and borders. Each
 country spans several biomes; the Frostline Range and the river Vara cross borders. Reference maps:
 `Build/Views/earth-concept/claude-references/01-world.png` (countries), `02-transit.png` (rail, bus, ferry, airports),
 `03-kesar.png` (the start); `04`-`07` later (villages, road services, high water, local character).

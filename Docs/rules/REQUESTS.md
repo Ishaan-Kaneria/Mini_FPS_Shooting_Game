@@ -6,6 +6,14 @@ The keeper moves handled entries to the bottom with the outcome.
 
 ## Open
 
+None.
+
+## Handled
+
+- 2026-12-13, keeper: the four G3a-session requests below were recorded as **proposed** rules, not approved: 1 -> NPC-006 (his provisional preference noted as a question), 2 -> ITEM-004, 3 -> IDENTITY-004, 4 -> WORLD-008 (left, provisional). They await Ishaan's decisions.
+
+<details><summary>Original requests</summary>
+
 All four from the G3a session (2026-12-13), on Ishaan's instruction ("prepare these three questions for the
 rules-keeper session as proposed rules before G3b"; Save v2 proposal `Docs/proposals/SAVE_V2_PROPOSAL.md` section 8).
 None is decided. Only his provisional preference is recorded; it is not a rule until he approves it through the keeper.
@@ -40,4 +48,4 @@ None is decided. Only his provisional preference is recorded; it is not a rule u
    - The desert town's existing traffic drives on the right (`TrafficDirector`, FPSKitTownLife); that is unchanged.
    - Proposed rule: "Vara Basin roads are left-hand traffic." Pending his decision; provisional in G3a.
 
-## Handled
+</details>

@@ -111,5 +111,35 @@
       "r1 2026-12-12 from Suggested 2026-12-12 (foundation session)",
       "r2 2026-12-12 approved: Ishaan approved all suggestions, 2026-12-12"
     ]
+  },
+  {
+    "id": "NPC-006",
+    "title": "Which NPCs persist",
+    "revision": 1,
+    "approval": "proposed",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "G3",
+    "owner": "save",
+    "depends_on": [
+      "NPC-003",
+      "NPC-005",
+      "FAMILY-002",
+      "PROTOTYPE-003"
+    ],
+    "source": "Save v2 proposal Q3; G3a session request 2026-12-13",
+    "when": "An NPC is created, interacts with a player, or a region is saved or reloaded.",
+    "rule": "An NPC is persistent (saved by its stable id, never regenerated) when it owns property, is employed, takes part in a mission, or has had a meaningful interaction with a player. Every other NPC is ambient and regenerated from its seed.",
+    "parameters": {},
+    "example": "The Patel Kirana owner is the same person, with the same memory of you, every day. A passer-by you never spoke to may be a different person tomorrow.",
+    "questions": [
+      "What counts as meaningful: trade, a crime against or by them, a dialogue choice, an injury?",
+      "Can a persistent NPC ever become ambient again (for example after years without contact)?",
+      "Ishaan provisional preference 2026-12-13: property owners, employees, mission characters, meaningfully interacted NPCs."
+    ],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-13 G3a session request 2026-12-13 (REQUESTS.md); Save v2 needs it before G3b"
+    ]
   }
 ]

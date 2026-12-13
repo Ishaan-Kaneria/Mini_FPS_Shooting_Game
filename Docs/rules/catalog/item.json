@@ -78,5 +78,34 @@
       "r2 2026-12-12 Ishaan: double the rate outside the fridge",
       "r3 2026-12-12 Ishaan: all drinks and beverages"
     ]
+  },
+  {
+    "id": "ITEM-004",
+    "title": "How long dropped items stay in the world",
+    "revision": 1,
+    "approval": "proposed",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "G3",
+    "owner": "inventory",
+    "depends_on": [
+      "ITEM-001",
+      "ITEM-002"
+    ],
+    "source": "Save v2 proposal Q4; G3a session request 2026-12-13",
+    "when": "An item is dropped, thrown or left in the world outside storage.",
+    "rule": "Undecided: a dropped item stays in the world for a period set by dropped_item_days, then is removed.",
+    "parameters": {
+      "dropped_item_days": "TBD"
+    },
+    "example": "A bottle dropped in the bazaar is still there tomorrow; after dropped_item_days it is gone.",
+    "questions": [
+      "Choose: (a) forever, saved per region; (b) N game days then removed; (c) valuables forever, junk N days; (d) until the region unloads.",
+      "Food left on the ground keeps spoiling under ITEM-002 either way."
+    ],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-13 G3a session request 2026-12-13 (REQUESTS.md); Save v2 needs it before G3b"
+    ]
   }
 ]

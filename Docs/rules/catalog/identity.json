@@ -70,5 +70,32 @@
     "changes": [
       "r1 2026-12-12 from Rulebook v1.0 §5"
     ]
+  },
+  {
+    "id": "IDENTITY-004",
+    "title": "Characters moving between hosts' worlds",
+    "revision": 1,
+    "approval": "proposed",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "later",
+    "owner": "multiplayer",
+    "depends_on": [
+      "NPC-005",
+      "PROTOTYPE-003"
+    ],
+    "source": "Save v2 proposal Q5; G3a session request 2026-12-13",
+    "when": "A player joins another host's world with a character from their own world.",
+    "rule": "Undecided: what of a character may move into another host's world.",
+    "parameters": {},
+    "example": "Your friend joins your game. Does she bring her own character, and with her money and gun?",
+    "questions": [
+      "Choose: (a) a character belongs to one world only; (b) it moves with appearance, skills and relationships but no items or money; (c) it moves with a whitelist of carried items.",
+      "Does money move too (ECON)? Only the host writes the host world save, which prevents duplication."
+    ],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-13 G3a session request 2026-12-13 (REQUESTS.md); Save v2 needs it before G3b"
+    ]
   }
 ]

@@ -8,6 +8,9 @@ by Claude Code session id (a resumed or compacted session keeps its id).
 Protected: Docs/rules/catalog/, Docs/rules/CATALOG.md, Docs/rules/RULES_INDEX.md, Tools/rules.py,
 Tools/check-game-rules.py, this file, .claude/rules-keeper.json, and removing this hook from .claude/settings.json.
 Any session may read the rules, run the checker, `rules.py show/impact`, and write requests to Docs/rules/REQUESTS.md.
+Shell commands are judged by what they would write (redirect targets, tee, sed/perl -i, rm, mv, cp destination,
+git checkout/restore, script writes), not by the names they mention: `check-game-rules.py 2>&1 | tail` is a read.
+Test: python3 Tools/hooks/test_guard_rules_keeper.py
 
 Hand over (Ishaan only; type it with "!" so it runs outside Claude's tools):
   ! python3 Tools/hooks/guard-rules-keeper.py --add-keeper <session-id> "<session name>"
@@ -18,6 +21,7 @@ import datetime
 import json
 import os
 import re
+import shlex
 import sys
 from pathlib import Path
 
@@ -78,15 +82,71 @@ def violation(tool, inp):
                 return "removing the rules-keeper hook from .claude/settings.json"
         return None
     if tool == "Bash":
-        cmd = inp.get("command", "") or ""
-        if re.search(r"Tools/rules\.py\s+(approve|disable|retire|set|add)\b", cmd):
-            return "changing a rule with Tools/rules.py"
-        if "--add-keeper" in cmd or "--remove-keeper" in cmd:
-            return "changing the keeper list"
-        names = r"(Docs/rules/(catalog|CATALOG\.md|RULES_INDEX\.md)|Tools/rules\.py|check-game-rules\.py|guard-rules-keeper|rules-keeper\.json|catalog/[a-z]+\.json)"
-        writes = r"(>|\btee\b|sed\s+-i|\brm\b|\bmv\b|\bcp\b|\btruncate\b|write_text|open\([^)]*['\"][wa]|git\s+(checkout|restore|rm|mv))"
-        if re.search(names, cmd) and re.search(writes, cmd):
-            return "a shell command that may write a protected rule file"
+        return bash_violation(inp.get("command", "") or "")
+    return None
+
+
+# Shell checks. A command is judged by what it would WRITE, not by which names it mentions: reading the rules,
+# running the checker and piping its output (`... 2>&1 | tail`) are allowed for every session.
+NAMES = re.compile(r"(Docs/rules/(catalog\b|CATALOG\.md|RULES_INDEX\.md)|Tools/rules\.py|check-game-rules\.py|"
+                   r"guard-rules-keeper|rules-keeper\.json|catalog/[a-z]+\.json)")
+EDIT_IN_PLACE = re.compile(r"^(sed|perl|ruby)$")
+ANY_ARG_WRITES = {"rm", "rmdir", "truncate", "touch", "chmod", "chown", "ln", "unlink", "shred", "dd"}
+DEST_WRITES = {"cp", "install", "rsync"}  # the last argument is written; the sources are only read
+GIT_WRITES = {"checkout", "restore", "rm", "mv", "reset", "stash", "apply", "am", "clean"}
+SCRIPT_WRITES = re.compile(r"write_text|write_bytes|\.write\(|open\([^)]*['\"][wax+]|os\.(remove|unlink|rename|replace)|"
+                           r"shutil\.|json\.dump\(|Path\([^)]*\)\.(unlink|rename|replace)")
+
+
+def segments(cmd):
+    """Split a command line into simple commands (on ;, &&, ||, |, newlines), keeping redirects attached."""
+    return [s for s in re.split(r"&&|\|\||;|\||\n", cmd) if s.strip()]
+
+
+def words(seg):
+    try:
+        return shlex.split(seg, comments=True)
+    except ValueError:  # unbalanced quotes: fall back to plain splitting rather than guessing
+        return seg.split()
+
+
+def bash_violation(cmd):
+    if re.search(r"Tools/rules\.py['\"]?\s+(approve|disable|retire|set|add)\b", cmd):
+        return "changing a rule with Tools/rules.py"
+    if "--add-keeper" in cmd or "--remove-keeper" in cmd:
+        return "changing the keeper list"
+    if not NAMES.search(cmd):
+        return None  # fast path: nothing protected is named
+    if re.search(r"check-game-rules\.py[^;&|\n]*--write", cmd):
+        return "regenerating the rules index (check-game-rules.py --write)"
+    if SCRIPT_WRITES.search(cmd):
+        return "a script that may write a protected rule file"
+    for seg in segments(cmd):
+        # Redirects: `> file`, `>> file`, `&> file`; `2>&1` and `>&2` duplicate a stream and write nothing.
+        for target in re.findall(r">>?\s*([^\s&|;<>][^\s;|<>]*)", seg):
+            if NAMES.search(target.strip("'\"")):
+                return f"redirecting output into {target}"
+        w = words(seg)
+        while w and re.match(r"^[A-Za-z_][A-Za-z0-9_]*=", w[0]):  # leading VAR=value assignments
+            w = w[1:]
+        if w and w[0] in ("sudo", "env", "command", "nohup", "time"):
+            w = w[1:]
+        if not w:
+            continue
+        prog, args = os.path.basename(w[0]), [a for a in w[1:] if not a.startswith(">")]
+        hit = [a for a in args if NAMES.search(a)]
+        if not hit:
+            continue
+        if prog == "tee" or prog in ANY_ARG_WRITES:
+            return f"{prog} on {hit[0]}"
+        if EDIT_IN_PLACE.match(prog) and any(a.startswith("--in-place") or (re.match(r"^-[A-Za-z]+$", a) and "i" in a) for a in args):
+            return f"{prog} -i on {hit[0]}"
+        if prog == "mv":
+            return f"mv of {hit[0]}"  # moving removes the source as well as writing the destination
+        if prog in DEST_WRITES and args and NAMES.search(args[-1]):
+            return f"{prog} into {args[-1]}"
+        if prog == "git" and len(args) > 0 and args[0] in GIT_WRITES:
+            return f"git {args[0]} on {hit[0]}"
     return None
 
 

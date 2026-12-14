@@ -74,10 +74,10 @@
   {
     "id": "IDENTITY-004",
     "title": "Characters moving between hosts' worlds",
-    "revision": 3,
+    "revision": 4,
     "approval": "approved",
-    "implementation": "none",
-    "testing": "none",
+    "implementation": "partial",
+    "testing": "passing",
     "milestone": "later",
     "owner": "multiplayer",
     "depends_on": [
@@ -90,11 +90,16 @@
     "parameters": {},
     "example": "Your friend joins your Kesar as herself, empty-handed, and earns or buys what she needs there.",
     "questions": [],
-    "evidence": [],
+    "evidence": [
+      "Assets/Scripts/Runtime/SaveV2.cs (host-only writes)",
+      "Assets/Scripts/Editor/FPSKitSaveV2Test.cs SV2-06, SV2-IDENTITY-004",
+      "Studio VerifySaveV2 17/17, 42f2b1f9"
+    ],
     "changes": [
       "r1 2026-12-13 G3a session request 2026-12-13 (REQUESTS.md); Save v2 needs it before G3b",
       "r2 2026-12-13 Ishaan 2026-12-13: approve as recommended",
-      "r3 2026-12-13 approved: Ishaan 2026-12-13: approve as recommended"
+      "r3 2026-12-13 approved: Ishaan 2026-12-13: approve as recommended",
+      "r4 2026-12-14 Save v2 enforces host authority and carry-over; co-op join flow not built yet (partial)"
     ]
   }
 ]

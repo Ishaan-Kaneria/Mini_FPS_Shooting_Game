@@ -82,10 +82,10 @@
   {
     "id": "ITEM-004",
     "title": "How long dropped items stay in the world",
-    "revision": 3,
+    "revision": 4,
     "approval": "approved",
-    "implementation": "none",
-    "testing": "none",
+    "implementation": "partial",
+    "testing": "passing",
     "milestone": "G3",
     "owner": "inventory",
     "depends_on": [
@@ -100,11 +100,16 @@
     },
     "example": "A pistol dropped in a gali is still there a week later. A dropped bottle is gone after 3 game days (6 real hours).",
     "questions": [],
-    "evidence": [],
+    "evidence": [
+      "Assets/Scripts/Runtime/SaveV2.cs (dropped items, valuables)",
+      "Assets/Scripts/Editor/FPSKitSaveV2Test.cs SV2-ITEM-004 (limit read from rule data)",
+      "Studio VerifySaveV2 17/17, 42f2b1f9"
+    ],
     "changes": [
       "r1 2026-12-13 G3a session request 2026-12-13 (REQUESTS.md); Save v2 needs it before G3b",
       "r2 2026-12-13 Ishaan 2026-12-13: approve as recommended",
-      "r3 2026-12-13 approved: Ishaan 2026-12-13: approve as recommended"
+      "r3 2026-12-13 approved: Ishaan 2026-12-13: approve as recommended",
+      "r4 2026-12-14 Save v2 stores and expires dropped items; in-game dropping not built yet (partial)"
     ]
   }
 ]

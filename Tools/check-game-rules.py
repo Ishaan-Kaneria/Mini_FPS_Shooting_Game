@@ -170,6 +170,14 @@ def main():
         sys.exit(f"{len(rules)} rules valid, but {INDEX.relative_to(ROOT)} is stale: run with --write")
     else:
         print(f"{len(rules)} rules validated; index current")
+    # The game's copy of the parameters (Assets/Resources/RuleParameters.json, ARCH-013) must match the catalogue.
+    params = ROOT / "Tools/rules-params.py"
+    if params.exists():
+        import subprocess
+        r = subprocess.run([sys.executable, str(params), "--check"], capture_output=True, text=True)
+        if r.returncode != 0:
+            sys.exit(f"Game data is stale: {(r.stdout + r.stderr).strip()}\n  fix: python3 Tools/rules-params.py")
+        print("game data matches the catalogue (RuleParameters.json)")
 
 
 if __name__ == "__main__":

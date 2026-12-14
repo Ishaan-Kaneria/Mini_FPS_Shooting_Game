@@ -1,6 +1,6 @@
 {
  "generatedBy": "Tools/rules-params.py",
- "catalogHash": "1371e0115924d598",
+ "catalogHash": "5e07037331b2159a",
  "rules": [
   {
    "id": "ARCH-001",
@@ -256,7 +256,7 @@
   },
   {
    "id": "IDENTITY-004",
-   "revision": 3,
+   "revision": 4,
    "parameters": []
   },
   {
@@ -293,7 +293,7 @@
   },
   {
    "id": "ITEM-004",
-   "revision": 3,
+   "revision": 4,
    "parameters": [
     {
      "name": "dropped_item_days",
@@ -469,7 +469,7 @@
   },
   {
    "id": "NPC-006",
-   "revision": 3,
+   "revision": 4,
    "parameters": []
   },
   {
@@ -661,7 +661,7 @@
   },
   {
    "id": "WORLD-008",
-   "revision": 3,
+   "revision": 4,
    "parameters": [
     {
      "name": "driving_side",

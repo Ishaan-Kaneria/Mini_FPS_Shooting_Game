@@ -168,10 +168,10 @@
   {
     "id": "WORLD-008",
     "title": "Driving side",
-    "revision": 3,
+    "revision": 4,
     "approval": "approved",
-    "implementation": "none",
-    "testing": "none",
+    "implementation": "partial",
+    "testing": "passing",
     "milestone": "G3",
     "owner": "navigation",
     "depends_on": [],
@@ -183,11 +183,16 @@
     },
     "example": "Cars in Kesar keep to the left; a right turn crosses oncoming traffic.",
     "questions": [],
-    "evidence": [],
+    "evidence": [
+      "Assets/Scripts/Editor/FPSKitWorldGenStreets.cs (lanes from driving_side)",
+      "Assets/Scripts/Editor/FPSKitWorldGenStreetsCheck.cs (78 lanes left; flipped to right in test)",
+      "Studio G3a 36/36, cfb4c8d1"
+    ],
     "changes": [
       "r1 2026-12-13 G3a session request 2026-12-13 (REQUESTS.md); Save v2 needs it before G3b",
       "r2 2026-12-13 Ishaan 2026-12-13: approve as recommended",
-      "r3 2026-12-13 approved: Ishaan 2026-12-13: approve as recommended"
+      "r3 2026-12-13 approved: Ishaan 2026-12-13: approve as recommended",
+      "r4 2026-12-14 Street generator reads driving_side; traffic not built yet (partial)"
     ]
   }
 ]

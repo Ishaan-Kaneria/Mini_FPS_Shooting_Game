@@ -13,6 +13,7 @@ Docs/rules/RULES_INDEX.md, and is undone whole if the checker refuses it. Proces
 import datetime
 import importlib.util
 import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -58,6 +59,13 @@ def save(files, touched):
             p.unlink() if text is None else p.write_text(text, encoding="utf-8")
         sys.exit("Refused, nothing changed:\n  " + "\n  ".join(errors))
     check.INDEX.write_text(check.index(rules), encoding="utf-8")
+    # The game reads rule numbers from Assets/Resources/RuleParameters.json (Tools/rules-params.py, ARCH-013); refresh it
+    # with every change so code never runs on a stale copy of the catalogue.
+    params = ROOT / "Tools/rules-params.py"
+    if params.exists():
+        r = subprocess.run([sys.executable, str(params)], capture_output=True, text=True)
+        print("game data refreshed (RuleParameters.json)" if r.returncode == 0 else
+              f"WARNING: rules-params.py failed, game data is stale:\n{r.stdout}{r.stderr}")
     print(f"saved; {len(rules)} rules valid; index regenerated")
 
 

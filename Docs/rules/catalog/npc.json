@@ -115,10 +115,10 @@
   {
     "id": "NPC-006",
     "title": "Which NPCs persist",
-    "revision": 3,
+    "revision": 4,
     "approval": "approved",
-    "implementation": "none",
-    "testing": "none",
+    "implementation": "partial",
+    "testing": "passing",
     "milestone": "G3",
     "owner": "save",
     "depends_on": [
@@ -133,11 +133,16 @@
     "parameters": {},
     "example": "The Patel Kirana owner is the same person, with the same memory of you, every day. A passer-by you never spoke to may be a different person tomorrow.",
     "questions": [],
-    "evidence": [],
+    "evidence": [
+      "Assets/Scripts/Runtime/SaveV2.cs (persistent NPC records with reason)",
+      "Assets/Scripts/Editor/FPSKitSaveV2Test.cs SV2-NPC-006",
+      "Studio VerifySaveV2 17/17, 42f2b1f9"
+    ],
     "changes": [
       "r1 2026-12-13 G3a session request 2026-12-13 (REQUESTS.md); Save v2 needs it before G3b",
       "r2 2026-12-13 Ishaan 2026-12-13: approve as recommended",
-      "r3 2026-12-13 approved: Ishaan 2026-12-13: approve as recommended"
+      "r3 2026-12-13 approved: Ishaan 2026-12-13: approve as recommended",
+      "r4 2026-12-14 Save v2 records persistence; NPC system not built yet (partial)"
     ]
   }
 ]

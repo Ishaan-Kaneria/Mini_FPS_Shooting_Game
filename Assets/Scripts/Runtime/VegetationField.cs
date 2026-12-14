@@ -28,11 +28,13 @@ public sealed class VegetationField : MonoBehaviour
 
     /// <summary>Global scale on the draw distance (quality tier and the atmospheric prototype).</summary>
     public static float DistanceScale = 1f;
+    /// <summary>Atmospheric visibility (WORLD-009 prototype): trees are not drawn beyond this (metres; negative = no cap).</summary>
+    public static float DistanceCapM = -1f;
     /// <summary>Trees drawn in the last frame across every field (tests and the bench).</summary>
     public static int DrawnLastFrame;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    static void ResetStatics() { DistanceScale = 1f; DrawnLastFrame = 0; _frame = -1; }
+    static void ResetStatics() { DistanceScale = 1f; DistanceCapM = -1f; DrawnLastFrame = 0; _frame = -1; }
 
     readonly List<Matrix4x4> _near = new List<Matrix4x4>(), _far = new List<Matrix4x4>();
     Bounds _bounds; bool _hasBounds;
@@ -53,7 +55,8 @@ public sealed class VegetationField : MonoBehaviour
     public int Select(Vector3 eye, List<Matrix4x4> near, List<Matrix4x4> far)
     {
         near.Clear(); far.Clear();
-        float d = drawDistanceM * Mathf.Max(0.01f, DistanceScale), d2 = d * d, s2 = shadowDistanceM * shadowDistanceM;
+        float d = drawDistanceM * Mathf.Max(0.01f, DistanceScale); if (DistanceCapM > 0) d = Mathf.Min(d, DistanceCapM);
+        float d2 = d * d, s2 = shadowDistanceM * shadowDistanceM;
         if (_hasBounds && _bounds.SqrDistance(eye) > d2) return 0;
         foreach (var m in matrices)
         {

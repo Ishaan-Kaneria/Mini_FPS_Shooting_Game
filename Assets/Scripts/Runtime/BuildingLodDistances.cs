@@ -23,17 +23,20 @@ public sealed class BuildingLodDistances : MonoBehaviour
 
     /// <summary>Pilot bench and tests: a scale applied to every band (1 = as set).</summary>
     public static float BandScale = 1f;
-    float _fov = -1f, _scale = -1f;
+    /// <summary>Atmospheric visibility (WORLD-009 prototype): ordinary buildings are culled no farther than this (metres;
+    /// negative = no cap), where the haze is already complete.</summary>
+    public static float CullCapM = -1f;
+    float _fov = -1f, _scale = -1f, _cap = -2f;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    static void ResetStatics() => BandScale = 1f;
+    static void ResetStatics() { BandScale = 1f; CullCapM = -1f; }
 
     void OnEnable() => Apply(Camera.main ? Camera.main.fieldOfView : 60f);
 
     void LateUpdate()
     {
         var cam = Camera.main;
-        if (cam != null && (!Mathf.Approximately(cam.fieldOfView, _fov) || !Mathf.Approximately(BandScale, _scale))) Apply(cam.fieldOfView);
+        if (cam != null && (!Mathf.Approximately(cam.fieldOfView, _fov) || !Mathf.Approximately(BandScale, _scale) || !Mathf.Approximately(CullCapM, _cap))) Apply(cam.fieldOfView);
     }
 
     /// <summary>Screen-relative height of an object of LODGroup size <paramref name="size"/> at distance <paramref name="d"/>.</summary>
@@ -41,12 +44,13 @@ public sealed class BuildingLodDistances : MonoBehaviour
 
     public void Apply(float fovDeg)
     {
-        _fov = fovDeg; _scale = BandScale;
+        _fov = fovDeg; _scale = BandScale; _cap = CullCapM;
         var g = GetComponent<LODGroup>();
         var lods = g.GetLODs();
         if (lods.Length == 0) return;
         float s = g.size, k = Mathf.Max(0.01f, BandScale);
-        float[] at = { lod0M * k, lod1M * k, lod2M * k, cullM * k };
+        float cull = CullCapM > 0 ? Mathf.Min(cullM * k, CullCapM) : cullM * k;
+        float[] at = { Mathf.Min(lod0M * k, cull * 0.97f), Mathf.Min(lod1M * k, cull * 0.98f), Mathf.Min(lod2M * k, cull * 0.99f), cull };
         for (int i = 0; i < lods.Length; i++)
         {
             float d = at[Mathf.Min(i, at.Length - 1)];

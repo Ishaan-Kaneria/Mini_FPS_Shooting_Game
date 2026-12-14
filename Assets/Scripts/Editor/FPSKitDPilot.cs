@@ -10,6 +10,7 @@ using UnityEditor.Build.Reporting;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 using Debug = UnityEngine.Debug;
 using P = FPSKit.EditorTools.WorldGenPlacements;
 
@@ -396,7 +397,121 @@ namespace FPSKit.EditorTools
 
         // ================================================================== the test environment
 
-        class SceneInfo { public GameObject origRoot, optRoot; public DPilotBench bench; public List<Vector3> fronts = new List<Vector3>(); }
+        class SceneInfo { public GameObject origRoot, optRoot, ring, sky; public DPilotBench bench; public List<Vector3> fronts = new List<Vector3>(); public AtmosphericVisibility atm; }
+
+        /// <summary>WORLD-009 prototype candidates his brief names (metres); 250 and 300 for High/PC and major roads.</summary>
+        static readonly float[] Radii = { 100f, 156f, 200f };
+        static readonly float[] HighRadii = { 250f, 300f };
+
+        /// <summary>The WORLD-009 prototype's part of the pilot scene (his items 9-15), added after the A/B baseline:
+        /// a far ring of D copies out to 330 m (the shared LOD chain only: shell, massing, stand-in) so the radii have
+        /// something to hide; silhouettes of Kesar Qila, Vara Spire and the horizon's mountains at their true bearings from
+        /// the neighbourhood's centre, drawn at 900 m with their true angular size; the atmosphere component with the six
+        /// presets; and the bench configurations: baselines A, B, B' first, then for each radius haze + culling, culling
+        /// only and haze only (to separate the haze's cost from the culling's saving), then a preset tour.</summary>
+        static void AtmosphereSetup(SceneInfo si, DPilotBench bench, float half)
+        {
+            string dir = Folder + "/assets";
+            var shared = AssetDatabase.LoadAssetAtPath<Material>(dir + "/DPilot_SharedVertexColour.mat");
+            Mesh L(string n) => AssetDatabase.LoadAssetAtPath<Mesh>($"{dir}/{n}.asset");
+            var lod1 = L("D_type_lod1"); var lod2 = L("D_type_lod2"); var stand = L("D_type_standin");
+            // far ring: streets every 24 m, copies along both sides, outside the bazaar, to 330 m
+            si.ring = new GameObject("far ring (shared LOD chain)"); int n = 0;
+            for (float z = -330; z <= 330; z += 24f)
+                for (float x = -330; x <= 330; x += 6.2f)
+                {
+                    if (Mathf.Abs(x) < half + 6 && Mathf.Abs(z) < 24) continue;
+                    if (x * x + z * z > 330f * 330f) continue;
+                    var go = new GameObject("far D"); go.transform.SetParent(si.ring.transform, false); go.isStatic = true;
+                    go.transform.SetPositionAndRotation(new Vector3(x, 0, z), Quaternion.Euler(0, ((int)(z / 24f) & 1) == 0 ? 0f : 180f, 0));
+                    Renderer R(string nm, Mesh m) { var o = new GameObject(nm); o.transform.SetParent(go.transform, false); o.AddComponent<MeshFilter>().sharedMesh = m; var r = o.AddComponent<MeshRenderer>(); r.sharedMaterial = shared; r.shadowCastingMode = ShadowCastingMode.Off; return r; }
+                    var g = go.AddComponent<LODGroup>();
+                    g.SetLODs(new[] { new LOD(0.1f, new[] { R("LOD1", lod1) }), new LOD(0.04f, new[] { R("LOD2", lod2) }), new LOD(0.01f, new[] { R("LOD3", stand) }) });
+                    g.fadeMode = LODFadeMode.CrossFade; g.RecalculateBounds();
+                    var ld = go.AddComponent<BuildingLodDistances>(); ld.lod0M = 60; ld.lod1M = 150; ld.lod2M = 150; ld.cullM = 400;
+                    n++;
+                }
+            si.ring.SetActive(false);
+            Measure($"WORLD-009 prototype: far ring of {n} D copies (shared LOD chain, 3 renderers each) from the bazaar out to 330 m");
+
+            // silhouettes at their true bearings from the neighbourhood's centre
+            var map = WorldGenMap.Load(); var src = WorldGenTerrain.Source.LoadDefault();
+            double cx = map.neighbourhood.x + 384, cz = map.neighbourhood.z + 384; double eyeY = src.HeightAt(cx, cz) + 1.6;
+            const float Shell = 900f;
+            si.sky = new GameObject("silhouettes (Qila, Spire, mountains)");
+            var unlit = Shader.Find("Universal Render Pipeline/Unlit");
+            Material SM(string nm, Color col) { var m = new Material(unlit) { name = nm, renderQueue = 3000 }; m.SetColor("_BaseColor", col); AssetDatabase.CreateAsset(m, $"{dir}/{nm}.mat"); return m; }
+            var parts = new List<Renderer>(); var lines = new List<string>();
+            foreach (var Lm in src.D.landmarks)
+            {
+                double dx = Lm.x - cx, dz = Lm.z - cz, dist = Math.Sqrt(dx * dx + dz * dz);
+                double baseY = Math.Max(Lm.ground, src.Base(Lm.x, Lm.z));
+                float k = (float)(Shell / dist);   // true angular size at the shell
+                var dirv = new Vector3((float)(dx / dist), 0, (float)(dz / dist));
+                var vc = new VC(); bool tower = Lm.height > 100;
+                float w = (tower ? 60f : 140f) * k, dpt = (tower ? 60f : 100f) * k;
+                float y0 = (float)((baseY - eyeY) * k) + 1.6f, y1 = (float)((baseY + Lm.height - eyeY) * k) + 1.6f;
+                var c0 = dirv * Shell;
+                vc.Box(new Bounds(new Vector3(c0.x, (y0 + y1) / 2, c0.z), new Vector3(w, y1 - y0, dpt)), Color.white);
+                var go = new GameObject(Lm.name); go.transform.SetParent(si.sky.transform, false);
+                var mesh = vc.ToMesh("SIL_" + Lm.key); AssetDatabase.CreateAsset(mesh, $"{dir}/SIL_{Lm.key}.asset");
+                go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                var r = go.AddComponent<MeshRenderer>(); r.sharedMaterial = SM("SIL_" + Lm.key.Replace('.', '_'), tower ? new Color(0.42f, 0.46f, 0.52f) : new Color(0.52f, 0.43f, 0.34f)); r.shadowCastingMode = ShadowCastingMode.Off;
+                parts.Add(r);
+                lines.Add($"{Lm.name}: {dist / 1000:F1} km at bearing {Mathf.Atan2((float)dx, (float)dz) * Mathf.Rad2Deg:F0} deg, top {Math.Atan2(baseY + Lm.height - eyeY, dist) * Mathf.Rad2Deg:F2} deg above the eye");
+            }
+            // the mountains: the horizon's elevation angle every 2 degrees from 1.5 km to 25 km, as a band at the shell
+            var hv = new List<Vector3>(); var ht = new List<int>(); float maxAng = -90;
+            for (int i = 0; i <= 180; i++)
+            {
+                float a = i * 2f * Mathf.Deg2Rad; double best = -0.02;
+                for (double r = 1500; r <= 25000; r += 250)
+                {
+                    double x = cx + Math.Sin(a) * r, z = cz + Math.Cos(a) * r;
+                    double h; try { h = src.HeightAt(x, z); } catch { continue; }
+                    if (double.IsNaN(h)) continue;
+                    best = Math.Max(best, (h - eyeY) / r);
+                }
+                float ang = (float)Math.Atan(best); maxAng = Mathf.Max(maxAng, ang * Mathf.Rad2Deg);
+                var d = new Vector3(Mathf.Sin(a), 0, Mathf.Cos(a));
+                hv.Add(d * Shell + Vector3.up * (1.6f - 0.02f * Shell)); hv.Add(d * Shell + Vector3.up * (1.6f + Mathf.Tan(ang) * Shell));
+                if (i > 0) { int b0 = hv.Count - 4; ht.AddRange(new[] { b0, b0 + 1, b0 + 3, b0, b0 + 3, b0 + 2 }); }
+            }
+            var hm = new Mesh { name = "SIL_mountains" }; hm.SetVertices(hv); hm.SetTriangles(ht, 0); hm.RecalculateNormals(); hm.RecalculateBounds();
+            AssetDatabase.CreateAsset(hm, $"{dir}/SIL_mountains.asset");
+            var mgo = new GameObject("mountains"); mgo.transform.SetParent(si.sky.transform, false);
+            mgo.AddComponent<MeshFilter>().sharedMesh = hm; var mr = mgo.AddComponent<MeshRenderer>(); mr.sharedMaterial = SM("SIL_mountains", new Color(0.45f, 0.42f, 0.40f)); mr.shadowCastingMode = ShadowCastingMode.Off;
+            parts.Add(mr);
+            Measure($"silhouettes from the neighbourhood's centre (drawn at {Shell} m with their true angular size, after the haze, hidden by nearer geometry): " + string.Join("; ", lines) + $"; mountains up to {maxAng:F2} deg");
+
+            // the atmosphere component (off for the baselines)
+            var hazeMat = new Material(Shader.Find("Hidden/FPSKit/RadialAtmosphere")) { name = "DPilot_RadialAtmosphere" };
+            AssetDatabase.CreateAsset(hazeMat, $"{dir}/DPilot_RadialAtmosphere.mat");
+            var atmGo = new GameObject("atmospheric visibility (WORLD-009 prototype)");
+            var atm = atmGo.AddComponent<AtmosphericVisibility>();
+            atm.presets = AtmosphericVisibility.DefaultPresets(); atm.hazeMaterial = hazeMat; atm.silhouettes = parts.ToArray(); atm.enabled = false;
+            si.atm = atm;
+            si.sky.SetActive(false);   // the baselines have no silhouettes; the depth texture is asked for only by the haze pass
+
+            // configurations: baselines first (no haze), then the radii, then the preset tour
+            var fast = new[] { "street walk (fast)", "distance 0-330 m (fast)" };
+            bench.routes.Add(new DPilotBench.Route { name = fast[0], speedMps = 4f, points = new[] { new Vector3(-half, 1.6f, 0), new Vector3(half, 1.6f, 0) } });
+            bench.routes.Add(new DPilotBench.Route { name = fast[1], speedMps = 12f, points = new[] { new Vector3(0, 1.6f, 0), new Vector3(330, 1.6f, 0) } });
+            bench.routes.Add(new DPilotBench.Route { name = "look down the street", speedMps = 0.2f, points = new[] { new Vector3(-half, 1.6f, 0), new Vector3(-half + 1.6f, 1.6f, 0) } });
+            var main = new[] { "street walk", "into a shop", "distance 0-400 m" };
+            bench.configs[0].onlyRoutes = main; bench.configs[1].onlyRoutes = main;
+            bench.configs.Add(new DPilotBench.Config { name = "B' optimised + far ring, no haze", root = si.optRoot, alsoOn = new[] { si.ring, si.sky }, onlyRoutes = fast });
+            foreach (var r in Radii)
+            {
+                bench.configs.Add(new DPilotBench.Config { name = $"haze + cull {r:F0} m", root = si.optRoot, alsoOn = new[] { si.ring, si.sky }, visibilityM = r, haze = true, cull = true, onlyRoutes = fast });
+                bench.configs.Add(new DPilotBench.Config { name = $"cull only {r:F0} m", root = si.optRoot, alsoOn = new[] { si.ring, si.sky }, visibilityM = r, haze = false, cull = true, onlyRoutes = fast });
+                bench.configs.Add(new DPilotBench.Config { name = $"haze only {r:F0} m", root = si.optRoot, alsoOn = new[] { si.ring, si.sky }, visibilityM = r, haze = true, cull = false, onlyRoutes = fast });
+            }
+            foreach (var r in HighRadii)
+                bench.configs.Add(new DPilotBench.Config { name = $"haze + cull {r:F0} m (High/PC candidate)", root = si.optRoot, alsoOn = new[] { si.ring, si.sky }, visibilityM = r, haze = true, cull = true, onlyRoutes = fast });
+            for (int p = 0; p < atm.presets.Count; p++)
+                bench.configs.Add(new DPilotBench.Config { name = $"preset {atm.presets[p].name} (156 m)", root = si.optRoot, alsoOn = new[] { si.ring, si.sky }, visibilityM = 156f, haze = true, cull = true, preset = p, onlyRoutes = new[] { "look down the street" } });
+        }
 
         /// <summary>A bazaar: two facing rows of D copies across a 12 m street, original and optimised in the same places
         /// (one root each), routes along the street, into one shop and out to the LOD distances.</summary>
@@ -440,6 +555,7 @@ namespace FPSKit.EditorTools
             bench.probes = new[] { new Vector3(e.x, 1.5f, e.z + 1.5f), new Vector3(shop.x, 1.5f, shop.z + depth - 1.5f), new Vector3(0, 1.5f, 0) };   // 1.5 m up: under the first floor
             bench.probeExpectY = new[] { 0f, 0f, 0f };
             si.bench = bench;
+            AtmosphereSetup(si, bench, half);
             si.origRoot.SetActive(true); si.optRoot.SetActive(true);
             EditorSceneManager.SaveScene(scene, ScenePath);
             return si;
@@ -468,7 +584,19 @@ namespace FPSKit.EditorTools
 
         /// <summary>Visible triangles and draw estimate (one per sub-mesh, before batching) at points along the routes, from the
         /// camera's frustum and each copy's LOD band by distance: a theoretical estimate, not a GPU measurement.</summary>
-        static (long tris, int draws, int renderers) Estimate(GameObject root, Vector3 eye, Vector3 fwd, bool lod)
+        static (long tris, int draws, int renderers) Estimate(GameObject root, Vector3 eye, Vector3 fwd, bool lod) => Estimate(root, eye, fwd, lod, -1f);
+
+        /// <summary>The LOD a copy shows at distance d (metres), as BuildingLodDistances sets it, with an optional cull cap; -1 = culled.</summary>
+        static int LodAt(BuildingLodDistances ld, int count, float d, float cap)
+        {
+            float cull = cap > 0 ? Mathf.Min(ld.cullM, cap) : ld.cullM;
+            if (d > cull) return -1;
+            var at = new[] { ld.lod0M, ld.lod1M, ld.lod2M };
+            for (int i = 0; i < count - 1; i++) if (d <= Mathf.Min(at[Math.Min(i, 2)], cull)) return i;
+            return count - 1;
+        }
+
+        static (long tris, int draws, int renderers) Estimate(GameObject root, Vector3 eye, Vector3 fwd, bool lod, float cap)
         {
             var cam = Camera.main; cam.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(fwd));
             var planes = GeometryUtility.CalculateFrustumPlanes(cam);
@@ -482,7 +610,7 @@ namespace FPSKit.EditorTools
                     var ld = copy.GetComponent<BuildingLodDistances>();
                     float d = Vector3.Distance(eye, g.transform.TransformPoint(g.localReferencePoint));
                     var lods = g.GetLODs();
-                    int k = d <= ld.lod0M ? 0 : d <= ld.lod1M ? 1 : d <= ld.lod2M ? 2 : d <= ld.cullM ? 3 : -1;
+                    int k = LodAt(ld, g.GetLODs().Length, d, cap);
                     if (k < 0) continue;
                     rs = lods[Math.Min(k, lods.Length - 1)].renderers;
                     var gate = copy.GetComponent<BuildingInteriorGate>();
@@ -530,9 +658,43 @@ namespace FPSKit.EditorTools
                 lines.Add($"{r.name}: visible triangles {ta / n / 1000}k -> {tb / n / 1000}k ({Pct(tb, ta)}), draws before batching {da / n} -> {db / n} ({Pct(db, da)})");
             }
             Measure("bazaar (20 copies) route averages, theoretical estimate from frustum and LOD bands (not a GPU measurement): " + string.Join("; ", lines));
+            AtmosphereEstimates(si);
             var ca = Count("bazaar original", si.origRoot); var cb = Count("bazaar optimised", si.optRoot);
             _rep.representations.Add(ca); _rep.representations.Add(cb);
             Measure($"bazaar of 20: renderers {ca.renderers} -> {cb.renderers}, GameObjects {ca.gameObjects} -> {cb.gameObjects}, triangles (LOD0) {ca.triangles / 1000}k -> {cb.triangles / 1000}k, mesh colliders {ca.meshColliders} -> {cb.meshColliders}");
+        }
+
+        /// <summary>Visible triangles, renderers and draws (before batching) along the fast routes for B' (no haze) and each
+        /// radius with culling at the radius: the culling's share of the saving. Haze adds no geometry: its cost is one
+        /// full-screen pass (a GPU cost, measured only on the phone). Theoretical (frustum + LOD bands + radius), CPU.</summary>
+        static void AtmosphereEstimates(SceneInfo si)
+        {
+            si.optRoot.SetActive(true); si.ring.SetActive(true);
+            var routes = si.bench.routes.Where(r => r.name.EndsWith("(fast)")).ToList();
+            var lines = new List<string>();
+            (long t, int d, int r) Avg(float cap)
+            {
+                long t = 0; int d = 0, rr = 0, n = 0;
+                foreach (var ro in routes)
+                    for (int i = 1; i < ro.points.Length; i++)
+                        for (float f = 0; f < 1; f += 0.05f)
+                        {
+                            var p = Vector3.Lerp(ro.points[i - 1], ro.points[i], f); var fwd = ro.points[i] - ro.points[i - 1]; fwd.y = 0;
+                            var a = Estimate(si.optRoot, p, fwd, true, cap); var b = Estimate(si.ring, p, fwd, true, cap);
+                            t += a.tris + b.tris; d += a.draws + b.draws; rr += a.renderers + b.renderers; n++;
+                        }
+                return (t / n, d / n, rr / n);
+            }
+            var b0 = Avg(-1f);
+            lines.Add($"B' (no haze, cull 400 m): {b0.t / 1000.0:F1}k triangles, {b0.r} renderers, {b0.d} draws");
+            foreach (var r in Radii.Concat(HighRadii))
+            {
+                var x = Avg(r);
+                string P(double a, double b) => b > 0 ? $"{(a - b) / b * 100:+0;-0} %" : "n/a";
+                lines.Add($"{r:F0} m: {x.t / 1000.0:F1}k triangles ({P(x.t, b0.t)}), {x.r} renderers ({P(x.r, b0.r)}), {x.d} draws ({P(x.d, b0.d)})");
+            }
+            Measure("WORLD-009 culling benefit, CPU estimate along the fast routes (bazaar + far ring, optimised D, frustum + LOD bands + radius; haze adds no geometry, its cost is one full-screen pass measured only on a GPU): " + string.Join("; ", lines));
+            si.ring.SetActive(false);
         }
 
         // ================================================================== correctness

@@ -17,7 +17,14 @@ using UnityEngine;
 /// </summary>
 public sealed class DPilotBench : MonoBehaviour
 {
-    [Serializable] public class Config { public string name; public GameObject root; public float visibilityM = -1f; }
+    [Serializable]
+    public class Config
+    {
+        public string name; public GameObject root; public float visibilityM = -1f;
+        [Tooltip("Other roots switched on with this configuration (the far ring of copies).")] public GameObject[] alsoOn = new GameObject[0];
+        [Tooltip("Atmospheric visibility (WORLD-009 prototype): haze on, culling at the radius on, preset index.")] public bool haze, cull; public int preset = 1;
+        [Tooltip("Only these routes (empty = all).")] public string[] onlyRoutes = new string[0];
+    }
     [Serializable] public class Route { public string name; public Vector3[] points = new Vector3[0]; public float speedMps = 1.4f; }
 
     [Header("Configurations and routes")]
@@ -93,10 +100,15 @@ public sealed class DPilotBench : MonoBehaviour
             foreach (var c in configs)
             {
                 if (!c.root) continue;
-                c.root.SetActive(true);
+                c.root.SetActive(true); foreach (var o in c.alsoOn) if (o) o.SetActive(true);
+                Atmosphere(c);
                 float t0 = Time.unscaledTime; while (Time.unscaledTime - t0 < settleS) yield return null;
-                foreach (var r in routes) { _line = $"{c.name}: {r.name}"; yield return Fly(c, r, cam); }
-                c.root.SetActive(false);
+                foreach (var r in routes)
+                {
+                    if (c.onlyRoutes.Length > 0 && Array.IndexOf(c.onlyRoutes, r.name) < 0) continue;
+                    _line = $"{c.name}: {r.name}"; yield return Fly(c, r, cam);
+                }
+                c.root.SetActive(false); foreach (var o in c.alsoOn) if (o) o.SetActive(false);
             }
         }
         Mem();
@@ -105,6 +117,16 @@ public sealed class DPilotBench : MonoBehaviour
         _done = true; _line = "Pilot measurement finished. Results saved.";
         Debug.Log("[DPilotBench] wrote " + _out);
         if (headless) Application.Quit(0);
+    }
+
+    /// <summary>Atmospheric settings for a configuration: off unless it has a radius (the baselines A, B and B' have none).</summary>
+    void Atmosphere(Config c)
+    {
+        var atm = FindAnyObjectByType<AtmosphericVisibility>(FindObjectsInactive.Include);
+        if (!atm) return;
+        if (c.visibilityM <= 0) { atm.enabled = false; return; }
+        atm.radiusM = c.visibilityM; atm.hazeOn = c.haze; atm.cullOn = c.cull; atm.preset = c.preset;
+        atm.enabled = true; atm.Apply();
     }
 
     void Mem()

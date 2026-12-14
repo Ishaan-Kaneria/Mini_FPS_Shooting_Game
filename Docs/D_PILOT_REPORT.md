@@ -114,6 +114,41 @@ targetSdk 36, debug-signed, no native debug symbols, collision prebake on.
   on a device". It sits on the Studio at `Build/DPilot/DPilot.apk` (fetched with `cloud-fetch.sh 20261214-142257-check`).
   Not installed on any device.
 
+### Waydroid on the laptop (his request, 2026-12-14)
+
+**No x86_64 APK can be built.** Unity 6000.6 removed x86_64 as an Android target. Job 20261214-152043-check asked for
+ARM64 + x86_64; Unity logged "Target architecture x86_64 is no longer supported and has been removed" and built ARM64
+only. That mislabelled file was deleted from the Studio, and the variant was removed from the build script.
+
+- **The phone APK's ABIs:** `lib/armeabi-v7a` and `lib/arm64-v8a`, 6 libraries each.
+- **What Waydroid needs to run it:** ARM translation in the Waydroid image (libndk or libhoudini, as added by the
+  community `waydroid_script`). That would be installed on his laptop, so it is his choice; nothing was installed.
+  Translation adds CPU cost of its own.
+- **What a Waydroid run shows:** Waydroid uses the laptop's CPU and graphics, so its numbers are not phone numbers, least
+  of all through ARM translation. It can only show:
+  - that the pilot runs;
+  - that the routes and LOD switching work;
+  - how the pilot looks.
+
+  The phone test is still needed for performance.
+
+**How the bench runs**
+
+- **Start:** it starts by itself when the app opens. There is no button. The camera flies every configuration's routes
+  in turn, capped at 30 fps.
+- **Finish:** at the end it writes the results and shows one line, "Pilot measurement finished. Results saved." The app
+  stays open; close it yourself.
+- **Length:** 1,136 s, about 19 minutes, measured from the scene's own configurations and routes (job 20261214-152043):
+  - A original and B optimised: 241 s each (street walk 115 s, into a shop 24 s, 0-400 m 100 s, plus a 2 s settle);
+  - B' and each of the eleven radius configurations: 50 s each (fast street walk 20 s, 0-330 m 28 s, settle);
+  - each of the six presets: 10 s (look down the street 8 s, settle).
+
+  Frame pacing can stretch these a little: the clock is real time, but each route ends on its last frame.
+- **Results file:** `Application.persistentDataPath` + `/d-pilot-bench.json`. On Android that is
+  `/storage/emulated/0/Android/data/com.ishaankaneria.minifpsshootinggame.dpilot/files/d-pilot-bench.json`. Inside
+  `waydroid shell` (root), the same file is
+  `/data/media/0/Android/data/com.ishaankaneria.minifpsshootinggame.dpilot/files/d-pilot-bench.json`.
+
 ### Needs his phone (rendered)
 
 Frame times, draw calls, batches, SetPass, GPU time, texture memory on a 4 GB phone, LOD transitions and popping, and the

@@ -736,10 +736,6 @@ namespace FPSKit.EditorTools
 
         // ================================================================== builds (Studio)
 
-        /// <summary>The pilot's Android APK for his spare phone (development build, so the render counters are readable): the
-        /// pilot scene only, its own application id (the game's id + ".dpilot", so it never replaces the game on a phone), the
-        /// approved Android settings (IL2CPP, ARMv7 + ARM64, minSdk 26, targetSdk 36), debug-signed by Unity (no release
-        /// keys on the Studio). Every Player Setting it changes is restored. Never installed by this tool.</summary>
         /// <summary>Reads (name null) or sets the Android native debug symbol level by name, through reflection: the Android
         /// editor module exists only where Android support is installed (the Studio), not on every machine that compiles this.</summary>
         static string AndroidSymbols(string name)
@@ -750,6 +746,23 @@ namespace FPSKit.EditorTools
             var old = prop.GetValue(null)?.ToString();
             if (name != null) prop.SetValue(null, Enum.Parse(prop.PropertyType, name));
             return old;
+        }
+
+        /// <summary>The pilot's Android APK for his spare phone (development build, so the render counters are readable): the
+        /// pilot scene only, its own application id (the game's id + ".dpilot", so it never replaces the game on a phone), the
+        /// approved Android settings (IL2CPP, ARMv7 + ARM64, minSdk 26, targetSdk 36), debug-signed by Unity (no release
+        /// keys on the Studio). Every Player Setting it changes is restored. Never installed by this tool.</summary>
+        // No x86_64 variant: Unity 6000.6 removed x86_64 as an Android target ("Target architecture x86_64 is no longer
+        // supported and has been removed"; it built ARM64 only, job 20261214-152043). Waydroid needs ARM translation instead.
+
+        /// <summary>How long the bench runs, from the scene's own configurations and routes (settle + route length / speed).</summary>
+        static string BenchTiming()
+        {
+            var bench = UnityEngine.Object.FindAnyObjectByType<DPilotBench>(FindObjectsInactive.Include);
+            if (!bench) return "no bench in the scene";
+            float Len(DPilotBench.Route r) { float l = 0; for (int i = 1; i < r.points.Length; i++) l += Vector3.Distance(r.points[i - 1], r.points[i]); return Mathf.Max(1f, l / Mathf.Max(0.1f, r.speedMps)); }
+            var per = bench.configs.Where(c => c.root).Select(c => (c.name, s: bench.settleS + bench.routes.Where(r => c.onlyRoutes.Length == 0 || Array.IndexOf(c.onlyRoutes, r.name) >= 0).Sum(Len))).ToList();
+            return $"{per.Sum(x => x.s):F0} s in all ({per.Count} configurations; routes: {string.Join(", ", bench.routes.Select(r => $"{r.name} {Len(r):F0} s"))}; per configuration: {string.Join(", ", per.Select(x => $"{x.name} {x.s:F0} s"))})";
         }
 
         public static int BuildAndroid(string outDir)
@@ -775,6 +788,8 @@ namespace FPSKit.EditorTools
                 AndroidSymbols("None");
                 var sw = Stopwatch.StartNew();
                 string apk = Path.Combine(outDir, "DPilot.apk");
+                EditorSceneManager.OpenScene(ScenePath);
+                Debug.Log($"[DPilot] bench timing: {BenchTiming()}");
                 Directory.CreateDirectory(outDir);
                 var rep = BuildPipeline.BuildPlayer(new BuildPlayerOptions
                 {
@@ -783,7 +798,7 @@ namespace FPSKit.EditorTools
                 });
                 var s = rep.summary;
                 long apkBytes = File.Exists(apk) ? new FileInfo(apk).Length : 0;
-                var info = $"{{\"tag\":\"android\",\"id\":\"{id}\",\"development\":true,\"prebake\":{PlayerSettings.bakeCollisionMeshes.ToString().ToLowerInvariant()},\"result\":\"{s.result}\",\"seconds\":{sw.Elapsed.TotalSeconds:F1},\"bytes\":{s.totalSize},\"apkBytes\":{apkBytes}}}";
+                var info = $"{{\"tag\":\"android\",\"abis\":\"{PlayerSettings.Android.targetArchitectures}\",\"id\":\"{id}\",\"development\":true,\"prebake\":{PlayerSettings.bakeCollisionMeshes.ToString().ToLowerInvariant()},\"result\":\"{s.result}\",\"seconds\":{sw.Elapsed.TotalSeconds:F1},\"bytes\":{s.totalSize},\"apkBytes\":{apkBytes}}}";
                 foreach (var pa in rep.packedAssets.SelectMany(x => x.contents).GroupBy(c => c.type?.Name ?? "?").Select(g => (g.Key, b: g.Sum(c => (long)c.packedSize))).OrderByDescending(x => x.b).Take(8))
                     Debug.Log($"[DPilot] android packed {pa.Key}: {pa.b / 1048576.0:F1} MB");
                 File.WriteAllText(Path.Combine(outDir, "build-android.json"), info);

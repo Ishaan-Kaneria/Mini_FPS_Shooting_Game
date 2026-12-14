@@ -28,8 +28,12 @@ Updated 2026-12-13 (G3a). Keep under about 60 lines; history goes in git and `DE
 - **Save v2 built and verified 2026-12-13** (42f2b1f9, job 20261213-155601-check: `VerifySaveV2` 17/17 on isolated data,
   `VerifyWorldFlow` pass). v1 stays the reader and is written as before; v2 is a verified mirror at every safe point.
   Switching the reader to v2 needs his approval. Rollback: `Tools/save-v2-rollback.sh`.
-- **Waiting on Ishaan:** the one approved laptop benchmark (needs mains power and CPU below 60 C at the start);
-  then his A/B choice; G3b start. Vehicle sizes and street budgets stay provisional.
+- **Laptop benchmark 2026-12-14: FAILED at A's start, stopped per his rule, no rerun** (`Build/G2Bench/20261214-111613-AB`).
+  Preflight OK (mains, 53 C); the player started, but the heat guard did not find it by process name (the Unity player
+  renames its process). B not run, no frame data. Fix (identify the player as the launcher's child) needs his approval
+  for a new run.
+- **Waiting on Ishaan:** whether to fix and approve a new benchmark run; then his A/B choice; G3b start. Vehicle sizes
+  and street budgets stay provisional.
 - `Assets/Scripts/Editor/FPSKitBuildingTypes.cs.meta` committed with the Studio's original GUID `47219b19…`, checked
   identical to the preserved Studio copy and unique (his instruction, 2026-12-13).
 - **For the Kesar building / inspection sessions:**

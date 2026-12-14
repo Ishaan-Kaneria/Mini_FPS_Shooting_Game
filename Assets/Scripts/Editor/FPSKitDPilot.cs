@@ -437,7 +437,7 @@ namespace FPSKit.EditorTools
             // the LOD bands: back away down the street axis to 400 m and return
             bench.routes.Add(new DPilotBench.Route { name = "distance 0-400 m", speedMps = 8f, points = new[] { new Vector3(half, 1.6f, 0), new Vector3(half + 400, 1.6f, 0), new Vector3(half, 1.6f, 0) } });
             // probes: the shop floor behind the entrance, the yard, the street
-            bench.probes = new[] { e + new Vector3(0, 3f, 1.5f), new Vector3(shop.x, 3f, shop.z + depth - 1.5f), new Vector3(0, 3f, 0) };
+            bench.probes = new[] { new Vector3(e.x, 1.5f, e.z + 1.5f), new Vector3(shop.x, 1.5f, shop.z + depth - 1.5f), new Vector3(0, 1.5f, 0) };   // 1.5 m up: under the first floor
             bench.probeExpectY = new[] { 0f, 0f, 0f };
             si.bench = bench;
             si.origRoot.SetActive(true); si.optRoot.SetActive(true);

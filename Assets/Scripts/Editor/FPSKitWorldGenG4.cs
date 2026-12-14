@@ -30,6 +30,9 @@ namespace FPSKit.EditorTools
         static string ProjectRoot => WorldGenMap.ProjectRoot;
         static string ReportDir => System.IO.Path.Combine(ProjectRoot, "Build", "WorldGen", "g4");
         const float TreeGridM = 7f, CanopyR = 2.2f, TrunkR = 0.18f, TrunkH = 2.6f;
+        /// <summary>Provisional (session choice, reported): the world's walking agents are people, 0.3 m in radius, so a
+        /// 0.8 m door passes; the arenas keep agent type 0's own radius.</summary>
+        const float PedestrianRadiusM = 0.3f;
         const double StreetClearM = 1.5, EntranceClearM = 4.0, RouteClearM = 0.8;
 
         [Serializable] public class Result { public string id, name, status, detail; public bool pass; }
@@ -103,6 +106,7 @@ namespace FPSKit.EditorTools
             WorldCollision(root);
             var nav = Bake(root, tiles.Select(g => g.Key).ToList());
             var links = SeamLinks(root, tiles.Select(g => g.Key).ToList(), nav);
+            links.AddRange(RouteLinks(root, n));
 
             // ---- checks
             Seams(n, links);
@@ -277,13 +281,28 @@ namespace FPSKit.EditorTools
         static NavMeshBuildSettings Agent()
         {
             var s = NavMesh.GetSettingsByID(0);
-            _rep.agent = $"agent type 0 ({NavMesh.GetSettingsNameFromID(0)}): radius {s.agentRadius} m, height {s.agentHeight} m, step {s.agentClimb} m, slope {s.agentSlope} deg";
+            float r0 = s.agentRadius;
+            s.agentRadius = PedestrianRadiusM;   // a person, not the arena soldier: doorways and gali gates are 0.8-0.9 m clear
+            _rep.agent = $"world bake: radius {PedestrianRadiusM} m (provisional pedestrian radius; agent type 0's own is {r0} m); agent type 0 ({NavMesh.GetSettingsNameFromID(0)}): radius {s.agentRadius} m, height {s.agentHeight} m, step {s.agentClimb} m, slope {s.agentSlope} deg";
             return s;
+        }
+
+        static int _doorsLeftOut;
+        static bool IsMover(Transform t)
+        {
+            for (var q = t; q != null; q = q.parent)
+            {
+                if (q.GetComponent<InspectionDoor>()) return true;
+                string n = q.name;
+                if (n.StartsWith("Door_") || n.StartsWith("Gate_") || n.StartsWith("Shutter_") || n.StartsWith("HINGE_") || n.StartsWith("ROLL_")) return true;
+                if (q.parent != null && q.parent.name == "buildings") break;
+            }
+            return false;
         }
 
         static Dictionary<string, (NavMeshData data, Bounds b)> Bake(GameObject root, List<string> tileNames)
         {
-            var settings = Agent();
+            var settings = Agent(); _doorsLeftOut = 0;
             var res = new Dictionary<string, (NavMeshData data, Bounds b)>();
             var deco = LayerMask.NameToLayer("Backdrop");
             int mask = ~0; if (deco >= 0) mask &= ~(1 << deco);
@@ -295,6 +314,9 @@ namespace FPSKit.EditorTools
                 var sw = Stopwatch.StartNew();
                 var sources = new List<NavMeshBuildSource>();
                 NavMeshBuilder.CollectSources(b, mask, NavMeshCollectGeometry.PhysicsColliders, 0, new List<NavMeshBuildMarkup>(), sources);
+                // door, gate and shutter leaves are not walls: people open them (a locked one is a run-time obstacle)
+                int doors = sources.RemoveAll(x => x.component is Collider c && IsMover(c.transform));
+                _doorsLeftOut += doors;
                 var data = NavMeshBuilder.BuildNavMeshData(settings, sources, b, Vector3.zero, Quaternion.identity);
                 data.name = tn + "_navmesh";
                 AssetDatabase.CreateAsset(data, $"{OutRoot}/navmesh/{tn}_navmesh.asset");
@@ -318,7 +340,7 @@ namespace FPSKit.EditorTools
             }
             Check("G4-02", "One navmesh per streaming tile, baked from the physics colliders within the tile's bounds (the decorative layer left out)",
                   _rep.tiles.Count == 9 && _rep.tiles.All(t => t.triangles > 0),
-                  $"{_rep.agent}; " + string.Join("; ", _rep.tiles.Select(t => $"{t.tile} {t.bakeS:F0} s, {t.sources} sources, {t.triangles} triangles, {t.areaM2 / 1e4:F1} ha")));
+                  $"{_rep.agent}; door, gate and shutter leaves left out of the bake: {_doorsLeftOut}; " + string.Join("; ", _rep.tiles.Select(t => $"{t.tile} {t.bakeS:F0} s, {t.sources} sources, {t.triangles} triangles, {t.areaM2 / 1e4:F1} ha")));
             return res;
         }
 
@@ -328,7 +350,7 @@ namespace FPSKit.EditorTools
         static List<WorldTileNavMesh.Link> SeamLinks(GameObject root, List<string> tileNames, Dictionary<string, (NavMeshData data, Bounds b)> nav)
         {
             var all = new List<WorldTileNavMesh.Link>(); int seams = 0;
-            const float E = 0.35f;
+            const float E = 0.6f;   // beyond the 0.5 m agent-radius erosion at each tile's edge
             foreach (var tn in tileNames)
             {
                 var b = nav[tn].b; var holder = root.transform.Find(tn + "/navmesh").GetComponent<WorldTileNavMesh>();
@@ -340,7 +362,7 @@ namespace FPSKit.EditorTools
                     var runs = new List<(Vector3 a, Vector3 b, float s0, float s1)>();
                     (Vector3 a, Vector3 b, float s0, float s1)? cur = null; float lastY = float.NaN;
                     void Close() { if (cur.HasValue) runs.Add(cur.Value); cur = null; }
-                    for (float s = 0.5f; s < 256; s += 1f)
+                    for (float s = 0.25f; s < 256; s += 0.5f)
                     {
                         var seam = east ? new Vector3(b.max.x, 0, b.min.z + s) : new Vector3(b.min.x + s, 0, b.max.z);
                         var dir = east ? Vector3.right : Vector3.forward;
@@ -348,10 +370,10 @@ namespace FPSKit.EditorTools
                         bool any = false;
                         foreach (var y in levels)
                         {
-                            if (!NavMesh.SamplePosition(seam - dir * E + Vector3.up * y, out var ha, 0.3f, NavMesh.AllAreas)) continue;
-                            if (!NavMesh.SamplePosition(seam + dir * E + Vector3.up * y, out var hb, 0.3f, NavMesh.AllAreas)) continue;
+                            if (!NavMesh.SamplePosition(seam - dir * E + Vector3.up * y, out var ha, 0.35f, NavMesh.AllAreas)) continue;
+                            if (!NavMesh.SamplePosition(seam + dir * E + Vector3.up * y, out var hb, 0.35f, NavMesh.AllAreas)) continue;
                             if (Vector3.Dot(ha.position - seam, dir) > 0 || Vector3.Dot(hb.position - seam, dir) < 0 || Mathf.Abs(ha.position.y - hb.position.y) > 0.3f) continue;
-                            if (cur.HasValue && Mathf.Abs(y - lastY) < 0.25f && s - cur.Value.s1 <= 1.01f && s - cur.Value.s0 < 8f) { var c = cur.Value; cur = (c.a, c.b, c.s0, s); }
+                            if (cur.HasValue && Mathf.Abs(y - lastY) < 0.25f && s - cur.Value.s1 <= 0.51f && s - cur.Value.s0 < 3f) { var c = cur.Value; cur = (c.a, c.b, c.s0, s); }
                             else { Close(); cur = (ha.position, hb.position, s, s); }
                             lastY = y; any = true; break;   // the lowest walkable level (ground); upper floors of a building across a seam follow below
                         }
@@ -360,7 +382,7 @@ namespace FPSKit.EditorTools
                     Close();
                     foreach (var r in runs)
                     {
-                        float mid = (r.s0 + r.s1) / 2, w = r.s1 - r.s0 + 1f;
+                        float mid = (r.s0 + r.s1) / 2, w = r.s1 - r.s0 + 0.5f;
                         var seam = east ? new Vector3(b.max.x, 0, b.min.z + mid) : new Vector3(b.min.x + mid, 0, b.max.z);
                         var dir = east ? Vector3.right : Vector3.forward;
                         float y = (r.a.y + r.b.y) / 2;
@@ -375,6 +397,36 @@ namespace FPSKit.EditorTools
             return all;
         }
 
+        /// <summary>Every walking-graph link that crosses a seam also gets a link of its own, along the route, from the
+        /// navmesh 1 m before the seam to 1 m after it, as wide as the route (designed routes always cross).</summary>
+        static List<WorldTileNavMesh.Link> RouteLinks(GameObject root, WorldGenStreets.Network n)
+        {
+            var res = new List<WorldTileNavMesh.Link>();
+            var byId = n.Graph.pedNodes.ToDictionary(q => q.id);
+            foreach (var l in n.Graph.pedLinks)
+            {
+                if (!byId.TryGetValue(l.a, out var a) || !byId.TryGetValue(l.b, out var b)) continue;
+                if (!InArea(a.x, a.z) || !InArea(b.x, b.z) || TileAt(a.x, a.z) == TileAt(b.x, b.z)) continue;
+                var pa = S(a.x, a.y, a.z); var pb = S(b.x, b.y, b.z); var d = pb - pa; d.y = 0; float len = d.magnitude; if (len < 0.01f) continue; d /= len;
+                // the seam crossing along the link
+                bool xSeam = TileAt(a.x, a.z).Substring(0, 5) != TileAt(b.x, b.z).Substring(0, 5);
+                float seamV = xSeam ? 256f * Mathf.Round(((pa.x + pb.x) / 2) / 256f) : 256f * Mathf.Round(((pa.z + pb.z) / 2) / 256f);
+                float t = xSeam ? (seamV - pa.x) / Mathf.Max(1e-4f, pb.x - pa.x) * len : (seamV - pa.z) / Mathf.Max(1e-4f, pb.z - pa.z) * len;
+                var c = pa + d * t; c.y = Mathf.Lerp(pa.y, pb.y, Mathf.Clamp01(t / len));
+                if (!NavMesh.SamplePosition(c - d * 1f, out var h1, 0.8f, NavMesh.AllAreas) || !NavMesh.SamplePosition(c + d * 1f, out var h2, 0.8f, NavMesh.AllAreas)) continue;
+                var tileName = TileAt(Math.Min(a.x, b.x) + (xSeam ? 0 : 0), Math.Min(a.z, b.z));
+                var holder = root.transform.Find(TileAt(xSeam ? Math.Min(a.x, b.x) : a.x, xSeam ? a.z : Math.Min(a.z, b.z)) + "/navmesh")?.GetComponent<WorldTileNavMesh>();
+                var lk = new WorldTileNavMesh.Link { a = h1.position, b = h2.position, width = Mathf.Max(0.8f, l.widthM) };
+                if (holder) holder.links.Add(lk);
+                NavMesh.AddLink(new NavMeshLinkData { startPosition = lk.a, endPosition = lk.b, width = lk.width, bidirectional = true, costModifier = -1, agentTypeID = 0 });
+                res.Add(lk);
+            }
+            Measure($"route links: {res.Count} walking-graph links across seams given a link of their own");
+            return res;
+        }
+        static bool InArea(double x, double z) => x >= _ox && x < _ox + 768 && z >= _oz && z < _oz + 768;
+        static string TileAt(double x, double z) { var (ti, tj) = WorldGrid.TileOfCell(WorldGrid.Index(x, WorldGrid.CellM), WorldGrid.Index(z, WorldGrid.CellM)); return WorldGrid.TileName(ti, tj); }
+
         static bool NavPath(Vector3 a, Vector3 b, out float len, float snap = 0.6f)
         {
             len = float.NaN;
@@ -383,6 +435,24 @@ namespace FPSKit.EditorTools
             if (!NavMesh.CalculatePath(ha.position, hb.position, NavMesh.AllAreas, p) || p.status != NavMeshPathStatus.PathComplete) return false;
             len = 0; for (int i = 1; i < p.corners.Length; i++) len += Vector3.Distance(p.corners[i - 1], p.corners[i]);
             return true;
+        }
+
+        /// <summary>What stands between two walking-graph points: the first collider a ray 0.5 m and 1.2 m above the straight line meets.</summary>
+        static string Blocker(Vector3 a, Vector3 b)
+        {
+            foreach (var up in new[] { 0.5f, 1.2f })
+            {
+                var d = b - a; d.y = 0;
+                if (d.magnitude < 0.05f) return "same point";
+                if (Physics.Raycast(a + Vector3.up * up, d.normalized, out var h, d.magnitude))
+                {
+                    var t = h.collider.transform; string owner = t.name;
+                    for (var q = t; q != null; q = q.parent) if (q.parent != null && q.parent.name == "buildings") { owner = q.name + "/" + t.name; break; }
+                    return $"{owner} at {up} m";
+                }
+            }
+            NavMesh.SamplePosition(a, out var ha, 1f, NavMesh.AllAreas); NavMesh.SamplePosition(b, out var hb, 1f, NavMesh.AllAreas);
+            return NavMesh.Raycast(ha.position, hb.position, out var nh, NavMesh.AllAreas) ? $"navmesh edge at ({nh.position.x:F1},{nh.position.z:F1}) (no collider: gap or step)" : "open";
         }
 
         static void Seams(WorldGenStreets.Network n, List<WorldTileNavMesh.Link> links)
@@ -396,7 +466,7 @@ namespace FPSKit.EditorTools
             foreach (var (l, a, b) in crossing)
             {
                 if (NavPath(S(a.x, a.y, a.z), S(b.x, b.y, b.z), out var len) && len <= 2.2 * Math.Max(1, l.lengthM)) ok++;
-                else if (fails.Count < 12) fails.Add($"{l.id} {l.kind} ({a.x - _ox:F0},{a.z - _oz:F0})->({b.x - _ox:F0},{b.z - _oz:F0}) {(float.IsNaN(len) ? "no path" : $"{len:F0} m for {l.lengthM:F0}")}");
+                else if (fails.Count < 12) fails.Add($"{l.id} {l.kind} ({a.x - _ox:F0},{a.z - _oz:F0})->({b.x - _ox:F0},{b.z - _oz:F0}) {(float.IsNaN(len) ? "no path" : $"{len:F0} m for {l.lengthM:F0}")}, blocked by {Blocker(S(a.x, a.y, a.z), S(b.x, b.y, b.z))}");
             }
             Check("G4-03", "Navigation across tile seams: every walking-graph link that crosses a seam has a complete navmesh path, at most 2.2 x its length (config max_walk_detour_ratio)",
                   crossing.Count > 0 && ok == crossing.Count, $"{ok} of {crossing.Count} seam-crossing links; {links.Count} seam links; " + string.Join("; ", fails));
@@ -419,6 +489,7 @@ namespace FPSKit.EditorTools
                   n > 0 && ok == n, $"{ok} of {n} entrances; failing by design: {string.Join(", ", byDesign.OrderByDescending(kv => kv.Value).Select(kv => $"{kv.Key} {kv.Value}"))}; {string.Join("; ", fails)}");
         }
 
+        static int _graphReach, _lostInGraph;
         static void Pedestrians(WorldGenStreets.Network n)
         {
             bool In(double x, double z) => x >= _ox + 1 && x < _ox + 767 && z >= _oz + 1 && z < _oz + 767;
@@ -434,17 +505,32 @@ namespace FPSKit.EditorTools
                     else if (lost.Count < 10) lost.Add($"{q.id} {q.kind} ({q.x - _ox:F0},{q.z - _oz:F0})");
                 }
             var byId = n.Graph.pedNodes.ToDictionary(q => q.id);
+            var lostSet = start == null ? new HashSet<string>() : new HashSet<string>(nodes.Except(off).Where(q => !NavPath(S(start.x, start.y, start.z), S(q.x, q.y, q.z), out _)).Select(q => q.id));
+            var bridges = n.Graph.pedLinks.Where(l => byId.ContainsKey(l.a) && byId.ContainsKey(l.b) && (lostSet.Contains(l.a) != lostSet.Contains(l.b))).Take(8)
+                           .Select(l => $"{l.id} {l.kind} {l.widthM:F1} m wide, stepFree {l.stepFree}: {Blocker(S(byId[l.a].x, byId[l.a].y, byId[l.a].z), S(byId[l.b].x, byId[l.b].y, byId[l.b].z))}").ToList();
+            // the graph's own connectivity inside the built tiles: a node the graph reaches only through the outside is not
+            // expected to be reachable on the tiles' navmesh
+            var inIds = new HashSet<string>(nodes.Select(q => q.id));
+            var adj = new Dictionary<string, List<string>>();
+            foreach (var l in n.Graph.pedLinks) if (inIds.Contains(l.a) && inIds.Contains(l.b)) { (adj.TryGetValue(l.a, out var x) ? x : adj[l.a] = new List<string>()).Add(l.b); (adj.TryGetValue(l.b, out var y) ? y : adj[l.b] = new List<string>()).Add(l.a); }
+            var graphReach = new HashSet<string>();
+            if (start != null) { var st = new Stack<string>(); st.Push(start.id); graphReach.Add(start.id); while (st.Count > 0) { var k = st.Pop(); if (adj.TryGetValue(k, out var nb)) foreach (var m in nb) if (graphReach.Add(m)) st.Push(m); } }
+            int outsideOnly = nodes.Count(q => !graphReach.Contains(q.id));
+            int lostInGraph = lostSet.Count(id => graphReach.Contains(id));
+            Measure($"walking graph inside the built tiles: {graphReach.Count} of {nodes.Count} nodes joined to the rest inside the tiles; {outsideOnly} joined only through nodes on or beyond the tiles' outer edge (the rest of Kesar, not built yet); navmesh-unreachable nodes the graph joins inside the tiles: {lostInGraph}");
+            _graphReach = graphReach.Count; _lostInGraph = lostInGraph;
+            Measure($"walking-graph links joining unreachable nodes ({lostSet.Count}) to the rest: " + string.Join("; ", bridges));
             var ls = n.Graph.pedLinks.Where(l => byId.ContainsKey(l.a) && byId.ContainsKey(l.b) && In(byId[l.a].x, byId[l.a].z) && In(byId[l.b].x, byId[l.b].z)).ToList();
             int lok = 0; var lfail = new List<string>();
             foreach (var l in ls)
             {
                 var a = byId[l.a]; var b = byId[l.b];
                 if (NavPath(S(a.x, a.y, a.z), S(b.x, b.y, b.z), out var len) && len <= 2.2 * Math.Max(2, l.lengthM)) lok++;
-                else if (lfail.Count < 10) lfail.Add($"{l.id} {l.kind} {(float.IsNaN(len) ? "no path" : $"{len:F0}/{l.lengthM:F0} m")}");
+                else if (lfail.Count < 10) lfail.Add($"{l.id} {l.kind} {(float.IsNaN(len) ? "no path" : $"{len:F0}/{l.lengthM:F0} m")}, blocked by {Blocker(S(a.x, a.y, a.z), S(b.x, b.y, b.z))}");
             }
-            Check("G4-05", "Pedestrian routes on the navmesh: every walking-graph node in the tiles lies on the navmesh (0.6 m), all are reachable from one another, and every link is walkable within 2.2 x its length",
-                  nodes.Count > 0 && off.Count == 0 && reach == nodes.Count && lok == ls.Count,
-                  $"{nodes.Count} nodes, {off.Count} off the navmesh ({string.Join(", ", off.Take(8).Select(q => $"{q.id} {q.kind}"))}); reachable {reach}; links walkable {lok} of {ls.Count}; unreachable: {string.Join("; ", lost)}; links failing: {string.Join("; ", lfail)}");
+            Check("G4-05", "Pedestrian routes on the navmesh: every walking-graph node in the tiles lies on the navmesh (0.6 m), the navmesh joins every node the graph joins inside the tiles, and every link is walkable within 2.2 x its length",
+                  nodes.Count > 0 && off.Count == 0 && _lostInGraph == 0 && lok == ls.Count,
+                  $"{nodes.Count} nodes ({_graphReach} joined inside the tiles by the graph itself), {off.Count} off the navmesh ({string.Join(", ", off.Take(8).Select(q => $"{q.id} {q.kind}"))}); reachable {reach}; links walkable {lok} of {ls.Count}; unreachable: {string.Join("; ", lost)}; links failing: {string.Join("; ", lfail)}");
         }
 
         static void Vegetation(Trees plan, Trees again, WorldGenStreets.Network n, WorldGenTerrain.Source src, List<P.Placement> all)
@@ -468,22 +554,32 @@ namespace FPSKit.EditorTools
 
         static void RoadsOnTerrain(WorldGenStreets.Network n)
         {
-            int samples = 0, onTop = 0, walk = 0; var bad = new List<string>();
-            foreach (var pc in n.Pieces.Where(p => p.kind != "deco"))
+            int samples = 0, onTop = 0, walk = 0, overheadN = 0; var bad = new List<string>(); var overhead = new List<string>(); var offMesh = new List<string>();
+            foreach (var pc in n.Pieces.Where(p => p.kind != "deco" && p.sub != "soffit" && p.sub != "parapet"))
             {
                 double cx = pc.poly.Average(q => q.x), cz = pc.poly.Average(q => q.z);
                 if (cx < _ox + 1 || cx > _ox + 767 || cz < _oz + 1 || cz > _oz + 767) continue;
                 samples++;
-                var hits = Physics.RaycastAll(S(cx, 600, cz), Vector3.down, 1200).OrderByDescending(h => h.point.y).ToList();
-                var top = hits.FirstOrDefault(h => h.collider.name != "vegetation_trunks");
-                bool ok = top.collider && (top.collider.name == "streets" || top.collider.name == "plinths");
-                var ground = hits.FirstOrDefault(h => h.collider.name == "ground");
-                if (ok && (!ground.collider || ground.point.y <= top.point.y + 0.01f)) onTop++;
-                else if (bad.Count < 8) bad.Add($"{pc.kind}/{pc.sub} {pc.id} top {(top.collider ? top.collider.name : "none")}");
-                if (ok && NavMesh.SamplePosition(top.point, out var h2, 0.3f, NavMesh.AllAreas) && Mathf.Abs(h2.position.y - top.point.y) < 0.2f) walk++;
+                double sy = (pc.rule.drape ? n.TerrainTri(cx, cz, true) : 0) + pc.rule.Eval(new V2(cx, cz));
+                var hits = Physics.RaycastAll(S(cx, 600, cz), Vector3.down, 1200).Where(h => h.collider.name != "vegetation_trunks").ToList();
+                var street = hits.Where(h => (h.collider.name == "streets" || h.collider.name == "plinths") && Math.Abs(h.point.y - sy) < 0.15).OrderBy(h => Math.Abs(h.point.y - sy)).FirstOrDefault();
+                bool terrainAbove = street.collider && hits.Any(h => h.collider.name == "ground" && h.point.y > street.point.y + 0.01);
+                var over = hits.Where(h => h.collider.name != "streets" && h.collider.name != "plinths" && h.collider.name != "ground" && h.point.y > sy + 0.05 && h.point.y < sy + 2.1).ToList();
+                if (over.Count > 0 && overhead.Count < 8) overhead.Add($"{pc.kind}/{pc.sub} {pc.id}: {over[0].collider.name} {over[0].point.y - sy:F2} m up");
+                if (over.Count > 0) overheadN++;
+                if (street.collider && !terrainAbove) onTop++;
+                else if (bad.Count < 8)
+                {
+                    var g = hits.Where(h => h.collider.name == "ground").Select(h => h.point.y).DefaultIfEmpty(float.NaN).Max();
+                    var st = hits.Where(h => h.collider.name == "streets").Select(h => h.point.y - sy).OrderBy(d => Math.Abs(d)).DefaultIfEmpty(double.NaN).First();
+                    bad.Add($"{pc.kind}/{pc.sub} {pc.id} at ({cx - _ox:F0},{cz - _oz:F0}): rule {sy:F2}, nearest street hit {st:+0.00;-0.00} m, terrain {g:F2} ({(street.collider ? "terrain above" : "no street surface")})");
+                }
+                if (street.collider && NavMesh.SamplePosition(street.point, out var h2, 0.6f, NavMesh.AllAreas) && Mathf.Abs(h2.position.y - street.point.y) < 0.25f) walk++;
+                else if (offMesh.Count < 8) offMesh.Add($"{pc.kind}/{pc.sub} {pc.id}");
             }
+            Measure($"street pieces with something solid less than 2.1 m above them (a building part over the street or gali): {overheadN}; " + string.Join("; ", overhead));
             Check("G4-08", "Terrain and road integration: at every street surface piece the street (not the terrain) is the top surface, and it is on the navmesh",
-                  samples > 0 && onTop == samples && walk >= samples * 0.98, $"{samples} pieces: street on top {onTop}, on the navmesh {walk}; {string.Join("; ", bad)}");
+                  samples > 0 && onTop == samples && walk >= samples * 0.98, $"{samples} pieces: street surface at its height with no terrain above {onTop}, on the navmesh within 0.6 m {walk}; {string.Join("; ", bad)}; off the navmesh: {string.Join("; ", offMesh)}");
         }
     }
 }

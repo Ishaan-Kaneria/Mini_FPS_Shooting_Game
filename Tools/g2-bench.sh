@@ -39,7 +39,9 @@ preflight() {  # $1 = output folder, $2 = mode
   p="$(heat_pkg)"; s="$(heat_sen)"
   [ -n "$p" ] && [ "$p" -lt "$START_BELOW" ] || fail "CPU package ${p:-unknown} C (start below $START_BELOW)"
   [ "$s" -lt 68 ] || fail "board sensor $s C (start below 68)"
-  pgrep -f 'Editor/Unity|\.x86_64' >/dev/null && fail "Unity or another player is running"
+  # by process name, so this script (whose own command line names the player) never counts as a running player
+  pgrep -x Unity >/dev/null && fail "the Unity editor is running"
+  pgrep '\.x86_64$|^FPSKit' >/dev/null && fail "another player is running"
   load="$(cut -d' ' -f1 /proc/loadavg)"; awk -v l="$load" 'BEGIN{exit !(l < 2.0)}' || fail "load average $load (start below 2.0)"
   { echo "preflight OK $(date '+%F %T'): mains, $(heat_now), load $load, mode $2, $SECS s, start limit $START_BELOW C"; } | tee "$out/preflight.txt"
 }
@@ -52,7 +54,10 @@ run_one() {  # $1 = mode
     "$PLAYER" -screen-fullscreen 0 -screen-width 1280 -screen-height 720 -logFile "$out/player.log" \
     -fpskitBench -fpskitBenchScene "$m" -fpskitBenchSeconds "$SECS" -fpskitBenchOut "$out/bench.json" &
   ipid=$!
-  sleep 1; pid="$(pgrep -f -n "$(basename "$PLAYER")" || echo "$ipid")"
+  # the heat guard freezes the player itself: matched by process name (comm is cut to 15 characters; pgrep takes at most 15 with the ^), never a shell
+  pid=""; for i in 1 2 3 4 5; do sleep 1; pid="$(pgrep -n "^$(basename "$PLAYER" | cut -c1-14)" || true)"; [ -n "$pid" ] && break; done
+  if [ -z "$pid" ]; then echo "g2-bench: the player process did not appear: stopping" | tee -a "$out/preflight.txt"; kill "$ipid" 2>/dev/null; return 7; fi
+  echo "player pid $pid ($(cat /proc/$pid/comm))" >> "$out/preflight.txt"
   : > "$out/freezes.txt"; : > "$out/temps.txt"
   while kill -0 "$ipid" 2>/dev/null; do
     echo "$(date +%s) $(heat_pkg) $(heat_sen)" >> "$out/temps.txt"

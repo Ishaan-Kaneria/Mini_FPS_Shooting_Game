@@ -246,7 +246,9 @@ namespace FPSKit.EditorTools
                   $"refused {r7.publishRefused}: {r7.notes.FirstOrDefault(n => n.Contains("occupied"))}");
             // restore: m4 again (the victim back) -> its cell regenerates, the store is consistent again
             var r7b = WorldGen.Run(o4);
-            Check("7. restoring the slot regenerates only its cell and publishes again", r7b.ok && r7b.generated == 1, $"{r7b.generated} regenerated");
+            // G3b (2026-12-14): the slot's placement stages follow its massing in the same cell
+            Check("7. restoring the slot regenerates only its cell and publishes again", r7b.ok && r7b.generated >= 1 && r7b.regenerated.Select(k => k.Split('/')[1]).Distinct().Count() == 1,
+                  $"{r7b.generated} regenerated: {string.Join(", ", r7b.regenerated)}");
 
             // ---- 8. a missing frozen id makes validation fail (nothing is generated)
             var m8 = WorldGenMap.Clone(map);

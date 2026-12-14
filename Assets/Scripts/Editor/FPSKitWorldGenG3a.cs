@@ -538,16 +538,17 @@ namespace FPSKit.EditorTools
             try { r = WorldGen.Run(o2); } finally { WorldGenStreets.Use(map, src, null); }
             var regen = r.regenerated.Select(s => (stage: s.Split('/')[0], cell: s.Split('/')[1])).ToList();
             var regenCells = regen.Select(x => x.cell).ToHashSet();
-            bool onlyStreets = regen.All(x => StreetStages.Contains(x.stage));
+            // G3b (2026-12-14): the placement stages read the street output (door heights), so they follow the same cells
+            bool onlyStreets = regen.All(x => StreetStages.Contains(x.stage) || x.stage == "placements" || x.stage == "plinths");
             var tiles = cells.Where(c => regenCells.Contains(c.Name)).Select(c => c.Tile).ToHashSet();
             var sw = Stopwatch.StartNew();
             var rebuilt = BuildTiles(o2, cells, n2, src, ox, oz, tiles, OutRoot + "/incremental");
             double tileMs = sw.Elapsed.TotalMilliseconds;
             AssetDatabase.DeleteAsset(OutRoot + "/incremental");
-            Check("G3A-19", "Incremental rebuild: removing one gali regenerates only the street stages of the cells it touches, and only their tiles",
+            Check("G3A-19", "Incremental rebuild: removing one gali regenerates only the street stages (and the G3b placement stages that read them) of the cells it touches, and only their tiles",
                   r.ok && regen.Count > 0 && onlyStreets && regenCells.SetEquals(expect) && rebuilt.Count == tiles.Count && tiles.Count < 9,
                   $"gali {victim.key}: {regen.Count} cell stages ({string.Join(" ", regen.Select(x => x.stage + "/" + x.cell))}); expected cells {string.Join(" ", expect.OrderBy(x => x))}; " +
-                  $"{tiles.Count} of 9 tiles rebuilt in {tileMs:F0} ms; G2 stages regenerated: {regen.Count(x => !StreetStages.Contains(x.stage))}");
+                  $"{tiles.Count} of 9 tiles rebuilt in {tileMs:F0} ms; G2 stages regenerated: {regen.Count(x => G2Stages.Contains(x.stage))}");
             var back = WorldGen.Run(new WorldGen.Options { Store = new WorldGen.Store(root), Map = map, Frozen = frozen, Cells = cells, Workers = 2, Terrain = src, Log = s => { } });
             Check("G3A-19b", "Undoing the change regenerates the original output exactly", back.ok && back.outputHash == _rep.outputHash, $"{back.generated} regenerated; {Short(back.outputHash)}");
         }

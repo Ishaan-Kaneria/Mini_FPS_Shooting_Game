@@ -791,7 +791,7 @@ namespace FPSKit.EditorTools
 
         /// <summary>Terrain line of sight: the 8 m G2 surface inside the 3 x 3 tiles, M4's 32 m ground beyond them (as M4's
         /// own V27 check used), the 128 m basin outside the export window.</summary>
-        static bool Sight(WorldGenTerrain.Source src, double ox, double oz, double x0, double z0, double y0, double x1, double z1, double y1)
+        internal static bool Sight(WorldGenTerrain.Source src, double ox, double oz, double x0, double z0, double y0, double x1, double z1, double y1)
         {
             double Ground(double x, double z) => x >= ox && x <= ox + 768 && z >= oz && z <= oz + 768 ? src.HeightAt(x, z) : src.InBase(x, z) ? src.Base(x, z) : src.Basin(x, z);
             double len = Math.Sqrt(Sq(x1 - x0) + Sq(z1 - z0));
@@ -846,7 +846,7 @@ namespace FPSKit.EditorTools
             foreach (var r in src.D.roads) yield return (r.key, r.cls, 12, r.pts, bridges);
         }
 
-        static IEnumerable<(double x, double z, double dx, double dz)> Along(double[] pts, double every)
+        internal static IEnumerable<(double x, double z, double dx, double dz)> Along(double[] pts, double every)
         {
             for (int k = 0; k + 3 < pts.Length; k += 2)
             {

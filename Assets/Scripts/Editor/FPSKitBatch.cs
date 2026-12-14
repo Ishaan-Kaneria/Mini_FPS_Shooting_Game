@@ -621,6 +621,11 @@ namespace FPSKit.EditorTools
         /// added to copies of both G2 scenes; checks G3A-01..23 (FPSKitWorldGenG3a). Needs VerifyWorldGenG2 earlier in the same job.</summary>
         public static void VerifyWorldGenG3a() => Exit(FPSKitWorldGenG3a.Verify());
 
+        /// <summary>G3b placements (approved 2026-12-14): designs in their slots, WORLD-004 placeholders, plinths, edits and swaps,
+        /// Save v2 building state, visibility with buildings; builds WorldG3b_B_MeshChunks. Needs VerifyWorldGenG2 and
+        /// VerifyWorldGenG3a earlier in the same job. Report Build/WorldGen/g3b/g3b-report.json.</summary>
+        public static void VerifyWorldGenG3b() => Exit(FPSKitWorldGenG3b.Verify());
+
         /// <summary>Save v2 on isolated data (Temp/SaveV2Test): store, interrupted writes, migration, rollback, NPC-006,
         /// ITEM-004, IDENTITY-004. Never touches the real save. Report Build/SaveV2/save-v2-report.json.</summary>
         public static void VerifySaveV2() => Exit(FPSKitSaveV2Test.Verify());

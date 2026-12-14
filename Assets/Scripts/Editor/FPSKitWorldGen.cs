@@ -115,7 +115,8 @@ namespace FPSKit.EditorTools
 
         /// <summary>The stages, in dependency order (G2: the terrain replaces G1's flat ground; water added).</summary>
         public static IStage[] Stages => new IStage[] { new HeightStage(), new SurfaceStage(), new WaterStage(), new MassingStage(),
-                                                        new WorldGenStreets.StreetsStage(), new WorldGenStreets.StreetDecoStage() };   // G3a
+                                                        new WorldGenStreets.StreetsStage(), new WorldGenStreets.StreetDecoStage(),     // G3a
+                                                        new WorldGenPlacements.PlacementsStage(), new WorldGenPlacements.PlinthsStage() };   // G3b
 
         /// <summary>G2 terrain heights: 17 x 17 samples at 8 m from <see cref="WorldGenTerrain.Source.HeightAt"/> (the
         /// approved M4 ground, river channel, banks and ghats refined to 8 m). Each sample is a pure function of its

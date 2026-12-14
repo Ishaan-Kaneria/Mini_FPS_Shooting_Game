@@ -56,6 +56,9 @@ FLAGS=(-rlt --relative --partial --delete --backup "--backup-dir=$REMOTE_ROOT/Ba
 
 t0=$(date +%s)
 EXTRA=(); for f in UserSettings/Search.index; do [ -f "$f" ] && EXTRA+=("$f"); done   # explained below
+# G3b (2026-12-14): the design contracts read each approved type's layout.json (the plot); only those small files go,
+# never the rest of BuildingApproval/ (1.8 GB of Blender work). The list is the one designs.json names.
+while IFS= read -r f; do [ -f "$f" ] && EXTRA+=("$f"); done < <(python3 -c "import json;[print(t['layout']) for t in json.load(open('WorldPlan/layers/designs.json'))['types']]" 2>/dev/null)
 
 # ---- the guard: one dry run of exactly this transfer, read before anything is sent
 if [ "$PROTECT" = 1 ]; then

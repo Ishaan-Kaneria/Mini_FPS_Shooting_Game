@@ -260,3 +260,6 @@ Tools/Cloud/sync-protection.off
 /Assets/FPSKit_Generated/WorldG2.meta
 /Assets/FPSKit_Generated/WorldG3a/
 /Assets/FPSKit_Generated/WorldG3a.meta
+# G3b generated placements of the first neighbourhood (FPSKitWorldGenG3b; regenerable from WorldPlan/export)
+/Assets/FPSKit_Generated/WorldG3b/
+/Assets/FPSKit_Generated/WorldG3b.meta

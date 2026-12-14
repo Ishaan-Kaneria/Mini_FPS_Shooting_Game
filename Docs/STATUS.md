@@ -1,6 +1,6 @@
 # Development status
 
-Updated 2026-12-13 (G3a). Keep under about 60 lines; history goes in git and `DECISIONS.md`.
+Updated 2026-12-14 (G3b). Keep under about 60 lines; history goes in git and `DECISIONS.md`.
 
 ## Current milestone
 
@@ -40,8 +40,16 @@ Updated 2026-12-13 (G3a). Keep under about 60 lines; history goes in git and `DE
   SetPass A 33 / B 27; triangles A 92.8k / B 94.9k; allocated A 227 / B 218 MB, reserved 284 both. Peak package A 91 C,
   B 95 C: **the heat guard paused B once for 2.2 s** (181 frames cut, reported separately). Draw call and batch counters
   are unavailable in a non-development player. Recommendation B; his choice.
-- **Waiting on Ishaan:** his A/B choice; G3b start. Vehicle sizes
-  and street budgets stay provisional.
+- **B (mesh chunks) chosen for development 2026-12-14** (final after the Android test); A frozen at tag `terrain-a-frozen`.
+- **G3b done and verified on the Studio 2026-12-14; stopped before G4** (`G3B_REPORT.md`, job 20261214-071524-check: G1,
+  G2, G3a, G3b all pass): 1,042 slots placed by frozen id, 800 copies of 21 approved models, 217 WORLD-004 placeholders
+  (fence, door gaps, sign from rule data), Closed shop (25 slots) shown as "coming soon" until its model is exported;
+  plinths rechecked on B; edits/swaps incremental; building state via Save v2 by placement id (v1 still the reader).
+  G3b: 16/16, **2 held for him** (site ground past the plot; roof tanks above the height limits), 3 graphics pending.
+  Collision is **not** prebaked (Player Settings off): every mesh keeps its CPU copy. No optimisation: the 3 x 3 tiles
+  hold 29.7 M triangles and 344 k renderers with full models, so nothing is playable until the D pilot's method runs.
+- **Waiting on Ishaan:** G3B-H1/H2, collision prebake, the D pilot go-ahead. Vehicle sizes and street budgets stay
+  provisional.
 - `Assets/Scripts/Editor/FPSKitBuildingTypes.cs.meta` committed with the Studio's original GUID `47219b19…`, checked
   identical to the preserved Studio copy and unique (his instruction, 2026-12-13).
 - **For the Kesar building / inspection sessions:**
@@ -138,7 +146,7 @@ objects (merged meshes, instancing, time-sliced activation): `WORLD_ARCHITECTURE
 
 ## Next step
 
-The approved laptop benchmark (A then B, one run); his A/B choice; G3b (building placement) only on his go-ahead.
+His read of `G3B_REPORT.md` and the held items; G4 only on his go-ahead; the D Shop-House pilot (then his phone test).
 His play-test of the phone APK; the M1.5 lossy connection issue; the M1.25 pilot on his go-ahead (one heavy Unity
 job at a time).
 

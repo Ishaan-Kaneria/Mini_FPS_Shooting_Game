@@ -65,4 +65,10 @@ mono_crash*
 /Assets/FPSKit_Generated/WorldG3a.meta
 /Assets/FPSKit_Generated/WorldG3b/
 /Assets/FPSKit_Generated/WorldG3b.meta
+/Assets/FPSKit_Generated/WorldBuildings/
+/Assets/FPSKit_Generated/WorldBuildings.meta
+/Assets/FPSKit_Generated/DPilot/
+/Assets/FPSKit_Generated/DPilot.meta
+/Assets/FPSKit_Generated/WorldG4/
+/Assets/FPSKit_Generated/WorldG4.meta
 # PROTECTED-END

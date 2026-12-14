@@ -1,6 +1,6 @@
 # Development status
 
-Updated 2026-12-14 (G3b). Keep under about 60 lines; history goes in git and `DECISIONS.md`.
+Updated 2026-12-14 (G3b corrections; D pilot and G4 in progress). Keep under about 60 lines; history goes in git and `DECISIONS.md`.
 
 ## Current milestone
 
@@ -48,8 +48,13 @@ Updated 2026-12-14 (G3b). Keep under about 60 lines; history goes in git and `DE
   G3b: 16/16, **2 held for him** (site ground past the plot; roof tanks above the height limits), 3 graphics pending.
   Collision is **not** prebaked (Player Settings off): every mesh keeps its CPU copy. No optimisation: the 3 x 3 tiles
   hold 29.7 M triangles and 344 k renderers with full models, so nothing is playable until the D pilot's method runs.
-- **Waiting on Ishaan:** G3B-H1/H2, collision prebake, the D pilot go-ahead. Vehicle sizes and street budgets stay
-  provisional.
+- **G3b corrections done and verified 2026-12-14** (his final decisions; `G3B_REPORT.md` "Corrections stage"; chain job
+  20261214-083743-check: G1 31/0, G2 26/0, G3a 36/0, G3b 23/0): site ground cut at the plot per design, site slab under
+  bare yards, rooftop allowance (+2 m, coverage 25 % proposed, request in `rules/REQUESTS.md`), **collision prebake on**
+  (rollback in `optimisation/COLLISION_PREBAKE.md`), Patel Kirana standalone (no test-scene dependency), landmark visibility
+  from M4 observers: Qila seen from 10 of 73 neighbourhood public spaces, Spire 28 (his decision).
+- **In progress (authorised 2026-12-14):** D Shop-House pilot (`FPSKitDPilot`, then STOP for his phone test), G4
+  (`FPSKitWorldGenG4`: navmesh per tile, seams, entrances, vegetation), then the WORLD-009 prototype. Stop before FP1.
 - `Assets/Scripts/Editor/FPSKitBuildingTypes.cs.meta` committed with the Studio's original GUID `47219b19…`, checked
   identical to the preserved Studio copy and unique (his instruction, 2026-12-13).
 - **For the Kesar building / inspection sessions:**

@@ -1,0 +1,24 @@
+{
+  "_about": "Additions to the design contracts (WORLD-005) decided after the M4 freeze. designs.json and perf.json stay byte-identical to the frozen baseline; FPSKitWorldGenPlacements.LoadContracts reads this file on top of them. Every entry says who decided it and when.",
+  "model_sources": {
+    "_about": "Where a design's model and its parts (routes, hinges, picks) are looked up: the walkthrough manifest first, then the standalone type exports the building session made for designs that exist only inside a test scene.",
+    "files": ["Assets/FPSKit_Generated/Inspection/Source/manifest.json", "Assets/FPSKit_Generated/Inspection/Source/types_extra.json"]
+  },
+  "model_overrides": {
+    "_about": "Ishaan 2026-12-14 (G3b final decisions, item 4): the world never loads a test scene's dependencies. The Patel Kirana's manifest model kirana_proto is the walkthrough's test scene (297 neighbour buildings, the closed shop next door, test streets); the standalone export of the same approved design replaces it, and its parts come from that export.",
+    "list": [ { "design": "design.D.kirana-patel", "model": "D_home_patel_kirana", "parts_from": "D_home_patel_kirana" } ]
+  },
+  "site_ground": {
+    "_about": "Ishaan 2026-12-14 (G3B-H1): each design's exported ground is cut at its approved plot boundary when the world's building assets are prepared, once per design; the Blender sources and the exports stay as approved. Objects whose names start with these are site ground.",
+    "objects": ["COL_site_floor", "ST_Ground_Surfaces", "ST_tactile_strip"],
+    "cut_at": "plot"
+  },
+  "roof_fixtures": {
+    "_about": "Ishaan 2026-12-14 (G3B-H2): structural height limits stay; water tanks and stair head rooms may rise up to allowance_m above the structural limit over a limited share of the plot. max_coverage_pct is a proposal measured from the approved designs (G3B report), not yet approved. Total physical height (structure + fixtures) is used for collision, landmark visibility, overhead clearance and placement checks.",
+    "objects": ["water_tank", "mumty", "stair_head", "headroom"],
+    "allowance_m": 2.0,
+    "max_coverage_pct": 25,
+    "coverage_basis": "fixture footprint (union, 0.25 m raster) as a share of the plot area",
+    "status": "allowance approved 2026-12-14; coverage percentage proposed"
+  }
+}

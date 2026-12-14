@@ -626,6 +626,22 @@ namespace FPSKit.EditorTools
         /// VerifyWorldGenG3a earlier in the same job. Report Build/WorldGen/g3b/g3b-report.json.</summary>
         public static void VerifyWorldGenG3b() => Exit(FPSKitWorldGenG3b.Verify());
 
+        /// <summary>D Shop-House optimisation pilot (2026-12-14): optimised asset, test scene, CPU measurements, correctness.
+        /// Report Build/DPilot/d-pilot-report.json. No other building type is optimised (his stop rule).</summary>
+        public static void VerifyDPilot() => Exit(FPSKitDPilot.Verify());
+
+        /// <summary>G4 (2026-12-14): world collision, per-tile navmeshes and seam links, entrances, pedestrian routes, basic
+        /// vegetation, roads on terrain. Run VerifyWorldGenG2, VerifyWorldGenG3a and VerifyWorldGenG3b first in the same job.</summary>
+        public static void VerifyWorldGenG4() => Exit(FPSKitWorldGenG4.Verify());
+
+        /// <summary>The pilot scene as a Linux player with collision prebaking forced off or on for that build only (the project
+        /// setting is restored); -fpskitOut the folder. For the prebake comparison (his item 3).</summary>
+        public static void BuildDPilotLinuxPrebakeOff() => Exit(FPSKitDPilot.BuildLinux(ReadArg("-fpskitOut") ?? "Build/DPilot", "prebake-off", false));
+        public static void BuildDPilotLinuxPrebakeOn() => Exit(FPSKitDPilot.BuildLinux(ReadArg("-fpskitOut") ?? "Build/DPilot", "prebake-on", true));
+
+        /// <summary>The pilot APK for his spare phone (development build, own app id, debug-signed); never installed by any tool.</summary>
+        public static void BuildDPilotAndroid() => Exit(FPSKitDPilot.BuildAndroid(ReadArg("-fpskitOut") ?? "Build/DPilot"));
+
         /// <summary>Save v2 on isolated data (Temp/SaveV2Test): store, interrupted writes, migration, rollback, NPC-006,
         /// ITEM-004, IDENTITY-004. Never touches the real save. Report Build/SaveV2/save-v2-report.json.</summary>
         public static void VerifySaveV2() => Exit(FPSKitSaveV2Test.Verify());

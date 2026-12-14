@@ -5,7 +5,7 @@ Studio only, with no laptop runs. It stops here, before G4.
 
 ## Result
 
-`FPSKitBatch.VerifyWorldGenG3b`: **16 passed, 0 failed, 2 held for your decision, 3 pending (graphics)**. G1, G2 and G3a pass
+`FPSKitBatch.VerifyWorldGenG3b` (first run): **16 passed, 0 failed, 2 held for your decision, 3 pending (graphics)**; after the corrections stage below: **23 passed, 0 failed, 0 held**. G1, G2 and G3a pass
 in the same job. Job ids and the full numbers are in `Build/WorldGen/g3b/g3b-report.json` on the Studio and in the job logs
 under `Build/Cloud/<job>/logs/`.
 
@@ -54,21 +54,56 @@ What was built: two new generator stages and their check.
   96 k renderers. This is far beyond what a phone or the laptop can draw. Nothing should be played in this scene until the
   per-type optimisation the D pilot proves has run.
 
-## Held for your decision
+## Corrections stage (2026-12-14, his final decisions)
 
-1. **G3B-H1: site ground past the plot.** Each design's export includes its own site ground (`COL_site_floor`,
-   `ST_Ground_Surfaces`). It reaches past the back of the plot by 1 m (B, C, F, G and the bungalow's floor), 3 m (the D shops
-   and the station), 4 m (E) or 6 m (the bungalow's ground surface), at the site level, over the neighbour's land. It is
-   left as exported. The options:
-   - (a) Trim it to the plot in each type's export. This is a per-type change (WORLD-003) and touches the frozen designs.
-   - (b) Hide it in the world and let the terrain and the plinth carry the yard.
-2. **G3B-H2: roof tanks above the height limit.** Measured from the site level, water tanks reach 0.9 to 1.5 m above the
-   contracts' limits (B, C and F: 10.44 of 9.5 m; D: 13.74 of 12.5 m; G: 13.44 of 12.5 m; E: 14.04 of 12.5 m, where the stair
-   head room also reaches 12.60 m; the bungalow: 10.20 of 10 m). Kirana B has no tank and the station is under its limit.
-   Either the limit leaves out tanks and the stair head room, as building codes usually do, or the contracts' limits rise.
-   `designs.json` is unchanged.
+`VerifyWorldGenG3b` after the corrections: **23 passed, 0 failed, 0 held, 3 pending (graphics)** (Studio job
+20261214-083143-check; full chain in the G4 job). His decisions and how they were carried out:
 
-Also open: **prebaking collision** (above), and the **closed shop model**, which awaits export.
+1. **G3B-H1, site ground cut at the plot (G3B-13, G3B-17, G3B-18, G3B-19).** `WorldBuildings.PrepareAll` makes one prepared
+   world asset per design variant (`Assets/FPSKit_Generated/WorldBuildings/`, generated, git-ignored), from the inspection
+   export; the Blender sources and the exports are untouched. Site-ground meshes (`COL_site_floor`, `ST_Ground_Surfaces`,
+   `ST_tactile_strip`, listed in `WorldPlan/contracts/g3b_contracts.json`) are clipped to the plot polygon (Sutherland-Hodgman,
+   positions, normals, UVs and colours interpolated). The yard inside the plot is kept: 222 m2 per D shop, 599 m2 per
+   B house, 1,060 m2 for the C row-houses. Where an export has no ground at site level (B's car bays under the canopy,
+   1,116 and 1,133 lattice points; the bungalow's porch, 112; F's side passage, 34), the plinth stage now lays a **site slab**:
+   the whole plot, 3 cm below the site level, so it never doubles the model's own walking surface. In the world: 48,282 of
+   48,282 lattice points have ground at site level (none floating, none buried, no other copy's surface, no duplicated
+   surface), no hole 0.5 m outside any plot edge (2,692 points), and 1,197 of 1,197 entrances walkable (a step of at most
+   0.2 m). An entrance's outside height is now the real surface outside the door (a footway stands a 0.19 m kerb above the
+   walking graph's node), read from the street pieces' own height rules.
+2. **G3B-H2, rooftop fixture allowance (G3B-14).** Structural heights stay within every contract's limit (the largest:
+   D 12.15 of 12.5 m, E 12.45 of 12.5 m). Water tanks and stair head rooms may rise up to 2 m above it. Both heights are
+   recorded per design (structure / total): B and C 8.85 / 10.44 m, D 12.15 / 13.74 m, E 12.45 / 14.04 m, G 11.85 / 13.44 m,
+   bungalow 9.13 / 10.20 m, station 10.26 / 10.26 m. **Proposed coverage limit: 25 % of the plot**, measured as the fixture
+   footprint (union, 0.25 m raster). The measured shares are 4.9 % (B), 14.5 % (D), 21.8 % (C row-houses, four tanks) and
+   at most 21.8 % anywhere. Total height is what collision, landmark visibility and placement checks use. The allowance and
+   the percentage are in `WorldPlan/contracts/g3b_contracts.json` (the frozen `designs.json` is unchanged); the percentage
+   is a proposal for your approval, and a request to add it to WORLD-005's parameters is in `Docs/rules/REQUESTS.md`.
+3. **Collision prebaking is on** (`bakeCollisionMeshes: 1`). Rollback and the comparison: `Docs/optimisation/COLLISION_PREBAKE.md`
+   and the D pilot report. CPU mesh copies are kept everywhere for now (G3B-12: 18,067 mesh colliders, 1,139 with a CPU
+   copy); none is discarded until every system that reads them is checked.
+4. **Test-scene dependencies (G3B-15).** The Patel Kirana is its standalone export (`D_home_patel_kirana`, from
+   `types_extra.json`), applied by a model override in the contracts supplement. Its 297 test-scene neighbours (`NB_`), the
+   adjacent closed shop and the test street are not in any prepared asset: 0 `NB_` objects, and 0 of 1,711 asset dependencies
+   lead to the prototype scene's files. Context outside the plot (street grilles, tactile strips, gates on the street) is left
+   out in preparation and listed per design. The closed shop now has its own model (`D_ShopHouse_closed_a`).
+5. **Landmark visibility with the buildings as built (G3B-10).** From M4's own observer points only
+   (`WorldPlan/export/m4_observers.json`: 1,527 major-road points every 250 m within 7 km, 48 ring-road points, 73
+   neighbourhood public spaces), physical obstruction only (atmosphere is separate, WORLD-009):
+
+   | | terrain only | earlier estimate (blocks at height limit) | buildings as built (total height) |
+   |---|---|---|---|
+   | Kesar Qila, all 1,648 | 1,360 (82.5 %) | 1,250 (75.8 %) | 1,257 (76.3 %) |
+   | Qila, major roads / ring / public spaces | 1,259 / 29 / 72 | | 1,218 / 29 / **10 of 73** |
+   | Vara Spire, all 1,648 | 1,396 (84.7 %) | 1,318 (80.0 %) | 1,327 (80.5 %) |
+   | Spire, major roads / ring / public spaces | 1,293 / 30 / 73 | | 1,269 / 30 / **28 of 73** |
+
+   By district (built / terrain / observers): the neighbourhood's district, bazaar-ghats, sees the Qila from 21 / 118 / 118 and
+   the Spire from 49 / 118 / 118; hill-society sees the Spire from 6 / 6 / 22 (terrain). Every other district is unchanged by
+   the buildings (only the first neighbourhood is built). **Decision for you:** inside the built neighbourhood the
+   four-storey frontages hide the Qila from most public spaces (14 %) and the Spire from 38 %, below M4's skyline aim of
+   60 % of public spaces. Options: accept it inside dense bazaars; open sight lines at chosen chowks (a layout change); or
+   raise the landmarks. The layout and the landmark heights are unchanged until you decide.
 
 ## Pending (needs graphics or a device)
 
@@ -86,5 +121,5 @@ Also open: **prebaking collision** (above), and the **closed shop model**, which
 
 ## Next
 
-Stop before G4. The D Shop-House pilot (optimisation, then your phone test) is the natural next step, because the cost
-numbers above show placement without optimisation cannot ship.
+G4 (collision, navigation, vegetation) and the D Shop-House pilot, both authorised 2026-12-14: `Docs/G4_REPORT.md` and
+`Docs/D_PILOT_REPORT.md`.

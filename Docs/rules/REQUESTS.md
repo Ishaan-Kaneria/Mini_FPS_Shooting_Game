@@ -6,7 +6,17 @@ The keeper moves handled entries to the bottom with the outcome.
 
 ## Open
 
-None.
+- 2026-12-14, G3b/D-pilot/G4 session, **WORLD-005** (design contracts): add the rooftop fixture allowance Ishaan
+  approved on 2026-12-14 ("G3b final decisions", item 2) as parameters.
+  - Approved by him: water tanks and stair head rooms may rise up to 2 m above the structural height limit, over a
+    limited part of the roof. Contracts record both the structural and the total physical height, and total height is
+    used for collision, landmark visibility, overhead clearance and placement checks.
+  - Proposed, awaiting his approval: `roof_fixture_max_coverage_pct = 25`, measured as the fixture footprint (union,
+    0.25 m raster) as a share of the plot. The largest measured share in the approved designs is 21.8 % (C row-houses).
+  - Parameters to add: `roof_fixture_allowance_m = 2.0`, `roof_fixture_max_coverage_pct = 25` (proposed).
+  - Meanwhile the values live in `WorldPlan/contracts/g3b_contracts.json` (the frozen `designs.json` is unchanged),
+    and G3B-14 checks them.
+  - Affects: `FPSKitWorldGenPlacements` (contracts supplement), `FPSKitWorldGenG3b` G3B-14, landmark visibility (G3B-10).
 
 ## Handled
 

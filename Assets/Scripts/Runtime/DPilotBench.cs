@@ -1,0 +1,159 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using UnityEngine;
+
+/// <summary>
+/// The D Shop-House pilot's test environment driver (his brief 2026-12-14, item 7). The scene holds one bazaar arrangement
+/// several times over, one root per configuration (A original, B optimised, later C-E with atmospheric visibility). Each
+/// configuration flies the same camera routes (exterior walk, interior visit, distance stops for LOD transitions) at a
+/// fixed step, capped at 30 fps (his rule), and records frame times plus the render counters the player provides
+/// (development builds: draw calls, batches, SetPass, triangles, vertices) and memory, into one JSON file in
+/// persistentDataPath (or -fpskitPilotOut). On a phone it starts by itself when the app opens and shows one line when done.
+/// Headless (-batchmode -nographics, the Studio): -fpskitPilotHeadless measures scene load time, memory and collision
+/// correctness (fixed down-rays onto known surfaces) without rendering. No laptop or phone run happens without his approval.
+/// </summary>
+public sealed class DPilotBench : MonoBehaviour
+{
+    [Serializable] public class Config { public string name; public GameObject root; public float visibilityM = -1f; }
+    [Serializable] public class Route { public string name; public Vector3[] points = new Vector3[0]; public float speedMps = 1.4f; }
+
+    [Header("Configurations and routes")]
+    [Tooltip("One root per configuration; only one is active while it is measured.")]
+    public List<Config> configs = new List<Config>();
+    [Tooltip("Camera routes flown identically for every configuration.")]
+    public List<Route> routes = new List<Route>();
+    [Tooltip("Down-ray probes (world points above known surfaces) for the collision correctness check.")]
+    public Vector3[] probes = new Vector3[0];
+    [Tooltip("Expected surface height under each probe (metres).")]
+    public float[] probeExpectY = new float[0];
+    [Header("Run")]
+    [Tooltip("Frame-rate cap while measuring (his rule: 30 by default, never above 60).")]
+    public int cap = 30;
+    [Tooltip("Seconds of settling after a configuration is switched on, not measured.")]
+    public float settleS = 2f;
+    [Tooltip("Camera height above each route point is already included in the points.")]
+    public float eyeM = 1.6f;
+
+    [Serializable] class Stat { public string counter; public bool available; public double mean; public long p50, p95, max; }
+    [Serializable] class RouteResult { public string config, route; public int frames; public double msMean, msP50, msP95, msP99, msMax; public List<Stat> render = new List<Stat>(); public long allocMB, reservedMB; }
+    [Serializable] class Probe { public int index; public bool hit; public double y, expect; }
+    [Serializable] class Report
+    {
+        public string utc, device, gpu, os, mode; public int memoryMB, cap; public bool development;
+        public double sceneLoadMs; public long allocMB, reservedMB, monoMB;
+        public List<RouteResult> results = new List<RouteResult>(); public List<Probe> probes = new List<Probe>(); public int probesOk;
+    }
+
+    static readonly string[] Counters = { "Draw Calls Count", "Batches Count", "SetPass Calls Count", "Triangles Count", "Vertices Count" };
+    public static double SceneLoadMs = -1;   // set by the loader when it can measure the load
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetStatics() => SceneLoadMs = -1;
+
+    string _out; Report _rep; bool _done; string _line = "";
+
+    static string Arg(string[] a, string k) { int i = Array.IndexOf(a, k); return i >= 0 && i + 1 < a.Length ? a[i + 1] : null; }
+
+    IEnumerator Start()
+    {
+        var args = Environment.GetCommandLineArgs();
+        _out = Arg(args, "-fpskitPilotOut") ?? Path.Combine(Application.persistentDataPath, "d-pilot-bench.json");
+        bool headless = args.Contains("-fpskitPilotHeadless") || Application.isBatchMode;
+        _rep = new Report
+        {
+            utc = DateTime.UtcNow.ToString("o"), device = SystemInfo.deviceModel, gpu = SystemInfo.graphicsDeviceName, os = SystemInfo.operatingSystem,
+            memoryMB = SystemInfo.systemMemorySize, cap = Mathf.Clamp(cap, 1, 60), development = Debug.isDebugBuild, mode = headless ? "headless (CPU only, nothing rendered)" : "rendered",
+            sceneLoadMs = SceneLoadMs >= 0 ? SceneLoadMs : Time.realtimeSinceStartupAsDouble * 1000.0,   // process start to the scene's first Start
+        };
+        QualitySettings.vSyncCount = 0;
+        Application.targetFrameRate = _rep.cap;
+        foreach (var c in configs) if (c.root) c.root.SetActive(false);
+        yield return null;
+        // collision correctness: the same probes in every configuration (colliders do not change with the optimisation)
+        foreach (var c in configs.Take(2))
+        {
+            if (!c.root) continue;
+            c.root.SetActive(true); Physics.SyncTransforms();
+            for (int i = 0; i < probes.Length; i++)
+            {
+                bool hit = Physics.Raycast(probes[i], Vector3.down, out var h, 20f);
+                var p = new Probe { index = i, hit = hit, y = hit ? h.point.y : double.NaN, expect = i < probeExpectY.Length ? probeExpectY[i] : double.NaN };
+                _rep.probes.Add(p);
+                if (hit && Math.Abs(p.y - p.expect) < 0.05) _rep.probesOk++;
+            }
+            c.root.SetActive(false);
+        }
+        Mem();
+        if (!headless)
+        {
+            var cam = Camera.main;
+            foreach (var c in configs)
+            {
+                if (!c.root) continue;
+                c.root.SetActive(true);
+                float t0 = Time.unscaledTime; while (Time.unscaledTime - t0 < settleS) yield return null;
+                foreach (var r in routes) { _line = $"{c.name}: {r.name}"; yield return Fly(c, r, cam); }
+                c.root.SetActive(false);
+            }
+        }
+        Mem();
+        Directory.CreateDirectory(Path.GetDirectoryName(_out));
+        File.WriteAllText(_out, JsonUtility.ToJson(_rep, true));
+        _done = true; _line = "Pilot measurement finished. Results saved.";
+        Debug.Log("[DPilotBench] wrote " + _out);
+        if (headless) Application.Quit(0);
+    }
+
+    void Mem()
+    {
+        _rep.allocMB = UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong() >> 20;
+        _rep.reservedMB = UnityEngine.Profiling.Profiler.GetTotalReservedMemoryLong() >> 20;
+        _rep.monoMB = UnityEngine.Profiling.Profiler.GetMonoUsedSizeLong() >> 20;
+    }
+
+    IEnumerator Fly(Config c, Route r, Camera cam)
+    {
+        var rec = Counters.Select(n => Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, n)).ToArray();
+        var samples = Counters.Select(_ => new List<long>()).ToArray();
+        var ms = new List<double>();
+        float len = 0; for (int i = 1; i < r.points.Length; i++) len += Vector3.Distance(r.points[i - 1], r.points[i]);
+        float dur = Mathf.Max(1f, len / Mathf.Max(0.1f, r.speedMps)), t = 0;
+        while (t <= dur)
+        {
+            float d = t / dur * len; int k = 1; float acc = 0;
+            while (k < r.points.Length - 1 && acc + Vector3.Distance(r.points[k - 1], r.points[k]) < d) { acc += Vector3.Distance(r.points[k - 1], r.points[k]); k++; }
+            var a = r.points[Mathf.Max(0, k - 1)]; var b = r.points[Mathf.Min(k, r.points.Length - 1)];
+            float seg = Mathf.Max(0.001f, Vector3.Distance(a, b));
+            var pos = Vector3.Lerp(a, b, Mathf.Clamp01((d - acc) / seg));
+            if (cam) { cam.transform.position = pos; var dir = b - a; dir.y = 0; if (dir.sqrMagnitude > 1e-4f) cam.transform.rotation = Quaternion.LookRotation(dir); }
+            yield return null;
+            ms.Add(Time.unscaledDeltaTime * 1000.0);
+            for (int i = 0; i < rec.Length; i++) if (rec[i].Valid) samples[i].Add(rec[i].LastValue);
+            t += Time.unscaledDeltaTime;
+        }
+        var res = new RouteResult { config = c.name, route = r.name, frames = ms.Count };
+        if (ms.Count > 0)
+        {
+            var s = ms.OrderBy(x => x).ToList();
+            res.msMean = s.Average(); res.msP50 = s[s.Count / 2]; res.msP95 = s[(int)(s.Count * 0.95)]; res.msP99 = s[Math.Min(s.Count - 1, (int)(s.Count * 0.99))]; res.msMax = s[s.Count - 1];
+        }
+        for (int i = 0; i < rec.Length; i++)
+        {
+            var l = samples[i].OrderBy(x => x).ToList();
+            res.render.Add(new Stat { counter = Counters[i], available = rec[i].Valid && l.Count > 0, mean = l.Count > 0 ? l.Average() : 0, p50 = l.Count > 0 ? l[l.Count / 2] : 0, p95 = l.Count > 0 ? l[(int)(l.Count * 0.95)] : 0, max = l.Count > 0 ? l[l.Count - 1] : 0 });
+            rec[i].Dispose();
+        }
+        res.allocMB = UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong() >> 20; res.reservedMB = UnityEngine.Profiling.Profiler.GetTotalReservedMemoryLong() >> 20;
+        _rep.results.Add(res);
+    }
+
+    void OnGUI()
+    {
+        if (string.IsNullOrEmpty(_line)) return;
+        var st = new GUIStyle(GUI.skin.label) { fontSize = Mathf.Max(18, Screen.height / 30), alignment = TextAnchor.LowerCenter };
+        GUI.Label(new Rect(0, Screen.height * 0.85f, Screen.width, Screen.height * 0.12f), _done ? _line : "Measuring - please wait", st);
+    }
+}

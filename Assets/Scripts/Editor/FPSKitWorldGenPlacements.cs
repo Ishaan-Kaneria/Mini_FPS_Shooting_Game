@@ -22,7 +22,7 @@ namespace FPSKit.EditorTools
     /// </summary>
     public static class WorldGenPlacements
     {
-        public const double LevelRangeM = 0.3, PlinthRangeM = 1.0, MaxRiserM = 0.18, TreadM = 0.3, StepWidthM = 1.4, SkirtBelowM = 0.15;
+        public const double LevelRangeM = 0.3, PlinthRangeM = 1.0, MaxRiserM = 0.18, TreadM = 0.3, StepWidthM = 1.4, SkirtBelowM = 0.15, SlabBelowM = 0.03;
 
         // ================================================================== contracts (WORLD-005)
 
@@ -38,6 +38,12 @@ namespace FPSKit.EditorTools
         [Serializable] class PickDoc { public string @object; }
         [Serializable] class BuildingDoc { public string key, fbx, title; public List<RouteDoc> routes; public List<HingeDoc> hinges; public List<PickDoc> picks; }
         [Serializable] class ManifestDoc { public List<BuildingDoc> buildings; }
+        [Serializable] public class OverrideDoc { public string design, model, parts_from; }
+        [Serializable] public class OverridesDoc { public List<OverrideDoc> list; }
+        [Serializable] public class SourcesDoc { public List<string> files; }
+        [Serializable] public class SiteGroundDoc { public List<string> objects; public string cut_at; }
+        [Serializable] public class RoofDoc { public List<string> objects; public float allowance_m, max_coverage_pct; public string coverage_basis, status; }
+        [Serializable] public class SupplementDoc { public SourcesDoc model_sources; public OverridesDoc model_overrides; public SiteGroundDoc site_ground; public RoofDoc roof_fixtures; }
 #pragma warning restore 0649
 
         [Serializable]
@@ -60,6 +66,7 @@ namespace FPSKit.EditorTools
             public string ManifestPath, Hash;
             /// <summary>Designs approved in designs.json whose model is not in the inspection export (shown as WORLD-004 placeholders).</summary>
             public readonly List<string> ModelPending = new List<string>();
+            public SupplementDoc Supplement;
             public readonly List<string> Problems = new List<string>();
         }
 
@@ -72,6 +79,8 @@ namespace FPSKit.EditorTools
 
         static string Root => WorldGenMap.ProjectRoot;
         public static string DesignsPath => Path.Combine(Root, "WorldPlan", "layers", "designs.json");
+        /// <summary>Contract additions after the M4 freeze (his decisions 2026-12-14); designs.json itself stays frozen.</summary>
+        public static string SupplementPath => Path.Combine(Root, "WorldPlan", "contracts", "g3b_contracts.json");
 
         public static Contracts LoadContracts()
         {
@@ -83,15 +92,30 @@ namespace FPSKit.EditorTools
                 cs.ManifestPath = Path.Combine(Root, doc.manifest);
                 var man = File.Exists(cs.ManifestPath) ? JsonUtility.FromJson<ManifestDoc>(File.ReadAllText(cs.ManifestPath)) : null;
                 if (man == null) cs.Problems.Add($"inspection manifest missing ({doc.manifest}): contracts have no entrances or parts from the models");
-                var mb = man?.buildings.Where(b => b != null && !string.IsNullOrEmpty(b.key)).GroupBy(b => b.key).ToDictionary(g => g.Key, g => g.First()) ?? new Dictionary<string, BuildingDoc>();
-                var all = new WorldGen.Bytes().S(File.ReadAllText(DesignsPath));
+                var sup = File.Exists(SupplementPath) ? JsonUtility.FromJson<SupplementDoc>(File.ReadAllText(SupplementPath)) : null;
+                if (sup == null) cs.Problems.Add($"contract supplement missing ({SupplementPath})");
+                cs.Supplement = sup;
+                var docs = new List<BuildingDoc>();
+                if (man != null) docs.AddRange(man.buildings);
+                foreach (var f in sup?.model_sources?.files ?? new List<string>())
+                {
+                    string fp = Path.Combine(Root, f);
+                    if (Path.GetFullPath(fp) == Path.GetFullPath(cs.ManifestPath)) continue;
+                    if (!File.Exists(fp)) { cs.Problems.Add($"model source missing: {f}"); continue; }
+                    docs.AddRange(JsonUtility.FromJson<ManifestDoc>(File.ReadAllText(fp)).buildings);
+                }
+                var mb = docs.Where(b => b != null && !string.IsNullOrEmpty(b.key)).GroupBy(b => b.key).ToDictionary(g => g.Key, g => g.First());
+                var ovr = (sup?.model_overrides?.list ?? new List<OverrideDoc>()).ToDictionary(o => o.design);
+                var all = new WorldGen.Bytes().S(File.ReadAllText(DesignsPath)).S(sup != null ? File.ReadAllText(SupplementPath) : "");
                 foreach (var t in doc.types)
                 {
                     string lp = Path.Combine(Root, t.layout);
                     var plot = File.Exists(lp) ? JsonUtility.FromJson<LayoutDoc>(File.ReadAllText(lp)).plot : null;
                     if (plot == null || plot.Length != 4) { cs.Problems.Add($"{t.key}: layout {t.layout} has no plot"); continue; }
-                    foreach (var v in t.variants)
+                    foreach (var v0 in t.variants)
                     {
+                        var v = v0;
+                        if (ovr.TryGetValue(v0.key, out var ov)) v = new VariantDoc { key = v0.key, name = v0.name, manifest = ov.model, parts_from = ov.parts_from };
                         mb.TryGetValue(v.manifest, out var b);
                         BuildingDoc parts = null;
                         if (!string.IsNullOrEmpty(v.parts_from)) mb.TryGetValue(v.parts_from, out parts);
@@ -216,6 +240,18 @@ namespace FPSKit.EditorTools
                 e.walkY = walk.TryGetValue(e.id, out var y) ? y : n.TerrainTri(e.x, e.z);
                 p.entrances.Add(e);
             }
+            // the walking surface a door meets is the real one just outside it (a footway stands a kerb above the graph's node)
+            foreach (var e in p.entrances)
+            {
+                double ox = e.x - p.ayX * 0.5, oz = e.z - p.ayZ * 0.5;
+                var at = new V2(ox, oz);
+                foreach (var pc in n.Pieces)
+                {
+                    if (pc.kind == "deco" || ox < pc.x0 || ox > pc.x1 || oz < pc.z0 || oz > pc.z1 || !WorldGenStreets.Inside(pc.poly, at)) continue;
+                    double sy = (pc.rule.drape ? n.TerrainTri(ox, oz) : 0) + pc.rule.Eval(at);
+                    if (sy > e.walkY && sy - e.walkY < 0.5) e.walkY = sy;
+                }
+            }
             if (!string.IsNullOrEmpty(s.design) && cs.ByDesign.TryGetValue(s.design, out var c))
             {
                 p.model = c.model; p.fbx = c.fbx; p.contractHash = ContractHash(c);
@@ -280,7 +316,7 @@ namespace FPSKit.EditorTools
         public sealed class PlacementsStage : WorldGen.IStage
         {
             public string Id => "placements";
-            public int Version => 2;
+            public int Version => 3;
             public string[] Upstream => new[] { "height", "streets" };
             public byte[] Inputs(WorldGen.Context ctx, WorldGen.Cell c)
             {
@@ -311,7 +347,7 @@ namespace FPSKit.EditorTools
         public sealed class PlinthsStage : WorldGen.IStage
         {
             public string Id => "plinths";
-            public int Version => 2;
+            public int Version => 3;
             public string[] Upstream => new[] { "placements" };
             public byte[] Inputs(WorldGen.Context ctx, WorldGen.Cell c) => new WorldGen.Bytes().S("plinths v1").Done();
             public byte[] Generate(WorldGen.Context ctx, WorldGen.Cell c, Func<string, byte[]> up)
@@ -326,6 +362,7 @@ namespace FPSKit.EditorTools
                     else
                     {
                         if (p.skirtM > 0.03) Skirt(p, v, col, t);
+                        Slab(p, v, col, t);
                         foreach (var e in p.entrances) if (e.risers > 1) Steps(p, e, v, col, t);
                     }
                     if (t.Count > first) el.Add(new WorldGen.MeshBytes.Element { id = p.id, key = p.key, kind = p.placeholder || p.modelPending ? "placeholder" : "plinth", firstIndex = first, indexCount = t.Count - first });
@@ -380,6 +417,17 @@ namespace FPSKit.EditorTools
                 for (int i = 0; i < n; i++) { v.Add(new Vector3((float)poly[2 * i], y0, (float)poly[2 * i + 1])); col.Add(wall); }
                 for (int i = 1; i < n - 1; i++) t.AddRange(ccw ? new[] { r0, r0 + i, r0 + i + 1 } : new[] { r0, r0 + i + 1, r0 + i });
             }
+        }
+
+        /// <summary>The site slab: the whole plot at the site level less 3 cm, under the model's own ground (hidden there, and
+        /// 3 cm apart so it never doubles a walking surface); where an export has no ground at site level (a car bay or porch
+        /// under a canopy) it is the ground. Upward faces only.</summary>
+        static void Slab(Placement p, List<Vector3> v, List<Color32> col, List<int> t)
+        {
+            int n = p.poly.Length / 2, s0 = v.Count; double area = 0;
+            for (int i = 0; i < n; i++) { int k = (i + 1) % n; area += p.poly[2 * i] * p.poly[2 * k + 1] - p.poly[2 * k] * p.poly[2 * i + 1]; }
+            for (int i = 0; i < n; i++) { v.Add(new Vector3((float)p.poly[2 * i], (float)(p.baseY - SlabBelowM), (float)p.poly[2 * i + 1])); col.Add(SkirtCol); }
+            for (int i = 1; i < n - 1; i++) t.AddRange(area > 0 ? new[] { s0, s0 + i + 1, s0 + i } : new[] { s0, s0 + i, s0 + i + 1 });
         }
 
         static void Skirt(Placement p, List<Vector3> v, List<Color32> col, List<int> t) =>

@@ -1,0 +1,647 @@
+#if UNITY_EDITOR
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using UnityEditor;
+using UnityEditor.Build;
+using UnityEditor.Build.Reporting;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Rendering;
+using Debug = UnityEngine.Debug;
+using P = FPSKit.EditorTools.WorldGenPlacements;
+
+namespace FPSKit.EditorTools
+{
+    /// <summary>
+    /// The D Shop-House optimisation pilot (approved 2026-12-13, started 2026-12-14; ASSET_OPTIMIZATION.md "Buildings"): the only
+    /// building type optimised until Ishaan has tested the pilot on his phone. From the prepared world asset of one D variant
+    /// (chai-a) it makes, beside the original and never overwriting it:
+    /// <list type="bullet">
+    /// <item>LOD0 Low-phone: the exterior merged by material (budget perf.json low_tier.lod0_exterior), the interior merged
+    /// separately (budget interior_max) and drawn only near an entrance (<see cref="BuildingInteriorGate"/>);</item>
+    /// <item>LOD1 (shell and window/door cards), LOD2 (massing, street-side window cards) and a stand-in, made once for the
+    /// D type and shared by every copy (one vertex-colour material, instancing on);</item>
+    /// <item>untouched: every door, shutter, storage part, shelf slot and pickup (by name and contract part), every collider,
+    /// so Save v2 ids and the entrance contract stay as they are.</item>
+    /// </list>
+    /// Then a test scene (a bazaar of copies, original and optimised, with routes), measurements on the Studio's CPU
+    /// (geometry, memory, colliders, route estimates), and builds: Linux players with collision prebaking off and on
+    /// (build time, size, headless load time, memory, collision probes) and the Android pilot APK (development build).
+    /// Output: <c>Assets/FPSKit_Generated/DPilot/</c> (git-ignored) and <c>Build/DPilot/</c>.
+    /// </summary>
+    public static class FPSKitDPilot
+    {
+        public const string Folder = "Assets/FPSKit_Generated/DPilot";
+        public const string Design = "design.D.chai-a";
+        public static string ScenePath => Folder + "/DPilot.unity";
+        static string ReportDir => Path.Combine(WorldGenMap.ProjectRoot, "Build", "DPilot");
+        static readonly string[] Interactive = { "HINGE_", "ROLL_", "TSEAT_", "TLID_", "Door_", "Gate_", "Shutter_", "PICK_", "KIOSK_", "SIGN_", "GARMENT_", "PEG_", "LINESLOT_", "tseat_", "tlid_", "SHELF_" };
+        static readonly string[] ShellWords = { "_Exterior_Walls", "_Parapets", "_Sunshade", "Foundation", "_Roof", "RF_Roof", "Plinth" };
+        /// <summary>Structure and openings: never replaced by a box (a boxed wall would close the windows and the shop front).</summary>
+        static readonly string[] StructureWords = { "Walls", "Wall_", "Stair", "Nosing", "Floor", "Slab", "Roof", "Parapet", "Column", "Beam", "Window", "Door", "Frame", "Sunshade", "Plinth", "Foundation", "Ceiling", "Railing", "Facade", "Shutter", "Glass" };
+        /// <summary>Parts seen from outside: the building's shell and openings, the roof (RF_) and the street side (ST_).</summary>
+        static readonly string[] OutsideWords = { "_Exterior_Walls", "_Parapets", "_Sunshade", "Foundation", "Plinth", "Facade", "Window", "Railing", "_Roof" };
+        static readonly string[] OpeningWords = { "Window", "window", "Door", "Shutter", "Gate", "Grille", "WIN_", "Glass", "glass" };
+
+        // ================================================================== report
+
+        [Serializable] public class Rep { public string name; public int renderers, gameObjects, materials, triangles, meshes, colliders, boxColliders, meshColliders, meshColliderTris; public long meshBytes, textureBytes; }
+        [Serializable] public class Result { public string id, name, status, detail; public bool pass; }
+        [Serializable] public class Report
+        {
+            public string utc, design;
+            public int passed, failed;
+            public List<Result> results = new List<Result>();
+            public List<Rep> representations = new List<Rep>();
+            public List<string> measurements = new List<string>(), compromises = new List<string>(), notes = new List<string>();
+        }
+        static Report _rep;
+        static void Check(string id, string name, bool pass, string detail = "")
+        {
+            _rep.results.Add(new Result { id = id, name = name, pass = pass, status = pass ? "PASS" : "FAIL", detail = detail });
+            if (pass) _rep.passed++; else _rep.failed++;
+            Debug.Log($"[DPilot] {(pass ? "PASS" : "FAIL")} {id} {name}" + (string.IsNullOrEmpty(detail) ? "" : $" ({detail})"));
+        }
+        static void Measure(string s) { _rep.measurements.Add(s); Debug.Log("[DPilot] measured: " + s); }
+        static void Compromise(string s) { _rep.compromises.Add(s); Debug.Log("[DPilot] compromise: " + s); }
+
+        // perf.json targets (read, never typed here)
+        [Serializable] class PerfDoc { public LodDoc lod; public LowDoc low_tier; }
+        [Serializable] class LodDoc { public float[] bands_m; public float interior_load_radius_m; }
+        [Serializable] class LowDoc { public int interior_max; }
+        static (int lod1, int lod2, int lod0ext, int interior, float[] bands, float interiorR) Targets()
+        {
+            var txt = File.ReadAllText(Path.Combine(WorldGenMap.ProjectRoot, "WorldPlan", "layers", "perf.json"));
+            var d = JsonUtility.FromJson<PerfDoc>(txt);
+            int Num(string key, int idx)
+            {
+                int k = txt.IndexOf("\"" + key + "\"", StringComparison.Ordinal); if (k < 0) return -1;
+                int a = txt.IndexOf(':', k) + 1; var tail = txt.Substring(a).TrimStart();
+                if (tail.StartsWith("[")) { var arr = tail.Substring(1, tail.IndexOf(']') - 1).Split(','); return int.Parse(arr[idx].Trim()); }
+                return int.Parse(new string(tail.TakeWhile(char.IsDigit).ToArray()));
+            }
+            int lod0 = Num("design.D_ShopHouse", 0);   // first occurrence: lod_targets [LOD1, LOD2]
+            int lod2 = Num("design.D_ShopHouse", 1);
+            int ext = txt.IndexOf("\"lod0_exterior\"", StringComparison.Ordinal);
+            int k2 = txt.IndexOf("\"design.D_ShopHouse\"", ext, StringComparison.Ordinal);
+            int a2 = txt.IndexOf(':', k2) + 1; int e0 = int.Parse(new string(txt.Substring(a2).TrimStart().TakeWhile(char.IsDigit).ToArray()));
+            return (lod0, lod2, e0, d.low_tier.interior_max, d.lod.bands_m, d.lod.interior_load_radius_m);
+        }
+
+        // ================================================================== entry points
+
+        public static int Verify()
+        {
+            _rep = new Report { utc = DateTime.UtcNow.ToString("o"), design = Design };
+            try { Run(); }
+            catch (Exception e) { Check("DP-RUN", "pilot ran to the end", false, e.ToString()); }
+            Directory.CreateDirectory(ReportDir);
+            File.WriteAllText(Path.Combine(ReportDir, "d-pilot-report.json"), JsonUtility.ToJson(_rep, true));
+            Debug.Log($"[DPilot] {_rep.passed} passed, {_rep.failed} failed");
+            return _rep.failed == 0 ? 0 : 1;
+        }
+
+        static void Run()
+        {
+            var t = Targets();
+            Measure($"targets from perf.json: LOD0 Low exterior {t.lod0ext}, interior {t.interior}, LOD1 {t.lod1}, LOD2 {t.lod2}, stand-in ~60 (his brief), bands {string.Join("/", t.bands)} m, interior radius {t.interiorR} m");
+            var cs = P.LoadContracts();
+            var c = cs.ByDesign[Design];
+            var preps = WorldBuildings.PrepareAll(cs).ToDictionary(x => x.design);
+            var orig = AssetDatabase.LoadAssetAtPath<GameObject>(preps[Design].prefab);
+            AssetDatabase.DeleteAsset(Folder);
+            Directory.CreateDirectory(Path.Combine(WorldGenMap.ProjectRoot, Folder));
+            AssetDatabase.Refresh();
+            Inventory(orig);
+            var opt = Optimise(orig, c, t);
+            var sceneInfo = BuildScene(orig, opt, c);
+            Measures(orig, opt, sceneInfo);
+            Correctness(orig, opt, c);
+        }
+
+        // ================================================================== inventory
+
+        static string Cls(Transform t, Bounds shell)
+        {
+            for (var q = t; q != null; q = q.parent) if (Interactive.Any(p => q.name.StartsWith(p))) return "interactive";
+            if (t.name.StartsWith("COL_")) return "collider";
+            var r = t.GetComponent<Renderer>(); if (!r) return "none";
+            string n = t.name;
+            if (n.StartsWith("RF_") || n.StartsWith("ST_") || OutsideWords.Any(w => n.Contains(w))) return "exterior";
+            var b = r.bounds;   // anything else wholly outside the shell (a yard or street-side object) is exterior too
+            bool outside = b.max.x < shell.min.x + 0.05f || b.min.x > shell.max.x - 0.05f || b.max.z < shell.min.z + 0.05f || b.min.z > shell.max.z - 0.05f || b.min.y > shell.max.y - 0.3f;
+            return outside ? "exterior" : "interior";
+        }
+
+        static Bounds Shell(GameObject go)
+        {
+            var walls = go.GetComponentsInChildren<MeshRenderer>(true).Where(r => r.name.Contains("_Exterior_Walls")).ToList();
+            if (walls.Count == 0) walls = go.GetComponentsInChildren<MeshRenderer>(true).ToList();
+            var b = walls[0].bounds; foreach (var r in walls) b.Encapsulate(r.bounds); return b;
+        }
+
+        static int Tris(Mesh m) { if (!m) return 0; long n = 0; for (int s = 0; s < m.subMeshCount; s++) n += m.GetIndexCount(s) / 3; return (int)n; }
+
+        static void Inventory(GameObject orig)
+        {
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(orig);
+            var shell = Shell(go);
+            var groups = go.GetComponentsInChildren<MeshRenderer>(true).GroupBy(r => Cls(r.transform, shell))
+                           .ToDictionary(g => g.Key, g => (n: g.Count(), tris: g.Sum(r => Tris(r.GetComponent<MeshFilter>()?.sharedMesh))));
+            Measure($"inventory of {Design}: shell {shell.size.x:F1} x {shell.size.z:F1} m, {shell.size.y:F1} m high; " + string.Join(", ", groups.Select(kv => $"{kv.Key} {kv.Value.n} renderers / {kv.Value.tris} tris")));
+            var heavy = go.GetComponentsInChildren<MeshRenderer>(true).Select(r => (r, tris: Tris(r.GetComponent<MeshFilter>()?.sharedMesh))).OrderByDescending(x => x.tris).Take(25);
+            Measure("heaviest renderers: " + string.Join(", ", heavy.Select(x => $"{x.r.name} [{Cls(x.r.transform, shell)}] {x.tris}")));
+            UnityEngine.Object.DestroyImmediate(go);
+        }
+
+        // ================================================================== the optimised asset
+
+        class Built { public GameObject prefab; public int lod0Ext, interior, interactive, lod1, lod2, standin; public int boxedExt, boxedInt; public List<string> boxedNames = new List<string>(); }
+
+        /// <summary>A mesh made of the given renderers, one sub-mesh per material, in the root's space.</summary>
+        static (Mesh mesh, Material[] mats) Merge(Transform root, IEnumerable<MeshRenderer> rs, string name)
+        {
+            var byMat = new Dictionary<Material, (List<Vector3> v, List<Vector3> n, List<Vector2> uv, List<Color> c, List<int> t)>();
+            var order = new List<Material>();
+            var w2r = root.worldToLocalMatrix;
+            foreach (var r in rs)
+            {
+                var mf = r.GetComponent<MeshFilter>(); var m = mf ? mf.sharedMesh : null; if (!m) continue;
+                var l2r = w2r * r.transform.localToWorldMatrix;
+                var pos = m.vertices; var nor = m.normals; var uv = m.uv; var col = m.colors;
+                var mats = r.sharedMaterials;
+                for (int s = 0; s < m.subMeshCount; s++)
+                {
+                    var mat = mats.Length > 0 ? mats[Math.Min(s, mats.Length - 1)] : null; if (!mat) continue;
+                    if (!byMat.TryGetValue(mat, out var e)) { e = (new List<Vector3>(), new List<Vector3>(), new List<Vector2>(), new List<Color>(), new List<int>()); byMat[mat] = e; order.Add(mat); }
+                    var map = new Dictionary<int, int>();
+                    foreach (int i in m.GetTriangles(s))
+                    {
+                        if (!map.TryGetValue(i, out int j))
+                        {
+                            j = e.v.Count; map[i] = j;
+                            e.v.Add(l2r.MultiplyPoint3x4(pos[i])); e.n.Add(nor.Length == pos.Length ? l2r.MultiplyVector(nor[i]).normalized : Vector3.up);
+                            e.uv.Add(uv.Length == pos.Length ? uv[i] : Vector2.zero); e.c.Add(col.Length == pos.Length ? col[i] : Color.white);
+                        }
+                        e.t.Add(j);
+                    }
+                }
+            }
+            var mesh = new Mesh { name = name, indexFormat = IndexFormat.UInt32 };
+            var V = new List<Vector3>(); var N = new List<Vector3>(); var UV = new List<Vector2>(); var C = new List<Color>();
+            var subs = new List<List<int>>();
+            foreach (var mat in order)
+            {
+                var e = byMat[mat]; int b0 = V.Count;
+                V.AddRange(e.v); N.AddRange(e.n); UV.AddRange(e.uv); C.AddRange(e.c);
+                subs.Add(e.t.Select(i => i + b0).ToList());
+            }
+            if (V.Count < 65000) mesh.indexFormat = IndexFormat.UInt16;
+            mesh.SetVertices(V); mesh.SetNormals(N); mesh.SetUVs(0, UV); mesh.SetColors(C);
+            mesh.subMeshCount = subs.Count; for (int s = 0; s < subs.Count; s++) mesh.SetTriangles(subs[s], s);
+            mesh.RecalculateBounds();
+            return (mesh, order.ToArray());
+        }
+
+        static Color MatColour(Material m)
+        {
+            if (!m) return Color.gray;
+            var c = m.HasProperty("_BaseColor") ? m.GetColor("_BaseColor") : m.HasProperty("_Color") ? m.GetColor("_Color") : Color.gray;
+            bool textured = m.HasProperty("_BaseMap") && m.GetTexture("_BaseMap");
+            if (textured && c.r > 0.95f && c.g > 0.95f && c.b > 0.95f) c = new Color(0.72f, 0.66f, 0.58f);   // a white-tinted texture: plaster average (no GPU to read it here)
+            c.a = 1; return c;
+        }
+
+        /// <summary>Boxes (five faces, no bottom) in the root's space, coloured per vertex: the massing language of LOD1/LOD2/stand-in.</summary>
+        class VC
+        {
+            public List<Vector3> v = new List<Vector3>(); public List<Color> c = new List<Color>(); public List<Vector3> n = new List<Vector3>(); public List<int> t = new List<int>();
+            public int Tris => t.Count / 3;
+            public void Quad(Vector3 a, Vector3 b, Vector3 cc, Vector3 d, Color col)
+            {
+                int s = v.Count; var nn = Vector3.Cross(b - a, d - a).normalized;
+                v.AddRange(new[] { a, b, cc, d }); for (int k = 0; k < 4; k++) { c.Add(col); n.Add(nn); }
+                t.AddRange(new[] { s, s + 2, s + 1, s, s + 3, s + 2 });
+            }
+            public void Box(Bounds b, Color col, bool bottom = false)
+            {
+                Vector3 lo = b.min, hi = b.max;
+                Vector3 p000 = lo, p100 = new Vector3(hi.x, lo.y, lo.z), p110 = new Vector3(hi.x, hi.y, lo.z), p010 = new Vector3(lo.x, hi.y, lo.z);
+                Vector3 p001 = new Vector3(lo.x, lo.y, hi.z), p101 = new Vector3(hi.x, lo.y, hi.z), p111 = hi, p011 = new Vector3(lo.x, hi.y, hi.z);
+                var roof = col * 0.85f; roof.a = 1;
+                Quad(p000, p010, p110, p100, col); Quad(p101, p111, p011, p001, col); Quad(p001, p011, p010, p000, col); Quad(p100, p110, p111, p101, col);
+                Quad(p010, p011, p111, p110, roof);
+                if (bottom) Quad(p000, p100, p101, p001, col);
+            }
+            public Mesh ToMesh(string name)
+            {
+                var m = new Mesh { name = name }; m.SetVertices(v); m.SetColors(c); m.SetNormals(n); m.SetTriangles(t, 0); m.RecalculateBounds(); return m;
+            }
+        }
+
+        /// <summary>A flat card on the shell face nearest the opening, 2 cm proud: a window or door read at a distance.</summary>
+        static void Card(VC vc, Bounds o, Bounds shell, Color col)
+        {
+            float dxMin = Mathf.Abs(o.center.x - shell.min.x), dxMax = Mathf.Abs(o.center.x - shell.max.x), dzMin = Mathf.Abs(o.center.z - shell.min.z), dzMax = Mathf.Abs(o.center.z - shell.max.z);
+            float best = Mathf.Min(Mathf.Min(dxMin, dxMax), Mathf.Min(dzMin, dzMax));
+            float y0 = o.min.y, y1 = o.max.y; const float e = 0.02f;
+            if (best == dzMin) { float z = shell.min.z - e; vc.Quad(new Vector3(o.max.x, y0, z), new Vector3(o.max.x, y1, z), new Vector3(o.min.x, y1, z), new Vector3(o.min.x, y0, z), col); }
+            else if (best == dzMax) { float z = shell.max.z + e; vc.Quad(new Vector3(o.min.x, y0, z), new Vector3(o.min.x, y1, z), new Vector3(o.max.x, y1, z), new Vector3(o.max.x, y0, z), col); }
+            else if (best == dxMin) { float x = shell.min.x - e; vc.Quad(new Vector3(x, y0, o.min.z), new Vector3(x, y1, o.min.z), new Vector3(x, y1, o.max.z), new Vector3(x, y0, o.max.z), col); }
+            else { float x = shell.max.x + e; vc.Quad(new Vector3(x, y0, o.max.z), new Vector3(x, y1, o.max.z), new Vector3(x, y1, o.min.z), new Vector3(x, y0, o.min.z), col); }
+        }
+
+        static Bounds LocalBounds(Transform root, Renderer r)
+        {
+            var lb = r.localBounds; var w2r = root.worldToLocalMatrix * r.transform.localToWorldMatrix;
+            var b = new Bounds(w2r.MultiplyPoint3x4(lb.center), Vector3.zero);
+            for (int k = 0; k < 8; k++) b.Encapsulate(w2r.MultiplyPoint3x4(lb.center + Vector3.Scale(lb.extents, new Vector3((k & 1) == 0 ? -1 : 1, (k & 2) == 0 ? -1 : 1, (k & 4) == 0 ? -1 : 1))));
+            return b;
+        }
+
+        /// <summary>Fits a set of renderers into a triangle budget: the heaviest are replaced by their boxes (12 tris) until the
+        /// total fits. Returns the renderers kept as they are and the boxes made. Every replacement is a listed compromise.</summary>
+        static (List<MeshRenderer> keep, VC boxes, int boxed) FitBudget(Transform root, List<MeshRenderer> rs, int budget, List<string> names)
+        {
+            int total = rs.Sum(r => Tris(r.GetComponent<MeshFilter>()?.sharedMesh));
+            var keep = new List<MeshRenderer>(rs); var vc = new VC(); int boxed = 0;
+            foreach (var r in rs.Where(r => !StructureWords.Any(w => r.name.Contains(w))).OrderByDescending(r => Tris(r.GetComponent<MeshFilter>()?.sharedMesh)))
+            {
+                if (total + vc.Tris <= budget) break;
+                int tr = Tris(r.GetComponent<MeshFilter>()?.sharedMesh); if (tr <= 24) break;
+                keep.Remove(r); total -= tr; vc.Box(LocalBounds(root, r), MatColour(r.sharedMaterial)); boxed++;
+                if (names.Count < 40) names.Add($"{r.name} ({tr} tris)");
+            }
+            return (keep, vc, boxed);
+        }
+
+        static Built Optimise(GameObject orig, P.Contract c, (int lod1, int lod2, int lod0ext, int interior, float[] bands, float interiorR) tg)
+        {
+            var b = new Built();
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(orig);
+            PrefabUtility.UnpackPrefabInstance(go, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+            go.name = Design + " (optimised)";
+            var root = go.transform; var shellW = Shell(go);
+            var shell = new Bounds(root.InverseTransformPoint(shellW.center), shellW.size);
+            var parts = new HashSet<string>(c.doors.Concat(c.storage).Concat(c.shelves));
+            var all = go.GetComponentsInChildren<MeshRenderer>(true).ToList();
+            bool IsPart(Transform t) { for (var q = t; q != null && q != root; q = q.parent) if (parts.Contains(q.name)) return true; return false; }
+            var inter = all.Where(r => Cls(r.transform, shellW) == "interactive" || IsPart(r.transform)).ToList();
+            var ext = all.Except(inter).Where(r => Cls(r.transform, shellW) == "exterior").ToList();
+            var intr = all.Except(inter).Where(r => Cls(r.transform, shellW) == "interior").ToList();
+            b.interactive = inter.Sum(r => Tris(r.GetComponent<MeshFilter>()?.sharedMesh));
+            string dir = Folder + "/assets"; Directory.CreateDirectory(Path.Combine(WorldGenMap.ProjectRoot, dir));
+            var vcMat = FPSKitWorldGenG2.VertexColourMaterial("WorldG2VertexColour");
+            var shared = new Material(vcMat) { name = "DPilot_SharedVertexColour", enableInstancing = true };
+            AssetDatabase.CreateAsset(shared, dir + "/DPilot_SharedVertexColour.mat");
+
+            // LOD0 Low-phone: exterior and interior merged by material, heaviest parts boxed to the budget
+            var budgetExt = Math.Max(0, tg.lod0ext);
+            var fe = FitBudget(root, ext, budgetExt, b.boxedNames); b.boxedExt = fe.boxed;
+            var (em, emats) = Merge(root, fe.keep, "D_lod0_exterior");
+            var exterior = Child(root, "LOD0_exterior", em, emats, dir);
+            GameObject exteriorBoxes = fe.boxes.Tris > 0 ? Child(root, "LOD0_exterior_boxes", fe.boxes.ToMesh("D_lod0_exterior_boxes"), new[] { shared }, dir) : null;
+            b.lod0Ext = Tris(em) + fe.boxes.Tris;
+            if (b.lod0Ext > budgetExt) Compromise($"LOD0 exterior {b.lod0Ext} triangles stays above the {budgetExt} Low budget: what is left is structure and openings, which are never boxed");
+            var fi = FitBudget(root, intr, tg.interior, b.boxedNames); b.boxedInt = fi.boxed;
+            var (im, imats) = Merge(root, fi.keep, "D_lod0_interior");
+            var interior = Child(root, "LOD0_interior", im, imats, dir);
+            GameObject interiorBoxes = fi.boxes.Tris > 0 ? Child(root, "LOD0_interior_boxes", fi.boxes.ToMesh("D_lod0_interior_boxes"), new[] { shared }, dir) : null;
+            b.interior = Tris(im) + fi.boxes.Tris;
+            if (b.interior > tg.interior) Compromise($"interior {b.interior} triangles stays above the {tg.interior} budget: what is left is structure, which is never boxed");
+            foreach (var r in ext.Concat(intr)) { var mf = r.GetComponent<MeshFilter>(); UnityEngine.Object.DestroyImmediate(r); if (mf) UnityEngine.Object.DestroyImmediate(mf); }
+
+            // LOD1: the shell's own parts (walls, parapets, sunshades, roof, plinth) as boxes, openings as cards, fixtures as boxes
+            var lod1 = new VC(); var lod2 = new VC(); var stand = new VC();
+            var shellParts = orig.GetComponentsInChildren<MeshRenderer>(true).Where(r => ShellWords.Any(w => r.name.Contains(w))).ToList();
+            var origRoot = orig.transform;
+            var wallCol = shellParts.Where(r => r.name.Contains("_Exterior_Walls")).Select(r => MatColour(r.sharedMaterial)).DefaultIfEmpty(new Color(0.75f, 0.68f, 0.58f)).First();
+            foreach (var r in shellParts) lod1.Box(LocalBounds(origRoot, r), MatColour(r.sharedMaterial));
+            var openings = orig.GetComponentsInChildren<MeshRenderer>(true).Where(r => OpeningWords.Any(w => r.name.Contains(w))).Select(r => LocalBounds(origRoot, r))
+                               .Where(o => o.size.y > 0.5f && o.max.y > shell.min.y).ToList();
+            // merge overlapping openings (frame, leaf and glass of one window) into one card each
+            var merged = new List<Bounds>();
+            foreach (var o in openings.OrderBy(o => o.center.y).ThenBy(o => o.center.x))
+            {
+                int k = merged.FindIndex(m => m.Intersects(o));
+                if (k >= 0) { var m = merged[k]; m.Encapsulate(o); merged[k] = m; } else merged.Add(o);
+            }
+            var glass = new Color(0.16f, 0.18f, 0.2f); var shutter = new Color(0.42f, 0.4f, 0.37f);
+            foreach (var o in merged) Card(lod1, o, shell, o.min.y < shell.min.y + 0.8f ? shutter : glass);
+            var fixtures = orig.GetComponentsInChildren<MeshRenderer>(true).Where(r => r.name.ToLowerInvariant().Contains("tank") || r.name.ToLowerInvariant().Contains("mumty")).Select(r => (LocalBounds(origRoot, r), MatColour(r.sharedMaterial))).ToList();
+            foreach (var (fb, fc) in fixtures) lod1.Box(fb, fc);
+            if (lod1.Tris > tg.lod1) Compromise($"LOD1 is {lod1.Tris} triangles against the {tg.lod1} target (shell parts {shellParts.Count}, openings {merged.Count})");
+
+            // LOD2: the shell as one block per storey band, street-side openings as cards, fixtures as boxes
+            lod2.Box(shell, wallCol);
+            foreach (var o in merged.Where(o => Mathf.Abs(o.center.z - shell.min.z) < 0.6f || Mathf.Abs(o.center.z - shell.max.z) < 0.6f)) Card(lod2, o, shell, o.min.y < shell.min.y + 0.8f ? shutter : glass);
+            foreach (var (fb, fc) in fixtures) lod2.Box(fb, fc);
+            int dropped = 0;
+            while (lod2.Tris > tg.lod2 && lod2.t.Count > 30) { lod2.t.RemoveRange(lod2.t.Count - 6, 6); dropped++; }
+            if (dropped > 0) Compromise($"LOD2: {dropped} window cards left out to stay within {tg.lod2} triangles");
+
+            // stand-in: the shell block and the fixtures
+            stand.Box(shell, wallCol);
+            foreach (var (fb, fc) in fixtures.Take(4)) stand.Box(fb, fc);
+            b.lod1 = lod1.Tris; b.lod2 = lod2.Tris; b.standin = stand.Tris;
+            var l1 = Child(root, "LOD1", lod1.ToMesh("D_type_lod1"), new[] { shared }, dir);
+            var l2 = Child(root, "LOD2", lod2.ToMesh("D_type_lod2"), new[] { shared }, dir);
+            var l3 = Child(root, "LOD3_standin", stand.ToMesh("D_type_standin"), new[] { shared }, dir);
+            foreach (var x in new[] { l1, l2, l3 }) x.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
+
+            // LODGroup: LOD0 = Low exterior + interior + interactive; then LOD1, LOD2, stand-in; distances in metres
+            var lod0 = new List<Renderer> { exterior.GetComponent<Renderer>(), interior.GetComponent<Renderer>() };
+            if (exteriorBoxes) lod0.Add(exteriorBoxes.GetComponent<Renderer>()); if (interiorBoxes) lod0.Add(interiorBoxes.GetComponent<Renderer>());
+            lod0.AddRange(go.GetComponentsInChildren<MeshRenderer>(true).Where(r => inter.Contains(r)));
+            var g = go.AddComponent<LODGroup>();
+            g.SetLODs(new[] { new LOD(0.5f, lod0.ToArray()), new LOD(0.1f, new Renderer[] { l1.GetComponent<Renderer>() }), new LOD(0.04f, new Renderer[] { l2.GetComponent<Renderer>() }), new LOD(0.01f, new Renderer[] { l3.GetComponent<Renderer>() }) });
+            g.fadeMode = LODFadeMode.CrossFade; g.animateCrossFading = true;
+            g.RecalculateBounds();
+            var ld = go.AddComponent<BuildingLodDistances>();
+            ld.lod0M = tg.bands[0]; ld.lod1M = tg.bands[1]; ld.lod2M = tg.bands[2];
+            // interior: drawn only near an entrance
+            var gate = go.AddComponent<BuildingInteriorGate>();
+            gate.radiusM = tg.interiorR;
+            gate.entrances = Enumerable.Range(0, c.entrances.Count / 2).Select(k => new Vector3(-(float)c.entrances[2 * k], 0.5f, -(float)c.entrances[2 * k + 1])).ToArray();
+            gate.interior = new[] { interior.GetComponent<Renderer>() }.Concat(interiorBoxes ? new[] { interiorBoxes.GetComponent<Renderer>() } : new Renderer[0])
+                            .Concat(go.GetComponentsInChildren<MeshRenderer>(true).Where(r => inter.Contains(r) && Cls(r.transform, shellW) != "exterior" && r.bounds.max.y < shellW.max.y - 0.2f && r.bounds.min.x > shellW.min.x + 0.5f && r.bounds.max.x < shellW.max.x - 0.5f && r.bounds.min.z > shellW.min.z + 0.5f && r.bounds.max.z < shellW.max.z - 0.5f)).ToArray();
+            // empty leaves left by the merge (no component, no child, not a named part) are removed: fewer GameObjects
+            int removed = 0;
+            for (bool again = true; again;)
+            {
+                again = false;
+                foreach (var t in go.GetComponentsInChildren<Transform>(true).Where(t => t != root && t.childCount == 0 && t.GetComponents<Component>().Length == 1 && !parts.Contains(t.name) && !Interactive.Any(p => t.name.StartsWith(p))).ToList())
+                { UnityEngine.Object.DestroyImmediate(t.gameObject); removed++; again = true; }
+            }
+            Measure($"optimised {Design}: LOD0 exterior {b.lod0Ext} tris ({b.boxedExt} parts boxed), interior {b.interior} tris ({b.boxedInt} boxed), interactive (kept) {b.interactive} tris; LOD1 {b.lod1}, LOD2 {b.lod2}, stand-in {b.standin}; empty objects removed {removed}; interior gate {gate.interior.Length} renderers, {gate.entrances.Length} entrances");
+            if (b.boxedNames.Count > 0) Compromise("parts drawn as boxes on Low to meet the budgets: " + string.Join(", ", b.boxedNames));
+            Compromise("LOD1/LOD2/stand-in colours come from material base colours; textured materials are given a plaster average (no GPU on the Studio to bake a facade texture)");
+            b.prefab = PrefabUtility.SaveAsPrefabAsset(go, Folder + "/D_chai_a_optimised.prefab");
+            UnityEngine.Object.DestroyImmediate(go);
+            _built = b;
+            return b;
+        }
+        static Built _built;
+
+        static GameObject Child(Transform root, string name, Mesh m, Material[] mats, string dir)
+        {
+            AssetDatabase.CreateAsset(m, $"{dir}/{m.name}.asset");
+            var o = new GameObject(name); o.transform.SetParent(root, false); o.isStatic = true;
+            o.AddComponent<MeshFilter>().sharedMesh = m; o.AddComponent<MeshRenderer>().sharedMaterials = mats;
+            return o;
+        }
+
+        // ================================================================== the test environment
+
+        class SceneInfo { public GameObject origRoot, optRoot; public DPilotBench bench; public List<Vector3> fronts = new List<Vector3>(); }
+
+        /// <summary>A bazaar: two facing rows of D copies across a 12 m street, original and optimised in the same places
+        /// (one root each), routes along the street, into one shop and out to the LOD distances.</summary>
+        static SceneInfo BuildScene(GameObject orig, Built opt, P.Contract c)
+        {
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
+            var si = new SceneInfo();
+            const int perRow = 10; const float street = 12f;
+            float w = (float)c.width, depth = (float)c.depth;
+            var ground = GameObject.CreatePrimitive(PrimitiveType.Plane); ground.name = "ground"; ground.transform.localScale = new Vector3(80, 1, 80); ground.isStatic = true;
+            ground.transform.position = new Vector3(0, -0.01f, 0);
+            si.origRoot = new GameObject("A original"); si.optRoot = new GameObject("B optimised");
+            for (int side = 0; side < 2; side++)
+                for (int i = 0; i < perRow; i++)
+                {
+                    float x = (i - perRow / 2f + 0.5f) * w;
+                    float z = side == 0 ? street / 2 : -street / 2;
+                    // the design's front faces the street: model -z is away from the street (G3B-11b), so yaw 0 puts the plot at +z
+                    var rot = Quaternion.Euler(0, side == 0 ? 180f : 0f, 0);
+                    var pos = new Vector3(x, 0, z);
+                    foreach (var (root, src) in new[] { (si.origRoot, orig), (si.optRoot, opt.prefab) })
+                    {
+                        var g = (GameObject)PrefabUtility.InstantiatePrefab(src, scene);
+                        g.transform.SetParent(root.transform, false); g.transform.SetPositionAndRotation(pos, rot);
+                    }
+                    if (side == 0) si.fronts.Add(pos);
+                }
+            var cam = Camera.main; cam.farClipPlane = 1000f; cam.fieldOfView = 60f;
+            var bench = new GameObject("DPilotBench").AddComponent<DPilotBench>();
+            bench.configs.Add(new DPilotBench.Config { name = "A original", root = si.origRoot });
+            bench.configs.Add(new DPilotBench.Config { name = "B optimised", root = si.optRoot });
+            float half = perRow * w / 2 + 10;
+            bench.routes.Add(new DPilotBench.Route { name = "street walk", speedMps = 1.4f, points = new[] { new Vector3(-half, 1.6f, 0), new Vector3(half, 1.6f, 0), new Vector3(half, 1.6f, -1), new Vector3(-half, 1.6f, -1) } });
+            // into one shop through its first entrance (the contract's), to the back of the shop and out again
+            var shop = si.fronts[perRow / 2];
+            var e = new Vector3(shop.x + (float)c.entrances[0], 1.6f, shop.z);
+            bench.routes.Add(new DPilotBench.Route { name = "into a shop", speedMps = 1.0f, points = new[] { new Vector3(e.x, 1.6f, 0), e, e + new Vector3(0, 0, 6f), e, new Vector3(e.x, 1.6f, 0) } });
+            // the LOD bands: back away down the street axis to 400 m and return
+            bench.routes.Add(new DPilotBench.Route { name = "distance 0-400 m", speedMps = 8f, points = new[] { new Vector3(half, 1.6f, 0), new Vector3(half + 400, 1.6f, 0), new Vector3(half, 1.6f, 0) } });
+            // probes: the shop floor behind the entrance, the yard, the street
+            bench.probes = new[] { e + new Vector3(0, 3f, 1.5f), new Vector3(shop.x, 3f, shop.z + depth - 1.5f), new Vector3(0, 3f, 0) };
+            bench.probeExpectY = new[] { 0f, 0f, 0f };
+            si.bench = bench;
+            si.origRoot.SetActive(true); si.optRoot.SetActive(true);
+            EditorSceneManager.SaveScene(scene, ScenePath);
+            return si;
+        }
+
+        // ================================================================== measurements (CPU, the Studio)
+
+        static Rep Count(string name, GameObject root)
+        {
+            var rep = new Rep { name = name };
+            var rs = root.GetComponentsInChildren<MeshRenderer>(true);
+            var lodGroups = root.GetComponentsInChildren<LODGroup>(true);
+            var lod0Only = new HashSet<Renderer>(lodGroups.SelectMany(g => g.GetLODs().Skip(1).SelectMany(l => l.renderers)));
+            rep.renderers = rs.Length; rep.gameObjects = root.GetComponentsInChildren<Transform>(true).Length;
+            var mats = rs.SelectMany(r => r.sharedMaterials).Where(m => m).Distinct().ToList(); rep.materials = mats.Count;
+            var meshes = rs.Select(r => r.GetComponent<MeshFilter>()?.sharedMesh).Where(m => m).Distinct().ToList(); rep.meshes = meshes.Count;
+            rep.triangles = rs.Where(r => !lod0Only.Contains(r)).Sum(r => Tris(r.GetComponent<MeshFilter>()?.sharedMesh));
+            rep.meshBytes = meshes.Sum(m => UnityEngine.Profiling.Profiler.GetRuntimeMemorySizeLong(m));
+            var tex = mats.SelectMany(m => m.GetTexturePropertyNameIDs().Select(id => m.GetTexture(id))).Where(t => t).Distinct().ToList();
+            rep.textureBytes = tex.Sum(t => UnityEngine.Profiling.Profiler.GetRuntimeMemorySizeLong(t));
+            var cols = root.GetComponentsInChildren<Collider>(true);
+            rep.colliders = cols.Length; rep.boxColliders = cols.Count(x => x is BoxCollider);
+            var mc = cols.OfType<MeshCollider>().ToList(); rep.meshColliders = mc.Count; rep.meshColliderTris = mc.Sum(x => Tris(x.sharedMesh));
+            return rep;
+        }
+
+        /// <summary>Visible triangles and draw estimate (one per sub-mesh, before batching) at points along the routes, from the
+        /// camera's frustum and each copy's LOD band by distance: a theoretical estimate, not a GPU measurement.</summary>
+        static (long tris, int draws, int renderers) Estimate(GameObject root, Vector3 eye, Vector3 fwd, bool lod)
+        {
+            var cam = Camera.main; cam.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(fwd));
+            var planes = GeometryUtility.CalculateFrustumPlanes(cam);
+            long tris = 0; int draws = 0, rn = 0;
+            foreach (Transform copy in root.transform)
+            {
+                var g = copy.GetComponent<LODGroup>();
+                IEnumerable<Renderer> rs;
+                if (g && lod)
+                {
+                    var ld = copy.GetComponent<BuildingLodDistances>();
+                    float d = Vector3.Distance(eye, g.transform.TransformPoint(g.localReferencePoint));
+                    var lods = g.GetLODs();
+                    int k = d <= ld.lod0M ? 0 : d <= ld.lod1M ? 1 : d <= ld.lod2M ? 2 : d <= ld.cullM ? 3 : -1;
+                    if (k < 0) continue;
+                    rs = lods[Math.Min(k, lods.Length - 1)].renderers;
+                    var gate = copy.GetComponent<BuildingInteriorGate>();
+                    if (k == 0 && gate)
+                    {
+                        float best = gate.entrances.Select(e => Vector3.Distance(copy.TransformPoint(e), eye)).DefaultIfEmpty(1e9f).Min();
+                        if (best > gate.radiusM) rs = rs.Except(gate.interior);
+                    }
+                }
+                else rs = copy.GetComponentsInChildren<Renderer>(true);
+                foreach (var r in rs)
+                {
+                    if (!r || !GeometryUtility.TestPlanesAABB(planes, r.bounds)) continue;
+                    var m = r.GetComponent<MeshFilter>()?.sharedMesh; if (!m) continue;
+                    rn++; draws += m.subMeshCount; tris += Tris(m);
+                }
+            }
+            return (tris, draws, rn);
+        }
+
+        static void Measures(GameObject orig, Built opt, SceneInfo si)
+        {
+            var o1 = (GameObject)PrefabUtility.InstantiatePrefab(orig); var p1 = (GameObject)PrefabUtility.InstantiatePrefab(opt.prefab);
+            var a = Count("original (one copy)", o1); var b = Count("optimised (one copy, LOD0 counted)", p1);
+            _rep.representations.Add(a); _rep.representations.Add(b);
+            string Pct(double x, double y) => y > 0 ? $"{(x - y) / y * 100:+0;-0} %" : "n/a";
+            Measure($"one copy, original -> optimised: renderers {a.renderers} -> {b.renderers} ({Pct(b.renderers, a.renderers)}), GameObjects {a.gameObjects} -> {b.gameObjects} ({Pct(b.gameObjects, a.gameObjects)}), " +
+                    $"materials {a.materials} -> {b.materials}, LOD0 triangles {a.triangles} -> {b.triangles} ({Pct(b.triangles, a.triangles)}), meshes {a.meshes} -> {b.meshes}, " +
+                    $"mesh memory {a.meshBytes / 1024} -> {b.meshBytes / 1024} KB (the original's meshes live in the FBX), texture memory {a.textureBytes >> 20} -> {b.textureBytes >> 20} MB (editor sizes), " +
+                    $"colliders {a.colliders} ({a.boxColliders} box, {a.meshColliders} mesh, {a.meshColliderTris} tris) -> {b.colliders}");
+            Measure($"per-type LOD chain (shared by every D copy): LOD1 {opt.lod1} tris, LOD2 {opt.lod2} tris, stand-in {opt.standin} tris, one shared vertex-colour material with instancing on");
+            UnityEngine.Object.DestroyImmediate(o1); UnityEngine.Object.DestroyImmediate(p1);
+            // the bazaar: route sample estimates
+            var lines = new List<string>();
+            foreach (var r in si.bench.routes)
+            {
+                long ta = 0, tb = 0; int da = 0, db = 0, n = 0;
+                for (int i = 1; i < r.points.Length; i++)
+                    for (float f = 0; f < 1; f += 0.1f)
+                    {
+                        var p = Vector3.Lerp(r.points[i - 1], r.points[i], f); var fwd = r.points[i] - r.points[i - 1]; fwd.y = 0; if (fwd.sqrMagnitude < 1e-4f) fwd = Vector3.forward;
+                        var ea = Estimate(si.origRoot, p, fwd, false); var eb = Estimate(si.optRoot, p, fwd, true);
+                        ta += ea.tris; tb += eb.tris; da += ea.draws; db += eb.draws; n++;
+                    }
+                lines.Add($"{r.name}: visible triangles {ta / n / 1000}k -> {tb / n / 1000}k ({Pct(tb, ta)}), draws before batching {da / n} -> {db / n} ({Pct(db, da)})");
+            }
+            Measure("bazaar (20 copies) route averages, theoretical estimate from frustum and LOD bands (not a GPU measurement): " + string.Join("; ", lines));
+            var ca = Count("bazaar original", si.origRoot); var cb = Count("bazaar optimised", si.optRoot);
+            _rep.representations.Add(ca); _rep.representations.Add(cb);
+            Measure($"bazaar of 20: renderers {ca.renderers} -> {cb.renderers}, GameObjects {ca.gameObjects} -> {cb.gameObjects}, triangles (LOD0) {ca.triangles / 1000}k -> {cb.triangles / 1000}k, mesh colliders {ca.meshColliders} -> {cb.meshColliders}");
+        }
+
+        // ================================================================== correctness
+
+        static void Correctness(GameObject orig, Built opt, P.Contract c)
+        {
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(opt.prefab);
+            var og = (GameObject)PrefabUtility.InstantiatePrefab(orig);
+            var names = new HashSet<string>(go.GetComponentsInChildren<Transform>(true).Select(t => t.name));
+            var missing = c.doors.Concat(c.storage).Concat(c.shelves).Where(p => !names.Contains(p)).ToList();
+            Check("DP-01", "Every contract part (doors, storage, shelf slots) survives the optimisation by name: Save v2 ids and the entrance contract are unchanged",
+                  missing.Count == 0, $"{c.doors.Count} doors, {c.storage.Count} storage, {c.shelves.Count} shelf slots; missing {missing.Count} {string.Join(", ", missing.Take(6))}");
+            var doors = go.GetComponentsInChildren<InspectionDoor>(true); var odoors = og.GetComponentsInChildren<InspectionDoor>(true);
+            int moved = 0;
+            foreach (var d in doors.Where(d => !d.locked))
+            {
+                var before = d.transform.localPosition + d.transform.localEulerAngles;
+                d.OpenNow(); var o = d.transform.localPosition + d.transform.localEulerAngles; d.CloseNow(); var s = d.transform.localPosition + d.transform.localEulerAngles;
+                if ((o - s).sqrMagnitude > 1e-6f) moved++;
+            }
+            Check("DP-02", "Interactive doors, shutters and lids work in the optimised copy as in the original (each unlocked mover changes pose between open and shut)",
+                  doors.Length == odoors.Length && doors.Length > 0 && moved == doors.Count(d => !d.locked && (d.openPosition != d.closedPosition || d.openRotation != d.closedRotation)),
+                  $"{doors.Length} movers (original {odoors.Length}), {moved} change pose, {doors.Count(d => d.locked)} locked");
+            var oc = og.GetComponentsInChildren<Collider>(true).Length; var nc = go.GetComponentsInChildren<Collider>(true).Length;
+            Check("DP-03", "Collision is unchanged by the rendering optimisation (same colliders as the original)", oc == nc, $"{oc} -> {nc}");
+            var lg = go.GetComponent<LODGroup>().GetLODs();
+            Check("DP-04", "LOD chain within the per-type targets (LOD1, LOD2, stand-in ~60) and the Low budgets (LOD0 exterior, interior)",
+                  opt.lod1 <= Targets().lod1 * 1.05 && opt.lod2 <= Targets().lod2 * 1.05 && opt.standin <= 72 && opt.lod0Ext <= Targets().lod0ext * 1.05 && opt.interior <= Targets().interior * 1.05,
+                  $"LOD0 exterior {opt.lod0Ext}/{Targets().lod0ext}, interior {opt.interior}/{Targets().interior}, LOD1 {opt.lod1}/{Targets().lod1}, LOD2 {opt.lod2}/{Targets().lod2}, stand-in {opt.standin}/60; {lg.Length} LODs");
+            // Save v2: a door and a storage record on this copy resolve against the optimised asset's parts
+            var w = new SaveV2.World { worldId = "W-dpilot" };
+            var r = w.RegionFor("R_00_00");
+            if (c.doors.Count > 0) r.doors.Add(new SaveV2.Door { slot = "SLT-PILOT", part = c.doors[0], locked = true });
+            if (c.storage.Count > 0) r.containers.Add(new SaveV2.Container { slot = "SLT-PILOT", part = c.storage[0] });
+            bool resolves = r.doors.All(d => names.Contains(d.part)) && r.containers.All(x => names.Contains(x.part));
+            Check("DP-05", "Save-state preservation: Save v2 door and storage records (keyed by placement id and part id) resolve against the optimised copy", resolves, $"{r.doors.Count} door, {r.containers.Count} storage records");
+            UnityEngine.Object.DestroyImmediate(go); UnityEngine.Object.DestroyImmediate(og);
+        }
+
+        // ================================================================== builds (Studio)
+
+        /// <summary>The pilot's Android APK for his spare phone (development build, so the render counters are readable): the
+        /// pilot scene only, its own application id (the game's id + ".dpilot", so it never replaces the game on a phone), the
+        /// approved Android settings (IL2CPP, ARMv7 + ARM64, minSdk 26, targetSdk 36), debug-signed by Unity (no release
+        /// keys on the Studio). Every Player Setting it changes is restored. Never installed by this tool.</summary>
+        public static int BuildAndroid(string outDir)
+        {
+            var nt = UnityEditor.Build.NamedBuildTarget.Android;
+            string id0 = PlayerSettings.GetApplicationIdentifier(nt), name0 = PlayerSettings.productName;
+            var backend0 = PlayerSettings.GetScriptingBackend(nt); var arch0 = PlayerSettings.Android.targetArchitectures;
+            var min0 = PlayerSettings.Android.minSdkVersion; var target0 = PlayerSettings.Android.targetSdkVersion; bool ks0 = PlayerSettings.Android.useCustomKeystore;
+            bool aab0 = EditorUserBuildSettings.buildAppBundle; bool dev0 = EditorUserBuildSettings.development;
+            try
+            {
+                if (string.IsNullOrWhiteSpace(id0) || !System.Text.RegularExpressions.Regex.IsMatch(id0, @"^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)+$"))
+                    throw new Exception($"the game's Android id '{id0}' is not set or not valid");
+                string id = id0 + ".dpilot";
+                PlayerSettings.SetApplicationIdentifier(nt, id);
+                PlayerSettings.SetScriptingBackend(nt, ScriptingImplementation.IL2CPP);
+                PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARMv7 | AndroidArchitecture.ARM64;
+                PlayerSettings.Android.minSdkVersion = (AndroidSdkVersions)26; PlayerSettings.Android.targetSdkVersion = (AndroidSdkVersions)36;
+                PlayerSettings.Android.useCustomKeystore = false;
+                EditorUserBuildSettings.buildAppBundle = false;
+                var sw = Stopwatch.StartNew();
+                string apk = Path.Combine(outDir, "DPilot.apk");
+                Directory.CreateDirectory(outDir);
+                var rep = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+                {
+                    scenes = new[] { ScenePath }, locationPathName = apk, target = BuildTarget.Android, targetGroup = BuildTargetGroup.Android,
+                    options = BuildOptions.Development,
+                });
+                var s = rep.summary;
+                var info = $"{{\"tag\":\"android\",\"id\":\"{id}\",\"development\":true,\"prebake\":{PlayerSettings.bakeCollisionMeshes.ToString().ToLowerInvariant()},\"result\":\"{s.result}\",\"seconds\":{sw.Elapsed.TotalSeconds:F1},\"bytes\":{s.totalSize}}}";
+                File.WriteAllText(Path.Combine(outDir, "build-android.json"), info);
+                Debug.Log($"[DPilot] build android: {info}");
+                return s.result == BuildResult.Succeeded ? 0 : 1;
+            }
+            finally
+            {
+                PlayerSettings.SetApplicationIdentifier(nt, id0); PlayerSettings.productName = name0;
+                PlayerSettings.SetScriptingBackend(nt, backend0); PlayerSettings.Android.targetArchitectures = arch0;
+                PlayerSettings.Android.minSdkVersion = min0; PlayerSettings.Android.targetSdkVersion = target0; PlayerSettings.Android.useCustomKeystore = ks0;
+                EditorUserBuildSettings.buildAppBundle = aab0; EditorUserBuildSettings.development = dev0;
+            }
+        }
+
+        /// <summary>A Linux player of the pilot scene, with collision prebaking as set or forced off/on for the comparison;
+        /// restores the project setting afterwards. Writes build time and size to Build/DPilot/build-&lt;tag&gt;.json.</summary>
+        public static int BuildLinux(string outDir, string tag, bool? prebake)
+        {
+            bool before = PlayerSettings.bakeCollisionMeshes;
+            try
+            {
+                if (prebake.HasValue) PlayerSettings.bakeCollisionMeshes = prebake.Value;
+                var sw = Stopwatch.StartNew();
+                var rep = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+                {
+                    scenes = new[] { ScenePath }, locationPathName = Path.Combine(outDir, tag, "DPilot.x86_64"),
+                    target = BuildTarget.StandaloneLinux64, targetGroup = BuildTargetGroup.Standalone, options = BuildOptions.None,
+                });
+                var s = rep.summary;
+                var info = $"{{\"tag\":\"{tag}\",\"prebake\":{PlayerSettings.bakeCollisionMeshes.ToString().ToLowerInvariant()},\"result\":\"{s.result}\",\"seconds\":{sw.Elapsed.TotalSeconds:F1},\"bytes\":{s.totalSize}}}";
+                Directory.CreateDirectory(Path.Combine(outDir, tag));
+                File.WriteAllText(Path.Combine(outDir, $"build-{tag}.json"), info);
+                Debug.Log($"[DPilot] build {tag}: {info}");
+                return s.result == BuildResult.Succeeded ? 0 : 1;
+            }
+            finally { PlayerSettings.bakeCollisionMeshes = before; }
+        }
+    }
+}
+#endif

@@ -1,0 +1,11548 @@
+{
+"_about": "Export M4's landmark observer points (wm_urban.observers: major roads every 250 m within the skyline radius, the ring",
+"source": "Build/WorldPlan/derived/world_resolved.json (M4, tag m4-approved)",
+"observer_radius_m": 7000,
+"counts": {
+"major roads": 1527,
+"ring road": 48,
+"neighbourhood public spaces": 73
+},
+"observers": [
+{
+"id": "major-0000",
+"category": "major roads",
+"x": -1350.0,
+"z": 1600.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-0001",
+"category": "major roads",
+"x": -1287.6,
+"z": 1594.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-0002",
+"category": "major roads",
+"x": -1227.2,
+"z": 1588.2,
+"district": "outside Kesar"
+},
+{
+"id": "major-0003",
+"category": "major roads",
+"x": -1168.6,
+"z": 1582.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-0004",
+"category": "major roads",
+"x": -1111.0,
+"z": 1576.9,
+"district": "outside Kesar"
+},
+{
+"id": "major-0005",
+"category": "major roads",
+"x": -1054.2,
+"z": 1571.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-0006",
+"category": "major roads",
+"x": -997.6,
+"z": 1565.7,
+"district": "outside Kesar"
+},
+{
+"id": "major-0007",
+"category": "major roads",
+"x": -940.8,
+"z": 1560.2,
+"district": "outside Kesar"
+},
+{
+"id": "major-0008",
+"category": "major roads",
+"x": -883.3,
+"z": 1554.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-0009",
+"category": "major roads",
+"x": -824.6,
+"z": 1548.8,
+"district": "outside Kesar"
+},
+{
+"id": "major-0010",
+"category": "major roads",
+"x": -764.3,
+"z": 1543.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-0011",
+"category": "major roads",
+"x": -701.9,
+"z": 1537.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-0012",
+"category": "major roads",
+"x": -653.3,
+"z": 1532.4,
+"district": "outside Kesar"
+},
+{
+"id": "major-0013",
+"category": "major roads",
+"x": -603.2,
+"z": 1527.7,
+"district": "outside Kesar"
+},
+{
+"id": "major-0014",
+"category": "major roads",
+"x": -551.2,
+"z": 1522.9,
+"district": "outside Kesar"
+},
+{
+"id": "major-0015",
+"category": "major roads",
+"x": -497.3,
+"z": 1517.9,
+"district": "outside Kesar"
+},
+{
+"id": "major-0016",
+"category": "major roads",
+"x": -440.9,
+"z": 1512.7,
+"district": "outside Kesar"
+},
+{
+"id": "major-0017",
+"category": "major roads",
+"x": -382.4,
+"z": 1507.4,
+"district": "outside Kesar"
+},
+{
+"id": "major-0018",
+"category": "major roads",
+"x": -320.9,
+"z": 1501.9,
+"district": "outside Kesar"
+},
+{
+"id": "major-0019",
+"category": "major roads",
+"x": -248.2,
+"z": 1495.1,
+"district": "outside Kesar"
+},
+{
+"id": "major-0020",
+"category": "major roads",
+"x": -194.6,
+"z": 1489.4,
+"district": "outside Kesar"
+},
+{
+"id": "major-0021",
+"category": "major roads",
+"x": -139.4,
+"z": 1483.2,
+"district": "outside Kesar"
+},
+{
+"id": "major-0022",
+"category": "major roads",
+"x": -82.6,
+"z": 1476.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-0023",
+"category": "major roads",
+"x": -24.4,
+"z": 1469.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-0024",
+"category": "major roads",
+"x": 35.1,
+"z": 1461.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-0025",
+"category": "major roads",
+"x": 95.9,
+"z": 1453.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-0026",
+"category": "major roads",
+"x": 157.9,
+"z": 1445.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-0027",
+"category": "major roads",
+"x": 220.9,
+"z": 1436.6,
+"district": "outside Kesar"
+},
+{
+"id": "major-0028",
+"category": "major roads",
+"x": 268.8,
+"z": 1430.2,
+"district": "outside Kesar"
+},
+{
+"id": "major-0029",
+"category": "major roads",
+"x": 317.1,
+"z": 1423.8,
+"district": "outside Kesar"
+},
+{
+"id": "major-0030",
+"category": "major roads",
+"x": 365.9,
+"z": 1417.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-0031",
+"category": "major roads",
+"x": 415.1,
+"z": 1411.2,
+"district": "outside Kesar"
+},
+{
+"id": "major-0032",
+"category": "major roads",
+"x": 464.7,
+"z": 1405.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-0033",
+"category": "major roads",
+"x": 514.6,
+"z": 1398.9,
+"district": "outside Kesar"
+},
+{
+"id": "major-0034",
+"category": "major roads",
+"x": 564.7,
+"z": 1392.9,
+"district": "outside Kesar"
+},
+{
+"id": "major-0035",
+"category": "major roads",
+"x": 615.1,
+"z": 1387.2,
+"district": "outside Kesar"
+},
+{
+"id": "major-0036",
+"category": "major roads",
+"x": 665.7,
+"z": 1381.7,
+"district": "outside Kesar"
+},
+{
+"id": "major-0037",
+"category": "major roads",
+"x": 716.4,
+"z": 1376.4,
+"district": "outside Kesar"
+},
+{
+"id": "major-0038",
+"category": "major roads",
+"x": 767.2,
+"z": 1371.4,
+"district": "outside Kesar"
+},
+{
+"id": "major-0039",
+"category": "major roads",
+"x": 818.1,
+"z": 1366.8,
+"district": "outside Kesar"
+},
+{
+"id": "major-0040",
+"category": "major roads",
+"x": 869.0,
+"z": 1362.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-0041",
+"category": "major roads",
+"x": 919.9,
+"z": 1358.6,
+"district": "outside Kesar"
+},
+{
+"id": "major-0042",
+"category": "major roads",
+"x": 970.7,
+"z": 1355.1,
+"district": "outside Kesar"
+},
+{
+"id": "major-0043",
+"category": "major roads",
+"x": 1021.4,
+"z": 1352.1,
+"district": "outside Kesar"
+},
+{
+"id": "major-0044",
+"category": "major roads",
+"x": 1072.0,
+"z": 1349.6,
+"district": "outside Kesar"
+},
+{
+"id": "major-0045",
+"category": "major roads",
+"x": 1122.4,
+"z": 1347.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-0046",
+"category": "major roads",
+"x": 1172.5,
+"z": 1346.1,
+"district": "outside Kesar"
+},
+{
+"id": "major-0047",
+"category": "major roads",
+"x": 1222.3,
+"z": 1345.2,
+"district": "outside Kesar"
+},
+{
+"id": "major-0048",
+"category": "major roads",
+"x": 1271.8,
+"z": 1345.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-0049",
+"category": "major roads",
+"x": 1321.0,
+"z": 1345.4,
+"district": "outside Kesar"
+},
+{
+"id": "major-0050",
+"category": "major roads",
+"x": 1369.7,
+"z": 1346.6,
+"district": "outside Kesar"
+},
+{
+"id": "major-0051",
+"category": "major roads",
+"x": 1418.1,
+"z": 1348.4,
+"district": "outside Kesar"
+},
+{
+"id": "major-0052",
+"category": "major roads",
+"x": 1481.3,
+"z": 1351.9,
+"district": "outside Kesar"
+},
+{
+"id": "major-0053",
+"category": "major roads",
+"x": 1544.4,
+"z": 1356.4,
+"district": "outside Kesar"
+},
+{
+"id": "major-0054",
+"category": "major roads",
+"x": 1607.9,
+"z": 1361.8,
+"district": "outside Kesar"
+},
+{
+"id": "major-0055",
+"category": "major roads",
+"x": 1655.8,
+"z": 1366.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-0056",
+"category": "major roads",
+"x": 1703.9,
+"z": 1371.6,
+"district": "outside Kesar"
+},
+{
+"id": "major-0057",
+"category": "major roads",
+"x": 1752.3,
+"z": 1377.2,
+"district": "outside Kesar"
+},
+{
+"id": "major-0058",
+"category": "major roads",
+"x": 1800.7,
+"z": 1383.2,
+"district": "outside Kesar"
+},
+{
+"id": "major-0059",
+"category": "major roads",
+"x": 1849.3,
+"z": 1389.6,
+"district": "outside Kesar"
+},
+{
+"id": "major-0060",
+"category": "major roads",
+"x": 1898.0,
+"z": 1396.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-0061",
+"category": "major roads",
+"x": 1946.8,
+"z": 1403.8,
+"district": "outside Kesar"
+},
+{
+"id": "major-0062",
+"category": "major roads",
+"x": 1995.7,
+"z": 1411.4,
+"district": "outside Kesar"
+},
+{
+"id": "major-0063",
+"category": "major roads",
+"x": 2044.6,
+"z": 1419.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-0064",
+"category": "major roads",
+"x": 2093.4,
+"z": 1427.9,
+"district": "outside Kesar"
+},
+{
+"id": "major-0065",
+"category": "major roads",
+"x": 2142.3,
+"z": 1436.6,
+"district": "outside Kesar"
+},
+{
+"id": "major-0066",
+"category": "major roads",
+"x": 2191.1,
+"z": 1445.7,
+"district": "outside Kesar"
+},
+{
+"id": "major-0067",
+"category": "major roads",
+"x": 2239.8,
+"z": 1455.1,
+"district": "outside Kesar"
+},
+{
+"id": "major-0068",
+"category": "major roads",
+"x": 2288.5,
+"z": 1464.8,
+"district": "outside Kesar"
+},
+{
+"id": "major-0069",
+"category": "major roads",
+"x": 2337.0,
+"z": 1474.8,
+"district": "outside Kesar"
+},
+{
+"id": "major-0070",
+"category": "major roads",
+"x": 2385.3,
+"z": 1485.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-0071",
+"category": "major roads",
+"x": 2433.5,
+"z": 1495.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-0072",
+"category": "major roads",
+"x": 2481.5,
+"z": 1506.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-0073",
+"category": "major roads",
+"x": 2529.2,
+"z": 1517.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-0074",
+"category": "major roads",
+"x": 2576.7,
+"z": 1528.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-0075",
+"category": "major roads",
+"x": 2623.9,
+"z": 1539.9,
+"district": "outside Kesar"
+},
+{
+"id": "major-0076",
+"category": "major roads",
+"x": 2670.8,
+"z": 1551.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-0077",
+"category": "major roads",
+"x": 2732.8,
+"z": 1567.2,
+"district": "outside Kesar"
+},
+{
+"id": "major-0078",
+"category": "major roads",
+"x": 2794.1,
+"z": 1583.2,
+"district": "outside Kesar"
+},
+{
+"id": "major-0079",
+"category": "major roads",
+"x": -7456.6,
+"z": 7754.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-0080",
+"category": "major roads",
+"x": -7439.9,
+"z": 7693.9,
+"district": "outside Kesar"
+},
+{
+"id": "major-0081",
+"category": "major roads",
+"x": -7422.2,
+"z": 7633.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-0082",
+"category": "major roads",
+"x": -7403.5,
+"z": 7572.7,
+"district": "outside Kesar"
+},
+{
+"id": "major-0083",
+"category": "major roads",
+"x": -7383.4,
+"z": 7512.1,
+"district": "outside Kesar"
+},
+{
+"id": "major-0084",
+"category": "major roads",
+"x": -7367.3,
+"z": 7466.7,
+"district": "outside Kesar"
+},
+{
+"id": "major-0085",
+"category": "major roads",
+"x": -7350.4,
+"z": 7421.2,
+"district": "outside Kesar"
+},
+{
+"id": "major-0086",
+"category": "major roads",
+"x": -7332.4,
+"z": 7375.8,
+"district": "outside Kesar"
+},
+{
+"id": "major-0087",
+"category": "major roads",
+"x": -7313.4,
+"z": 7330.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-0088",
+"category": "major roads",
+"x": -7287.6,
+"z": 7272.9,
+"district": "outside Kesar"
+},
+{
+"id": "major-0089",
+"category": "major roads",
+"x": -7261.0,
+"z": 7218.6,
+"district": "outside Kesar"
+},
+{
+"id": "major-0090",
+"category": "major roads",
+"x": -7232.5,
+"z": 7164.1,
+"district": "outside Kesar"
+},
+{
+"id": "major-0091",
+"category": "major roads",
+"x": -7202.2,
+"z": 7109.4,
+"district": "outside Kesar"
+},
+{
+"id": "major-0092",
+"category": "major roads",
+"x": -7170.5,
+"z": 7054.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-0093",
+"category": "major roads",
+"x": -7145.8,
+"z": 7013.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-0094",
+"category": "major roads",
+"x": -7120.5,
+"z": 6972.1,
+"district": "outside Kesar"
+},
+{
+"id": "major-0095",
+"category": "major roads",
+"x": -7094.7,
+"z": 6930.9,
+"district": "outside Kesar"
+},
+{
+"id": "major-0096",
+"category": "major roads",
+"x": -7068.5,
+"z": 6889.7,
+"district": "outside Kesar"
+},
+{
+"id": "major-0097",
+"category": "major roads",
+"x": -7041.9,
+"z": 6848.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-0098",
+"category": "major roads",
+"x": -7015.2,
+"z": 6807.4,
+"district": "outside Kesar"
+},
+{
+"id": "major-0099",
+"category": "major roads",
+"x": -6988.3,
+"z": 6766.4,
+"district": "outside Kesar"
+},
+{
+"id": "major-0100",
+"category": "major roads",
+"x": -6961.4,
+"z": 6725.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-0101",
+"category": "major roads",
+"x": -6934.7,
+"z": 6684.7,
+"district": "outside Kesar"
+},
+{
+"id": "major-0102",
+"category": "major roads",
+"x": -6908.0,
+"z": 6644.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-0103",
+"category": "major roads",
+"x": -6881.7,
+"z": 6603.4,
+"district": "outside Kesar"
+},
+{
+"id": "major-0104",
+"category": "major roads",
+"x": -6838.7,
+"z": 6536.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-0105",
+"category": "major roads",
+"x": -6805.4,
+"z": 6483.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-0106",
+"category": "major roads",
+"x": -6773.3,
+"z": 6430.1,
+"district": "outside Kesar"
+},
+{
+"id": "major-0107",
+"category": "major roads",
+"x": -6742.7,
+"z": 6377.7,
+"district": "outside Kesar"
+},
+{
+"id": "major-0108",
+"category": "major roads",
+"x": -6713.8,
+"z": 6325.7,
+"district": "outside Kesar"
+},
+{
+"id": "major-0109",
+"category": "major roads",
+"x": -6683.9,
+"z": 6269.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-0110",
+"category": "major roads",
+"x": -6659.9,
+"z": 6224.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-0111",
+"category": "major roads",
+"x": -6636.1,
+"z": 6179.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-0112",
+"category": "major roads",
+"x": -6612.5,
+"z": 6134.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-0113",
+"category": "major roads",
+"x": -6589.2,
+"z": 6090.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-0114",
+"category": "major roads",
+"x": -6566.4,
+"z": 6046.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-0115",
+"category": "major roads",
+"x": -6543.8,
+"z": 6002.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-0116",
+"category": "major roads",
+"x": -6521.8,
+"z": 5958.8,
+"district": "outside Kesar"
+},
+{
+"id": "major-0117",
+"category": "major roads",
+"x": -6500.3,
+"z": 5915.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-0118",
+"category": "major roads",
+"x": -6472.4,
+"z": 5858.1,
+"district": "outside Kesar"
+},
+{
+"id": "major-0119",
+"category": "major roads",
+"x": -6445.7,
+"z": 5800.9,
+"district": "outside Kesar"
+},
+{
+"id": "major-0120",
+"category": "major roads",
+"x": -6420.2,
+"z": 5743.8,
+"district": "outside Kesar"
+},
+{
+"id": "major-0121",
+"category": "major roads",
+"x": -6396.1,
+"z": 5686.8,
+"district": "outside Kesar"
+},
+{
+"id": "major-0122",
+"category": "major roads",
+"x": -6373.4,
+"z": 5629.8,
+"district": "outside Kesar"
+},
+{
+"id": "major-0123",
+"category": "major roads",
+"x": -6352.4,
+"z": 5572.7,
+"district": "outside Kesar"
+},
+{
+"id": "major-0124",
+"category": "major roads",
+"x": -6333.0,
+"z": 5515.4,
+"district": "outside Kesar"
+},
+{
+"id": "major-0125",
+"category": "major roads",
+"x": -6315.5,
+"z": 5457.9,
+"district": "outside Kesar"
+},
+{
+"id": "major-0126",
+"category": "major roads",
+"x": -6300.0,
+"z": 5400.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-0127",
+"category": "major roads",
+"x": -6286.1,
+"z": 5337.9,
+"district": "outside Kesar"
+},
+{
+"id": "major-0128",
+"category": "major roads",
+"x": -6275.0,
+"z": 5275.7,
+"district": "outside Kesar"
+},
+{
+"id": "major-0129",
+"category": "major roads",
+"x": -6266.6,
+"z": 5213.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-0130",
+"category": "major roads",
+"x": -6260.5,
+"z": 5151.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-0131",
+"category": "major roads",
+"x": -6256.3,
+"z": 5089.1,
+"district": "outside Kesar"
+},
+{
+"id": "major-0132",
+"category": "major roads",
+"x": -6253.7,
+"z": 5026.8,
+"district": "outside Kesar"
+},
+{
+"id": "major-0133",
+"category": "major roads",
+"x": -6252.4,
+"z": 4964.6,
+"district": "outside Kesar"
+},
+{
+"id": "major-0134",
+"category": "major roads",
+"x": -6252.0,
+"z": 4902.4,
+"district": "outside Kesar"
+},
+{
+"id": "major-0135",
+"category": "major roads",
+"x": -6252.2,
+"z": 4840.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-0136",
+"category": "major roads",
+"x": -6252.8,
+"z": 4778.2,
+"district": "outside Kesar"
+},
+{
+"id": "major-0137",
+"category": "major roads",
+"x": -6253.3,
+"z": 4716.2,
+"district": "outside Kesar"
+},
+{
+"id": "major-0138",
+"category": "major roads",
+"x": -6253.4,
+"z": 4654.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-0139",
+"category": "major roads",
+"x": -6252.9,
+"z": 4592.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-0140",
+"category": "major roads",
+"x": -6251.3,
+"z": 4530.8,
+"district": "outside Kesar"
+},
+{
+"id": "major-0141",
+"category": "major roads",
+"x": -6248.5,
+"z": 4468.1,
+"district": "outside Kesar"
+},
+{
+"id": "major-0142",
+"category": "major roads",
+"x": -6245.6,
+"z": 4404.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-0143",
+"category": "major roads",
+"x": -6242.8,
+"z": 4341.1,
+"district": "outside Kesar"
+},
+{
+"id": "major-0144",
+"category": "major roads",
+"x": -6240.2,
+"z": 4277.7,
+"district": "outside Kesar"
+},
+{
+"id": "major-0145",
+"category": "major roads",
+"x": -6237.6,
+"z": 4214.4,
+"district": "outside Kesar"
+},
+{
+"id": "major-0146",
+"category": "major roads",
+"x": -6235.2,
+"z": 4151.2,
+"district": "outside Kesar"
+},
+{
+"id": "major-0147",
+"category": "major roads",
+"x": -6232.8,
+"z": 4088.1,
+"district": "outside Kesar"
+},
+{
+"id": "major-0148",
+"category": "major roads",
+"x": -6230.4,
+"z": 4025.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-0149",
+"category": "major roads",
+"x": -6228.0,
+"z": 3962.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-0150",
+"category": "major roads",
+"x": -6225.7,
+"z": 3898.9,
+"district": "outside Kesar"
+},
+{
+"id": "major-0151",
+"category": "major roads",
+"x": -6223.4,
+"z": 3835.9,
+"district": "outside Kesar"
+},
+{
+"id": "major-0152",
+"category": "major roads",
+"x": -6221.1,
+"z": 3772.8,
+"district": "outside Kesar"
+},
+{
+"id": "major-0153",
+"category": "major roads",
+"x": -6218.7,
+"z": 3709.7,
+"district": "outside Kesar"
+},
+{
+"id": "major-0154",
+"category": "major roads",
+"x": -6216.2,
+"z": 3646.6,
+"district": "outside Kesar"
+},
+{
+"id": "major-0155",
+"category": "major roads",
+"x": -6215.0,
+"z": 3615.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-0156",
+"category": "major roads",
+"x": -6215.0,
+"z": -415.0,
+"district": "dist.k.mill-lines"
+},
+{
+"id": "major-0157",
+"category": "major roads",
+"x": -6187.8,
+"z": -454.7,
+"district": "dist.k.mill-lines"
+},
+{
+"id": "major-0158",
+"category": "major roads",
+"x": -6160.6,
+"z": -494.6,
+"district": "dist.k.mill-lines"
+},
+{
+"id": "major-0159",
+"category": "major roads",
+"x": -6133.4,
+"z": -534.8,
+"district": "dist.k.mill-lines"
+},
+{
+"id": "major-0160",
+"category": "major roads",
+"x": -6106.2,
+"z": -575.2,
+"district": "dist.k.mill-lines"
+},
+{
+"id": "major-0161",
+"category": "major roads",
+"x": -6079.0,
+"z": -615.8,
+"district": "dist.k.mill-lines"
+},
+{
+"id": "major-0162",
+"category": "major roads",
+"x": -6051.8,
+"z": -656.6,
+"district": "dist.k.mill-lines"
+},
+{
+"id": "major-0163",
+"category": "major roads",
+"x": -6024.5,
+"z": -697.5,
+"district": "dist.k.mill-lines"
+},
+{
+"id": "major-0164",
+"category": "major roads",
+"x": -5997.3,
+"z": -738.4,
+"district": "outside Kesar"
+},
+{
+"id": "major-0165",
+"category": "major roads",
+"x": -5970.0,
+"z": -779.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-0166",
+"category": "major roads",
+"x": -5942.8,
+"z": -820.6,
+"district": "outside Kesar"
+},
+{
+"id": "major-0167",
+"category": "major roads",
+"x": -5915.5,
+"z": -861.6,
+"district": "outside Kesar"
+},
+{
+"id": "major-0168",
+"category": "major roads",
+"x": -5888.3,
+"z": -902.7,
+"district": "outside Kesar"
+},
+{
+"id": "major-0169",
+"category": "major roads",
+"x": -5861.0,
+"z": -943.7,
+"district": "outside Kesar"
+},
+{
+"id": "major-0170",
+"category": "major roads",
+"x": -5833.8,
+"z": -984.6,
+"district": "outside Kesar"
+},
+{
+"id": "major-0171",
+"category": "major roads",
+"x": -5806.6,
+"z": -1025.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-0172",
+"category": "major roads",
+"x": -5779.3,
+"z": -1065.9,
+"district": "outside Kesar"
+},
+{
+"id": "major-0173",
+"category": "major roads",
+"x": -5752.1,
+"z": -1106.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-0174",
+"category": "major roads",
+"x": -5724.9,
+"z": -1146.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-0175",
+"category": "major roads",
+"x": -5697.7,
+"z": -1186.4,
+"district": "outside Kesar"
+},
+{
+"id": "major-0176",
+"category": "major roads",
+"x": -5670.6,
+"z": -1226.1,
+"district": "outside Kesar"
+},
+{
+"id": "major-0177",
+"category": "major roads",
+"x": -5634.3,
+"z": -1278.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-0178",
+"category": "major roads",
+"x": -5598.2,
+"z": -1330.2,
+"district": "outside Kesar"
+},
+{
+"id": "major-0179",
+"category": "major roads",
+"x": -5562.0,
+"z": -1381.2,
+"district": "outside Kesar"
+},
+{
+"id": "major-0180",
+"category": "major roads",
+"x": -5525.9,
+"z": -1431.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-0181",
+"category": "major roads",
+"x": -5489.9,
+"z": -1480.8,
+"district": "outside Kesar"
+},
+{
+"id": "major-0182",
+"category": "major roads",
+"x": -5453.9,
+"z": -1529.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-0183",
+"category": "major roads",
+"x": -5418.0,
+"z": -1576.7,
+"district": "outside Kesar"
+},
+{
+"id": "major-0184",
+"category": "major roads",
+"x": -5378.7,
+"z": -1627.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-0185",
+"category": "major roads",
+"x": -5346.3,
+"z": -1667.8,
+"district": "dist.k.expansion-south"
+},
+{
+"id": "major-0186",
+"category": "major roads",
+"x": -5313.7,
+"z": -1707.7,
+"district": "dist.k.expansion-south"
+},
+{
+"id": "major-0187",
+"category": "major roads",
+"x": -5280.7,
+"z": -1747.1,
+"district": "dist.k.expansion-south"
+},
+{
+"id": "major-0188",
+"category": "major roads",
+"x": -5247.6,
+"z": -1786.0,
+"district": "dist.k.expansion-south"
+},
+{
+"id": "major-0189",
+"category": "major roads",
+"x": -5214.2,
+"z": -1824.4,
+"district": "dist.k.expansion-south"
+},
+{
+"id": "major-0190",
+"category": "major roads",
+"x": -5180.7,
+"z": -1862.3,
+"district": "dist.k.expansion-south"
+},
+{
+"id": "major-0191",
+"category": "major roads",
+"x": -5147.2,
+"z": -1899.7,
+"district": "dist.k.expansion-south"
+},
+{
+"id": "major-0192",
+"category": "major roads",
+"x": -5113.7,
+"z": -1936.7,
+"district": "dist.k.expansion-south"
+},
+{
+"id": "major-0193",
+"category": "major roads",
+"x": -5080.1,
+"z": -1973.2,
+"district": "dist.k.expansion-south"
+},
+{
+"id": "major-0194",
+"category": "major roads",
+"x": -5046.7,
+"z": -2009.3,
+"district": "dist.k.expansion-south"
+},
+{
+"id": "major-0195",
+"category": "major roads",
+"x": -5013.4,
+"z": -2045.0,
+"district": "dist.k.expansion-south"
+},
+{
+"id": "major-0196",
+"category": "major roads",
+"x": -4980.3,
+"z": -2080.3,
+"district": "dist.k.expansion-south"
+},
+{
+"id": "major-0197",
+"category": "major roads",
+"x": -4936.6,
+"z": -2126.8,
+"district": "dist.k.expansion-south"
+},
+{
+"id": "major-0198",
+"category": "major roads",
+"x": -4893.4,
+"z": -2172.6,
+"district": "dist.k.expansion-south"
+},
+{
+"id": "major-0199",
+"category": "major roads",
+"x": -4850.9,
+"z": -2217.9,
+"district": "dist.k.expansion-south"
+},
+{
+"id": "major-0200",
+"category": "major roads",
+"x": -4809.2,
+"z": -2262.6,
+"district": "dist.k.expansion-south"
+},
+{
+"id": "major-0201",
+"category": "major roads",
+"x": -4768.5,
+"z": -2306.7,
+"district": "dist.k.expansion-south"
+},
+{
+"id": "major-0202",
+"category": "major roads",
+"x": -4728.8,
+"z": -2350.4,
+"district": "dist.k.expansion-south"
+},
+{
+"id": "major-0203",
+"category": "major roads",
+"x": -4690.3,
+"z": -2393.6,
+"district": "dist.k.expansion-south"
+},
+{
+"id": "major-0204",
+"category": "major roads",
+"x": -4653.1,
+"z": -2436.5,
+"district": "dist.k.expansion-south"
+},
+{
+"id": "major-0205",
+"category": "major roads",
+"x": -4617.3,
+"z": -2478.9,
+"district": "dist.k.expansion-south"
+},
+{
+"id": "major-0206",
+"category": "major roads",
+"x": -4576.1,
+"z": -2529.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-0207",
+"category": "major roads",
+"x": -4541.2,
+"z": -2570.4,
+"district": "outside Kesar"
+},
+{
+"id": "major-0208",
+"category": "major roads",
+"x": -4507.0,
+"z": -2609.8,
+"district": "outside Kesar"
+},
+{
+"id": "major-0209",
+"category": "major roads",
+"x": -4473.9,
+"z": -2647.2,
+"district": "outside Kesar"
+},
+{
+"id": "major-0210",
+"category": "major roads",
+"x": -4441.6,
+"z": -2683.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-0211",
+"category": "major roads",
+"x": -4400.0,
+"z": -2729.6,
+"district": "outside Kesar"
+},
+{
+"id": "major-0212",
+"category": "major roads",
+"x": -4360.1,
+"z": -2774.9,
+"district": "outside Kesar"
+},
+{
+"id": "major-0213",
+"category": "major roads",
+"x": -4321.8,
+"z": -2819.9,
+"district": "outside Kesar"
+},
+{
+"id": "major-0214",
+"category": "major roads",
+"x": -4285.2,
+"z": -2865.6,
+"district": "outside Kesar"
+},
+{
+"id": "major-0215",
+"category": "major roads",
+"x": -4250.2,
+"z": -2912.7,
+"district": "outside Kesar"
+},
+{
+"id": "major-0216",
+"category": "major roads",
+"x": -4216.9,
+"z": -2962.1,
+"district": "outside Kesar"
+},
+{
+"id": "major-0217",
+"category": "major roads",
+"x": -4185.2,
+"z": -3014.7,
+"district": "outside Kesar"
+},
+{
+"id": "major-0218",
+"category": "major roads",
+"x": -4155.1,
+"z": -3071.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-0219",
+"category": "major roads",
+"x": -4133.7,
+"z": -3117.1,
+"district": "outside Kesar"
+},
+{
+"id": "major-0220",
+"category": "major roads",
+"x": -4113.2,
+"z": -3165.6,
+"district": "outside Kesar"
+},
+{
+"id": "major-0221",
+"category": "major roads",
+"x": -4091.3,
+"z": -3224.7,
+"district": "outside Kesar"
+},
+{
+"id": "major-0222",
+"category": "major roads",
+"x": -4075.3,
+"z": -3275.9,
+"district": "outside Kesar"
+},
+{
+"id": "major-0223",
+"category": "major roads",
+"x": -4061.2,
+"z": -3329.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-0224",
+"category": "major roads",
+"x": -4048.6,
+"z": -3385.2,
+"district": "outside Kesar"
+},
+{
+"id": "major-0225",
+"category": "major roads",
+"x": -4037.5,
+"z": -3442.8,
+"district": "outside Kesar"
+},
+{
+"id": "major-0226",
+"category": "major roads",
+"x": -4027.5,
+"z": -3502.1,
+"district": "outside Kesar"
+},
+{
+"id": "major-0227",
+"category": "major roads",
+"x": -4018.5,
+"z": -3563.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-0228",
+"category": "major roads",
+"x": -4010.3,
+"z": -3625.1,
+"district": "outside Kesar"
+},
+{
+"id": "major-0229",
+"category": "major roads",
+"x": -4002.7,
+"z": -3688.4,
+"district": "outside Kesar"
+},
+{
+"id": "major-0230",
+"category": "major roads",
+"x": -3997.3,
+"z": -3736.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-0231",
+"category": "major roads",
+"x": -3992.0,
+"z": -3785.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-0232",
+"category": "major roads",
+"x": -3986.7,
+"z": -3833.8,
+"district": "outside Kesar"
+},
+{
+"id": "major-0233",
+"category": "major roads",
+"x": -3981.4,
+"z": -3882.9,
+"district": "outside Kesar"
+},
+{
+"id": "major-0234",
+"category": "major roads",
+"x": -3976.0,
+"z": -3932.1,
+"district": "outside Kesar"
+},
+{
+"id": "major-0235",
+"category": "major roads",
+"x": -3970.4,
+"z": -3981.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-0236",
+"category": "major roads",
+"x": -3964.4,
+"z": -4030.8,
+"district": "outside Kesar"
+},
+{
+"id": "major-0237",
+"category": "major roads",
+"x": -3958.1,
+"z": -4080.1,
+"district": "outside Kesar"
+},
+{
+"id": "major-0238",
+"category": "major roads",
+"x": -3951.3,
+"z": -4129.2,
+"district": "outside Kesar"
+},
+{
+"id": "major-0239",
+"category": "major roads",
+"x": -3944.0,
+"z": -4178.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-0240",
+"category": "major roads",
+"x": -3936.0,
+"z": -4226.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-0241",
+"category": "major roads",
+"x": -3927.4,
+"z": -4274.6,
+"district": "outside Kesar"
+},
+{
+"id": "major-0242",
+"category": "major roads",
+"x": -3917.8,
+"z": -4322.1,
+"district": "outside Kesar"
+},
+{
+"id": "major-0243",
+"category": "major roads",
+"x": -3907.5,
+"z": -4369.1,
+"district": "outside Kesar"
+},
+{
+"id": "major-0244",
+"category": "major roads",
+"x": -3892.4,
+"z": -4430.2,
+"district": "outside Kesar"
+},
+{
+"id": "major-0245",
+"category": "major roads",
+"x": -3876.4,
+"z": -4491.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-0246",
+"category": "major roads",
+"x": -3863.8,
+"z": -4537.8,
+"district": "outside Kesar"
+},
+{
+"id": "major-0247",
+"category": "major roads",
+"x": -3850.8,
+"z": -4584.8,
+"district": "outside Kesar"
+},
+{
+"id": "major-0248",
+"category": "major roads",
+"x": -3837.4,
+"z": -4632.2,
+"district": "outside Kesar"
+},
+{
+"id": "major-0249",
+"category": "major roads",
+"x": -3823.5,
+"z": -4679.8,
+"district": "outside Kesar"
+},
+{
+"id": "major-0250",
+"category": "major roads",
+"x": -3809.3,
+"z": -4727.7,
+"district": "outside Kesar"
+},
+{
+"id": "major-0251",
+"category": "major roads",
+"x": -3794.7,
+"z": -4775.8,
+"district": "outside Kesar"
+},
+{
+"id": "major-0252",
+"category": "major roads",
+"x": -3779.8,
+"z": -4823.9,
+"district": "outside Kesar"
+},
+{
+"id": "major-0253",
+"category": "major roads",
+"x": -3764.6,
+"z": -4872.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-0254",
+"category": "major roads",
+"x": -3749.2,
+"z": -4920.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-0255",
+"category": "major roads",
+"x": -3733.6,
+"z": -4967.8,
+"district": "outside Kesar"
+},
+{
+"id": "major-0256",
+"category": "major roads",
+"x": -3717.8,
+"z": -5015.4,
+"district": "outside Kesar"
+},
+{
+"id": "major-0257",
+"category": "major roads",
+"x": -3701.8,
+"z": -5062.7,
+"district": "outside Kesar"
+},
+{
+"id": "major-0258",
+"category": "major roads",
+"x": -3685.8,
+"z": -5109.6,
+"district": "outside Kesar"
+},
+{
+"id": "major-0259",
+"category": "major roads",
+"x": -3669.6,
+"z": -5156.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-0260",
+"category": "major roads",
+"x": -3653.4,
+"z": -5201.8,
+"district": "outside Kesar"
+},
+{
+"id": "major-0261",
+"category": "major roads",
+"x": -3637.1,
+"z": -5247.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-0262",
+"category": "major roads",
+"x": -3615.5,
+"z": -5306.1,
+"district": "outside Kesar"
+},
+{
+"id": "major-0263",
+"category": "major roads",
+"x": -3593.9,
+"z": -5363.8,
+"district": "outside Kesar"
+},
+{
+"id": "major-0264",
+"category": "major roads",
+"x": -5379.4,
+"z": -5283.1,
+"district": "outside Kesar"
+},
+{
+"id": "major-0265",
+"category": "major roads",
+"x": -5422.6,
+"z": -5259.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-0266",
+"category": "major roads",
+"x": -5465.8,
+"z": -5235.1,
+"district": "outside Kesar"
+},
+{
+"id": "major-0267",
+"category": "major roads",
+"x": -5509.0,
+"z": -5211.4,
+"district": "outside Kesar"
+},
+{
+"id": "major-0268",
+"category": "major roads",
+"x": -5552.3,
+"z": -5188.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-0269",
+"category": "major roads",
+"x": -5595.6,
+"z": -5164.8,
+"district": "outside Kesar"
+},
+{
+"id": "major-0270",
+"category": "major roads",
+"x": -5638.9,
+"z": -5142.1,
+"district": "outside Kesar"
+},
+{
+"id": "major-0271",
+"category": "major roads",
+"x": -5682.2,
+"z": -5119.8,
+"district": "outside Kesar"
+},
+{
+"id": "major-0272",
+"category": "major roads",
+"x": -5725.5,
+"z": -5097.9,
+"district": "outside Kesar"
+},
+{
+"id": "major-0273",
+"category": "major roads",
+"x": -5768.8,
+"z": -5076.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-0274",
+"category": "major roads",
+"x": -5826.5,
+"z": -5048.8,
+"district": "outside Kesar"
+},
+{
+"id": "major-0275",
+"category": "major roads",
+"x": -5884.2,
+"z": -5022.2,
+"district": "outside Kesar"
+},
+{
+"id": "major-0276",
+"category": "major roads",
+"x": -5941.8,
+"z": -4996.8,
+"district": "outside Kesar"
+},
+{
+"id": "major-0277",
+"category": "major roads",
+"x": -5999.3,
+"z": -4972.7,
+"district": "outside Kesar"
+},
+{
+"id": "major-0278",
+"category": "major roads",
+"x": -6056.8,
+"z": -4949.9,
+"district": "outside Kesar"
+},
+{
+"id": "major-0279",
+"category": "major roads",
+"x": -6114.1,
+"z": -4928.7,
+"district": "outside Kesar"
+},
+{
+"id": "major-0280",
+"category": "major roads",
+"x": -6171.4,
+"z": -4909.1,
+"district": "outside Kesar"
+},
+{
+"id": "major-0281",
+"category": "major roads",
+"x": -6231.4,
+"z": -4890.4,
+"district": "outside Kesar"
+},
+{
+"id": "major-0282",
+"category": "major roads",
+"x": -6278.4,
+"z": -4877.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-0283",
+"category": "major roads",
+"x": -6325.5,
+"z": -4864.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-0284",
+"category": "major roads",
+"x": -6372.5,
+"z": -4852.7,
+"district": "outside Kesar"
+},
+{
+"id": "major-0285",
+"category": "major roads",
+"x": -6419.6,
+"z": -4841.9,
+"district": "outside Kesar"
+},
+{
+"id": "major-0286",
+"category": "major roads",
+"x": -6466.7,
+"z": -4832.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-0287",
+"category": "major roads",
+"x": -6545.1,
+"z": -4817.1,
+"district": "outside Kesar"
+},
+{
+"id": "major-0288",
+"category": "major roads",
+"x": -6607.8,
+"z": -4806.6,
+"district": "outside Kesar"
+},
+{
+"id": "major-0289",
+"category": "major roads",
+"x": -6670.6,
+"z": -4797.2,
+"district": "outside Kesar"
+},
+{
+"id": "major-0290",
+"category": "major roads",
+"x": -6733.3,
+"z": -4788.9,
+"district": "outside Kesar"
+},
+{
+"id": "major-0291",
+"category": "major roads",
+"x": -6796.1,
+"z": -4781.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-0292",
+"category": "major roads",
+"x": -6858.8,
+"z": -4774.9,
+"district": "outside Kesar"
+},
+{
+"id": "major-0293",
+"category": "major roads",
+"x": -6921.6,
+"z": -4769.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-0294",
+"category": "major roads",
+"x": -6984.3,
+"z": -4763.7,
+"district": "outside Kesar"
+},
+{
+"id": "major-0295",
+"category": "major roads",
+"x": -7047.1,
+"z": -4758.9,
+"district": "outside Kesar"
+},
+{
+"id": "major-0296",
+"category": "major roads",
+"x": -7109.8,
+"z": -4754.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-0297",
+"category": "major roads",
+"x": -1350.0,
+"z": 1600.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-0298",
+"category": "major roads",
+"x": -1350.9,
+"z": 1649.7,
+"district": "outside Kesar"
+},
+{
+"id": "major-0299",
+"category": "major roads",
+"x": -1351.7,
+"z": 1699.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-0300",
+"category": "major roads",
+"x": -1354.3,
+"z": 1749.1,
+"district": "outside Kesar"
+},
+{
+"id": "major-0301",
+"category": "major roads",
+"x": -1356.9,
+"z": 1798.8,
+"district": "outside Kesar"
+},
+{
+"id": "major-0302",
+"category": "major roads",
+"x": -1361.3,
+"z": 1848.4,
+"district": "outside Kesar"
+},
+{
+"id": "major-0303",
+"category": "major roads",
+"x": -1365.6,
+"z": 1897.9,
+"district": "outside Kesar"
+},
+{
+"id": "major-0304",
+"category": "major roads",
+"x": -1371.7,
+"z": 1947.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-0305",
+"category": "major roads",
+"x": -1377.7,
+"z": 1996.6,
+"district": "outside Kesar"
+},
+{
+"id": "major-0306",
+"category": "major roads",
+"x": -1385.5,
+"z": 2045.8,
+"district": "outside Kesar"
+},
+{
+"id": "major-0307",
+"category": "major roads",
+"x": -1393.3,
+"z": 2094.9,
+"district": "outside Kesar"
+},
+{
+"id": "major-0308",
+"category": "major roads",
+"x": -1402.8,
+"z": 2143.7,
+"district": "outside Kesar"
+},
+{
+"id": "major-0309",
+"category": "major roads",
+"x": -1412.3,
+"z": 2192.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-0310",
+"category": "major roads",
+"x": -1423.5,
+"z": 2241.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-0311",
+"category": "major roads",
+"x": -1434.7,
+"z": 2289.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-0312",
+"category": "major roads",
+"x": -1447.5,
+"z": 2337.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-0313",
+"category": "major roads",
+"x": -1460.4,
+"z": 2385.6,
+"district": "outside Kesar"
+},
+{
+"id": "major-0314",
+"category": "major roads",
+"x": -1474.9,
+"z": 2433.1,
+"district": "outside Kesar"
+},
+{
+"id": "major-0315",
+"category": "major roads",
+"x": -1489.5,
+"z": 2480.7,
+"district": "outside Kesar"
+},
+{
+"id": "major-0316",
+"category": "major roads",
+"x": -1505.7,
+"z": 2527.7,
+"district": "outside Kesar"
+},
+{
+"id": "major-0317",
+"category": "major roads",
+"x": -1521.9,
+"z": 2574.8,
+"district": "outside Kesar"
+},
+{
+"id": "major-0318",
+"category": "major roads",
+"x": -1539.7,
+"z": 2621.2,
+"district": "outside Kesar"
+},
+{
+"id": "major-0319",
+"category": "major roads",
+"x": -1557.5,
+"z": 2667.6,
+"district": "outside Kesar"
+},
+{
+"id": "major-0320",
+"category": "major roads",
+"x": -1577.0,
+"z": 2713.4,
+"district": "outside Kesar"
+},
+{
+"id": "major-0321",
+"category": "major roads",
+"x": -1596.4,
+"z": 2759.2,
+"district": "outside Kesar"
+},
+{
+"id": "major-0322",
+"category": "major roads",
+"x": -1617.4,
+"z": 2804.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-0323",
+"category": "major roads",
+"x": -1638.4,
+"z": 2849.4,
+"district": "outside Kesar"
+},
+{
+"id": "major-0324",
+"category": "major roads",
+"x": -1661.0,
+"z": 2893.7,
+"district": "outside Kesar"
+},
+{
+"id": "major-0325",
+"category": "major roads",
+"x": -1683.6,
+"z": 2938.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-0326",
+"category": "major roads",
+"x": -1707.7,
+"z": 2981.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-0327",
+"category": "major roads",
+"x": -1731.8,
+"z": 3025.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-0328",
+"category": "major roads",
+"x": -1757.4,
+"z": 3067.6,
+"district": "outside Kesar"
+},
+{
+"id": "major-0329",
+"category": "major roads",
+"x": -1783.1,
+"z": 3110.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-0330",
+"category": "major roads",
+"x": -1810.2,
+"z": 3152.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-0331",
+"category": "major roads",
+"x": -1837.2,
+"z": 3193.7,
+"district": "outside Kesar"
+},
+{
+"id": "major-0332",
+"category": "major roads",
+"x": -1865.8,
+"z": 3234.4,
+"district": "outside Kesar"
+},
+{
+"id": "major-0333",
+"category": "major roads",
+"x": -1894.3,
+"z": 3275.2,
+"district": "outside Kesar"
+},
+{
+"id": "major-0334",
+"category": "major roads",
+"x": -1924.2,
+"z": 3314.9,
+"district": "outside Kesar"
+},
+{
+"id": "major-0335",
+"category": "major roads",
+"x": -1954.2,
+"z": 3354.6,
+"district": "outside Kesar"
+},
+{
+"id": "major-0336",
+"category": "major roads",
+"x": -1985.5,
+"z": 3393.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-0337",
+"category": "major roads",
+"x": -2016.8,
+"z": 3431.9,
+"district": "outside Kesar"
+},
+{
+"id": "major-0338",
+"category": "major roads",
+"x": -2049.4,
+"z": 3469.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-0339",
+"category": "major roads",
+"x": -2082.0,
+"z": 3507.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-0340",
+"category": "major roads",
+"x": -2116.0,
+"z": 3543.4,
+"district": "outside Kesar"
+},
+{
+"id": "major-0341",
+"category": "major roads",
+"x": -2149.9,
+"z": 3579.8,
+"district": "outside Kesar"
+},
+{
+"id": "major-0342",
+"category": "major roads",
+"x": -2185.1,
+"z": 3614.9,
+"district": "outside Kesar"
+},
+{
+"id": "major-0343",
+"category": "major roads",
+"x": -2220.2,
+"z": 3650.1,
+"district": "outside Kesar"
+},
+{
+"id": "major-0344",
+"category": "major roads",
+"x": -2256.6,
+"z": 3684.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-0345",
+"category": "major roads",
+"x": -2293.0,
+"z": 3718.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-0346",
+"category": "major roads",
+"x": -2330.5,
+"z": 3750.6,
+"district": "outside Kesar"
+},
+{
+"id": "major-0347",
+"category": "major roads",
+"x": -2368.1,
+"z": 3783.2,
+"district": "outside Kesar"
+},
+{
+"id": "major-0348",
+"category": "major roads",
+"x": -2406.7,
+"z": 3814.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-0349",
+"category": "major roads",
+"x": -2445.4,
+"z": 3845.8,
+"district": "outside Kesar"
+},
+{
+"id": "major-0350",
+"category": "major roads",
+"x": -2485.1,
+"z": 3875.8,
+"district": "outside Kesar"
+},
+{
+"id": "major-0351",
+"category": "major roads",
+"x": -2524.8,
+"z": 3905.7,
+"district": "outside Kesar"
+},
+{
+"id": "major-0352",
+"category": "major roads",
+"x": -2565.6,
+"z": 3934.2,
+"district": "outside Kesar"
+},
+{
+"id": "major-0353",
+"category": "major roads",
+"x": -2606.3,
+"z": 3962.8,
+"district": "outside Kesar"
+},
+{
+"id": "major-0354",
+"category": "major roads",
+"x": -2648.0,
+"z": 3989.8,
+"district": "outside Kesar"
+},
+{
+"id": "major-0355",
+"category": "major roads",
+"x": -2689.7,
+"z": 4016.9,
+"district": "outside Kesar"
+},
+{
+"id": "major-0356",
+"category": "major roads",
+"x": -2732.4,
+"z": 4042.6,
+"district": "outside Kesar"
+},
+{
+"id": "major-0357",
+"category": "major roads",
+"x": -2775.0,
+"z": 4068.2,
+"district": "outside Kesar"
+},
+{
+"id": "major-0358",
+"category": "major roads",
+"x": -2818.5,
+"z": 4092.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-0359",
+"category": "major roads",
+"x": -2862.0,
+"z": 4116.4,
+"district": "outside Kesar"
+},
+{
+"id": "major-0360",
+"category": "major roads",
+"x": -2906.3,
+"z": 4139.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-0361",
+"category": "major roads",
+"x": -2950.6,
+"z": 4161.6,
+"district": "outside Kesar"
+},
+{
+"id": "major-0362",
+"category": "major roads",
+"x": -2995.7,
+"z": 4182.6,
+"district": "outside Kesar"
+},
+{
+"id": "major-0363",
+"category": "major roads",
+"x": -3040.8,
+"z": 4203.6,
+"district": "outside Kesar"
+},
+{
+"id": "major-0364",
+"category": "major roads",
+"x": -3086.6,
+"z": 4223.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-0365",
+"category": "major roads",
+"x": -3132.4,
+"z": 4242.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-0366",
+"category": "major roads",
+"x": -3178.8,
+"z": 4260.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-0367",
+"category": "major roads",
+"x": -3225.2,
+"z": 4278.1,
+"district": "outside Kesar"
+},
+{
+"id": "major-0368",
+"category": "major roads",
+"x": -3272.3,
+"z": 4294.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-0369",
+"category": "major roads",
+"x": -3319.3,
+"z": 4310.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-0370",
+"category": "major roads",
+"x": -3366.9,
+"z": 4325.1,
+"district": "outside Kesar"
+},
+{
+"id": "major-0371",
+"category": "major roads",
+"x": -3414.4,
+"z": 4339.6,
+"district": "outside Kesar"
+},
+{
+"id": "major-0372",
+"category": "major roads",
+"x": -3462.5,
+"z": 4352.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-0373",
+"category": "major roads",
+"x": -3510.5,
+"z": 4365.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-0374",
+"category": "major roads",
+"x": -3559.0,
+"z": 4376.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-0375",
+"category": "major roads",
+"x": -3607.5,
+"z": 4387.7,
+"district": "outside Kesar"
+},
+{
+"id": "major-0376",
+"category": "major roads",
+"x": -3656.3,
+"z": 4397.2,
+"district": "outside Kesar"
+},
+{
+"id": "major-0377",
+"category": "major roads",
+"x": -3705.1,
+"z": 4406.7,
+"district": "outside Kesar"
+},
+{
+"id": "major-0378",
+"category": "major roads",
+"x": -3754.2,
+"z": 4414.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-0379",
+"category": "major roads",
+"x": -3803.4,
+"z": 4422.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-0380",
+"category": "major roads",
+"x": -3852.7,
+"z": 4428.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-0381",
+"category": "major roads",
+"x": -3902.1,
+"z": 4434.4,
+"district": "outside Kesar"
+},
+{
+"id": "major-0382",
+"category": "major roads",
+"x": -3951.6,
+"z": 4438.7,
+"district": "outside Kesar"
+},
+{
+"id": "major-0383",
+"category": "major roads",
+"x": -4001.2,
+"z": 4443.1,
+"district": "outside Kesar"
+},
+{
+"id": "major-0384",
+"category": "major roads",
+"x": -4050.9,
+"z": 4445.7,
+"district": "outside Kesar"
+},
+{
+"id": "major-0385",
+"category": "major roads",
+"x": -4100.5,
+"z": 4448.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-0386",
+"category": "major roads",
+"x": -4150.3,
+"z": 4449.1,
+"district": "outside Kesar"
+},
+{
+"id": "major-0387",
+"category": "major roads",
+"x": -4200.0,
+"z": 4450.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-0388",
+"category": "major roads",
+"x": -4249.7,
+"z": 4449.1,
+"district": "outside Kesar"
+},
+{
+"id": "major-0389",
+"category": "major roads",
+"x": -4299.5,
+"z": 4448.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-0390",
+"category": "major roads",
+"x": -4349.1,
+"z": 4445.7,
+"district": "outside Kesar"
+},
+{
+"id": "major-0391",
+"category": "major roads",
+"x": -4398.8,
+"z": 4443.1,
+"district": "outside Kesar"
+},
+{
+"id": "major-0392",
+"category": "major roads",
+"x": -4448.4,
+"z": 4438.7,
+"district": "outside Kesar"
+},
+{
+"id": "major-0393",
+"category": "major roads",
+"x": -4497.9,
+"z": 4434.4,
+"district": "outside Kesar"
+},
+{
+"id": "major-0394",
+"category": "major roads",
+"x": -4547.3,
+"z": 4428.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-0395",
+"category": "major roads",
+"x": -4596.6,
+"z": 4422.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-0396",
+"category": "major roads",
+"x": -4645.8,
+"z": 4414.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-0397",
+"category": "major roads",
+"x": -4694.9,
+"z": 4406.7,
+"district": "outside Kesar"
+},
+{
+"id": "major-0398",
+"category": "major roads",
+"x": -4743.7,
+"z": 4397.2,
+"district": "outside Kesar"
+},
+{
+"id": "major-0399",
+"category": "major roads",
+"x": -4792.5,
+"z": 4387.7,
+"district": "outside Kesar"
+},
+{
+"id": "major-0400",
+"category": "major roads",
+"x": -4841.0,
+"z": 4376.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-0401",
+"category": "major roads",
+"x": -4889.5,
+"z": 4365.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-0402",
+"category": "major roads",
+"x": -4937.5,
+"z": 4352.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-0403",
+"category": "major roads",
+"x": -4985.6,
+"z": 4339.6,
+"district": "outside Kesar"
+},
+{
+"id": "major-0404",
+"category": "major roads",
+"x": -5033.1,
+"z": 4325.1,
+"district": "outside Kesar"
+},
+{
+"id": "major-0405",
+"category": "major roads",
+"x": -5080.7,
+"z": 4310.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-0406",
+"category": "major roads",
+"x": -5127.7,
+"z": 4294.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-0407",
+"category": "major roads",
+"x": -5174.8,
+"z": 4278.1,
+"district": "outside Kesar"
+},
+{
+"id": "major-0408",
+"category": "major roads",
+"x": -5221.2,
+"z": 4260.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-0409",
+"category": "major roads",
+"x": -5267.6,
+"z": 4242.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-0410",
+"category": "major roads",
+"x": -5313.4,
+"z": 4223.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-0411",
+"category": "major roads",
+"x": -5359.2,
+"z": 4203.6,
+"district": "outside Kesar"
+},
+{
+"id": "major-0412",
+"category": "major roads",
+"x": -5404.3,
+"z": 4182.6,
+"district": "outside Kesar"
+},
+{
+"id": "major-0413",
+"category": "major roads",
+"x": -5449.4,
+"z": 4161.6,
+"district": "outside Kesar"
+},
+{
+"id": "major-0414",
+"category": "major roads",
+"x": -5493.7,
+"z": 4139.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-0415",
+"category": "major roads",
+"x": -5538.0,
+"z": 4116.4,
+"district": "outside Kesar"
+},
+{
+"id": "major-0416",
+"category": "major roads",
+"x": -5581.5,
+"z": 4092.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-0417",
+"category": "major roads",
+"x": -5625.0,
+"z": 4068.2,
+"district": "outside Kesar"
+},
+{
+"id": "major-0418",
+"category": "major roads",
+"x": -5667.6,
+"z": 4042.6,
+"district": "outside Kesar"
+},
+{
+"id": "major-0419",
+"category": "major roads",
+"x": -5710.3,
+"z": 4016.9,
+"district": "outside Kesar"
+},
+{
+"id": "major-0420",
+"category": "major roads",
+"x": -5752.0,
+"z": 3989.8,
+"district": "outside Kesar"
+},
+{
+"id": "major-0421",
+"category": "major roads",
+"x": -5793.7,
+"z": 3962.8,
+"district": "outside Kesar"
+},
+{
+"id": "major-0422",
+"category": "major roads",
+"x": -5834.4,
+"z": 3934.2,
+"district": "outside Kesar"
+},
+{
+"id": "major-0423",
+"category": "major roads",
+"x": -5875.2,
+"z": 3905.7,
+"district": "outside Kesar"
+},
+{
+"id": "major-0424",
+"category": "major roads",
+"x": -5914.9,
+"z": 3875.8,
+"district": "outside Kesar"
+},
+{
+"id": "major-0425",
+"category": "major roads",
+"x": -5954.6,
+"z": 3845.8,
+"district": "outside Kesar"
+},
+{
+"id": "major-0426",
+"category": "major roads",
+"x": -5993.3,
+"z": 3814.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-0427",
+"category": "major roads",
+"x": -6031.9,
+"z": 3783.2,
+"district": "outside Kesar"
+},
+{
+"id": "major-0428",
+"category": "major roads",
+"x": -6069.5,
+"z": 3750.6,
+"district": "outside Kesar"
+},
+{
+"id": "major-0429",
+"category": "major roads",
+"x": -6107.0,
+"z": 3718.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-0430",
+"category": "major roads",
+"x": -6143.4,
+"z": 3684.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-0431",
+"category": "major roads",
+"x": -6179.8,
+"z": 3650.1,
+"district": "outside Kesar"
+},
+{
+"id": "major-0432",
+"category": "major roads",
+"x": -6214.9,
+"z": 3614.9,
+"district": "outside Kesar"
+},
+{
+"id": "major-0433",
+"category": "major roads",
+"x": -6250.1,
+"z": 3579.8,
+"district": "outside Kesar"
+},
+{
+"id": "major-0434",
+"category": "major roads",
+"x": -6284.0,
+"z": 3543.4,
+"district": "outside Kesar"
+},
+{
+"id": "major-0435",
+"category": "major roads",
+"x": -6318.0,
+"z": 3507.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-0436",
+"category": "major roads",
+"x": -6350.6,
+"z": 3469.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-0437",
+"category": "major roads",
+"x": -6383.2,
+"z": 3431.9,
+"district": "outside Kesar"
+},
+{
+"id": "major-0438",
+"category": "major roads",
+"x": -6414.5,
+"z": 3393.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-0439",
+"category": "major roads",
+"x": -6445.8,
+"z": 3354.6,
+"district": "outside Kesar"
+},
+{
+"id": "major-0440",
+"category": "major roads",
+"x": -6475.8,
+"z": 3314.9,
+"district": "outside Kesar"
+},
+{
+"id": "major-0441",
+"category": "major roads",
+"x": -6505.7,
+"z": 3275.2,
+"district": "outside Kesar"
+},
+{
+"id": "major-0442",
+"category": "major roads",
+"x": -6534.2,
+"z": 3234.4,
+"district": "outside Kesar"
+},
+{
+"id": "major-0443",
+"category": "major roads",
+"x": -6562.8,
+"z": 3193.7,
+"district": "outside Kesar"
+},
+{
+"id": "major-0444",
+"category": "major roads",
+"x": -6589.8,
+"z": 3152.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-0445",
+"category": "major roads",
+"x": -6616.9,
+"z": 3110.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-0446",
+"category": "major roads",
+"x": -6642.6,
+"z": 3067.6,
+"district": "outside Kesar"
+},
+{
+"id": "major-0447",
+"category": "major roads",
+"x": -6668.2,
+"z": 3025.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-0448",
+"category": "major roads",
+"x": -6692.3,
+"z": 2981.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-0449",
+"category": "major roads",
+"x": -6716.4,
+"z": 2938.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-0450",
+"category": "major roads",
+"x": -6739.0,
+"z": 2893.7,
+"district": "outside Kesar"
+},
+{
+"id": "major-0451",
+"category": "major roads",
+"x": -6761.6,
+"z": 2849.4,
+"district": "outside Kesar"
+},
+{
+"id": "major-0452",
+"category": "major roads",
+"x": -6782.6,
+"z": 2804.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-0453",
+"category": "major roads",
+"x": -6803.6,
+"z": 2759.2,
+"district": "outside Kesar"
+},
+{
+"id": "major-0454",
+"category": "major roads",
+"x": -6823.0,
+"z": 2713.4,
+"district": "outside Kesar"
+},
+{
+"id": "major-0455",
+"category": "major roads",
+"x": -6842.5,
+"z": 2667.6,
+"district": "outside Kesar"
+},
+{
+"id": "major-0456",
+"category": "major roads",
+"x": -6860.3,
+"z": 2621.2,
+"district": "outside Kesar"
+},
+{
+"id": "major-0457",
+"category": "major roads",
+"x": -6878.1,
+"z": 2574.8,
+"district": "outside Kesar"
+},
+{
+"id": "major-0458",
+"category": "major roads",
+"x": -6894.3,
+"z": 2527.7,
+"district": "outside Kesar"
+},
+{
+"id": "major-0459",
+"category": "major roads",
+"x": -6910.5,
+"z": 2480.7,
+"district": "outside Kesar"
+},
+{
+"id": "major-0460",
+"category": "major roads",
+"x": -6925.1,
+"z": 2433.1,
+"district": "outside Kesar"
+},
+{
+"id": "major-0461",
+"category": "major roads",
+"x": -6939.6,
+"z": 2385.6,
+"district": "outside Kesar"
+},
+{
+"id": "major-0462",
+"category": "major roads",
+"x": -6952.5,
+"z": 2337.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-0463",
+"category": "major roads",
+"x": -6965.3,
+"z": 2289.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-0464",
+"category": "major roads",
+"x": -6976.5,
+"z": 2241.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-0465",
+"category": "major roads",
+"x": -6987.7,
+"z": 2192.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-0466",
+"category": "major roads",
+"x": -6997.2,
+"z": 2143.7,
+"district": "outside Kesar"
+},
+{
+"id": "major-0467",
+"category": "major roads",
+"x": -7006.7,
+"z": 2094.9,
+"district": "outside Kesar"
+},
+{
+"id": "major-0468",
+"category": "major roads",
+"x": -7014.5,
+"z": 2045.8,
+"district": "outside Kesar"
+},
+{
+"id": "major-0469",
+"category": "major roads",
+"x": -7022.3,
+"z": 1996.6,
+"district": "outside Kesar"
+},
+{
+"id": "major-0470",
+"category": "major roads",
+"x": -7028.3,
+"z": 1947.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-0471",
+"category": "major roads",
+"x": -7034.4,
+"z": 1897.9,
+"district": "outside Kesar"
+},
+{
+"id": "major-0472",
+"category": "major roads",
+"x": -7038.7,
+"z": 1848.4,
+"district": "outside Kesar"
+},
+{
+"id": "major-0473",
+"category": "major roads",
+"x": -7043.1,
+"z": 1798.8,
+"district": "outside Kesar"
+},
+{
+"id": "major-0474",
+"category": "major roads",
+"x": -7045.7,
+"z": 1749.1,
+"district": "outside Kesar"
+},
+{
+"id": "major-0475",
+"category": "major roads",
+"x": -7048.3,
+"z": 1699.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-0476",
+"category": "major roads",
+"x": -7049.1,
+"z": 1649.7,
+"district": "outside Kesar"
+},
+{
+"id": "major-0477",
+"category": "major roads",
+"x": -7050.0,
+"z": 1600.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-0478",
+"category": "major roads",
+"x": -7049.1,
+"z": 1550.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-0479",
+"category": "major roads",
+"x": -7048.3,
+"z": 1500.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-0480",
+"category": "major roads",
+"x": -7045.7,
+"z": 1450.9,
+"district": "outside Kesar"
+},
+{
+"id": "major-0481",
+"category": "major roads",
+"x": -7043.1,
+"z": 1401.2,
+"district": "outside Kesar"
+},
+{
+"id": "major-0482",
+"category": "major roads",
+"x": -7038.7,
+"z": 1351.6,
+"district": "outside Kesar"
+},
+{
+"id": "major-0483",
+"category": "major roads",
+"x": -7034.4,
+"z": 1302.1,
+"district": "outside Kesar"
+},
+{
+"id": "major-0484",
+"category": "major roads",
+"x": -7028.3,
+"z": 1252.7,
+"district": "outside Kesar"
+},
+{
+"id": "major-0485",
+"category": "major roads",
+"x": -7022.3,
+"z": 1203.4,
+"district": "outside Kesar"
+},
+{
+"id": "major-0486",
+"category": "major roads",
+"x": -7014.5,
+"z": 1154.2,
+"district": "outside Kesar"
+},
+{
+"id": "major-0487",
+"category": "major roads",
+"x": -7006.7,
+"z": 1105.1,
+"district": "outside Kesar"
+},
+{
+"id": "major-0488",
+"category": "major roads",
+"x": -6997.2,
+"z": 1056.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-0489",
+"category": "major roads",
+"x": -6987.7,
+"z": 1007.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-0490",
+"category": "major roads",
+"x": -6976.5,
+"z": 959.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-0491",
+"category": "major roads",
+"x": -6965.3,
+"z": 910.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-0492",
+"category": "major roads",
+"x": -6952.5,
+"z": 862.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-0493",
+"category": "major roads",
+"x": -6939.6,
+"z": 814.4,
+"district": "outside Kesar"
+},
+{
+"id": "major-0494",
+"category": "major roads",
+"x": -6925.1,
+"z": 766.9,
+"district": "outside Kesar"
+},
+{
+"id": "major-0495",
+"category": "major roads",
+"x": -6910.5,
+"z": 719.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-0496",
+"category": "major roads",
+"x": -6894.3,
+"z": 672.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-0497",
+"category": "major roads",
+"x": -6878.1,
+"z": 625.2,
+"district": "outside Kesar"
+},
+{
+"id": "major-0498",
+"category": "major roads",
+"x": -6860.3,
+"z": 578.8,
+"district": "outside Kesar"
+},
+{
+"id": "major-0499",
+"category": "major roads",
+"x": -6842.5,
+"z": 532.4,
+"district": "outside Kesar"
+},
+{
+"id": "major-0500",
+"category": "major roads",
+"x": -6823.0,
+"z": 486.6,
+"district": "outside Kesar"
+},
+{
+"id": "major-0501",
+"category": "major roads",
+"x": -6803.6,
+"z": 440.8,
+"district": "outside Kesar"
+},
+{
+"id": "major-0502",
+"category": "major roads",
+"x": -6782.6,
+"z": 395.7,
+"district": "outside Kesar"
+},
+{
+"id": "major-0503",
+"category": "major roads",
+"x": -6761.6,
+"z": 350.6,
+"district": "outside Kesar"
+},
+{
+"id": "major-0504",
+"category": "major roads",
+"x": -6739.0,
+"z": 306.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-0505",
+"category": "major roads",
+"x": -6716.4,
+"z": 262.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-0506",
+"category": "major roads",
+"x": -6692.3,
+"z": 218.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-0507",
+"category": "major roads",
+"x": -6668.2,
+"z": 175.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-0508",
+"category": "major roads",
+"x": -6642.6,
+"z": 132.4,
+"district": "dist.k.mill-lines"
+},
+{
+"id": "major-0509",
+"category": "major roads",
+"x": -6616.9,
+"z": 89.7,
+"district": "dist.k.mill-lines"
+},
+{
+"id": "major-0510",
+"category": "major roads",
+"x": -6589.8,
+"z": 48.0,
+"district": "dist.k.mill-lines"
+},
+{
+"id": "major-0511",
+"category": "major roads",
+"x": -6562.8,
+"z": 6.3,
+"district": "dist.k.mill-lines"
+},
+{
+"id": "major-0512",
+"category": "major roads",
+"x": -6534.2,
+"z": -34.4,
+"district": "dist.k.mill-lines"
+},
+{
+"id": "major-0513",
+"category": "major roads",
+"x": -6505.7,
+"z": -75.2,
+"district": "dist.k.mill-lines"
+},
+{
+"id": "major-0514",
+"category": "major roads",
+"x": -6475.8,
+"z": -114.9,
+"district": "dist.k.mill-lines"
+},
+{
+"id": "major-0515",
+"category": "major roads",
+"x": -6445.8,
+"z": -154.6,
+"district": "dist.k.mill-lines"
+},
+{
+"id": "major-0516",
+"category": "major roads",
+"x": -6414.5,
+"z": -193.3,
+"district": "dist.k.mill-lines"
+},
+{
+"id": "major-0517",
+"category": "major roads",
+"x": -6383.2,
+"z": -231.9,
+"district": "dist.k.mill-lines"
+},
+{
+"id": "major-0518",
+"category": "major roads",
+"x": -6350.6,
+"z": -269.5,
+"district": "dist.k.mill-lines"
+},
+{
+"id": "major-0519",
+"category": "major roads",
+"x": -6318.0,
+"z": -307.0,
+"district": "dist.k.mill-lines"
+},
+{
+"id": "major-0520",
+"category": "major roads",
+"x": -6284.0,
+"z": -343.4,
+"district": "dist.k.mill-lines"
+},
+{
+"id": "major-0521",
+"category": "major roads",
+"x": -6250.1,
+"z": -379.8,
+"district": "dist.k.mill-lines"
+},
+{
+"id": "major-0522",
+"category": "major roads",
+"x": -6214.9,
+"z": -414.9,
+"district": "dist.k.mill-lines"
+},
+{
+"id": "major-0523",
+"category": "major roads",
+"x": -6179.8,
+"z": -450.1,
+"district": "dist.k.mill-lines"
+},
+{
+"id": "major-0524",
+"category": "major roads",
+"x": -6143.4,
+"z": -484.0,
+"district": "dist.k.mill-lines"
+},
+{
+"id": "major-0525",
+"category": "major roads",
+"x": -6107.0,
+"z": -518.0,
+"district": "dist.k.mill-lines"
+},
+{
+"id": "major-0526",
+"category": "major roads",
+"x": -6069.5,
+"z": -550.6,
+"district": "dist.k.mill-lines"
+},
+{
+"id": "major-0527",
+"category": "major roads",
+"x": -6031.9,
+"z": -583.2,
+"district": "dist.k.mill-lines"
+},
+{
+"id": "major-0528",
+"category": "major roads",
+"x": -5993.3,
+"z": -614.5,
+"district": "dist.k.mill-lines"
+},
+{
+"id": "major-0529",
+"category": "major roads",
+"x": -5954.6,
+"z": -645.8,
+"district": "dist.k.mill-lines"
+},
+{
+"id": "major-0530",
+"category": "major roads",
+"x": -5914.9,
+"z": -675.8,
+"district": "dist.k.mill-lines"
+},
+{
+"id": "major-0531",
+"category": "major roads",
+"x": -5875.2,
+"z": -705.7,
+"district": "outside Kesar"
+},
+{
+"id": "major-0532",
+"category": "major roads",
+"x": -5834.4,
+"z": -734.2,
+"district": "outside Kesar"
+},
+{
+"id": "major-0533",
+"category": "major roads",
+"x": -5793.7,
+"z": -762.8,
+"district": "outside Kesar"
+},
+{
+"id": "major-0534",
+"category": "major roads",
+"x": -5752.0,
+"z": -789.8,
+"district": "outside Kesar"
+},
+{
+"id": "major-0535",
+"category": "major roads",
+"x": -5710.3,
+"z": -816.9,
+"district": "outside Kesar"
+},
+{
+"id": "major-0536",
+"category": "major roads",
+"x": -5667.6,
+"z": -842.6,
+"district": "outside Kesar"
+},
+{
+"id": "major-0537",
+"category": "major roads",
+"x": -5625.0,
+"z": -868.2,
+"district": "outside Kesar"
+},
+{
+"id": "major-0538",
+"category": "major roads",
+"x": -5581.5,
+"z": -892.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-0539",
+"category": "major roads",
+"x": -5538.0,
+"z": -916.4,
+"district": "outside Kesar"
+},
+{
+"id": "major-0540",
+"category": "major roads",
+"x": -5493.7,
+"z": -939.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-0541",
+"category": "major roads",
+"x": -5449.4,
+"z": -961.6,
+"district": "outside Kesar"
+},
+{
+"id": "major-0542",
+"category": "major roads",
+"x": -5404.3,
+"z": -982.6,
+"district": "outside Kesar"
+},
+{
+"id": "major-0543",
+"category": "major roads",
+"x": -5359.2,
+"z": -1003.6,
+"district": "outside Kesar"
+},
+{
+"id": "major-0544",
+"category": "major roads",
+"x": -5313.4,
+"z": -1023.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-0545",
+"category": "major roads",
+"x": -5267.6,
+"z": -1042.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-0546",
+"category": "major roads",
+"x": -5221.2,
+"z": -1060.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-0547",
+"category": "major roads",
+"x": -5174.8,
+"z": -1078.1,
+"district": "outside Kesar"
+},
+{
+"id": "major-0548",
+"category": "major roads",
+"x": -5127.7,
+"z": -1094.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-0549",
+"category": "major roads",
+"x": -5080.7,
+"z": -1110.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-0550",
+"category": "major roads",
+"x": -5033.1,
+"z": -1125.1,
+"district": "outside Kesar"
+},
+{
+"id": "major-0551",
+"category": "major roads",
+"x": -4985.6,
+"z": -1139.6,
+"district": "outside Kesar"
+},
+{
+"id": "major-0552",
+"category": "major roads",
+"x": -4937.5,
+"z": -1152.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-0553",
+"category": "major roads",
+"x": -4889.5,
+"z": -1165.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-0554",
+"category": "major roads",
+"x": -4841.0,
+"z": -1176.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-0555",
+"category": "major roads",
+"x": -4792.5,
+"z": -1187.7,
+"district": "outside Kesar"
+},
+{
+"id": "major-0556",
+"category": "major roads",
+"x": -4743.7,
+"z": -1197.2,
+"district": "outside Kesar"
+},
+{
+"id": "major-0557",
+"category": "major roads",
+"x": -4694.9,
+"z": -1206.7,
+"district": "outside Kesar"
+},
+{
+"id": "major-0558",
+"category": "major roads",
+"x": -4645.8,
+"z": -1214.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-0559",
+"category": "major roads",
+"x": -4596.6,
+"z": -1222.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-0560",
+"category": "major roads",
+"x": -4547.3,
+"z": -1228.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-0561",
+"category": "major roads",
+"x": -4497.9,
+"z": -1234.4,
+"district": "outside Kesar"
+},
+{
+"id": "major-0562",
+"category": "major roads",
+"x": -4448.4,
+"z": -1238.7,
+"district": "outside Kesar"
+},
+{
+"id": "major-0563",
+"category": "major roads",
+"x": -4398.8,
+"z": -1243.1,
+"district": "outside Kesar"
+},
+{
+"id": "major-0564",
+"category": "major roads",
+"x": -4349.1,
+"z": -1245.7,
+"district": "outside Kesar"
+},
+{
+"id": "major-0565",
+"category": "major roads",
+"x": -4299.5,
+"z": -1248.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-0566",
+"category": "major roads",
+"x": -4249.7,
+"z": -1249.1,
+"district": "outside Kesar"
+},
+{
+"id": "major-0567",
+"category": "major roads",
+"x": -4200.0,
+"z": -1250.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-0568",
+"category": "major roads",
+"x": -4150.3,
+"z": -1249.1,
+"district": "outside Kesar"
+},
+{
+"id": "major-0569",
+"category": "major roads",
+"x": -4100.5,
+"z": -1248.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-0570",
+"category": "major roads",
+"x": -4050.9,
+"z": -1245.7,
+"district": "outside Kesar"
+},
+{
+"id": "major-0571",
+"category": "major roads",
+"x": -4001.2,
+"z": -1243.1,
+"district": "outside Kesar"
+},
+{
+"id": "major-0572",
+"category": "major roads",
+"x": -3951.6,
+"z": -1238.7,
+"district": "outside Kesar"
+},
+{
+"id": "major-0573",
+"category": "major roads",
+"x": -3902.1,
+"z": -1234.4,
+"district": "outside Kesar"
+},
+{
+"id": "major-0574",
+"category": "major roads",
+"x": -3852.7,
+"z": -1228.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-0575",
+"category": "major roads",
+"x": -3803.4,
+"z": -1222.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-0576",
+"category": "major roads",
+"x": -3754.2,
+"z": -1214.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-0577",
+"category": "major roads",
+"x": -3705.1,
+"z": -1206.7,
+"district": "outside Kesar"
+},
+{
+"id": "major-0578",
+"category": "major roads",
+"x": -3656.3,
+"z": -1197.2,
+"district": "outside Kesar"
+},
+{
+"id": "major-0579",
+"category": "major roads",
+"x": -3607.5,
+"z": -1187.7,
+"district": "outside Kesar"
+},
+{
+"id": "major-0580",
+"category": "major roads",
+"x": -3559.0,
+"z": -1176.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-0581",
+"category": "major roads",
+"x": -3510.5,
+"z": -1165.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-0582",
+"category": "major roads",
+"x": -3462.5,
+"z": -1152.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-0583",
+"category": "major roads",
+"x": -3414.4,
+"z": -1139.6,
+"district": "outside Kesar"
+},
+{
+"id": "major-0584",
+"category": "major roads",
+"x": -3366.9,
+"z": -1125.1,
+"district": "outside Kesar"
+},
+{
+"id": "major-0585",
+"category": "major roads",
+"x": -3319.3,
+"z": -1110.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-0586",
+"category": "major roads",
+"x": -3272.3,
+"z": -1094.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-0587",
+"category": "major roads",
+"x": -3225.2,
+"z": -1078.1,
+"district": "outside Kesar"
+},
+{
+"id": "major-0588",
+"category": "major roads",
+"x": -3178.8,
+"z": -1060.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-0589",
+"category": "major roads",
+"x": -3132.4,
+"z": -1042.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-0590",
+"category": "major roads",
+"x": -3086.6,
+"z": -1023.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-0591",
+"category": "major roads",
+"x": -3040.8,
+"z": -1003.6,
+"district": "outside Kesar"
+},
+{
+"id": "major-0592",
+"category": "major roads",
+"x": -2995.7,
+"z": -982.6,
+"district": "outside Kesar"
+},
+{
+"id": "major-0593",
+"category": "major roads",
+"x": -2950.6,
+"z": -961.6,
+"district": "outside Kesar"
+},
+{
+"id": "major-0594",
+"category": "major roads",
+"x": -2906.3,
+"z": -939.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-0595",
+"category": "major roads",
+"x": -2862.0,
+"z": -916.4,
+"district": "outside Kesar"
+},
+{
+"id": "major-0596",
+"category": "major roads",
+"x": -2818.5,
+"z": -892.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-0597",
+"category": "major roads",
+"x": -2775.0,
+"z": -868.2,
+"district": "outside Kesar"
+},
+{
+"id": "major-0598",
+"category": "major roads",
+"x": -2732.4,
+"z": -842.6,
+"district": "outside Kesar"
+},
+{
+"id": "major-0599",
+"category": "major roads",
+"x": -2689.7,
+"z": -816.9,
+"district": "outside Kesar"
+},
+{
+"id": "major-0600",
+"category": "major roads",
+"x": -2648.0,
+"z": -789.8,
+"district": "outside Kesar"
+},
+{
+"id": "major-0601",
+"category": "major roads",
+"x": -2606.3,
+"z": -762.8,
+"district": "outside Kesar"
+},
+{
+"id": "major-0602",
+"category": "major roads",
+"x": -2565.6,
+"z": -734.2,
+"district": "outside Kesar"
+},
+{
+"id": "major-0603",
+"category": "major roads",
+"x": -2524.8,
+"z": -705.7,
+"district": "outside Kesar"
+},
+{
+"id": "major-0604",
+"category": "major roads",
+"x": -2485.1,
+"z": -675.8,
+"district": "outside Kesar"
+},
+{
+"id": "major-0605",
+"category": "major roads",
+"x": -2445.4,
+"z": -645.8,
+"district": "outside Kesar"
+},
+{
+"id": "major-0606",
+"category": "major roads",
+"x": -2406.7,
+"z": -614.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-0607",
+"category": "major roads",
+"x": -2368.1,
+"z": -583.2,
+"district": "outside Kesar"
+},
+{
+"id": "major-0608",
+"category": "major roads",
+"x": -2330.5,
+"z": -550.6,
+"district": "outside Kesar"
+},
+{
+"id": "major-0609",
+"category": "major roads",
+"x": -2293.0,
+"z": -518.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-0610",
+"category": "major roads",
+"x": -2256.6,
+"z": -484.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-0611",
+"category": "major roads",
+"x": -2220.2,
+"z": -450.1,
+"district": "outside Kesar"
+},
+{
+"id": "major-0612",
+"category": "major roads",
+"x": -2185.1,
+"z": -414.9,
+"district": "outside Kesar"
+},
+{
+"id": "major-0613",
+"category": "major roads",
+"x": -2149.9,
+"z": -379.8,
+"district": "outside Kesar"
+},
+{
+"id": "major-0614",
+"category": "major roads",
+"x": -2116.0,
+"z": -343.4,
+"district": "outside Kesar"
+},
+{
+"id": "major-0615",
+"category": "major roads",
+"x": -2082.0,
+"z": -307.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-0616",
+"category": "major roads",
+"x": -2049.4,
+"z": -269.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-0617",
+"category": "major roads",
+"x": -2016.8,
+"z": -231.9,
+"district": "outside Kesar"
+},
+{
+"id": "major-0618",
+"category": "major roads",
+"x": -1985.5,
+"z": -193.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-0619",
+"category": "major roads",
+"x": -1954.2,
+"z": -154.6,
+"district": "outside Kesar"
+},
+{
+"id": "major-0620",
+"category": "major roads",
+"x": -1924.2,
+"z": -114.9,
+"district": "outside Kesar"
+},
+{
+"id": "major-0621",
+"category": "major roads",
+"x": -1894.3,
+"z": -75.2,
+"district": "outside Kesar"
+},
+{
+"id": "major-0622",
+"category": "major roads",
+"x": -1865.8,
+"z": -34.4,
+"district": "outside Kesar"
+},
+{
+"id": "major-0623",
+"category": "major roads",
+"x": -1837.2,
+"z": 6.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-0624",
+"category": "major roads",
+"x": -1810.2,
+"z": 48.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-0625",
+"category": "major roads",
+"x": -1783.1,
+"z": 89.7,
+"district": "outside Kesar"
+},
+{
+"id": "major-0626",
+"category": "major roads",
+"x": -1757.4,
+"z": 132.4,
+"district": "outside Kesar"
+},
+{
+"id": "major-0627",
+"category": "major roads",
+"x": -1731.8,
+"z": 175.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-0628",
+"category": "major roads",
+"x": -1707.7,
+"z": 218.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-0629",
+"category": "major roads",
+"x": -1683.6,
+"z": 262.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-0630",
+"category": "major roads",
+"x": -1661.0,
+"z": 306.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-0631",
+"category": "major roads",
+"x": -1638.4,
+"z": 350.6,
+"district": "outside Kesar"
+},
+{
+"id": "major-0632",
+"category": "major roads",
+"x": -1617.4,
+"z": 395.7,
+"district": "outside Kesar"
+},
+{
+"id": "major-0633",
+"category": "major roads",
+"x": -1596.4,
+"z": 440.8,
+"district": "outside Kesar"
+},
+{
+"id": "major-0634",
+"category": "major roads",
+"x": -1577.0,
+"z": 486.6,
+"district": "outside Kesar"
+},
+{
+"id": "major-0635",
+"category": "major roads",
+"x": -1557.5,
+"z": 532.4,
+"district": "outside Kesar"
+},
+{
+"id": "major-0636",
+"category": "major roads",
+"x": -1539.7,
+"z": 578.8,
+"district": "outside Kesar"
+},
+{
+"id": "major-0637",
+"category": "major roads",
+"x": -1521.9,
+"z": 625.2,
+"district": "outside Kesar"
+},
+{
+"id": "major-0638",
+"category": "major roads",
+"x": -1505.7,
+"z": 672.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-0639",
+"category": "major roads",
+"x": -1489.5,
+"z": 719.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-0640",
+"category": "major roads",
+"x": -1474.9,
+"z": 766.9,
+"district": "outside Kesar"
+},
+{
+"id": "major-0641",
+"category": "major roads",
+"x": -1460.4,
+"z": 814.4,
+"district": "outside Kesar"
+},
+{
+"id": "major-0642",
+"category": "major roads",
+"x": -1447.5,
+"z": 862.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-0643",
+"category": "major roads",
+"x": -1434.7,
+"z": 910.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-0644",
+"category": "major roads",
+"x": -1423.5,
+"z": 959.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-0645",
+"category": "major roads",
+"x": -1412.3,
+"z": 1007.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-0646",
+"category": "major roads",
+"x": -1402.8,
+"z": 1056.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-0647",
+"category": "major roads",
+"x": -1393.3,
+"z": 1105.1,
+"district": "outside Kesar"
+},
+{
+"id": "major-0648",
+"category": "major roads",
+"x": -1385.5,
+"z": 1154.2,
+"district": "outside Kesar"
+},
+{
+"id": "major-0649",
+"category": "major roads",
+"x": -1377.7,
+"z": 1203.4,
+"district": "outside Kesar"
+},
+{
+"id": "major-0650",
+"category": "major roads",
+"x": -1371.7,
+"z": 1252.7,
+"district": "outside Kesar"
+},
+{
+"id": "major-0651",
+"category": "major roads",
+"x": -1365.6,
+"z": 1302.1,
+"district": "outside Kesar"
+},
+{
+"id": "major-0652",
+"category": "major roads",
+"x": -1361.3,
+"z": 1351.6,
+"district": "outside Kesar"
+},
+{
+"id": "major-0653",
+"category": "major roads",
+"x": -1356.9,
+"z": 1401.2,
+"district": "outside Kesar"
+},
+{
+"id": "major-0654",
+"category": "major roads",
+"x": -1354.3,
+"z": 1450.9,
+"district": "outside Kesar"
+},
+{
+"id": "major-0655",
+"category": "major roads",
+"x": -1351.7,
+"z": 1500.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-0656",
+"category": "major roads",
+"x": -1350.9,
+"z": 1550.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-0657",
+"category": "major roads",
+"x": -1350.0,
+"z": 1600.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-0658",
+"category": "major roads",
+"x": -7050.0,
+"z": 1600.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-0659",
+"category": "major roads",
+"x": -7003.1,
+"z": 1611.6,
+"district": "outside Kesar"
+},
+{
+"id": "major-0660",
+"category": "major roads",
+"x": -6955.4,
+"z": 1623.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-0661",
+"category": "major roads",
+"x": -6907.1,
+"z": 1635.6,
+"district": "outside Kesar"
+},
+{
+"id": "major-0662",
+"category": "major roads",
+"x": -6858.5,
+"z": 1647.8,
+"district": "outside Kesar"
+},
+{
+"id": "major-0663",
+"category": "major roads",
+"x": -6809.7,
+"z": 1660.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-0664",
+"category": "major roads",
+"x": -6760.9,
+"z": 1672.2,
+"district": "outside Kesar"
+},
+{
+"id": "major-0665",
+"category": "major roads",
+"x": -6712.5,
+"z": 1684.4,
+"district": "outside Kesar"
+},
+{
+"id": "major-0666",
+"category": "major roads",
+"x": -6664.6,
+"z": 1696.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-0667",
+"category": "major roads",
+"x": -6617.4,
+"z": 1708.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-0668",
+"category": "major roads",
+"x": -6540.9,
+"z": 1726.7,
+"district": "outside Kesar"
+},
+{
+"id": "major-0669",
+"category": "major roads",
+"x": -6482.4,
+"z": 1740.8,
+"district": "outside Kesar"
+},
+{
+"id": "major-0670",
+"category": "major roads",
+"x": -6426.6,
+"z": 1753.9,
+"district": "outside Kesar"
+},
+{
+"id": "major-0671",
+"category": "major roads",
+"x": -6365.6,
+"z": 1768.2,
+"district": "outside Kesar"
+},
+{
+"id": "major-0672",
+"category": "major roads",
+"x": -6308.4,
+"z": 1783.9,
+"district": "outside Kesar"
+},
+{
+"id": "major-0673",
+"category": "major roads",
+"x": -6261.1,
+"z": 1798.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-0674",
+"category": "major roads",
+"x": -6194.8,
+"z": 1818.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-0675",
+"category": "major roads",
+"x": -6144.4,
+"z": 1829.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-0676",
+"category": "major roads",
+"x": -6081.6,
+"z": 1838.9,
+"district": "outside Kesar"
+},
+{
+"id": "major-0677",
+"category": "major roads",
+"x": -6021.7,
+"z": 1844.9,
+"district": "outside Kesar"
+},
+{
+"id": "major-0678",
+"category": "major roads",
+"x": -5950.0,
+"z": 1850.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-0679",
+"category": "major roads",
+"x": -5877.9,
+"z": 1853.2,
+"district": "outside Kesar"
+},
+{
+"id": "major-0680",
+"category": "major roads",
+"x": -5824.4,
+"z": 1854.6,
+"district": "outside Kesar"
+},
+{
+"id": "major-0681",
+"category": "major roads",
+"x": -5767.0,
+"z": 1855.7,
+"district": "outside Kesar"
+},
+{
+"id": "major-0682",
+"category": "major roads",
+"x": -5706.3,
+"z": 1856.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-0683",
+"category": "major roads",
+"x": -5642.7,
+"z": 1856.6,
+"district": "outside Kesar"
+},
+{
+"id": "major-0684",
+"category": "major roads",
+"x": -5593.4,
+"z": 1856.6,
+"district": "outside Kesar"
+},
+{
+"id": "major-0685",
+"category": "major roads",
+"x": -5543.0,
+"z": 1856.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-0686",
+"category": "major roads",
+"x": -5491.5,
+"z": 1856.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-0687",
+"category": "major roads",
+"x": -5439.4,
+"z": 1855.9,
+"district": "outside Kesar"
+},
+{
+"id": "major-0688",
+"category": "major roads",
+"x": -5386.7,
+"z": 1855.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-0689",
+"category": "major roads",
+"x": -5333.7,
+"z": 1854.9,
+"district": "outside Kesar"
+},
+{
+"id": "major-0690",
+"category": "major roads",
+"x": -5280.6,
+"z": 1854.4,
+"district": "outside Kesar"
+},
+{
+"id": "major-0691",
+"category": "major roads",
+"x": -5227.5,
+"z": 1853.7,
+"district": "outside Kesar"
+},
+{
+"id": "major-0692",
+"category": "major roads",
+"x": -5174.7,
+"z": 1853.1,
+"district": "outside Kesar"
+},
+{
+"id": "major-0693",
+"category": "major roads",
+"x": -5122.3,
+"z": 1852.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-0694",
+"category": "major roads",
+"x": -5070.6,
+"z": 1851.9,
+"district": "outside Kesar"
+},
+{
+"id": "major-0695",
+"category": "major roads",
+"x": -5019.8,
+"z": 1851.4,
+"district": "outside Kesar"
+},
+{
+"id": "major-0696",
+"category": "major roads",
+"x": -4970.1,
+"z": 1850.9,
+"district": "outside Kesar"
+},
+{
+"id": "major-0697",
+"category": "major roads",
+"x": -4921.5,
+"z": 1850.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-0698",
+"category": "major roads",
+"x": -4859.2,
+"z": 1850.1,
+"district": "outside Kesar"
+},
+{
+"id": "major-0699",
+"category": "major roads",
+"x": -4800.0,
+"z": 1850.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-0700",
+"category": "major roads",
+"x": -4747.4,
+"z": 1850.1,
+"district": "outside Kesar"
+},
+{
+"id": "major-0701",
+"category": "major roads",
+"x": -4696.0,
+"z": 1850.2,
+"district": "outside Kesar"
+},
+{
+"id": "major-0702",
+"category": "major roads",
+"x": -4646.2,
+"z": 1850.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-0703",
+"category": "major roads",
+"x": -4597.4,
+"z": 1850.8,
+"district": "outside Kesar"
+},
+{
+"id": "major-0704",
+"category": "major roads",
+"x": -4534.0,
+"z": 1851.4,
+"district": "outside Kesar"
+},
+{
+"id": "major-0705",
+"category": "major roads",
+"x": -4472.0,
+"z": 1851.9,
+"district": "dist.k.northwest"
+},
+{
+"id": "major-0706",
+"category": "major roads",
+"x": -4411.0,
+"z": 1852.5,
+"district": "dist.k.northwest"
+},
+{
+"id": "major-0707",
+"category": "major roads",
+"x": -4350.7,
+"z": 1853.0,
+"district": "dist.k.northwest"
+},
+{
+"id": "major-0708",
+"category": "major roads",
+"x": -4290.6,
+"z": 1853.4,
+"district": "dist.k.northwest"
+},
+{
+"id": "major-0709",
+"category": "major roads",
+"x": -4230.4,
+"z": 1853.7,
+"district": "outside Kesar"
+},
+{
+"id": "major-0710",
+"category": "major roads",
+"x": -4169.7,
+"z": 1853.7,
+"district": "outside Kesar"
+},
+{
+"id": "major-0711",
+"category": "major roads",
+"x": -4108.1,
+"z": 1853.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-0712",
+"category": "major roads",
+"x": -4045.2,
+"z": 1853.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-0713",
+"category": "major roads",
+"x": -3997.0,
+"z": 1852.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-0714",
+"category": "major roads",
+"x": -3947.7,
+"z": 1851.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-0715",
+"category": "major roads",
+"x": -3897.1,
+"z": 1850.4,
+"district": "outside Kesar"
+},
+{
+"id": "major-0716",
+"category": "major roads",
+"x": -3820.5,
+"z": 1848.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-0717",
+"category": "major roads",
+"x": -3759.9,
+"z": 1847.0,
+"district": "dist.k.mall"
+},
+{
+"id": "major-0718",
+"category": "major roads",
+"x": -3698.2,
+"z": 1845.3,
+"district": "dist.k.mall"
+},
+{
+"id": "major-0719",
+"category": "major roads",
+"x": -3635.6,
+"z": 1843.6,
+"district": "dist.k.mall"
+},
+{
+"id": "major-0720",
+"category": "major roads",
+"x": -3572.2,
+"z": 1841.7,
+"district": "dist.k.mall"
+},
+{
+"id": "major-0721",
+"category": "major roads",
+"x": -3524.3,
+"z": 1840.2,
+"district": "dist.k.mall"
+},
+{
+"id": "major-0722",
+"category": "major roads",
+"x": -3476.0,
+"z": 1838.6,
+"district": "dist.k.mall"
+},
+{
+"id": "major-0723",
+"category": "major roads",
+"x": -3427.5,
+"z": 1836.9,
+"district": "dist.k.mall"
+},
+{
+"id": "major-0724",
+"category": "major roads",
+"x": -3378.8,
+"z": 1835.0,
+"district": "dist.k.mall"
+},
+{
+"id": "major-0725",
+"category": "major roads",
+"x": -3330.0,
+"z": 1833.1,
+"district": "dist.k.mall"
+},
+{
+"id": "major-0726",
+"category": "major roads",
+"x": -3281.0,
+"z": 1831.0,
+"district": "dist.k.mall"
+},
+{
+"id": "major-0727",
+"category": "major roads",
+"x": -3232.1,
+"z": 1828.7,
+"district": "dist.k.mall"
+},
+{
+"id": "major-0728",
+"category": "major roads",
+"x": -3183.2,
+"z": 1826.3,
+"district": "dist.k.mall"
+},
+{
+"id": "major-0729",
+"category": "major roads",
+"x": -3134.4,
+"z": 1823.7,
+"district": "dist.k.mall"
+},
+{
+"id": "major-0730",
+"category": "major roads",
+"x": -3085.7,
+"z": 1821.0,
+"district": "dist.k.mall"
+},
+{
+"id": "major-0731",
+"category": "major roads",
+"x": -3037.3,
+"z": 1818.0,
+"district": "dist.k.mall"
+},
+{
+"id": "major-0732",
+"category": "major roads",
+"x": -2989.0,
+"z": 1814.9,
+"district": "dist.k.mall"
+},
+{
+"id": "major-0733",
+"category": "major roads",
+"x": -2925.3,
+"z": 1810.3,
+"district": "dist.k.mall"
+},
+{
+"id": "major-0734",
+"category": "major roads",
+"x": -2862.2,
+"z": 1805.4,
+"district": "dist.k.mall"
+},
+{
+"id": "major-0735",
+"category": "major roads",
+"x": -2800.0,
+"z": 1800.0,
+"district": "dist.k.mall"
+},
+{
+"id": "major-0736",
+"category": "major roads",
+"x": -2751.8,
+"z": 1795.4,
+"district": "dist.k.mall"
+},
+{
+"id": "major-0737",
+"category": "major roads",
+"x": -2702.8,
+"z": 1790.4,
+"district": "dist.k.mall"
+},
+{
+"id": "major-0738",
+"category": "major roads",
+"x": -2653.1,
+"z": 1784.8,
+"district": "dist.k.mall"
+},
+{
+"id": "major-0739",
+"category": "major roads",
+"x": -2602.9,
+"z": 1778.9,
+"district": "dist.k.mall"
+},
+{
+"id": "major-0740",
+"category": "major roads",
+"x": -2552.3,
+"z": 1772.7,
+"district": "dist.k.mall"
+},
+{
+"id": "major-0741",
+"category": "major roads",
+"x": -2501.5,
+"z": 1766.1,
+"district": "dist.k.mall"
+},
+{
+"id": "major-0742",
+"category": "major roads",
+"x": -2450.7,
+"z": 1759.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-0743",
+"category": "major roads",
+"x": -2399.8,
+"z": 1752.4,
+"district": "outside Kesar"
+},
+{
+"id": "major-0744",
+"category": "major roads",
+"x": -2349.3,
+"z": 1745.2,
+"district": "outside Kesar"
+},
+{
+"id": "major-0745",
+"category": "major roads",
+"x": -2299.1,
+"z": 1737.9,
+"district": "outside Kesar"
+},
+{
+"id": "major-0746",
+"category": "major roads",
+"x": -2249.4,
+"z": 1730.6,
+"district": "outside Kesar"
+},
+{
+"id": "major-0747",
+"category": "major roads",
+"x": -2200.4,
+"z": 1723.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-0748",
+"category": "major roads",
+"x": -2152.2,
+"z": 1716.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-0749",
+"category": "major roads",
+"x": -2074.1,
+"z": 1704.1,
+"district": "outside Kesar"
+},
+{
+"id": "major-0750",
+"category": "major roads",
+"x": -2014.0,
+"z": 1694.8,
+"district": "outside Kesar"
+},
+{
+"id": "major-0751",
+"category": "major roads",
+"x": -1956.5,
+"z": 1686.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-0752",
+"category": "major roads",
+"x": -1901.8,
+"z": 1677.7,
+"district": "outside Kesar"
+},
+{
+"id": "major-0753",
+"category": "major roads",
+"x": -1850.3,
+"z": 1670.1,
+"district": "outside Kesar"
+},
+{
+"id": "major-0754",
+"category": "major roads",
+"x": -1802.5,
+"z": 1663.1,
+"district": "outside Kesar"
+},
+{
+"id": "major-0755",
+"category": "major roads",
+"x": -1731.1,
+"z": 1653.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-0756",
+"category": "major roads",
+"x": -1668.2,
+"z": 1644.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-0757",
+"category": "major roads",
+"x": -1614.1,
+"z": 1637.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-0758",
+"category": "major roads",
+"x": -1554.4,
+"z": 1628.7,
+"district": "outside Kesar"
+},
+{
+"id": "major-0759",
+"category": "major roads",
+"x": -1503.3,
+"z": 1621.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-0760",
+"category": "major roads",
+"x": -1455.7,
+"z": 1614.8,
+"district": "outside Kesar"
+},
+{
+"id": "major-0761",
+"category": "major roads",
+"x": -1406.3,
+"z": 1607.9,
+"district": "outside Kesar"
+},
+{
+"id": "major-0762",
+"category": "major roads",
+"x": -1350.0,
+"z": 1600.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-0763",
+"category": "major roads",
+"x": -6100.0,
+"z": 1500.0,
+"district": "dist.k.civic-west"
+},
+{
+"id": "major-0764",
+"category": "major roads",
+"x": -6041.8,
+"z": 1476.5,
+"district": "dist.k.civic-west"
+},
+{
+"id": "major-0765",
+"category": "major roads",
+"x": -5984.5,
+"z": 1453.0,
+"district": "dist.k.civic-west"
+},
+{
+"id": "major-0766",
+"category": "major roads",
+"x": -5927.6,
+"z": 1429.5,
+"district": "dist.k.civic-west"
+},
+{
+"id": "major-0767",
+"category": "major roads",
+"x": -5870.6,
+"z": 1406.0,
+"district": "dist.k.civic-west"
+},
+{
+"id": "major-0768",
+"category": "major roads",
+"x": -5813.0,
+"z": 1382.5,
+"district": "dist.k.civic-west"
+},
+{
+"id": "major-0769",
+"category": "major roads",
+"x": -5754.4,
+"z": 1359.0,
+"district": "dist.k.civic-west"
+},
+{
+"id": "major-0770",
+"category": "major roads",
+"x": -5709.4,
+"z": 1341.3,
+"district": "dist.k.civic-west"
+},
+{
+"id": "major-0771",
+"category": "major roads",
+"x": -5663.4,
+"z": 1323.6,
+"district": "dist.k.pol-quarter"
+},
+{
+"id": "major-0772",
+"category": "major roads",
+"x": -5616.0,
+"z": 1305.9,
+"district": "dist.k.pol-quarter"
+},
+{
+"id": "major-0773",
+"category": "major roads",
+"x": -5543.1,
+"z": 1279.0,
+"district": "dist.k.pol-quarter"
+},
+{
+"id": "major-0774",
+"category": "major roads",
+"x": -5483.1,
+"z": 1256.5,
+"district": "dist.k.pol-quarter"
+},
+{
+"id": "major-0775",
+"category": "major roads",
+"x": -5436.5,
+"z": 1239.0,
+"district": "dist.k.pol-quarter"
+},
+{
+"id": "major-0776",
+"category": "major roads",
+"x": -5389.1,
+"z": 1221.4,
+"district": "dist.k.pol-quarter"
+},
+{
+"id": "major-0777",
+"category": "major roads",
+"x": -5341.2,
+"z": 1203.8,
+"district": "dist.k.pol-quarter"
+},
+{
+"id": "major-0778",
+"category": "major roads",
+"x": -5293.2,
+"z": 1186.5,
+"district": "dist.k.pol-quarter"
+},
+{
+"id": "major-0779",
+"category": "major roads",
+"x": -5245.6,
+"z": 1169.8,
+"district": "dist.k.pol-quarter"
+},
+{
+"id": "major-0780",
+"category": "major roads",
+"x": -5198.6,
+"z": 1153.8,
+"district": "dist.k.pol-quarter"
+},
+{
+"id": "major-0781",
+"category": "major roads",
+"x": -5137.7,
+"z": 1134.3,
+"district": "dist.k.pol-quarter"
+},
+{
+"id": "major-0782",
+"category": "major roads",
+"x": -5079.7,
+"z": 1117.4,
+"district": "dist.k.pol-quarter"
+},
+{
+"id": "major-0783",
+"category": "major roads",
+"x": -5025.4,
+"z": 1103.5,
+"district": "dist.k.pol-quarter"
+},
+{
+"id": "major-0784",
+"category": "major roads",
+"x": -4964.0,
+"z": 1091.4,
+"district": "dist.k.pol-quarter"
+},
+{
+"id": "major-0785",
+"category": "major roads",
+"x": -4902.5,
+"z": 1084.2,
+"district": "dist.k.pol-quarter"
+},
+{
+"id": "major-0786",
+"category": "major roads",
+"x": -4850.0,
+"z": 1083.3,
+"district": "dist.k.pol-quarter"
+},
+{
+"id": "major-0787",
+"category": "major roads",
+"x": -4800.4,
+"z": 1086.4,
+"district": "dist.k.pol-quarter"
+},
+{
+"id": "major-0788",
+"category": "major roads",
+"x": -4747.6,
+"z": 1091.4,
+"district": "dist.k.pol-quarter"
+},
+{
+"id": "major-0789",
+"category": "major roads",
+"x": -4685.5,
+"z": 1096.0,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "major-0790",
+"category": "major roads",
+"x": -4628.5,
+"z": 1097.7,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "major-0791",
+"category": "major roads",
+"x": -4557.9,
+"z": 1098.0,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "major-0792",
+"category": "major roads",
+"x": -4502.6,
+"z": 1098.1,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "major-0793",
+"category": "major roads",
+"x": -4443.0,
+"z": 1098.2,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "major-0794",
+"category": "major roads",
+"x": -4380.1,
+"z": 1098.3,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "major-0795",
+"category": "major roads",
+"x": -4331.2,
+"z": 1098.4,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "major-0796",
+"category": "major roads",
+"x": -4281.4,
+"z": 1098.5,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "major-0797",
+"category": "major roads",
+"x": -4231.0,
+"z": 1098.5,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "major-0798",
+"category": "major roads",
+"x": -4180.4,
+"z": 1098.6,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "major-0799",
+"category": "major roads",
+"x": -4130.0,
+"z": 1098.6,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "major-0800",
+"category": "major roads",
+"x": -4080.1,
+"z": 1098.6,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "major-0801",
+"category": "major roads",
+"x": -4031.2,
+"z": 1098.5,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "major-0802",
+"category": "major roads",
+"x": -3952.7,
+"z": 1098.4,
+"district": "outside Kesar"
+},
+{
+"id": "major-0803",
+"category": "major roads",
+"x": -3893.8,
+"z": 1098.2,
+"district": "outside Kesar"
+},
+{
+"id": "major-0804",
+"category": "major roads",
+"x": -3830.1,
+"z": 1097.8,
+"district": "outside Kesar"
+},
+{
+"id": "major-0805",
+"category": "major roads",
+"x": -3777.9,
+"z": 1097.3,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-0806",
+"category": "major roads",
+"x": -3727.1,
+"z": 1096.8,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-0807",
+"category": "major roads",
+"x": -3678.0,
+"z": 1096.2,
+"district": "dist.k.societies-central"
+},
+{
+"id": "major-0808",
+"category": "major roads",
+"x": -3598.8,
+"z": 1095.1,
+"district": "dist.k.societies-central"
+},
+{
+"id": "major-0809",
+"category": "major roads",
+"x": -3537.4,
+"z": 1094.1,
+"district": "dist.k.societies-central"
+},
+{
+"id": "major-0810",
+"category": "major roads",
+"x": -3477.3,
+"z": 1093.1,
+"district": "dist.k.societies-central"
+},
+{
+"id": "major-0811",
+"category": "major roads",
+"x": -3418.0,
+"z": 1092.1,
+"district": "dist.k.societies-central"
+},
+{
+"id": "major-0812",
+"category": "major roads",
+"x": -3359.0,
+"z": 1091.0,
+"district": "dist.k.societies-central"
+},
+{
+"id": "major-0813",
+"category": "major roads",
+"x": -3300.0,
+"z": 1090.0,
+"district": "dist.k.societies-central"
+},
+{
+"id": "major-0814",
+"category": "major roads",
+"x": -3250.6,
+"z": 1089.3,
+"district": "dist.k.societies-central"
+},
+{
+"id": "major-0815",
+"category": "major roads",
+"x": -3202.2,
+"z": 1088.8,
+"district": "dist.k.societies-central"
+},
+{
+"id": "major-0816",
+"category": "major roads",
+"x": -3138.9,
+"z": 1088.4,
+"district": "dist.k.societies-central"
+},
+{
+"id": "major-0817",
+"category": "major roads",
+"x": -3076.7,
+"z": 1087.9,
+"district": "dist.k.societies-central"
+},
+{
+"id": "major-0818",
+"category": "major roads",
+"x": -3015.2,
+"z": 1087.3,
+"district": "dist.k.societies-central"
+},
+{
+"id": "major-0819",
+"category": "major roads",
+"x": -2954.0,
+"z": 1086.1,
+"district": "dist.k.societies-central"
+},
+{
+"id": "major-0820",
+"category": "major roads",
+"x": -2892.8,
+"z": 1084.4,
+"district": "dist.k.societies-central"
+},
+{
+"id": "major-0821",
+"category": "major roads",
+"x": -2831.1,
+"z": 1081.7,
+"district": "dist.k.societies-central"
+},
+{
+"id": "major-0822",
+"category": "major roads",
+"x": -2768.7,
+"z": 1077.9,
+"district": "dist.k.societies-central"
+},
+{
+"id": "major-0823",
+"category": "major roads",
+"x": -2705.5,
+"z": 1072.8,
+"district": "dist.k.societies-central"
+},
+{
+"id": "major-0824",
+"category": "major roads",
+"x": -2642.1,
+"z": 1066.7,
+"district": "dist.k.societies-central"
+},
+{
+"id": "major-0825",
+"category": "major roads",
+"x": -2578.6,
+"z": 1059.8,
+"district": "dist.k.societies-central"
+},
+{
+"id": "major-0826",
+"category": "major roads",
+"x": -2515.3,
+"z": 1052.6,
+"district": "dist.k.societies-central"
+},
+{
+"id": "major-0827",
+"category": "major roads",
+"x": -2452.6,
+"z": 1045.5,
+"district": "dist.k.societies-central"
+},
+{
+"id": "major-0828",
+"category": "major roads",
+"x": -2390.7,
+"z": 1038.7,
+"district": "dist.k.junction"
+},
+{
+"id": "major-0829",
+"category": "major roads",
+"x": -2329.9,
+"z": 1032.6,
+"district": "dist.k.junction"
+},
+{
+"id": "major-0830",
+"category": "major roads",
+"x": -2268.5,
+"z": 1027.4,
+"district": "dist.k.junction"
+},
+{
+"id": "major-0831",
+"category": "major roads",
+"x": -2206.8,
+"z": 1022.7,
+"district": "dist.k.junction"
+},
+{
+"id": "major-0832",
+"category": "major roads",
+"x": -2146.3,
+"z": 1018.5,
+"district": "dist.k.junction"
+},
+{
+"id": "major-0833",
+"category": "major roads",
+"x": -2086.7,
+"z": 1014.7,
+"district": "dist.k.junction"
+},
+{
+"id": "major-0834",
+"category": "major roads",
+"x": -2027.6,
+"z": 1011.0,
+"district": "dist.k.junction"
+},
+{
+"id": "major-0835",
+"category": "major roads",
+"x": -1968.7,
+"z": 1007.5,
+"district": "dist.k.junction"
+},
+{
+"id": "major-0836",
+"category": "major roads",
+"x": -1909.6,
+"z": 1003.8,
+"district": "dist.k.junction"
+},
+{
+"id": "major-0837",
+"category": "major roads",
+"x": -1850.0,
+"z": 1000.0,
+"district": "dist.k.junction"
+},
+{
+"id": "major-0838",
+"category": "major roads",
+"x": -6215.0,
+"z": -415.0,
+"district": "dist.k.mill-lines"
+},
+{
+"id": "major-0839",
+"category": "major roads",
+"x": -6184.7,
+"z": -363.4,
+"district": "dist.k.mill-lines"
+},
+{
+"id": "major-0840",
+"category": "major roads",
+"x": -6152.1,
+"z": -317.0,
+"district": "dist.k.mill-lines"
+},
+{
+"id": "major-0841",
+"category": "major roads",
+"x": -6118.7,
+"z": -272.3,
+"district": "dist.k.mill-lines"
+},
+{
+"id": "major-0842",
+"category": "major roads",
+"x": -6086.1,
+"z": -225.9,
+"district": "dist.k.mill-lines"
+},
+{
+"id": "major-0843",
+"category": "major roads",
+"x": -6055.7,
+"z": -174.3,
+"district": "dist.k.mill-lines"
+},
+{
+"id": "major-0844",
+"category": "major roads",
+"x": -6035.6,
+"z": -129.7,
+"district": "dist.k.mill-lines"
+},
+{
+"id": "major-0845",
+"category": "major roads",
+"x": -6017.9,
+"z": -79.6,
+"district": "dist.k.mill-lines"
+},
+{
+"id": "major-0846",
+"category": "major roads",
+"x": -6004.0,
+"z": -20.9,
+"district": "dist.k.mill-lines"
+},
+{
+"id": "major-0847",
+"category": "major roads",
+"x": -5993.7,
+"z": 47.5,
+"district": "dist.k.mill-lines"
+},
+{
+"id": "major-0848",
+"category": "major roads",
+"x": -5989.4,
+"z": 98.9,
+"district": "dist.k.mill-lines"
+},
+{
+"id": "major-0849",
+"category": "major roads",
+"x": -5986.9,
+"z": 153.8,
+"district": "dist.k.mill-lines"
+},
+{
+"id": "major-0850",
+"category": "major roads",
+"x": -5985.8,
+"z": 211.8,
+"district": "dist.k.mill-lines"
+},
+{
+"id": "major-0851",
+"category": "major roads",
+"x": -5986.0,
+"z": 272.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-0852",
+"category": "major roads",
+"x": -5987.2,
+"z": 335.4,
+"district": "outside Kesar"
+},
+{
+"id": "major-0853",
+"category": "major roads",
+"x": -5988.6,
+"z": 383.9,
+"district": "outside Kesar"
+},
+{
+"id": "major-0854",
+"category": "major roads",
+"x": -5990.3,
+"z": 433.1,
+"district": "outside Kesar"
+},
+{
+"id": "major-0855",
+"category": "major roads",
+"x": -5992.1,
+"z": 483.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-0856",
+"category": "major roads",
+"x": -5994.1,
+"z": 533.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-0857",
+"category": "major roads",
+"x": -5995.9,
+"z": 584.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-0858",
+"category": "major roads",
+"x": -5997.7,
+"z": 634.7,
+"district": "outside Kesar"
+},
+{
+"id": "major-0859",
+"category": "major roads",
+"x": -5999.2,
+"z": 685.4,
+"district": "outside Kesar"
+},
+{
+"id": "major-0860",
+"category": "major roads",
+"x": -6000.3,
+"z": 735.9,
+"district": "outside Kesar"
+},
+{
+"id": "major-0861",
+"category": "major roads",
+"x": -6000.9,
+"z": 785.9,
+"district": "outside Kesar"
+},
+{
+"id": "major-0862",
+"category": "major roads",
+"x": -6001.0,
+"z": 835.4,
+"district": "outside Kesar"
+},
+{
+"id": "major-0863",
+"category": "major roads",
+"x": -6000.3,
+"z": 883.9,
+"district": "dist.k.civic-west"
+},
+{
+"id": "major-0864",
+"category": "major roads",
+"x": -5998.0,
+"z": 962.5,
+"district": "dist.k.civic-west"
+},
+{
+"id": "major-0865",
+"category": "major roads",
+"x": -5995.5,
+"z": 1026.5,
+"district": "dist.k.civic-west"
+},
+{
+"id": "major-0866",
+"category": "major roads",
+"x": -5993.2,
+"z": 1075.3,
+"district": "dist.k.civic-west"
+},
+{
+"id": "major-0867",
+"category": "major roads",
+"x": -5990.7,
+"z": 1124.5,
+"district": "dist.k.civic-west"
+},
+{
+"id": "major-0868",
+"category": "major roads",
+"x": -5988.0,
+"z": 1174.2,
+"district": "dist.k.civic-west"
+},
+{
+"id": "major-0869",
+"category": "major roads",
+"x": -5985.2,
+"z": 1224.1,
+"district": "dist.k.civic-west"
+},
+{
+"id": "major-0870",
+"category": "major roads",
+"x": -5982.2,
+"z": 1274.1,
+"district": "dist.k.civic-west"
+},
+{
+"id": "major-0871",
+"category": "major roads",
+"x": -5979.2,
+"z": 1324.1,
+"district": "dist.k.civic-west"
+},
+{
+"id": "major-0872",
+"category": "major roads",
+"x": -5976.0,
+"z": 1374.0,
+"district": "dist.k.civic-west"
+},
+{
+"id": "major-0873",
+"category": "major roads",
+"x": -5972.9,
+"z": 1423.7,
+"district": "dist.k.civic-west"
+},
+{
+"id": "major-0874",
+"category": "major roads",
+"x": -5969.8,
+"z": 1472.9,
+"district": "dist.k.civic-west"
+},
+{
+"id": "major-0875",
+"category": "major roads",
+"x": -5966.8,
+"z": 1521.6,
+"district": "dist.k.civic-west"
+},
+{
+"id": "major-0876",
+"category": "major roads",
+"x": -5962.9,
+"z": 1585.5,
+"district": "dist.k.civic-west"
+},
+{
+"id": "major-0877",
+"category": "major roads",
+"x": -5959.3,
+"z": 1647.9,
+"district": "dist.k.civic-west"
+},
+{
+"id": "major-0878",
+"category": "major roads",
+"x": -5956.0,
+"z": 1708.4,
+"district": "dist.k.civic-west"
+},
+{
+"id": "major-0879",
+"category": "major roads",
+"x": -5953.2,
+"z": 1766.9,
+"district": "outside Kesar"
+},
+{
+"id": "major-0880",
+"category": "major roads",
+"x": -5950.9,
+"z": 1823.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-0881",
+"category": "major roads",
+"x": -5948.8,
+"z": 1887.4,
+"district": "outside Kesar"
+},
+{
+"id": "major-0882",
+"category": "major roads",
+"x": -5947.1,
+"z": 1940.8,
+"district": "dist.k.northwest"
+},
+{
+"id": "major-0883",
+"category": "major roads",
+"x": -5945.4,
+"z": 1991.8,
+"district": "dist.k.northwest"
+},
+{
+"id": "major-0884",
+"category": "major roads",
+"x": -5943.4,
+"z": 2056.1,
+"district": "dist.k.northwest"
+},
+{
+"id": "major-0885",
+"category": "major roads",
+"x": -5941.9,
+"z": 2117.3,
+"district": "dist.k.northwest"
+},
+{
+"id": "major-0886",
+"category": "major roads",
+"x": -5940.8,
+"z": 2176.2,
+"district": "dist.k.northwest"
+},
+{
+"id": "major-0887",
+"category": "major roads",
+"x": -5940.4,
+"z": 2233.7,
+"district": "dist.k.northwest"
+},
+{
+"id": "major-0888",
+"category": "major roads",
+"x": -5940.7,
+"z": 2290.7,
+"district": "dist.k.northwest"
+},
+{
+"id": "major-0889",
+"category": "major roads",
+"x": -5942.0,
+"z": 2348.3,
+"district": "dist.k.northwest"
+},
+{
+"id": "major-0890",
+"category": "major roads",
+"x": -5944.3,
+"z": 2407.1,
+"district": "dist.k.northwest"
+},
+{
+"id": "major-0891",
+"category": "major roads",
+"x": -5947.8,
+"z": 2468.3,
+"district": "dist.k.northwest"
+},
+{
+"id": "major-0892",
+"category": "major roads",
+"x": -5952.3,
+"z": 2529.7,
+"district": "dist.k.hill-society"
+},
+{
+"id": "major-0893",
+"category": "major roads",
+"x": -5957.6,
+"z": 2590.9,
+"district": "dist.k.hill-society"
+},
+{
+"id": "major-0894",
+"category": "major roads",
+"x": -5963.9,
+"z": 2654.1,
+"district": "dist.k.hill-society"
+},
+{
+"id": "major-0895",
+"category": "major roads",
+"x": -5969.2,
+"z": 2702.4,
+"district": "dist.k.hill-society"
+},
+{
+"id": "major-0896",
+"category": "major roads",
+"x": -5974.8,
+"z": 2751.0,
+"district": "dist.k.hill-society"
+},
+{
+"id": "major-0897",
+"category": "major roads",
+"x": -5981.0,
+"z": 2799.8,
+"district": "dist.k.hill-society"
+},
+{
+"id": "major-0898",
+"category": "major roads",
+"x": -5987.4,
+"z": 2848.5,
+"district": "dist.k.hill-society"
+},
+{
+"id": "major-0899",
+"category": "major roads",
+"x": -5994.3,
+"z": 2896.8,
+"district": "dist.k.hill-society"
+},
+{
+"id": "major-0900",
+"category": "major roads",
+"x": -6001.5,
+"z": 2944.4,
+"district": "dist.k.hill-society"
+},
+{
+"id": "major-0901",
+"category": "major roads",
+"x": -6011.6,
+"z": 3006.3,
+"district": "dist.k.hill-society"
+},
+{
+"id": "major-0902",
+"category": "major roads",
+"x": -6022.1,
+"z": 3065.9,
+"district": "dist.k.hill-society"
+},
+{
+"id": "major-0903",
+"category": "major roads",
+"x": -6033.0,
+"z": 3122.4,
+"district": "dist.k.hill-society"
+},
+{
+"id": "major-0904",
+"category": "major roads",
+"x": -6044.3,
+"z": 3175.2,
+"district": "dist.k.hill-society"
+},
+{
+"id": "major-0905",
+"category": "major roads",
+"x": -6059.8,
+"z": 3238.4,
+"district": "outside Kesar"
+},
+{
+"id": "major-0906",
+"category": "major roads",
+"x": -6075.6,
+"z": 3291.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-0907",
+"category": "major roads",
+"x": -6092.4,
+"z": 3339.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-0908",
+"category": "major roads",
+"x": -6116.2,
+"z": 3397.8,
+"district": "outside Kesar"
+},
+{
+"id": "major-0909",
+"category": "major roads",
+"x": -6140.9,
+"z": 3452.1,
+"district": "outside Kesar"
+},
+{
+"id": "major-0910",
+"category": "major roads",
+"x": -6166.0,
+"z": 3504.7,
+"district": "outside Kesar"
+},
+{
+"id": "major-0911",
+"category": "major roads",
+"x": -6190.9,
+"z": 3558.2,
+"district": "outside Kesar"
+},
+{
+"id": "major-0912",
+"category": "major roads",
+"x": -6215.0,
+"z": 3615.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-0913",
+"category": "major roads",
+"x": -2185.0,
+"z": -415.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-0914",
+"category": "major roads",
+"x": -2222.8,
+"z": -364.1,
+"district": "outside Kesar"
+},
+{
+"id": "major-0915",
+"category": "major roads",
+"x": -2252.3,
+"z": -326.1,
+"district": "outside Kesar"
+},
+{
+"id": "major-0916",
+"category": "major roads",
+"x": -2282.4,
+"z": -288.2,
+"district": "outside Kesar"
+},
+{
+"id": "major-0917",
+"category": "major roads",
+"x": -2313.2,
+"z": -250.4,
+"district": "outside Kesar"
+},
+{
+"id": "major-0918",
+"category": "major roads",
+"x": -2344.2,
+"z": -212.6,
+"district": "outside Kesar"
+},
+{
+"id": "major-0919",
+"category": "major roads",
+"x": -2375.5,
+"z": -174.9,
+"district": "outside Kesar"
+},
+{
+"id": "major-0920",
+"category": "major roads",
+"x": -2406.8,
+"z": -137.2,
+"district": "outside Kesar"
+},
+{
+"id": "major-0921",
+"category": "major roads",
+"x": -2437.8,
+"z": -99.4,
+"district": "outside Kesar"
+},
+{
+"id": "major-0922",
+"category": "major roads",
+"x": -2468.4,
+"z": -61.6,
+"district": "outside Kesar"
+},
+{
+"id": "major-0923",
+"category": "major roads",
+"x": -2498.4,
+"z": -23.6,
+"district": "dist.k.societies-south"
+},
+{
+"id": "major-0924",
+"category": "major roads",
+"x": -2527.7,
+"z": 14.4,
+"district": "dist.k.societies-south"
+},
+{
+"id": "major-0925",
+"category": "major roads",
+"x": -2565.2,
+"z": 65.4,
+"district": "dist.k.societies-south"
+},
+{
+"id": "major-0926",
+"category": "major roads",
+"x": -2600.4,
+"z": 116.7,
+"district": "dist.k.societies-south"
+},
+{
+"id": "major-0927",
+"category": "major roads",
+"x": -2633.0,
+"z": 168.4,
+"district": "dist.k.societies-south"
+},
+{
+"id": "major-0928",
+"category": "major roads",
+"x": -2662.5,
+"z": 220.6,
+"district": "dist.k.societies-south"
+},
+{
+"id": "major-0929",
+"category": "major roads",
+"x": -2688.5,
+"z": 273.4,
+"district": "dist.k.societies-south"
+},
+{
+"id": "major-0930",
+"category": "major roads",
+"x": -2711.7,
+"z": 330.0,
+"district": "dist.k.societies-central"
+},
+{
+"id": "major-0931",
+"category": "major roads",
+"x": -2727.1,
+"z": 375.7,
+"district": "dist.k.societies-central"
+},
+{
+"id": "major-0932",
+"category": "major roads",
+"x": -2740.5,
+"z": 421.8,
+"district": "dist.k.societies-central"
+},
+{
+"id": "major-0933",
+"category": "major roads",
+"x": -2755.0,
+"z": 484.0,
+"district": "dist.k.societies-central"
+},
+{
+"id": "major-0934",
+"category": "major roads",
+"x": -2766.2,
+"z": 546.9,
+"district": "dist.k.societies-central"
+},
+{
+"id": "major-0935",
+"category": "major roads",
+"x": -2774.7,
+"z": 610.2,
+"district": "dist.k.societies-central"
+},
+{
+"id": "major-0936",
+"category": "major roads",
+"x": -2780.9,
+"z": 673.8,
+"district": "dist.k.societies-central"
+},
+{
+"id": "major-0937",
+"category": "major roads",
+"x": -2785.4,
+"z": 737.4,
+"district": "dist.k.societies-central"
+},
+{
+"id": "major-0938",
+"category": "major roads",
+"x": -2788.6,
+"z": 800.9,
+"district": "dist.k.societies-central"
+},
+{
+"id": "major-0939",
+"category": "major roads",
+"x": -2791.0,
+"z": 864.1,
+"district": "dist.k.societies-central"
+},
+{
+"id": "major-0940",
+"category": "major roads",
+"x": -2793.0,
+"z": 926.8,
+"district": "dist.k.societies-central"
+},
+{
+"id": "major-0941",
+"category": "major roads",
+"x": -2795.3,
+"z": 988.8,
+"district": "dist.k.societies-central"
+},
+{
+"id": "major-0942",
+"category": "major roads",
+"x": -2798.2,
+"z": 1049.9,
+"district": "dist.k.societies-central"
+},
+{
+"id": "major-0943",
+"category": "major roads",
+"x": -2802.0,
+"z": 1112.1,
+"district": "dist.k.societies-central"
+},
+{
+"id": "major-0944",
+"category": "major roads",
+"x": -2805.3,
+"z": 1173.3,
+"district": "dist.k.societies-central"
+},
+{
+"id": "major-0945",
+"category": "major roads",
+"x": -2807.6,
+"z": 1231.6,
+"district": "dist.k.societies-central"
+},
+{
+"id": "major-0946",
+"category": "major roads",
+"x": -2809.0,
+"z": 1288.1,
+"district": "dist.k.societies-central"
+},
+{
+"id": "major-0947",
+"category": "major roads",
+"x": -2809.6,
+"z": 1343.7,
+"district": "dist.k.societies-central"
+},
+{
+"id": "major-0948",
+"category": "major roads",
+"x": -2809.5,
+"z": 1399.6,
+"district": "dist.k.societies-central"
+},
+{
+"id": "major-0949",
+"category": "major roads",
+"x": -2808.8,
+"z": 1456.8,
+"district": "dist.k.societies-central"
+},
+{
+"id": "major-0950",
+"category": "major roads",
+"x": -2807.6,
+"z": 1516.4,
+"district": "dist.k.societies-central"
+},
+{
+"id": "major-0951",
+"category": "major roads",
+"x": -2806.1,
+"z": 1579.5,
+"district": "dist.k.societies-central"
+},
+{
+"id": "major-0952",
+"category": "major roads",
+"x": -2804.7,
+"z": 1629.8,
+"district": "dist.k.mall"
+},
+{
+"id": "major-0953",
+"category": "major roads",
+"x": -2803.2,
+"z": 1682.9,
+"district": "dist.k.mall"
+},
+{
+"id": "major-0954",
+"category": "major roads",
+"x": -2801.6,
+"z": 1739.7,
+"district": "dist.k.mall"
+},
+{
+"id": "major-0955",
+"category": "major roads",
+"x": -2800.0,
+"z": 1800.0,
+"district": "dist.k.mall"
+},
+{
+"id": "major-0956",
+"category": "major roads",
+"x": -2799.2,
+"z": 1852.6,
+"district": "dist.k.mall"
+},
+{
+"id": "major-0957",
+"category": "major roads",
+"x": -2799.4,
+"z": 1909.0,
+"district": "dist.k.mall"
+},
+{
+"id": "major-0958",
+"category": "major roads",
+"x": -2800.3,
+"z": 1968.7,
+"district": "dist.k.mall"
+},
+{
+"id": "major-0959",
+"category": "major roads",
+"x": -2801.8,
+"z": 2031.4,
+"district": "dist.k.mall"
+},
+{
+"id": "major-0960",
+"category": "major roads",
+"x": -2803.1,
+"z": 2080.0,
+"district": "dist.k.mall"
+},
+{
+"id": "major-0961",
+"category": "major roads",
+"x": -2804.5,
+"z": 2129.7,
+"district": "dist.k.mall"
+},
+{
+"id": "major-0962",
+"category": "major roads",
+"x": -2805.9,
+"z": 2180.5,
+"district": "dist.k.cbd"
+},
+{
+"id": "major-0963",
+"category": "major roads",
+"x": -2807.3,
+"z": 2231.9,
+"district": "dist.k.cbd"
+},
+{
+"id": "major-0964",
+"category": "major roads",
+"x": -2808.5,
+"z": 2284.0,
+"district": "dist.k.cbd"
+},
+{
+"id": "major-0965",
+"category": "major roads",
+"x": -2809.5,
+"z": 2336.4,
+"district": "dist.k.cbd"
+},
+{
+"id": "major-0966",
+"category": "major roads",
+"x": -2810.2,
+"z": 2389.0,
+"district": "dist.k.cbd"
+},
+{
+"id": "major-0967",
+"category": "major roads",
+"x": -2810.4,
+"z": 2441.6,
+"district": "dist.k.cbd"
+},
+{
+"id": "major-0968",
+"category": "major roads",
+"x": -2810.1,
+"z": 2494.0,
+"district": "dist.k.cbd"
+},
+{
+"id": "major-0969",
+"category": "major roads",
+"x": -2809.3,
+"z": 2546.0,
+"district": "dist.k.cbd"
+},
+{
+"id": "major-0970",
+"category": "major roads",
+"x": -2807.8,
+"z": 2597.3,
+"district": "dist.k.cbd"
+},
+{
+"id": "major-0971",
+"category": "major roads",
+"x": -2805.6,
+"z": 2647.9,
+"district": "dist.k.cbd"
+},
+{
+"id": "major-0972",
+"category": "major roads",
+"x": -2802.4,
+"z": 2697.4,
+"district": "dist.k.cbd"
+},
+{
+"id": "major-0973",
+"category": "major roads",
+"x": -2798.4,
+"z": 2745.9,
+"district": "dist.k.cbd"
+},
+{
+"id": "major-0974",
+"category": "major roads",
+"x": -2791.5,
+"z": 2808.2,
+"district": "dist.k.cbd"
+},
+{
+"id": "major-0975",
+"category": "major roads",
+"x": -2782.5,
+"z": 2867.5,
+"district": "dist.k.cbd"
+},
+{
+"id": "major-0976",
+"category": "major roads",
+"x": -2771.3,
+"z": 2923.5,
+"district": "dist.k.cbd"
+},
+{
+"id": "major-0977",
+"category": "major roads",
+"x": -2757.8,
+"z": 2975.6,
+"district": "dist.k.cbd"
+},
+{
+"id": "major-0978",
+"category": "major roads",
+"x": -2737.9,
+"z": 3032.8,
+"district": "dist.k.cbd"
+},
+{
+"id": "major-0979",
+"category": "major roads",
+"x": -2717.2,
+"z": 3079.1,
+"district": "dist.k.cbd"
+},
+{
+"id": "major-0980",
+"category": "major roads",
+"x": -2694.0,
+"z": 3122.6,
+"district": "dist.k.cbd"
+},
+{
+"id": "major-0981",
+"category": "major roads",
+"x": -2659.1,
+"z": 3176.0,
+"district": "dist.k.societies-north"
+},
+{
+"id": "major-0982",
+"category": "major roads",
+"x": -2620.4,
+"z": 3225.1,
+"district": "dist.k.societies-north"
+},
+{
+"id": "major-0983",
+"category": "major roads",
+"x": -2578.5,
+"z": 3270.7,
+"district": "dist.k.societies-north"
+},
+{
+"id": "major-0984",
+"category": "major roads",
+"x": -2534.2,
+"z": 3313.5,
+"district": "dist.k.societies-north"
+},
+{
+"id": "major-0985",
+"category": "major roads",
+"x": -2488.0,
+"z": 3354.0,
+"district": "dist.k.societies-north"
+},
+{
+"id": "major-0986",
+"category": "major roads",
+"x": -2440.5,
+"z": 3393.2,
+"district": "dist.k.societies-north"
+},
+{
+"id": "major-0987",
+"category": "major roads",
+"x": -2392.4,
+"z": 3431.7,
+"district": "dist.k.societies-north"
+},
+{
+"id": "major-0988",
+"category": "major roads",
+"x": -2344.3,
+"z": 3470.1,
+"district": "dist.k.expansion-ne"
+},
+{
+"id": "major-0989",
+"category": "major roads",
+"x": -2296.8,
+"z": 3509.3,
+"district": "dist.k.expansion-ne"
+},
+{
+"id": "major-0990",
+"category": "major roads",
+"x": -2250.6,
+"z": 3549.9,
+"district": "outside Kesar"
+},
+{
+"id": "major-0991",
+"category": "major roads",
+"x": -2206.3,
+"z": 3592.6,
+"district": "outside Kesar"
+},
+{
+"id": "major-0992",
+"category": "major roads",
+"x": -2185.0,
+"z": 3615.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-0993",
+"category": "major roads",
+"x": -4004.0,
+"z": -1150.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-0994",
+"category": "major roads",
+"x": -4004.0,
+"z": -1101.7,
+"district": "outside Kesar"
+},
+{
+"id": "major-0995",
+"category": "major roads",
+"x": -4004.0,
+"z": -1052.7,
+"district": "outside Kesar"
+},
+{
+"id": "major-0996",
+"category": "major roads",
+"x": -4004.0,
+"z": -1003.1,
+"district": "outside Kesar"
+},
+{
+"id": "major-0997",
+"category": "major roads",
+"x": -4004.0,
+"z": -953.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-0998",
+"category": "major roads",
+"x": -4004.0,
+"z": -902.4,
+"district": "outside Kesar"
+},
+{
+"id": "major-0999",
+"category": "major roads",
+"x": -4004.0,
+"z": -851.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-1000",
+"category": "major roads",
+"x": -4004.0,
+"z": -799.8,
+"district": "outside Kesar"
+},
+{
+"id": "major-1001",
+"category": "major roads",
+"x": -4004.0,
+"z": -748.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-1002",
+"category": "major roads",
+"x": -4004.0,
+"z": -695.9,
+"district": "outside Kesar"
+},
+{
+"id": "major-1003",
+"category": "major roads",
+"x": -4004.0,
+"z": -643.5,
+"district": "dist.k.south-tenements"
+},
+{
+"id": "major-1004",
+"category": "major roads",
+"x": -4004.0,
+"z": -591.0,
+"district": "dist.k.south-tenements"
+},
+{
+"id": "major-1005",
+"category": "major roads",
+"x": -4004.0,
+"z": -538.4,
+"district": "dist.k.south-tenements"
+},
+{
+"id": "major-1006",
+"category": "major roads",
+"x": -4004.0,
+"z": -485.7,
+"district": "dist.k.south-tenements"
+},
+{
+"id": "major-1007",
+"category": "major roads",
+"x": -4004.0,
+"z": -432.9,
+"district": "dist.k.south-tenements"
+},
+{
+"id": "major-1008",
+"category": "major roads",
+"x": -4004.0,
+"z": -380.2,
+"district": "dist.k.south-tenements"
+},
+{
+"id": "major-1009",
+"category": "major roads",
+"x": -4004.0,
+"z": -327.6,
+"district": "dist.k.south-tenements"
+},
+{
+"id": "major-1010",
+"category": "major roads",
+"x": -4004.0,
+"z": -275.1,
+"district": "dist.k.south-tenements"
+},
+{
+"id": "major-1011",
+"category": "major roads",
+"x": -4004.0,
+"z": -222.9,
+"district": "dist.k.south-tenements"
+},
+{
+"id": "major-1012",
+"category": "major roads",
+"x": -4004.0,
+"z": -170.9,
+"district": "dist.k.south-tenements"
+},
+{
+"id": "major-1013",
+"category": "major roads",
+"x": -4004.0,
+"z": -119.1,
+"district": "dist.k.south-tenements"
+},
+{
+"id": "major-1014",
+"category": "major roads",
+"x": -4004.0,
+"z": -67.8,
+"district": "dist.k.south-tenements"
+},
+{
+"id": "major-1015",
+"category": "major roads",
+"x": -4004.0,
+"z": -16.8,
+"district": "dist.k.south-tenements"
+},
+{
+"id": "major-1016",
+"category": "major roads",
+"x": -4004.0,
+"z": 33.6,
+"district": "dist.k.south-tenements"
+},
+{
+"id": "major-1017",
+"category": "major roads",
+"x": -4004.0,
+"z": 83.6,
+"district": "dist.k.south-tenements"
+},
+{
+"id": "major-1018",
+"category": "major roads",
+"x": -4004.0,
+"z": 132.9,
+"district": "dist.k.south-tenements"
+},
+{
+"id": "major-1019",
+"category": "major roads",
+"x": -4004.0,
+"z": 181.7,
+"district": "dist.k.south-tenements"
+},
+{
+"id": "major-1020",
+"category": "major roads",
+"x": -4004.0,
+"z": 245.7,
+"district": "dist.k.south-tenements"
+},
+{
+"id": "major-1021",
+"category": "major roads",
+"x": -4004.0,
+"z": 308.2,
+"district": "dist.k.south-tenements"
+},
+{
+"id": "major-1022",
+"category": "major roads",
+"x": -4004.0,
+"z": 369.4,
+"district": "dist.k.south-tenements"
+},
+{
+"id": "major-1023",
+"category": "major roads",
+"x": -4004.0,
+"z": 428.9,
+"district": "dist.k.south-tenements"
+},
+{
+"id": "major-1024",
+"category": "major roads",
+"x": -4004.0,
+"z": 486.7,
+"district": "dist.k.south-tenements"
+},
+{
+"id": "major-1025",
+"category": "major roads",
+"x": -4004.0,
+"z": 542.6,
+"district": "dist.k.south-tenements"
+},
+{
+"id": "major-1026",
+"category": "major roads",
+"x": -4004.0,
+"z": 596.6,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "major-1027",
+"category": "major roads",
+"x": -4004.0,
+"z": 648.4,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "major-1028",
+"category": "major roads",
+"x": -4004.0,
+"z": 698.0,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "major-1029",
+"category": "major roads",
+"x": -4004.0,
+"z": 768.0,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "major-1030",
+"category": "major roads",
+"x": -4004.0,
+"z": 821.8,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "major-1031",
+"category": "major roads",
+"x": -4004.0,
+"z": 871.6,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "major-1032",
+"category": "major roads",
+"x": -4003.9,
+"z": 939.0,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "major-1033",
+"category": "major roads",
+"x": -4003.9,
+"z": 999.7,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "major-1034",
+"category": "major roads",
+"x": -4003.8,
+"z": 1053.3,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "major-1035",
+"category": "major roads",
+"x": -4003.8,
+"z": 1101.9,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "major-1036",
+"category": "major roads",
+"x": -4003.7,
+"z": 1159.6,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "major-1037",
+"category": "major roads",
+"x": -4003.6,
+"z": 1211.6,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "major-1038",
+"category": "major roads",
+"x": -4003.6,
+"z": 1260.3,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "major-1039",
+"category": "major roads",
+"x": -4003.6,
+"z": 1332.3,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "major-1040",
+"category": "major roads",
+"x": -4003.6,
+"z": 1383.0,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "major-1041",
+"category": "major roads",
+"x": -4003.7,
+"z": 1438.5,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "major-1042",
+"category": "major roads",
+"x": -4003.9,
+"z": 1501.2,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "major-1043",
+"category": "major roads",
+"x": -4004.1,
+"z": 1564.2,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "major-1044",
+"category": "major roads",
+"x": -4004.2,
+"z": 1622.2,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "major-1045",
+"category": "major roads",
+"x": -4004.4,
+"z": 1682.2,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "major-1046",
+"category": "major roads",
+"x": -4004.5,
+"z": 1743.7,
+"district": "outside Kesar"
+},
+{
+"id": "major-1047",
+"category": "major roads",
+"x": -4004.6,
+"z": 1806.4,
+"district": "outside Kesar"
+},
+{
+"id": "major-1048",
+"category": "major roads",
+"x": -4004.7,
+"z": 1870.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-1049",
+"category": "major roads",
+"x": -4004.8,
+"z": 1918.6,
+"district": "outside Kesar"
+},
+{
+"id": "major-1050",
+"category": "major roads",
+"x": -4005.0,
+"z": 1967.2,
+"district": "outside Kesar"
+},
+{
+"id": "major-1051",
+"category": "major roads",
+"x": -4005.1,
+"z": 2016.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-1052",
+"category": "major roads",
+"x": -4005.3,
+"z": 2064.8,
+"district": "outside Kesar"
+},
+{
+"id": "major-1053",
+"category": "major roads",
+"x": -4005.6,
+"z": 2113.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-1054",
+"category": "major roads",
+"x": -4005.9,
+"z": 2162.1,
+"district": "outside Kesar"
+},
+{
+"id": "major-1055",
+"category": "major roads",
+"x": -4006.3,
+"z": 2226.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-1056",
+"category": "major roads",
+"x": -4006.9,
+"z": 2289.6,
+"district": "outside Kesar"
+},
+{
+"id": "major-1057",
+"category": "major roads",
+"x": -4007.6,
+"z": 2351.7,
+"district": "outside Kesar"
+},
+{
+"id": "major-1058",
+"category": "major roads",
+"x": -4008.4,
+"z": 2412.4,
+"district": "outside Kesar"
+},
+{
+"id": "major-1059",
+"category": "major roads",
+"x": -4009.4,
+"z": 2471.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-1060",
+"category": "major roads",
+"x": -4010.7,
+"z": 2533.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-1061",
+"category": "major roads",
+"x": -4012.0,
+"z": 2582.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-1062",
+"category": "major roads",
+"x": -4014.4,
+"z": 2661.1,
+"district": "outside Kesar"
+},
+{
+"id": "major-1063",
+"category": "major roads",
+"x": -4016.6,
+"z": 2721.9,
+"district": "outside Kesar"
+},
+{
+"id": "major-1064",
+"category": "major roads",
+"x": -4019.0,
+"z": 2781.2,
+"district": "outside Kesar"
+},
+{
+"id": "major-1065",
+"category": "major roads",
+"x": -4021.5,
+"z": 2839.7,
+"district": "outside Kesar"
+},
+{
+"id": "major-1066",
+"category": "major roads",
+"x": -4024.1,
+"z": 2897.8,
+"district": "outside Kesar"
+},
+{
+"id": "major-1067",
+"category": "major roads",
+"x": -4026.8,
+"z": 2955.9,
+"district": "outside Kesar"
+},
+{
+"id": "major-1068",
+"category": "major roads",
+"x": -4029.4,
+"z": 3014.7,
+"district": "outside Kesar"
+},
+{
+"id": "major-1069",
+"category": "major roads",
+"x": -4032.0,
+"z": 3074.6,
+"district": "outside Kesar"
+},
+{
+"id": "major-1070",
+"category": "major roads",
+"x": -4034.5,
+"z": 3136.1,
+"district": "outside Kesar"
+},
+{
+"id": "major-1071",
+"category": "major roads",
+"x": -4036.8,
+"z": 3199.6,
+"district": "outside Kesar"
+},
+{
+"id": "major-1072",
+"category": "major roads",
+"x": -4038.5,
+"z": 3249.1,
+"district": "outside Kesar"
+},
+{
+"id": "major-1073",
+"category": "major roads",
+"x": -4040.0,
+"z": 3300.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-1074",
+"category": "major roads",
+"x": -4041.5,
+"z": 3357.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-1075",
+"category": "major roads",
+"x": -4043.0,
+"z": 3415.4,
+"district": "dist.k.northwest"
+},
+{
+"id": "major-1076",
+"category": "major roads",
+"x": -4044.4,
+"z": 3475.1,
+"district": "dist.k.northwest"
+},
+{
+"id": "major-1077",
+"category": "major roads",
+"x": -4045.7,
+"z": 3535.9,
+"district": "dist.k.northwest"
+},
+{
+"id": "major-1078",
+"category": "major roads",
+"x": -4047.0,
+"z": 3597.7,
+"district": "dist.k.northwest"
+},
+{
+"id": "major-1079",
+"category": "major roads",
+"x": -4048.2,
+"z": 3660.4,
+"district": "dist.k.northwest"
+},
+{
+"id": "major-1080",
+"category": "major roads",
+"x": -4049.4,
+"z": 3723.7,
+"district": "dist.k.northwest"
+},
+{
+"id": "major-1081",
+"category": "major roads",
+"x": -4050.6,
+"z": 3787.5,
+"district": "dist.k.northwest"
+},
+{
+"id": "major-1082",
+"category": "major roads",
+"x": -4051.5,
+"z": 3835.7,
+"district": "dist.k.northwest"
+},
+{
+"id": "major-1083",
+"category": "major roads",
+"x": -4052.4,
+"z": 3884.0,
+"district": "dist.k.northwest"
+},
+{
+"id": "major-1084",
+"category": "major roads",
+"x": -4053.2,
+"z": 3932.4,
+"district": "dist.k.northwest"
+},
+{
+"id": "major-1085",
+"category": "major roads",
+"x": -4054.1,
+"z": 3980.8,
+"district": "dist.k.northwest"
+},
+{
+"id": "major-1086",
+"category": "major roads",
+"x": -4054.9,
+"z": 4029.2,
+"district": "dist.k.northwest"
+},
+{
+"id": "major-1087",
+"category": "major roads",
+"x": -4055.8,
+"z": 4077.5,
+"district": "dist.k.northwest"
+},
+{
+"id": "major-1088",
+"category": "major roads",
+"x": -4056.7,
+"z": 4125.7,
+"district": "dist.k.northwest"
+},
+{
+"id": "major-1089",
+"category": "major roads",
+"x": -4058.2,
+"z": 4205.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-1090",
+"category": "major roads",
+"x": -4059.4,
+"z": 4268.7,
+"district": "outside Kesar"
+},
+{
+"id": "major-1091",
+"category": "major roads",
+"x": -4060.0,
+"z": 4300.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-1092",
+"category": "major roads",
+"x": -3690.0,
+"z": -1150.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-1093",
+"category": "major roads",
+"x": -3690.4,
+"z": -1101.9,
+"district": "outside Kesar"
+},
+{
+"id": "major-1094",
+"category": "major roads",
+"x": -3690.8,
+"z": -1053.7,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1095",
+"category": "major roads",
+"x": -3691.1,
+"z": -1005.2,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1096",
+"category": "major roads",
+"x": -3691.4,
+"z": -956.6,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1097",
+"category": "major roads",
+"x": -3691.7,
+"z": -907.8,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1098",
+"category": "major roads",
+"x": -3692.0,
+"z": -859.0,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1099",
+"category": "major roads",
+"x": -3692.3,
+"z": -810.1,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1100",
+"category": "major roads",
+"x": -3692.6,
+"z": -761.1,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1101",
+"category": "major roads",
+"x": -3692.9,
+"z": -712.2,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1102",
+"category": "major roads",
+"x": -3693.2,
+"z": -663.2,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1103",
+"category": "major roads",
+"x": -3693.4,
+"z": -614.4,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1104",
+"category": "major roads",
+"x": -3693.8,
+"z": -565.6,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1105",
+"category": "major roads",
+"x": -3694.1,
+"z": -517.0,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1106",
+"category": "major roads",
+"x": -3694.4,
+"z": -468.5,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1107",
+"category": "major roads",
+"x": -3694.8,
+"z": -420.3,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1108",
+"category": "major roads",
+"x": -3695.2,
+"z": -372.2,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1109",
+"category": "major roads",
+"x": -3695.8,
+"z": -308.6,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1110",
+"category": "major roads",
+"x": -3696.4,
+"z": -245.5,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1111",
+"category": "major roads",
+"x": -3697.2,
+"z": -183.0,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1112",
+"category": "major roads",
+"x": -3698.0,
+"z": -121.2,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1113",
+"category": "major roads",
+"x": -3698.9,
+"z": -60.2,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1114",
+"category": "major roads",
+"x": -3700.0,
+"z": 0.0,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1115",
+"category": "major roads",
+"x": -3701.0,
+"z": 50.0,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1116",
+"category": "major roads",
+"x": -3702.0,
+"z": 99.5,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1117",
+"category": "major roads",
+"x": -3703.2,
+"z": 148.4,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1118",
+"category": "major roads",
+"x": -3704.4,
+"z": 196.8,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1119",
+"category": "major roads",
+"x": -3706.1,
+"z": 260.5,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1120",
+"category": "major roads",
+"x": -3707.9,
+"z": 323.6,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1121",
+"category": "major roads",
+"x": -3709.8,
+"z": 386.0,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1122",
+"category": "major roads",
+"x": -3711.7,
+"z": 447.9,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1123",
+"category": "major roads",
+"x": -3713.8,
+"z": 509.4,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1124",
+"category": "major roads",
+"x": -3715.8,
+"z": 570.6,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1125",
+"category": "major roads",
+"x": -3717.9,
+"z": 631.6,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1126",
+"category": "major roads",
+"x": -3720.0,
+"z": 692.5,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1127",
+"category": "major roads",
+"x": -3722.0,
+"z": 753.5,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1128",
+"category": "major roads",
+"x": -3724.1,
+"z": 814.6,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1129",
+"category": "major roads",
+"x": -3726.1,
+"z": 876.0,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1130",
+"category": "major roads",
+"x": -3728.1,
+"z": 937.8,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1131",
+"category": "major roads",
+"x": -3730.0,
+"z": 1000.0,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1132",
+"category": "major roads",
+"x": -3731.9,
+"z": 1062.5,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1133",
+"category": "major roads",
+"x": -3733.8,
+"z": 1125.0,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1134",
+"category": "major roads",
+"x": -3735.6,
+"z": 1187.5,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1135",
+"category": "major roads",
+"x": -3737.5,
+"z": 1250.0,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1136",
+"category": "major roads",
+"x": -3739.4,
+"z": 1312.5,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1137",
+"category": "major roads",
+"x": -3741.2,
+"z": 1375.0,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1138",
+"category": "major roads",
+"x": -3743.1,
+"z": 1437.5,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1139",
+"category": "major roads",
+"x": -3745.0,
+"z": 1500.0,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1140",
+"category": "major roads",
+"x": -3746.9,
+"z": 1562.5,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1141",
+"category": "major roads",
+"x": -3748.8,
+"z": 1625.0,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1142",
+"category": "major roads",
+"x": -3750.6,
+"z": 1687.5,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1143",
+"category": "major roads",
+"x": -3752.5,
+"z": 1750.0,
+"district": "dist.k.mall"
+},
+{
+"id": "major-1144",
+"category": "major roads",
+"x": -3754.4,
+"z": 1812.5,
+"district": "dist.k.mall"
+},
+{
+"id": "major-1145",
+"category": "major roads",
+"x": -3756.2,
+"z": 1875.0,
+"district": "dist.k.mall"
+},
+{
+"id": "major-1146",
+"category": "major roads",
+"x": -3758.1,
+"z": 1937.5,
+"district": "dist.k.mall"
+},
+{
+"id": "major-1147",
+"category": "major roads",
+"x": -3760.0,
+"z": 2000.0,
+"district": "dist.k.mall"
+},
+{
+"id": "major-1148",
+"category": "major roads",
+"x": -3762.0,
+"z": 2062.0,
+"district": "dist.k.mall"
+},
+{
+"id": "major-1149",
+"category": "major roads",
+"x": -3764.1,
+"z": 2122.9,
+"district": "dist.k.mall"
+},
+{
+"id": "major-1150",
+"category": "major roads",
+"x": -3766.3,
+"z": 2183.2,
+"district": "dist.k.mall"
+},
+{
+"id": "major-1151",
+"category": "major roads",
+"x": -3768.7,
+"z": 2243.0,
+"district": "dist.k.mall"
+},
+{
+"id": "major-1152",
+"category": "major roads",
+"x": -3771.1,
+"z": 2302.4,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1153",
+"category": "major roads",
+"x": -3773.4,
+"z": 2361.8,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1154",
+"category": "major roads",
+"x": -3775.8,
+"z": 2421.4,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1155",
+"category": "major roads",
+"x": -3778.1,
+"z": 2481.2,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1156",
+"category": "major roads",
+"x": -3780.3,
+"z": 2541.7,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1157",
+"category": "major roads",
+"x": -3782.4,
+"z": 2603.0,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1158",
+"category": "major roads",
+"x": -3784.3,
+"z": 2665.3,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1159",
+"category": "major roads",
+"x": -3786.0,
+"z": 2728.9,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1160",
+"category": "major roads",
+"x": -3787.1,
+"z": 2777.6,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1161",
+"category": "major roads",
+"x": -3788.1,
+"z": 2827.1,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1162",
+"category": "major roads",
+"x": -3788.9,
+"z": 2877.7,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1163",
+"category": "major roads",
+"x": -3789.5,
+"z": 2929.3,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1164",
+"category": "major roads",
+"x": -3789.9,
+"z": 2982.2,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1165",
+"category": "major roads",
+"x": -3790.1,
+"z": 3056.8,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1166",
+"category": "major roads",
+"x": -3790.0,
+"z": 3114.9,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1167",
+"category": "major roads",
+"x": -3789.7,
+"z": 3174.2,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1168",
+"category": "major roads",
+"x": -3789.3,
+"z": 3234.7,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1169",
+"category": "major roads",
+"x": -3788.6,
+"z": 3296.2,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1170",
+"category": "major roads",
+"x": -3787.8,
+"z": 3358.5,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1171",
+"category": "major roads",
+"x": -3786.9,
+"z": 3421.7,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1172",
+"category": "major roads",
+"x": -3785.8,
+"z": 3485.6,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1173",
+"category": "major roads",
+"x": -3785.0,
+"z": 3533.9,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1174",
+"category": "major roads",
+"x": -3784.1,
+"z": 3582.4,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1175",
+"category": "major roads",
+"x": -3783.1,
+"z": 3631.3,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1176",
+"category": "major roads",
+"x": -3782.1,
+"z": 3680.3,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1177",
+"category": "major roads",
+"x": -3781.1,
+"z": 3729.5,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1178",
+"category": "major roads",
+"x": -3780.1,
+"z": 3778.8,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1179",
+"category": "major roads",
+"x": -3779.1,
+"z": 3828.1,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1180",
+"category": "major roads",
+"x": -3778.1,
+"z": 3877.5,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1181",
+"category": "major roads",
+"x": -3777.0,
+"z": 3926.9,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1182",
+"category": "major roads",
+"x": -3776.0,
+"z": 3976.2,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1183",
+"category": "major roads",
+"x": -3775.0,
+"z": 4025.4,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1184",
+"category": "major roads",
+"x": -3774.0,
+"z": 4074.4,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1185",
+"category": "major roads",
+"x": -3773.1,
+"z": 4123.3,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1186",
+"category": "major roads",
+"x": -3772.2,
+"z": 4171.9,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1187",
+"category": "major roads",
+"x": -3771.3,
+"z": 4220.2,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1188",
+"category": "major roads",
+"x": -3770.5,
+"z": 4268.2,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1189",
+"category": "major roads",
+"x": -3770.0,
+"z": 4300.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-1190",
+"category": "major roads",
+"x": -6000.0,
+"z": -300.0,
+"district": "dist.k.mill-lines"
+},
+{
+"id": "major-1191",
+"category": "major roads",
+"x": -5937.5,
+"z": -300.0,
+"district": "dist.k.mill-lines"
+},
+{
+"id": "major-1192",
+"category": "major roads",
+"x": -5875.0,
+"z": -300.0,
+"district": "dist.k.mill-lines"
+},
+{
+"id": "major-1193",
+"category": "major roads",
+"x": -5812.4,
+"z": -300.0,
+"district": "dist.k.mill-lines"
+},
+{
+"id": "major-1194",
+"category": "major roads",
+"x": -5749.9,
+"z": -300.0,
+"district": "dist.k.mill-lines"
+},
+{
+"id": "major-1195",
+"category": "major roads",
+"x": -5687.4,
+"z": -300.0,
+"district": "dist.k.mill-lines"
+},
+{
+"id": "major-1196",
+"category": "major roads",
+"x": -5624.8,
+"z": -300.0,
+"district": "dist.k.mill-lines"
+},
+{
+"id": "major-1197",
+"category": "major roads",
+"x": -5562.3,
+"z": -300.0,
+"district": "dist.k.mill-lines"
+},
+{
+"id": "major-1198",
+"category": "major roads",
+"x": -5499.8,
+"z": -300.0,
+"district": "dist.k.mill-lines"
+},
+{
+"id": "major-1199",
+"category": "major roads",
+"x": -5437.2,
+"z": -300.0,
+"district": "dist.k.mill-lines"
+},
+{
+"id": "major-1200",
+"category": "major roads",
+"x": -5374.7,
+"z": -300.0,
+"district": "dist.k.mill-lines"
+},
+{
+"id": "major-1201",
+"category": "major roads",
+"x": -5312.2,
+"z": -300.0,
+"district": "dist.k.mill-lines"
+},
+{
+"id": "major-1202",
+"category": "major roads",
+"x": -5249.7,
+"z": -300.0,
+"district": "dist.k.mill-lines"
+},
+{
+"id": "major-1203",
+"category": "major roads",
+"x": -5187.3,
+"z": -300.0,
+"district": "dist.k.mill-lines"
+},
+{
+"id": "major-1204",
+"category": "major roads",
+"x": -5124.8,
+"z": -300.0,
+"district": "dist.k.mill-lines"
+},
+{
+"id": "major-1205",
+"category": "major roads",
+"x": -5062.4,
+"z": -300.0,
+"district": "dist.k.mill-lines"
+},
+{
+"id": "major-1206",
+"category": "major roads",
+"x": -5000.0,
+"z": -300.0,
+"district": "dist.k.mill-lines"
+},
+{
+"id": "major-1207",
+"category": "major roads",
+"x": -4937.6,
+"z": -300.0,
+"district": "dist.k.mill-lines"
+},
+{
+"id": "major-1208",
+"category": "major roads",
+"x": -4875.3,
+"z": -300.0,
+"district": "dist.k.mill-lines"
+},
+{
+"id": "major-1209",
+"category": "major roads",
+"x": -4813.0,
+"z": -300.0,
+"district": "dist.k.mill-lines"
+},
+{
+"id": "major-1210",
+"category": "major roads",
+"x": -4750.7,
+"z": -300.0,
+"district": "dist.k.mill-lines"
+},
+{
+"id": "major-1211",
+"category": "major roads",
+"x": -4688.5,
+"z": -300.0,
+"district": "dist.k.south-tenements"
+},
+{
+"id": "major-1212",
+"category": "major roads",
+"x": -4626.2,
+"z": -300.0,
+"district": "dist.k.south-tenements"
+},
+{
+"id": "major-1213",
+"category": "major roads",
+"x": -4564.0,
+"z": -300.0,
+"district": "dist.k.south-tenements"
+},
+{
+"id": "major-1214",
+"category": "major roads",
+"x": -4501.8,
+"z": -300.0,
+"district": "dist.k.south-tenements"
+},
+{
+"id": "major-1215",
+"category": "major roads",
+"x": -4439.5,
+"z": -300.0,
+"district": "dist.k.south-tenements"
+},
+{
+"id": "major-1216",
+"category": "major roads",
+"x": -4377.3,
+"z": -300.0,
+"district": "dist.k.south-tenements"
+},
+{
+"id": "major-1217",
+"category": "major roads",
+"x": -4315.1,
+"z": -300.0,
+"district": "dist.k.south-tenements"
+},
+{
+"id": "major-1218",
+"category": "major roads",
+"x": -4252.9,
+"z": -300.0,
+"district": "dist.k.south-tenements"
+},
+{
+"id": "major-1219",
+"category": "major roads",
+"x": -4190.7,
+"z": -300.0,
+"district": "dist.k.south-tenements"
+},
+{
+"id": "major-1220",
+"category": "major roads",
+"x": -4128.5,
+"z": -300.0,
+"district": "dist.k.south-tenements"
+},
+{
+"id": "major-1221",
+"category": "major roads",
+"x": -4066.2,
+"z": -300.0,
+"district": "dist.k.south-tenements"
+},
+{
+"id": "major-1222",
+"category": "major roads",
+"x": -4004.0,
+"z": -300.0,
+"district": "dist.k.south-tenements"
+},
+{
+"id": "major-1223",
+"category": "major roads",
+"x": -4408.0,
+"z": -300.0,
+"district": "dist.k.south-tenements"
+},
+{
+"id": "major-1224",
+"category": "major roads",
+"x": -4408.0,
+"z": -236.7,
+"district": "dist.k.south-tenements"
+},
+{
+"id": "major-1225",
+"category": "major roads",
+"x": -4408.0,
+"z": -188.6,
+"district": "dist.k.south-tenements"
+},
+{
+"id": "major-1226",
+"category": "major roads",
+"x": -4408.0,
+"z": -140.2,
+"district": "dist.k.south-tenements"
+},
+{
+"id": "major-1227",
+"category": "major roads",
+"x": -4408.0,
+"z": -91.4,
+"district": "dist.k.south-tenements"
+},
+{
+"id": "major-1228",
+"category": "major roads",
+"x": -4408.0,
+"z": -42.4,
+"district": "dist.k.south-tenements"
+},
+{
+"id": "major-1229",
+"category": "major roads",
+"x": -4408.0,
+"z": 6.9,
+"district": "dist.k.south-tenements"
+},
+{
+"id": "major-1230",
+"category": "major roads",
+"x": -4408.0,
+"z": 56.2,
+"district": "dist.k.south-tenements"
+},
+{
+"id": "major-1231",
+"category": "major roads",
+"x": -4408.0,
+"z": 105.5,
+"district": "dist.k.south-tenements"
+},
+{
+"id": "major-1232",
+"category": "major roads",
+"x": -4408.0,
+"z": 154.7,
+"district": "dist.k.south-tenements"
+},
+{
+"id": "major-1233",
+"category": "major roads",
+"x": -4408.0,
+"z": 203.8,
+"district": "dist.k.south-tenements"
+},
+{
+"id": "major-1234",
+"category": "major roads",
+"x": -4408.0,
+"z": 252.8,
+"district": "dist.k.south-tenements"
+},
+{
+"id": "major-1235",
+"category": "major roads",
+"x": -4408.0,
+"z": 301.3,
+"district": "dist.k.south-tenements"
+},
+{
+"id": "major-1236",
+"category": "major roads",
+"x": -4408.0,
+"z": 349.6,
+"district": "dist.k.south-tenements"
+},
+{
+"id": "major-1237",
+"category": "major roads",
+"x": -4408.0,
+"z": 413.2,
+"district": "dist.k.south-tenements"
+},
+{
+"id": "major-1238",
+"category": "major roads",
+"x": -4408.0,
+"z": 475.9,
+"district": "dist.k.south-tenements"
+},
+{
+"id": "major-1239",
+"category": "major roads",
+"x": -4408.0,
+"z": 537.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-1240",
+"category": "major roads",
+"x": -4408.0,
+"z": 597.5,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "major-1241",
+"category": "major roads",
+"x": -4408.0,
+"z": 656.1,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "major-1242",
+"category": "major roads",
+"x": -4408.0,
+"z": 713.0,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "major-1243",
+"category": "major roads",
+"x": -4408.0,
+"z": 768.0,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "major-1244",
+"category": "major roads",
+"x": -4408.0,
+"z": 825.0,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "major-1245",
+"category": "major roads",
+"x": -4408.0,
+"z": 881.5,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "major-1246",
+"category": "major roads",
+"x": -4408.0,
+"z": 937.0,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "major-1247",
+"category": "major roads",
+"x": -4408.0,
+"z": 991.7,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "major-1248",
+"category": "major roads",
+"x": -4408.0,
+"z": 1045.3,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "major-1249",
+"category": "major roads",
+"x": -4408.0,
+"z": 1097.9,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "major-1250",
+"category": "major roads",
+"x": -4408.0,
+"z": 1149.1,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "major-1251",
+"category": "major roads",
+"x": -4408.0,
+"z": 1199.1,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "major-1252",
+"category": "major roads",
+"x": -4408.0,
+"z": 1263.4,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "major-1253",
+"category": "major roads",
+"x": -4408.0,
+"z": 1324.7,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "major-1254",
+"category": "major roads",
+"x": -4408.0,
+"z": 1383.0,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "major-1255",
+"category": "major roads",
+"x": -4408.0,
+"z": 1437.7,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "major-1256",
+"category": "major roads",
+"x": -4408.0,
+"z": 1488.9,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "major-1257",
+"category": "major roads",
+"x": -4408.0,
+"z": 1560.9,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "major-1258",
+"category": "major roads",
+"x": -4408.0,
+"z": 1627.9,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "major-1259",
+"category": "major roads",
+"x": -4408.0,
+"z": 1694.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-1260",
+"category": "major roads",
+"x": -4408.0,
+"z": 1746.2,
+"district": "outside Kesar"
+},
+{
+"id": "major-1261",
+"category": "major roads",
+"x": -4408.0,
+"z": 1794.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-1262",
+"category": "major roads",
+"x": -4408.0,
+"z": 1850.0,
+"district": "dist.k.northwest"
+},
+{
+"id": "major-1263",
+"category": "major roads",
+"x": -6050.0,
+"z": 3200.0,
+"district": "dist.k.hill-society"
+},
+{
+"id": "major-1264",
+"category": "major roads",
+"x": -6014.6,
+"z": 3252.8,
+"district": "dist.k.hill-society"
+},
+{
+"id": "major-1265",
+"category": "major roads",
+"x": -5989.1,
+"z": 3294.5,
+"district": "dist.k.hill-society"
+},
+{
+"id": "major-1266",
+"category": "major roads",
+"x": -5964.1,
+"z": 3337.3,
+"district": "dist.k.hill-society"
+},
+{
+"id": "major-1267",
+"category": "major roads",
+"x": -5939.5,
+"z": 3380.8,
+"district": "dist.k.hill-society"
+},
+{
+"id": "major-1268",
+"category": "major roads",
+"x": -5915.1,
+"z": 3424.7,
+"district": "dist.k.hill-society"
+},
+{
+"id": "major-1269",
+"category": "major roads",
+"x": -5890.5,
+"z": 3468.3,
+"district": "dist.k.hill-society"
+},
+{
+"id": "major-1270",
+"category": "major roads",
+"x": -5865.6,
+"z": 3511.2,
+"district": "dist.k.hill-society"
+},
+{
+"id": "major-1271",
+"category": "major roads",
+"x": -5840.1,
+"z": 3552.9,
+"district": "dist.k.hill-society"
+},
+{
+"id": "major-1272",
+"category": "major roads",
+"x": -5813.9,
+"z": 3593.2,
+"district": "outside Kesar"
+},
+{
+"id": "major-1273",
+"category": "major roads",
+"x": -5777.1,
+"z": 3643.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-1274",
+"category": "major roads",
+"x": -5737.9,
+"z": 3688.6,
+"district": "outside Kesar"
+},
+{
+"id": "major-1275",
+"category": "major roads",
+"x": -5695.8,
+"z": 3727.9,
+"district": "outside Kesar"
+},
+{
+"id": "major-1276",
+"category": "major roads",
+"x": -5650.0,
+"z": 3760.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-1277",
+"category": "major roads",
+"x": -5597.2,
+"z": 3786.8,
+"district": "outside Kesar"
+},
+{
+"id": "major-1278",
+"category": "major roads",
+"x": -5539.6,
+"z": 3808.2,
+"district": "outside Kesar"
+},
+{
+"id": "major-1279",
+"category": "major roads",
+"x": -5478.1,
+"z": 3824.7,
+"district": "outside Kesar"
+},
+{
+"id": "major-1280",
+"category": "major roads",
+"x": -5430.1,
+"z": 3833.8,
+"district": "outside Kesar"
+},
+{
+"id": "major-1281",
+"category": "major roads",
+"x": -5381.0,
+"z": 3840.6,
+"district": "outside Kesar"
+},
+{
+"id": "major-1282",
+"category": "major roads",
+"x": -5331.2,
+"z": 3844.9,
+"district": "outside Kesar"
+},
+{
+"id": "major-1283",
+"category": "major roads",
+"x": -5281.2,
+"z": 3847.1,
+"district": "outside Kesar"
+},
+{
+"id": "major-1284",
+"category": "major roads",
+"x": -5231.4,
+"z": 3847.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-1285",
+"category": "major roads",
+"x": -5182.1,
+"z": 3845.1,
+"district": "outside Kesar"
+},
+{
+"id": "major-1286",
+"category": "major roads",
+"x": -5118.1,
+"z": 3839.6,
+"district": "outside Kesar"
+},
+{
+"id": "major-1287",
+"category": "major roads",
+"x": -5057.1,
+"z": 3831.1,
+"district": "outside Kesar"
+},
+{
+"id": "major-1288",
+"category": "major roads",
+"x": -5000.0,
+"z": 3820.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-1289",
+"category": "major roads",
+"x": -4940.8,
+"z": 3801.7,
+"district": "dist.k.northwest"
+},
+{
+"id": "major-1290",
+"category": "major roads",
+"x": -4884.2,
+"z": 3775.5,
+"district": "dist.k.northwest"
+},
+{
+"id": "major-1291",
+"category": "major roads",
+"x": -4829.7,
+"z": 3742.9,
+"district": "dist.k.northwest"
+},
+{
+"id": "major-1292",
+"category": "major roads",
+"x": -4789.9,
+"z": 3715.4,
+"district": "dist.k.northwest"
+},
+{
+"id": "major-1293",
+"category": "major roads",
+"x": -4751.0,
+"z": 3686.3,
+"district": "dist.k.northwest"
+},
+{
+"id": "major-1294",
+"category": "major roads",
+"x": -4712.7,
+"z": 3656.0,
+"district": "dist.k.northwest"
+},
+{
+"id": "major-1295",
+"category": "major roads",
+"x": -4674.8,
+"z": 3625.4,
+"district": "dist.k.northwest"
+},
+{
+"id": "major-1296",
+"category": "major roads",
+"x": -4624.9,
+"z": 3585.3,
+"district": "dist.k.northwest"
+},
+{
+"id": "major-1297",
+"category": "major roads",
+"x": -4575.1,
+"z": 3547.8,
+"district": "dist.k.northwest"
+},
+{
+"id": "major-1298",
+"category": "major roads",
+"x": -4525.2,
+"z": 3514.5,
+"district": "dist.k.northwest"
+},
+{
+"id": "major-1299",
+"category": "major roads",
+"x": -4470.2,
+"z": 3484.2,
+"district": "dist.k.northwest"
+},
+{
+"id": "major-1300",
+"category": "major roads",
+"x": -4425.9,
+"z": 3462.2,
+"district": "dist.k.northwest"
+},
+{
+"id": "major-1301",
+"category": "major roads",
+"x": -4382.2,
+"z": 3441.6,
+"district": "dist.k.northwest"
+},
+{
+"id": "major-1302",
+"category": "major roads",
+"x": -4324.6,
+"z": 3416.2,
+"district": "dist.k.northwest"
+},
+{
+"id": "major-1303",
+"category": "major roads",
+"x": -4267.5,
+"z": 3392.5,
+"district": "dist.k.northwest"
+},
+{
+"id": "major-1304",
+"category": "major roads",
+"x": -4210.7,
+"z": 3369.7,
+"district": "dist.k.northwest"
+},
+{
+"id": "major-1305",
+"category": "major roads",
+"x": -4154.1,
+"z": 3347.2,
+"district": "dist.k.northwest"
+},
+{
+"id": "major-1306",
+"category": "major roads",
+"x": -4097.2,
+"z": 3324.2,
+"district": "dist.k.northwest"
+},
+{
+"id": "major-1307",
+"category": "major roads",
+"x": -4040.0,
+"z": 3300.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-1308",
+"category": "major roads",
+"x": -4060.0,
+"z": 4300.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-1309",
+"category": "major roads",
+"x": -4063.3,
+"z": 4362.8,
+"district": "outside Kesar"
+},
+{
+"id": "major-1310",
+"category": "major roads",
+"x": -4067.8,
+"z": 4426.2,
+"district": "outside Kesar"
+},
+{
+"id": "major-1311",
+"category": "major roads",
+"x": -4072.8,
+"z": 4489.7,
+"district": "outside Kesar"
+},
+{
+"id": "major-1312",
+"category": "major roads",
+"x": -4077.5,
+"z": 4553.1,
+"district": "outside Kesar"
+},
+{
+"id": "major-1313",
+"category": "major roads",
+"x": -4081.3,
+"z": 4616.2,
+"district": "outside Kesar"
+},
+{
+"id": "major-1314",
+"category": "major roads",
+"x": -4083.4,
+"z": 4678.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-1315",
+"category": "major roads",
+"x": -4083.2,
+"z": 4739.9,
+"district": "outside Kesar"
+},
+{
+"id": "major-1316",
+"category": "major roads",
+"x": -4080.0,
+"z": 4800.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-1317",
+"category": "major roads",
+"x": -4075.1,
+"z": 4847.9,
+"district": "outside Kesar"
+},
+{
+"id": "major-1318",
+"category": "major roads",
+"x": -4069.0,
+"z": 4896.1,
+"district": "outside Kesar"
+},
+{
+"id": "major-1319",
+"category": "major roads",
+"x": -4061.3,
+"z": 4944.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-1320",
+"category": "major roads",
+"x": -4052.5,
+"z": 4992.2,
+"district": "outside Kesar"
+},
+{
+"id": "major-1321",
+"category": "major roads",
+"x": -4038.9,
+"z": 5054.9,
+"district": "outside Kesar"
+},
+{
+"id": "major-1322",
+"category": "major roads",
+"x": -4023.7,
+"z": 5115.2,
+"district": "outside Kesar"
+},
+{
+"id": "major-1323",
+"category": "major roads",
+"x": -4007.0,
+"z": 5172.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-1324",
+"category": "major roads",
+"x": -3989.2,
+"z": 5225.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-1325",
+"category": "major roads",
+"x": -3966.6,
+"z": 5281.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-1326",
+"category": "major roads",
+"x": -3936.7,
+"z": 5336.6,
+"district": "outside Kesar"
+},
+{
+"id": "major-1327",
+"category": "major roads",
+"x": -3903.6,
+"z": 5384.9,
+"district": "outside Kesar"
+},
+{
+"id": "major-1328",
+"category": "major roads",
+"x": -3868.8,
+"z": 5429.4,
+"district": "outside Kesar"
+},
+{
+"id": "major-1329",
+"category": "major roads",
+"x": -3833.8,
+"z": 5473.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-1330",
+"category": "major roads",
+"x": -3800.0,
+"z": 5520.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-1331",
+"category": "major roads",
+"x": -3760.0,
+"z": 2050.0,
+"district": "dist.k.mall"
+},
+{
+"id": "major-1332",
+"category": "major roads",
+"x": -3711.3,
+"z": 2050.0,
+"district": "dist.k.mall"
+},
+{
+"id": "major-1333",
+"category": "major roads",
+"x": -3661.5,
+"z": 2050.0,
+"district": "dist.k.mall"
+},
+{
+"id": "major-1334",
+"category": "major roads",
+"x": -3610.6,
+"z": 2050.0,
+"district": "dist.k.mall"
+},
+{
+"id": "major-1335",
+"category": "major roads",
+"x": -3559.0,
+"z": 2050.0,
+"district": "dist.k.mall"
+},
+{
+"id": "major-1336",
+"category": "major roads",
+"x": -3506.9,
+"z": 2050.0,
+"district": "dist.k.mall"
+},
+{
+"id": "major-1337",
+"category": "major roads",
+"x": -3454.4,
+"z": 2050.0,
+"district": "dist.k.mall"
+},
+{
+"id": "major-1338",
+"category": "major roads",
+"x": -3401.7,
+"z": 2050.0,
+"district": "dist.k.mall"
+},
+{
+"id": "major-1339",
+"category": "major roads",
+"x": -3349.1,
+"z": 2050.0,
+"district": "dist.k.mall"
+},
+{
+"id": "major-1340",
+"category": "major roads",
+"x": -3296.8,
+"z": 2050.0,
+"district": "dist.k.mall"
+},
+{
+"id": "major-1341",
+"category": "major roads",
+"x": -3245.0,
+"z": 2050.0,
+"district": "dist.k.mall"
+},
+{
+"id": "major-1342",
+"category": "major roads",
+"x": -3193.9,
+"z": 2050.0,
+"district": "dist.k.mall"
+},
+{
+"id": "major-1343",
+"category": "major roads",
+"x": -3143.7,
+"z": 2050.0,
+"district": "dist.k.mall"
+},
+{
+"id": "major-1344",
+"category": "major roads",
+"x": -3094.7,
+"z": 2050.0,
+"district": "dist.k.mall"
+},
+{
+"id": "major-1345",
+"category": "major roads",
+"x": -3015.8,
+"z": 2050.0,
+"district": "dist.k.mall"
+},
+{
+"id": "major-1346",
+"category": "major roads",
+"x": -2956.2,
+"z": 2050.0,
+"district": "dist.k.mall"
+},
+{
+"id": "major-1347",
+"category": "major roads",
+"x": -2900.0,
+"z": 2050.0,
+"district": "dist.k.mall"
+},
+{
+"id": "major-1348",
+"category": "major roads",
+"x": -2847.7,
+"z": 2050.0,
+"district": "dist.k.mall"
+},
+{
+"id": "major-1349",
+"category": "major roads",
+"x": -2775.4,
+"z": 2050.0,
+"district": "dist.k.mall"
+},
+{
+"id": "major-1350",
+"category": "major roads",
+"x": -2707.6,
+"z": 2050.0,
+"district": "dist.k.mall"
+},
+{
+"id": "major-1351",
+"category": "major roads",
+"x": -2652.5,
+"z": 2050.0,
+"district": "dist.k.mall"
+},
+{
+"id": "major-1352",
+"category": "major roads",
+"x": -2577.9,
+"z": 2050.0,
+"district": "dist.k.mall"
+},
+{
+"id": "major-1353",
+"category": "major roads",
+"x": -2528.4,
+"z": 2050.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-1354",
+"category": "major roads",
+"x": -2455.9,
+"z": 2050.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-1355",
+"category": "major roads",
+"x": -2400.0,
+"z": 2050.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-1356",
+"category": "major roads",
+"x": -3790.0,
+"z": 2650.0,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1357",
+"category": "major roads",
+"x": -3726.5,
+"z": 2650.0,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1358",
+"category": "major roads",
+"x": -3678.2,
+"z": 2650.0,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1359",
+"category": "major roads",
+"x": -3629.6,
+"z": 2650.0,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1360",
+"category": "major roads",
+"x": -3580.6,
+"z": 2650.0,
+"district": "dist.k.cbd"
+},
+{
+"id": "major-1361",
+"category": "major roads",
+"x": -3531.4,
+"z": 2650.0,
+"district": "dist.k.cbd"
+},
+{
+"id": "major-1362",
+"category": "major roads",
+"x": -3482.0,
+"z": 2650.0,
+"district": "dist.k.cbd"
+},
+{
+"id": "major-1363",
+"category": "major roads",
+"x": -3432.6,
+"z": 2650.0,
+"district": "dist.k.cbd"
+},
+{
+"id": "major-1364",
+"category": "major roads",
+"x": -3383.1,
+"z": 2650.0,
+"district": "dist.k.cbd"
+},
+{
+"id": "major-1365",
+"category": "major roads",
+"x": -3333.8,
+"z": 2650.0,
+"district": "dist.k.cbd"
+},
+{
+"id": "major-1366",
+"category": "major roads",
+"x": -3284.6,
+"z": 2650.0,
+"district": "dist.k.cbd"
+},
+{
+"id": "major-1367",
+"category": "major roads",
+"x": -3235.6,
+"z": 2650.0,
+"district": "dist.k.cbd"
+},
+{
+"id": "major-1368",
+"category": "major roads",
+"x": -3187.0,
+"z": 2650.0,
+"district": "dist.k.cbd"
+},
+{
+"id": "major-1369",
+"category": "major roads",
+"x": -3138.7,
+"z": 2650.0,
+"district": "dist.k.cbd"
+},
+{
+"id": "major-1370",
+"category": "major roads",
+"x": -3075.2,
+"z": 2650.0,
+"district": "dist.k.cbd"
+},
+{
+"id": "major-1371",
+"category": "major roads",
+"x": -3012.7,
+"z": 2650.0,
+"district": "dist.k.cbd"
+},
+{
+"id": "major-1372",
+"category": "major roads",
+"x": -2951.5,
+"z": 2650.0,
+"district": "dist.k.cbd"
+},
+{
+"id": "major-1373",
+"category": "major roads",
+"x": -2891.8,
+"z": 2650.0,
+"district": "dist.k.cbd"
+},
+{
+"id": "major-1374",
+"category": "major roads",
+"x": -2833.7,
+"z": 2650.0,
+"district": "dist.k.cbd"
+},
+{
+"id": "major-1375",
+"category": "major roads",
+"x": -2777.4,
+"z": 2650.0,
+"district": "dist.k.cbd"
+},
+{
+"id": "major-1376",
+"category": "major roads",
+"x": -2713.2,
+"z": 2650.0,
+"district": "dist.k.cbd"
+},
+{
+"id": "major-1377",
+"category": "major roads",
+"x": -2659.9,
+"z": 2650.0,
+"district": "dist.k.cbd"
+},
+{
+"id": "major-1378",
+"category": "major roads",
+"x": -2608.2,
+"z": 2650.0,
+"district": "dist.k.societies-north"
+},
+{
+"id": "major-1379",
+"category": "major roads",
+"x": -2558.5,
+"z": 2650.0,
+"district": "dist.k.societies-north"
+},
+{
+"id": "major-1380",
+"category": "major roads",
+"x": -2510.0,
+"z": 2650.0,
+"district": "dist.k.societies-north"
+},
+{
+"id": "major-1381",
+"category": "major roads",
+"x": -2447.5,
+"z": 2650.0,
+"district": "dist.k.societies-north"
+},
+{
+"id": "major-1382",
+"category": "major roads",
+"x": -2386.8,
+"z": 2650.0,
+"district": "dist.k.societies-north"
+},
+{
+"id": "major-1383",
+"category": "major roads",
+"x": -2327.3,
+"z": 2650.0,
+"district": "dist.k.societies-north"
+},
+{
+"id": "major-1384",
+"category": "major roads",
+"x": -2268.5,
+"z": 2650.0,
+"district": "dist.k.societies-north"
+},
+{
+"id": "major-1385",
+"category": "major roads",
+"x": -2210.0,
+"z": 2650.0,
+"district": "dist.k.societies-north"
+},
+{
+"id": "major-1386",
+"category": "major roads",
+"x": -2151.3,
+"z": 2650.0,
+"district": "dist.k.societies-north"
+},
+{
+"id": "major-1387",
+"category": "major roads",
+"x": -2091.8,
+"z": 2650.0,
+"district": "dist.k.societies-north"
+},
+{
+"id": "major-1388",
+"category": "major roads",
+"x": -2031.0,
+"z": 2650.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-1389",
+"category": "major roads",
+"x": -2000.0,
+"z": 2650.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-1390",
+"category": "major roads",
+"x": -3790.0,
+"z": 3300.0,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1391",
+"category": "major roads",
+"x": -3726.4,
+"z": 3300.0,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1392",
+"category": "major roads",
+"x": -3678.0,
+"z": 3300.0,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1393",
+"category": "major roads",
+"x": -3629.1,
+"z": 3300.0,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1394",
+"category": "major roads",
+"x": -3579.8,
+"z": 3300.0,
+"district": "dist.k.cbd"
+},
+{
+"id": "major-1395",
+"category": "major roads",
+"x": -3530.3,
+"z": 3300.0,
+"district": "dist.k.cbd"
+},
+{
+"id": "major-1396",
+"category": "major roads",
+"x": -3480.6,
+"z": 3300.0,
+"district": "dist.k.cbd"
+},
+{
+"id": "major-1397",
+"category": "major roads",
+"x": -3430.7,
+"z": 3300.0,
+"district": "dist.k.cbd"
+},
+{
+"id": "major-1398",
+"category": "major roads",
+"x": -3380.9,
+"z": 3300.0,
+"district": "dist.k.cbd"
+},
+{
+"id": "major-1399",
+"category": "major roads",
+"x": -3331.2,
+"z": 3300.0,
+"district": "dist.k.cbd"
+},
+{
+"id": "major-1400",
+"category": "major roads",
+"x": -3281.6,
+"z": 3300.0,
+"district": "dist.k.cbd"
+},
+{
+"id": "major-1401",
+"category": "major roads",
+"x": -3232.4,
+"z": 3300.0,
+"district": "dist.k.cbd"
+},
+{
+"id": "major-1402",
+"category": "major roads",
+"x": -3183.5,
+"z": 3300.0,
+"district": "dist.k.cbd"
+},
+{
+"id": "major-1403",
+"category": "major roads",
+"x": -3135.1,
+"z": 3300.0,
+"district": "dist.k.cbd"
+},
+{
+"id": "major-1404",
+"category": "major roads",
+"x": -3071.5,
+"z": 3300.0,
+"district": "dist.k.cbd"
+},
+{
+"id": "major-1405",
+"category": "major roads",
+"x": -3009.1,
+"z": 3300.0,
+"district": "dist.k.cbd"
+},
+{
+"id": "major-1406",
+"category": "major roads",
+"x": -2948.2,
+"z": 3300.0,
+"district": "dist.k.cbd"
+},
+{
+"id": "major-1407",
+"category": "major roads",
+"x": -2889.0,
+"z": 3300.0,
+"district": "dist.k.cbd"
+},
+{
+"id": "major-1408",
+"category": "major roads",
+"x": -2831.8,
+"z": 3300.0,
+"district": "dist.k.cbd"
+},
+{
+"id": "major-1409",
+"category": "major roads",
+"x": -2776.7,
+"z": 3300.0,
+"district": "dist.k.cbd"
+},
+{
+"id": "major-1410",
+"category": "major roads",
+"x": -2711.1,
+"z": 3300.0,
+"district": "dist.k.cbd"
+},
+{
+"id": "major-1411",
+"category": "major roads",
+"x": -2655.4,
+"z": 3300.0,
+"district": "dist.k.societies-north"
+},
+{
+"id": "major-1412",
+"category": "major roads",
+"x": -2602.0,
+"z": 3300.0,
+"district": "dist.k.societies-north"
+},
+{
+"id": "major-1413",
+"category": "major roads",
+"x": -2551.2,
+"z": 3300.0,
+"district": "dist.k.societies-north"
+},
+{
+"id": "major-1414",
+"category": "major roads",
+"x": -2502.1,
+"z": 3300.0,
+"district": "dist.k.societies-north"
+},
+{
+"id": "major-1415",
+"category": "major roads",
+"x": -2439.4,
+"z": 3300.0,
+"district": "dist.k.societies-north"
+},
+{
+"id": "major-1416",
+"category": "major roads",
+"x": -2378.8,
+"z": 3300.0,
+"district": "dist.k.societies-north"
+},
+{
+"id": "major-1417",
+"category": "major roads",
+"x": -2319.6,
+"z": 3300.0,
+"district": "dist.k.societies-north"
+},
+{
+"id": "major-1418",
+"category": "major roads",
+"x": -2261.0,
+"z": 3300.0,
+"district": "dist.k.societies-north"
+},
+{
+"id": "major-1419",
+"category": "major roads",
+"x": -2202.3,
+"z": 3300.0,
+"district": "dist.k.societies-north"
+},
+{
+"id": "major-1420",
+"category": "major roads",
+"x": -2142.7,
+"z": 3300.0,
+"district": "dist.k.societies-north"
+},
+{
+"id": "major-1421",
+"category": "major roads",
+"x": -2081.5,
+"z": 3300.0,
+"district": "dist.k.societies-north"
+},
+{
+"id": "major-1422",
+"category": "major roads",
+"x": -2050.0,
+"z": 3300.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-1423",
+"category": "major roads",
+"x": -3700.0,
+"z": 500.0,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1424",
+"category": "major roads",
+"x": -3651.8,
+"z": 500.0,
+"district": "dist.k.riverfront-east"
+},
+{
+"id": "major-1425",
+"category": "major roads",
+"x": -3602.8,
+"z": 500.0,
+"district": "dist.k.societies-central"
+},
+{
+"id": "major-1426",
+"category": "major roads",
+"x": -3552.7,
+"z": 500.0,
+"district": "dist.k.societies-central"
+},
+{
+"id": "major-1427",
+"category": "major roads",
+"x": -3502.0,
+"z": 500.0,
+"district": "dist.k.societies-central"
+},
+{
+"id": "major-1428",
+"category": "major roads",
+"x": -3450.8,
+"z": 500.0,
+"district": "dist.k.societies-central"
+},
+{
+"id": "major-1429",
+"category": "major roads",
+"x": -3399.2,
+"z": 500.0,
+"district": "dist.k.societies-central"
+},
+{
+"id": "major-1430",
+"category": "major roads",
+"x": -3347.6,
+"z": 500.0,
+"district": "dist.k.societies-central"
+},
+{
+"id": "major-1431",
+"category": "major roads",
+"x": -3296.0,
+"z": 500.0,
+"district": "dist.k.societies-central"
+},
+{
+"id": "major-1432",
+"category": "major roads",
+"x": -3244.7,
+"z": 500.0,
+"district": "dist.k.societies-central"
+},
+{
+"id": "major-1433",
+"category": "major roads",
+"x": -3193.8,
+"z": 500.0,
+"district": "dist.k.societies-central"
+},
+{
+"id": "major-1434",
+"category": "major roads",
+"x": -3143.5,
+"z": 500.0,
+"district": "dist.k.societies-central"
+},
+{
+"id": "major-1435",
+"category": "major roads",
+"x": -3094.0,
+"z": 500.0,
+"district": "dist.k.societies-central"
+},
+{
+"id": "major-1436",
+"category": "major roads",
+"x": -3029.6,
+"z": 500.0,
+"district": "dist.k.societies-central"
+},
+{
+"id": "major-1437",
+"category": "major roads",
+"x": -2967.5,
+"z": 500.0,
+"district": "dist.k.societies-central"
+},
+{
+"id": "major-1438",
+"category": "major roads",
+"x": -2908.0,
+"z": 500.0,
+"district": "dist.k.societies-central"
+},
+{
+"id": "major-1439",
+"category": "major roads",
+"x": -2851.6,
+"z": 500.0,
+"district": "dist.k.societies-central"
+},
+{
+"id": "major-1440",
+"category": "major roads",
+"x": -2798.8,
+"z": 500.0,
+"district": "dist.k.societies-central"
+},
+{
+"id": "major-1441",
+"category": "major roads",
+"x": -2750.0,
+"z": 500.0,
+"district": "dist.k.societies-central"
+},
+{
+"id": "major-1442",
+"category": "major roads",
+"x": -2685.2,
+"z": 500.0,
+"district": "dist.k.societies-central"
+},
+{
+"id": "major-1443",
+"category": "major roads",
+"x": -2628.0,
+"z": 500.0,
+"district": "dist.k.societies-central"
+},
+{
+"id": "major-1444",
+"category": "major roads",
+"x": -2563.0,
+"z": 500.0,
+"district": "dist.k.societies-central"
+},
+{
+"id": "major-1445",
+"category": "major roads",
+"x": -2506.8,
+"z": 500.0,
+"district": "dist.k.societies-central"
+},
+{
+"id": "major-1446",
+"category": "major roads",
+"x": -2456.0,
+"z": 500.0,
+"district": "dist.k.junction"
+},
+{
+"id": "major-1447",
+"category": "major roads",
+"x": -2407.0,
+"z": 500.0,
+"district": "dist.k.junction"
+},
+{
+"id": "major-1448",
+"category": "major roads",
+"x": -2356.1,
+"z": 500.0,
+"district": "dist.k.junction"
+},
+{
+"id": "major-1449",
+"category": "major roads",
+"x": -2300.0,
+"z": 500.0,
+"district": "dist.k.junction"
+},
+{
+"id": "major-1450",
+"category": "major roads",
+"x": -2185.0,
+"z": -415.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-1451",
+"category": "major roads",
+"x": -2190.2,
+"z": -476.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-1452",
+"category": "major roads",
+"x": -2195.6,
+"z": -534.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-1453",
+"category": "major roads",
+"x": -2200.9,
+"z": -589.9,
+"district": "outside Kesar"
+},
+{
+"id": "major-1454",
+"category": "major roads",
+"x": -2206.3,
+"z": -644.8,
+"district": "outside Kesar"
+},
+{
+"id": "major-1455",
+"category": "major roads",
+"x": -2211.7,
+"z": -699.5,
+"district": "outside Kesar"
+},
+{
+"id": "major-1456",
+"category": "major roads",
+"x": -2217.1,
+"z": -755.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-1457",
+"category": "major roads",
+"x": -2222.4,
+"z": -812.2,
+"district": "outside Kesar"
+},
+{
+"id": "major-1458",
+"category": "major roads",
+"x": -2227.7,
+"z": -872.1,
+"district": "outside Kesar"
+},
+{
+"id": "major-1459",
+"category": "major roads",
+"x": -2232.9,
+"z": -935.6,
+"district": "outside Kesar"
+},
+{
+"id": "major-1460",
+"category": "major roads",
+"x": -2236.7,
+"z": -986.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-1461",
+"category": "major roads",
+"x": -2240.4,
+"z": -1039.7,
+"district": "outside Kesar"
+},
+{
+"id": "major-1462",
+"category": "major roads",
+"x": -2244.1,
+"z": -1096.8,
+"district": "outside Kesar"
+},
+{
+"id": "major-1463",
+"category": "major roads",
+"x": -2247.7,
+"z": -1157.3,
+"district": "outside Kesar"
+},
+{
+"id": "major-1464",
+"category": "major roads",
+"x": -2251.3,
+"z": -1225.1,
+"district": "dist.k.gidc"
+},
+{
+"id": "major-1465",
+"category": "major roads",
+"x": -2253.9,
+"z": -1277.3,
+"district": "dist.k.gidc"
+},
+{
+"id": "major-1466",
+"category": "major roads",
+"x": -2256.4,
+"z": -1331.6,
+"district": "dist.k.gidc"
+},
+{
+"id": "major-1467",
+"category": "major roads",
+"x": -2258.8,
+"z": -1388.1,
+"district": "dist.k.gidc"
+},
+{
+"id": "major-1468",
+"category": "major roads",
+"x": -2261.2,
+"z": -1446.6,
+"district": "dist.k.gidc"
+},
+{
+"id": "major-1469",
+"category": "major roads",
+"x": -2263.6,
+"z": -1506.8,
+"district": "dist.k.gidc"
+},
+{
+"id": "major-1470",
+"category": "major roads",
+"x": -2265.9,
+"z": -1568.5,
+"district": "dist.k.gidc"
+},
+{
+"id": "major-1471",
+"category": "major roads",
+"x": -2268.2,
+"z": -1631.7,
+"district": "dist.k.gidc"
+},
+{
+"id": "major-1472",
+"category": "major roads",
+"x": -2269.8,
+"z": -1680.0,
+"district": "dist.k.gidc"
+},
+{
+"id": "major-1473",
+"category": "major roads",
+"x": -2271.5,
+"z": -1728.8,
+"district": "dist.k.gidc"
+},
+{
+"id": "major-1474",
+"category": "major roads",
+"x": -2273.2,
+"z": -1778.2,
+"district": "dist.k.gidc"
+},
+{
+"id": "major-1475",
+"category": "major roads",
+"x": -2274.8,
+"z": -1828.1,
+"district": "dist.k.gidc"
+},
+{
+"id": "major-1476",
+"category": "major roads",
+"x": -2276.5,
+"z": -1878.4,
+"district": "dist.k.gidc"
+},
+{
+"id": "major-1477",
+"category": "major roads",
+"x": -2278.1,
+"z": -1929.0,
+"district": "dist.k.gidc"
+},
+{
+"id": "major-1478",
+"category": "major roads",
+"x": -2279.7,
+"z": -1979.9,
+"district": "dist.k.gidc"
+},
+{
+"id": "major-1479",
+"category": "major roads",
+"x": -2281.4,
+"z": -2030.9,
+"district": "dist.k.gidc"
+},
+{
+"id": "major-1480",
+"category": "major roads",
+"x": -2283.0,
+"z": -2082.1,
+"district": "dist.k.gidc"
+},
+{
+"id": "major-1481",
+"category": "major roads",
+"x": -2284.6,
+"z": -2133.3,
+"district": "dist.k.gidc"
+},
+{
+"id": "major-1482",
+"category": "major roads",
+"x": -2286.2,
+"z": -2184.5,
+"district": "dist.k.gidc"
+},
+{
+"id": "major-1483",
+"category": "major roads",
+"x": -2287.9,
+"z": -2235.6,
+"district": "dist.k.gidc"
+},
+{
+"id": "major-1484",
+"category": "major roads",
+"x": -2289.5,
+"z": -2286.5,
+"district": "dist.k.gidc"
+},
+{
+"id": "major-1485",
+"category": "major roads",
+"x": -2291.1,
+"z": -2337.1,
+"district": "dist.k.gidc"
+},
+{
+"id": "major-1486",
+"category": "major roads",
+"x": -2292.8,
+"z": -2387.4,
+"district": "dist.k.gidc"
+},
+{
+"id": "major-1487",
+"category": "major roads",
+"x": -2294.4,
+"z": -2437.4,
+"district": "dist.k.gidc"
+},
+{
+"id": "major-1488",
+"category": "major roads",
+"x": -2296.1,
+"z": -2486.8,
+"district": "dist.k.gidc"
+},
+{
+"id": "major-1489",
+"category": "major roads",
+"x": -2297.7,
+"z": -2535.8,
+"district": "dist.k.gidc"
+},
+{
+"id": "major-1490",
+"category": "major roads",
+"x": -2300.0,
+"z": -2600.0,
+"district": "dist.k.gidc"
+},
+{
+"id": "major-1491",
+"category": "major roads",
+"x": -3250.0,
+"z": -1600.0,
+"district": "dist.k.gidc"
+},
+{
+"id": "major-1492",
+"category": "major roads",
+"x": -3187.6,
+"z": -1587.0,
+"district": "dist.k.gidc"
+},
+{
+"id": "major-1493",
+"category": "major roads",
+"x": -3125.3,
+"z": -1573.3,
+"district": "dist.k.gidc"
+},
+{
+"id": "major-1494",
+"category": "major roads",
+"x": -3063.2,
+"z": -1558.9,
+"district": "dist.k.gidc"
+},
+{
+"id": "major-1495",
+"category": "major roads",
+"x": -3001.2,
+"z": -1544.1,
+"district": "dist.k.gidc"
+},
+{
+"id": "major-1496",
+"category": "major roads",
+"x": -2939.2,
+"z": -1529.1,
+"district": "dist.k.gidc"
+},
+{
+"id": "major-1497",
+"category": "major roads",
+"x": -2877.2,
+"z": -1514.0,
+"district": "dist.k.gidc"
+},
+{
+"id": "major-1498",
+"category": "major roads",
+"x": -2815.2,
+"z": -1499.0,
+"district": "dist.k.gidc"
+},
+{
+"id": "major-1499",
+"category": "major roads",
+"x": -2753.1,
+"z": -1484.4,
+"district": "outside Kesar"
+},
+{
+"id": "major-1500",
+"category": "major roads",
+"x": -2691.0,
+"z": -1470.2,
+"district": "outside Kesar"
+},
+{
+"id": "major-1501",
+"category": "major roads",
+"x": -2628.7,
+"z": -1456.7,
+"district": "outside Kesar"
+},
+{
+"id": "major-1502",
+"category": "major roads",
+"x": -2566.2,
+"z": -1444.0,
+"district": "outside Kesar"
+},
+{
+"id": "major-1503",
+"category": "major roads",
+"x": -2503.5,
+"z": -1432.4,
+"district": "outside Kesar"
+},
+{
+"id": "major-1504",
+"category": "major roads",
+"x": -2440.6,
+"z": -1422.0,
+"district": "dist.k.gidc"
+},
+{
+"id": "major-1505",
+"category": "major roads",
+"x": -2377.4,
+"z": -1413.0,
+"district": "dist.k.gidc"
+},
+{
+"id": "major-1506",
+"category": "major roads",
+"x": -2313.9,
+"z": -1405.6,
+"district": "dist.k.gidc"
+},
+{
+"id": "major-1507",
+"category": "major roads",
+"x": -2266.0,
+"z": -1401.3,
+"district": "dist.k.gidc"
+},
+{
+"id": "major-1508",
+"category": "major roads",
+"x": -2187.7,
+"z": -1396.3,
+"district": "dist.k.gidc"
+},
+{
+"id": "major-1509",
+"category": "major roads",
+"x": -2125.1,
+"z": -1394.4,
+"district": "dist.k.gidc"
+},
+{
+"id": "major-1510",
+"category": "major roads",
+"x": -2062.1,
+"z": -1393.9,
+"district": "dist.k.gidc"
+},
+{
+"id": "major-1511",
+"category": "major roads",
+"x": -1998.9,
+"z": -1394.7,
+"district": "dist.k.gidc"
+},
+{
+"id": "major-1512",
+"category": "major roads",
+"x": -1935.5,
+"z": -1396.8,
+"district": "dist.k.gidc"
+},
+{
+"id": "major-1513",
+"category": "major roads",
+"x": -1871.9,
+"z": -1399.8,
+"district": "dist.k.gidc"
+},
+{
+"id": "major-1514",
+"category": "major roads",
+"x": -1808.1,
+"z": -1403.6,
+"district": "dist.k.gidc"
+},
+{
+"id": "major-1515",
+"category": "major roads",
+"x": -1760.1,
+"z": -1407.0,
+"district": "dist.k.gidc"
+},
+{
+"id": "major-1516",
+"category": "major roads",
+"x": -1712.1,
+"z": -1410.6,
+"district": "dist.k.gidc"
+},
+{
+"id": "major-1517",
+"category": "major roads",
+"x": -1664.1,
+"z": -1414.5,
+"district": "dist.k.gidc"
+},
+{
+"id": "major-1518",
+"category": "major roads",
+"x": -1616.0,
+"z": -1418.5,
+"district": "dist.k.gidc"
+},
+{
+"id": "major-1519",
+"category": "major roads",
+"x": -1567.9,
+"z": -1422.7,
+"district": "dist.k.gidc"
+},
+{
+"id": "major-1520",
+"category": "major roads",
+"x": -1519.8,
+"z": -1426.8,
+"district": "dist.k.gidc"
+},
+{
+"id": "major-1521",
+"category": "major roads",
+"x": -1471.7,
+"z": -1431.0,
+"district": "dist.k.gidc"
+},
+{
+"id": "major-1522",
+"category": "major roads",
+"x": -1423.6,
+"z": -1435.0,
+"district": "dist.k.gidc"
+},
+{
+"id": "major-1523",
+"category": "major roads",
+"x": -1375.6,
+"z": -1438.8,
+"district": "dist.k.gidc"
+},
+{
+"id": "major-1524",
+"category": "major roads",
+"x": -1327.6,
+"z": -1442.3,
+"district": "dist.k.gidc"
+},
+{
+"id": "major-1525",
+"category": "major roads",
+"x": -1263.7,
+"z": -1446.5,
+"district": "dist.k.gidc"
+},
+{
+"id": "major-1526",
+"category": "major roads",
+"x": -1200.0,
+"z": -1450.0,
+"district": "dist.k.gidc"
+},
+{
+"id": "ring-0000",
+"category": "ring road",
+"x": -1350.0,
+"z": 1600.0,
+"district": "outside Kesar"
+},
+{
+"id": "ring-0001",
+"category": "ring road",
+"x": -1374.38,
+"z": 1972.0,
+"district": "outside Kesar"
+},
+{
+"id": "ring-0002",
+"category": "ring road",
+"x": -1447.11,
+"z": 2337.63,
+"district": "outside Kesar"
+},
+{
+"id": "ring-0003",
+"category": "ring road",
+"x": -1566.94,
+"z": 2690.65,
+"district": "outside Kesar"
+},
+{
+"id": "ring-0004",
+"category": "ring road",
+"x": -1731.83,
+"z": 3025.0,
+"district": "outside Kesar"
+},
+{
+"id": "ring-0005",
+"category": "ring road",
+"x": -1938.94,
+"z": 3334.97,
+"district": "outside Kesar"
+},
+{
+"id": "ring-0006",
+"category": "ring road",
+"x": -2184.75,
+"z": 3615.25,
+"district": "outside Kesar"
+},
+{
+"id": "ring-0007",
+"category": "ring road",
+"x": -2465.03,
+"z": 3861.06,
+"district": "outside Kesar"
+},
+{
+"id": "ring-0008",
+"category": "ring road",
+"x": -2775.0,
+"z": 4068.17,
+"district": "outside Kesar"
+},
+{
+"id": "ring-0009",
+"category": "ring road",
+"x": -3109.35,
+"z": 4233.06,
+"district": "outside Kesar"
+},
+{
+"id": "ring-0010",
+"category": "ring road",
+"x": -3462.37,
+"z": 4352.89,
+"district": "outside Kesar"
+},
+{
+"id": "ring-0011",
+"category": "ring road",
+"x": -3828.0,
+"z": 4425.62,
+"district": "outside Kesar"
+},
+{
+"id": "ring-0012",
+"category": "ring road",
+"x": -4200.0,
+"z": 4450.0,
+"district": "outside Kesar"
+},
+{
+"id": "ring-0013",
+"category": "ring road",
+"x": -4572.0,
+"z": 4425.62,
+"district": "outside Kesar"
+},
+{
+"id": "ring-0014",
+"category": "ring road",
+"x": -4937.63,
+"z": 4352.89,
+"district": "outside Kesar"
+},
+{
+"id": "ring-0015",
+"category": "ring road",
+"x": -5290.65,
+"z": 4233.06,
+"district": "outside Kesar"
+},
+{
+"id": "ring-0016",
+"category": "ring road",
+"x": -5625.0,
+"z": 4068.17,
+"district": "outside Kesar"
+},
+{
+"id": "ring-0017",
+"category": "ring road",
+"x": -5934.97,
+"z": 3861.06,
+"district": "outside Kesar"
+},
+{
+"id": "ring-0018",
+"category": "ring road",
+"x": -6215.25,
+"z": 3615.25,
+"district": "outside Kesar"
+},
+{
+"id": "ring-0019",
+"category": "ring road",
+"x": -6461.06,
+"z": 3334.97,
+"district": "outside Kesar"
+},
+{
+"id": "ring-0020",
+"category": "ring road",
+"x": -6668.17,
+"z": 3025.0,
+"district": "outside Kesar"
+},
+{
+"id": "ring-0021",
+"category": "ring road",
+"x": -6833.06,
+"z": 2690.65,
+"district": "outside Kesar"
+},
+{
+"id": "ring-0022",
+"category": "ring road",
+"x": -6952.89,
+"z": 2337.63,
+"district": "outside Kesar"
+},
+{
+"id": "ring-0023",
+"category": "ring road",
+"x": -7025.62,
+"z": 1972.0,
+"district": "outside Kesar"
+},
+{
+"id": "ring-0024",
+"category": "ring road",
+"x": -7050.0,
+"z": 1600.0,
+"district": "outside Kesar"
+},
+{
+"id": "ring-0025",
+"category": "ring road",
+"x": -7025.62,
+"z": 1228.0,
+"district": "outside Kesar"
+},
+{
+"id": "ring-0026",
+"category": "ring road",
+"x": -6952.89,
+"z": 862.37,
+"district": "outside Kesar"
+},
+{
+"id": "ring-0027",
+"category": "ring road",
+"x": -6833.06,
+"z": 509.35,
+"district": "outside Kesar"
+},
+{
+"id": "ring-0028",
+"category": "ring road",
+"x": -6668.17,
+"z": 175.0,
+"district": "outside Kesar"
+},
+{
+"id": "ring-0029",
+"category": "ring road",
+"x": -6461.06,
+"z": -134.97,
+"district": "dist.k.mill-lines"
+},
+{
+"id": "ring-0030",
+"category": "ring road",
+"x": -6215.25,
+"z": -415.25,
+"district": "dist.k.mill-lines"
+},
+{
+"id": "ring-0031",
+"category": "ring road",
+"x": -5934.97,
+"z": -661.06,
+"district": "dist.k.mill-lines"
+},
+{
+"id": "ring-0032",
+"category": "ring road",
+"x": -5625.0,
+"z": -868.17,
+"district": "outside Kesar"
+},
+{
+"id": "ring-0033",
+"category": "ring road",
+"x": -5290.65,
+"z": -1033.06,
+"district": "outside Kesar"
+},
+{
+"id": "ring-0034",
+"category": "ring road",
+"x": -4937.63,
+"z": -1152.89,
+"district": "outside Kesar"
+},
+{
+"id": "ring-0035",
+"category": "ring road",
+"x": -4572.0,
+"z": -1225.62,
+"district": "outside Kesar"
+},
+{
+"id": "ring-0036",
+"category": "ring road",
+"x": -4200.0,
+"z": -1250.0,
+"district": "outside Kesar"
+},
+{
+"id": "ring-0037",
+"category": "ring road",
+"x": -3828.0,
+"z": -1225.62,
+"district": "outside Kesar"
+},
+{
+"id": "ring-0038",
+"category": "ring road",
+"x": -3462.37,
+"z": -1152.89,
+"district": "outside Kesar"
+},
+{
+"id": "ring-0039",
+"category": "ring road",
+"x": -3109.35,
+"z": -1033.06,
+"district": "outside Kesar"
+},
+{
+"id": "ring-0040",
+"category": "ring road",
+"x": -2775.0,
+"z": -868.17,
+"district": "outside Kesar"
+},
+{
+"id": "ring-0041",
+"category": "ring road",
+"x": -2465.03,
+"z": -661.06,
+"district": "outside Kesar"
+},
+{
+"id": "ring-0042",
+"category": "ring road",
+"x": -2184.75,
+"z": -415.25,
+"district": "outside Kesar"
+},
+{
+"id": "ring-0043",
+"category": "ring road",
+"x": -1938.94,
+"z": -134.97,
+"district": "outside Kesar"
+},
+{
+"id": "ring-0044",
+"category": "ring road",
+"x": -1731.83,
+"z": 175.0,
+"district": "outside Kesar"
+},
+{
+"id": "ring-0045",
+"category": "ring road",
+"x": -1566.94,
+"z": 509.35,
+"district": "outside Kesar"
+},
+{
+"id": "ring-0046",
+"category": "ring road",
+"x": -1447.11,
+"z": 862.37,
+"district": "outside Kesar"
+},
+{
+"id": "ring-0047",
+"category": "ring road",
+"x": -1374.38,
+"z": 1228.0,
+"district": "outside Kesar"
+},
+{
+"id": "neighbourhood-0000",
+"category": "neighbourhood public spaces",
+"x": -4078.0,
+"z": 1368.0,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "neighbourhood-0001",
+"category": "neighbourhood public spaces",
+"x": -3925.42,
+"z": 1152.0,
+"district": "outside Kesar"
+},
+{
+"id": "neighbourhood-0002",
+"category": "neighbourhood public spaces",
+"x": -4076.0,
+"z": 1368.0,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "neighbourhood-0003",
+"category": "neighbourhood public spaces",
+"x": -3917.87,
+"z": 838.0,
+"district": "outside Kesar"
+},
+{
+"id": "neighbourhood-0004",
+"category": "neighbourhood public spaces",
+"x": -3924.86,
+"z": 968.0,
+"district": "outside Kesar"
+},
+{
+"id": "neighbourhood-0005",
+"category": "neighbourhood public spaces",
+"x": -3934.92,
+"z": 1163.0,
+"district": "outside Kesar"
+},
+{
+"id": "neighbourhood-0006",
+"category": "neighbourhood public spaces",
+"x": -3939.76,
+"z": 1263.0,
+"district": "outside Kesar"
+},
+{
+"id": "neighbourhood-0007",
+"category": "neighbourhood public spaces",
+"x": -3944.24,
+"z": 1368.0,
+"district": "outside Kesar"
+},
+{
+"id": "neighbourhood-0008",
+"category": "neighbourhood public spaces",
+"x": -3948.49,
+"z": 1488.0,
+"district": "outside Kesar"
+},
+{
+"id": "neighbourhood-0009",
+"category": "neighbourhood public spaces",
+"x": -4597.01,
+"z": 787.14,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "neighbourhood-0010",
+"category": "neighbourhood public spaces",
+"x": -4582.53,
+"z": 812.14,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "neighbourhood-0011",
+"category": "neighbourhood public spaces",
+"x": -4578.57,
+"z": 826.44,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "neighbourhood-0012",
+"category": "neighbourhood public spaces",
+"x": -4445.93,
+"z": 841.75,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "neighbourhood-0013",
+"category": "neighbourhood public spaces",
+"x": -4215.8,
+"z": 834.26,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "neighbourhood-0014",
+"category": "neighbourhood public spaces",
+"x": -4252.9,
+"z": 842.39,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "neighbourhood-0015",
+"category": "neighbourhood public spaces",
+"x": -4519.66,
+"z": 999.58,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "neighbourhood-0016",
+"category": "neighbourhood public spaces",
+"x": -4487.13,
+"z": 963.81,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "neighbourhood-0017",
+"category": "neighbourhood public spaces",
+"x": -4521.76,
+"z": 1053.87,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "neighbourhood-0018",
+"category": "neighbourhood public spaces",
+"x": -4528.45,
+"z": 1040.35,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "neighbourhood-0019",
+"category": "neighbourhood public spaces",
+"x": -4200.65,
+"z": 981.3,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "neighbourhood-0020",
+"category": "neighbourhood public spaces",
+"x": -4241.46,
+"z": 1021.61,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "neighbourhood-0021",
+"category": "neighbourhood public spaces",
+"x": -4020.09,
+"z": 946.83,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "neighbourhood-0022",
+"category": "neighbourhood public spaces",
+"x": -4328.26,
+"z": 1170.23,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "neighbourhood-0023",
+"category": "neighbourhood public spaces",
+"x": -4545.32,
+"z": 1324.79,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "neighbourhood-0024",
+"category": "neighbourhood public spaces",
+"x": -4540.17,
+"z": 1412.43,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "neighbourhood-0025",
+"category": "neighbourhood public spaces",
+"x": -4577.87,
+"z": 1178.12,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "neighbourhood-0026",
+"category": "neighbourhood public spaces",
+"x": -4589.7,
+"z": 1178.98,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "neighbourhood-0027",
+"category": "neighbourhood public spaces",
+"x": -4576.54,
+"z": 1440.36,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "neighbourhood-0028",
+"category": "neighbourhood public spaces",
+"x": -4438.99,
+"z": 1204.57,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "neighbourhood-0029",
+"category": "neighbourhood public spaces",
+"x": -4096.11,
+"z": 1290.24,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "neighbourhood-0030",
+"category": "neighbourhood public spaces",
+"x": -4051.69,
+"z": 1187.29,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "neighbourhood-0031",
+"category": "neighbourhood public spaces",
+"x": -4057.9,
+"z": 1228.51,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "neighbourhood-0032",
+"category": "neighbourhood public spaces",
+"x": -4097.51,
+"z": 1272.17,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "neighbourhood-0033",
+"category": "neighbourhood public spaces",
+"x": -4042.31,
+"z": 1260.68,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "neighbourhood-0034",
+"category": "neighbourhood public spaces",
+"x": -4342.56,
+"z": 1268.16,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "neighbourhood-0035",
+"category": "neighbourhood public spaces",
+"x": -4349.65,
+"z": 1314.35,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "neighbourhood-0036",
+"category": "neighbourhood public spaces",
+"x": -4331.11,
+"z": 1394.64,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "neighbourhood-0037",
+"category": "neighbourhood public spaces",
+"x": -4231.41,
+"z": 1436.91,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "neighbourhood-0038",
+"category": "neighbourhood public spaces",
+"x": -4202.82,
+"z": 1422.27,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "neighbourhood-0039",
+"category": "neighbourhood public spaces",
+"x": -4047.61,
+"z": 1438.34,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "neighbourhood-0040",
+"category": "neighbourhood public spaces",
+"x": -4201.5,
+"z": 1507.72,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "neighbourhood-0041",
+"category": "neighbourhood public spaces",
+"x": -4160.64,
+"z": 1499.47,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "neighbourhood-0042",
+"category": "neighbourhood public spaces",
+"x": -4364.86,
+"z": 1497.46,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "neighbourhood-0043",
+"category": "neighbourhood public spaces",
+"x": -4579.91,
+"z": 795.8,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "neighbourhood-0044",
+"category": "neighbourhood public spaces",
+"x": -4543.87,
+"z": 864.07,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "neighbourhood-0045",
+"category": "neighbourhood public spaces",
+"x": -4455.79,
+"z": 798.76,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "neighbourhood-0046",
+"category": "neighbourhood public spaces",
+"x": -4052.94,
+"z": 821.76,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "neighbourhood-0047",
+"category": "neighbourhood public spaces",
+"x": -4138.86,
+"z": 815.95,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "neighbourhood-0048",
+"category": "neighbourhood public spaces",
+"x": -4224.6,
+"z": 820.41,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "neighbourhood-0049",
+"category": "neighbourhood public spaces",
+"x": -4343.27,
+"z": 815.02,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "neighbourhood-0050",
+"category": "neighbourhood public spaces",
+"x": -4462.5,
+"z": 1011.03,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "neighbourhood-0051",
+"category": "neighbourhood public spaces",
+"x": -4200.49,
+"z": 1000.74,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "neighbourhood-0052",
+"category": "neighbourhood public spaces",
+"x": -4247.82,
+"z": 1009.85,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "neighbourhood-0053",
+"category": "neighbourhood public spaces",
+"x": -4316.09,
+"z": 1037.17,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "neighbourhood-0054",
+"category": "neighbourhood public spaces",
+"x": -4361.3,
+"z": 1046.49,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "neighbourhood-0055",
+"category": "neighbourhood public spaces",
+"x": -4125.33,
+"z": 990.1,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "neighbourhood-0056",
+"category": "neighbourhood public spaces",
+"x": -4259.38,
+"z": 1178.91,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "neighbourhood-0057",
+"category": "neighbourhood public spaces",
+"x": -4330.68,
+"z": 1180.45,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "neighbourhood-0058",
+"category": "neighbourhood public spaces",
+"x": -4550.99,
+"z": 1272.32,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "neighbourhood-0059",
+"category": "neighbourhood public spaces",
+"x": -4552.14,
+"z": 1387.98,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "neighbourhood-0060",
+"category": "neighbourhood public spaces",
+"x": -4451.81,
+"z": 1196.87,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "neighbourhood-0061",
+"category": "neighbourhood public spaces",
+"x": -4455.2,
+"z": 1267.21,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "neighbourhood-0062",
+"category": "neighbourhood public spaces",
+"x": -4454.04,
+"z": 1314.05,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "neighbourhood-0063",
+"category": "neighbourhood public spaces",
+"x": -4456.77,
+"z": 1382.81,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "neighbourhood-0064",
+"category": "neighbourhood public spaces",
+"x": -4068.2,
+"z": 1164.09,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "neighbourhood-0065",
+"category": "neighbourhood public spaces",
+"x": -4069.54,
+"z": 1242.52,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "neighbourhood-0066",
+"category": "neighbourhood public spaces",
+"x": -4337.18,
+"z": 1311.57,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "neighbourhood-0067",
+"category": "neighbourhood public spaces",
+"x": -4343.6,
+"z": 1365.7,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "neighbourhood-0068",
+"category": "neighbourhood public spaces",
+"x": -4245.2,
+"z": 1274.11,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "neighbourhood-0069",
+"category": "neighbourhood public spaces",
+"x": -4243.78,
+"z": 1345.9,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "neighbourhood-0070",
+"category": "neighbourhood public spaces",
+"x": -4167.62,
+"z": 1512.23,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "neighbourhood-0071",
+"category": "neighbourhood public spaces",
+"x": -4246.89,
+"z": 1511.04,
+"district": "dist.k.bazaar-ghats"
+},
+{
+"id": "neighbourhood-0072",
+"category": "neighbourhood public spaces",
+"x": -4372.55,
+"z": 1507.98,
+"district": "dist.k.bazaar-ghats"
+}
+]
+}

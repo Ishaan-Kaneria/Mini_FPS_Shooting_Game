@@ -85,6 +85,7 @@ namespace FPSKit.EditorTools
             var src = WorldGenTerrain.Source.LoadDefault();
             var cells = WorldGen.NeighbourhoodArea(map, 0);
             double ox = map.neighbourhood.x, oz = map.neighbourhood.z;
+            _ox = ox; _oz = oz;   // the G2/G3a scenes' floating origin: tiles stand at (tile - neighbourhood origin)
             _rep.baseline = $"{src.D.tag} {src.D.commit}";
             if (!File.Exists(Path.Combine(ProjectRoot, FPSKitWorldGenG3a.SceneB)))
             { Check("G3B-PRE", "G3a scene B present (run VerifyWorldGenG2 and VerifyWorldGenG3a first in the same job)", false, FPSKitWorldGenG3a.SceneB); return; }
@@ -118,8 +119,10 @@ namespace FPSKit.EditorTools
             Edits(map, frozen, src, cells, opt, all, cs);
             SaveState(designed, cs);
             Regression(opt, cells);
+            var preps = PrepareBuildings(cs, all);
+            BuildScene(map, opt, cells, all, cs, preps);
+            WorldValidation(n, all);
             Visibility(map, src, ox, oz, designed, cs);
-            BuildScene(map, opt, cells, all, cs);
 
             Pending("draw calls, batches and SetPass with buildings (recorded in the first development build made for another reason, e.g. the D pilot: his rule 2026-12-14)");
             Pending("the rendered look of the placed designs, plinths, steps and placeholders; LOD popping (no LOD yet: the D pilot comes first)");
@@ -377,37 +380,62 @@ namespace FPSKit.EditorTools
                   $"{same} identical, {diff} different" + (diff > 0 ? ": " + string.Join(" ", diffs.Take(8)) : ""));
         }
 
-        /// <summary>Qila and Spire from G2's observers, now with every designed placement as a block (its footprint, from its
-        /// site level to its measured model top, or the contract's height limit before the models are measured).</summary>
+        [Serializable] class ObsDoc { public string id, category, district; public double x, z; }
+        [Serializable] class ObsFile { public List<ObsDoc> observers; }
+        [Serializable] public class LandmarkVis { public string landmark, category, district; public int observers, terrain, estimate, actual; }
+
+        /// <summary>Item 5 (his decisions 2026-12-14): Kesar Qila and Vara Spire from M4's own observer points only (major roads,
+        /// ring road, the neighbourhood's public spaces; WorldPlan/export/m4_observers.json), three ways: terrain only; the
+        /// earlier estimate (each designed slot a block up to its height limit); and the buildings as built (their colliders,
+        /// rooftop fixtures included: total physical height). Physical obstruction only; atmospheric visibility is WORLD-009's,
+        /// measured separately. Buildings exist only in the 3 x 3 tiles so far.</summary>
         static void Visibility(WorldGenMap.Map map, WorldGenTerrain.Source src, double ox, double oz, List<P.Placement> designed, P.Contracts cs)
         {
-            var obs = new List<(double x, double z, string kind)>();
-            foreach (var r in map.roads.Where(r => r.poly != null && r.poly.Length >= 6))
-                foreach (var (x, z, _, _) in FPSKitWorldGenG2.Along(r.pts, 16))
-                    if (x >= ox && x <= ox + 768 && z >= oz && z <= oz + 768 && double.IsNaN(src.WaterLevelAt(x, z, 0))) obs.Add((x, z, "street"));
-            foreach (var p in map.points.Where(p => p.kind == "chowk" && p.x >= ox && p.x <= ox + 768 && p.z >= oz && p.z <= oz + 768)) obs.Add((p.x, p.z, "chowk"));
-            foreach (var gh in src.D.ghats) { var b = src.GhatBounds(gh); obs.Add((b.x0 + 1, (b.z0 + b.z1) / 2, "ghat top")); }
+            var of = Path.Combine(ProjectRoot, "WorldPlan", "export", "m4_observers.json");
+            if (!File.Exists(of)) { Check("G3B-10", "M4 observer points exported (Tools/worldmap/wm_observers.py)", false, of); return; }
+            var obs = JsonUtility.FromJson<ObsFile>(File.ReadAllText(of)).observers;
+            Physics.SyncTransforms();
+            var owner = new HashSet<Collider>(_copies.Values.SelectMany(g => g.GetComponentsInChildren<Collider>(true)));
             var blocks = designed.Select(p => (poly: Poly(p.poly), y0: p.baseY, y1: p.baseY + cs.ByDesign[p.design].heightLimit)).ToList();
             double eye = src.D.@params.eyeM;
-            var lines = new List<string>();
+            var rows = new List<LandmarkVis>(); var lines = new List<string>();
             foreach (var L in src.D.landmarks)
             {
                 double top = Math.Max(L.ground, src.Base(L.x, L.z)) + L.height;
-                int terrainSeen = 0, seen = 0; var kinds = new Dictionary<string, (int s, int n)>();
+                var agg = new Dictionary<(string, string), LandmarkVis>();
+                int nT = 0, nE = 0, nA = 0;
                 foreach (var o in obs)
                 {
                     double y0 = src.HeightAt(o.x, o.z) + eye;
                     bool t = FPSKitWorldGenG2.Sight(src, ox, oz, o.x, o.z, y0, L.x, L.z, top);
-                    bool b = t && !blocks.Any(bk => Blocks(bk.poly, bk.y0, bk.y1, o.x, o.z, y0, L.x, L.z, top));
-                    if (t) terrainSeen++; if (b) seen++;
-                    var k = kinds.TryGetValue(o.kind, out var kv) ? kv : (s: 0, n: 0); kinds[o.kind] = (k.s + (b ? 1 : 0), k.n + 1);
+                    bool e = t && !blocks.Any(bk => Blocks(bk.poly, bk.y0, bk.y1, o.x, o.z, y0, L.x, L.z, top));
+                    bool a = t;
+                    if (t)
+                    {
+                        var from = S(o.x, y0, o.z); var to = S(L.x, top, L.z);
+                        var dir = to - from; float len = dir.magnitude;
+                        a = !Physics.RaycastAll(from, dir / len, len).Any(h => owner.Contains(h.collider)) && !Physics.RaycastAll(to, -dir / len, len).Any(h => owner.Contains(h.collider));
+                    }
+                    nT += t ? 1 : 0; nE += e ? 1 : 0; nA += a ? 1 : 0;
+                    foreach (var key in new[] { (o.category, "all"), ("all", o.district) })
+                    {
+                        if (!agg.TryGetValue(key, out var r)) agg[key] = r = new LandmarkVis { landmark = L.name, category = key.Item1, district = key.Item2 };
+                        r.observers++; r.terrain += t ? 1 : 0; r.estimate += e ? 1 : 0; r.actual += a ? 1 : 0;
+                    }
                 }
-                lines.Add($"{L.name}: seen from {seen} of {obs.Count} observers with buildings ({(double)seen / Math.Max(1, obs.Count):P0}; terrain only {terrainSeen}): " +
-                          string.Join(", ", kinds.Select(kv => $"{kv.Key} {kv.Value.s}/{kv.Value.n}")));
+                rows.AddRange(agg.Values);
+                string Pc(int k) => $"{k} ({100.0 * k / obs.Count:F1} %)";
+                lines.Add($"{L.name}: of {obs.Count} M4 observers, terrain only {Pc(nT)}, earlier estimate (blocks at the height limit) {Pc(nE)}, buildings as built {Pc(nA)}; by category: " +
+                          string.Join(", ", agg.Values.Where(r => r.district == "all").Select(r => $"{r.category} {r.actual}/{r.terrain}/{r.observers}")) + " (built/terrain/observers)");
             }
-            Measure("landmark visibility with buildings (blocks at each design's height limit, an upper bound): " + string.Join("; ", lines));
-            Check("G3B-10", "Landmark visibility re-checked with buildings from G2's observers (measured; M4's 100 % was terrain only)", obs.Count > 50 && lines.Count >= 2, string.Join("; ", lines));
+            File.WriteAllText(Path.Combine(ReportDir, "g3b-landmarks.json"), JsonUtility.ToJson(new VisRows { rows = rows }, true));
+            foreach (var l in lines) Measure("landmark visibility: " + l);
+            Measure("landmark visibility by district (built/terrain/observers): " + string.Join("; ", rows.Where(r => r.category == "all").GroupBy(r => r.landmark)
+                    .Select(g => g.Key + ": " + string.Join(", ", g.OrderByDescending(r => r.observers).Select(r => $"{r.district.Replace("dist.k.", "")} {r.actual}/{r.terrain}/{r.observers}")))));
+            Check("G3B-10", "Landmark visibility recomputed from M4's observer points (major roads, ring road, public spaces) with the buildings as built (total physical height), next to terrain only and the earlier estimate (physical obstruction only)",
+                  obs.Count > 1000 && lines.Count >= 2, string.Join("; ", lines));
         }
+        [Serializable] class VisRows { public List<LandmarkVis> rows; }
 
         /// <summary>Does the sight line cross the block? Sampled every 1 m inside the block's bounding box.</summary>
         static bool Blocks(List<V2> poly, double y0, double y1, double ax, double az, double ay, double bx, double bz, double by)
@@ -438,7 +466,7 @@ namespace FPSKit.EditorTools
             ["stair head room"] = new[] { "mumty", "stair_head", "stairhead", "headroom", "head_room" },
         };
 
-        static void BuildScene(WorldGenMap.Map map, WorldGen.Options opt, List<WorldGen.Cell> cells, List<P.Placement> all, P.Contracts cs)
+        static void BuildScene(WorldGenMap.Map map, WorldGen.Options opt, List<WorldGen.Cell> cells, List<P.Placement> all, P.Contracts cs, Dictionary<string, WorldBuildings.Prep> preps)
         {
             AssetDatabase.DeleteAsset(OutRoot);
             Directory.CreateDirectory(Path.Combine(ProjectRoot, TileDir));
@@ -449,13 +477,15 @@ namespace FPSKit.EditorTools
             var mat = FPSKitWorldGenG2.VertexColourMaterial("WorldG2VertexColour");
             var models = new Dictionary<string, GameObject>(); var missingModels = new HashSet<string>();
             var fits = new Dictionary<string, DesignFit>();
-            var overrideMiss = new List<string>(); int overrideHit = 0, pendingShown = 0;
+            var overrideMiss = new List<string>(); int overrideHit = 0, pendingShown = 0, blockoutRemoved = 0;
             var stats = new List<TileStats>();
             var sw = Stopwatch.StartNew();
             foreach (var grp in cells.GroupBy(c => c.Tile).OrderBy(x => x.Key, StringComparer.Ordinal))
             {
                 var tile = root.transform.Find(grp.Key);
                 if (tile == null) { Check("G3B-SCENE", $"tile {grp.Key} present in the G3a scene", false); return; }
+                var blockout = tile.Find("massing");   // G1's blockout boxes stand where the real buildings now are
+                if (blockout) { UnityEngine.Object.DestroyImmediate(blockout.gameObject); blockoutRemoved++; }
                 var (ti, tj) = WorldGrid.TileOfCell(grp.First().I, grp.First().J);
                 var torg = new Vector3((float)(WorldGrid.OriginM + ti * (double)WorldGrid.TileM), 0, (float)(WorldGrid.OriginM + tj * (double)WorldGrid.TileM));
                 var pm = FPSKitWorldGenG2.Merge(opt, grp, "plinths", torg, null, 0); pm.name = grp.Key + "_plinths";
@@ -469,17 +499,17 @@ namespace FPSKit.EditorTools
                 foreach (var p in all.Where(p => tileIds.Contains(WorldGrid.CellName(SlotCx(map, p.id), SlotCz(map, p.id)))).OrderBy(p => p.id, StringComparer.Ordinal))
                 {
                     if (p.placeholder || p.modelPending) { Sign(bRoot.transform, p); ts.placeholders++; if (p.modelPending) pendingShown++; continue; }
-                    if (!models.TryGetValue(p.fbx, out var asset))
+                    if (!models.TryGetValue(p.design, out var asset))
                     {
-                        asset = AssetDatabase.LoadAssetAtPath<GameObject>($"{ModelRoot}/{p.fbx}");
-                        models[p.fbx] = asset;
-                        if (asset == null) missingModels.Add(p.fbx);
+                        asset = preps.ContainsKey(p.design) ? AssetDatabase.LoadAssetAtPath<GameObject>(preps[p.design].prefab) : null;   // the prepared world asset
+                        models[p.design] = asset;
+                        if (asset == null) missingModels.Add(p.design);
                     }
                     if (asset == null) continue;
                     var go = (GameObject)PrefabUtility.InstantiatePrefab(asset, scene);
                     go.name = $"{p.id} {p.design}";
                     go.transform.SetParent(bRoot.transform, true);
-                    go.transform.SetPositionAndRotation(new Vector3((float)p.x, (float)p.baseY, (float)p.z), Quaternion.Euler(0, (float)p.yawDeg, 0));
+                    go.transform.SetPositionAndRotation(S(p.x, p.baseY, p.z), Quaternion.Euler(0, (float)p.yawDeg, 0));
                     go.isStatic = true;
                     // WORLD-003 overrides: roof parts removed on this copy; one that matches nothing is reported, never dropped silently
                     foreach (var o in p.roofRemoved)
@@ -488,9 +518,8 @@ namespace FPSKit.EditorTools
                         var hit = go.GetComponentsInChildren<Transform>(true).Where(t => t != go.transform && words.Any(wd => t.name.ToLowerInvariant().Contains(wd))).ToList();
                         if (hit.Count == 0) overrideMiss.Add($"{p.id} '{o}'"); else { overrideHit++; foreach (var t in hit) t.gameObject.SetActive(false); }
                     }
-                    // the kirana prototype's export carries its test scene's neighbour buildings (NB_*): scene context, not the design
-                    int nb = 0;
-                    foreach (var t in go.GetComponentsInChildren<Transform>(true).Where(t => t != go.transform && t.name.StartsWith("NB_")).ToList()) { t.gameObject.SetActive(false); nb++; }
+                    int nb = go.GetComponentsInChildren<Transform>(true).Count(t => t.name.StartsWith("NB_"));   // must be 0: left out in preparation
+                    _copies[p.id] = go;
                     var fit = fits.TryGetValue(p.design, out var f) ? f : fits[p.design] = new DesignFit { design = p.design, heightLimit = cs.ByDesign[p.design].heightLimit, frame = "" };
                     fit.copies++;
                     if (fit.copies == 1) fit.neighboursHidden = nb;
@@ -515,26 +544,142 @@ namespace FPSKit.EditorTools
                   $"{models.Count} model assets, {stats.Sum(t => t.buildings)} copies; missing {string.Join(", ", missingModels)}; {pendingShown} slots of designs awaiting their model show the WORLD-004 sign");
             var worst = fits.Values.OrderByDescending(f => f.overhangM).FirstOrDefault();
             var tall = fits.Values.Where(f => f.topM > f.heightLimit + 0.05).ToList();
-            Check("G3B-11b", "Model fit in Unity: each placed building's fabric (walls, floors, roofs; not the export's site ground) stays within 20 cm of its slot, and the export frame is as derived (model +z away from the street)",
-                  fits.Values.All(f => f.fabricM <= 0.2 && f.frame == "as derived"),
-                  string.Join("; ", fits.Values.Select(f => $"{f.design} x{f.copies}: fabric {f.fabricM:F2} m, site ground {f.siteM:F2} m, top {f.topM:F2} of {f.heightLimit} m, street context hidden {f.contextHidden}, neighbour context hidden {f.neighboursHidden}, frame {f.frame}")));
-            var siteOut = fits.Values.Where(f => f.siteM > 0.15).ToList();
-            if (siteOut.Count > 0)
-                Held("G3B-H1", $"each design's export includes its own site ground (COL_site_floor / ST_Ground_Surfaces) reaching past the plot behind it, at the site level, over the neighbour's land: " +
-                     string.Join(", ", siteOut.GroupBy(f => Math.Round(f.siteM, 2)).OrderBy(x => x.Key).Select(x => $"{x.Key:F2} m ({x.Count()} designs)")) +
-                     ". Options: trim the site ground to the plot in each type's export (a per-type change, WORLD-003), or hide it and let the terrain and the plinth carry the yard. Left as exported.");
-            if (tall.Count > 0)
-                Held("G3B-H2", "roof parts above the contract height limit (measured from the site level): " + string.Join("; ", tall.Select(f => $"{f.design} {f.topM:F2} of {f.heightLimit} m ({f.above})")) +
-                     ". Either the limit excludes roof tanks and the stair head room (as building codes usually do), or the contracts' limits rise; designs.json left unchanged.");
+            Check("G3B-11b", "Model fit in Unity: each placed copy of a prepared world asset stays inside its slot (fabric <= 20 cm, the compound wall's footing; site ground cut at the plot, <= 1 cm), carries no test-scene context, and the export frame is as derived",
+                  fits.Values.All(f => f.fabricM <= 0.2 && f.siteM <= 0.01 && f.contextHidden == 0 && f.neighboursHidden == 0 && f.frame == "as derived"),
+                  string.Join("; ", fits.Values.Select(f => $"{f.design} x{f.copies}: fabric {f.fabricM:F2} m, site ground {f.siteM:F2} m, top {f.topM:F2} m, context in front {f.contextHidden}, beside {f.neighboursHidden}, frame {f.frame}")));
             foreach (var f in fits.Values.Where(f => !string.IsNullOrEmpty(f.besideNames)))
-                Measure($"neighbour context hidden in {f.design} (wholly on the next plot, from its test scene): {f.besideNames}");
-            foreach (var f in fits.Values.Where(f => f.overhangM > 0.15 || f.topM > f.heightLimit + 0.05).OrderBy(f => f.design, StringComparer.Ordinal))
+                Measure($"context still beside the plot in {f.design}: {f.besideNames}");
+            foreach (var f in fits.Values.Where(f => f.fabricM > 0.15 || f.siteM > 0.01).OrderBy(f => f.design, StringComparer.Ordinal))
                 Measure($"model fit detail {f.design}: outside the slot: {f.outside}; above {f.heightLimit} m: {f.above}");
+            Measure($"G1 blockout massing removed from {blockoutRemoved} tiles of the G3b scene (the real buildings replace it)");
             Collision(root);
             Measure($"roof overrides (WORLD-003): {overrideHit} applied; {overrideMiss.Count} matched no part of the model (reported, not dropped): {string.Join(", ", overrideMiss.Take(10))}");
             EditorSceneManager.SaveScene(scene, SceneB, false);
             AssetDatabase.SaveAssets();
         }
+
+        static readonly Dictionary<string, GameObject> _copies = new Dictionary<string, GameObject>();
+
+        /// <summary>G3B-H1, G3B-H2 and item 4 (his decisions 2026-12-14): one prepared world asset per design.</summary>
+        static Dictionary<string, WorldBuildings.Prep> PrepareBuildings(P.Contracts cs, List<P.Placement> all)
+        {
+            var sw = Stopwatch.StartNew();
+            var list = WorldBuildings.PrepareAll(cs);
+            var by = list.ToDictionary(x => x.design);
+            var used = all.Where(p => !p.placeholder && !p.modelPending).Select(p => p.design).Distinct().ToList();
+            var rf = cs.Supplement?.roof_fixtures; double allow = rf?.allowance_m ?? 0, maxCov = rf?.max_coverage_pct ?? 0;
+            Measure($"world building assets prepared in {sw.Elapsed.TotalSeconds:F0} s: " + string.Join("; ", list.Select(x =>
+                $"{x.design} ({x.model}): renderers {x.renderersIn} -> {x.renderersOut}, triangles {x.trianglesIn / 1000}k -> {x.trianglesOut / 1000}k; context left out: front {x.contextFront}, beside {x.contextBeside}, NB_ {x.contextNeighbour} " +
+                $"({x.contextTriangles / 1000}k tris); markers {x.markersDropped}; ground meshes cut {x.groundMeshes} (kept {x.groundAreaCut:F0} m2 in the plot), yard fill collider {x.groundFillTriangles} tris; colliders box {x.boxColliders}, mesh {x.meshColliders}, doors {x.doorColliders}, fixtures {x.fixtureColliders}; " +
+                $"materials reused {x.materialsReused}, as exported {x.materialsAsExported}")));
+            // H1: the site ground is cut at the plot, the yard inside it kept
+            var notCut = list.Where(x => x.groundOutsideAfterM > 0.01 || x.groundMeshes == 0).Select(x => $"{x.design} {x.groundOutsideAfterM:F3} m / {x.groundMeshes} meshes").ToList();
+            Check("G3B-13", "G3B-H1: every design's site ground is cut at its approved plot boundary once per design (ground within 1 cm of the plot), the yard inside kept; the exports and Blender sources untouched",
+                  used.All(by.ContainsKey) && notCut.Count == 0,
+                  $"{list.Count} designs prepared; ground still outside the plot or not found: {(notCut.Count == 0 ? "none" : string.Join(", ", notCut))}; kept in the plot: " +
+                  string.Join(", ", list.Select(x => $"{x.design.Replace("design.", "")} {x.groundAreaCut:F0} m2")));
+            // H2: structural limit kept; fixtures within the allowance over a limited share of the plot
+            var structOver = list.Where(x => x.structuralTopM > cs.ByDesign[x.design].heightLimit + 0.005).ToList();
+            var fixOver = list.Where(x => x.fixtureTopM > cs.ByDesign[x.design].heightLimit + allow + 0.005).ToList();
+            var covOver = list.Where(x => x.fixtureCoveragePct > maxCov).ToList();
+            Check("G3B-14", $"G3B-H2: structure within each contract's height limit; rooftop fixtures (water tanks, stair head rooms) at most {allow} m above it over at most {maxCov} % of the plot (proposed); structural and total heights recorded",
+                  structOver.Count == 0 && fixOver.Count == 0 && covOver.Count == 0,
+                  string.Join("; ", list.Select(x => $"{x.design.Replace("design.", "")}: structure {x.structuralTopM:F2} / total {x.totalTopM:F2} of {cs.ByDesign[x.design].heightLimit} (+{allow}) m, fixtures {x.fixtureCoveragePct:F1} %")) +
+                  $"; structure over {structOver.Count} {string.Join(" ", structOver.Select(x => x.design))}; fixtures over {fixOver.Count}; coverage over {covOver.Count}; most coverage {list.Max(x => x.fixtureCoveragePct):F1} %");
+            foreach (var x in structOver) Measure($"structure above the limit in {x.design}: {x.structuralTopM:F2} of {cs.ByDesign[x.design].heightLimit} m");
+            Measure("rooftop fixtures per design: " + string.Join("; ", list.Select(x => $"{x.design.Replace("design.", "")}: {string.Join(", ", x.fixtures)}")));
+            // item 4: no test-scene dependency reaches the world
+            var deps = list.SelectMany(x => AssetDatabase.GetDependencies(x.prefab, true)).Distinct().ToList();
+            var proto = deps.Where(d => d.Contains("kirana_proto") || d.Contains("KiranaProto")).ToList();
+            int nbLeft = list.Sum(x => AssetDatabase.LoadAssetAtPath<GameObject>(x.prefab).GetComponentsInChildren<Transform>(true).Count(t => t.name.StartsWith("NB_")));
+            var patel = list.FirstOrDefault(x => x.design == "design.D.kirana-patel");
+            Check("G3B-15", "Item 4: no test-scene dependency in the world: the Patel Kirana is its standalone export, no NB_ neighbour, closed shop or test street is in any prepared asset, and no prepared asset depends on the prototype scene's files",
+                  proto.Count == 0 && nbLeft == 0 && patel != null && patel.model == "D_home_patel_kirana" && list.All(x => x.contextFront + x.contextBeside == 0 || x.renderersOut < x.renderersIn),
+                  $"kirana-patel model {patel?.model}; prototype files among {deps.Count} dependencies: {proto.Count}; NB_ objects left {nbLeft}; context left out per design: " +
+                  string.Join(", ", list.Where(x => x.contextFront + x.contextBeside + x.contextNeighbour > 0).Select(x => $"{x.design.Replace("design.", "")} {x.contextFront}+{x.contextBeside}+{x.contextNeighbour} ({x.contextTriangles / 1000}k tris: {string.Join(" ", x.contextNames.Take(3))})")));
+            var miss = list.Where(x => x.partsMissing.Count > 0).ToList();
+            Check("G3B-16", "WORLD-005 / WORLD-007: every door and storage part a contract names exists in its prepared world asset (saved state resolves to a real object)",
+                  miss.Count == 0, miss.Count == 0 ? $"{list.Sum(x => cs.ByDesign[x.design].doors.Count + cs.ByDesign[x.design].storage.Count)} parts in {list.Count} designs found" :
+                  string.Join("; ", miss.Select(x => $"{x.design}: {x.partsMissing.Count} missing ({string.Join(", ", x.partsMissing.Take(4))})")));
+            _rep.notes.Add("prepared assets: " + JsonUtility.ToJson(new PrepDump { list = list }));
+            return by;
+        }
+        [Serializable] class PrepDump { public List<WorldBuildings.Prep> list; }
+
+        /// <summary>His G3B-H1 validation list, in the built scene with physics: ground and collision coverage inside every
+        /// plot, no duplicated surfaces, no ground from one copy on another's plot, nothing floating or buried, no hole in the
+        /// terrain beside the plots, and every entrance walkable from the street onto the site.</summary>
+        static void WorldValidation(WorldGenStreets.Network n, List<P.Placement> all)
+        {
+            Physics.SyncTransforms();
+            var owner = new Dictionary<Collider, string>();
+            foreach (var kv in _copies) foreach (var c in kv.Value.GetComponentsInChildren<Collider>(true)) owner[c] = kv.Key;
+            int pts = 0, covered = 0, floating = 0, buried = 0, foreign = 0, dupPts = 0; var dupNames = new HashSet<string>(); var bad = new List<string>();
+            int edgePts = 0, holes = 0, ents = 0, entOk = 0; var entBad = new List<string>(); var floatBy = new Dictionary<string, int>(); var entBy = new Dictionary<string, int>(); int walkOff = 0; double walkOffMax = 0; var holeAt = new List<string>(); var slabOnly = new Dictionary<string, int>();
+            foreach (var p in all.Where(p => !p.placeholder && !p.modelPending && _copies.ContainsKey(p.id)))
+            {
+                double hw = p.width / 2;
+                for (double a = -hw + 0.4; a <= hw - 0.4; a += 2)
+                    for (double b = 0.4; b <= p.depth - 0.4; b += 2)
+                    {
+                        double x = p.x + p.axX * a + p.ayX * b, z = p.z + p.axZ * a + p.ayZ * b;
+                        var hits = Physics.RaycastAll(S(x, p.baseY + 40, z), Vector3.down, 45f).OrderBy(h => h.distance).ToList();
+                        pts++;
+                        var mine = hits.Where(h => owner.TryGetValue(h.collider, out var o) && o == p.id).ToList();
+                        var slab = hits.FirstOrDefault(h => h.collider.name == "plinths" && Math.Abs(h.point.y - (p.baseY - P.SlabBelowM)) < 0.01);
+                        bool modelGround = mine.Any(h => h.normal.y > 0.7 && h.point.y - p.baseY >= -0.05 && h.point.y - p.baseY <= 0.6);
+                        if (!modelGround && slab.collider) { slabOnly[p.design] = slabOnly.TryGetValue(p.design, out var so) ? so + 1 : 1; mine.Add(slab); }
+                        if (hits.Any(h => owner.TryGetValue(h.collider, out var o) && o != p.id)) { foreign++; if (bad.Count < 6) bad.Add($"{p.id} foreign"); }
+                        if (mine.Count == 0) { floating++; floatBy[p.design] = floatBy.TryGetValue(p.design, out var fb0) ? fb0 + 1 : 1; if (bad.Count < 6) bad.Add($"{p.id} {p.design.Replace("design.", "")} no ground at ({a:F1},{b:F1})"); continue; }
+                        double low = mine.Min(h => h.point.y) - p.baseY;
+                        if (low < -0.05) buried++; else if (low > 0.6) { floating++; floatBy[p.design] = floatBy.TryGetValue(p.design, out var fb1) ? fb1 + 1 : 1; if (bad.Count < 6) bad.Add($"{p.id} {p.design.Replace("design.", "")} lowest surface {low:F2} m up at ({a:F1},{b:F1})"); } else covered++;
+                        var ups = mine.Where(h => h.normal.y > 0.9).ToList();
+                        bool dup = false;
+                        for (int i = 0; i < ups.Count && !dup; i++) for (int j = i + 1; j < ups.Count; j++)
+                            if (ups[i].collider != ups[j].collider && Math.Abs(ups[i].point.y - ups[j].point.y) < 0.01) { dup = true; dupNames.Add(Nm(ups[i].collider) + "+" + Nm(ups[j].collider)); break; }
+                        if (dup) dupPts++;
+                    }
+                // the terrain 0.5 m outside each edge's middle: something walkable within 0.5 m of the B surface, unless another slot is there
+                int nv = p.poly.Length / 2;
+                for (int k = 0; k < nv; k++)
+                {
+                    double mx = (p.poly[2 * k] + p.poly[(2 * k + 2) % p.poly.Length]) / 2, mz = (p.poly[2 * k + 1] + p.poly[(2 * k + 3) % p.poly.Length]) / 2;
+                    double ox = mx - Cx(p), oz = mz - Cz(p), ol = Math.Sqrt(ox * ox + oz * oz); mx += ox / ol * 0.5; mz += oz / ol * 0.5;
+                    if (all.Any(q => q.id != p.id && WorldGenStreets.Inside(Poly(q.poly), new V2(mx, mz)))) continue;
+                    if (mx < _ox || mx > _ox + 768 || mz < _oz || mz > _oz + 768) continue;   // beyond the built 3 x 3 tiles
+                    if (!double.IsNaN(n.T.WaterLevelAt(mx, mz, 0))) continue;
+                    edgePts++;
+                    double g = n.TerrainTri(mx, mz);
+                    bool hit = Physics.RaycastAll(S(mx, g + 30, mz), Vector3.down, 32f).Any(h => Math.Abs(h.point.y - g) < 0.5 || (!owner.ContainsKey(h.collider) && h.point.y > g - 0.5));
+                    if (!hit) { holes++; if (holeAt.Count < 9) holeAt.Add($"{p.id} edge {k} ({mx - _ox:F1}, {mz - _oz:F1}) B {g:F2} m"); }
+                }
+                foreach (var e in p.entrances)
+                {
+                    ents++;
+                    Vector3 At(double d) => S(e.x + p.ayX * d, p.baseY + 3, e.z + p.ayZ * d);
+                    var inn = Physics.RaycastAll(At(0.3), Vector3.down, 6f).Where(h => (owner.TryGetValue(h.collider, out var o) && o == p.id || h.collider.name == "plinths") && h.normal.y > 0.7 && h.point.y < p.baseY + 0.6).Select(h => (double)h.point.y).DefaultIfEmpty(double.NaN).Min();
+                    var outH = Physics.RaycastAll(At(-0.5), Vector3.down, 6f).Where(h => !owner.ContainsKey(h.collider) && h.normal.y > 0.7).Select(h => (double)h.point.y).DefaultIfEmpty(double.NaN).Max();
+                    bool ok = !double.IsNaN(inn) && !double.IsNaN(outH) && Math.Abs(inn - p.baseY) <= 0.05 && Math.Abs(inn - outH) <= MaxStep;
+                    if (!double.IsNaN(outH) && Math.Abs(outH - e.walkY) > 0.05) { walkOff++; walkOffMax = Math.Max(walkOffMax, outH - e.walkY); }
+                    if (ok) entOk++; else entBy[p.design] = entBy.TryGetValue(p.design, out var eb) ? eb + 1 : 1;
+                    if (!ok && entBad.Count < 8) entBad.Add($"{e.id} inside {(double.IsNaN(inn) ? "none" : (inn - p.baseY).ToString("F2"))}, outside {(double.IsNaN(outH) ? "none" : (outH - e.walkY).ToString("F2"))}");
+                }
+            }
+            Measure("plot points where only the site slab is the ground (the export has no ground at site level there): " + (slabOnly.Count == 0 ? "none" : string.Join(", ", slabOnly.Select(kv => kv.Key.Replace("design.", "") + " " + kv.Value))));
+            Check("G3B-17", "G3B-H1 in the world: ground and collision under every sampled point of every plot (2 m lattice), at the site level (none floating, none buried), no other copy's surface on a plot, no duplicated walking surface",
+                  covered == pts && foreign == 0 && floating == 0 && buried == 0 && dupPts == 0,
+                  $"{pts} points in {_copies.Count} plots: covered {covered} (bare points by design: {string.Join(", ", floatBy.Select(kv => kv.Key.Replace("design.", "") + " " + kv.Value))}), floating or bare {floating}, buried {buried}, another copy's surface {foreign}, duplicated surfaces {dupPts} ({string.Join(", ", dupNames.Take(6))}); {string.Join("; ", bad)}");
+            Check("G3B-18", "No hole beside the plots: the ground 0.5 m outside every plot edge (not in another slot, not water) has a walkable surface at the B terrain",
+                  holes == 0 && edgePts > 0, $"{edgePts} edge points, {holes} without ground: {string.Join("; ", holeAt)}");
+            Measure($"entrances where the surface outside differs from the walking graph's entrance height by more than 5 cm: {walkOff} (largest {walkOffMax:F2} m, the footway kerb above the graph's node)");
+            Check("G3B-19", $"Every entrance is walkable in the world: the site surface 0.3 m inside the door at the site level, the street or path surface 0.5 m outside, the step between them at most {MaxStep} m",
+                  entOk == ents && ents > 0, $"{entOk} of {ents} entrances (failing by design: {string.Join(", ", entBy.Select(kv => kv.Key.Replace("design.", "") + " " + kv.Value))}); {string.Join("; ", entBad)}");
+        }
+        const double MaxStep = 0.2;
+        static double _ox, _oz;
+        /// <summary>World (plan) coordinates to the scene's floating origin.</summary>
+        static Vector3 S(double x, double y, double z) => new Vector3((float)(x - _ox), (float)y, (float)(z - _oz));
+        static string Nm(Collider c) => c.name.Length > 24 ? c.name.Substring(0, 24) : c.name;
 
         static double Cx(P.Placement p) { double s = 0; int n = p.poly.Length / 2; for (int k = 0; k < n; k++) s += p.poly[2 * k]; return s / n; }
         static double Cz(P.Placement p) { double s = 0; int n = p.poly.Length / 2; for (int k = 0; k < n; k++) s += p.poly[2 * k + 1]; return s / n; }
@@ -549,7 +694,7 @@ namespace FPSKit.EditorTools
             Physics.SyncTransforms();
             double ou = 0, top = 0; int hidden = 0;
             double hw = p.width / 2, dep = p.depth;
-            (double u, double v, double y) Local(Vector3 w) { double dx = w.x - p.x, dz = w.z - p.z; return (dx * p.axX + dz * p.axZ, dx * p.ayX + dz * p.ayZ, w.y - p.baseY); }
+            (double u, double v, double y) Local(Vector3 w) { double dx = w.x + _ox - p.x, dz = w.z + _oz - p.z; return (dx * p.axX + dz * p.axZ, dx * p.ayX + dz * p.ayZ, w.y - p.baseY); }
             double inside = 0, total = 0; int beside = 0; var besideNames = new List<string>();
             var outs = new List<(string n, double d, string side)>(); var highs = new List<(string n, double y)>();
             foreach (var r in go.GetComponentsInChildren<Renderer>(false))
@@ -561,9 +706,9 @@ namespace FPSKit.EditorTools
                     corners.Add(Local(r.transform.TransformPoint(c)));
                 }
                 double cu = corners.Average(c => c.u), cv = corners.Average(c => c.v);
-                if (corners.All(c => c.v < 0.05)) { r.enabled = false; hidden++; continue; }   // wholly in front of the plot: street context
-                // wholly on a neighbour's plot (the kirana prototype's closed shop next door): neighbour context
-                if (corners.All(c => c.u > hw + 0.05) || corners.All(c => c.u < -hw - 0.05)) { r.enabled = false; beside++; besideNames.Add(r.name); continue; }
+                // context is left out when the world asset is prepared: anything still wholly in front of or beside the plot is counted
+                if (corners.All(c => c.v < 0.05)) { hidden++; continue; }
+                if (corners.All(c => c.u > hw + 0.05) || corners.All(c => c.u < -hw - 0.05)) { beside++; besideNames.Add(r.name); continue; }
                 total++; if (Math.Abs(cu) <= hw + 0.5 && cv >= -0.5 && cv <= dep + 0.5) inside++;
                 double rs = 0, rt = 0, rl = 0, rr = 0, rf = 0, rb = 0;
                 foreach (var c in corners)
@@ -597,7 +742,7 @@ namespace FPSKit.EditorTools
             var go = new GameObject($"{p.id} {p.kind} (placeholder)");
             go.transform.SetParent(parent, false);
             double sx = p.signX - p.ayX * 0.035, sz = p.signZ - p.ayZ * 0.035;   // just in front of the board (plinths stage)
-            go.transform.position = new Vector3((float)sx, (float)(p.signY + 1.55), (float)sz);
+            go.transform.position = S(sx, p.signY + 1.55, sz);
             go.transform.rotation = Quaternion.LookRotation(new Vector3((float)p.ayX, 0, (float)p.ayZ), Vector3.up);
             var tm = go.AddComponent<TextMesh>();
             tm.text = p.sign; tm.anchor = TextAnchor.MiddleCenter; tm.alignment = TextAlignment.Center;

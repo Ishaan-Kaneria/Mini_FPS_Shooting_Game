@@ -263,3 +263,12 @@ Tools/Cloud/sync-protection.off
 # G3b generated placements of the first neighbourhood (FPSKitWorldGenG3b; regenerable from WorldPlan/export)
 /Assets/FPSKit_Generated/WorldG3b/
 /Assets/FPSKit_Generated/WorldG3b.meta
+# World building assets prepared per design (WorldBuildings, G3b corrections; regenerable from the inspection exports)
+/Assets/FPSKit_Generated/WorldBuildings/
+/Assets/FPSKit_Generated/WorldBuildings.meta
+# D Shop-House pilot (FPSKitDPilot; regenerable)
+/Assets/FPSKit_Generated/DPilot/
+/Assets/FPSKit_Generated/DPilot.meta
+# G4 world collision, navmesh, vegetation (FPSKitWorldGenG4; regenerable)
+/Assets/FPSKit_Generated/WorldG4/
+/Assets/FPSKit_Generated/WorldG4.meta

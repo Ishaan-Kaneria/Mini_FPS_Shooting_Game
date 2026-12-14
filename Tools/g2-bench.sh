@@ -38,7 +38,9 @@ RUN="Build/G2Bench/$(date +%Y%m%d-%H%M%S)-$MODE"; mkdir -p "$RUN"
 # running players by their executable file (a script naming a player on its command line is never one)
 players_running() { local e; for e in /proc/[0-9]*/exe; do readlink "$e" 2>/dev/null; done | grep '\.x86_64$' | sort -u | tr '\n' ' '; }
 PLAYER_REAL="$(readlink -f "$PLAYER")"
-proc_state() { awk '{print $3}' "/proc/$1/stat" 2>/dev/null; }   # T = stopped
+# T = stopped. The state follows the LAST ')' of /proc/<pid>/stat: the process name may contain spaces (the Unity
+# player renames itself to a two-word "... Main"; reading field 3 gave "Main", 2026-12-14 guard check).
+proc_state() { sed 's/.*) //' "/proc/$1/stat" 2>/dev/null | cut -d' ' -f1; }
 
 # ---- preflight (before each mode)
 preflight() {  # $1 = output folder, $2 = mode

@@ -30,9 +30,12 @@ Updated 2026-12-13 (G3a). Keep under about 60 lines; history goes in git and `DE
   Switching the reader to v2 needs his approval. Rollback: `Tools/save-v2-rollback.sh`.
 - **Laptop benchmark 2026-12-14: FAILED at A's start, stopped per his rule, no rerun** (`Build/G2Bench/20261214-111613-AB`).
   Preflight OK (mains, 53 C); the player started, but the heat guard did not find it by process name (the Unity player
-  renames its process). B not run, no frame data. Fix (identify the player as the launcher's child) needs his approval
-  for a new run.
-- **Waiting on Ishaan:** whether to fix and approve a new benchmark run; then his A/B choice; G3b start. Vehicle sizes
+  renames its process). B not run, no frame data.
+- **Guard check 2026-12-14 (his approval): FAILED, stopped, no further laptop runs** (`Build/G2Bench/20261214-111957-GUARDTEST`).
+  The fix worked (the guard watched the launched pid, confirmed as the player; the player was paused, resumed and
+  finished, exit 0), but the check misread the process state (the player's name "... Main" has a space), so pause and
+  resume were not confirmed. State reading fixed in code and tested on a stand-in named "Unity Main" (S, T, S).
+- **Waiting on Ishaan:** approval for the guard check again, then the A-then-B run; his A/B choice; G3b start. Vehicle sizes
   and street budgets stay provisional.
 - `Assets/Scripts/Editor/FPSKitBuildingTypes.cs.meta` committed with the Studio's original GUID `47219b19…`, checked
   identical to the preserved Studio copy and unique (his instruction, 2026-12-13).

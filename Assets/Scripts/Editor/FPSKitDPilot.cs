@@ -740,6 +740,18 @@ namespace FPSKit.EditorTools
         /// pilot scene only, its own application id (the game's id + ".dpilot", so it never replaces the game on a phone), the
         /// approved Android settings (IL2CPP, ARMv7 + ARM64, minSdk 26, targetSdk 36), debug-signed by Unity (no release
         /// keys on the Studio). Every Player Setting it changes is restored. Never installed by this tool.</summary>
+        /// <summary>Reads (name null) or sets the Android native debug symbol level by name, through reflection: the Android
+        /// editor module exists only where Android support is installed (the Studio), not on every machine that compiles this.</summary>
+        static string AndroidSymbols(string name)
+        {
+            var t = Type.GetType("UnityEditor.Android.UserBuildSettings+DebugSymbols, UnityEditor.Android.Extensions");
+            var prop = t?.GetProperty("level", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static);
+            if (prop == null) { if (name != null) Debug.LogWarning("[DPilot] Android debug-symbol setting not found; left as is"); return null; }
+            var old = prop.GetValue(null)?.ToString();
+            if (name != null) prop.SetValue(null, Enum.Parse(prop.PropertyType, name));
+            return old;
+        }
+
         public static int BuildAndroid(string outDir)
         {
             var nt = UnityEditor.Build.NamedBuildTarget.Android;
@@ -747,6 +759,7 @@ namespace FPSKit.EditorTools
             var backend0 = PlayerSettings.GetScriptingBackend(nt); var arch0 = PlayerSettings.Android.targetArchitectures;
             var min0 = PlayerSettings.Android.minSdkVersion; var target0 = PlayerSettings.Android.targetSdkVersion; bool ks0 = PlayerSettings.Android.useCustomKeystore;
             bool aab0 = EditorUserBuildSettings.buildAppBundle; bool dev0 = EditorUserBuildSettings.development;
+            var sym0 = AndroidSymbols(null);
             try
             {
                 if (string.IsNullOrWhiteSpace(id0) || !System.Text.RegularExpressions.Regex.IsMatch(id0, @"^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)+$"))
@@ -758,6 +771,8 @@ namespace FPSKit.EditorTools
                 PlayerSettings.Android.minSdkVersion = (AndroidSdkVersions)26; PlayerSettings.Android.targetSdkVersion = (AndroidSdkVersions)36;
                 PlayerSettings.Android.useCustomKeystore = false;
                 EditorUserBuildSettings.buildAppBundle = false;
+                // no native debug symbols: a development IL2CPP build for two ABIs wrote 1.99 GB with them (job 20261214-103202)
+                AndroidSymbols("None");
                 var sw = Stopwatch.StartNew();
                 string apk = Path.Combine(outDir, "DPilot.apk");
                 Directory.CreateDirectory(outDir);
@@ -767,7 +782,10 @@ namespace FPSKit.EditorTools
                     options = BuildOptions.Development,
                 });
                 var s = rep.summary;
-                var info = $"{{\"tag\":\"android\",\"id\":\"{id}\",\"development\":true,\"prebake\":{PlayerSettings.bakeCollisionMeshes.ToString().ToLowerInvariant()},\"result\":\"{s.result}\",\"seconds\":{sw.Elapsed.TotalSeconds:F1},\"bytes\":{s.totalSize}}}";
+                long apkBytes = File.Exists(apk) ? new FileInfo(apk).Length : 0;
+                var info = $"{{\"tag\":\"android\",\"id\":\"{id}\",\"development\":true,\"prebake\":{PlayerSettings.bakeCollisionMeshes.ToString().ToLowerInvariant()},\"result\":\"{s.result}\",\"seconds\":{sw.Elapsed.TotalSeconds:F1},\"bytes\":{s.totalSize},\"apkBytes\":{apkBytes}}}";
+                foreach (var pa in rep.packedAssets.SelectMany(x => x.contents).GroupBy(c => c.type?.Name ?? "?").Select(g => (g.Key, b: g.Sum(c => (long)c.packedSize))).OrderByDescending(x => x.b).Take(8))
+                    Debug.Log($"[DPilot] android packed {pa.Key}: {pa.b / 1048576.0:F1} MB");
                 File.WriteAllText(Path.Combine(outDir, "build-android.json"), info);
                 Debug.Log($"[DPilot] build android: {info}");
                 return s.result == BuildResult.Succeeded ? 0 : 1;
@@ -778,6 +796,7 @@ namespace FPSKit.EditorTools
                 PlayerSettings.SetScriptingBackend(nt, backend0); PlayerSettings.Android.targetArchitectures = arch0;
                 PlayerSettings.Android.minSdkVersion = min0; PlayerSettings.Android.targetSdkVersion = target0; PlayerSettings.Android.useCustomKeystore = ks0;
                 EditorUserBuildSettings.buildAppBundle = aab0; EditorUserBuildSettings.development = dev0;
+                if (sym0 != null) AndroidSymbols(sym0);
             }
         }
 

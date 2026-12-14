@@ -35,7 +35,12 @@ Updated 2026-12-13 (G3a). Keep under about 60 lines; history goes in git and `DE
   The fix worked (the guard watched the launched pid, confirmed as the player; the player was paused, resumed and
   finished, exit 0), but the check misread the process state (the player's name "... Main" has a space), so pause and
   resume were not confirmed. State reading fixed in code and tested on a stand-in named "Unity Main" (S, T, S).
-- **Waiting on Ishaan:** approval for the guard check again, then the A-then-B run; his A/B choice; G3b start. Vehicle sizes
+- **Laptop benchmark 2026-12-14, third attempt** (`Build/G2Bench/20261214-112519-AB`, guard check passed first): both halves
+  ran to the end at 60.0 fps, frame times identical (mean 16.67 ms, P99 16.73/16.75 ms, worst 17.0/17.4 ms, none >33 ms).
+  SetPass A 33 / B 27; triangles A 92.8k / B 94.9k; allocated A 227 / B 218 MB, reserved 284 both. Peak package A 91 C,
+  B 95 C: **the heat guard paused B once for 2.2 s** (181 frames cut, reported separately). Draw call and batch counters
+  are unavailable in a non-development player. Recommendation B; his choice.
+- **Waiting on Ishaan:** his A/B choice; G3b start. Vehicle sizes
   and street budgets stay provisional.
 - `Assets/Scripts/Editor/FPSKitBuildingTypes.cs.meta` committed with the Studio's original GUID `47219b19…`, checked
   identical to the preserved Studio copy and unique (his instruction, 2026-12-13).

@@ -500,10 +500,12 @@ namespace FPSKit.EditorTools
             bench.routes.Add(new DPilotBench.Route { name = "look down the street", speedMps = 0.2f, points = new[] { new Vector3(-half, 1.6f, 0), new Vector3(-half + 1.6f, 1.6f, 0) } });
             var main = new[] { "street walk", "into a shop", "distance 0-400 m" };
             bench.configs[0].onlyRoutes = main; bench.configs[1].onlyRoutes = main;
-            bench.configs.Add(new DPilotBench.Config { name = "B' optimised + far ring, no haze", root = si.optRoot, alsoOn = new[] { si.ring, si.sky }, onlyRoutes = fast });
+            // the short bench (Test Lab scenario 2): A, B, B' and haze + cull at 100/156/200 m
+            bench.configs[0].inShort = true; bench.configs[1].inShort = true;
+            bench.configs.Add(new DPilotBench.Config { name = "B' optimised + far ring, no haze", root = si.optRoot, alsoOn = new[] { si.ring, si.sky }, onlyRoutes = fast, inShort = true });
             foreach (var r in Radii)
             {
-                bench.configs.Add(new DPilotBench.Config { name = $"haze + cull {r:F0} m", root = si.optRoot, alsoOn = new[] { si.ring, si.sky }, visibilityM = r, haze = true, cull = true, onlyRoutes = fast });
+                bench.configs.Add(new DPilotBench.Config { name = $"haze + cull {r:F0} m", root = si.optRoot, alsoOn = new[] { si.ring, si.sky }, visibilityM = r, haze = true, cull = true, onlyRoutes = fast, inShort = true });
                 bench.configs.Add(new DPilotBench.Config { name = $"cull only {r:F0} m", root = si.optRoot, alsoOn = new[] { si.ring, si.sky }, visibilityM = r, haze = false, cull = true, onlyRoutes = fast });
                 bench.configs.Add(new DPilotBench.Config { name = $"haze only {r:F0} m", root = si.optRoot, alsoOn = new[] { si.ring, si.sky }, visibilityM = r, haze = true, cull = false, onlyRoutes = fast });
             }
@@ -731,7 +733,49 @@ namespace FPSKit.EditorTools
             if (c.storage.Count > 0) r.containers.Add(new SaveV2.Container { slot = "SLT-PILOT", part = c.storage[0] });
             bool resolves = r.doors.All(d => names.Contains(d.part)) && r.containers.All(x => names.Contains(x.part));
             Check("DP-05", "Save-state preservation: Save v2 door and storage records (keyed by placement id and part id) resolve against the optimised copy", resolves, $"{r.doors.Count} door, {r.containers.Count} storage records");
+            TestLabChecks();
             UnityEngine.Object.DestroyImmediate(go); UnityEngine.Object.DestroyImmediate(og);
+        }
+
+        /// <summary>DP-06: the Test Lab intent filter is in the pilot's Test Lab APK and nowhere in the game's manifests (the hook
+        /// is inert unless the pilot build switches it on). DP-07: the logcat chunks rebuild the results exactly.</summary>
+        static void TestLabChecks()
+        {
+            const string sample = "<?xml version=\"1.0\" encoding=\"utf-8\"?><manifest xmlns:android=\"http://schemas.android.com/apk/res/android\"><application><activity android:name=\"Main\"><intent-filter><action android:name=\"android.intent.action.MAIN\" /><category android:name=\"android.intent.category.LAUNCHER\" /></intent-filter></activity><activity android:name=\"Other\" /></application></manifest>";
+            bool inertOff = FPSKitDPilotTestLab.AddTestLoop(sample, false) == sample;
+            var on = FPSKitDPilotTestLab.AddTestLoop(sample, true);
+            bool addsToLauncherOnly = on.Contains(FPSKitDPilotTestLab.Action) && on.Contains(FPSKitDPilotTestLab.Mime)
+                                      && System.Text.RegularExpressions.Regex.Matches(on, System.Text.RegularExpressions.Regex.Escape(FPSKitDPilotTestLab.Action)).Count == 1
+                                      && on.IndexOf(FPSKitDPilotTestLab.Action, StringComparison.Ordinal) < on.IndexOf("\"Other\"", StringComparison.Ordinal);
+            var gameManifests = Directory.GetFiles("Assets", "*.xml", SearchOption.AllDirectories).Where(f => Path.GetFileName(f).IndexOf("AndroidManifest", StringComparison.OrdinalIgnoreCase) >= 0).ToList();
+            var gameWithLoop = gameManifests.Where(f => File.ReadAllText(f).Contains(FPSKitDPilotTestLab.Action)).ToList();
+            bool flagOff = !FPSKitDPilotTestLab.Active;
+            string apk = Path.Combine("Build", "DPilot", "DPilot-testlab.apk"), plain = Path.Combine("Build", "DPilot", "DPilot.apk");
+            string apkState = "not built yet (pending)"; bool apkOk = true;
+            string Dump(string f)
+            {
+                var bt = Path.Combine(EditorApplication.applicationContentsPath, "PlaybackEngines", "AndroidPlayer", "SDK", "build-tools");
+                var aapt = Directory.Exists(bt) ? Directory.GetDirectories(bt).OrderByDescending(d => d, StringComparer.Ordinal).Select(d => Path.Combine(d, "aapt2")).FirstOrDefault(File.Exists) : null;
+                if (aapt == null) return null;
+                var psi = new System.Diagnostics.ProcessStartInfo(aapt, $"dump xmltree --file AndroidManifest.xml \"{f}\"") { RedirectStandardOutput = true, UseShellExecute = false };
+                using var pr = System.Diagnostics.Process.Start(psi); var o = pr.StandardOutput.ReadToEnd(); pr.WaitForExit(); return o;
+            }
+            if (File.Exists(apk))
+            {
+                var x = Dump(apk);
+                if (x == null) { apkOk = false; apkState = "aapt2 not found (no Android SDK here)"; }
+                else { apkOk = x.Contains(FPSKitDPilotTestLab.Action) && x.Contains(FPSKitDPilotTestLab.Mime); apkState = apkOk ? "TEST_LOOP + application/javascript in its manifest" : "TEST_LOOP filter MISSING from its manifest"; }
+            }
+            string plainState = "not built";
+            if (File.Exists(plain)) { var x = Dump(plain); if (x != null) { plainState = x.Contains(FPSKitDPilotTestLab.Action) ? "HAS the filter" : "no filter"; if (x.Contains(FPSKitDPilotTestLab.Action)) apkOk = false; } }
+            Check("DP-06", "Firebase Test Lab start: the TEST_LOOP intent filter (application/javascript) is in the pilot's Test Lab APK only; the game's manifests never carry it and the hook is inert unless the pilot build switches it on",
+                  inertOff && addsToLauncherOnly && gameWithLoop.Count == 0 && flagOff && apkOk,
+                  $"hook inert when off {inertOff}, adds to the launcher activity only {addsToLauncherOnly}, flag off now {flagOff}; project manifests {gameManifests.Count}, with the filter {gameWithLoop.Count}; DPilot-testlab.apk: {apkState}; DPilot.apk (phone build): {plainState}");
+            // DP-07: logcat chunks round trip (the same rule as Tools/dpilot-from-logcat.py)
+            var text = "{\"a\":\"" + new string('x', 2500) + " end \"}";
+            var parts = DPilotBench.Chunks(text, "R1");
+            var back = string.Concat(parts.Select(c => { int sp = c.IndexOf(' '), sp2 = c.IndexOf(' ', sp + 1); return c.Substring(sp2 + 1); }));
+            Check("DP-07", "Results in logcat: the numbered DPILOT_JSON chunks rebuild the JSON exactly", back == text && parts.Count == 3 && parts[2].StartsWith("R1 3/3 "), $"{parts.Count} chunks");
         }
 
         // ================================================================== builds (Studio)
@@ -761,11 +805,19 @@ namespace FPSKit.EditorTools
             var bench = UnityEngine.Object.FindAnyObjectByType<DPilotBench>(FindObjectsInactive.Include);
             if (!bench) return "no bench in the scene";
             float Len(DPilotBench.Route r) { float l = 0; for (int i = 1; i < r.points.Length; i++) l += Vector3.Distance(r.points[i - 1], r.points[i]); return Mathf.Max(1f, l / Mathf.Max(0.1f, r.speedMps)); }
+            float Total(int sc) => bench.configs.Where(c => c.root && DPilotBench.Runs(c, sc)).Sum(c => bench.settleS + bench.routes.Where(r => c.onlyRoutes.Length == 0 || Array.IndexOf(c.onlyRoutes, r.name) >= 0).Sum(Len));
             var per = bench.configs.Where(c => c.root).Select(c => (c.name, s: bench.settleS + bench.routes.Where(r => c.onlyRoutes.Length == 0 || Array.IndexOf(c.onlyRoutes, r.name) >= 0).Sum(Len))).ToList();
-            return $"{per.Sum(x => x.s):F0} s in all ({per.Count} configurations; routes: {string.Join(", ", bench.routes.Select(r => $"{r.name} {Len(r):F0} s"))}; per configuration: {string.Join(", ", per.Select(x => $"{x.name} {x.s:F0} s"))})";
+            return $"scenario 1 (full, also when opened by hand) {Total(1):F0} s, scenario 2 (short) {Total(2):F0} s [{string.Join(", ", bench.configs.Where(c => c.root && c.inShort).Select(c => c.name))}]; {per.Sum(x => x.s):F0} s in all ({per.Count} configurations; routes: {string.Join(", ", bench.routes.Select(r => $"{r.name} {Len(r):F0} s"))}; per configuration: {string.Join(", ", per.Select(x => $"{x.name} {x.s:F0} s"))})";
         }
 
-        public static int BuildAndroid(string outDir)
+        public static int BuildAndroid(string outDir) => BuildAndroid(outDir, false);
+
+        /// <summary>The Firebase Test Lab variant (his request 2026-12-14): the same build, written as DPilot-testlab.apk, with
+        /// the TEST_LOOP intent filter added to its launcher activity by <see cref="FPSKitDPilotTestLab"/> (on only during
+        /// this build). Never uploaded by this tool.</summary>
+        public static int BuildAndroidTestLab(string outDir) => BuildAndroid(outDir, true);
+
+        static int BuildAndroid(string outDir, bool testLab)
         {
             var nt = UnityEditor.Build.NamedBuildTarget.Android;
             string id0 = PlayerSettings.GetApplicationIdentifier(nt), name0 = PlayerSettings.productName;
@@ -787,21 +839,27 @@ namespace FPSKit.EditorTools
                 // no native debug symbols: a development IL2CPP build for two ABIs wrote 1.99 GB with them (job 20261214-103202)
                 AndroidSymbols("None");
                 var sw = Stopwatch.StartNew();
-                string apk = Path.Combine(outDir, "DPilot.apk");
+                string apk = Path.Combine(outDir, testLab ? "DPilot-testlab.apk" : "DPilot.apk");
                 EditorSceneManager.OpenScene(ScenePath);
                 Debug.Log($"[DPilot] bench timing: {BenchTiming()}");
                 Directory.CreateDirectory(outDir);
-                var rep = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+                FPSKitDPilotTestLab.Active = testLab;
+                UnityEditor.Build.Reporting.BuildReport rep;
+                try
                 {
-                    scenes = new[] { ScenePath }, locationPathName = apk, target = BuildTarget.Android, targetGroup = BuildTargetGroup.Android,
-                    options = BuildOptions.Development,
-                });
+                    rep = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+                    {
+                        scenes = new[] { ScenePath }, locationPathName = apk, target = BuildTarget.Android, targetGroup = BuildTargetGroup.Android,
+                        options = BuildOptions.Development,
+                    });
+                }
+                finally { FPSKitDPilotTestLab.Active = false; }
                 var s = rep.summary;
                 long apkBytes = File.Exists(apk) ? new FileInfo(apk).Length : 0;
-                var info = $"{{\"tag\":\"android\",\"abis\":\"{PlayerSettings.Android.targetArchitectures}\",\"id\":\"{id}\",\"development\":true,\"prebake\":{PlayerSettings.bakeCollisionMeshes.ToString().ToLowerInvariant()},\"result\":\"{s.result}\",\"seconds\":{sw.Elapsed.TotalSeconds:F1},\"bytes\":{s.totalSize},\"apkBytes\":{apkBytes}}}";
+                var info = $"{{\"tag\":\"{(testLab ? "android-testlab" : "android")}\",\"abis\":\"{PlayerSettings.Android.targetArchitectures}\",\"id\":\"{id}\",\"development\":true,\"prebake\":{PlayerSettings.bakeCollisionMeshes.ToString().ToLowerInvariant()},\"result\":\"{s.result}\",\"seconds\":{sw.Elapsed.TotalSeconds:F1},\"bytes\":{s.totalSize},\"apkBytes\":{apkBytes}}}";
                 foreach (var pa in rep.packedAssets.SelectMany(x => x.contents).GroupBy(c => c.type?.Name ?? "?").Select(g => (g.Key, b: g.Sum(c => (long)c.packedSize))).OrderByDescending(x => x.b).Take(8))
                     Debug.Log($"[DPilot] android packed {pa.Key}: {pa.b / 1048576.0:F1} MB");
-                File.WriteAllText(Path.Combine(outDir, "build-android.json"), info);
+                File.WriteAllText(Path.Combine(outDir, testLab ? "build-android-testlab.json" : "build-android.json"), info);
                 Debug.Log($"[DPilot] build android: {info}");
                 return s.result == BuildResult.Succeeded ? 0 : 1;
             }

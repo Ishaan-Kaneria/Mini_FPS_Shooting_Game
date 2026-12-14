@@ -24,6 +24,7 @@ public sealed class DPilotBench : MonoBehaviour
         [Tooltip("Other roots switched on with this configuration (the far ring of copies).")] public GameObject[] alsoOn = new GameObject[0];
         [Tooltip("Atmospheric visibility (WORLD-009 prototype): haze on, culling at the radius on, preset index.")] public bool haze, cull; public int preset = 1;
         [Tooltip("Only these routes (empty = all).")] public string[] onlyRoutes = new string[0];
+        [Tooltip("Part of the short bench (Firebase Test Lab scenario 2).")] public bool inShort;
     }
     [Serializable] public class Route { public string name; public Vector3[] points = new Vector3[0]; public float speedMps = 1.4f; }
 
@@ -49,7 +50,7 @@ public sealed class DPilotBench : MonoBehaviour
     [Serializable] class Probe { public int index; public bool hit; public double y, expect; }
     [Serializable] class Report
     {
-        public string utc, device, gpu, os, mode; public int memoryMB, cap; public bool development;
+        public string utc, device, gpu, os, mode, launch; public int memoryMB, cap, scenario; public bool development;
         public double sceneLoadMs; public long allocMB, reservedMB, monoMB;
         public List<RouteResult> results = new List<RouteResult>(); public List<Probe> probes = new List<Probe>(); public int probesOk;
     }
@@ -62,6 +63,78 @@ public sealed class DPilotBench : MonoBehaviour
 
     string _out; Report _rep; bool _done; string _line = "";
 
+    /// <summary>The Firebase Test Lab "Game Loop" start (his request 2026-12-14): the launching intent's action is TEST_LOOP,
+    /// its int extra "scenario" picks the bench (1 full, 2 short) and its data URI is the results file Test Lab collects.</summary>
+    public const string TestLoopAction = "com.google.intent.action.TEST_LOOP";
+    /// <summary>The logcat tag the results are printed under, in numbered chunks (Tools/dpilot-from-logcat.py rebuilds them).</summary>
+    public const string LogTag = "DPILOT_JSON";
+    const int ChunkChars = 900;   // well under logcat's ~4 KB line limit
+    bool _testLoop; int _scenario = 1;
+#if UNITY_ANDROID && !UNITY_EDITOR
+    AndroidJavaObject _intent;
+#endif
+
+    void ReadLaunch()
+    {
+#if UNITY_ANDROID && !UNITY_EDITOR
+        try
+        {
+            using var player = new AndroidJavaClass("com.unity3d.player.UnityPlayer");
+            var act = player.GetStatic<AndroidJavaObject>("currentActivity");
+            _intent = act?.Call<AndroidJavaObject>("getIntent");
+            _testLoop = _intent != null && _intent.Call<string>("getAction") == TestLoopAction;
+            if (_testLoop) _scenario = _intent.Call<int>("getIntExtra", "scenario", 1);
+        }
+        catch (Exception e) { Debug.LogWarning("[DPilotBench] launch intent not read: " + e.Message); }
+#endif
+        if (_scenario != 2) _scenario = 1;
+    }
+
+    /// <summary>A configuration runs in this scenario: all of them in 1 (and when opened by hand), the short set in 2.</summary>
+    public static bool Runs(Config c, int scenario) => scenario != 2 || c.inShort;
+
+    /// <summary>Splits text into numbered chunks "run i/n text" (one logcat line each). Public for the round-trip test.</summary>
+    public static List<string> Chunks(string text, string run)
+    {
+        var list = new List<string>(); int n = Math.Max(1, (text.Length + ChunkChars - 1) / ChunkChars);
+        for (int i = 0; i < n; i++) list.Add($"{run} {i + 1}/{n} {text.Substring(i * ChunkChars, Math.Min(ChunkChars, text.Length - i * ChunkChars))}");
+        return list;
+    }
+
+    void Publish(string json)
+    {
+        string compact = JsonUtility.ToJson(_rep, false);
+        string run = DateTime.UtcNow.ToString("yyyyMMddHHmmss");
+#if UNITY_ANDROID && !UNITY_EDITOR
+        try
+        {
+            using var log = new AndroidJavaClass("android.util.Log");
+            foreach (var c in Chunks(compact, run)) log.CallStatic<int>("i", LogTag, c);
+        }
+        catch (Exception e) { Debug.LogWarning("[DPilotBench] logcat chunks failed: " + e.Message); }
+        if (_testLoop && _intent != null)
+        {
+            try
+            {
+                var uri = _intent.Call<AndroidJavaObject>("getData");
+                if (uri != null)
+                {
+                    using var player = new AndroidJavaClass("com.unity3d.player.UnityPlayer");
+                    var act = player.GetStatic<AndroidJavaObject>("currentActivity");
+                    using var pfd = act.Call<AndroidJavaObject>("getContentResolver").Call<AndroidJavaObject>("openFileDescriptor", uri, "w");
+                    using var fos = new AndroidJavaObject("java.io.FileOutputStream", pfd.Call<AndroidJavaObject>("getFileDescriptor"));
+                    var bytes = System.Text.Encoding.UTF8.GetBytes(json);
+                    fos.Call("write", Array.ConvertAll(bytes, b => unchecked((sbyte)b)));
+                    fos.Call("flush"); fos.Call("close"); pfd.Call("close");
+                }
+            }
+            catch (Exception e) { Debug.LogWarning("[DPilotBench] Test Lab results file not written: " + e.Message); }
+        }
+#else
+        foreach (var c in Chunks(compact, run)) Debug.Log($"{LogTag}: {c}");
+#endif
+    }
+
     static string Arg(string[] a, string k) { int i = Array.IndexOf(a, k); return i >= 0 && i + 1 < a.Length ? a[i + 1] : null; }
 
     IEnumerator Start()
@@ -69,10 +142,12 @@ public sealed class DPilotBench : MonoBehaviour
         var args = Environment.GetCommandLineArgs();
         _out = Arg(args, "-fpskitPilotOut") ?? Path.Combine(Application.persistentDataPath, "d-pilot-bench.json");
         bool headless = args.Contains("-fpskitPilotHeadless") || Application.isBatchMode;
+        ReadLaunch();
         _rep = new Report
         {
             utc = DateTime.UtcNow.ToString("o"), device = SystemInfo.deviceModel, gpu = SystemInfo.graphicsDeviceName, os = SystemInfo.operatingSystem,
             memoryMB = SystemInfo.systemMemorySize, cap = Mathf.Clamp(cap, 1, 60), development = Debug.isDebugBuild, mode = headless ? "headless (CPU only, nothing rendered)" : "rendered",
+            launch = _testLoop ? "Firebase Test Lab game loop" : "opened by hand", scenario = _scenario,
             sceneLoadMs = SceneLoadMs >= 0 ? SceneLoadMs : Time.realtimeSinceStartupAsDouble * 1000.0,   // process start to the scene's first Start
         };
         QualitySettings.vSyncCount = 0;
@@ -99,7 +174,7 @@ public sealed class DPilotBench : MonoBehaviour
             var cam = Camera.main;
             foreach (var c in configs)
             {
-                if (!c.root) continue;
+                if (!c.root || !Runs(c, _scenario)) continue;
                 c.root.SetActive(true); foreach (var o in c.alsoOn) if (o) o.SetActive(true);
                 Atmosphere(c);
                 float t0 = Time.unscaledTime; while (Time.unscaledTime - t0 < settleS) yield return null;
@@ -113,10 +188,12 @@ public sealed class DPilotBench : MonoBehaviour
         }
         Mem();
         Directory.CreateDirectory(Path.GetDirectoryName(_out));
-        File.WriteAllText(_out, JsonUtility.ToJson(_rep, true));
+        var json = JsonUtility.ToJson(_rep, true);
+        File.WriteAllText(_out, json);
+        Publish(json);
         _done = true; _line = "Pilot measurement finished. Results saved.";
         Debug.Log("[DPilotBench] wrote " + _out);
-        if (headless) Application.Quit(0);
+        if (headless || _testLoop) { yield return new WaitForSecondsRealtime(1f); Application.Quit(0); }   // Test Lab: the loop ends, the test passes
     }
 
     /// <summary>Atmospheric settings for a configuration: off unless it has a radius (the baselines A, B and B' have none).</summary>

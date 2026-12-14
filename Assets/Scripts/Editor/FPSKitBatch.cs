@@ -641,6 +641,8 @@ namespace FPSKit.EditorTools
 
         /// <summary>The pilot APK for his spare phone (development build, own app id, debug-signed); never installed by any tool.</summary>
         public static void BuildDPilotAndroid() => Exit(FPSKitDPilot.BuildAndroid(ReadArg("-fpskitOut") ?? "Build/DPilot"));
+        /// <summary>The D pilot for Firebase Test Lab (game loop): Build/DPilot/DPilot-testlab.apk (his request 2026-12-14).</summary>
+        public static void BuildDPilotAndroidTestLab() => Exit(FPSKitDPilot.BuildAndroidTestLab(ReadArg("-fpskitOut") ?? "Build/DPilot"));
 
         /// <summary>Save v2 on isolated data (Temp/SaveV2Test): store, interrupted writes, migration, rollback, NPC-006,
         /// ITEM-004, IDENTITY-004. Never touches the real save. Report Build/SaveV2/save-v2-report.json.</summary>

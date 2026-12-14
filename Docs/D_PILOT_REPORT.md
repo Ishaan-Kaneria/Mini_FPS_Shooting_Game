@@ -149,6 +149,38 @@ only. That mislabelled file was deleted from the Studio, and the variant was rem
   `waydroid shell` (root), the same file is
   `/data/media/0/Android/data/com.ishaankaneria.minifpsshootinggame.dpilot/files/d-pilot-bench.json`.
 
+### Firebase Test Lab (game loop, his request 2026-12-14)
+
+`Build/DPilot/DPilot-testlab.apk` on the Studio, built in job 20261214-153432-check (61 min, a full IL2CPP compile
+because the bench's code changed). Nothing was uploaded to Firebase or Google.
+
+- **The APK:** 174.0 MB; ARMv7 + ARM64; development build; same app id (`com.ishaankaneria.minifpsshootinggame.dpilot`).
+  `verify-apk.sh`: signed (v2), 16 KB pages OK, installable as a side-loaded test build.
+- **Start signal:** the pilot's build script adds the `com.google.intent.action.TEST_LOOP` intent filter (mime type
+  `application/javascript`) to the launcher activity of the generated Gradle project only (`FPSKitDPilotTestLab`, on
+  only during this build). The game's own manifest is never touched.
+- **Check DP-06 passes:** the filter is in the Test Lab APK's manifest (read with `aapt2`), not in the phone pilot APK,
+  and not in any manifest of the project. The hook does nothing unless the pilot build switches it on.
+- **Scenarios,** read from the launching intent's `scenario` extra; lengths measured from the scene in the same job:
+  - **Scenario 1 (full): 1,136 s, about 19 minutes.** The app runs this when opened by hand too.
+  - **Scenario 2 (short): 680 s, about 11.3 minutes.** It runs A original, B optimised, B' (no haze) and haze + culling
+    at 100, 156 and 200 m. The cull-only and haze-only setups that separate the haze's cost are left out to keep it
+    near 10 minutes; adding them would make it about 16 minutes.
+
+  Frame pacing can stretch either slightly. Test Lab's own time-out should be set above these lengths.
+- **Results,** in three places:
+  - `d-pilot-bench.json` in the app's files folder, as before;
+  - the results file Test Lab passes in the intent's data URI;
+  - logcat, under the tag `DPILOT_JSON`, as numbered chunks: `<run> <i>/<n> <text>`, where the run is the UTC finish
+    time.
+
+  `python3 Tools/dpilot-from-logcat.py <logcat file> -o d-pilot-bench.json` rebuilds the JSON. It takes the latest
+  complete run and skips incomplete ones. DP-07 checks that the chunks rebuild the JSON exactly.
+- **Finish:** started by Test Lab, the app closes itself one second after writing the results, so the loop ends and the
+  test passes. Opened by hand, it stays open as before.
+- **What its numbers are:** Test Lab's phones are real devices, so frame times there are phone numbers, for those
+  models. His own spare phone, a 4 GB-class handset, is still the target device.
+
 ### Needs his phone (rendered)
 
 Frame times, draw calls, batches, SetPass, GPU time, texture memory on a 4 GB phone, LOD transitions and popping, and the

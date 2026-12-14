@@ -53,6 +53,11 @@ Updated 2026-12-14 (G3b corrections; D pilot and G4 in progress). Keep under abo
   bare yards, rooftop allowance (+2 m, coverage 25 % proposed, request in `rules/REQUESTS.md`), **collision prebake on**
   (rollback in `optimisation/COLLISION_PREBAKE.md`), Patel Kirana standalone (no test-scene dependency), landmark visibility
   from M4 observers: Qila seen from 10 of 73 neighbourhood public spaces, Spire 28 (his decision).
+- **Resume here (2026-12-14 evening):** Studio job 20261214-103202-check (G4, D pilot, Android pilot APK, verify-apk;
+  keep-going + auto-resume) was running. Its G4 result is INVALID: since job 090416 the pilot re-prepared the building
+  prefabs with new GUIDs, so the G3b scene's 1,042 copies were missing prefabs and G4 baked without buildings (11 sources a
+  tile). Fixed (prefabs overwritten in place, pilot reuses them, G4-PRE guard). Next job: VerifyWorldGenG3b, then
+  VerifyWorldGenG4, then VerifyDPilot. Last valid G4 (job 090416, real buildings): 5/9. The APK from 103202 is unaffected.
 - **In progress (authorised 2026-12-14):** D Shop-House pilot (`FPSKitDPilot`, then STOP for his phone test), G4
   (`FPSKitWorldGenG4`: navmesh per tile, seams, entrances, vegetation), then the WORLD-009 prototype. Stop before FP1.
 - `Assets/Scripts/Editor/FPSKitBuildingTypes.cs.meta` committed with the Studio's original GUID `47219b19…`, checked

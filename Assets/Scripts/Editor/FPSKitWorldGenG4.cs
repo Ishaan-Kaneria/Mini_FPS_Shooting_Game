@@ -93,6 +93,13 @@ namespace FPSKit.EditorTools
             var scene = EditorSceneManager.OpenScene(FPSKitWorldGenG3b.SceneB, OpenSceneMode.Single);
             var root = scene.GetRootGameObjects().First(r => r.name.StartsWith("WorldG3b"));
             root.name = "WorldG4 B";
+            // the G3b scene's copies must point at live prepared assets (a missing prefab leaves an empty object: no colliders)
+            var copies = root.GetComponentsInChildren<Transform>(true).Where(t => t.parent && t.parent.name == "buildings" && PrefabUtility.IsAnyPrefabInstanceRoot(t.gameObject)).ToList();
+            int missing = copies.Count(t => PrefabUtility.IsPrefabAssetMissing(t.gameObject));
+            int bare = copies.Count(t => t.GetComponentsInChildren<Collider>(true).Length == 0);
+            Check("G4-PRE", "The G3b scene's building copies point at live prepared assets and carry their colliders",
+                  copies.Count > 0 && missing == 0 && bare == 0, $"{copies.Count} copies, {missing} with a missing prefab, {bare} without any collider");
+            if (missing > 0 || bare > 0) return;
             var idsBefore = root.GetComponentsInChildren<Transform>(true).Where(t => t.parent && t.parent.name == "buildings").Select(t => t.name).OrderBy(s => s, StringComparer.Ordinal).ToList();
 
             // ---- vegetation (planned twice: the plan must be identical, ids stable)
@@ -339,7 +346,7 @@ namespace FPSKit.EditorTools
                 t.areaM2 = area; t.triangles = nt;
             }
             Check("G4-02", "One navmesh per streaming tile, baked from the physics colliders within the tile's bounds (the decorative layer left out)",
-                  _rep.tiles.Count == 9 && _rep.tiles.All(t => t.triangles > 0),
+                  _rep.tiles.Count == 9 && _rep.tiles.All(t => t.triangles > 0 && t.sources >= 100),   // a tile of buildings has thousands of sources
                   $"{_rep.agent}; door, gate and shutter leaves left out of the bake: {_doorsLeftOut}; " + string.Join("; ", _rep.tiles.Select(t => $"{t.tile} {t.bakeS:F0} s, {t.sources} sources, {t.triangles} triangles, {t.areaM2 / 1e4:F1} ha")));
             return res;
         }
@@ -350,7 +357,7 @@ namespace FPSKit.EditorTools
         static List<WorldTileNavMesh.Link> SeamLinks(GameObject root, List<string> tileNames, Dictionary<string, (NavMeshData data, Bounds b)> nav)
         {
             var all = new List<WorldTileNavMesh.Link>(); int seams = 0;
-            const float E = 0.6f;   // beyond the 0.5 m agent-radius erosion at each tile's edge
+            const float E = 0.2f;   // the tiles' navmeshes reach the seam itself (no erosion at the bake bounds)
             foreach (var tn in tileNames)
             {
                 var b = nav[tn].b; var holder = root.transform.Find(tn + "/navmesh").GetComponent<WorldTileNavMesh>();
@@ -413,7 +420,7 @@ namespace FPSKit.EditorTools
                 float seamV = xSeam ? 256f * Mathf.Round(((pa.x + pb.x) / 2) / 256f) : 256f * Mathf.Round(((pa.z + pb.z) / 2) / 256f);
                 float t = xSeam ? (seamV - pa.x) / Mathf.Max(1e-4f, pb.x - pa.x) * len : (seamV - pa.z) / Mathf.Max(1e-4f, pb.z - pa.z) * len;
                 var c = pa + d * t; c.y = Mathf.Lerp(pa.y, pb.y, Mathf.Clamp01(t / len));
-                if (!NavMesh.SamplePosition(c - d * 1f, out var h1, 0.8f, NavMesh.AllAreas) || !NavMesh.SamplePosition(c + d * 1f, out var h2, 0.8f, NavMesh.AllAreas)) continue;
+                if (!NavMesh.SamplePosition(c - d * 0.25f, out var h1, 0.4f, NavMesh.AllAreas) || !NavMesh.SamplePosition(c + d * 0.25f, out var h2, 0.4f, NavMesh.AllAreas)) continue;
                 var tileName = TileAt(Math.Min(a.x, b.x) + (xSeam ? 0 : 0), Math.Min(a.z, b.z));
                 var holder = root.transform.Find(TileAt(xSeam ? Math.Min(a.x, b.x) : a.x, xSeam ? a.z : Math.Min(a.z, b.z)) + "/navmesh")?.GetComponent<WorldTileNavMesh>();
                 var lk = new WorldTileNavMesh.Link { a = h1.position, b = h2.position, width = Mathf.Max(0.8f, l.widthM) };
@@ -495,39 +502,37 @@ namespace FPSKit.EditorTools
             bool In(double x, double z) => x >= _ox + 1 && x < _ox + 767 && z >= _oz + 1 && z < _oz + 767;
             var nodes = n.Graph.pedNodes.Where(q => In(q.x, q.z)).ToList();
             var off = nodes.Where(q => !NavMesh.SamplePosition(S(q.x, q.y, q.z), out _, 0.6f, NavMesh.AllAreas)).ToList();
-            // connectivity: one flood over the navmesh from the first footway node (paths to every other node)
+            // connectivity, link by link: a link counts when the navmesh path between its two ends is complete within 2.2 x
+            // its length (one long path across the 768 m area would hit the path search's node limit); a flood over the
+            // walkable links from one footway node must reach every node the walking graph itself joins inside the tiles
             var start = nodes.FirstOrDefault(q => q.kind == "footway" && !off.Contains(q));
-            int reach = 0; var lost = new List<string>();
-            if (start != null)
-                foreach (var q in nodes.Except(off))
-                {
-                    if (NavPath(S(start.x, start.y, start.z), S(q.x, q.y, q.z), out _)) reach++;
-                    else if (lost.Count < 10) lost.Add($"{q.id} {q.kind} ({q.x - _ox:F0},{q.z - _oz:F0})");
-                }
             var byId = n.Graph.pedNodes.ToDictionary(q => q.id);
-            var lostSet = start == null ? new HashSet<string>() : new HashSet<string>(nodes.Except(off).Where(q => !NavPath(S(start.x, start.y, start.z), S(q.x, q.y, q.z), out _)).Select(q => q.id));
-            var bridges = n.Graph.pedLinks.Where(l => byId.ContainsKey(l.a) && byId.ContainsKey(l.b) && (lostSet.Contains(l.a) != lostSet.Contains(l.b))).Take(8)
-                           .Select(l => $"{l.id} {l.kind} {l.widthM:F1} m wide, stepFree {l.stepFree}: {Blocker(S(byId[l.a].x, byId[l.a].y, byId[l.a].z), S(byId[l.b].x, byId[l.b].y, byId[l.b].z))}").ToList();
-            // the graph's own connectivity inside the built tiles: a node the graph reaches only through the outside is not
-            // expected to be reachable on the tiles' navmesh
             var inIds = new HashSet<string>(nodes.Select(q => q.id));
-            var adj = new Dictionary<string, List<string>>();
-            foreach (var l in n.Graph.pedLinks) if (inIds.Contains(l.a) && inIds.Contains(l.b)) { (adj.TryGetValue(l.a, out var x) ? x : adj[l.a] = new List<string>()).Add(l.b); (adj.TryGetValue(l.b, out var y) ? y : adj[l.b] = new List<string>()).Add(l.a); }
-            var graphReach = new HashSet<string>();
-            if (start != null) { var st = new Stack<string>(); st.Push(start.id); graphReach.Add(start.id); while (st.Count > 0) { var k = st.Pop(); if (adj.TryGetValue(k, out var nb)) foreach (var m in nb) if (graphReach.Add(m)) st.Push(m); } }
-            int outsideOnly = nodes.Count(q => !graphReach.Contains(q.id));
-            int lostInGraph = lostSet.Count(id => graphReach.Contains(id));
-            Measure($"walking graph inside the built tiles: {graphReach.Count} of {nodes.Count} nodes joined to the rest inside the tiles; {outsideOnly} joined only through nodes on or beyond the tiles' outer edge (the rest of Kesar, not built yet); navmesh-unreachable nodes the graph joins inside the tiles: {lostInGraph}");
-            _graphReach = graphReach.Count; _lostInGraph = lostInGraph;
-            Measure($"walking-graph links joining unreachable nodes ({lostSet.Count}) to the rest: " + string.Join("; ", bridges));
-            var ls = n.Graph.pedLinks.Where(l => byId.ContainsKey(l.a) && byId.ContainsKey(l.b) && In(byId[l.a].x, byId[l.a].z) && In(byId[l.b].x, byId[l.b].z)).ToList();
+            var ls = n.Graph.pedLinks.Where(l => inIds.Contains(l.a) && inIds.Contains(l.b)).ToList();
+            var graphAdj = new Dictionary<string, List<string>>(); var navAdj = new Dictionary<string, List<string>>();
+            void Add(Dictionary<string, List<string>> g, string x, string y) { (g.TryGetValue(x, out var l1) ? l1 : g[x] = new List<string>()).Add(y); (g.TryGetValue(y, out var l2) ? l2 : g[y] = new List<string>()).Add(x); }
             int lok = 0; var lfail = new List<string>();
             foreach (var l in ls)
             {
+                Add(graphAdj, l.a, l.b);
                 var a = byId[l.a]; var b = byId[l.b];
-                if (NavPath(S(a.x, a.y, a.z), S(b.x, b.y, b.z), out var len) && len <= 2.2 * Math.Max(2, l.lengthM)) lok++;
+                if (NavPath(S(a.x, a.y, a.z), S(b.x, b.y, b.z), out var len) && len <= 2.2 * Math.Max(2, l.lengthM)) { lok++; Add(navAdj, l.a, l.b); }
                 else if (lfail.Count < 10) lfail.Add($"{l.id} {l.kind} {(float.IsNaN(len) ? "no path" : $"{len:F0}/{l.lengthM:F0} m")}, blocked by {Blocker(S(a.x, a.y, a.z), S(b.x, b.y, b.z))}");
             }
+            HashSet<string> Flood(Dictionary<string, List<string>> g)
+            {
+                var seen = new HashSet<string>(); if (start == null) return seen;
+                var st = new Stack<string>(); st.Push(start.id); seen.Add(start.id);
+                while (st.Count > 0) { var k = st.Pop(); if (g.TryGetValue(k, out var nb)) foreach (var m in nb) if (seen.Add(m)) st.Push(m); }
+                return seen;
+            }
+            var graphReach = Flood(graphAdj); var navReach = Flood(navAdj);
+            var lostInGraph = graphReach.Where(id => !navReach.Contains(id)).ToList();
+            int outsideOnly = nodes.Count(q => !graphReach.Contains(q.id));
+            _graphReach = graphReach.Count; _lostInGraph = lostInGraph.Count;
+            Measure($"walking graph inside the built tiles: {graphReach.Count} of {nodes.Count} nodes joined inside the tiles; {outsideOnly} joined only through nodes on or beyond the tiles' outer edge (the rest of Kesar, not built yet); reached over walkable links on the navmesh: {navReach.Count}");
+            int reach = navReach.Count;
+            var lost = lostInGraph.Take(10).Select(id => { var q = byId[id]; return $"{q.id} {q.kind} ({q.x - _ox:F0},{q.z - _oz:F0})"; }).ToList();
             Check("G4-05", "Pedestrian routes on the navmesh: every walking-graph node in the tiles lies on the navmesh (0.6 m), the navmesh joins every node the graph joins inside the tiles, and every link is walkable within 2.2 x its length",
                   nodes.Count > 0 && off.Count == 0 && _lostInGraph == 0 && lok == ls.Count,
                   $"{nodes.Count} nodes ({_graphReach} joined inside the tiles by the graph itself), {off.Count} off the navmesh ({string.Join(", ", off.Take(8).Select(q => $"{q.id} {q.kind}"))}); reachable {reach}; links walkable {lok} of {ls.Count}; unreachable: {string.Join("; ", lost)}; links failing: {string.Join("; ", lfail)}");

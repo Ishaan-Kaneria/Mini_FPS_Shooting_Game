@@ -40,10 +40,11 @@ namespace FPSKit.EditorTools
         public static string PrefabPath(string design) => $"{Folder}/{Safe(design)}.prefab";
         static string Safe(string s) => string.Concat(s.Select(ch => char.IsLetterOrDigit(ch) || ch == '-' || ch == '_' ? ch : '_'));
 
-        /// <summary>Prepares every design that has a model; returns one record each (the prefabs are written).</summary>
+        /// <summary>Prepares every design that has a model; returns one record each. Prefabs are overwritten in place so they
+        /// keep their GUIDs (deleting the folder gave them new ones and left every scene that placed them with missing
+        /// prefabs: the G4 navmesh then baked without buildings, 2026-12-14); prefabs of designs no longer prepared are removed.</summary>
         public static List<Prep> PrepareAll(P.Contracts cs)
         {
-            AssetDatabase.DeleteAsset(Folder);
             Directory.CreateDirectory(Path.Combine(WorldGenMap.ProjectRoot, Folder));
             AssetDatabase.Refresh();
             var sup = cs.Supplement;
@@ -52,8 +53,27 @@ namespace FPSKit.EditorTools
             var outList = new List<Prep>();
             foreach (var c in cs.ByDesign.Values.Where(c => c.hasModel).OrderBy(c => c.design, StringComparer.Ordinal))
                 outList.Add(Prepare(c, ground, fix));
+            var keep = new HashSet<string>(outList.Select(x => x.prefab));
+            foreach (var guid in AssetDatabase.FindAssets("t:Prefab", new[] { Folder }))
+            {
+                var path = AssetDatabase.GUIDToAssetPath(guid);
+                if (Path.GetDirectoryName(path).Replace('\\', '/') == Folder && !keep.Contains(path)) AssetDatabase.DeleteAsset(path);
+            }
             AssetDatabase.SaveAssets();
             return outList;
+        }
+
+        /// <summary>One design's prepared asset: the existing one if G3b made it (so scenes that place it stay intact), else
+        /// prepared now.</summary>
+        public static string PrefabFor(P.Contracts cs, string design)
+        {
+            var path = PrefabPath(design);
+            if (AssetDatabase.LoadAssetAtPath<GameObject>(path) != null) return path;
+            Directory.CreateDirectory(Path.Combine(WorldGenMap.ProjectRoot, Folder));
+            var sup = cs.Supplement;
+            Prepare(cs.ByDesign[design], sup?.site_ground?.objects ?? new List<string>(), (sup?.roof_fixtures?.objects ?? new List<string>()).Select(w => w.ToLowerInvariant()).ToList());
+            AssetDatabase.SaveAssets();
+            return path;
         }
 
         static Prep Prepare(P.Contract c, List<string> groundNames, List<string> fixtureWords)

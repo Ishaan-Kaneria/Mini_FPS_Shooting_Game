@@ -111,8 +111,8 @@ namespace FPSKit.EditorTools
             Measure($"targets from perf.json: LOD0 Low exterior {t.lod0ext}, interior {t.interior}, LOD1 {t.lod1}, LOD2 {t.lod2}, stand-in ~60 (his brief), bands {string.Join("/", t.bands)} m, interior radius {t.interiorR} m");
             var cs = P.LoadContracts();
             var c = cs.ByDesign[Design];
-            var preps = WorldBuildings.PrepareAll(cs).ToDictionary(x => x.design);
-            var orig = AssetDatabase.LoadAssetAtPath<GameObject>(preps[Design].prefab);
+            // the prepared world asset G3b placed (never re-prepared here: that would replace the prefabs the G3b/G4 scenes use)
+            var orig = AssetDatabase.LoadAssetAtPath<GameObject>(WorldBuildings.PrefabFor(cs, Design));
             AssetDatabase.DeleteAsset(Folder);
             Directory.CreateDirectory(Path.Combine(WorldGenMap.ProjectRoot, Folder));
             AssetDatabase.Refresh();

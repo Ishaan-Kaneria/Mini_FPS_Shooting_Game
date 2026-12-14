@@ -24,7 +24,7 @@ def stats(v):
     if not v: return {}
     s = sorted(v); P = lambda q: s[min(len(s) - 1, int(q * (len(s) - 1)))]
     return {"frames": len(s), "meanMs": sum(s) / len(s), "medianMs": P(.5), "p95Ms": P(.95), "p99Ms": P(.99), "maxMs": s[-1],
-            "fps": 1000 * len(s) / sum(s), "over33ms": sum(x > 33.4 for x in s), "over100ms": sum(x > 100 for x in s)}
+            "fps": 1000 * len(s) / sum(s), "over33ms": sum(x > 33.4 for x in s), "over50ms": sum(x > 50 for x in s), "over100ms": sum(x > 100 for x in s)}
 
 
 res = {"status": b["status"], "cap": b["cap"], "workload": b["workload"], "streaming": b["streaming"], "gpu": b["gpu"], "api": b["api"],
@@ -48,7 +48,7 @@ e = res["excludingFreezes"]
 print(f"G2 benchmark {res['scene']}: {v}; {res['workload']}; cap {res['cap']}; streaming {res['streaming']}; {res['gpu']} ({res['api']}) {res['screen']}")
 if e:
     print(f"  excluding heat freezes: {e['frames']} frames, {e['fps']:.1f} fps, mean {e['meanMs']:.2f} ms, median {e['medianMs']:.2f}, P95 {e['p95Ms']:.2f}, "
-          f"P99 {e['p99Ms']:.2f}, longest {e['maxMs']:.1f} ms, >33 ms {e['over33ms']}, >100 ms {e['over100ms']}")
+          f"P99 {e['p99Ms']:.2f}, longest {e['maxMs']:.1f} ms, >33 ms {e['over33ms']}, >50 ms {e['over50ms']}, >100 ms {e['over100ms']}")
 t = res["thermal"]
 print(f"  thermal interruptions (reported separately): {t['freezes']} freezes, {t['frozenSeconds']:.1f} s frozen, {t['framesCut']} frames cut")
 m = res["memory"]

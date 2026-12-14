@@ -11,7 +11,7 @@ using UnityEngine.Rendering;
 /// repeatable route over the 3 x 3 Kesar tiles (1.7 m above the ground, 6 m/s, terrain from a raycast), counts the
 /// frames that were actually rendered (URP's end-of-context callback, not Update), and writes a JSON report.
 /// <list type="bullet">
-/// <item>Capped at 60 fps (vSync off, targetFrameRate 60). The G1 walk ran an uncapped CPU loop at 2,458 fps and
+/// <item>Capped at 30 fps by default (his rule 2026-12-14; <c>-fpskitBenchCap 60</c> for 60, never higher; vSync off). The G1 walk ran an uncapped CPU loop at 2,458 fps and
 /// overheated the laptop: uncapped needs <c>-fpskitBenchUncapped</c> AND the environment variable
 /// <c>FPSKIT_BENCH_UNCAPPED_APPROVED=yes</c>, which is set only after Ishaan approves that run.</item>
 /// <item>A run with no rendered frames (batch mode, -nographics) is reported INVALID and exits 3, so a CPU-only loop can
@@ -53,6 +53,7 @@ public sealed class G2Benchmark : MonoBehaviour
     double _t0, _t0Wall, _lastEnd;
     float _routeLen, _dist;
     bool _measuring, _smoke, _uncapped;
+    int _cap = 30;
     string _out;
     Camera _cam;
     long _peakAlloc, _peakReserved, _peakGfx;
@@ -93,6 +94,7 @@ public sealed class G2Benchmark : MonoBehaviour
         var b = go.AddComponent<G2Benchmark>();
         b._smoke = args.Contains("-fpskitBenchSmoke");
         b._uncapped = args.Contains("-fpskitBenchUncapped") && Environment.GetEnvironmentVariable("FPSKIT_BENCH_UNCAPPED_APPROVED") == "yes";
+        if (int.TryParse(Arg(args, "-fpskitBenchCap"), out var cap) && cap > 0) b._cap = Math.Min(cap, 60);
         b._out = Arg(args, "-fpskitBenchOut") ?? Path.Combine(Application.persistentDataPath, "g2-bench.json");
         if (float.TryParse(Arg(args, "-fpskitBenchSeconds"), out var s) && s > 0) b.duration = s;
     }
@@ -102,7 +104,7 @@ public sealed class G2Benchmark : MonoBehaviour
     void Start()
     {
         QualitySettings.vSyncCount = 0;
-        Application.targetFrameRate = _uncapped ? -1 : 60;
+        Application.targetFrameRate = _uncapped ? -1 : _cap;
         _cam = Camera.main;
         if (_cam == null) { _cam = new GameObject("BenchCamera").AddComponent<Camera>(); _cam.tag = "MainCamera"; }
         _cam.farClipPlane = 30000f;
@@ -112,7 +114,7 @@ public sealed class G2Benchmark : MonoBehaviour
         _recVals = RenderCounters.Select(_ => new List<long>(16384)).ToArray();
         _t0 = Time.realtimeSinceStartupAsDouble;
         _t0Wall = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() / 1000.0;
-        Debug.Log($"[G2Benchmark] start: cap {(_uncapped ? "NONE (approved)" : "60 fps")}, warm-up {warmup} s, {duration} s, route {_routeLen:F0} m, out {_out}");
+        Debug.Log($"[G2Benchmark] start: cap {(_uncapped ? "NONE (approved)" : _cap + " fps")}, warm-up {warmup} s, {duration} s, route {_routeLen:F0} m, out {_out}");
     }
 
     void OnDestroy()
@@ -176,7 +178,7 @@ public sealed class G2Benchmark : MonoBehaviour
         var r = new Report
         {
             status = rendered ? "OK" : (_smoke ? "SMOKE (no rendering: boot and route only)" : "INVALID: no frames were rendered"),
-            cap = _uncapped ? "uncapped (approved)" : "60 fps",
+            cap = _uncapped ? "uncapped (approved)" : _cap + " fps",
             workload = "camera-only (no player, AI, physics or gameplay)",
             streaming = streamer != null && streamer.isActiveAndEnabled ? "active" : "not active",
             device = SystemInfo.deviceModel + ", " + SystemInfo.processorType + ", " + SystemInfo.systemMemorySize + " MB",

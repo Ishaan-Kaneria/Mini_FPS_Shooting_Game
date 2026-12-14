@@ -10,8 +10,8 @@
 # What it does:
 #   preflight   mains power, CPU package below 80 C and the board below 68 C, no Unity or other player running, low load;
 #               any failure stops before the player starts.
-#   the player  the Studio-built Linux player (FPSKitBatch.BuildG2Bench), windowed 1280x720, 60 fps cap (the player
-#               enforces it; uncapped needs -fpskitBenchUncapped AND FPSKIT_BENCH_UNCAPPED_APPROVED=yes, i.e. his
+#   the player  the Studio-built Linux player (FPSKitBatch.BuildG2Bench), windowed 1280x720, 30 fps cap by default (his rule
+#               2026-12-14; FPSKIT_BENCH_CAP=60 for 60, at most 60; the player enforces it; uncapped needs -fpskitBenchUncapped AND FPSKIT_BENCH_UNCAPPED_APPROVED=yes, i.e. his
 #               separate approval). Camera-only route over the 3 x 3 tiles, 5 s warm-up + 120 s.
 #   heat        the same guard as unity-batch.sh (Tools/heat.sh): freeze the player at package 95 C / board 75 C, let it
 #               go below 80 / 68 C. Each freeze window is logged with wall-clock times; the analysis cuts those frames
@@ -33,6 +33,7 @@ MODE="${2:-B}"; SECS="${3:-120}"
 [ -x "$PLAYER" ] || { echo "g2-bench: no player at $PLAYER"; exit 2; }
 . Tools/heat.sh
 START_BELOW="${FPSKIT_BENCH_START_BELOW:-80}"
+CAP="${FPSKIT_BENCH_CAP:-30}"
 RUN="Build/G2Bench/$(date +%Y%m%d-%H%M%S)-$MODE"; mkdir -p "$RUN"
 
 # running players by their executable file (a script naming a player on its command line is never one)
@@ -63,7 +64,7 @@ run_one() {  # $1 = mode (A, B, or GUARDTEST)
   [ "$m" = GUARDTEST ] && { scene=A; secs=15; }
   mkdir -p "$out"; preflight "$out" "$m"
   "$PLAYER" -screen-fullscreen 0 -screen-width 1280 -screen-height 720 -logFile "$out/player.log" \
-    -fpskitBench -fpskitBenchScene "$scene" -fpskitBenchSeconds "$secs" -fpskitBenchOut "$out/bench.json" &
+    -fpskitBench -fpskitBenchScene "$scene" -fpskitBenchSeconds "$secs" -fpskitBenchCap "$CAP" -fpskitBenchOut "$out/bench.json" &
   pid=$!
   # the guard must have the game to watch: $! confirmed as the player file, else refuse (stop the player, no run)
   sleep 1

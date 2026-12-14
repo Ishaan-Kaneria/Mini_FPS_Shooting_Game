@@ -55,6 +55,10 @@ namespace FPSKit.EditorTools
             public bool terraced, hasModel;
             /// <summary>Entrances in the design's frame (x across, y away from the street).</summary>
             public List<double> entrances = new List<double>();
+            /// <summary>Per entrance: its route starts inside the plot (more than 0.5 m behind the front line), so the rule
+            /// (each route's first point on or beyond the front line, the frozen M4 rule) puts a nominal entrance where there
+            /// may be no doorway. Derived, not part of the contract hash.</summary>
+            [NonSerialized] public List<bool> entranceFromInside = new List<bool>();
             public List<string> doors = new List<string>(), storage = new List<string>(), shelves = new List<string>();
             public IEnumerable<string> Parts => doors.Concat(storage).Concat(shelves);
         }
@@ -135,11 +139,11 @@ namespace FPSKit.EditorTools
                                 {
                                     double ex = Math.Round(p[k], 2);
                                     bool near = false; for (int q = 0; q < c.entrances.Count; q += 2) if (Math.Abs(c.entrances[q] - ex) <= 0.5) near = true;
-                                    if (!near) { c.entrances.Add(ex); c.entrances.Add(0); }
+                                    if (!near) { c.entrances.Add(ex); c.entrances.Add(0); c.entranceFromInside.Add(k == 0 && p[1] > 0.5f); }
                                     break;
                                 }
                         }
-                        if (c.entrances.Count == 0) { c.entrances.Add(0); c.entrances.Add(0); }
+                        if (c.entrances.Count == 0) { c.entrances.Add(0); c.entrances.Add(0); c.entranceFromInside.Add(false); }
                         string[] storageWords = { "fridge", "almirah", "freezer", "cab_", "cupboard", "wardrobe", "locker" };
                         foreach (var h in parts?.hinges ?? new List<HingeDoc>())
                             (storageWords.Any(w => h.name.ToLowerInvariant().Contains(w)) ? c.storage : c.doors).Add(h.name);

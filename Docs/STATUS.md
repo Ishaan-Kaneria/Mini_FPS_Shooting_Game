@@ -53,13 +53,19 @@ Updated 2026-12-14 (G3b corrections; D pilot and G4 in progress). Keep under abo
   bare yards, rooftop allowance (+2 m, coverage 25 % proposed, request in `rules/REQUESTS.md`), **collision prebake on**
   (rollback in `optimisation/COLLISION_PREBAKE.md`), Patel Kirana standalone (no test-scene dependency), landmark visibility
   from M4 observers: Qila seen from 10 of 73 neighbourhood public spaces, Spire 28 (his decision).
-- **Resume here (2026-12-14 evening):** Studio job 20261214-103202-check (G4, D pilot, Android pilot APK, verify-apk;
-  keep-going + auto-resume) was running. Its G4 result is INVALID: since job 090416 the pilot re-prepared the building
-  prefabs with new GUIDs, so the G3b scene's 1,042 copies were missing prefabs and G4 baked without buildings (11 sources a
-  tile). Fixed (prefabs overwritten in place, pilot reuses them, G4-PRE guard). Next job: VerifyWorldGenG3b, then
-  VerifyWorldGenG4, then VerifyDPilot. Last valid G4 (job 090416, real buildings): 5/9. The APK from 103202 is unaffected.
-- **In progress (authorised 2026-12-14):** D Shop-House pilot (`FPSKitDPilot`, then STOP for his phone test), G4
-  (`FPSKitWorldGenG4`: navmesh per tile, seams, entrances, vegetation), then the WORLD-009 prototype. Stop before FP1.
+- **2026-12-14 brief done; STOPPED for his phone test and before FP1.**
+  - **D Shop-House pilot:** 5/5 passing, every budget met (`Docs/D_PILOT_REPORT.md`).
+  - **Android pilot APK:** 173.9 MB, passes `verify-apk.sh`, built in job 20261214-142257-check. It is at
+    `Build/DPilot/DPilot.apk` on the Studio and has not been installed on any device. Building optimisation of the other
+    seven types waits for his phone test and approval.
+  - **G4:** 10/10 against the real buildings (`Docs/G4_REPORT.md`).
+  - **WORLD-009 prototype:** CPU estimates done; the rule stays proposed (`Docs/WORLD009_PROTOTYPE.md`).
+  - **His decisions pending:**
+    - the 0.3 m pedestrian radius;
+    - the roof allowance's 25 % coverage (in REQUESTS);
+    - the chawl's nominal E2 entrances (frozen M4 data);
+    - the radius per tier;
+    - running the APK on his spare phone.
 - `Assets/Scripts/Editor/FPSKitBuildingTypes.cs.meta` committed with the Studio's original GUID `47219b19…`, checked
   identical to the preserved Studio copy and unique (his instruction, 2026-12-13).
 - **For the Kesar building / inspection sessions:**

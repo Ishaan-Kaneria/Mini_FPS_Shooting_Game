@@ -103,9 +103,16 @@ whether it appears with a real GPU.
 
 ### Android pilot APK
 
-PENDING (job 20261214-092707-check): development build, its own app id (the game's id + `.dpilot`, so it never replaces
-the game), IL2CPP, ARMv7 + ARM64, minSdk 26, targetSdk 36, debug-signed, checked with `verify-apk.sh`. Not installed on
-any device.
+Built in job 20261214-142257-check (222 s; the first attempt in job 103202 failed in Gradle on a cache entry corrupted
+by the earlier interrupted build, which was removed). Development build with its own app id
+(`com.ishaankaneria.minifpsshootinggame.dpilot`, so it never replaces the game), IL2CPP, ARMv7 + ARM64, minSdk 26,
+targetSdk 36, debug-signed, no native debug symbols, collision prebake on.
+
+- **APK: 173.9 MB** (Unity's reported build total, 2.16 GB, counts intermediate output, not the APK).
+- Largest packed content: textures 44.5 MB, meshes 26.8 MB, shaders 18.3 MB, renderers 2.7 MB, animation 2.3 MB.
+- `verify-apk.sh`: signed (v2), 4-byte + 16 KB page alignment OK, "installable as a side-loaded test build; not tested
+  on a device". It sits on the Studio at `Build/DPilot/DPilot.apk` (fetched with `cloud-fetch.sh 20261214-142257-check`).
+  Not installed on any device.
 
 ### Needs his phone (rendered)
 

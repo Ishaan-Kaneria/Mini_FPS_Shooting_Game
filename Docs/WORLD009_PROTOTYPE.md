@@ -111,9 +111,23 @@ His decision.
 
 ## Measurements
 
-PENDING (the Studio stopped during job 20261214-092707-check).
-- **On the Studio (CPU only):** visible triangles, renderers and draws along the fast routes for B' (no haze), each radius
-  with culling (100, 156, 200, and 250/300 as High/PC candidates), and the culling saving against B'.
+Measured in job 20261214-142257-check (CPU only, on the Studio; no GPU, so these are geometry estimates, not frame times).
+Fast routes over the bazaar plus a far ring of 2,260 optimised D copies out to 330 m:
+
+| Configuration | Triangles | Renderers / draws | vs B' |
+|---|---|---|---|
+| B' (no haze, buildings culled at 400 m) | 22.1k | 351 | baseline |
+| 100 m radius | 7.8k | 47 | -65 % tris, -87 % draws |
+| 156 m radius | 12.2k | 102 | -45 % tris, -71 % draws |
+| 200 m radius | 14.3k | 155 | -35 % tris, -56 % draws |
+| 250 m radius (High/PC candidate) | 17.2k | 227 | -22 % tris, -35 % draws |
+| 300 m radius (High/PC candidate) | 20.1k | 300 | -9 % tris, -15 % draws |
+
+The haze itself draws no geometry: its cost is one full-screen pass, which only a GPU can measure (his phone, with
+approval). Silhouettes from the neighbourhood's centre: Qila 3.9 km away, top 3.07 deg above the eye; Spire 1.3 km,
+10.29 deg; mountains up to 3.37 deg.
+
+Still to measure:
 - **On his phone (only with his approval):** the pilot APK runs every configuration on identical routes at 30 fps:
   - A (original) and B (optimised), without haze (the baseline);
   - B' (with the far ring);
@@ -125,7 +139,9 @@ PENDING (the Studio stopped during job 20261214-092707-check).
 
 ## Recommendations (to complete with the measurements)
 
-1. Radius per tier: his candidates (Low 120-156, Medium 156-200, High/PC 200-300) pending the phone numbers.
+1. Radius per tier (provisional until the phone numbers): Low 156 m (draws -71 % on the CPU estimate, and the brief's
+   own default), Medium 200 m, High/PC 250 m. Beyond about 250 m the saving falls off fast (300 m saves 15 % of draws),
+   so the High radius is chosen for look, not cost.
 2. Weather and time: the six presets as a starting set, with radius scales 0.45-1.4.
 3. Major roads and driving: the drawn radius grows while driving; the gameplay limit does not.
 4. Multiplayer: the host-authoritative shared limit above.

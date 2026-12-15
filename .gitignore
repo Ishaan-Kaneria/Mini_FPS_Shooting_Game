@@ -269,6 +269,9 @@ Tools/Cloud/sync-protection.off
 # D Shop-House pilot (FPSKitDPilot; regenerable)
 /Assets/FPSKit_Generated/DPilot/
 /Assets/FPSKit_Generated/DPilot.meta
+# FP1 optimised buildings (FPSKitFp1Buildings; regenerable)
+/Assets/FPSKit_Generated/FP1Buildings/
+/Assets/FPSKit_Generated/FP1Buildings.meta
 # G4 world collision, navmesh, vegetation (FPSKitWorldGenG4; regenerable)
 /Assets/FPSKit_Generated/WorldG4/
 /Assets/FPSKit_Generated/WorldG4.meta

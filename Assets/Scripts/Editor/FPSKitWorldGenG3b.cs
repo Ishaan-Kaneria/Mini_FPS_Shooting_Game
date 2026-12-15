@@ -567,7 +567,7 @@ namespace FPSKit.EditorTools
             var list = WorldBuildings.PrepareAll(cs);
             var by = list.ToDictionary(x => x.design);
             var used = all.Where(p => !p.placeholder && !p.modelPending).Select(p => p.design).Distinct().ToList();
-            var rf = cs.Supplement?.roof_fixtures; double allow = rf?.allowance_m ?? 0, maxCov = rf?.max_coverage_pct ?? 0;
+            double allow = RuleParams.Number("WORLD-005", "roof_fixture_allowance_m"), maxCov = RuleParams.Number("WORLD-005", "roof_fixture_max_coverage_pct");   // WORLD-005
             Measure($"world building assets prepared in {sw.Elapsed.TotalSeconds:F0} s: " + string.Join("; ", list.Select(x =>
                 $"{x.design} ({x.model}): renderers {x.renderersIn} -> {x.renderersOut}, triangles {x.trianglesIn / 1000}k -> {x.trianglesOut / 1000}k; context left out: front {x.contextFront}, beside {x.contextBeside}, NB_ {x.contextNeighbour} " +
                 $"({x.contextTriangles / 1000}k tris); markers {x.markersDropped}; ground meshes cut {x.groundMeshes} (kept {x.groundAreaCut:F0} m2 in the plot), yard fill collider {x.groundFillTriangles} tris; colliders box {x.boxColliders}, mesh {x.meshColliders}, doors {x.doorColliders}, fixtures {x.fixtureColliders}; " +
@@ -582,7 +582,7 @@ namespace FPSKit.EditorTools
             var structOver = list.Where(x => x.structuralTopM > cs.ByDesign[x.design].heightLimit + 0.005).ToList();
             var fixOver = list.Where(x => x.fixtureTopM > cs.ByDesign[x.design].heightLimit + allow + 0.005).ToList();
             var covOver = list.Where(x => x.fixtureCoveragePct > maxCov).ToList();
-            Check("G3B-14", $"G3B-H2: structure within each contract's height limit; rooftop fixtures (water tanks, stair head rooms) at most {allow} m above it over at most {maxCov} % of the plot (proposed); structural and total heights recorded",
+            Check("G3B-14", $"G3B-H2: structure within each contract's height limit; rooftop fixtures (water tanks, stair head rooms) at most {allow} m above it over at most {maxCov} % of the plot (WORLD-005); structural and total heights recorded",
                   structOver.Count == 0 && fixOver.Count == 0 && covOver.Count == 0,
                   string.Join("; ", list.Select(x => $"{x.design.Replace("design.", "")}: structure {x.structuralTopM:F2} / total {x.totalTopM:F2} of {cs.ByDesign[x.design].heightLimit} (+{allow}) m, fixtures {x.fixtureCoveragePct:F1} %")) +
                   $"; structure over {structOver.Count} {string.Join(" ", structOver.Select(x => x.design))}; fixtures over {fixOver.Count}; coverage over {covOver.Count}; most coverage {list.Max(x => x.fixtureCoveragePct):F1} %");

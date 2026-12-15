@@ -42,7 +42,7 @@ namespace FPSKit.EditorTools
         [Serializable] public class OverridesDoc { public List<OverrideDoc> list; }
         [Serializable] public class SourcesDoc { public List<string> files; }
         [Serializable] public class SiteGroundDoc { public List<string> objects; public string cut_at; }
-        [Serializable] public class RoofDoc { public List<string> objects; public float allowance_m, max_coverage_pct; public string coverage_basis, status; }
+        [Serializable] public class RoofDoc { public List<string> objects; public string coverage_basis; }
         [Serializable] public class NominalEntry { public string design, reached_through; public int entrance; }
         [Serializable] public class NominalDoc { public float max_path_m; public List<NominalEntry> list; }
         [Serializable] public class SupplementDoc { public SourcesDoc model_sources; public OverridesDoc model_overrides; public SiteGroundDoc site_ground; public RoofDoc roof_fixtures; public NominalDoc nominal_entrances; }

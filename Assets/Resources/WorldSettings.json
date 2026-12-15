@@ -11,5 +11,11 @@
     "medium_m": 200,
     "high_m": 250,
     "status": "provisional"
+  },
+  "height_haze": {
+    "_about": "Ishaan 2026-12-15 (WORLD-009, still proposed): a large building fades gradually into the dust from start_m above the ground at its own base (never sea level). landmark_outline keeps a faint outline of Vara Spire and Kesar Qila above it, on or off to compare. Built in FP1.3; nothing draws it yet.",
+    "start_m": 20,
+    "landmark_outline": true,
+    "status": "provisional"
   }
 }

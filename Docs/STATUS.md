@@ -1,6 +1,6 @@
 # Development status
 
-Updated 2026-12-15 (FP1 plan written, waiting for his approval). Keep under about 60 lines; history goes in git and `DECISIONS.md`.
+Updated 2026-12-15 (FP1.0 and FP1.1 done, stopped at Stop A). Keep under about 60 lines; history goes in git and `DECISIONS.md`.
 
 ## Current milestone
 
@@ -58,9 +58,9 @@ Updated 2026-12-15 (FP1 plan written, waiting for his approval). Keep under abou
 - **His decisions 2026-12-14 (second message):** the D pilot phone test moves to FP1's first APK; FP1 is not done until
   it has run on a real 4 GB phone; 0.3 m walking width and the 25 % roof limit approved; the Mill Chawl's second entrances
   stay, marked in `g3b_contracts.json`; haze radius 156 / 200 / 250 m provisional, in `WorldSettings.json`.
-- **FP1: plan written, WAITING FOR HIS APPROVAL** (`FP1_PLAN.md`, four questions at its end). Nothing of it is built.
-- **Unverified:** the data changes above compile but G3b + G4 have not been rerun (the Studio was stopped). Run
-  `VerifyWorldGenG3b` then `VerifyWorldGenG4` in one job; this is step FP1.0.
+- **FP1 plan approved 2026-12-15; FP1.0 and FP1.1 done, stopped at Stop A** (`FP1_PLAN.md`, `FP1_STOP_A_REPORT.md`, job
+  20261215-071648-check, 98/98, CPU only): 14 D variants and the family home at 37-39 draws each, stand-ins for the other
+  types. Low: 1.1 % of street views over budget, none once far stand-ins are joined (FP1.2). FP1.2 waits for him.
 - `Assets/Scripts/Editor/FPSKitBuildingTypes.cs.meta` committed with the Studio's original GUID `47219b19…`, checked
   identical to the preserved Studio copy and unique (his instruction, 2026-12-13).
 - **For the Kesar building / inspection sessions:**

@@ -39,13 +39,13 @@ namespace FPSKit.EditorTools
         public const string Design = "design.D.chai-a";
         public static string ScenePath => Folder + "/DPilot.unity";
         static string ReportDir => Path.Combine(WorldGenMap.ProjectRoot, "Build", "DPilot");
-        static readonly string[] Interactive = { "HINGE_", "ROLL_", "TSEAT_", "TLID_", "Door_", "Gate_", "Shutter_", "PICK_", "KIOSK_", "SIGN_", "GARMENT_", "PEG_", "LINESLOT_", "tseat_", "tlid_", "SHELF_" };
-        static readonly string[] ShellWords = { "_Exterior_Walls", "_Parapets", "_Sunshade", "Foundation", "_Roof", "RF_Roof", "Plinth" };
+        internal static readonly string[] Interactive = { "HINGE_", "ROLL_", "TSEAT_", "TLID_", "Door_", "Gate_", "Shutter_", "PICK_", "KIOSK_", "SIGN_", "GARMENT_", "PEG_", "LINESLOT_", "tseat_", "tlid_", "SHELF_" };
+        internal static readonly string[] ShellWords = { "_Exterior_Walls", "_Parapets", "_Sunshade", "Foundation", "_Roof", "RF_Roof", "Plinth" };
         /// <summary>Structure and openings: never replaced by a box (a boxed wall would close the windows and the shop front).</summary>
-        static readonly string[] StructureWords = { "Walls", "Wall_", "Stair", "Nosing", "Floor", "Slab", "Roof", "Parapet", "Column", "Beam", "Window", "Door", "Frame", "Sunshade", "Plinth", "Foundation", "Ceiling", "Railing", "Facade", "Shutter", "Glass" };
+        internal static readonly string[] StructureWords = { "Walls", "Wall_", "Stair", "Nosing", "Floor", "Slab", "Roof", "Parapet", "Column", "Beam", "Window", "Door", "Frame", "Sunshade", "Plinth", "Foundation", "Ceiling", "Railing", "Facade", "Shutter", "Glass" };
         /// <summary>Parts seen from outside: the building's shell and openings, the roof (RF_) and the street side (ST_).</summary>
-        static readonly string[] OutsideWords = { "_Exterior_Walls", "_Parapets", "_Sunshade", "Foundation", "Plinth", "Facade", "Window", "Railing", "_Roof" };
-        static readonly string[] OpeningWords = { "Window", "window", "Door", "Shutter", "Gate", "Grille", "WIN_", "Glass", "glass" };
+        internal static readonly string[] OutsideWords = { "_Exterior_Walls", "_Parapets", "_Sunshade", "Foundation", "Plinth", "Facade", "Window", "Railing", "_Roof" };
+        internal static readonly string[] OpeningWords = { "Window", "window", "Door", "Shutter", "Gate", "Grille", "WIN_", "Glass", "glass" };
 
         // ================================================================== report
 
@@ -73,7 +73,7 @@ namespace FPSKit.EditorTools
         [Serializable] class PerfDoc { public LodDoc lod; public LowDoc low_tier; }
         [Serializable] class LodDoc { public float[] bands_m; public float interior_load_radius_m; }
         [Serializable] class LowDoc { public int interior_max; }
-        static (int lod1, int lod2, int lod0ext, int interior, float[] bands, float interiorR) Targets()
+        internal static (int lod1, int lod2, int lod0ext, int interior, float[] bands, float interiorR) Targets()
         {
             var txt = File.ReadAllText(Path.Combine(WorldGenMap.ProjectRoot, "WorldPlan", "layers", "perf.json"));
             var d = JsonUtility.FromJson<PerfDoc>(txt);
@@ -125,7 +125,7 @@ namespace FPSKit.EditorTools
 
         // ================================================================== inventory
 
-        static string Cls(Transform t, Bounds shell)
+        internal static string Cls(Transform t, Bounds shell)
         {
             for (var q = t; q != null; q = q.parent) if (Interactive.Any(p => q.name.StartsWith(p))) return "interactive";
             if (t.name.StartsWith("COL_")) return "collider";
@@ -137,14 +137,14 @@ namespace FPSKit.EditorTools
             return outside ? "exterior" : "interior";
         }
 
-        static Bounds Shell(GameObject go)
+        internal static Bounds Shell(GameObject go)
         {
             var walls = go.GetComponentsInChildren<MeshRenderer>(true).Where(r => r.name.Contains("_Exterior_Walls")).ToList();
             if (walls.Count == 0) walls = go.GetComponentsInChildren<MeshRenderer>(true).ToList();
             var b = walls[0].bounds; foreach (var r in walls) b.Encapsulate(r.bounds); return b;
         }
 
-        static int Tris(Mesh m) { if (!m) return 0; long n = 0; for (int s = 0; s < m.subMeshCount; s++) n += m.GetIndexCount(s) / 3; return (int)n; }
+        internal static int Tris(Mesh m) { if (!m) return 0; long n = 0; for (int s = 0; s < m.subMeshCount; s++) n += m.GetIndexCount(s) / 3; return (int)n; }
 
         static void Inventory(GameObject orig)
         {
@@ -207,7 +207,7 @@ namespace FPSKit.EditorTools
             return (mesh, order.ToArray());
         }
 
-        static Color MatColour(Material m)
+        internal static Color MatColour(Material m)
         {
             if (!m) return Color.gray;
             var c = m.HasProperty("_BaseColor") ? m.GetColor("_BaseColor") : m.HasProperty("_Color") ? m.GetColor("_Color") : Color.gray;
@@ -217,7 +217,7 @@ namespace FPSKit.EditorTools
         }
 
         /// <summary>Boxes (five faces, no bottom) in the root's space, coloured per vertex: the massing language of LOD1/LOD2/stand-in.</summary>
-        class VC
+        internal class VC
         {
             public List<Vector3> v = new List<Vector3>(); public List<Color> c = new List<Color>(); public List<Vector3> n = new List<Vector3>(); public List<int> t = new List<int>();
             public int Tris => t.Count / 3;
@@ -225,7 +225,7 @@ namespace FPSKit.EditorTools
             {
                 int s = v.Count; var nn = Vector3.Cross(b - a, d - a).normalized;
                 v.AddRange(new[] { a, b, cc, d }); for (int k = 0; k < 4; k++) { c.Add(col); n.Add(nn); }
-                t.AddRange(new[] { s, s + 2, s + 1, s, s + 3, s + 2 });
+                t.AddRange(new[] { s, s + 1, s + 2, s, s + 2, s + 3 });   // clockwise from outside (until 2026-12-15 the other way round: the pilot's distance versions were inside out)
             }
             public void Box(Bounds b, Color col, bool bottom = false)
             {
@@ -244,7 +244,7 @@ namespace FPSKit.EditorTools
         }
 
         /// <summary>A flat card on the shell face nearest the opening, 2 cm proud: a window or door read at a distance.</summary>
-        static void Card(VC vc, Bounds o, Bounds shell, Color col)
+        internal static void Card(VC vc, Bounds o, Bounds shell, Color col)
         {
             float dxMin = Mathf.Abs(o.center.x - shell.min.x), dxMax = Mathf.Abs(o.center.x - shell.max.x), dzMin = Mathf.Abs(o.center.z - shell.min.z), dzMax = Mathf.Abs(o.center.z - shell.max.z);
             float best = Mathf.Min(Mathf.Min(dxMin, dxMax), Mathf.Min(dzMin, dzMax));
@@ -255,7 +255,7 @@ namespace FPSKit.EditorTools
             else { float x = shell.max.x + e; vc.Quad(new Vector3(x, y0, o.max.z), new Vector3(x, y1, o.max.z), new Vector3(x, y1, o.min.z), new Vector3(x, y0, o.min.z), col); }
         }
 
-        static Bounds LocalBounds(Transform root, Renderer r)
+        internal static Bounds LocalBounds(Transform root, Renderer r)
         {
             var lb = r.localBounds; var w2r = root.worldToLocalMatrix * r.transform.localToWorldMatrix;
             var b = new Bounds(w2r.MultiplyPoint3x4(lb.center), Vector3.zero);

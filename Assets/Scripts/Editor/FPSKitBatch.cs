@@ -630,6 +630,18 @@ namespace FPSKit.EditorTools
         /// Report Build/DPilot/d-pilot-report.json. No other building type is optimised (his stop rule).</summary>
         public static void VerifyDPilot() => Exit(FPSKitDPilot.Verify());
 
+        /// <summary>FP1.1 (approved 2026-12-15): what the D variants and the family home are made of (renderers, sub-meshes,
+        /// materials, textures), CPU only. Report Build/FP1/fp1-inventory.json. Needs the G3b world buildings.</summary>
+        public static void InventoryFp1Buildings() => Exit(FPSKitFp1Buildings.Inventory());
+
+        /// <summary>FP1.1a: the pharmacy alone (heaviest D variant) against its budget; a miss stops FP1.1 (his rule 2026-12-15).
+        /// Report Build/FP1/fp1-buildings-pharmacy.json, pictures Build/FP1/views/.</summary>
+        public static void VerifyFp1Pharmacy() => Exit(FPSKitFp1Buildings.Verify("pharmacy", FPSKitFp1Buildings.Pharmacy));
+
+        /// <summary>FP1.1 whole: the pharmacy first (a miss stops the run), the family home, the other D variants, and the stand-ins
+        /// of the types that stay unoptimised. Report Build/FP1/fp1-buildings-all.json.</summary>
+        public static void VerifyFp1Buildings() => Exit(FPSKitFp1Buildings.Verify("all"));
+
         /// <summary>G4 (2026-12-14): world collision, per-tile navmeshes and seam links, entrances, pedestrian routes, basic
         /// vegetation, roads on terrain. Run VerifyWorldGenG2, VerifyWorldGenG3a and VerifyWorldGenG3b first in the same job.</summary>
         public static void VerifyWorldGenG4() => Exit(FPSKitWorldGenG4.Verify());

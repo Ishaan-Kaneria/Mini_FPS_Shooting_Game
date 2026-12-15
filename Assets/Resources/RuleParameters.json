@@ -1,6 +1,6 @@
 {
  "generatedBy": "Tools/rules-params.py",
- "catalogHash": "126b35caf4c49898",
+ "catalogHash": "5607c7154cd035fe",
  "rules": [
   {
    "id": "ARCH-001",
@@ -646,8 +646,19 @@
   },
   {
    "id": "WORLD-005",
-   "revision": 2,
-   "parameters": []
+   "revision": 3,
+   "parameters": [
+    {
+     "name": "roof_fixture_allowance_m",
+     "value": "2.0",
+     "kind": "number"
+    },
+    {
+     "name": "roof_fixture_max_coverage_pct",
+     "value": "25",
+     "kind": "number"
+    }
+   ]
   },
   {
    "id": "WORLD-006",

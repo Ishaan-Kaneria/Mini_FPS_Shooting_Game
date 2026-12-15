@@ -172,11 +172,11 @@ edit the JSON and regenerate. Process: `CATALOG.md`.
 | WORLD-002 | 1 | Replace a design in place | approved | none | none | G3 | world | WORLD-005, WORLD-006, WORLD-007 |
 | WORLD-003 | 1 | Edit duplicates all at once or one by one | approved | none | none | G3 | world | WORLD-006 |
 | WORLD-004 | 2 | Reserve a place before the design exists | approved | none | none | G3 | world | WORLD-002, WORLD-005 |
-| WORLD-005 | 2 | Design contract | approved | none | none | G3 | world | - |
+| WORLD-005 | 3 | Design contract | approved | none | none | G3 | world | - |
 | WORLD-006 | 2 | Stable IDs are never reused | approved | none | none | foundation | world | - |
 | WORLD-007 | 2 | State lives on the placement, not the design | approved | none | none | M2 | save | WORLD-006 |
 | WORLD-008 | 4 | Driving side | approved | partial | passing | G3 | navigation | - |
-| WORLD-009 | 1 | Atmospheric dust limits visibility | proposed | none | none | first-playable | streaming | WORLD-006 |
+| WORLD-009 | 2 | Atmospheric dust limits visibility | proposed | none | none | first-playable | streaming | WORLD-006 |
 
 ## Parameters (every tunable number, one place)
 
@@ -213,13 +213,18 @@ edit the JSON and regenerate. Process: `CATALOG.md`.
 | TIME-001 | real_minutes_per_game_day | 120 |
 | TIME-003 | max_catch_up_game_days | "none" |
 | WORLD-004 | placeholder_text | "{name} - coming soon" |
+| WORLD-005 | roof_fixture_allowance_m | 2.0 |
+| WORLD-005 | roof_fixture_max_coverage_pct | 25 |
 | WORLD-008 | driving_side | "left" |
 | WORLD-009 | visibility_radius_m | "156 (experimental)" |
 | WORLD-009 | bands_m | "0-12 full detail, 12-40 clear, 40-80 light dust, 80-120 haze, 120-156 heavy dust" |
 | WORLD-009 | landmark_silhouettes | "always on" |
+| WORLD-009 | height_haze_start_m | 20 |
 
 ## Open questions (for Ishaan)
 
 - **WORLD-009**: Is the radius per quality tier (e.g. Low 120, Medium 156, High 250)?
 - **WORLD-009**: Does weather vary it (dust storms shorter, clear mornings longer)?
 - **WORLD-009**: Driving at speed: is the radius longer along main roads, or is short sight in a car accepted?
+- **WORLD-009**: Do landmarks (Vara Spire 240 m, Kesar Qila) keep a faint outline above the height haze, or do their tops vanish too? Keeper recommends the faint outline.
+- **WORLD-009**: What does a player standing above the height haze start (roof, tower, hill) see?

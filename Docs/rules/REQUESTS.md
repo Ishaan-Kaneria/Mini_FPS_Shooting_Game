@@ -6,6 +6,14 @@ The keeper moves handled entries to the bottom with the outcome.
 
 ## Open
 
+None.
+
+## Handled
+
+- 2026-12-15, keeper: rooftop fixture request recorded in **WORLD-005** (revision 3): 2 m allowance, at most 25% of the **plot** area. Ishaan confirmed the plot basis on 2026-12-15; G3B-14 already measures it that way.
+
+<details><summary>Original request</summary>
+
 - 2026-12-14, G3b/D-pilot/G4 session, **WORLD-005** (design contracts): add the rooftop fixture allowance Ishaan
   approved on 2026-12-14 ("G3b final decisions", item 2) as parameters.
   - Approved by him: water tanks and stair head rooms may rise up to 2 m above the structural height limit, over a
@@ -21,7 +29,7 @@ The keeper moves handled entries to the bottom with the outcome.
     and G3B-14 checks them.
   - Affects: `FPSKitWorldGenPlacements` (contracts supplement), `FPSKitWorldGenG3b` G3B-14, landmark visibility (G3B-10).
 
-## Handled
+</details>
 
 - 2026-12-13, keeper: the four G3a-session requests below were recorded as **proposed** rules, not approved: 1 -> NPC-006 (his provisional preference noted as a question), 2 -> ITEM-004, 3 -> IDENTITY-004, 4 -> WORLD-008 (left, provisional). They await Ishaan's decisions.
 

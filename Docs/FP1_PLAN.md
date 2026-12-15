@@ -1,7 +1,20 @@
 # FP1 plan: the first playable (2026-12-15)
 
-**Status: APPROVED by Ishaan 2026-12-15 with changes (all worked in below).** Work runs to Stop A, then stops. His
-answers and changes are listed at the end. **FP1.0 and FP1.1 are done; stopped at Stop A** (`FP1_STOP_A_REPORT.md`).
+**Status: APPROVED, changed by Ishaan later on 2026-12-15 (his change of plan; it outranks anything older below).**
+FP1.0 and FP1.1 are done and Stop A is approved. **FP1.2 and FP1.3 are now one step: the permanent Kesar scene, played on
+PC.** Work stops after it so he can play (Stop B). No APKs are built.
+
+## His change of plan (2026-12-15)
+
+- **Approved at Stop A:** the 14 D variants, the family home and starting there, 700 triangles for near stand-ins.
+- **APK testing is dropped:** Stop A2, FP1.7, Stop C and the phone-run condition are removed. Android stays a target, so the
+  Low budgets stay as *estimates* and are never reported as phone results.
+- **FP1 is done when he has played it on PC and approved it.** The other building types stay stand-ins until he decides
+  after playing.
+- **The Kesar scene is permanent:** one main scene plus nine streamed tile scenes, generated from the frozen M4 data.
+  Everything later is built on it. His later changes are data by placement ID and survive every rebuild.
+- **PC's "one unoptimised building" is off**, as a setting in `WorldSettings.json`.
+- FP1.4 (people) does not start until he has played.
 
 ## What FP1 is
 
@@ -9,8 +22,7 @@ You start at the family home in Kesar and walk through the generated neighbourho
 Stepwell, the bazaar with Patel Kirana, and the Crime-Data Station. You can go into shop-houses, people walk the
 streets, and the game remembers where you were and which doors you left open.
 
-**FP1 is done only when it has run on a real 4 GB phone** (his spare phone or Firebase Test Lab) and he has played it. A
-PC build alone does not finish it. This replaces the old split in `G1_PLAN.md` (FP1 on PC, FP2 on Android).
+**FP1 is done when he has played it on PC and approved it** (2026-12-15; before that a run on a real 4 GB phone was needed).
 
 ## Scope
 
@@ -27,7 +39,7 @@ Only the PROTOTYPE-004 list, in its order.
 | 7 | Navigation and collision | G4, 10/10 checks | the navmesh loading with its tile, in a real player |
 | 8 | Streaming | `WorldStreamer`, proven on a 2 x 2 desert patch | the nine Kesar tiles |
 | 9 | Saving and loading | Save v2, 17/17 checks | position and doors in Kesar |
-| 10 | Stable performance | CPU estimates only | measurements on a real phone |
+| 10 | Stable performance | CPU estimates only | measurements on his laptop when he plays; Low stays an estimate |
 
 **Not in FP1:** money, buying, jobs, combat and weapons, police, traffic and driving, co-op, households, day and night,
 weather changes, missions. Time is a fixed dusty afternoon. The stepwell, ghats and shrine have no approved design yet,
@@ -41,22 +53,22 @@ rule ranks higher, so FP1 follows the rule and the rest comes after it (confirme
 825 buildings stand in the neighbourhood. An unoptimised house costs 403-709 draw calls. The whole Low-phone frame has
 150, so the other seven types cannot be drawn in full on a phone, not even one at a time.
 
-| Type | Copies | Phone (Low) | Medium | High / PC | Can you go in? |
+| Type | Copies | Phone (Low) | Medium | High | Can you go in? |
 |---|---|---|---|---|---|
 | **D Shop-House** | 239 | optimised: the nearest 1 in full | optimised: nearest 3 | optimised: nearest 6 | yes, except the 25 "closed shop" copies |
 | **F Pol Khadki, the family home** | 1 | optimised copy (his exception), when you are at it or in it | same | same | yes |
-| F Pol Khadki, the others | 33 | stand-in | stand-in | nearest 1 as it is | no, doors shut |
-| B Two-Bed House | 392 | stand-in | stand-in | nearest 1 as it is | no |
-| C Row Houses | 55 | stand-in | stand-in | nearest 1 as it is | no |
-| E Arcade Block | 47 | stand-in | stand-in | nearest 1 as it is | no |
-| G Mill Chawl | 29 | stand-in | stand-in | nearest 1 as it is | no |
-| Kesar Bungalow | 28 | stand-in | stand-in | nearest 1 as it is | no |
-| Crime-Data Station | 1 | stand-in | stand-in | nearest 1 as it is | no |
+| F Pol Khadki, the others | 33 | stand-in | stand-in | stand-in | no, doors shut |
+| B Two-Bed House | 392 | stand-in | stand-in | stand-in | no |
+| C Row Houses | 55 | stand-in | stand-in | stand-in | no |
+| E Arcade Block | 47 | stand-in | stand-in | stand-in | no |
+| G Mill Chawl | 29 | stand-in | stand-in | stand-in | no |
+| Kesar Bungalow | 28 | stand-in | stand-in | stand-in | no |
+| Crime-Data Station | 1 | stand-in | stand-in | stand-in | no |
 
-- "Nearest 1 as it is" on PC means one unoptimised building at a time in total, not one per type.
+- "The nearest one unoptimised, on PC" exists as a setting and is **off** (his, 2026-12-15).
 - **A stand-in** is a plain shape with the right size, colours, windows, doors and roof tanks: at most 700 triangles near
   and 160 far (the first draft said 350 near; the real ones are 376-436, because trees, canopies and garden walls keep their shape). One is made per type, by the generator that made the D's distance versions. The approved models are not
-  changed, simplified or merged, so this is not the optimisation that waits for the phone test.
+  changed, simplified or merged, so this is not the optimisation that waits for his decision after playing.
 - **The same doors open on every device.** A house that opens on PC and not on the phone would be a different game.
 - **The family home is the one exception** (his, 2026-12-15): this F design is optimised with the D method in FP1.1, on a
   copy; the approved model is not touched, and look, doors, storage and ids stay. Draw calls before and after are reported
@@ -79,11 +91,10 @@ counted as hidden behind another building. These are calculations, not measureme
 | High, 250 m | 6 | 115 / 191 / 379 | none (1,000) | 231 | 139k of 600k |
 
 - **The fix, in FP1.2:** stand-ins more than 60 m away are joined into 64 m blocks, one draw each. It is estimated, not built.
-- High does not include the one unoptimised building PC may show. That adds up to 709 draws: 1,088 at worst without the fix
-  (over budget), 940 with it.
+- The unoptimised building on PC is off. With it, High would reach 1,088 draws at worst without the fix and 940 with it.
 - The limit of one full building on Low stays: five shops can be within 12 m in the bazaar.
 
-## Budgets (all provisional, from the D pilot and `WORLD_ARCHITECTURE.md`, until the phone run)
+## Budgets (all provisional; Low is an estimate for phones, never a phone result)
 
 | | Low phone (4 GB) | Medium | High / PC |
 |---|---|---|---|
@@ -95,7 +106,6 @@ counted as hidden behind another building. These are calculations, not measureme
 | Haze radius (data, `WorldSettings.json`) | 156 m | 200 m | 250 m |
 | People at once | 8 | 16 | 24 |
 | Longest stall while a tile loads | 50 ms | 33 ms | 33 ms |
-| Download size of the APK | 300 MB | - | - |
 
 ## Steps
 
@@ -107,20 +117,11 @@ Each step ends with its check passing on the Studio, a commit and a push.
 | **FP1.1a** | The pharmacy alone (the heaviest D variant) | within 4,000 / 15,000 triangles and its draw budget. **If it misses, stop and show him before the other 12** |
 | **FP1.1b** | The other 12 D variants, the family home's optimised copy, stand-ins for the types | every variant within budget; doors and storage ids kept; stand-ins match each plot and height; draws per variant, before and after |
 | **Stop A** | `wm_fp1_frame.py` rerun with each variant's real numbers and the family home; the views still over budget and the fix for them; he reviews | |
-| **FP1.2** | The neighbourhood as nine streamed tiles: ground, streets, collision, navmesh, trees, stand-ins. Full buildings load on their own when near | walk across every seam both ways: the ground is always there, paths join, nothing is doubled or left behind, memory returns after unloading |
-| **Stop A2** | A small Android APK that flies through the nine tiles by itself and records memory, frame time and tile-loading stalls (the pilot's Test Lab start, reused). **He runs it on a real 4 GB phone. FP1.3 does not start until he has seen the results or says continue** | `verify-apk.sh`; the same flight without graphics on the Studio |
-| **FP1.3** | The player: start at home, doors, interact, reduced screen, edge of the area, haze by tier, height haze (below) | the home-stepwell-bazaar-station walk can be done; every D that should open does; no way to fall out |
-| **FP1.4** | Walkers: 0.3 m bodies and spacing, four base looks (NPC-001), recycled out of sight | they cross seams, never stand in walls or block doors, and stay within the count |
+| **FP1.2 + FP1.3** | **The permanent Kesar scene**: the main scene and nine streamed tiles in named groups, better stand-ins, far stand-ins joined into blocks, light and haze, his player at the family home, doors, safe edges, review tools, a save folder of its own; one command rebuilds it, one menu item opens it in the editor | his checks of 2026-12-15 section 6: home, stepwell, bazaar, station and back, every tile edge both ways; every door that should open does; a changed building survives a rebuild; two rebuilds give the same placements; frame estimate on the real scene; G3b, G4, Save v2 and world-flow still pass |
+| **Stop B** | A Linux PC build and the editor steps. **He starts it himself and plays** | his play-test |
+| **FP1.4** | Walkers: 0.3 m bodies and spacing, four base looks (NPC-001), recycled out of sight. **Not started until he has played** | they cross seams, never stand in walls or block doors, and stay within the count |
 | **FP1.5** | Save and load: position, facing, doors | quit fully and continue; kill the game during a save and lose nothing; his existing save and coins byte-identical |
-| **FP1.6** | Everything together, without graphics; then a PC build | the full walk on the Studio, 10 minutes, no errors; G1-G4, Save v2 and world-flow checks still pass |
-| **Stop B** | He decides when the PC build runs on the laptop, plays it and judges the look | his play-test |
-| **FP1.7** | Android APK with its own app id, a self-running route and the Test Lab start from the pilot | `verify-apk.sh`; installable; no new permissions |
-| **Stop C** | **The phone run**, on his spare phone or Firebase Test Lab, by him | the Low budgets above, measured |
-| **FP1.8** | Fix what the phone shows; write `FP1_REPORT.md` | FP1 done, or a list of what is not |
-
-**Time.** My own working time is roughly 3 to 5 hours in all, mostly waiting for Studio runs. A G3b + G4 check takes about 5
-minutes, an Android build took between 4 and 61 minutes, and I expect 15 to 25 runs. His reviews, play-tests and Studio
-start-ups come on top. The estimate is weakest for FP1.1 (13 untested D variants) and FP1.2.
+| **FP1.6** | What his play-test asks for, then everything together | the full walk on the Studio, no errors; he approves FP1 on PC |
 
 ## How it is put together
 
@@ -152,19 +153,19 @@ start-ups come on top. The estimate is weakest for FP1.1 (13 untested D variants
 |---|---|
 | A stocked D variant cannot reach the budget | its copies use the nearest variant that does, listed at Stop A |
 | Houses pop from stand-in to full on PC, or stand-ins look too plain | he judges at Stop B; plain stand-ins on 586 of 825 buildings are the biggest visual compromise in FP1 |
-| Collision for all nine tiles (44,768 colliders) is too much memory on the phone | closed buildings get a simple outer shell for collision, and G4 is rerun |
+| Collision for all nine tiles (44,768 colliders) is too much memory | closed buildings get a simple outer shell for collision, and G4 is rerun |
 | Interiors are dark without baked light | a small fixed ambient light inside; proper lighting comes later |
-| The haze pass is too slow on the phone | haze moves into the materials, or is replaced by ordinary fog |
+| The haze pass is too slow on integrated graphics | haze moves into the materials, or is replaced by ordinary fog |
 | The Studio stops during long builds | jobs resume by themselves; he has to start the Studio |
 
 ## Rules this plan keeps
 
-- The other types are not optimised until the D has passed on a phone; the family home's design is his one exception.
+- The other types stay stand-ins until he decides after playing; the family home's design is his one exception.
 - The M4 layout and placement ids do not change. WORLD-009 stays proposed.
 - No Unity, Blender or benchmark runs on the laptop without his go-ahead. Nothing is installed or uploaded by a session.
 - `SaveMigration.Version`, the company name and the product name are never touched.
 
-## His answers (2026-12-15)
+## His first answers (2026-12-15; 4 and the phone parts are replaced by the change of plan above)
 
 1. Scope, the pilot's method on the other 13 D variants, which doors open, and the separate save: yes to all four.
    The pharmacy goes first; if it misses its budget, work stops and he sees it before the other 12.

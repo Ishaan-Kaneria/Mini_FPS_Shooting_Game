@@ -157,7 +157,7 @@ objects (merged meshes, instancing, time-sliced activation): `WORLD_ARCHITECTURE
 
 ## Next step
 
-His review of Stop A (`FP1_STOP_A_REPORT.md`); then FP1.2 (nine streamed tiles) on his go-ahead, up to Stop A2.
+The permanent Kesar scene (FP1.2 + FP1.3 together, his change of plan 2026-12-15, `FP1_PLAN.md`), then stop for his PC play-test.
 His play-test of the phone APK; the M1.5 lossy connection issue; the M1.25 pilot on his go-ahead (one heavy Unity
 job at a time).
 

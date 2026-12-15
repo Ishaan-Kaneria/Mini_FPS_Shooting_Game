@@ -1,7 +1,7 @@
 # D Shop-House optimisation pilot (2026-12-14)
 
 His brief of 2026-12-14, items 3, 6 and 7. **Only the D Shop-House is optimised.** Building optimisation stops here
-until he has tested the pilot APK on his spare phone and approved it. The other seven types are untouched.
+until he decides after playing FP1 on PC (2026-12-15; it was his phone test before). The other seven types are untouched.
 
 Code: `Assets/Scripts/Editor/FPSKitDPilot.cs` (`FPSKitBatch.VerifyDPilot`, `BuildDPilotLinuxPrebakeOff/On`,
 `BuildDPilotAndroid`). Runtime: `BuildingLodDistances`, `BuildingInteriorGate`, `DPilotBench`. Headless runner:
@@ -199,4 +199,4 @@ app's data folder.
 ## Stop
 
 Building optimisation stops here: no other type is optimised until his phone test and approval. On 2026-12-14 he moved
-that phone test to FP1's first APK (`FP1_PLAN.md`); `Build/DPilot/DPilot.apk` is kept.
+that phone test to FP1's first APK (`FP1_PLAN.md`); the phone test and all APK testing were dropped on 2026-12-15, and the two pilot APKs deleted as faulty (distance models inside out).

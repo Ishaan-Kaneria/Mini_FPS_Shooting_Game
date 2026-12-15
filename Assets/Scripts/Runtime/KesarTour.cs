@@ -15,12 +15,14 @@ public sealed class KesarTour : MonoBehaviour
     public Spot[] spots = new Spot[0];
     public KesarWorld world; public KesarPlayer player; public KesarReviewTools tools;
 
-    [Serializable] public class Seen { public string name, nearest; public int drawCalls, full, near, blocks; public long triangles; public float ms; }
+    [Serializable] public class Seen { public string name, nearest, counters; public int setPass, drawCalls, full, near, blocks; public long triangles; public float ms; }
     [Serializable] public class Report { public string device, quality; public int width, height, rescues, errors; public List<Seen> spots = new List<Seen>(); public List<string> messages = new List<string>(); }
 
     void Start()
     {
         var a = Environment.GetCommandLineArgs(); int i = Array.IndexOf(a, "-kesarTour"); if (i < 0 || i + 1 >= a.Length) { Destroy(this); return; }
+        // the Studio's software Vulkan crashes in the GPU Resident Drawer; without it every draw call is counted, so the counts are the upper bound
+        if (!Application.isEditor && Array.IndexOf(a, "-kesarNoDrawer") >= 0) for (int q = 0; q < QualitySettings.names.Length; q++) if (QualitySettings.GetRenderPipelineAssetAt(q) is UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset u) u.gpuResidentDrawerMode = UnityEngine.Rendering.GPUResidentDrawerMode.Disabled;
         StartCoroutine(Run(a[i + 1]));
     }
 
@@ -30,6 +32,9 @@ public sealed class KesarTour : MonoBehaviour
         Application.logMessageReceived += (m, s, t) => { if (t == LogType.Error || t == LogType.Exception || t == LogType.Assert) { rep.errors++; if (rep.messages.Count < 30) rep.messages.Add(m); } };
         var motor = player.GetComponent<PlayerMotor>(); PlayerMotor.InputEnabled = false; Application.targetFrameRate = -1;
         var ca = Environment.GetCommandLineArgs(); int ti = Array.IndexOf(ca, "-kesarTier"); if (ti >= 0 && ti + 1 < ca.Length) { GameSettings.QualityTier = int.Parse(ca[ti + 1]); yield return null; tools.haze.enabled = false; tools.haze.enabled = true; rep.quality = QualityTiers.Current.ToString(); }
+        // which draw counters this player has, and what they say (a software driver leaves some at 0)
+        var counters = new List<Unity.Profiling.ProfilerRecorder>(); var counterNames = new List<string>(); var handles = new List<Unity.Profiling.LowLevel.Unsafe.ProfilerRecorderHandle>(); Unity.Profiling.LowLevel.Unsafe.ProfilerRecorderHandle.GetAvailable(handles);
+        foreach (var h in handles) { var d = Unity.Profiling.LowLevel.Unsafe.ProfilerRecorderHandle.GetDescription(h); if ((d.Name.Contains("Draw") || d.Name.Contains("Batch") || d.Name.Contains("SetPass")) && d.Name.Contains("Count")) { counterNames.Add(d.Name); counters.Add(Unity.Profiling.ProfilerRecorder.StartNew(d.Category, d.Name)); } }
         foreach (var s in spots)
         {
             motor.Teleport(WorldStreamer.ToLocal(s.at) + Vector3.up * 0.05f, s.yaw); WorldStreamer.Instance.HoldHere(); float t0 = Time.realtimeSinceStartup;
@@ -39,9 +44,10 @@ public sealed class KesarTour : MonoBehaviour
             motor.cameraHolder.localRotation = Quaternion.Euler(s.pitch, 0, 0); for (int f = 0; f < 20; f++) { motor.cameraHolder.localRotation = Quaternion.Euler(s.pitch, 0, 0); yield return null; }
             var shot = tools ? tools.Picture(Path.GetFileNameWithoutExtension(s.name)) : null; float m0 = Time.realtimeSinceStartup; for (int f = 0; f < 5; f++) yield return null;
             var b = KesarBuildings.Instance; rep.spots.Add(new Seen { name = s.name, nearest = shot?.nearestId, drawCalls = tools ? tools.DrawCalls : -1, triangles = tools ? tools.Triangles : -1, full = b.FullShown, near = b.NearShown, blocks = b.BlocksShown, ms = (Time.realtimeSinceStartup - m0) * 200f });
+            rep.spots[rep.spots.Count - 1].setPass = tools ? tools.SetPass : -1; var line = new System.Text.StringBuilder(); for (int c = 0; c < counters.Count; c++) if (counters[c].LastValue > 0) line.Append(counterNames[c]).Append(' ').Append(counters[c].LastValue).Append("; "); rep.spots[rep.spots.Count - 1].counters = line.ToString();
             var from = Path.Combine(KesarWorld.SaveFolder, "pictures"); foreach (var e in new[] { ".png", ".json" }) { var f = Path.Combine(from, s.name + e); for (int w = 0; w < 60 && !File.Exists(f); w++) yield return null; if (File.Exists(f)) File.Copy(f, Path.Combine(dir, s.name + e), true); }
         }
-        rep.rescues = world.Rescues; File.WriteAllText(Path.Combine(dir, "tour.json"), JsonUtility.ToJson(rep, true)); Debug.Log($"[Kesar] tour done: {rep.spots.Count} spots, {rep.errors} errors"); Application.Quit();
+        foreach (var c in counters) c.Dispose(); rep.rescues = world.Rescues; File.WriteAllText(Path.Combine(dir, "tour.json"), JsonUtility.ToJson(rep, true)); Debug.Log($"[Kesar] tour done: {rep.spots.Count} spots, {rep.errors} errors"); Application.Quit();
     }
 
     static bool Ready(Vector3 at) { var s = WorldStreamer.Instance; foreach (var t in s.tiles) if (t.DistanceTo(at) <= s.loadRadius && !s.IsLoaded(t.scene)) return false; return true; }

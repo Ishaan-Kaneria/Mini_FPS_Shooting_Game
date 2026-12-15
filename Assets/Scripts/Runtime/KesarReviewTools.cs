@@ -20,18 +20,20 @@ public sealed class KesarReviewTools : MonoBehaviour
 
     static readonly string[] Keys = { "1 home   2 bazaar   3 stepwell   4 police station", "H haze on or off   V haze 156, 200, 250 m   L landmark outline", "F3 frame rate and draw calls   P picture with its place   F1 this help" };
     TextMeshProUGUI _text; RectTransform _plate; bool _stats = true, _help; float _next, _ms, _worst; int _frames;
-    ProfilerRecorder _draws, _tris, _setPass, _mem;
+    ProfilerRecorder[] _kinds; ProfilerRecorder _draws, _tris, _setPass, _mem;
 
-    public int DrawCalls => _draws.Valid ? (int)_draws.LastValue : -1;
+    /// <summary>Unity's total where the player has one, else the sum of the kinds it does count (the Linux player leaves the total at 0).</summary>
+    public int DrawCalls { get { if (_draws.Valid && _draws.LastValue > 0) return (int)_draws.LastValue; long n = 0; if (_kinds != null) foreach (var k in _kinds) if (k.Valid) n += k.LastValue; return n > 0 ? (int)n : -1; } }
+    public int SetPass => _setPass.Valid ? (int)_setPass.LastValue : -1;
     public long Triangles => _tris.Valid ? _tris.LastValue : -1;
 
     void OnEnable()
     {
         if (!WorldSettings.Kesar.review_tools) { Destroy(this); return; }
-        _draws = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Draw Calls Count"); _tris = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Triangles Count");
+        _draws = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Draw Calls Count"); _kinds = System.Array.ConvertAll(new[] { "SRP Batcher Draw Calls Count", "Standard Draw Calls Count", "Standard Instanced Draw Calls Count" }, n => ProfilerRecorder.StartNew(ProfilerCategory.Render, n)); _tris = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Triangles Count");
         _setPass = ProfilerRecorder.StartNew(ProfilerCategory.Render, "SetPass Calls Count"); _mem = ProfilerRecorder.StartNew(ProfilerCategory.Memory, "System Used Memory");
     }
-    void OnDisable() { _draws.Dispose(); _tris.Dispose(); _setPass.Dispose(); _mem.Dispose(); }
+    void OnDisable() { _draws.Dispose(); if (_kinds != null) foreach (var k in _kinds) k.Dispose(); _tris.Dispose(); _setPass.Dispose(); _mem.Dispose(); }
 
     void Update()
     {

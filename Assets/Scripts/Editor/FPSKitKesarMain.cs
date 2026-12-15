@@ -125,7 +125,7 @@ namespace FPSKit.EditorTools
             // ---- light: a fixed dusty afternoon
             var sun = new GameObject("Sun (afternoon)").AddComponent<Light>(); sun.type = LightType.Directional; sun.transform.rotation = Quaternion.Euler(37f, 68f, 0); sun.color = new Color(1f, 0.89f, 0.72f); sun.intensity = 1.55f; sun.shadows = LightShadows.Soft; sun.shadowStrength = 0.92f; sun.shadowBias = 0.6f; sun.shadowNormalBias = 0.5f; kw.sun = sun;
             RenderSettings.sun = sun; RenderSettings.fog = false; RenderSettings.ambientMode = AmbientMode.Trilight; RenderSettings.ambientSkyColor = kw.sky; RenderSettings.ambientEquatorColor = kw.horizon; RenderSettings.ambientGroundColor = kw.ground;
-            RenderSettings.skybox = Mat("AfternoonSky", "Skybox/Procedural", m => { m.SetFloat("_SunSize", 0.03f); m.SetFloat("_AtmosphereThickness", 0.85f); m.SetColor("_SkyTint", new Color(0.52f, 0.50f, 0.48f)); m.SetColor("_GroundColor", new Color(0.62f, 0.53f, 0.42f)); m.SetFloat("_Exposure", 1.15f); });
+            RenderSettings.skybox = Mat("AfternoonSky", "FPSKit/DustySky", m => { m.shader = Shader.Find("FPSKit/DustySky"); m.SetColor("_Horizon", AtmosphericVisibility.DefaultPresets()[1].haze); m.SetColor("_Zenith", new Color(0.56f, 0.70f, 0.86f)); m.SetFloat("_Curve", 0.85f); });
             RenderSettings.defaultReflectionMode = DefaultReflectionMode.Custom; RenderSettings.customReflectionTexture = SkyReflection(); RenderSettings.reflectionIntensity = 0.7f;
             Lightmapping.lightingSettings = null;
 

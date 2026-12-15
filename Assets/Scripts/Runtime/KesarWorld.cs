@@ -16,8 +16,8 @@ public sealed class KesarWorld : MonoBehaviour
     [Tooltip("The area's south-west and north-east corners, true x and z.")] public Vector2 areaMin, areaMax;
     [Header("Light (no baked light)")]
     public Light sun;
-    public Color sky = new Color(0.62f, 0.62f, 0.62f), horizon = new Color(0.62f, 0.56f, 0.47f), ground = new Color(0.40f, 0.34f, 0.28f);
-    [Tooltip("Under a roof the soft light is raised by this much, so rooms can be seen in.")] [Range(1f, 3f)] public float indoorLift = 1.45f;
+    public Color sky = new Color(0.76f, 0.75f, 0.73f), horizon = new Color(0.75f, 0.68f, 0.57f), ground = new Color(0.49f, 0.42f, 0.34f);
+    [Tooltip("Under a roof the soft light is raised by this much, so rooms can be seen in.")] [Range(1f, 3f)] public float indoorLift = 1.25f;
     [Tooltip("Seconds for the eye to follow from outdoors to indoors.")] public float indoorSeconds = 0.8f;
 
     public static KesarWorld Instance { get; private set; }
@@ -58,7 +58,11 @@ public sealed class KesarWorld : MonoBehaviour
         _player = FindAnyObjectByType<PlayerMotor>(); if (_player) _cc = _player.GetComponent<CharacterController>();
         if (Application.isEditor || Application.isMobilePlatform) return;
         // his laptop (integrated graphics): a 30 fps cap and a window; nothing is written to the settings
-        var k = WorldSettings.Kesar; QualitySettings.vSyncCount = 0; Application.targetFrameRate = k.pc_fps;
+        var k = WorldSettings.Kesar;
+        // the first start of the player is on Medium (his choice for an integrated GPU, 2026-12-15); later his own choice stays. Never in the editor: the settings there are the project's
+        if (!Application.isEditor && PlayerPrefs.GetInt("Kesar.FirstStart", 0) == 0) { PlayerPrefs.SetInt("Kesar.FirstStart", 1); GameSettings.QualityTier = (int)GameSettings.Quality.Medium; PlayerPrefs.Save(); }
+        Debug.developerConsoleEnabled = false;   // a development build only for its counters: no console over the picture
+        QualitySettings.vSyncCount = 0; Application.targetFrameRate = k.pc_fps;
         var args = Environment.GetCommandLineArgs();
         if (Array.IndexOf(args, "-screen-width") < 0 && Array.IndexOf(args, "-batchmode") < 0) Screen.SetResolution(k.pc_width, k.pc_height, FullScreenMode.Windowed);
         if (UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline is UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset urp) { urp.shadowDistance = Mathf.Max(urp.shadowDistance, 60f); }

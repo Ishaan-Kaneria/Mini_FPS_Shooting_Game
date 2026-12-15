@@ -52,11 +52,11 @@ namespace FPSKit.EditorTools
                 Check("KS-07", "With the change taken back the scene is as before", r3 == 0 && Lines().SequenceEqual(first), $"{first.Length} lines");
 
                 // ---- a stand-in becomes a finished building (any other type's parts serve for the proof)
-                string before = SceneHash(), path = FPSKitKesar.DesignFolder + "/B_teacher.asset"; var kd = AssetDatabase.LoadAssetAtPath<KesarDesign>(path); var other = AssetDatabase.LoadAssetAtPath<KesarDesign>(FPSKitKesar.DesignFolder + "/D_chai-a.asset"); int was = kd.near.vertexCount; string nearPath = AssetDatabase.GetAssetPath(kd.near); var backup = UnityEngine.Object.Instantiate(kd.near);
+                string before = SceneHash(), path = FPSKitKesar.DesignFolder + "/B_teacher.asset"; var kd = AssetDatabase.LoadAssetAtPath<KesarDesign>(path); var other = AssetDatabase.LoadAssetAtPath<KesarDesign>(FPSKitKesar.DesignFolder + "/D_chai-a.asset"); int was = kd.near.vertexCount; string nearPath = AssetDatabase.GetAssetPath(kd.near); var backup = UnityEngine.Object.Instantiate(kd.near); backup.hideFlags = HideFlags.HideAndDontSave; string made = kd.madeFrom; kd.madeFrom = "";   // whatever stops this check, the next rebuild makes the type again
                 EditorUtility.CopySerialized(other.near, kd.near); kd.near.name = "near"; kd.full = other.full; EditorUtility.SetDirty(kd.near); EditorUtility.SetDirty(kd); AssetDatabase.SaveAssets(); var tile = first.Select(l => l.Split('|')).First(l => l[1] == "B_teacher")[2]; EditorSceneManager.OpenScene(FPSKitKesar.TilePath(tile), OpenSceneMode.Single);
                 var copies = UnityEngine.Object.FindObjectsByType<KesarBuilding>(FindObjectsSortMode.None); var swapped = copies.Where(b => b.design == kd).ToList(); bool shows = swapped.Count > 0 && swapped.All(b => b.GetComponent<MeshFilter>().sharedMesh.vertexCount == other.near.vertexCount && b.design.full == other.full); bool rest = copies.Where(b => b.design != kd).All(b => b.GetComponent<MeshFilter>().sharedMesh);
                 Check("KS-08", "A stand-in replaced by a finished building shows on every copy; no scene file changed and the other buildings are untouched", shows && rest && SceneHash() == before && was != other.near.vertexCount, $"{swapped.Count} copies in {tile} changed, {copies.Length - swapped.Count} others; scene files the same: {SceneHash() == before}");
-                EditorUtility.CopySerialized(backup, kd.near); kd.near.name = "near"; kd.full = null; EditorUtility.SetDirty(kd.near); EditorUtility.SetDirty(kd); AssetDatabase.SaveAssets(); UnityEngine.Object.DestroyImmediate(backup);
+                EditorUtility.CopySerialized(backup, kd.near); kd.near.hideFlags = HideFlags.None; kd.near.name = "near"; kd.full = null; kd.madeFrom = made; EditorUtility.SetDirty(kd.near); EditorUtility.SetDirty(kd); AssetDatabase.SaveAssets(); UnityEngine.Object.DestroyImmediate(backup);
             }
             catch (Exception e) { Check("KS-RUN", "ran to the end", false, e.ToString()); }
             finally { if (kept != null) File.WriteAllText(file, kept); }
@@ -117,10 +117,13 @@ namespace FPSKit.EditorTools
             return res;
         }
 
+        static float _fall; static readonly List<string> _holes = new List<string>();
+        /// <summary>One step of the test walker: along, and down as the player falls, so it goes down steps and slopes too.</summary>
+        static void Step(CharacterController cc, Vector3 along) { _fall = cc.isGrounded ? 2f : Mathf.Min(_fall + 24f / 60f, 20f); cc.Move(along + Vector3.down * _fall / 60f); }
         static int _frames, _noGround, _double, _stuck; static float _metres; static readonly HashSet<string> _crossed = new HashSet<string>(); static string _lastTile;
         static void Watch(PlayerMotor m)
         {
-            _frames++; var s = WorldStreamer.Instance; if (!s.Holding && !Physics.Raycast(m.transform.position + Vector3.up * 0.6f, Vector3.down, 2.2f, ~(1 << m.gameObject.layer), QueryTriggerInteraction.Ignore)) _noGround++;
+            _frames++; var s = WorldStreamer.Instance; if (!s.Holding && !Physics.Raycast(m.transform.position + Vector3.up * 0.6f, Vector3.down, 2.2f, ~(1 << m.gameObject.layer), QueryTriggerInteraction.Ignore)) { _noGround++; if (_holes.Count < 8 && _noGround % 60 == 1) _holes.Add(WorldStreamer.ToTrue(m.transform.position).ToString("F1")); }
             var seen = new HashSet<string>(); for (int i = 0; i < SceneManager.sceneCount; i++) if (!seen.Add(SceneManager.GetSceneAt(i).name)) _double++;
             var t = WorldStreamer.ToTrue(m.transform.position); foreach (var x in s.tiles) if (x.Contains(t)) { if (_lastTile != null && _lastTile != x.scene) _crossed.Add(_lastTile.Replace("Kesar_", "") + ">" + x.scene.Replace("Kesar_", "")); _lastTile = x.scene; }
         }
@@ -132,7 +135,7 @@ namespace FPSKit.EditorTools
             foreach (var p in pts)
                 for (int f = 0; f < 4000; f++)
                 {
-                    var d = p - m.transform.position; d.y = 0; if (d.magnitude < 0.15f) break; var was = m.transform.position; cc.Move(Vector3.ClampMagnitude(d.normalized * speed / 60f, d.magnitude)); yield return null; Watch(m);
+                    var d = p - m.transform.position; d.y = 0; if (d.magnitude < 0.15f) break; var was = m.transform.position; Step(cc, Vector3.ClampMagnitude(d.normalized * speed / 60f, d.magnitude)); yield return null; Watch(m);
                     float moved = Vector3.ProjectOnPlane(m.transform.position - was, Vector3.up).magnitude; _metres += moved; idle = moved < speed / 60f * 0.15f ? idle + 1 : 0; if (idle > 40) { done(false); yield break; }
                 }
             var e = goal - m.transform.position; e.y = 0; done(e.magnitude < 1f);
@@ -141,10 +144,10 @@ namespace FPSKit.EditorTools
         static IEnumerator Walk()
         {
             _capture = -1; while (!EditorApplication.isPlaying) { EditorApplication.EnterPlaymode(); yield return null; }
-            _capture = Time.captureDeltaTime; Time.captureDeltaTime = 1f / 60f; _frames = _noGround = _double = _stuck = 0; _metres = 0; _crossed.Clear(); _lastTile = null; for (int i = 0; i < 10; i++) yield return null;
+            _capture = Time.captureDeltaTime; Time.captureDeltaTime = 1f / 60f; _frames = _noGround = _double = _stuck = 0; _metres = 0; _fall = 0; _holes.Clear(); _crossed.Clear(); _lastTile = null; for (int i = 0; i < 10; i++) yield return null;
             var m = UnityEngine.Object.FindAnyObjectByType<PlayerMotor>(); var cc = m.GetComponent<CharacterController>(); var s = WorldStreamer.Instance; var kb = KesarBuildings.Instance; var kw = KesarWorld.Instance; PlayerMotor.InputEnabled = false;
-            bool All() => s.tiles.All(t => t.DistanceTo(WorldStreamer.ToTrue(m.transform.position)) > s.loadRadius || s.IsLoaded(t.scene)); double w0 = EditorApplication.timeSinceStartup; while ((s.Holding || !All()) && EditorApplication.timeSinceStartup - w0 < 240) yield return null; for (int i = 0; i < 60; i++) yield return null;
-            var here = WorldStreamer.ToTrue(m.transform.position); Check("KW-01", "Play starts at the family home, on the ground", (here - kw.places[0].at).magnitude < 1.5f && m.IsGrounded && !s.Holding, $"{here.ToString("F1")}, {s.LoadedTiles.Count()} tiles loaded, local {m.transform.position.ToString("F1")}");
+            bool All() => s.tiles.All(t => t.DistanceTo(WorldStreamer.ToTrue(m.transform.position)) > s.loadRadius || s.IsLoaded(t.scene)); double w0 = EditorApplication.timeSinceStartup; while ((s.Holding || !All()) && EditorApplication.timeSinceStartup - w0 < 240) yield return null; for (int i = 0; i < 60; i++) { Step(cc, Vector3.zero); yield return null; }
+            var here = WorldStreamer.ToTrue(m.transform.position); Check("KW-01", "Play starts at the family home, on the ground", (here - kw.places[0].at).magnitude < 1.5f && cc.isGrounded && !s.Holding, $"{here.ToString("F1")}, {s.LoadedTiles.Count()} tiles loaded, local {m.transform.position.ToString("F1")}");
             var only = new[] { typeof(Weapon), typeof(PlayerCondition), typeof(GunPickup) }.Where(t => UnityEngine.Object.FindAnyObjectByType(t)).Select(t => t.Name).ToList(); Check("KW-02", "No weapon, enemy or money systems in the scene", only.Count == 0 && !UnityEngine.Object.FindAnyObjectByType<EnemyAI>() && !UnityEngine.Object.FindAnyObjectByType<LevelManager>(), string.Join(" ", only));
             long mem0 = Profiler.GetTotalAllocatedMemoryLong();
 
@@ -158,7 +161,7 @@ namespace FPSKit.EditorTools
             Check("KW-03", "On foot from home to the stepwell, the bazaar, the police station and back, and over every tile edge", bad.Count == 0 && !Teleported, $"{_metres:F0} m in {_frames} frames; {string.Join("; ", bad.Take(8))}");
             var tl = s.tiles.Select(t => t.scene.Replace("Kesar_", "")).ToList(); var pairs = s.tiles.SelectMany(a => s.tiles.Where(b => (Mathf.Abs(a.min.x - b.min.x) == 256 && a.min.y == b.min.y) || (Mathf.Abs(a.min.y - b.min.y) == 256 && a.min.x == b.min.x)).Select(b => a.scene.Replace("Kesar_", "") + ">" + b.scene.Replace("Kesar_", ""))).ToList(); var none = pairs.Where(p => !_crossed.Contains(p)).ToList();
             Check("KW-04", "Every one of the 12 tile edges crossed both ways", none.Count == 0, $"{_crossed.Count} crossings of {pairs.Count}; not crossed: {string.Join(" ", none)}");
-            Check("KW-05", "The ground is always there, nothing loads twice, nobody has to be rescued", _noGround == 0 && _double == 0 && kw.Rescues == 0, $"{_frames} frames: {_noGround} without ground, {_double} with a tile twice, {kw.Rescues} rescues; {s.LoadsCompleted} tile loads, last {s.LastLoadSeconds * 1000:F0} ms");
+            Check("KW-05", "The ground is always there, nothing loads twice, nobody has to be rescued", _noGround == 0 && _double == 0 && kw.Rescues == 0, $"{_frames} frames: {_noGround} without ground {string.Join(" ", _holes)}, {_double} with a tile twice, {kw.Rescues} rescues; {s.LoadsCompleted} tile loads, last {s.LastLoadSeconds * 1000:F0} ms");
 
             // ---- leaving and coming back: what is far is unloaded and its memory comes back
             var atm = AtmosphericVisibility.Active; atm.radiusFromTier = false; kw.GoTo(0); for (int i = 0; i < 30; i++) yield return null; long full = Profiler.GetTotalAllocatedMemoryLong(); int nAll = s.LoadedTiles.Count(); atm.radiusM = 30; w0 = EditorApplication.timeSinceStartup; while (EditorApplication.timeSinceStartup - w0 < 60 && s.tiles.Any(t => s.IsLoaded(t.scene) && t.DistanceTo(WorldStreamer.ToTrue(m.transform.position)) > s.unloadRadius + 1)) yield return null; for (int i = 0; i < 60; i++) yield return null;
@@ -179,7 +182,7 @@ namespace FPSKit.EditorTools
                     if (!full2) { wrong.Add($"{b.id} {b.design.title}: its full version never came"); continue; }
                     bool shut = b.closed || b.design.closed; if (shut) locked++; else shops++;
                     foreach (var d in full2.GetComponentsInChildren<InspectionDoor>(true)) { bool street = KesarBuildings.Street(b.design, d); if (shut && street) { d.Toggle(); if (d.IsOpen) wrong.Add($"{b.id}: {d.name} of a closed shop opens"); continue; } if (d.locked) { if (street) wrong.Add($"{b.id}: {d.name} is locked"); continue; } doors++; d.CloseNow(); d.Toggle(); for (int f = 0; f < 3; f++) d.SendMessage("Update"); if (!d.IsOpen) wrong.Add($"{b.id}: {d.name} does not open"); d.OpenNow(); }
-                    Physics.SyncTransforms(); if (shut) continue; var inside = b.transform.TransformPoint(e + new Vector3(0, 0, -1.3f)); bool ok = false; var path = new[] { inside }; int f2 = 0; for (; f2 < 160; f2++) { var v = inside - m.transform.position; v.y = 0; if (v.magnitude < 0.35f) { ok = true; break; } cc.Move(v.normalized * 3f / 60f); yield return null; }
+                    Physics.SyncTransforms(); if (shut) continue; var inside = b.transform.TransformPoint(e + new Vector3(0, 0, -1.3f)); bool ok = false; var path = new[] { inside }; int f2 = 0; for (; f2 < 160; f2++) { var v = inside - m.transform.position; v.y = 0; if (v.magnitude < 0.35f) { ok = true; break; } Step(cc, v.normalized * 3f / 60f); yield return null; }
                     if (ok) through++; else { var hit = Physics.CapsuleCast(m.transform.position + Vector3.up * 0.4f, m.transform.position + Vector3.up * 1.5f, 0.28f, Vector3.ProjectOnPlane(inside - m.transform.position, Vector3.up).normalized, out var h, 1.5f, ~(1 << m.gameObject.layer), QueryTriggerInteraction.Ignore); wrong.Add($"{b.id} {b.design.name}: cannot walk in, {(hit ? h.collider.transform.parent?.name + "/" + h.collider.name : "nothing in front")}"); }
                 }
             }
@@ -188,7 +191,7 @@ namespace FPSKit.EditorTools
             // ---- the edge: pushed at the four sides and the river, the player stays inside
             int escaped = 0; kw.GoTo(0); atm.radiusM = 200; for (int i = 0; i < 20; i++) yield return null; foreach (var dir in new[] { Vector3.left, Vector3.right, Vector3.back, Vector3.forward })
             {
-                foreach (float along in new[] { 0.12f, 0.5f, 0.88f }) { float ex = dir.x != 0 ? (dir.x > 0 ? kw.areaMax.x - 3 : kw.areaMin.x + 3) : Mathf.Lerp(kw.areaMin.x, kw.areaMax.x, along), ez = dir.z != 0 ? (dir.z > 0 ? kw.areaMax.y - 3 : kw.areaMin.y + 3) : Mathf.Lerp(kw.areaMin.y, kw.areaMax.y, along); var q = WorldStreamer.ToLocal(new Vector3(ex, 300, ez)); m.Teleport(q, 0); s.HoldHere(); w0 = EditorApplication.timeSinceStartup; do yield return null; while (s.Holding && EditorApplication.timeSinceStartup - w0 < 60); if (Physics.Raycast(new Vector3(q.x, 600, q.z), Vector3.down, out var h, 1200, ~(1 << m.gameObject.layer))) m.Teleport(h.point + Vector3.up * 0.1f, 0); for (int f = 0; f < 90; f++) { cc.Move(dir * 8f / 60f); yield return null; } var tr = WorldStreamer.ToTrue(m.transform.position); if (tr.x < kw.areaMin.x || tr.x > kw.areaMax.x || tr.z < kw.areaMin.y || tr.z > kw.areaMax.y) escaped++; }
+                foreach (float along in new[] { 0.12f, 0.5f, 0.88f }) { float ex = dir.x != 0 ? (dir.x > 0 ? kw.areaMax.x - 3 : kw.areaMin.x + 3) : Mathf.Lerp(kw.areaMin.x, kw.areaMax.x, along), ez = dir.z != 0 ? (dir.z > 0 ? kw.areaMax.y - 3 : kw.areaMin.y + 3) : Mathf.Lerp(kw.areaMin.y, kw.areaMax.y, along); var q = WorldStreamer.ToLocal(new Vector3(ex, 300, ez)); m.Teleport(q, 0); s.HoldHere(); w0 = EditorApplication.timeSinceStartup; do yield return null; while (s.Holding && EditorApplication.timeSinceStartup - w0 < 60); if (Physics.Raycast(new Vector3(q.x, 600, q.z), Vector3.down, out var h, 1200, ~(1 << m.gameObject.layer))) m.Teleport(h.point + Vector3.up * 0.1f, 0); for (int f = 0; f < 90; f++) { Step(cc, dir * 8f / 60f); yield return null; } var tr = WorldStreamer.ToTrue(m.transform.position); if (tr.x < kw.areaMin.x || tr.x > kw.areaMax.x || tr.z < kw.areaMin.y || tr.z > kw.areaMax.y) escaped++; }
             }
             Check("KW-08", "The area's edge holds at twelve places, sprinting into it", escaped == 0, $"{escaped} got out");
         }

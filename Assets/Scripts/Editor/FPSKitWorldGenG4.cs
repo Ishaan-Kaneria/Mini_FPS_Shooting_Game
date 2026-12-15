@@ -341,6 +341,7 @@ namespace FPSKit.EditorTools
         {
             var settings = Agent(); _doorsLeftOut = 0;
             var res = new Dictionary<string, (NavMeshData data, Bounds b)>();
+            var stands = new List<(string, NavMeshData, NavMeshDataInstance, Func<bool>)>();
             var deco = LayerMask.NameToLayer("Backdrop");
             int mask = ~0; if (deco >= 0) mask &= ~(1 << deco);
             foreach (var tn in tileNames)
@@ -357,12 +358,22 @@ namespace FPSKit.EditorTools
                 var data = NavMeshBuilder.BuildNavMeshData(settings, sources, b, Vector3.zero, Quaternion.identity);
                 data.name = tn + "_navmesh";
                 AssetDatabase.CreateAsset(data, $"{_navDir ?? OutRoot + "/navmesh"}/{tn}_navmesh.asset");
-                NavMesh.AddNavMeshData(data);
+                // seen once (2026-12-15, fifth rebuild in one process): a bake with every source that stood empty. Looked at straight away, made again, and said
+                bool Stands() { for (int i = 0; i < 16; i++) for (int j = 0; j < 16; j++) if (NavMesh.SamplePosition(new Vector3(b.min.x + 8 + i * 16, ground.center.y, b.min.z + 8 + j * 16), out var hit, 40f, NavMesh.AllAreas) && hit.position.x > b.min.x + 1 && hit.position.x < b.max.x - 1 && hit.position.z > b.min.z + 1 && hit.position.z < b.max.z - 1) return true; return false; }
+                var placed = NavMesh.AddNavMeshData(data);
+                for (int again = 1; again <= 3 && !Stands(); again++)
+                {
+                    Debug.LogWarning($"[WorldGenG4] {tn}: the navmesh stood empty (valid {placed.valid}, {sources.Count} sources); baked again, {again}"); NavMesh.RemoveNavMeshData(placed); string path = AssetDatabase.GetAssetPath(data); AssetDatabase.DeleteAsset(path);
+                    Physics.SyncTransforms(); data = NavMeshBuilder.BuildNavMeshData(settings, sources, b, Vector3.zero, Quaternion.identity); data.name = tn + "_navmesh"; AssetDatabase.CreateAsset(data, path); placed = NavMesh.AddNavMeshData(data);
+                }
+                stands.Add((tn, data, placed, Stands));
                 var holder = new GameObject(_navName); holder.transform.SetParent(tile, false);
                 var tnm = holder.AddComponent<WorldTileNavMesh>(); tnm.data = data; tnm.agentTypeID = settings.agentTypeID; tnm.bakedAt = holder.transform.position;
                 res[tn] = (data, b);
                 _rep.tiles.Add(new TileNav { tile = tn, bakeS = sw.Elapsed.TotalSeconds, sources = sources.Count });
             }
+            // a tile's navmesh has vanished after standing (the saved asset was whole): put back, and said
+            foreach (var (tn, data, placed, there) in stands) if (!there()) { NavMesh.RemoveNavMeshData(placed); var again = NavMesh.AddNavMeshData(data); Debug.LogWarning($"[WorldGenG4] {tn}: its navmesh was gone once the others were baked (asset {(data ? "there" : "gone")}, instance {placed.valid}); added again: {(there() ? "it stands" : "still gone")} ({again.valid})"); }
             var tri = NavMesh.CalculateTriangulation();
             foreach (var t in _rep.tiles)
             {

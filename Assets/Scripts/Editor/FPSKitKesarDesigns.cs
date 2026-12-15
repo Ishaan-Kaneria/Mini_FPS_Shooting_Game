@@ -80,6 +80,16 @@ namespace FPSKit.EditorTools
             o.RecalculateBounds(); return o;
         }
 
+        /// <summary>Buildings in a row share their side walls: each model's outer skin stands half a wall past its plot line, exactly on the plaster
+        /// inside the house next door, and the two flicker. That skin (at most 20 cm past the plot's sides or back) is drawn back to the plot line, in
+        /// Kesar's copies only; the approved model, its collision and the front are as they were.</summary>
+        static Mesh Trim(Mesh m, P.Contract c)
+        {
+            const float Most = 0.2f; float x0 = (float)-c.plotX1, x1 = (float)-c.plotX0, z0 = (float)-c.plotY1; var v = m.vertices;
+            for (int i = 0; i < v.Length; i++) { var p = v[i]; if (p.x < x0 && p.x > x0 - Most) p.x = x0; else if (p.x > x1 && p.x < x1 + Most) p.x = x1; if (p.z < z0 && p.z > z0 - Most) p.z = z0; v[i] = p; }
+            m.vertices = v; m.RecalculateBounds(); return m;
+        }
+
         /// <summary>Writes one type (or one set of removed roof parts) into <paramref name="folder"/>, keeping every asset's identity.</summary>
         internal static KesarMade MakeKesarDesign(P.Contracts cs, string design, string[] removed, string folder, bool? open = null)
         {
@@ -95,7 +105,7 @@ namespace FPSKit.EditorTools
 
             // ---- drawn: near and far (the stand-in's facades for every type, so a street looks of one piece)
             var f = Facade(orig, c, StandInNear, StandInFar, station, words.Length > 0 ? words : null); var near = Plain(f.near, "near"); var mats = new List<Material> { _mat }; if (f.label != null) (near, mats) = Lettering(near, f.label, dir);
-            near = Keep(near, dir + "/near.asset"); var far = Keep(Plain(f.far, "far"), dir + "/far.asset"); res.near = D.Tris(near); res.far = f.far.Tris; res.left = f.left; res.missed = f.missed;
+            near = Keep(Trim(near, c), dir + "/near.asset"); var far = Keep(Trim(Plain(f.far, "far"), c), dir + "/far.asset"); res.near = D.Tris(near); res.far = f.far.Tris; res.left = f.left; res.missed = f.missed;
 
             // ---- solid: everything that does not open, as one mesh; shut doors as another
             var go = UnityEngine.Object.Instantiate(orig); go.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
@@ -122,6 +132,8 @@ namespace FPSKit.EditorTools
                 int dropped = 0;
                 if (gone.Count > 0) foreach (var n in new[] { "LOD0_exterior", "LOD0_interior" })
                     { var t = o.transform.Find(n); if (!t) continue; var mf = t.GetComponent<MeshFilter>(); var cut = Without(mf.sharedMesh, gone, out int k); dropped += k; mf.sharedMesh = Keep(cut, $"{dir}/{n}.asset"); }
+                foreach (var n in new[] { "LOD0_exterior", "LOD0_interior" })
+                { var t = o.transform.Find(n); if (!t) continue; var mf = t.GetComponent<MeshFilter>(); var cut = UnityEngine.Object.Instantiate(mf.sharedMesh); cut.name = n; mf.sharedMesh = Keep(Trim(cut, c), $"{dir}/{n}.asset"); }
                 if (gone.Count > 0) res.notes.Add($"{string.Join(" and ", removed)} removed from the full version: {dropped} triangles");
                 foreach (var k in o.GetComponentsInChildren<Collider>(true)) if (!IsLeaf(k.transform, o.transform)) UnityEngine.Object.DestroyImmediate(k);
                 var gate = o.GetComponent<BuildingInteriorGate>(); if (gate) gate.interior = gate.interior.Where(r => r).ToArray();

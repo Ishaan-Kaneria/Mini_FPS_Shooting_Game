@@ -173,7 +173,7 @@ namespace FPSKit.EditorTools
             foreach (var t in tiles) roots[t].Find("navigation").SetSiblingIndex(6);
 
             // ---- what the main scene needs from the open tiles
-            var places = Places(byId); var edges = Edges(n, src, ax, az); Standing(all, roots);
+            var places = Places(byId, cs); var edges = Edges(n, src, ax, az); Standing(all, roots);
             foreach (var t in tiles) { EditorSceneManager.MarkSceneDirty(scenes[t]); if (!EditorSceneManager.SaveScene(scenes[t], TilePath(t))) Problem("could not save " + TilePath(t)); }
             NavMesh.RemoveAllNavMeshData();
             Main(map, src, tiles, cells, places, edges, ground, street, water, ax, az); AssetDatabase.SaveAssets();
@@ -211,7 +211,7 @@ namespace FPSKit.EditorTools
             public SignMesh(Vector3 at) { _at = at; _s = JsonUtility.FromJson<Sheet>(File.ReadAllText(Path.Combine(Root, "Assets/UI/Kesar/SignGlyphs.json"))); }
             public void Add(P.Placement p, string text)
             {
-                var parts = text.Split(new[] { " - " }, 2, StringSplitOptions.None); var right = new Vector3((float)p.axX, 0, (float)p.axZ); var face = new Vector3(-(float)p.ayX, 0, -(float)p.ayZ); if (Vector3.Dot(Vector3.Cross(Vector3.up, right), face) > 0) right = -right;   // read from the street
+                var parts = text.Split(new[] { " - " }, 2, StringSplitOptions.None); var right = new Vector3((float)p.axX, 0, (float)p.axZ); var face = new Vector3(-(float)p.ayX, 0, -(float)p.ayZ); if (Vector3.Dot(Vector3.Cross(Vector3.up, right), face) < 0) right = -right;   // read from the street: the letters' front is the street side
                 var c = new Vector3((float)p.signX, (float)p.signY + 1.55f, (float)p.signZ) + face * 0.04f; Line(parts[0], c + Vector3.up * (parts.Length > 1 ? 0.12f : 0), right, face, 0.24f, 1.36f); if (parts.Length > 1) Line(parts[1], c - Vector3.up * 0.17f, right, face, 0.16f, 1.2f);
             }
             void Line(string s, Vector3 mid, Vector3 right, Vector3 face, float em, float max)
@@ -229,22 +229,32 @@ namespace FPSKit.EditorTools
         static bool Top(double x, double z, out RaycastHit hit) { hit = default; float best = float.MinValue; foreach (var h in Physics.RaycastAll(new Vector3((float)x, 900, (float)z), Vector3.down, 1800)) if ((h.collider.name == "ground" || h.collider.name == "streets" || h.collider.name == "plinths") && h.point.y > best) { best = h.point.y; hit = h; } return best > float.MinValue; }
 
         /// <summary>Where the review keys take you; the first is the start (the family home's gate, looking at it).</summary>
-        static List<KesarWorld.Place> Places(Dictionary<string, Placed> byId)
+        static List<KesarWorld.Place> Places(Dictionary<string, Placed> byId, P.Contracts cs)
         {
             var l = new List<KesarWorld.Place>();
-            void Add(string name, string id, float back, float aside, bool along)
+            void Add(string name, string id, float back, float aside, bool along, bool sign = false)
             {
-                var p = byId[id].p; var e = p.entrances.Count > 0 ? p.entrances[0] : new P.Entrance { x = p.x, z = p.z }; var away = new Vector3((float)p.ayX, 0, (float)p.ayZ); var side = new Vector3((float)p.axX, 0, (float)p.axZ);
+                var p = byId[id].p; var e = p.entrances.Count > 0 ? p.entrances[0] : new P.Entrance { x = p.x, z = p.z }; var away = new Vector3((float)p.ayX, 0, (float)p.ayZ); var side = new Vector3((float)p.axX, 0, (float)p.axZ); if (sign) e = new P.Entrance { x = p.signX, z = p.signZ };   // in front of its sign
                 for (float b = back; b > 0.8f; b -= 0.5f)
                 {
                     var q = new Vector3((float)e.x, 0, (float)e.z) - away * b + side * aside; if (!Top(q.x, q.z, out var h)) continue; q.y = h.point.y; if (Physics.CheckCapsule(q + Vector3.up * 0.45f, q + Vector3.up * 1.5f, 0.34f)) continue;
-                    var look = along ? side : new Vector3((float)p.x, 0, (float)p.z) + away * 3f - new Vector3(q.x, 0, q.z); l.Add(new KesarWorld.Place { name = name, at = q, yaw = Mathf.Atan2(look.x, look.z) * Mathf.Rad2Deg }); return;
+                    var look = along ? side : sign ? new Vector3((float)p.signX, 0, (float)p.signZ) * 2 + new Vector3((float)p.x, 0, (float)p.z) - new Vector3(q.x, 0, q.z) * 3 : new Vector3((float)p.x, 0, (float)p.z) + away * 3f - new Vector3(q.x, 0, q.z); l.Add(new KesarWorld.Place { name = name, at = q, yaw = Mathf.Atan2(look.x, look.z) * Mathf.Rad2Deg }); return;
                 }
                 Problem("no free place to stand for " + name);
             }
-            Add("Family home", "SLT-000003", 4f, 0f, false); Add("Bazaar", "SLT-000002", 4.5f, 0f, true); Add("Old stepwell plot", "SLT-000004", 6f, 0f, false); Add("Police station", "SLT-000001", 9f, 0f, false);
-            KesarWorld.Place? In(string id, float deep) { var p = byId[id].p; var e = p.entrances[0]; var away = new Vector3((float)p.ayX, 0, (float)p.ayZ); for (float d = deep; d > 0.6f; d -= 0.3f) { var q = new Vector3((float)e.x, (float)p.baseY + 0.25f, (float)e.z) + away * d; if (!Physics.Raycast(q + Vector3.up * 0.8f, Vector3.down, out var h, 1.6f)) continue; q.y = h.point.y; if (!Physics.CheckCapsule(q + Vector3.up * 0.45f, q + Vector3.up * 1.5f, 0.32f)) return new KesarWorld.Place { name = id, at = q, yaw = Mathf.Atan2(away.x, away.z) * Mathf.Rad2Deg }; } Problem("no free place inside " + id); return null; }
-            InsideKirana = In("SLT-000002", 1.2f); InsideHome = In("SLT-000003", 3f); return l;
+            Add("Family home", "SLT-000003", 4f, 0f, false); Add("Bazaar", "SLT-000002", 4.5f, 0f, true); Add("Old stepwell plot", "SLT-000004", 4.5f, 0f, false, true); Add("Police station", "SLT-000001", 9f, 0f, false);
+            // in a named room of the plan, on its floor, looking down its longer way
+            KesarWorld.Place? In(string id, string model, string room)
+            {
+                var p = byId[id].p; var r = B.RoomRect(model, room); if (r == null) { Problem($"no room {room} in {model}"); return null; } var turn = Quaternion.Euler(0, (float)p.yawDeg, 0); var o = new Vector3((float)p.x, (float)p.baseY, (float)p.z);
+                for (float d = 0.2f; d < 0.9f; d += 0.1f) foreach (float u in new[] { 0.5f, 0.35f, 0.65f, 0.2f, 0.8f })
+                    {
+                        var q = o + turn * new Vector3(-Mathf.Lerp(r[0], r[2], u), 1.6f, -Mathf.Lerp(r[1], r[3], d)); if (!Physics.Raycast(q, Vector3.down, out var h, 2f)) continue; q.y = h.point.y; if (Physics.CheckCapsule(q + Vector3.up * 0.45f, q + Vector3.up * 1.5f, 0.32f)) continue;
+                        var look = turn * new Vector3(-(Mathf.Lerp(r[0], r[2], 0.5f) - Mathf.Lerp(r[0], r[2], u)), 0, -(r[3] + 1.5f - Mathf.Lerp(r[1], r[3], d))); return new KesarWorld.Place { name = id, at = q, yaw = Mathf.Atan2(look.x, look.z) * Mathf.Rad2Deg };
+                    }
+                Problem($"no free place in {room} of {id}"); return null;
+            }
+            InsideKirana = In("SLT-000002", cs.ByDesign[byId["SLT-000002"].design].model, "shop"); InsideHome = In("SLT-000003", cs.ByDesign[byId["SLT-000003"].design].model, "h2_parsal"); return l;
         }
 
         /// <summary>No building floats or is buried: at every entrance the step from the walking surface to the building's own floor level is small.</summary>

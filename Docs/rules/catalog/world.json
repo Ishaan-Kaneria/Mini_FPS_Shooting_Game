@@ -202,7 +202,7 @@
   {
     "id": "WORLD-009",
     "title": "Atmospheric dust limits visibility",
-    "revision": 2,
+    "revision": 3,
     "approval": "proposed",
     "implementation": "none",
     "testing": "none",
@@ -213,7 +213,7 @@
     ],
     "source": "Ishaan 2026-12-14 (G3b decisions prompt, item 8)",
     "when": "The camera renders the open world, or an NPC, enemy or police unit decides whether it can see something.",
-    "rule": "Dust and haze fade the world out with distance, gradually and without hard edges. Haze also thickens with height: from a set height above the ground at its base, a large building fades gradually into the dust, so its whole top is not visible at once. Ordinary buildings past the visibility radius are not drawn; landmark and mountain silhouettes stay visible through the haze. The radius varies with weather, time of day and the device's quality tier. Nobody (NPC, enemy, police or player) sees further than the current visibility: sight checks use the same radius. Fog is only visual: the world, its state and its simulation continue beyond it.",
+    "rule": "Dust and haze fade the world out with distance, gradually and without hard edges. Haze also thickens with height: from a set height above the ground at its base, a large building fades gradually into the dust, so its whole top is not visible at once. Ordinary buildings past the visibility radius are not drawn; landmark and mountain silhouettes stay visible through the haze, and landmarks (Vara Spire, Kesar Qila) keep a faint outline above the height haze too. The radius varies with weather, time of day and the device's quality tier. Nobody (NPC, enemy, police or player) sees further than the current visibility: sight checks use the same radius. Fog is only visual: the world, its state and its simulation continue beyond it.",
     "parameters": {
       "visibility_radius_m": "156 (experimental)",
       "bands_m": "0-12 full detail, 12-40 clear, 40-80 light dust, 80-120 haze, 120-156 heavy dust",
@@ -225,13 +225,13 @@
       "Is the radius per quality tier (e.g. Low 120, Medium 156, High 250)?",
       "Does weather vary it (dust storms shorter, clear mornings longer)?",
       "Driving at speed: is the radius longer along main roads, or is short sight in a car accepted?",
-      "Do landmarks (Vara Spire 240 m, Kesar Qila) keep a faint outline above the height haze, or do their tops vanish too? Keeper recommends the faint outline.",
       "What does a player standing above the height haze start (roof, tower, hill) see?"
     ],
     "evidence": [],
     "changes": [
       "r1 2026-12-14 Ishaan 2026-12-14: record the atmospheric visibility concept as a proposed rule; prototype decides the numbers",
-      "r2 2026-12-15 Ishaan 2026-12-15: large buildings fade into fog from 20 m up, so the whole top is not shown at once; still proposed"
+      "r2 2026-12-15 Ishaan 2026-12-15: large buildings fade into fog from 20 m up, so the whole top is not shown at once; still proposed",
+      "r3 2026-12-15 Ishaan 2026-12-15: landmarks keep a faint outline above the height haze; still proposed"
     ]
   }
 ]

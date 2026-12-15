@@ -157,7 +157,7 @@ objects (merged meshes, instancing, time-sliced activation): `WORLD_ARCHITECTURE
 
 ## Next step
 
-His read of `G3B_REPORT.md` and the held items; G4 only on his go-ahead; the D Shop-House pilot (then his phone test).
+His review of Stop A (`FP1_STOP_A_REPORT.md`); then FP1.2 (nine streamed tiles) on his go-ahead, up to Stop A2.
 His play-test of the phone APK; the M1.5 lossy connection issue; the M1.25 pilot on his go-ahead (one heavy Unity
 job at a time).
 

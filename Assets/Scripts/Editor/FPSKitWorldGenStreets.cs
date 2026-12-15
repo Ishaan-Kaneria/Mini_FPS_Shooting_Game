@@ -1909,7 +1909,7 @@ namespace FPSKit.EditorTools
         /// <summary>Networks built so far in this process (a check reads it to see that runs share them).</summary>
         public static int Builds;
 
-        [UnityEditor.InitializeOnLoadMethod] static void ClearCaches() { lock (_lock) { _byContent.Clear(); _used.Clear(); Builds = 0; } }
+        [UnityEditor.InitializeOnLoadMethod] internal static void ClearCaches() { lock (_lock) { _byContent.Clear(); _used.Clear(); Builds = 0; } }
 
         /// <summary>The network for a run: built once per content (frozen street export, terrain data, slots); read-only after.</summary>
         public static Network For(WorldGen.Context ctx)

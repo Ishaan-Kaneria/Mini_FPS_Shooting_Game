@@ -642,6 +642,19 @@ namespace FPSKit.EditorTools
         /// of the types that stay unoptimised. Report Build/FP1/fp1-buildings-all.json.</summary>
         public static void VerifyFp1Buildings() => Exit(FPSKitFp1Buildings.Verify("all"));
 
+        /// <summary>The stand-ins' second pass (his Stop A decisions, 2026-12-15) and the same facades for the D variants' and the family
+        /// home's distance versions; full-detail models are not rebuilt. Report Build/FP1/fp1-buildings-standins.json.</summary>
+        public static void VerifyFp1StandIns() => Exit(FPSKitFp1Buildings.VerifyStandIns());
+
+        /// <summary>The Kesar scene (2026-12-15): the one command that makes all of it, again from scratch with -fpskitFresh.</summary>
+        public static void RebuildKesar() => Exit(FPSKitKesar.Rebuild(System.Environment.CommandLine.Contains("-fpskitFresh")));
+        public static void RebuildKesarFresh() => Exit(FPSKitKesar.Rebuild(true));
+        /// <summary>Rebuilds agree, his changes survive, a type can be swapped without touching a scene. Report Build/Kesar/kesar-data.txt.</summary>
+        public static void VerifyKesarData() => Exit(FPSKitKesarTest.VerifyData());
+        /// <summary>Plays the scene: the round walk, every tile edge, memory, every door, the area's edge. Report Build/Kesar/kesar-walk.txt.</summary>
+        public static void VerifyKesarWalk() => FPSKitKesarTest.VerifyWalk();
+        public static void BuildKesarLinux() => Exit(FPSKitKesar.BuildLinux(ReadArg("-fpskitOut") ?? "Build/Kesar/Linux"));
+
         /// <summary>G4 (2026-12-14): world collision, per-tile navmeshes and seam links, entrances, pedestrian routes, basic
         /// vegetation, roads on terrain. Run VerifyWorldGenG2, VerifyWorldGenG3a and VerifyWorldGenG3b first in the same job.</summary>
         public static void VerifyWorldGenG4() => Exit(FPSKitWorldGenG4.Verify());

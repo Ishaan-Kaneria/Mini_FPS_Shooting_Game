@@ -80,9 +80,9 @@ namespace FPSKit.EditorTools
         static bool Clear(Material m) => F(m, "_Surface") > 0.5f || m.renderQueue >= 3000;
 
         /// <summary>One texture array for every design in use: each distinct picture once (same bytes, same slice), slice 0 white.</summary>
-        static void Surfaces(P.Contracts cs)
+        static void Surfaces(P.Contracts cs, bool keep = false)
         {
-            AssetDatabase.DeleteAsset(Folder); Directory.CreateDirectory(Path.Combine(WorldGenMap.ProjectRoot, Folder)); AssetDatabase.Refresh();
+            if (!keep) AssetDatabase.DeleteAsset(Folder); Directory.CreateDirectory(Path.Combine(WorldGenMap.ProjectRoot, Folder)); AssetDatabase.Refresh();
             _surf = new Dictionary<string, Surf>(); var byHash = new Dictionary<string, Surf>(); var sheet = new List<Color32[]>();
             sheet.Add(Enumerable.Repeat(new Color32(255, 255, 255, 255), Slice * Slice).ToArray());
             var paths = cs.ByDesign.Values.Where(c => c.hasModel).Select(c => WorldBuildings.PrefabFor(cs, c.design))
@@ -100,6 +100,7 @@ namespace FPSKit.EditorTools
                 }
                 _surf[p] = s;
             }
+            if (keep) { _mat = AssetDatabase.LoadAssetAtPath<Material>(Folder + "/BuildingSurface.mat"); if (!_mat) throw new Exception("no BuildingSurface.mat: run VerifyFp1Buildings first"); return; }
             int rows = (sheet.Count + Columns - 1) / Columns;
             if (sheet.Count > 256) throw new Exception($"{sheet.Count} surfaces: more than the 256 layers every phone supports");
             var tex = new Texture2D(Slice * Columns, Slice * rows, TextureFormat.RGB24, false);
@@ -419,7 +420,7 @@ namespace FPSKit.EditorTools
                 var (m, a) = Build(kv.Value, $"leaf_{li++:D2}_{kv.Key.name}"); if (m.vertexCount == 0) continue; row.moverAfter += D.Tris(m); var r = Put(kv.Key.transform, "LEAF", m, a); lod0.Add(r);
                 var b = r.bounds; if (b.min.x > shell.min.x + 0.4f && b.max.x < shell.max.x - 0.4f && b.min.z > shell.min.z + 0.4f && b.max.z < shell.max.z - 0.4f && b.max.y < shell.max.y) { r.shadowCastingMode = ShadowCastingMode.Off; gated.Add(r); }
             }
-            var ch = Massing(orig, c, Math.Min(tg.lod1, StandInNear), tg.lod2, 60); row.lod1 = ch.near.Tris; row.lod2 = ch.far.Tris; row.standin = ch.block.Tris;
+            var fc = Facade(orig, c, Math.Min(tg.lod1, StandInNear), Math.Min(tg.lod2, StandInFar), false); var ch = (near: fc.near, far: fc.far, block: Massing(orig, c, 60, 60, 60).block); row.lod1 = ch.near.Tris; row.lod2 = ch.far.Tris; row.standin = ch.block.Tris;
             var far = new[] { Put(root, "LOD1", Plain(ch.near, "lod1"), new[] { _mat }), Put(root, "LOD2", Plain(ch.far, "lod2"), new[] { _mat }), Put(root, "LOD3_standin", Plain(ch.block, "standin"), new[] { _mat }) };
             foreach (var f in far) f.shadowCastingMode = ShadowCastingMode.Off;
             var lg = go.AddComponent<LODGroup>(); lg.SetLODs(new[] { new LOD(0.5f, lod0.ToArray()), new LOD(0.1f, new Renderer[] { far[0] }), new LOD(0.04f, new Renderer[] { far[1] }), new LOD(0.01f, new Renderer[] { far[2] }) });
@@ -511,7 +512,7 @@ namespace FPSKit.EditorTools
         {
             float cx = -(float)(c.plotX0 + c.plotX1) / 2, z1 = (float)-c.plotY0; var views = new List<(string n, Vector3 e, Vector3 f)>();
             void Look(string n, Vector3 e, Vector3 at) => views.Add((n, e, (at - e).normalized));
-            Look("street", new Vector3(cx, 1.65f, z1 + 9), new Vector3(cx, 3.6f, shell.center.z)); Look("front", new Vector3(cx + 1, 1.65f, z1 + 2.5f), new Vector3(cx, 1.5f, shell.center.z)); Look("corner", new Vector3(cx + 8, 1.65f, z1 + 7), new Vector3(cx, 3.5f, shell.center.z)); Look("roof", new Vector3(cx + 7, 13f, z1 + 6), shell.center + Vector3.up * shell.extents.y);
+            Look("street", new Vector3(cx, 1.65f, z1 + 9), new Vector3(cx, 3.6f, shell.center.z)); Look("pavement", new Vector3(cx + 0.3f * (float)c.width, 1.65f, z1 + 3f), new Vector3(cx - 0.12f * (float)c.width, 2.8f, Mathf.Min(z1, shell.max.z))); Look("front", new Vector3(cx + 1, 1.65f, z1 + 2.5f), new Vector3(cx, 1.5f, shell.center.z)); Look("corner", new Vector3(cx + 8, 1.65f, z1 + 7), new Vector3(cx, 3.5f, shell.center.z)); Look("roof", new Vector3(cx + 7, 13f, z1 + 6), shell.center + Vector3.up * shell.extents.y);
             var inside = stand.Where(s => shell.Contains(s + Vector3.up)).ToList();
             foreach (var f in inside.GroupBy(s => Mathf.RoundToInt(s.y / 3f)).OrderBy(g => g.Key).Take(4))
             {

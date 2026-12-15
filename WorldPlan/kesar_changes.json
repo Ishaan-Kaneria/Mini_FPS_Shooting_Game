@@ -1,0 +1,4 @@
+{
+    "_about": "Ishaan's own changes to single placements in Kesar, by permanent placement id. The scene builder applies them on every rebuild; the scenes themselves are never edited by hand. design: another approved type with the same plot and doors; tint: #RRGGBB over the building; closed: yes or no (street doors); sign: text on an empty plot's board. Empty = as the map has it.",
+    "changes": []
+}

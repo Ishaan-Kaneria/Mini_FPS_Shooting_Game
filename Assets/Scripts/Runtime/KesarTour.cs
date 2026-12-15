@@ -1,0 +1,48 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using UnityEngine;
+
+/// <summary>
+/// Checks of the built Kesar scene without anyone at the keyboard: started with <c>-kesarTour &lt;folder&gt;</c> it stands at each listed
+/// spot, waits until the ground and the buildings round it are there, takes a picture with its place and the draw calls and
+/// triangles of that view, and quits. Does nothing in a normal game.
+/// </summary>
+public sealed class KesarTour : MonoBehaviour
+{
+    [Serializable] public class Spot { public string name; [Tooltip("True world coordinates, feet.")] public Vector3 at; public float yaw, pitch; [Tooltip("Open the doors within this many metres first (0 = none).")] public float openDoors; }
+    public Spot[] spots = new Spot[0];
+    public KesarWorld world; public KesarPlayer player; public KesarReviewTools tools;
+
+    [Serializable] public class Seen { public string name, nearest; public int drawCalls, full, near, blocks; public long triangles; public float ms; }
+    [Serializable] public class Report { public string device, quality; public int width, height, rescues, errors; public List<Seen> spots = new List<Seen>(); public List<string> messages = new List<string>(); }
+
+    void Start()
+    {
+        var a = Environment.GetCommandLineArgs(); int i = Array.IndexOf(a, "-kesarTour"); if (i < 0 || i + 1 >= a.Length) { Destroy(this); return; }
+        StartCoroutine(Run(a[i + 1]));
+    }
+
+    IEnumerator Run(string dir)
+    {
+        Directory.CreateDirectory(dir); var rep = new Report { device = SystemInfo.graphicsDeviceName + " / " + SystemInfo.graphicsDeviceType, quality = QualityTiers.Current.ToString(), width = Screen.width, height = Screen.height };
+        Application.logMessageReceived += (m, s, t) => { if (t == LogType.Error || t == LogType.Exception || t == LogType.Assert) { rep.errors++; if (rep.messages.Count < 30) rep.messages.Add(m); } };
+        var motor = player.GetComponent<PlayerMotor>(); PlayerMotor.InputEnabled = false; Application.targetFrameRate = -1;
+        var ca = Environment.GetCommandLineArgs(); int ti = Array.IndexOf(ca, "-kesarTier"); if (ti >= 0 && ti + 1 < ca.Length) { GameSettings.QualityTier = int.Parse(ca[ti + 1]); yield return null; tools.haze.enabled = false; tools.haze.enabled = true; rep.quality = QualityTiers.Current.ToString(); }
+        foreach (var s in spots)
+        {
+            motor.Teleport(WorldStreamer.ToLocal(s.at) + Vector3.up * 0.05f, s.yaw); WorldStreamer.Instance.HoldHere(); float t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 60f && (WorldStreamer.Instance.Holding || !Ready(s.at))) yield return null;
+            for (int f = 0; f < 25; f++) yield return null;
+            if (s.openDoors > 0) foreach (var d in FindObjectsByType<InspectionDoor>(FindObjectsSortMode.None)) if (!d.locked && d.kind != InspectionDoor.Kind.Seat && !d.name.Contains("_cab_") && (d.transform.position - motor.transform.position).magnitude < s.openDoors) d.OpenNow();
+            motor.cameraHolder.localRotation = Quaternion.Euler(s.pitch, 0, 0); for (int f = 0; f < 20; f++) { motor.cameraHolder.localRotation = Quaternion.Euler(s.pitch, 0, 0); yield return null; }
+            var shot = tools ? tools.Picture(Path.GetFileNameWithoutExtension(s.name)) : null; float m0 = Time.realtimeSinceStartup; for (int f = 0; f < 5; f++) yield return null;
+            var b = KesarBuildings.Instance; rep.spots.Add(new Seen { name = s.name, nearest = shot?.nearestId, drawCalls = tools ? tools.DrawCalls : -1, triangles = tools ? tools.Triangles : -1, full = b.FullShown, near = b.NearShown, blocks = b.BlocksShown, ms = (Time.realtimeSinceStartup - m0) * 200f });
+            var from = Path.Combine(KesarWorld.SaveFolder, "pictures"); foreach (var e in new[] { ".png", ".json" }) { var f = Path.Combine(from, s.name + e); for (int w = 0; w < 60 && !File.Exists(f); w++) yield return null; if (File.Exists(f)) File.Copy(f, Path.Combine(dir, s.name + e), true); }
+        }
+        rep.rescues = world.Rescues; File.WriteAllText(Path.Combine(dir, "tour.json"), JsonUtility.ToJson(rep, true)); Debug.Log($"[Kesar] tour done: {rep.spots.Count} spots, {rep.errors} errors"); Application.Quit();
+    }
+
+    static bool Ready(Vector3 at) { var s = WorldStreamer.Instance; foreach (var t in s.tiles) if (t.DistanceTo(at) <= s.loadRadius && !s.IsLoaded(t.scene)) return false; return true; }
+}

@@ -1,5 +1,12 @@
 # Development status
 
+**In progress (2026-12-15, night): the permanent Kesar scene (FP1.2 + FP1.3), not playable yet.** The code is written and compiles; on the
+Studio the nine tiles are assembled (1,197 of 1,197 entrances and 68 of 68 seam links reachable; G2, G3a, G3b and G4 pass) but the
+main scene has not been saved yet. Two fixes are in the code and untested: edge meshes kept before the main scene opens, and the G4-02 collider
+count per building; also untested: the stand-in fixes after job 20261215-090021 (police sign post and entrance, ridged tile roofs, slatted
+canopies, yard wall tops). Next: `FPSKitBatch.RebuildKesar`, `VerifyFp1StandIns`, then `VerifyKesarData`, `VerifyKesarWalk`,
+`BuildKesarLinux`, `sh:Tools/Cloud/remote/kesar-tour.sh`, Save v2 and world-flow checks, pictures, report.
+
 Updated 2026-12-15 (FP1.0 and FP1.1 done, stopped at Stop A). Keep under about 60 lines; history goes in git and `DECISIONS.md`.
 
 ## Current milestone

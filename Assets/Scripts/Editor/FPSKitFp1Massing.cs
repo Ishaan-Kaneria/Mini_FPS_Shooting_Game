@@ -173,24 +173,6 @@ namespace FPSKit.EditorTools
             var res = (Make(near, near / 2, Extras(60, near / 5), true), Make(far, far / 2, Extras(16, far / 3), true), Make(block, block, new D.VC(), false)); UnityEngine.Object.DestroyImmediate(solid); UnityEngine.Object.DestroyImmediate(go); return res;
         }
 
-        const int StandInNear = 700, StandInFar = 160;
-
-        /// <summary>The stand-in of a design that is not optimised (FP1: doors shut, the approved model untouched).</summary>
-        static void StandIn(P.Contracts cs, P.Contract c)
-        {
-            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single); string path = WorldBuildings.PrefabFor(cs, c.design), full = Path.Combine(WorldGenMap.ProjectRoot, path), before = WorldGen.Sha(File.ReadAllBytes(full)), id = c.design.Replace("design.", ""), dir = $"{Folder}/{id.Replace('.', '_')}_standin"; Directory.CreateDirectory(Path.Combine(WorldGenMap.ProjectRoot, dir));
-            var orig = AssetDatabase.LoadAssetAtPath<GameObject>(path); var (a, b, _) = Massing(orig, c, StandInNear, StandInFar, 60); var root = new GameObject(c.design + " (stand-in)");
-            Renderer Put(string n, D.VC vc) { var m = Plain(vc, n); AssetDatabase.CreateAsset(m, $"{dir}/{n}.asset"); var g = new GameObject(n); g.transform.SetParent(root.transform, false); g.AddComponent<MeshFilter>().sharedMesh = m; var r = g.AddComponent<MeshRenderer>(); r.sharedMaterial = _mat; return r; }
-            var r1 = Put("near", a); var r2 = Put("far", b); r2.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; var lg = root.AddComponent<LODGroup>(); lg.SetLODs(new[] { new LOD(0.1f, new[] { r1 }), new LOD(0.01f, new[] { r2 }) }); lg.fadeMode = LODFadeMode.CrossFade; lg.animateCrossFading = true; lg.RecalculateBounds();
-            var ld = root.AddComponent<BuildingLodDistances>(); ld.lod0M = 60f; ld.lod1M = 400f; PrefabUtility.SaveAsPrefabAsset(root, dir + ".prefab"); UnityEngine.Object.DestroyImmediate(root); AssetDatabase.SaveAssets();
-            var row = new Row { design = c.design, prefab = dir + ".prefab", lod1 = a.Tris, lod2 = b.Tris, drawsAfter = 1, streetAfter = 1, insideAfter = 0, materialsAfter = 1, standInOnly = true };
-            var tmp = UnityEngine.Object.Instantiate(orig); var rs = tmp.GetComponentsInChildren<MeshRenderer>(true).Where(r => r.GetComponent<MeshFilter>()?.sharedMesh).ToList(); row.renderersBefore = rs.Count; row.drawsBefore = rs.Sum(r => r.GetComponent<MeshFilter>().sharedMesh.subMeshCount); row.extBefore = rs.Sum(r => D.Tris(r.GetComponent<MeshFilter>().sharedMesh));
-            var objs = rs.Select(r => Read(r, Matrix4x4.identity)).ToList(); var shell = D.Shell(tmp); UnityEngine.Object.DestroyImmediate(tmp); _r.rows.Add(row);
-            float top = objs.SelectMany(o => o.pieces).SelectMany(p => p.v).Max(v => v.y), made = a.v.Max(v => v.y); var mv = objs.SelectMany(o => o.pieces).SelectMany(p => p.v).ToList(); float ax = Mathf.Min(mv.Min(v => v.x), (float)-c.plotX1) - 0.06f, bx = Mathf.Max(mv.Max(v => v.x), (float)-c.plotX0) + 0.06f, az = Mathf.Min(mv.Min(v => v.z), (float)-c.plotY1) - 0.06f, bz = Mathf.Max(mv.Max(v => v.z), (float)-c.plotY0) + 0.06f; bool fits = a.v.All(v => v.x > ax && v.x < bx && v.z > az && v.z < bz);
-            Check("FB-08 " + id, $"Stand-in: at most {StandInNear} triangles near and {StandInFar} far, one draw, no wider than its plot and model, its height within 0.6 m of the model's; approved asset untouched", a.Tris <= StandInNear && b.Tris <= StandInFar && fits && Mathf.Abs(top - made) < 0.6f && WorldGen.Sha(File.ReadAllBytes(full)) == before, $"{row.drawsBefore} draws, {row.extBefore} triangles -> 1 draw, {a.Tris} near / {b.Tris} far; height {top:F2} -> {made:F2} m; within {fits}");
-            Pictures(id, objs, AsObjs(a), new List<Vector3>(), shell, c, row);
-        }
-
         static Dictionary<Color32, Material> _paint = new Dictionary<Color32, Material>();
         static List<Obj> AsObjs(D.VC vc)
         {

@@ -56,9 +56,15 @@ public sealed class AtmosphericVisibility : MonoBehaviour
     [Tooltip("Haze on (off = culling only, for the cost comparison).")] public bool hazeOn = true;
     [Tooltip("Cull ordinary buildings and trees beyond the radius (off = haze only, for the comparison).")] public bool cullOn = true;
 
+    [Header("Height haze (large buildings fade into the dust above their own base)")]
+    [Tooltip("The ground's height over the area (one channel, metres). None = no height haze.")] public Texture2D groundHeights;
+    [Tooltip("The map's south-west corner in true world x and z, then its size in metres.")] public Vector4 groundRect;
+    [Tooltip("Vara Spire and Kesar Qila keep a faint outline above the haze.")] public bool landmarkOutline = true;
+
     [Header("Parts")]
     [Tooltip("The full-screen haze material (Hidden/FPSKit/RadialAtmosphere).")] public Material hazeMaterial;
     [Tooltip("Landmark and mountain silhouettes (drawn after the haze, tinted by the preset).")] public Renderer[] silhouettes = new Renderer[0];
+    [Tooltip("Those of them that are tall landmarks: hidden when the outline is off.")] public Renderer[] tallLandmarks = new Renderer[0];
 
     /// <summary>The sight limit everyone shares (players, NPCs, enemies, police): host-authoritative in co-op, the same on
     /// every device whatever its graphics; physical line of sight is still needed inside it, and hearing is separate.
@@ -93,7 +99,7 @@ public sealed class AtmosphericVisibility : MonoBehaviour
     void OnEnable()
     {
         if (presets.Count == 0) presets = DefaultPresets();
-        if (radiusFromTier) radiusM = WorldSettings.VisibilityRadiusM(QualityTiers.Current);
+        if (radiusFromTier) { radiusM = WorldSettings.VisibilityRadiusM(QualityTiers.Current); landmarkOutline = WorldSettings.LandmarkOutline; }
         Active = this;
         _pass ??= new HazePass();
         RenderPipelineManager.beginCameraRendering += Enqueue;
@@ -123,7 +129,7 @@ public sealed class AtmosphericVisibility : MonoBehaviour
             var c = hazeOn ? Color.Lerp(p.haze, baseCol, p.silhouette) : baseCol; c.a = 1;
             Mpb.SetColor("_BaseColor", c);
             s.SetPropertyBlock(Mpb);
-            s.enabled = !hazeOn || p.silhouette > 0.02f;
+            s.enabled = !hazeOn || (p.silhouette > 0.02f && (landmarkOutline || System.Array.IndexOf(tallLandmarks, s) < 0));
         }
         Motes(p);
     }
@@ -160,6 +166,9 @@ public sealed class AtmosphericVisibility : MonoBehaviour
         hazeMaterial.SetVector("_Bands", new Vector4(bandsAt156.x * k, bandsAt156.y * k, bandsAt156.z * k, r));
         hazeMaterial.SetVector("_Levels", new Vector4(p.lightDust, p.haze120, p.curve, p.skyHaze));
         hazeMaterial.SetVector("_Ground", new Vector4(p.groundDust, 6f, cam.transform.position.y, 0));
+        var origin = WorldStreamer.Instance ? WorldStreamer.Instance.Origin : Vector3.zero;
+        hazeMaterial.SetVector("_HeightHaze", groundHeights ? new Vector4(WorldSettings.HeightHazeStartM, WorldSettings.HeightHazeFullM, 1f, 0f) : Vector4.zero);
+        if (groundHeights) { hazeMaterial.SetTexture("_GroundHeights", groundHeights); hazeMaterial.SetVector("_GroundRect", new Vector4(groundRect.x - origin.x, groundRect.y - origin.z, 1f / Mathf.Max(1f, groundRect.z), 1f / Mathf.Max(1f, groundRect.w))); }
         _pass.Material = hazeMaterial;
         _pass.ConfigureInput(ScriptableRenderPassInput.Depth);
         data.scriptableRenderer.EnqueuePass(_pass);

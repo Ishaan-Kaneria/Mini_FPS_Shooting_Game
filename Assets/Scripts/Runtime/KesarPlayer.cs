@@ -1,0 +1,137 @@
+using System.IO;
+using TMPro;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.UI;
+using UnityEngine.UI;
+
+/// <summary>
+/// What the player can do in Kesar for now, beside walking (<see cref="PlayerMotor"/>): open and close doors, pause, quit. Works with
+/// a touchpad alone: the pointer looks, Shift by itself runs forward, a double tap on W keeps walking, and the arrow keys look
+/// too. No weapons, people or money yet. Look speed is kept in the Kesar save folder, not in the game's settings.
+/// </summary>
+[RequireComponent(typeof(PlayerMotor))]
+[DefaultExecutionOrder(20)]
+public sealed class KesarPlayer : MonoBehaviour
+{
+    public Camera eye;
+    [Tooltip("Arm's length for a door, metres from the eye.")] public float doorReach = 2.2f;
+    [Tooltip("For a wide gate or a shutter.")] public float gateReach = 2.8f;
+
+    [System.Serializable] class Kept { public float look = 1f; }
+
+    PlayerMotor _motor; float _look = 1f, _baseLook, _lastForward = -9f; bool _paused;
+    Canvas _canvas; RectTransform _menu, _promptPlate, _dot; TextMeshProUGUI _prompt, _toast; float _toastUntil;
+    readonly RaycastHit[] _hits = new RaycastHit[24];
+    static string File_ => Path.Combine(KesarWorld.SaveFolder, "kesar_settings.json");
+
+    public bool Paused => _paused;
+    public string PromptText { get; private set; } = "";
+
+    void Awake()
+    {
+        _motor = GetComponent<PlayerMotor>(); _baseLook = _motor.sensitivity;
+        // its own copy of the keys: the arrows look (W A S D walk), so the keyboard alone can do both
+        var c = Instantiate(_motor.controls ? _motor.controls : ControlSettings.CreateDefault());
+        c.moveForward = c.moveBack = c.moveLeft = c.moveRight = KeyCode.None;
+        c.lookLeft = KeyCode.LeftArrow; c.lookRight = KeyCode.RightArrow; c.lookUp = KeyCode.UpArrow; c.lookDown = KeyCode.DownArrow;
+        c.sprintDrivesForward = true; c.sprintByDoubleTap = false; _motor.controls = c;
+        _motor.keyboardYawSpeed = 110f; _motor.keyboardPitchSpeed = 70f;
+    }
+
+    void Start()
+    {
+        try { if (File.Exists(File_)) _look = Mathf.Clamp(JsonUtility.FromJson<Kept>(File.ReadAllText(File_)).look, 0.2f, 4f); } catch { _look = 1f; }
+        _motor.sensitivity = _baseLook * _look;
+        BuildScreen(); Toast("W A S D walk    Shift run    E doors    Esc pause    F1 help", 8f);
+    }
+
+    void OnDestroy() { Time.timeScale = 1f; PlayerMotor.InputEnabled = true; }
+
+    void Update()
+    {
+        if (GameInput.KeyPressed(KeyCode.Escape) || GameInput.PadPressed(GameAction.Pause)) Pause(!_paused);
+        if (_toast) _toast.gameObject.SetActive(Time.unscaledTime < _toastUntil && !_paused);
+        if (_paused) { PromptText = ""; _promptPlate.gameObject.SetActive(false); return; }
+
+        if (GameInput.KeyPressed(KeyCode.W)) { bool twice = Time.unscaledTime - _lastForward < 0.35f; _lastForward = Time.unscaledTime; _motor.AutoForward = twice && !_motor.AutoForward; }
+        if (GameInput.KeyPressed(KeyCode.S)) _motor.AutoForward = false;
+
+        var door = Aimed(); PromptText = "";
+        if (door)
+        {
+            var k = InputPrompts.For(GameAction.Interact);
+            PromptText = door.locked ? door.Prompt : $"[{(string.IsNullOrEmpty(k) ? "E" : k)}]  {door.Prompt}";
+            if (GameInput.Pressed(GameAction.Interact) && !door.locked) Use(door);
+        }
+        if (_promptPlate) { _promptPlate.gameObject.SetActive(PromptText.Length > 0); if (PromptText.Length > 0) _prompt.text = PromptText; }
+    }
+
+    public void Use(InspectionDoor door) { door.Toggle(); if (KesarBuildings.Instance) KesarBuildings.Instance.Remember(door); }
+
+    /// <summary>The door, gate, shutter or cupboard in view and in reach; the first solid thing in the way blocks it.</summary>
+    public InspectionDoor Aimed()
+    {
+        if (!eye) return null;
+        int n = Physics.RaycastNonAlloc(new Ray(eye.transform.position, eye.transform.forward), _hits, gateReach, ~0, QueryTriggerInteraction.Ignore);
+        float best = float.MaxValue; Collider c = null;
+        for (int i = 0; i < n; i++) { var h = _hits[i]; if (h.distance >= best || h.collider.transform.IsChildOf(transform)) continue; best = h.distance; c = h.collider; }
+        var d = c ? c.GetComponentInParent<InspectionDoor>() : null; if (!d) return null;
+        bool wide = d.kind == InspectionDoor.Kind.Roll || d.kind == InspectionDoor.Kind.Slide || c.bounds.size.x > 1.8f || c.bounds.size.z > 1.8f;
+        return best <= (wide ? gateReach : doorReach) ? d : null;
+    }
+
+    public void Pause(bool on)
+    {
+        _paused = on; PlayerMotor.InputEnabled = !on; Time.timeScale = on ? 0f : 1f; _motor.AutoForward = false;
+        _motor.SetCursorLocked(!on); if (_menu) _menu.gameObject.SetActive(on);
+        if (!on) try { File.WriteAllText(File_, JsonUtility.ToJson(new Kept { look = _look })); } catch (IOException e) { Debug.LogWarning("[Kesar] look speed not kept: " + e.Message); }
+    }
+
+    public void Quit()
+    {
+        Pause(false);
+#if UNITY_EDITOR
+        UnityEditor.EditorApplication.isPlaying = false;
+#else
+        Application.Quit();
+#endif
+    }
+
+    public void Toast(string s, float seconds = 2.5f) { if (!_toast) return; _toast.text = s; _toastUntil = Time.unscaledTime + seconds; }
+    public bool ScreenShown { get => _canvas && _canvas.enabled; set { if (_canvas) _canvas.enabled = value; } }
+
+    void BuildScreen()
+    {
+        if (!FindAnyObjectByType<EventSystem>()) new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule)).transform.SetParent(transform.parent, false);
+        var go = new GameObject("Kesar screen", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+        _canvas = go.GetComponent<Canvas>(); _canvas.renderMode = RenderMode.ScreenSpaceOverlay; _canvas.sortingOrder = 40;
+        var sc = go.GetComponent<CanvasScaler>(); sc.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; sc.referenceResolution = new Vector2(1920, 1080); sc.matchWidthOrHeight = 0.5f;
+        var root = (RectTransform)go.transform;
+
+        var dot = UIKit.Panel(root, "Dot", UIKit.PanelTone.Raised); _dot = dot.rectTransform; dot.color = new Color(1, 1, 1, 0.75f);
+        UIKit.Anchor(_dot, 0.5f, 0.5f, 0.5f, 0.5f); _dot.sizeDelta = new Vector2(6, 6);
+
+        var pp = UIKit.Panel(root, "Prompt", UIKit.PanelTone.Hud); _promptPlate = pp.rectTransform;
+        UIKit.Anchor(_promptPlate, 0.5f, 0.42f, 0.5f, 0.42f); pp.color = new Color(0.06f, 0.06f, 0.07f, 0.82f);
+        UIKit.Row(pp, 0f, new RectOffset(18, 18, 8, 8), TextAnchor.MiddleCenter);
+        var fit = pp.gameObject.AddComponent<ContentSizeFitter>(); fit.horizontalFit = fit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+        _prompt = UIKit.Text(_promptPlate, "Text", "", UIKit.TextRole.Body, null, true); _prompt.color = Color.white; _prompt.textWrappingMode = TextWrappingModes.NoWrap;
+        _promptPlate.gameObject.SetActive(false);
+
+        _toast = UIKit.Text(root, "Toast", "", UIKit.TextRole.Body, null, true);
+        UIKit.Anchor(_toast.rectTransform, 0.5f, 0.12f, 0.5f, 0.12f); _toast.alignment = TextAlignmentOptions.Center; _toast.rectTransform.sizeDelta = new Vector2(1500, 40);
+
+        var m = UIKit.Panel(root, "Pause", UIKit.PanelTone.Panel); _menu = m.rectTransform;
+        UIKit.Anchor(_menu, 0.5f, 0.5f, 0.5f, 0.5f); _menu.sizeDelta = new Vector2(520, 400);
+        var col = UIKit.Column(m, 18f, new RectOffset(40, 40, 34, 34)); col.childControlHeight = true; col.childForceExpandHeight = false;
+        UIKit.Text(_menu, "Title", "Paused", UIKit.TextRole.Heading);
+        UIKit.Button(_menu, "Resume", "Back to Kesar", FlatButton.Variant.Primary).onClick.AddListener(() => Pause(false));
+        UIKit.Text(_menu, "LookLabel", "Look speed", UIKit.TextRole.Caption);
+        var row = UIKit.Rect(_menu, "Look"); UIKit.Size(row, height: 44f);
+        var slider = UIKit.Slider(row, "LookSpeed", 0.2f, 4f, out var value); slider.value = _look; value.text = _look.ToString("0.0");
+        slider.onValueChanged.AddListener(v => { _look = v; _motor.sensitivity = _baseLook * v; value.text = v.ToString("0.0"); });
+        UIKit.Button(_menu, "Quit", "Quit").onClick.AddListener(Quit);
+        _menu.gameObject.SetActive(false);
+    }
+}

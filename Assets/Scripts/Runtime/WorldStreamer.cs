@@ -36,6 +36,9 @@ public class WorldStreamer : MonoBehaviour
         [Tooltip("The tile's scene, by name. It must be in Build Settings.")]
         public string scene = "";
 
+        [Tooltip("The scene's asset path. Only the editor uses it: pressing Play loads the tile by path, so generated tiles need no entry in the tracked Build Settings.")]
+        public string path = "";
+
         [Tooltip("The tile's square in true world coordinates: x and z of its south-west corner.")]
         public Vector2 min;
 
@@ -73,6 +76,9 @@ public class WorldStreamer : MonoBehaviour
 
     [Tooltip("Shifts are made in whole steps of this many metres, so terrains stay on whole-metre positions.")]
     public float originStep = 1f;
+
+    [Tooltip("The local origin at the start, in true coordinates. Scenes are authored in true coordinates; on Awake everything loaded moves back by this, so the player starts near zero.")]
+    public Vector3 startOrigin;
 
     /// <summary>The true position of the local origin. True = local + Origin.</summary>
     public Vector3 Origin { get; private set; }
@@ -135,8 +141,41 @@ public class WorldStreamer : MonoBehaviour
     {
         if (Instance != null && Instance != this) { Destroy(this); return; }
         Instance = this;
-        Origin = Vector3.zero;
+        Origin = startOrigin;
+        if (startOrigin != Vector3.zero)
+        {
+            // Before anything else wakes (this runs first): the whole scene, and any tile already open in the editor.
+            for (int i = 0; i < SceneManager.sceneCount; i++)
+            {
+                var scene = SceneManager.GetSceneAt(i);
+                if (!scene.isLoaded && scene != gameObject.scene) continue;
+                foreach (var root in scene.GetRootGameObjects()) root.transform.position -= startOrigin;
+            }
+            Physics.SyncTransforms();
+        }
         SceneManager.sceneLoaded += OnSceneLoaded;
+    }
+
+    /// <summary>Tiles opened in the editor beside the main scene are already here when Play starts: they are taken over as
+    /// loaded tiles, not loaded a second time.</summary>
+    void Start()
+    {
+        for (int i = 0; i < SceneManager.sceneCount; i++)
+        {
+            var scene = SceneManager.GetSceneAt(i);
+            if (!scene.isLoaded || !IsTile(scene.name) || _loaded.ContainsKey(scene.name)) continue;
+            _loaded[scene.name] = scene;
+            Reseat(scene);
+            TileChanged?.Invoke(scene.name, true);
+        }
+        ConnectTerrains();
+    }
+
+    /// <summary>Puts a tile's navmesh back at the tile's present place (baked data does not follow its object).</summary>
+    static void Reseat(Scene scene)
+    {
+        foreach (var root in scene.GetRootGameObjects())
+            foreach (var nav in root.GetComponentsInChildren<WorldTileNavMesh>()) nav.Reseat();
     }
 
     void OnDestroy()
@@ -221,7 +260,16 @@ public class WorldStreamer : MonoBehaviour
         }
         if (best != null)
         {
-            if (!Application.CanStreamedLevelBeLoaded(best.scene))
+            bool listed = Application.CanStreamedLevelBeLoaded(best.scene);
+#if UNITY_EDITOR
+            if (!listed && !string.IsNullOrEmpty(best.path))
+            {
+                _op = UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(best.path, new LoadSceneParameters(LoadSceneMode.Additive));
+                _opStartedAt = Time.realtimeSinceStartup; _opScene = best.scene; _opLoading = true; _busy.Add(best.scene);
+                return;
+            }
+#endif
+            if (!listed)
             {
                 Debug.LogError($"[WorldStreamer] {best.scene} is not in Build Settings; the tile cannot load.", this);
                 _busy.Add(best.scene);   // asked once, not every frame
@@ -273,6 +321,7 @@ public class WorldStreamer : MonoBehaviour
 
         if (Origin != Vector3.zero)
             foreach (var root in scene.GetRootGameObjects()) root.transform.position -= Origin;
+        Reseat(scene);
 
         _loaded[scene.name] = scene;
         LastLoadSeconds = Time.realtimeSinceStartup - _opStartedAt;
@@ -324,6 +373,8 @@ public class WorldStreamer : MonoBehaviour
         // The navmesh comes off first and goes back on at its moved surface, then every agent is put back on it.
         var surfaces = FindObjectsByType<NavMeshSurface>(FindObjectsSortMode.None);
         foreach (var s in surfaces) s.RemoveData();
+        var tileNavs = FindObjectsByType<WorldTileNavMesh>(FindObjectsSortMode.None);
+        foreach (var t in tileNavs) t.Remove();
 
         for (int i = 0; i < SceneManager.sceneCount; i++)
         {
@@ -334,6 +385,7 @@ public class WorldStreamer : MonoBehaviour
         // Objects kept across scenes (the network host, the director) sit in DontDestroyOnLoad: nothing there is placed in the world.
 
         foreach (var s in surfaces) s.AddData();
+        foreach (var t in tileNavs) if (t.isActiveAndEnabled) t.Add();
         Physics.SyncTransforms();
 
         foreach (var agent in FindObjectsByType<NavMeshAgent>(FindObjectsSortMode.None))

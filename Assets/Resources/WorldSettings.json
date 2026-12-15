@@ -15,7 +15,24 @@
   "height_haze": {
     "_about": "Ishaan 2026-12-15 (WORLD-009, still proposed): a large building fades gradually into the dust from start_m above the ground at its own base (never sea level). landmark_outline keeps a faint outline of Vara Spire and Kesar Qila above it, on or off to compare. Built in FP1.3; nothing draws it yet.",
     "start_m": 20,
+    "full_m": 60,
     "landmark_outline": true,
+    "status": "provisional"
+  },
+  "kesar": {
+    "_about": "The Kesar scene (Ishaan 2026-12-15). unoptimised_on_pc: one building as it was modelled, on PC only, off until he decides. full_*: buildings in full detail at once per quality tier, within full_within_m. near_within_m: nearer than this a building is its own object, beyond it is part of a joined far_block_m block. sign_within_m: plot signs are drawn this close. pc_*: for his laptop's integrated graphics.",
+    "unoptimised_on_pc": false,
+    "full_low": 1,
+    "full_medium": 3,
+    "full_high": 6,
+    "full_within_m": 12,
+    "near_within_m": 60,
+    "far_block_m": 64,
+    "sign_within_m": 60,
+    "review_tools": true,
+    "pc_fps": 30,
+    "pc_width": 1600,
+    "pc_height": 900,
     "status": "provisional"
   }
 }

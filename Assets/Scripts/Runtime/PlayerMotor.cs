@@ -54,6 +54,12 @@ public class PlayerMotor : MonoBehaviour
     public bool invertY;
     public bool lockCursor = true;
 
+    [Tooltip("Look, walk, run, crouch and jump only: no gun, wounds, noise or whole body are added on waking (the Kesar scene until weapons come).")]
+    public bool walkOnly;
+
+    /// <summary>Keeps walking forward with no key held (tap-to-latch, for a touchpad: a held key stops the pointer).</summary>
+    [System.NonSerialized] public bool AutoForward;
+
     [Header("Gamepad Look")]
     [Tooltip("Degrees per second the right stick turns you at full push, before the " +
              "player's sensitivity. About half a turn a second is where console shooters " +
@@ -290,12 +296,15 @@ public class PlayerMotor : MonoBehaviour
 
         // The player's state told without a health bar, and their own noise for the
         // enemies to hear. Added here so every arena already built has them.
-        if (GetComponent<PlayerCondition>() == null) gameObject.AddComponent<PlayerCondition>();
         if (GetComponent<EyeCamera>() == null) gameObject.AddComponent<EyeCamera>();
-        if (GetComponent<GunPickup>() == null) gameObject.AddComponent<GunPickup>();
-        if (GetComponent<PlayerNoise>() == null) gameObject.AddComponent<PlayerNoise>();
-        // The player as a whole body under the camera, when the settings name one.
-        if (PlayerBody.Wanted && GetComponent<PlayerBody>() == null) gameObject.AddComponent<PlayerBody>();
+        if (!walkOnly)
+        {
+            if (GetComponent<PlayerCondition>() == null) gameObject.AddComponent<PlayerCondition>();
+            if (GetComponent<GunPickup>() == null) gameObject.AddComponent<GunPickup>();
+            if (GetComponent<PlayerNoise>() == null) gameObject.AddComponent<PlayerNoise>();
+            // The player as a whole body under the camera, when the settings name one.
+            if (PlayerBody.Wanted && GetComponent<PlayerBody>() == null) gameObject.AddComponent<PlayerBody>();
+        }
         if (controls == null) controls = ControlSettings.CreateDefault();
         // The player's own keys first, so the actions are bound to them and not to the asset's.
         KeyBindings.Apply(controls);
@@ -845,6 +854,7 @@ public class PlayerMotor : MonoBehaviour
         if (controls.MoveRightHeld) x += 1f;
         if (controls.MoveBackHeld) y -= 1f;
         if (controls.MoveForwardHeld) y += 1f;
+        if (AutoForward && y == 0f) y = 1f;
 
         Vector2 keyboard = new Vector2(x, y);
 

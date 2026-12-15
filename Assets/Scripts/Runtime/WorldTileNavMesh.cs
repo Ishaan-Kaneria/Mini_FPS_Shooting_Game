@@ -18,6 +18,9 @@ public sealed class WorldTileNavMesh : MonoBehaviour
     [Tooltip("Seam links this tile owns (east and north edges), in world space: start, end, width.")]
     public List<Link> links = new List<Link>();
 
+    [Tooltip("Where this object stood when the navmesh was baked. The data and the links are added moved by how far the object has moved since (a floating-origin shift, or a tile loaded after one).")]
+    public Vector3 bakedAt;
+
     [System.Serializable] public struct Link { public Vector3 a, b; public float width; }
 
     NavMeshDataInstance _inst;
@@ -35,15 +38,19 @@ public sealed class WorldTileNavMesh : MonoBehaviour
     public void Add()
     {
         if (data == null || _inst.valid) return;
-        _inst = NavMesh.AddNavMeshData(data);
+        Vector3 by = transform.position - bakedAt;
+        _inst = NavMesh.AddNavMeshData(data, by, Quaternion.identity);
         foreach (var l in links)
         {
-            var d = new NavMeshLinkData { startPosition = l.a, endPosition = l.b, width = l.width, bidirectional = true, costModifier = -1, area = 0, agentTypeID = agentTypeID };
+            var d = new NavMeshLinkData { startPosition = l.a + by, endPosition = l.b + by, width = l.width, bidirectional = true, costModifier = -1, area = 0, agentTypeID = agentTypeID };
             var li = NavMesh.AddLink(d);
             if (NavMesh.IsLinkValid(li)) _links.Add(li);
         }
         Loaded++;
     }
+
+    /// <summary>Takes the navmesh out and puts it back where the tile stands now.</summary>
+    public void Reseat() { if (!_inst.valid) return; Remove(); Add(); }
 
     public void Remove()
     {

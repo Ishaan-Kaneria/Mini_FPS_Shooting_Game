@@ -275,3 +275,6 @@ Tools/Cloud/sync-protection.off
 # G4 world collision, navmesh, vegetation (FPSKitWorldGenG4; regenerable)
 /Assets/FPSKit_Generated/WorldG4/
 /Assets/FPSKit_Generated/WorldG4.meta
+# The Kesar scene (FPSKitKesar; regenerable with one command, his changes are in WorldPlan/kesar_changes.json)
+/Assets/FPSKit_Generated/Kesar/
+/Assets/FPSKit_Generated/Kesar.meta

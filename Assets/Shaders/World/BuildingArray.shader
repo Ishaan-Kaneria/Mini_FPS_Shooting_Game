@@ -7,6 +7,7 @@ Shader "FPSKit/BuildingArray"
     Properties
     {
         [NoScaleOffset] _Surfaces ("Surface array", 2DArray) = "white" {}
+        _Tint ("This copy's colour (white = as designed)", Color) = (1, 1, 1, 1)
     }
     SubShader
     {
@@ -22,7 +23,7 @@ Shader "FPSKit/BuildingArray"
         #endif
         TEXTURE2D_ARRAY(_Surfaces); SAMPLER(sampler_Surfaces);
         CBUFFER_START(UnityPerMaterial)
-            float4 _Surfaces_TexelSize;
+            float4 _Surfaces_TexelSize; half4 _Tint;
         CBUFFER_END
 
         struct A { float4 positionOS : POSITION; float3 normalOS : NORMAL; float4 uv : TEXCOORD0; half4 color : COLOR; UNITY_VERTEX_INPUT_INSTANCE_ID };
@@ -76,7 +77,7 @@ Shader "FPSKit/BuildingArray"
                 UNITY_SETUP_INSTANCE_ID(i); UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
                 Fade(i.positionCS);
                 SurfaceData s = (SurfaceData)0;
-                s.albedo = SAMPLE_TEXTURE2D_ARRAY(_Surfaces, sampler_Surfaces, i.uv.xy, round(i.uv.z)).rgb * i.color.rgb;
+                s.albedo = SAMPLE_TEXTURE2D_ARRAY(_Surfaces, sampler_Surfaces, i.uv.xy, round(i.uv.z)).rgb * i.color.rgb * _Tint.rgb;
                 s.metallic = i.color.a; s.smoothness = i.uv.w; s.occlusion = 1; s.alpha = 1; s.normalTS = half3(0, 0, 1);
                 InputData d = (InputData)0;
                 d.positionWS = i.positionWS; d.positionCS = i.positionCS;

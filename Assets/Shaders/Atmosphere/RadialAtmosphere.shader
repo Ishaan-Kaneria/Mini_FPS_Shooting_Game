@@ -24,6 +24,10 @@ Shader "Hidden/FPSKit/RadialAtmosphere"
             float4 _Levels;         // haze at b2, at b3, curve exponent, sky haze at the horizon
             float4 _Ground;         // x: height fog strength, y: height fog falloff (m), z: eye height, w: unused
 
+            float4 _HeightHaze;     // x: starts this far above the ground at the base, y: complete there, z: 1 = on
+            float4 _GroundRect;     // xy: the height map's corner in world x, z; zw: 1 / its size
+            TEXTURE2D(_GroundHeights); SAMPLER(sampler_GroundHeights);
+
             half4 Frag(Varyings input) : SV_Target
             {
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
@@ -54,6 +58,12 @@ Shader "Hidden/FPSKit/RadialAtmosphere"
                     // a little more dust low down (height fog), never past complete
                     float h = _Ground.x * exp(-max(0.0, wp.y - (_Ground.z - 1.6)) / max(0.5, _Ground.y)) * saturate((d - b1) / max(1e-3, r - b1));
                     f = saturate(max(f, h));
+                    // height haze: gradual from x to y above the ground under the pixel, so a hill stays and what stands on it fades
+                    if (_HeightHaze.z > 0.5)
+                    {
+                        float base = SAMPLE_TEXTURE2D_LOD(_GroundHeights, sampler_GroundHeights, saturate((wp.xz - _GroundRect.xy) * _GroundRect.zw), 0).r;
+                        f = max(f, smoothstep(_HeightHaze.x, _HeightHaze.y, wp.y - base));
+                    }
                 }
                 col.rgb = lerp(col.rgb, _HazeColor.rgb, f);
                 return col;

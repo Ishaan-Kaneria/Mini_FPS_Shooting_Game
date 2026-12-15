@@ -50,7 +50,25 @@ namespace FPSKit.EditorTools
         [Serializable] class Trees { public string hash; public List<Tree> trees = new List<Tree>(); }
 
         static Report _rep;
-        static double _ox, _oz;
+        static double _ox, _oz;      // what S() takes off: the area's corner here, zero for the Kesar scene (true coordinates)
+        static double _ax, _az;      // the area's south-west corner, true
+        static Func<string, Transform> _tileOf; static string _navName = "navmesh", _groundPath = "ground", _navDir;
+        static Transform Tile(GameObject root, string tile) => _tileOf != null ? _tileOf(tile) : root.transform.Find(tile);
+
+        /// <summary>The same bake, seam and route links, and the same entrance, seam and route checks, for tiles that stand in true world
+        /// coordinates in scenes of their own (FPSKitKesar). Each tile's ground collider is at <paramref name="groundPath"/>.</summary>
+        internal static Func<string, int> LeastSources = _ => 100;
+        internal static (int passed, List<string> lines, List<string> failed) NavigationFor(Func<string, Transform> tileOf, List<string> tiles, WorldGenStreets.Network n, List<P.Placement> all, double areaX, double areaZ, string navDir, string navName, string groundPath)
+        {
+            _rep = new Report(); _ox = _oz = 0; _ax = areaX; _az = areaZ; _tileOf = tileOf; _navDir = navDir; _navName = navName; _groundPath = groundPath;
+            try
+            {
+                NavMesh.RemoveAllNavMeshData(); var nav = Bake(null, tiles); var links = SeamLinks(null, tiles, nav); links.AddRange(RouteLinks(null, n));
+                Seams(n, links); Entrances(all); Pedestrians(n);
+                return (_rep.passed, _rep.results.Select(r => $"{r.status} {r.id} {r.name} ({r.detail})").Concat(_rep.measurements).ToList(), _rep.results.Where(r => !r.pass).Select(r => $"{r.id} {r.detail}").ToList());
+            }
+            finally { _tileOf = null; _navName = "navmesh"; _groundPath = "ground"; _navDir = null; }
+        }
         static Vector3 S(double x, double y, double z) => new Vector3((float)(x - _ox), (float)y, (float)(z - _oz));
         static void Check(string id, string name, bool pass, string detail = "")
         {
@@ -78,7 +96,7 @@ namespace FPSKit.EditorTools
             var map = WorldGenMap.Load();
             var src = WorldGenTerrain.Source.LoadDefault();
             var cells = WorldGen.NeighbourhoodArea(map, 0);
-            _ox = map.neighbourhood.x; _oz = map.neighbourhood.z;
+            _ox = _ax = map.neighbourhood.x; _oz = _az = map.neighbourhood.z;
             var dumpPath = System.IO.Path.Combine(ProjectRoot, "Build", "WorldGen", "g3b", "g3b-placements.json");
             if (!File.Exists(System.IO.Path.Combine(ProjectRoot, FPSKitWorldGenG3b.SceneB)) || !File.Exists(dumpPath))
             { Check("G4-PRE", "G3b scene and placements present (run VerifyWorldGenG2, G3a and G3b first in the same job)", false); return; }
@@ -248,7 +266,7 @@ namespace FPSKit.EditorTools
                 var tile = root.transform.Find(g.Key); if (!tile) continue;
                 var go = new GameObject("vegetation"); go.transform.SetParent(tile, false); go.isStatic = true;
                 var f = go.AddComponent<VegetationField>();
-                f.mesh = mesh; f.materials = mats; f.ids = g.Select(t => t.id).ToArray();
+                f.mesh = mesh; f.materials = mats; f.builtAt = go.transform.position; f.ids = g.Select(t => t.id).ToArray();
                 f.matrices = g.Select(t => Matrix4x4.TRS(S(t.x, t.y, t.z), Quaternion.Euler(0, t.yaw, 0), Vector3.one * t.scale)).ToArray();
                 // trunks: one merged collider per tile (canopies do not collide)
                 var cv = new List<Vector3>(); var ct = new List<int>();
@@ -327,8 +345,8 @@ namespace FPSKit.EditorTools
             int mask = ~0; if (deco >= 0) mask &= ~(1 << deco);
             foreach (var tn in tileNames)
             {
-                var tile = root.transform.Find(tn); if (!tile) continue;
-                var ground = tile.Find("ground").GetComponent<MeshCollider>().bounds;
+                var tile = Tile(root, tn); if (!tile) continue;
+                var ground = tile.Find(_groundPath).GetComponent<MeshCollider>().bounds;
                 var b = new Bounds(new Vector3(tile.position.x + 128, ground.center.y, tile.position.z + 128), new Vector3(256, ground.size.y + 120, 256));
                 var sw = Stopwatch.StartNew();
                 var sources = new List<NavMeshBuildSource>();
@@ -338,10 +356,10 @@ namespace FPSKit.EditorTools
                 _doorsLeftOut += doors;
                 var data = NavMeshBuilder.BuildNavMeshData(settings, sources, b, Vector3.zero, Quaternion.identity);
                 data.name = tn + "_navmesh";
-                AssetDatabase.CreateAsset(data, $"{OutRoot}/navmesh/{tn}_navmesh.asset");
+                AssetDatabase.CreateAsset(data, $"{_navDir ?? OutRoot + "/navmesh"}/{tn}_navmesh.asset");
                 NavMesh.AddNavMeshData(data);
-                var holder = new GameObject("navmesh"); holder.transform.SetParent(tile, false);
-                var tnm = holder.AddComponent<WorldTileNavMesh>(); tnm.data = data; tnm.agentTypeID = settings.agentTypeID;
+                var holder = new GameObject(_navName); holder.transform.SetParent(tile, false);
+                var tnm = holder.AddComponent<WorldTileNavMesh>(); tnm.data = data; tnm.agentTypeID = settings.agentTypeID; tnm.bakedAt = holder.transform.position;
                 res[tn] = (data, b);
                 _rep.tiles.Add(new TileNav { tile = tn, bakeS = sw.Elapsed.TotalSeconds, sources = sources.Count });
             }
@@ -358,7 +376,7 @@ namespace FPSKit.EditorTools
                 t.areaM2 = area; t.triangles = nt;
             }
             Check("G4-02", "One navmesh per streaming tile, baked from the physics colliders within the tile's bounds (the decorative layer left out)",
-                  _rep.tiles.Count == 9 && _rep.tiles.All(t => t.triangles > 0 && t.sources >= 100),   // a tile of buildings has thousands of sources
+                  _rep.tiles.Count == 9 && _rep.tiles.All(t => t.triangles > 0 && t.sources >= LeastSources(t.tile)),   // a tile of separate parts has thousands of sources; Kesar's buildings have one collider each, so there every building must count
                   $"{_rep.agent}; door, gate and shutter leaves left out of the bake: {_doorsLeftOut}; " + string.Join("; ", _rep.tiles.Select(t => $"{t.tile} {t.bakeS:F0} s, {t.sources} sources, {t.triangles} triangles, {t.areaM2 / 1e4:F1} ha")));
             return res;
         }
@@ -372,7 +390,7 @@ namespace FPSKit.EditorTools
             const float E = 0.2f;   // the tiles' navmeshes reach the seam itself (no erosion at the bake bounds)
             foreach (var tn in tileNames)
             {
-                var b = nav[tn].b; var holder = root.transform.Find(tn + "/navmesh").GetComponent<WorldTileNavMesh>();
+                var b = nav[tn].b; var holder = Tile(root, tn).Find(_navName).GetComponent<WorldTileNavMesh>();
                 foreach (var east in new[] { true, false })
                 {
                     var other = nav.Values.Where(o => east ? Mathf.Abs(o.b.min.x - b.max.x) < 0.01f && Mathf.Abs(o.b.center.z - b.center.z) < 1 : Mathf.Abs(o.b.min.z - b.max.z) < 0.01f && Mathf.Abs(o.b.center.x - b.center.x) < 1).ToList();
@@ -444,7 +462,7 @@ namespace FPSKit.EditorTools
                 }
                 if (!Side(-1, out var h1) || !Side(1, out var h2)) { Measure($"route link not made: {l.id} at ({c.x:F1},{c.z:F1})"); continue; }
                 var tileName = TileAt(Math.Min(a.x, b.x) + (xSeam ? 0 : 0), Math.Min(a.z, b.z));
-                var holder = root.transform.Find(TileAt(xSeam ? Math.Min(a.x, b.x) : a.x, xSeam ? a.z : Math.Min(a.z, b.z)) + "/navmesh")?.GetComponent<WorldTileNavMesh>();
+                var holder = Tile(root, TileAt(xSeam ? Math.Min(a.x, b.x) : a.x, xSeam ? a.z : Math.Min(a.z, b.z)))?.Find(_navName)?.GetComponent<WorldTileNavMesh>();
                 var lk = new WorldTileNavMesh.Link { a = h1.position, b = h2.position, width = 1f };   // narrow, as the seam links
                 if (holder) holder.links.Add(lk);
                 NavMesh.AddLink(new NavMeshLinkData { startPosition = lk.a, endPosition = lk.b, width = lk.width, bidirectional = true, costModifier = -1, agentTypeID = 0 });
@@ -453,7 +471,7 @@ namespace FPSKit.EditorTools
             Measure($"route links: {res.Count} walking-graph links across seams given a link of their own");
             return res;
         }
-        static bool InArea(double x, double z) => x >= _ox && x < _ox + 768 && z >= _oz && z < _oz + 768;
+        static bool InArea(double x, double z) => x >= _ax && x < _ax + 768 && z >= _az && z < _az + 768;
         static string TileAt(double x, double z) { var (ti, tj) = WorldGrid.TileOfCell(WorldGrid.Index(x, WorldGrid.CellM), WorldGrid.Index(z, WorldGrid.CellM)); return WorldGrid.TileName(ti, tj); }
 
         static bool NavPath(Vector3 a, Vector3 b, out float len, float snap = 0.6f)
@@ -488,7 +506,7 @@ namespace FPSKit.EditorTools
         {
             var byId = n.Graph.pedNodes.ToDictionary(q => q.id);
             string TileAt(double x, double z) { var (ti, tj) = WorldGrid.TileOfCell(WorldGrid.Index(x, WorldGrid.CellM), WorldGrid.Index(z, WorldGrid.CellM)); return WorldGrid.TileName(ti, tj); }
-            bool In(double x, double z) => x >= _ox && x < _ox + 768 && z >= _oz && z < _oz + 768;
+            bool In(double x, double z) => x >= _ax && x < _ax + 768 && z >= _az && z < _az + 768;
             var crossing = n.Graph.pedLinks.Where(l => byId.ContainsKey(l.a) && byId.ContainsKey(l.b)).Select(l => (l, a: byId[l.a], b: byId[l.b]))
                             .Where(x => In(x.a.x, x.a.z) && In(x.b.x, x.b.z) && TileAt(x.a.x, x.a.z) != TileAt(x.b.x, x.b.z)).ToList();
             var fails = new List<string>(); int ok = 0;
@@ -534,7 +552,7 @@ namespace FPSKit.EditorTools
         static int _graphReach, _lostInGraph;
         static void Pedestrians(WorldGenStreets.Network n)
         {
-            bool In(double x, double z) => x >= _ox + 1 && x < _ox + 767 && z >= _oz + 1 && z < _oz + 767;
+            bool In(double x, double z) => x >= _ax + 1 && x < _ax + 767 && z >= _az + 1 && z < _az + 767;
             var nodes = n.Graph.pedNodes.Where(q => In(q.x, q.z)).ToList();
             var off = nodes.Where(q => !NavMesh.SamplePosition(S(q.x, q.y, q.z), out _, 0.6f, NavMesh.AllAreas)).ToList();
             // connectivity, link by link: a link counts when the navmesh path between its two ends is complete within 2.2 x

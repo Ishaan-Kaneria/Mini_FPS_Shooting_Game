@@ -13,8 +13,9 @@ public static class WorldSettings
 
     [Serializable] public class PedestrianDoc { public float radius_m; public string status; }
     [Serializable] public class VisibilityDoc { public float low_m, medium_m, high_m; public string status; }
-    [Serializable] public class HeightHazeDoc { public float start_m; public bool landmark_outline; public string status; }
-    [Serializable] public class Doc { public PedestrianDoc pedestrian; public VisibilityDoc visibility; public HeightHazeDoc height_haze; }
+    [Serializable] public class HeightHazeDoc { public float start_m, full_m; public bool landmark_outline; public string status; }
+    [Serializable] public class KesarDoc { public bool unoptimised_on_pc, review_tools; public int full_low, full_medium, full_high; public float full_within_m, near_within_m, far_block_m, sign_within_m; public int pc_fps, pc_width, pc_height; public string status; }
+    [Serializable] public class Doc { public PedestrianDoc pedestrian; public VisibilityDoc visibility; public HeightHazeDoc height_haze; public KesarDoc kesar; }
 
     static Doc _doc;
 
@@ -37,7 +38,10 @@ public static class WorldSettings
         if (d?.pedestrian == null || d.pedestrian.radius_m <= 0f) throw new InvalidOperationException("WorldSettings: pedestrian.radius_m is missing or not positive");
         var v = d.visibility;
         if (v == null || v.low_m <= 0f || v.medium_m < v.low_m || v.high_m < v.medium_m) throw new InvalidOperationException("WorldSettings: visibility needs 0 < low_m <= medium_m <= high_m");
-        if (d.height_haze == null || d.height_haze.start_m <= 0f) throw new InvalidOperationException("WorldSettings: height_haze.start_m is missing or not positive");
+        if (d.height_haze == null || d.height_haze.start_m <= 0f || d.height_haze.full_m <= d.height_haze.start_m) throw new InvalidOperationException("WorldSettings: height_haze needs 0 < start_m < full_m");
+        var k = d.kesar;
+        if (k == null || k.full_low < 1 || k.full_medium < k.full_low || k.full_high < k.full_medium || k.full_within_m <= 0f || k.near_within_m <= k.full_within_m || k.far_block_m <= 0f || k.sign_within_m <= 0f || k.pc_fps <= 0)
+            throw new InvalidOperationException("WorldSettings: kesar needs 1 <= full_low <= full_medium <= full_high, 0 < full_within_m < near_within_m, and positive far_block_m, sign_within_m and pc_fps");
         return d;
     }
 
@@ -45,6 +49,19 @@ public static class WorldSettings
 
     /// <summary>Height haze starts this far above the ground at a building's own base, metres (WORLD-009, proposed; FP1.3).</summary>
     public static float HeightHazeStartM => Data.height_haze.start_m;
+
+    /// <summary>Height haze is complete this far above the building's own base, metres.</summary>
+    public static float HeightHazeFullM => Data.height_haze.full_m;
+
+    public static KesarDoc Kesar => Data.kesar;
+
+    /// <summary>How many buildings may be drawn in full detail at once on a quality tier.</summary>
+    public static int FullBuildings(GameSettings.Quality tier) => tier switch
+    {
+        GameSettings.Quality.Low => Data.kesar.full_low,
+        GameSettings.Quality.Medium => Data.kesar.full_medium,
+        _ => Data.kesar.full_high,
+    };
 
     /// <summary>Whether Vara Spire and Kesar Qila keep a faint outline above the height haze (to compare on and off).</summary>
     public static bool LandmarkOutline => Data.height_haze.landmark_outline;

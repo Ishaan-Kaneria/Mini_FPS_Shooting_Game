@@ -74,11 +74,11 @@ What was built: two new generator stages and their check.
 2. **G3B-H2, rooftop fixture allowance (G3B-14).** Structural heights stay within every contract's limit (the largest:
    D 12.15 of 12.5 m, E 12.45 of 12.5 m). Water tanks and stair head rooms may rise up to 2 m above it. Both heights are
    recorded per design (structure / total): B and C 8.85 / 10.44 m, D 12.15 / 13.74 m, E 12.45 / 14.04 m, G 11.85 / 13.44 m,
-   bungalow 9.13 / 10.20 m, station 10.26 / 10.26 m. **Proposed coverage limit: 25 % of the plot**, measured as the fixture
+   bungalow 9.13 / 10.20 m, station 10.26 / 10.26 m. **Coverage limit: 25 % of the plot** (approved 2026-12-14), measured as the fixture
    footprint (union, 0.25 m raster). The measured shares are 4.9 % (B), 14.5 % (D), 21.8 % (C row-houses, four tanks) and
    at most 21.8 % anywhere. Total height is what collision, landmark visibility and placement checks use. The allowance and
-   the percentage are in `WorldPlan/contracts/g3b_contracts.json` (the frozen `designs.json` is unchanged); the percentage
-   is a proposal for your approval, and a request to add it to WORLD-005's parameters is in `Docs/rules/REQUESTS.md`.
+   the percentage are in `WorldPlan/contracts/g3b_contracts.json` (the frozen `designs.json` is unchanged); you approved
+   the percentage on 2026-12-14, and the request to add both to WORLD-005's parameters is in `Docs/rules/REQUESTS.md`.
 3. **Collision prebaking is on** (`bakeCollisionMeshes: 1`). Rollback and the comparison: `Docs/optimisation/COLLISION_PREBAKE.md`
    and the D pilot report. CPU mesh copies are kept everywhere for now (G3B-12: 18,067 mesh colliders, 1,139 with a CPU
    copy); none is discarded until every system that reads them is checked.

@@ -11,9 +11,12 @@ The keeper moves handled entries to the bottom with the outcome.
   - Approved by him: water tanks and stair head rooms may rise up to 2 m above the structural height limit, over a
     limited part of the roof. Contracts record both the structural and the total physical height, and total height is
     used for collision, landmark visibility, overhead clearance and placement checks.
-  - Proposed, awaiting his approval: `roof_fixture_max_coverage_pct = 25`, measured as the fixture footprint (union,
-    0.25 m raster) as a share of the plot. The largest measured share in the approved designs is 21.8 % (C row-houses).
-  - Parameters to add: `roof_fixture_allowance_m = 2.0`, `roof_fixture_max_coverage_pct = 25` (proposed).
+  - Also approved by him (second message of 2026-12-14, item 3: "Rooftop fixtures covering at most 25% of the roof:
+    approved. The rules-keeper session adds it to WORLD-005"): `roof_fixture_max_coverage_pct = 25`, measured as the
+    fixture footprint (union, 0.25 m raster) as a share of the plot. **For the keeper to settle with him:** he wrote "of
+    the roof"; the check measures against the plot. The largest share in the approved designs is 21.8 % of the plot
+    (C row-houses).
+  - Parameters to add: `roof_fixture_allowance_m = 2.0`, `roof_fixture_max_coverage_pct = 25` (both approved).
   - Meanwhile the values live in `WorldPlan/contracts/g3b_contracts.json` (the frozen `designs.json` is unchanged),
     and G3B-14 checks them.
   - Affects: `FPSKitWorldGenPlacements` (contracts supplement), `FPSKitWorldGenG3b` G3B-14, landmark visibility (G3B-10).

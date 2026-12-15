@@ -30,9 +30,9 @@ namespace FPSKit.EditorTools
         static string ProjectRoot => WorldGenMap.ProjectRoot;
         static string ReportDir => System.IO.Path.Combine(ProjectRoot, "Build", "WorldGen", "g4");
         const float TreeGridM = 7f, CanopyR = 2.2f, TrunkR = 0.18f, TrunkH = 2.6f;
-        /// <summary>Provisional (session choice, reported): the world's walking agents are people, 0.3 m in radius, so a
-        /// 0.8 m door passes; the arenas keep agent type 0's own radius.</summary>
-        const float PedestrianRadiusM = 0.3f;
+        /// <summary>People are 0.3 m in radius (approved 2026-12-14, WorldSettings.json), so a 0.8 m door passes; the arenas
+        /// keep agent type 0's own radius.</summary>
+        static float PedestrianRadiusM => WorldSettings.PedestrianRadiusM;
         const double StreetClearM = 1.5, EntranceClearM = 4.0, RouteClearM = 0.8;
 
         [Serializable] public class Result { public string id, name, status, detail; public bool pass; }
@@ -290,7 +290,7 @@ namespace FPSKit.EditorTools
             var s = NavMesh.GetSettingsByID(0);
             float r0 = s.agentRadius;
             s.agentRadius = PedestrianRadiusM;   // a person, not the arena soldier: doorways and gali gates are 0.8-0.9 m clear
-            _rep.agent = $"world bake: radius {PedestrianRadiusM} m (provisional pedestrian radius; agent type 0's own is {r0} m); agent type 0 ({NavMesh.GetSettingsNameFromID(0)}): radius {s.agentRadius} m, height {s.agentHeight} m, step {s.agentClimb} m, slope {s.agentSlope} deg";
+            _rep.agent = $"world bake: radius {PedestrianRadiusM} m (approved pedestrian radius, WorldSettings.json; agent type 0's own is {r0} m); agent type 0 ({NavMesh.GetSettingsNameFromID(0)}): radius {s.agentRadius} m, height {s.agentHeight} m, step {s.agentClimb} m, slope {s.agentSlope} deg";
             return s;
         }
 
@@ -302,25 +302,10 @@ namespace FPSKit.EditorTools
             return path.status + " " + string.Join(" ", path.corners.Select(c => $"({c.x:F1},{c.y:F2},{c.z:F1})"));
         }
 
-        /// <summary>The contract entrance nearest this placed entrance had its route start inside the plot.</summary>
-        static bool FromInside(P.Placement p, P.Entrance e)
-        {
-            if (!P.LoadContracts().ByDesign.TryGetValue(p.design, out var c)) return false;
-            int best = -1; double bd = double.MaxValue;
-            for (int q = 0; q + 1 < c.entrances.Count; q += 2)
-            {
-                double wx = p.x + p.axX * c.entrances[q] + p.ayX * c.entrances[q + 1], wz = p.z + p.axZ * c.entrances[q] + p.ayZ * c.entrances[q + 1];
-                double dd = (wx - e.x) * (wx - e.x) + (wz - e.z) * (wz - e.z); if (dd < bd) { bd = dd; best = q / 2; }
-            }
-            return best >= 0 && best < c.entranceFromInside.Count && c.entranceFromInside[best];
-        }
-
-        /// <summary>A fixed collider (not a door, gate or shutter leaf) between two points.</summary>
-        static bool WallBetween(Vector3 a, Vector3 b)
-        {
-            var d = b - a;
-            return Physics.RaycastAll(a, d.normalized, d.magnitude, ~0, QueryTriggerInteraction.Ignore).Any(h => !IsMover(h.collider.transform));
-        }
+        /// <summary>The side data's note for an entrance that has no doorway at its line (g3b_contracts.json nominal_entrances,
+        /// his decision 2026-12-14), or null for an ordinary entrance.</summary>
+        static P.NominalEntry Nominal(P.Placement p, P.Entrance e) =>
+            P.LoadContracts().Supplement?.nominal_entrances?.list?.FirstOrDefault(x => x.design == p.design && e.id.EndsWith(":E" + x.entrance, StringComparison.Ordinal));
 
         static bool IsMover(Transform t)
         {
@@ -534,17 +519,16 @@ namespace FPSKit.EditorTools
                     var outside = S(e.x - p.ayX * 0.8, e.walkY + 0.3, e.z - p.ayZ * 0.8);
                     var inside = S(e.x + p.ayX * 1.0, p.baseY + 0.3, e.z + p.ayZ * 1.0);
                     if (NavPath(outside, inside, out var len, 0.8f) && len < 8) { ok++; continue; }
-                    // a nominal entrance: the contract rule (each route's first point on or beyond the front line, the frozen
-                    // M4 rule) puts one where a route starts inside the building, where there may be no doorway; it counts
-                    // when the inside is still reached, through another doorway, within 20 m
-                    if (!float.IsNaN(len) && len < 20 && FromInside(p, e))
-                    { var dn = p.design.Replace("design.", "") + " " + e.id.Substring(e.id.LastIndexOf(':') + 1); nominal[dn] = nominal.TryGetValue(dn, out var q) ? q + 1 : 1; ok++; continue; }
+                    // an entrance the side data marks "reached through the gate": the inside must still be reached, by a longer way
+                    var nom = Nominal(p, e);
+                    if (nom != null && !float.IsNaN(len) && len <= P.LoadContracts().Supplement.nominal_entrances.max_path_m)
+                    { var dn = $"{p.design.Replace("design.", "")} E{nom.entrance} {nom.reached_through}"; nominal[dn] = nominal.TryGetValue(dn, out var q) ? q + 1 : 1; ok++; continue; }
                     var d = p.design.Replace("design.", ""); byDesign[d] = byDesign.TryGetValue(d, out var k) ? k + 1 : 1;
                     string seen = string.Join("/", new[] { 0.45f, 0.9f, 1.5f }.Select(h => { var v = inside - outside; var hs = Physics.RaycastAll(outside + Vector3.up * h, v.normalized, v.magnitude, ~0, QueryTriggerInteraction.Ignore); return hs.Length == 0 ? "open" : string.Join("+", hs.Select(x => x.collider.name).Distinct()); }));
                     if (fails.Count < 10) fails.Add($"{e.id} {d} {(float.IsNaN(len) ? "no path" : $"{len:F1} m")} (between, at 0.45/0.9/1.5 m: {seen}; outside y {outside.y:F2}, inside y {inside.y:F2})");
                 }
             Check("G4-04", "Entrance accessibility: from the walking surface 0.8 m outside every placed design's entrance, a complete navmesh path leads 1 m inside (under 8 m)",
-                  n > 0 && ok == n, $"{ok} of {n} entrances; nominal (a wall at the contract's threshold, reached through another doorway): {string.Join(", ", nominal.Select(kv => $"{kv.Key} x{kv.Value}"))}; failing by design: {string.Join(", ", byDesign.OrderByDescending(kv => kv.Value).Select(kv => $"{kv.Key} {kv.Value}"))}; {string.Join("; ", fails)}");
+                  n > 0 && ok == n, $"{ok} of {n} entrances; marked in the side data: {string.Join(", ", nominal.Select(kv => $"{kv.Key} x{kv.Value}"))}; failing by design: {string.Join(", ", byDesign.OrderByDescending(kv => kv.Value).Select(kv => $"{kv.Key} {kv.Value}"))}; {string.Join("; ", fails)}");
         }
 
         static int _graphReach, _lostInGraph;

@@ -139,7 +139,7 @@ Still to measure:
 
 ## Recommendations (to complete with the measurements)
 
-1. Radius per tier (provisional until the phone numbers): Low 156 m (draws -71 % on the CPU estimate, and the brief's
+1. Radius per tier (he set these as provisional on 2026-12-14; data in `Assets/Resources/WorldSettings.json`): Low 156 m (draws -71 % on the CPU estimate, and the brief's
    own default), Medium 200 m, High/PC 250 m. Beyond about 250 m the saving falls off fast (300 m saves 15 % of draws),
    so the High radius is chosen for look, not cost.
 2. Weather and time: the six presets as a starting set, with radius scales 0.45-1.4.

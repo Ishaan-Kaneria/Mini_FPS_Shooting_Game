@@ -43,7 +43,9 @@ namespace FPSKit.EditorTools
         [Serializable] public class SourcesDoc { public List<string> files; }
         [Serializable] public class SiteGroundDoc { public List<string> objects; public string cut_at; }
         [Serializable] public class RoofDoc { public List<string> objects; public float allowance_m, max_coverage_pct; public string coverage_basis, status; }
-        [Serializable] public class SupplementDoc { public SourcesDoc model_sources; public OverridesDoc model_overrides; public SiteGroundDoc site_ground; public RoofDoc roof_fixtures; }
+        [Serializable] public class NominalEntry { public string design, reached_through; public int entrance; }
+        [Serializable] public class NominalDoc { public float max_path_m; public List<NominalEntry> list; }
+        [Serializable] public class SupplementDoc { public SourcesDoc model_sources; public OverridesDoc model_overrides; public SiteGroundDoc site_ground; public RoofDoc roof_fixtures; public NominalDoc nominal_entrances; }
 #pragma warning restore 0649
 
         [Serializable]
@@ -55,10 +57,6 @@ namespace FPSKit.EditorTools
             public bool terraced, hasModel;
             /// <summary>Entrances in the design's frame (x across, y away from the street).</summary>
             public List<double> entrances = new List<double>();
-            /// <summary>Per entrance: its route starts inside the plot (more than 0.5 m behind the front line), so the rule
-            /// (each route's first point on or beyond the front line, the frozen M4 rule) puts a nominal entrance where there
-            /// may be no doorway. Derived, not part of the contract hash.</summary>
-            [NonSerialized] public List<bool> entranceFromInside = new List<bool>();
             public List<string> doors = new List<string>(), storage = new List<string>(), shelves = new List<string>();
             public IEnumerable<string> Parts => doors.Concat(storage).Concat(shelves);
         }
@@ -139,11 +137,11 @@ namespace FPSKit.EditorTools
                                 {
                                     double ex = Math.Round(p[k], 2);
                                     bool near = false; for (int q = 0; q < c.entrances.Count; q += 2) if (Math.Abs(c.entrances[q] - ex) <= 0.5) near = true;
-                                    if (!near) { c.entrances.Add(ex); c.entrances.Add(0); c.entranceFromInside.Add(k == 0 && p[1] > 0.5f); }
+                                    if (!near) { c.entrances.Add(ex); c.entrances.Add(0); }
                                     break;
                                 }
                         }
-                        if (c.entrances.Count == 0) { c.entrances.Add(0); c.entrances.Add(0); c.entranceFromInside.Add(false); }
+                        if (c.entrances.Count == 0) { c.entrances.Add(0); c.entrances.Add(0); }
                         string[] storageWords = { "fridge", "almirah", "freezer", "cab_", "cupboard", "wardrobe", "locker" };
                         foreach (var h in parts?.hinges ?? new List<HingeDoc>())
                             (storageWords.Any(w => h.name.ToLowerInvariant().Contains(w)) ? c.storage : c.doors).Add(h.name);

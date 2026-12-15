@@ -198,4 +198,5 @@ app's data folder.
 
 ## Stop
 
-Building optimisation stops here: no other type is optimised until his phone test and approval.
+Building optimisation stops here: no other type is optimised until his phone test and approval. On 2026-12-14 he moved
+that phone test to FP1's first APK (`FP1_PLAN.md`); `Build/DPilot/DPilot.apk` is kept.

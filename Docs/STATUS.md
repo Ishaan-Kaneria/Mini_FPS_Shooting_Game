@@ -1,6 +1,6 @@
 # Development status
 
-Updated 2026-12-14 (G3b corrections; D pilot and G4 in progress). Keep under about 60 lines; history goes in git and `DECISIONS.md`.
+Updated 2026-12-15 (FP1 plan written, waiting for his approval). Keep under about 60 lines; history goes in git and `DECISIONS.md`.
 
 ## Current milestone
 
@@ -53,19 +53,14 @@ Updated 2026-12-14 (G3b corrections; D pilot and G4 in progress). Keep under abo
   bare yards, rooftop allowance (+2 m, coverage 25 % proposed, request in `rules/REQUESTS.md`), **collision prebake on**
   (rollback in `optimisation/COLLISION_PREBAKE.md`), Patel Kirana standalone (no test-scene dependency), landmark visibility
   from M4 observers: Qila seen from 10 of 73 neighbourhood public spaces, Spire 28 (his decision).
-- **2026-12-14 brief done; STOPPED for his phone test and before FP1.**
-  - **D Shop-House pilot:** 5/5 passing, every budget met (`Docs/D_PILOT_REPORT.md`).
-  - **Android pilot APK:** 173.9 MB, passes `verify-apk.sh`, built in job 20261214-142257-check. It is at
-    `Build/DPilot/DPilot.apk` on the Studio and has not been installed on any device. Building optimisation of the other
-    seven types waits for his phone test and approval.
-  - **G4:** 10/10 against the real buildings (`Docs/G4_REPORT.md`).
-  - **WORLD-009 prototype:** CPU estimates done; the rule stays proposed (`Docs/WORLD009_PROTOTYPE.md`).
-  - **His decisions pending:**
-    - the 0.3 m pedestrian radius;
-    - the roof allowance's 25 % coverage (in REQUESTS);
-    - the chawl's nominal E2 entrances (frozen M4 data);
-    - the radius per tier;
-    - running the APK on his spare phone.
+- **D pilot, G4 and the WORLD-009 prototype done 2026-12-14** (`D_PILOT_REPORT.md`, `G4_REPORT.md` 10/10,
+  `WORLD009_PROTOTYPE.md`). The pilot APKs (phone and Firebase Test Lab) are verified and were never run on a phone.
+- **His decisions 2026-12-14 (second message):** the D pilot phone test moves to FP1's first APK; FP1 is not done until
+  it has run on a real 4 GB phone; 0.3 m walking width and the 25 % roof limit approved; the Mill Chawl's second entrances
+  stay, marked in `g3b_contracts.json`; haze radius 156 / 200 / 250 m provisional, in `WorldSettings.json`.
+- **FP1: plan written, WAITING FOR HIS APPROVAL** (`FP1_PLAN.md`, four questions at its end). Nothing of it is built.
+- **Unverified:** the data changes above compile but G3b + G4 have not been rerun (the Studio was stopped). Run
+  `VerifyWorldGenG3b` then `VerifyWorldGenG4` in one job; this is step FP1.0.
 - `Assets/Scripts/Editor/FPSKitBuildingTypes.cs.meta` committed with the Studio's original GUID `47219b19…`, checked
   identical to the preserved Studio copy and unique (his instruction, 2026-12-13).
 - **For the Kesar building / inspection sessions:**

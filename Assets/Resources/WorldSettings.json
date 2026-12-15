@@ -1,0 +1,15 @@
+{
+  "_about": "World settings that are tuned as data, never typed into code (read by WorldSettings.cs in the editor and in players). Every entry says who decided it and whether it is final.",
+  "pedestrian": {
+    "_about": "Approved by Ishaan 2026-12-14: people are 0.3 m in radius. The navmesh bake, NPC bodies and the space they keep all use this one number.",
+    "radius_m": 0.3,
+    "status": "approved"
+  },
+  "visibility": {
+    "_about": "Atmospheric radius per quality tier. Ishaan 2026-12-14: provisional until the phone test; WORLD-009 stays proposed.",
+    "low_m": 156,
+    "medium_m": 200,
+    "high_m": 250,
+    "status": "provisional"
+  }
+}

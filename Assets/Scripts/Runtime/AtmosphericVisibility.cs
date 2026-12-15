@@ -40,6 +40,7 @@ public sealed class AtmosphericVisibility : MonoBehaviour
 
     [Header("Radius (metres): his candidates, for approval")]
     [Tooltip("The radius in use now (Low/Medium start: 156 m).")] public float radiusM = 156f;
+    [Tooltip("Take the radius from the quality tier (Resources/WorldSettings.json, provisional) when switched on. Off in the pilot bench, which sets its own.")] public bool radiusFromTier;
     [Tooltip("Band ends at a 156 m radius; they scale with the radius.")] public Vector4 bandsAt156 = new Vector4(40f, 80f, 120f, 156f);
     [Tooltip("Up to here (at 156 m) the highest detail; scales with the radius.")] public float highestDetailAt156 = 12f;
 
@@ -92,6 +93,7 @@ public sealed class AtmosphericVisibility : MonoBehaviour
     void OnEnable()
     {
         if (presets.Count == 0) presets = DefaultPresets();
+        if (radiusFromTier) radiusM = WorldSettings.VisibilityRadiusM(QualityTiers.Current);
         Active = this;
         _pass ??= new HazePass();
         RenderPipelineManager.beginCameraRendering += Enqueue;

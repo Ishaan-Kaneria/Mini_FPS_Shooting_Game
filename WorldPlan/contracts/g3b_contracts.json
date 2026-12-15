@@ -14,11 +14,16 @@
     "cut_at": "plot"
   },
   "roof_fixtures": {
-    "_about": "Ishaan 2026-12-14 (G3B-H2): structural height limits stay; water tanks and stair head rooms may rise up to allowance_m above the structural limit over a limited share of the plot. max_coverage_pct is a proposal measured from the approved designs (G3B report), not yet approved. Total physical height (structure + fixtures) is used for collision, landmark visibility, overhead clearance and placement checks.",
+    "_about": "Ishaan 2026-12-14 (G3B-H2): structural height limits stay; water tanks and stair head rooms may rise up to allowance_m above the structural limit over a limited share of the plot. max_coverage_pct (25) was approved by him on 2026-12-14; the rules keeper adds both numbers to WORLD-005, and until then they are read from here. Total physical height (structure + fixtures) is used for collision, landmark visibility, overhead clearance and placement checks.",
     "objects": ["water_tank", "mumty", "stair_head", "headroom"],
     "allowance_m": 2.0,
     "max_coverage_pct": 25,
     "coverage_basis": "fixture footprint (union, 0.25 m raster) as a share of the plot area",
-    "status": "allowance approved 2026-12-14; coverage percentage proposed"
+    "status": "allowance and coverage percentage approved 2026-12-14"
+  },
+  "nominal_entrances": {
+    "_about": "Ishaan 2026-12-14: keep these entrances and their placement ids (the frozen M4 data is unchanged). The M4 rule put each one where a layout route starts inside the building, so there is no doorway at the line; the place is reached through the gate. entrance is the number after ':E' in the slot's entrance id and applies to every copy of the design.",
+    "max_path_m": 20,
+    "list": [ { "design": "design.G.chawl-three", "entrance": 2, "reached_through": "reached through the gate" } ]
   }
 }

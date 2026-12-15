@@ -30,7 +30,7 @@ then covered whole tiles (11 sources a tile), and the 9/9 of job 103202 meant no
   left out, and so are 23,210 door, gate and shutter leaves (a closed door must not carve the floor). The runtime
   holder is `WorldTileNavMesh`.
 - **Bakes:** 3 to 7 s a tile, 6,554 to 67,290 triangles, 6.5 to 7.0 ha each.
-- **Agent radius 0.3 m (the session's provisional choice; his decision).** Agent type 0 (Humanoid) is 0.5 m, which cannot pass the narrow
+- **Agent radius 0.3 m (approved 2026-12-14; NPC bodies and spacing use the same number, `WorldSettings.json`).** Agent type 0 (Humanoid) is 0.5 m, which cannot pass the narrow
   galis and gates. Height 2 m, step 0.75 m, slope 45 degrees.
 - **Seams:**
   - 3,019 seam links (1 m runs, 2,875 m of seam joined at ground level);
@@ -46,7 +46,8 @@ then covered whole tiles (11 sources a tile), and the 9/9 of job 103202 meant no
     front is a column line too narrow to walk through.
   - They are reached through the gate within 20 m. The check lists them and does not fail them; the flag comes from
     the contract data.
-  - The slot ids are unchanged. Removing these entrances would change the frozen M4 data, so that is his decision.
+  - **His decision 2026-12-14:** they stay, with their ids. They are now marked "reached through the gate" in
+    `WorldPlan/contracts/g3b_contracts.json` (`nominal_entrances`), and G4-04 reads that mark. The rerun is FP1.0.
 - **G4-05:**
   - All 3,365 walking-graph nodes in the tiles lie on the navmesh, and all 3,480 links are walkable within 2.2 x their
     length.
@@ -83,7 +84,7 @@ G4-09: all 1,042 building copies and signs keep their placement ids; no slot was
 
 - Two checks need a GPU: the look of vegetation and the navmesh overlay. Neither runs on his laptop or phone without his
   approval.
-- The 0.3 m pedestrian radius is provisional. NPCs bigger than that, and vehicles, need their own agent types later.
+- The 0.3 m pedestrian radius is approved. Anything bigger than that, and vehicles, need their own agent types later.
 - Runtime streaming of the per-tile navmeshes (adding and removing `NavMeshData` with the tiles) is written
   (`WorldTileNavMesh`) but has not been exercised in a streamed player. That belongs to FP1.
 

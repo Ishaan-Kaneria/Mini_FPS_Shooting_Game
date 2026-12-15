@@ -41,8 +41,8 @@ stages on top of it.
 | G4 (first-playable part) | collision, navmesh per tile with seams, basic vegetation from seeds; probes later | G3b | 2-3 sessions | Studio |
 | **FP1** | **First playable on PC**: walk from the family home to the stepwell, bazaar and station in the generated neighbourhood | G4 part | - | his play-test |
 | D pilot | Shop-house (D) optimisation pilot: LOD chain, Low version, stand-in; measured at distances, popping, triangles, memory, frame time | can start at G3b | 2 sessions | Blender laptop, Unity Studio, phone (his) |
-| **Stop** | **No optimisation of the other seven types until he tests the D pilot on his phone and approves** (his rule 2026-12-13) | D pilot | - | - |
-| FP2 | First playable on Android (Low tier) after the pilot is approved and the other types follow | his D approval | - | his phone |
+| **Stop** | **No optimisation of the other seven types until the D has run on a phone and he approves** (his rule 2026-12-13; since 2026-12-14 that run is FP1's first APK) | D pilot | - | - |
+| FP2 (**merged into FP1** 2026-12-14, `FP1_PLAN.md`) | First playable on Android (Low tier) after the pilot is approved and the other types follow | his D approval | - | his phone |
 
 Rough total to FP1: **14-19 sessions** (G1 about 5-6, G2-G4 first-playable parts 9-13). This is an estimate. The
 largest unknowns are the Terrain vs mesh decision (G2) and navmesh seams (G4).

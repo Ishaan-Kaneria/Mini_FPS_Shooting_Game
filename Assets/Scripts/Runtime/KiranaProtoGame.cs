@@ -29,6 +29,8 @@ public class KiranaProtoGame : MonoBehaviour
     public ReachInteractor interactor;
     public Transform player;
     public Transform eye;
+    [Tooltip("This test scene's own profile folder under the save folder; empty: KiranaProto (or -kpProfile). Scenes with different shelves never share one.")]
+    public string profileSubfolder = "";
     [Tooltip("Movement component disabled while the checkout screen is open.")]
     public Behaviour movement;
 
@@ -63,7 +65,7 @@ public class KiranaProtoGame : MonoBehaviour
         Targets = FindObjectsByType<ShopTarget>(FindObjectsInactive.Exclude);
         LocalizeIds(Targets);
         AddPlacedShops();
-        Ledger = new ShopLedger(ProfileFolder());
+        Ledger = new ShopLedger(string.IsNullOrEmpty(profileSubfolder) ? ProfileFolder() : Path.Combine(Application.persistentDataPath, profileSubfolder));
         bool loaded = Ledger.Load();
         HomeShopId = shopInsideId;
         for (int i = 0; i < extraShopIds.Length; i++)
@@ -155,7 +157,10 @@ public class KiranaProtoGame : MonoBehaviour
                 l.DefineSlot(t.targetId, t.shopId, t.itemId, PickupFor(t), t.capacity);
             }
             else if (t.kind == ShopTarget.Kind.Household)
+            {
+                if (!string.IsNullOrEmpty(t.itemId)) l.DefineItem(t.itemId, t.itemName, 0, "household", "small");       // any household item, not only the TV and tiffin
                 l.DefineFixture(t.targetId, ItemFor(t), t.label.StartsWith("your") ? ShopLedger.PlayerId : "resident.kesar.d01.patel_family", "home.kesar.d01.patel");
+            }
             else if (t.kind == ShopTarget.Kind.Storage)
                 l.DefineStorage(t.targetId, t.label, t.homeId, ShopLedger.PlayerId, t.doorId, t.storageKind, Mathf.Max(1, t.slotAnchors.Length), t.accepts);
         }
@@ -176,7 +181,7 @@ public class KiranaProtoGame : MonoBehaviour
 
     public static string ItemFor(ShopTarget t)
     {
-        if (t.kind == ShopTarget.Kind.Household) return t.label == "TV" ? "tv_wall_43" : "tiffin_steel";
+        if (t.kind == ShopTarget.Kind.Household && string.IsNullOrEmpty(t.itemId)) return t.label == "TV" ? "tv_wall_43" : "tiffin_steel";
         return t.itemId;
     }
     public static string PickupFor(ShopTarget t) => "pickup." + t.targetId.Replace('/', '.');

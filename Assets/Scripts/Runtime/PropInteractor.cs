@@ -28,6 +28,19 @@ public class PropInteractor : MonoBehaviour
     [Tooltip("The camera (eye); found among the children when empty.")]
     public Transform eye;
 
+    // An inspection scene can drive the same hands with its own UI and bindings.
+    [System.NonSerialized] public bool externalInput;
+    public PhysicsProp HeldProp => _held;
+    public void ToggleCarry()
+    {
+        if (_held) Drop(Vector3.zero);
+        else Grab();
+    }
+    public void ReleaseHeld(bool toss = false)
+    {
+        if (_held) Drop(toss ? eye.forward * throwSpeed : Vector3.zero);
+    }
+
     PhysicsProp _held;
     float _nextBlow;
     CharacterController _cc;
@@ -40,6 +53,7 @@ public class PropInteractor : MonoBehaviour
 
     void Update()
     {
+        if (externalInput) return;
         var kb = Keyboard.current; var mouse = Mouse.current;
         if (kb == null) return;
         bool locked = Cursor.lockState == CursorLockMode.Locked;
@@ -48,8 +62,8 @@ public class PropInteractor : MonoBehaviour
             if (kb.jKey.wasPressedThisFrame || (locked && mouse != null && mouse.leftButton.wasPressedThisFrame)) Blow(WorldHitKind.Punch, WorldHit.PunchImpulse, 0f);
             else if (kb.kKey.wasPressedThisFrame || (locked && mouse != null && mouse.rightButton.wasPressedThisFrame)) Blow(WorldHitKind.Kick, WorldHit.KickImpulse, 25f);
         }
-        if (kb.gKey.wasPressedThisFrame) { if (_held) Drop(Vector3.zero); else Grab(); }
-        if (kb.fKey.wasPressedThisFrame && _held) Drop(eye.forward * throwSpeed);
+        if (kb.gKey.wasPressedThisFrame) ToggleCarry();
+        if (kb.fKey.wasPressedThisFrame) ReleaseHeld(true);
         if (kb.eKey.wasPressedThisFrame && Ray(out var hit) && hit.collider.GetComponentInParent<PhysicsProp>() is PhysicsProp p) p.ToggleInteract();
     }
 

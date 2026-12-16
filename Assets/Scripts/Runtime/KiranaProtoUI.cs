@@ -46,7 +46,15 @@ public class KiranaProtoUI : MonoBehaviour
         game.Ledger.SaveEnabled = false;
         if (System.IO.File.Exists(f)) System.IO.File.Copy(f, f + ".old", true);
         System.IO.File.Delete(f);
-        UnityEngine.SceneManagement.SceneManager.LoadScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene().buildIndex);
+        var scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
+#if UNITY_EDITOR
+        if (scene.buildIndex < 0)                            // a test scene played in the editor, not in the Build Settings
+        {
+            UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(scene.path, new UnityEngine.SceneManagement.LoadSceneParameters(UnityEngine.SceneManagement.LoadSceneMode.Single));
+            return;
+        }
+#endif
+        UnityEngine.SceneManagement.SceneManager.LoadScene(scene.buildIndex);
     }
 
     void Start()
@@ -322,7 +330,7 @@ public class KiranaProtoUI : MonoBehaviour
         var a = KesarUI.Text(r, "L", left, kr); UIKit.Size(a, flexWidth: 1);
         var b = KesarUI.Text(r, "R", right, kr);
         b.alignment = TextAlignmentOptions.Right;
-        UIKit.Size(b, width: 150);
+        UIKit.Size(b, width: role == UIKit.TextRole.Heading ? 420 : 150);           // the total has its currency: one line, never broken
         if (col.HasValue) a.color = b.color = col.Value;
         a.textWrappingMode = TextWrappingModes.Normal;
         if (button != null)

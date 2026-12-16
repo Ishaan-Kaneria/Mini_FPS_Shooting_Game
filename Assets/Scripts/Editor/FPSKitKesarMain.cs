@@ -162,11 +162,11 @@ namespace FPSKit.EditorTools
             // ---- review tools, and the unattended tour
             var rt = new GameObject("Review tools"); var tools = rt.AddComponent<KesarReviewTools>(); tools.world = kw; tools.player = kp; tools.haze = atm; var tour = rt.AddComponent<KesarTour>(); tour.world = kw; tour.player = kp; tour.tools = tools;
             var spots = places.Select(p => new KesarTour.Spot { name = p.name.ToLowerInvariant().Replace(' ', '_'), at = p.at, yaw = p.yaw }).ToList(); spots.AddRange(rim.spots);
-            var baz = places[1]; var into = InsideKirana; if (into.HasValue) spots.Add(new KesarTour.Spot { name = "shop_interior", at = into.Value.at, yaw = into.Value.yaw, pitch = 4, openDoors = 8 }); var inHome = InsideHome; if (inHome.HasValue) spots.Add(new KesarTour.Spot { name = "home_interior", at = inHome.Value.at, yaw = inHome.Value.yaw, openDoors = 9 }); tour.spots = spots.ToArray();
+            var baz = places[1]; var into = InsideKirana; if (into.HasValue) spots.Add(new KesarTour.Spot { name = "shop_interior", at = into.Value.at, yaw = into.Value.yaw, pitch = 4, openDoors = 8 }); if (StairsKirana.HasValue) spots.Add(new KesarTour.Spot { name = "shop_stairs", at = StairsKirana.Value.at, yaw = StairsKirana.Value.yaw, pitch = -12, openDoors = 6 }); var inHome = InsideHome; if (inHome.HasValue) spots.Add(new KesarTour.Spot { name = "home_interior", at = inHome.Value.at, yaw = inHome.Value.yaw, openDoors = 9 }); tour.spots = spots.ToArray();
             EditorSceneManager.SaveScene(scene, MainScene); Say($"main scene: start at {home.at.ToString("F1")}, {spots.Count} picture spots");
         }
 
-        static KesarWorld.Place? InsideKirana, InsideHome;
+        static KesarWorld.Place? InsideKirana, StairsKirana, InsideHome;
 
         static Texture2D GroundHeights(WorldGenTerrain.Source src, double ax, double az, out Vector4 rect)
         {

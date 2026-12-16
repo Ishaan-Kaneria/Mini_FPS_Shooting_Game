@@ -8,6 +8,7 @@
 cd "$PROJECT"; R=(rsync -rlt --compress --compress-choice=zstd --compress-level=1 -e "ssh ${SSH_OPTS[*]}"); SRC="$FPSKIT_CLOUD_HOST:$REMOTE_ROOT/Project"
 mkdir -p Build/Kesar; "${R[@]}" --exclude 'Linux*' "$SRC/Build/Kesar/" Build/Kesar/
 [ -s Build/Kesar/kesar-needs.txt ] || { echo "kesar-fetch: no scene on the Studio yet"; exit 1; }
+export LC_ALL=C   # sort and comm must agree on the order
 LIST=$(mktemp); trap 'rm -f "$LIST"' EXIT
 # each file, its .meta, and the .meta of every folder above it
 awk '{print; print $0 ".meta"; n = split($0, p, "/"); d = p[1]; for (i = 2; i < n; i++) {d = d "/" p[i]; print d ".meta"}}' Build/Kesar/kesar-needs.txt | sort -u > "$LIST.all"

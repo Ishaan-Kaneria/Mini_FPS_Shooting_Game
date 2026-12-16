@@ -134,6 +134,18 @@ public sealed class AtmosphericVisibility : MonoBehaviour
         Motes(p);
     }
 
+    /// <summary>A see-through, soft round speck. The shader is opaque unless told otherwise, which drew every speck as a solid square.</summary>
+    static Material SoftSpeck()
+    {
+        const int n = 16; var tex = new Texture2D(n, n, TextureFormat.RGBA32, false) { name = "dust speck", wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.DontSave };
+        for (int y = 0; y < n; y++) for (int x = 0; x < n; x++) { float d = new Vector2(x - 7.5f, y - 7.5f).magnitude / 7.5f; tex.SetPixel(x, y, new Color(1, 1, 1, Mathf.SmoothStep(1f, 0f, d))); }
+        tex.Apply(false, true);
+        var m = new Material(Shader.Find("Universal Render Pipeline/Particles/Unlit")) { name = "dust speck", hideFlags = HideFlags.DontSave, renderQueue = (int)RenderQueue.Transparent };
+        m.SetTexture("_BaseMap", tex); m.SetFloat("_Surface", 1f); m.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha); m.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
+        m.SetFloat("_SrcBlendAlpha", 1f); m.SetFloat("_DstBlendAlpha", (float)BlendMode.OneMinusSrcAlpha); m.SetFloat("_ZWrite", 0f); m.SetOverrideTag("RenderType", "Transparent"); m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+        return m;
+    }
+
     void Motes(Preset p)
     {
         if (p.motes <= 0f || !hazeOn) { if (_motes) _motes.gameObject.SetActive(false); return; }
@@ -141,10 +153,10 @@ public sealed class AtmosphericVisibility : MonoBehaviour
         {
             var go = new GameObject("near dust"); go.transform.SetParent(transform, false);
             _motes = go.AddComponent<ParticleSystem>();
-            var main = _motes.main; main.maxParticles = 120; main.startLifetime = 6f; main.startSpeed = 0.2f; main.startSize = 0.03f;
+            var main = _motes.main; main.maxParticles = 120; main.startLifetime = 6f; main.startSpeed = 0.2f; main.startSize = new ParticleSystem.MinMaxCurve(0.006f, 0.016f);
             main.simulationSpace = ParticleSystemSimulationSpace.World; main.playOnAwake = true;
             var sh = _motes.shape; sh.shapeType = ParticleSystemShapeType.Sphere; sh.radius = 8f;
-            var r = go.GetComponent<ParticleSystemRenderer>(); r.sharedMaterial = new Material(Shader.Find("Universal Render Pipeline/Particles/Unlit")); r.shadowCastingMode = ShadowCastingMode.Off;
+            var r = go.GetComponent<ParticleSystemRenderer>(); r.sharedMaterial = SoftSpeck(); r.shadowCastingMode = ShadowCastingMode.Off;
         }
         _motes.gameObject.SetActive(true);
         var m = _motes.main; m.startColor = new Color(p.haze.r, p.haze.g, p.haze.b, 0.35f);

@@ -90,9 +90,30 @@ counted as hidden behind another building. These are calculations, not measureme
 | Medium, 200 m | 3 | 80 / 137 / 254 | none (400) | 156 | 91k of 300k |
 | High, 250 m | 6 | 115 / 191 / 379 | none (1,000) | 231 | 139k of 600k |
 
-- **The fix, in FP1.2:** stand-ins more than 60 m away are joined into 64 m blocks, one draw each. It is estimated, not built.
+- **The fix, in FP1.2:** stand-ins more than 60 m away are joined into 64 m blocks, one draw each. Built 2026-12-16 (numbers below).
 - The unoptimised building on PC is off. With it, High would reach 1,088 draws at worst without the fix and 940 with it.
 - The limit of one full building on Low stays: five shops can be within 12 m in the bazaar.
+
+### The real scene (2026-12-16, whole frame, job 20261216-054646)
+
+Counted by the Linux player itself at nine places, with ground, streets, trees and shadows. The GPU Resident Drawer is off there (it crashes
+the Studio's software driver), so draws are upper bounds; frame times there mean nothing and are not given.
+
+| Place | Medium: draws / triangles | Low: draws / triangles |
+|---|---|---|
+| Family home | 143 / 205k | 83 / 127k |
+| Bazaar | 195 / 293k | 79 / **189k** |
+| Old stepwell plot | 34 / 83k | 33 / 80k |
+| Police station | 92 / 193k | 64 / **177k** |
+| Long street | 136 / 192k | 53 / 143k |
+| Tile edge | 68 / 125k | 38 / 106k |
+| Shop interior | 162 / 311k | 79 / **187k** |
+| Shop stairs | 199 / 316k | 86 / **188k** |
+| Home interior | 104 / 199k | 67 / **174k** |
+| Budget, whole frame | 500 / 600k | 150 / 150k |
+
+Medium is inside its budget everywhere. Low is inside on draws, but over on triangles at five of the nine (worst 26 %). Not reduced: fewer
+triangles in the near stand-ins would cost street detail, which is his call after playing.
 
 ## Budgets (all provisional; Low is an estimate for phones, never a phone result)
 

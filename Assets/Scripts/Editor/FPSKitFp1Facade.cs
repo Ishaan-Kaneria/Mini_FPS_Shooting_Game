@@ -38,6 +38,20 @@ namespace FPSKit.EditorTools
         /// <summary>A ground-floor room's rectangle in layout metres (x0, depth0, x1, depth1): the one named so, else the first whose name starts or ends with it.</summary>
         internal static float[] RoomRect(string model, string name) { var l = Rooms(model).Where(r => r.level == "gf").ToList(); return (l.FirstOrDefault(r => r.id == name) ?? l.FirstOrDefault(r => r.id.StartsWith(name) || r.id.EndsWith(name)))?.rect; }
 
+        /// <summary>A small tree: a three-sided trunk running up into a faceted crown that fills the model's crown box. 3 + 2 x sides triangles, twice the sides more with two rings.</summary>
+        static void Tree(D.VC vc, Vector3 foot, Bounds crown, Color bark, Color green, int sides, bool twoRings)
+        {
+            void Tri(Vector3 a, Vector3 b, Vector3 c, Vector3 inside, Color col) { var n = Vector3.Cross(b - a, c - a); if (Vector3.Dot(n, (a + b + c) / 3 - inside) < 0) { (b, c) = (c, b); n = -n; } n.Normalize(); int s = vc.v.Count; vc.v.AddRange(new[] { a, b, c }); for (int k = 0; k < 3; k++) { vc.n.Add(n); vc.c.Add(col); vc.t.Add(s + k); } }
+            Vector3 At(float y, float share, int k, int of) { float w = k * 2 * Mathf.PI / of; return new Vector3(crown.center.x + Mathf.Cos(w) * crown.extents.x * share, y, crown.center.z + Mathf.Sin(w) * crown.extents.z * share); }
+            var up = crown.center; for (int k = 0; k < 3; k++) { Vector3 P(int q) { float w = q * 2 * Mathf.PI / 3; return foot + new Vector3(Mathf.Cos(w), 0, Mathf.Sin(w)) * 0.2f; } Tri(P(k), P(k + 1), up, Vector3.Lerp(foot, up, 0.3f), bark); }
+            Vector3 top = new Vector3(up.x, crown.max.y, up.z), low = new Vector3(up.x, crown.min.y, up.z); float h = crown.size.y, y0 = crown.min.y + h * (twoRings ? 0.28f : 0.42f), y1 = twoRings ? crown.min.y + h * 0.66f : y0, s1 = twoRings ? 0.8f : 1f;
+            for (int k = 0; k < sides; k++)
+            {
+                Tri(At(y1, s1, k, sides), At(y1, s1, k + 1, sides), top, up, green); Tri(At(y0, 1, k, sides), At(y0, 1, k + 1, sides), low, up, green * 0.8f + new Color(0, 0, 0, 0.2f));
+                if (twoRings) { Tri(At(y0, 1, k, sides), At(y0, 1, k + 1, sides), At(y1, s1, k, sides), up, green); Tri(At(y0, 1, k + 1, sides), At(y1, s1, k + 1, sides), At(y1, s1, k, sides), up, green); }
+            }
+        }
+
         /// <summary>One storey of the plan on a shared grid of room edges.</summary>
         sealed class Level { public float z0, z1; public int[,] s; public bool[,] open; }        // s: 0 nothing, 1 enclosed, 2 open slab (balcony, terrace, arcade), 3 void
         /// <summary>A straight piece of outside wall: fixed coordinate <c>at</c> on its axis, from a to b along the other, yLo to yHi.</summary>
@@ -227,9 +241,17 @@ namespace FPSKit.EditorTools
             void Sides(D.VC vc, Bounds b, Color col) { foreach (int sg in new[] { -1, 1 }) { Put(vc, true, sg, sg > 0 ? b.max.z : b.min.z, b.min.x, b.max.x, b.min.y, b.max.y, col); Put(vc, false, sg, sg > 0 ? b.max.x : b.min.x, b.min.z, b.max.z, b.min.y, b.max.y, col); } }
             var columns = New(1, "columns", true, false); foreach (var r in rs.Where(r => Has(r, "column"))) { var o = Read(r, Matrix4x4.identity); var col = Avg(o.pieces.OrderByDescending(Area).First().mat); foreach (var b in Posts(o, 0.9f, 1.2f)) Sides(columns.vc, b, col); }
             var trees = New(1, "trees", true, false); var treesFar = New(1, "trees", false, true);
+            // drawn anew from the model's trunks and crowns: thinning the mesh itself ate the trunks and left a floating bow tie (2026-12-16)
             foreach (var r in rs.Where(r => r.name.Contains("Trees")))
-                foreach (var (p, n) in new[] { (trees, 60), (treesFar, 16) })
-                { var o = Read(r, Matrix4x4.identity); foreach (float li in new[] { 0.05f, 0.15f, 0.4f, 1f }) if (o.Tris > n) Simplify(o, li, n); foreach (var q in o.pieces) { var col = Avg(q.mat); for (int t = 0; t + 2 < q.t.Count; t += 3) for (int e = 0; e < 3; e++) { p.vc.t.Add(p.vc.v.Count); p.vc.v.Add(q.v[q.t[t + e]]); p.vc.n.Add(q.n[q.t[t + e]]); p.vc.c.Add(col); } } }
+            {
+                var o = Read(r, Matrix4x4.identity); var all = o.pieces.SelectMany(q => q.t.Select(i => (at: q.v[i], q.mat))).ToList(); if (all.Count == 0) continue; float soil = all.Min(q => q.at.y); float Flat(Vector3 a, Vector3 b) => new Vector2(a.x - b.x, a.z - b.z).magnitude;
+                var feet = new List<(Vector3 sum, int n, Material mat)>(); foreach (var q in all.Where(q => q.at.y < soil + 0.3f)) { int at = feet.FindIndex(f => Flat(f.sum / f.n, q.at) < 0.7f); if (at < 0) feet.Add((q.at, 1, q.mat)); else feet[at] = (feet[at].sum + q.at, feet[at].n + 1, feet[at].mat); }
+                foreach (var f in feet)
+                {
+                    var foot = f.sum / f.n; var leaf = all.Where(q => q.mat != f.mat && feet.All(g => Flat(g.sum / g.n, q.at) >= Flat(foot, q.at) - 0.001f)).ToList(); if (leaf.Count == 0) { res.left.Add("a tree without a crown"); continue; }
+                    var b = new Bounds(leaf[0].at, Vector3.zero); foreach (var q in leaf) b.Encapsulate(q.at); Color bark = Avg(f.mat), green = Avg(leaf[0].mat); foot.y = soil; foreach (var (p, sides) in new[] { (trees, 6), (treesFar, 4) }) Tree(p.vc, foot, b, bark, green, sides, sides > 4 && feet.Count <= 2);
+                }
+            }
             var sheets = New(1, "canopies and shades"); var posts = New(3, "canopy posts", true, false);
             foreach (var r in rs.Where(Sheet))
             {

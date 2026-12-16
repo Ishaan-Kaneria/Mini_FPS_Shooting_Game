@@ -1,11 +1,10 @@
 # Development status
 
-**In progress (paused 2026-12-15, night; he will talk about it next): the permanent Kesar scene (FP1.2 + FP1.3), `KESAR_SCENE.md`.**
-Studio job 20261215-154541 passed everything: rebuild, walk 10/10, data 8/8, stand-ins 31/31, G3b, G4, Save v2, world flow, Linux build and
-pictures on Medium and Low. Changed after it and untested (28217b44): lighter sky, plot sign lettering (faced away from the street), draw-call
-counter. Open: T_032_053's navmesh vanishes during repeated builds (put back with a warning, cause unknown); the stairwell wall flicker fix is
-not confirmed by a picture; dust specks look square; Low reaches 189k triangles (budget 150k). Left: one Studio run (`RebuildKesar`,
-`VerifyKesarWalk`, `BuildKesarLinux`, tour 1 and 0), look at the pictures, `Tools/kesar-fetch.sh --build`, frame estimate, handover. Then stop.
+**Waiting for him: play the permanent Kesar scene on PC (FP1.2 + FP1.3 done 2026-12-16), `KESAR_SCENE.md`.** FP1.4 (people) does not start
+before he has played. Studio job 20261216-054646: rebuild, walk 10/10, stand-ins 31/31, data 8/8, Linux build 490 MB, pictures on Medium and Low;
+G3b, G4, Save v2 and world flow passed in 20261215-154541. Build on his laptop: `Build/Kesar/Linux/Play_Kesar.sh`; never started there yet.
+Open: frame rate on his Intel Arc is unmeasured; Low reaches 189k triangles (budget 150k, 5 of 9 views over, estimate only); T_032_053's navmesh
+can vanish during repeated builds (put back with a warning, cause unknown); type C leaves out front steps and some window shades, G some shades.
 
 Updated 2026-12-15 (FP1.0 and FP1.1 done, stopped at Stop A). Keep under about 60 lines; history goes in git and `DECISIONS.md`.
 

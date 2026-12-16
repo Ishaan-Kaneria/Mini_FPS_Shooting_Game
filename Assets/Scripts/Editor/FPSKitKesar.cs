@@ -127,7 +127,7 @@ namespace FPSKit.EditorTools
             var ground = Mat("Ground", "FPSKit/KesarGround", m => { m.SetTexture("_Detail", DetailTexture()); m.SetFloat("_Strength", 0.55f); m.SetFloat("_Smoothness", 0.06f); });
             var street = Mat("Streets", "FPSKit/KesarGround", m => { m.SetTexture("_Detail", DetailTexture()); m.SetFloat("_Strength", 0.4f); m.SetFloat("_Smoothness", 0.14f); });
             var water = Mat("Water", "FPSKit/KesarGround", m => { m.SetTexture("_Detail", DetailTexture()); m.SetFloat("_Strength", 0.12f); m.SetFloat("_Smoothness", 0.86f); });
-            var signMat = Mat("PlotSigns", "Universal Render Pipeline/Simple Lit", m => { m.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/UI/Kesar/SignGlyphs.png")); m.SetColor("_BaseColor", new Color(0.12f, 0.1f, 0.08f)); m.SetFloat("_AlphaClip", 1); m.SetFloat("_Cutoff", 0.4f); m.EnableKeyword("_ALPHATEST_ON"); m.renderQueue = 2450; });
+            var signMat = Mat("PlotSigns", "Universal Render Pipeline/Simple Lit", m => { var letters = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/UI/Kesar/SignGlyphs.png"); if (!letters) throw new Exception("the plot signs' lettering picture did not load: Assets/UI/Kesar/SignGlyphs.png"); m.SetTexture("_BaseMap", letters); m.SetColor("_BaseColor", new Color(0.12f, 0.1f, 0.08f)); m.SetFloat("_AlphaClip", 1); m.SetFloat("_Cutoff", 0.4f); m.EnableKeyword("_ALPHATEST_ON"); m.renderQueue = 2450; });
             var trees = JsonUtility.FromJson<TreeDoc>(File.ReadAllText(Path.Combine(Root, "Build/WorldGen/g4/g4-trees.json"))); var treeMesh = Copy($"{FPSKitWorldGenG4.OutRoot}/G4_Tree.asset", "Tree");
             var treeMats = new[] { Mat("TreeTrunk", "Universal Render Pipeline/Lit", m => { m.SetColor("_BaseColor", new Color(0.36f, 0.29f, 0.22f)); m.SetFloat("_Smoothness", 0.1f); m.enableInstancing = true; }), Mat("TreeCanopy", "Universal Render Pipeline/Lit", m => { m.SetColor("_BaseColor", new Color(0.36f, 0.42f, 0.22f)); m.SetFloat("_Smoothness", 0.05f); m.enableInstancing = true; }) };
             AssetDatabase.SaveAssets();
@@ -202,7 +202,7 @@ namespace FPSKit.EditorTools
             var tex = new Texture2D(N, N, TextureFormat.RGB24, false); tex.SetPixels32(px); File.WriteAllBytes(Path.Combine(Root, p), tex.EncodeToPNG()); UnityEngine.Object.DestroyImmediate(tex); AssetDatabase.ImportAsset(p); var ti = (TextureImporter)AssetImporter.GetAtPath(p); ti.sRGBTexture = false; ti.wrapMode = TextureWrapMode.Repeat; ti.anisoLevel = 4; ti.mipmapEnabled = true; ti.SaveAndReimport(); return AssetDatabase.LoadAssetAtPath<Texture2D>(p);
         }
 
-        /// <summary>Every plot sign of a tile as one mesh, two lines fitted to the board (1.5 m wide, WORLD-004).</summary>
+        /// <summary>Every plot sign of a tile as one mesh, two lines fitted between the posts of the board (1.5 m wide, WORLD-004).</summary>
         sealed class SignMesh
         {
             [Serializable] class Glyph { public int c; public float x, y, w, h, ox, oy, adv; }
@@ -212,7 +212,7 @@ namespace FPSKit.EditorTools
             public void Add(P.Placement p, string text)
             {
                 var parts = text.Split(new[] { " - " }, 2, StringSplitOptions.None); var right = new Vector3((float)p.axX, 0, (float)p.axZ); var face = new Vector3(-(float)p.ayX, 0, -(float)p.ayZ); if (Vector3.Dot(Vector3.Cross(Vector3.up, right), face) < 0) right = -right;   // read from the street: the letters' front is the street side
-                var c = new Vector3((float)p.signX, (float)p.signY + 1.55f, (float)p.signZ) + face * 0.04f; Line(parts[0], c + Vector3.up * (parts.Length > 1 ? 0.12f : 0), right, face, 0.24f, 1.36f); if (parts.Length > 1) Line(parts[1], c - Vector3.up * 0.17f, right, face, 0.16f, 1.2f);
+                var c = new Vector3((float)p.signX, (float)p.signY + 1.55f, (float)p.signZ) + face * 0.04f; Line(parts[0], c + Vector3.up * (parts.Length > 1 ? 0.12f : 0), right, face, 0.24f, 1.06f); if (parts.Length > 1) Line(parts[1], c - Vector3.up * 0.17f, right, face, 0.16f, 1.0f);
             }
             void Line(string s, Vector3 mid, Vector3 right, Vector3 face, float em, float max)
             {
@@ -254,7 +254,7 @@ namespace FPSKit.EditorTools
                     }
                 Problem($"no free place in {room} of {id}"); return null;
             }
-            InsideKirana = In("SLT-000002", cs.ByDesign[byId["SLT-000002"].design].model, "shop"); InsideHome = In("SLT-000003", cs.ByDesign[byId["SLT-000003"].design].model, "h2_parsal"); return l;
+            InsideKirana = In("SLT-000002", cs.ByDesign[byId["SLT-000002"].design].model, "shop"); StairsKirana = In("SLT-000002", cs.ByDesign[byId["SLT-000002"].design].model, "hall"); InsideHome = In("SLT-000003", cs.ByDesign[byId["SLT-000003"].design].model, "h2_parsal"); return l;
         }
 
         /// <summary>No building floats or is buried: at every entrance the step from the walking surface to the building's own floor level is small.</summary>

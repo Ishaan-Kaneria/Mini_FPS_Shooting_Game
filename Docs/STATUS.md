@@ -1,11 +1,10 @@
 # Development status
 
-**Waiting for him: play Kesar with the 22 approved buildings on PC (real scene, 2026-12-17), `KESAR_SCENE.md`.** FP1.4 (people) and the expansion
-(`KESAR_EXPANSION.md`, proposal) do not start before he has played and approved. Studio job 20261217-052649-check: rebuild, data 11/11, walk 10/10,
-Linux build `Build/Kesar/Linux/Play_Kesar.sh`, pictures on Low, Medium, High (`Build/Kesar22/`). Old scene back: `Tools/kesar-restore.sh`.
-Open: frame rate on his Intel Arc with the new buildings is unmeasured; building share over its budget (Medium 361k of 300k, High 1,007k of 600k),
-whole frames fit; Low over (221k of 150k triangles, 1.31 of 1.2 GB), mostly ground and roads; T_032_053's navmesh can vanish during repeated
-builds (put back with a warning, cause unknown).
+**Waiting for him: his list of mistakes by placement ID** after playing Kesar with the 22 buildings (2026-12-17: runs smoothly; textures leak in
+places, several roofs are shut off). Nothing is fixed, deleted or expanded before his yes to each. `KESAR_SCENE.md`, commit 86ebcaa2.
+Known: 186 of 825 copies have no stair head room (the map's roof variety, WORLD-003), so their stairs end at a closed roof. Low is over (221k of
+150k triangles, 1.31 of 1.2 GB), mostly ground and roads; T_032_053's navmesh can vanish during repeated builds (put back with a warning).
+Proposed, not started: clearing out the old arena game and unused packs; expansion to 12 tiles (`KESAR_EXPANSION.md`).
 
 Updated 2026-12-15 (FP1.0 and FP1.1 done, stopped at Stop A). Keep under about 60 lines; history goes in git and `DECISIONS.md`.
 

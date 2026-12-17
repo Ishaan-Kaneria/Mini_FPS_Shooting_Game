@@ -76,8 +76,8 @@ triangles / MB, before > after:
 | Shop stairs | 86/188/1057 > 105/214/1307 | 199/316/1126 > 358/539/1418 | 353/679/1209 > 789/1302/1486 |
 | Budget, whole frame | 150/150/1200 | 500/600/2500 | 1500/1500/4000 |
 
-- Medium and High whole frames fit. The **buildings' share** does not: bazaar about 361k (budget 300k) on Medium, 1,007k (600k) on High; 335 and
-  842 draws fit. Keeping this look means raising the share to about 365k and 1,010k; the whole-frame budgets stay.
+- Medium and High fit. The buildings' share in the bazaar is about 361k on Medium and 1,007k on High; he raised that share to **365k and
+  1,010k** on 2026-12-17 (it was 300k and 600k). The whole-frame budgets are unchanged; the share now leaves almost no room.
 - **Low is over** on triangles (221k of 150k) and memory (1.31 of 1.2 GB). It was over on triangles before (189k). Without any building the same
   views draw 140k to 194k, so ground, roads and props must be cut first. Low's gates also thin out to two bars at 14 m.
 

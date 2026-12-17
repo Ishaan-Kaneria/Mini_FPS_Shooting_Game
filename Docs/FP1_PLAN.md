@@ -121,7 +121,7 @@ triangles in the near stand-ins would cost street detail, which is his call afte
 |---|---|---|---|
 | Frame rate | 30 fps; 95 % of frames under 33.3 ms, 99 % under 50 ms | 60 fps | 60 fps |
 | Draw calls, all / buildings | 150 / 110 | 500 / 400 | 1,500 / 1,000 |
-| Triangles, all / buildings | 150k / 70k | 600k / 300k | 1.5M / 600k |
+| Triangles, all / buildings (buildings raised by him 2026-12-17) | 150k / 70k | 600k / 365k | 1.5M / 1,010k |
 | Memory of the app | 1.2 GB | 2.5 GB | 4 GB |
 | D in full: exterior / interior | 4,000 / 15,000 triangles | same | same |
 | Haze radius (data, `WorldSettings.json`) | 156 m | 200 m | 250 m |

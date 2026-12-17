@@ -27,13 +27,24 @@ namespace FPSKit.EditorTools
     /// </summary>
     public static partial class FPSKitKesar
     {
-        public const string Folder = "Assets/FPSKit_Generated/Kesar", MainScene = Folder + "/Kesar.unity", TileFolder = Folder + "/Tiles", DesignFolder = Folder + "/Designs", MeshFolder = Folder + "/Meshes", MaterialFolder = Folder + "/Materials";
+        /// <summary>The 22 finished buildings (approved 2026-12-16) instead of the first, plain ones. The scene before them: Tools/kesar-restore.sh.</summary>
+        public const bool New = true;
+        /// <summary>A trial copy: the same builder writing to folders, scenes, saves and reports of its own, so a big change can be checked before it
+        /// touches his scene. Every entry point sets it.</summary>
+        public static bool Trial;
+        static string Name => Trial ? "KesarTrial" : "Kesar";
+        public static string Folder => "Assets/FPSKit_Generated/" + Name;
+        public static string MainScene => $"{Folder}/{Name}.unity";
+        public static string TileFolder => Folder + "/Tiles";
+        public static string DesignFolder => Folder + "/Designs";
+        public static string MeshFolder => Folder + "/Meshes";
+        public static string MaterialFolder => Folder + "/Materials";
         public const string ChangesFile = "WorldPlan/kesar_changes.json";
         const float AreaM = 768f, RingM = 320f;
         const double ShiftStep = 16;
         static string Root => WorldGenMap.ProjectRoot;
-        internal static string ReportDir => Path.Combine(Root, "Build", "Kesar");
-        public static string TileScene(string tile) => $"Kesar_{tile}";
+        internal static string ReportDir => Path.Combine(Root, "Build", Name);
+        public static string TileScene(string tile) => $"{Name}_{tile}";
         public static string TilePath(string tile) => $"{TileFolder}/{TileScene(tile)}.unity";
 
         // ================================================================== his changes, by placement id
@@ -55,9 +66,9 @@ namespace FPSKit.EditorTools
 
         /// <summary>Shows a colour on an open copy straight away; the rebuild puts it there for good.</summary>
         internal static void ShowTint(KesarBuilding b, Color c) { Undo.RecordObjects(new UnityEngine.Object[] { b, b.Renderer }, "Kesar colour"); b.tint = c; var ms = b.Renderer.sharedMaterials; ms[0] = c == Color.white ? b.design.nearMaterials[0] : TintOf(b.design.nearMaterials[0], c); b.Renderer.sharedMaterials = ms; EditorSceneManager.MarkSceneDirty(b.gameObject.scene); }
-        static Material TintOf(Material from, Color c) => Mat("BuildingSurface_" + ColorUtility.ToHtmlStringRGB(c), "FPSKit/BuildingArray", m => { m.CopyPropertiesFromMaterial(from); m.SetColor("_Tint", c); m.enableInstancing = true; });
+        static Material TintOf(Material from, Color c) => Mat("BuildingSurface_" + ColorUtility.ToHtmlStringRGB(c), from.shader.name, m => { m.CopyPropertiesFromMaterial(from); m.SetColor("_Tint", c); m.enableInstancing = true; });
 
-        sealed class Placed { public P.Placement p; public string tile, design, sign; public Color tint = Color.white; public bool closed; public B.KesarMade made; }
+        sealed class Placed { public P.Placement p; public string tile, design, sign; public Color tint = Color.white; public bool closed; public B.KesarMade made; public uint paint; }
 
         // ================================================================== the one command
 
@@ -89,7 +100,7 @@ namespace FPSKit.EditorTools
 
         static void WorldStages(bool fresh)
         {
-            string stampFile = Path.Combine(ReportDir, "world-stages.stamp"), stamp = InputStamp(); bool have = File.Exists(stampFile) && File.ReadAllText(stampFile) == stamp && File.Exists(Path.Combine(Root, FPSKitWorldGenG4.OutRoot, "G4_Tree.asset")) && File.Exists(Path.Combine(Root, "Build/WorldGen/g4/g4-trees.json"));
+            string stampFile = Path.Combine(Root, "Build/Kesar/world-stages.stamp"), stamp = InputStamp(); bool have = File.Exists(stampFile) && File.ReadAllText(stampFile) == stamp && File.Exists(Path.Combine(Root, FPSKitWorldGenG4.OutRoot, "G4_Tree.asset")) && File.Exists(Path.Combine(Root, "Build/WorldGen/g4/g4-trees.json"));
             if (have && !fresh) { Say("terrain, streets, placements and trees: inputs unchanged, kept"); return; }
             foreach (var (name, run) in new (string, Func<int>)[] { ("terrain (G2)", FPSKitWorldGenG2.Verify), ("streets (G3a)", FPSKitWorldGenG3a.Verify), ("placements (G3b)", FPSKitWorldGenG3b.Verify), ("trees, collision and navigation (G4)", FPSKitWorldGenG4.Verify) })
             { var t = DateTime.UtcNow; WorldGenStreets.Use(null, null, null); WorldGenStreets.ClearCaches(); FPSKitWorldGenG4.LeastSources = _ => 100; int r = run(); Say($"{name}: {(r == 0 ? "made and checked" : "FAILED its checks")} in {(DateTime.UtcNow - t).TotalMinutes:F1} min"); if (r != 0) { Problem(name + " failed its own checks"); return; } }
@@ -118,10 +129,20 @@ namespace FPSKit.EditorTools
             Say($"{all.Count} placements: {all.Count(x => x.design != "")} buildings, {all.Count(x => x.design == "")} empty plots; {applied} of his changes applied");
 
             // ---- types (the family home's design is shared with ordinary homes, which stay shut until he decides)
-            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single); B.KesarSurfaces(cs, fresh); var made = new Dictionary<string, B.KesarMade>();
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single); if (New) B.NewSurfaces(MaterialFolder, fresh); else B.KesarSurfaces(cs, fresh); var made = new Dictionary<string, B.KesarMade>();
             bool Opens(Placed x) => x.design.StartsWith("design.D.") || x.p.id == "SLT-000003";
-            foreach (var x in all.Where(x => x.design != "")) { bool open = Opens(x) && B.Finished(x.design); string key = B.KesarKey(x.design, x.p.roofRemoved, open); if (!made.TryGetValue(key, out var m)) { made[key] = m = B.MakeKesarDesign(cs, x.design, x.p.roofRemoved, DesignFolder, open); if (!m.ok) Problem($"type {key}: near {m.near}, far {m.far} triangles; openings without a wall {m.missed.Count}"); } x.made = m; }
+            if (New) foreach (var x in all.Where(x => x.design != "")) { string key = B.NewKey(x.design, x.p.roofRemoved); if (!made.TryGetValue(key, out var m)) { made[key] = m = B.MakeNewDesign(cs, x.design, x.p.roofRemoved, DesignFolder); if (!m.ok) Problem($"type {key}: {string.Join("; ", m.missed)}"); } x.made = m; }
+            else foreach (var x in all.Where(x => x.design != "")) { bool open = Opens(x) && B.Finished(x.design); string key = B.KesarKey(x.design, x.p.roofRemoved, open); if (!made.TryGetValue(key, out var m)) { made[key] = m = B.MakeKesarDesign(cs, x.design, x.p.roofRemoved, DesignFolder, open); if (!m.ok) Problem($"type {key}: near {m.near}, far {m.far} triangles; openings without a wall {m.missed.Count}"); } x.made = m; }
             Say($"{made.Count} types and roof versions; near {made.Values.Min(m => m.near)}-{made.Values.Max(m => m.near)}, far {made.Values.Min(m => m.far)}-{made.Values.Max(m => m.far)} triangles; with a full version {made.Values.Count(m => m.design.full)}");
+
+            if (New)
+            {
+                B.NewDone(); File.WriteAllLines(Path.Combine(ReportDir, "kesar-types.txt"), made.Values.Where(m => m.line != "").Select(m => m.line).OrderBy(l => l, StringComparer.Ordinal).DefaultIfEmpty("all types kept from the last build"));
+                // colours from the permanent id; a building there is only one of, and the family home, keep their approved ones
+                var one = all.Where(x => x.design != "").GroupBy(x => x.design).Where(g => g.Count() == 1).Select(g => g.Key).ToHashSet(); foreach (var x in all.Where(x => x.design != "" && !one.Contains(x.design) && x.p.id != "SLT-000003")) x.paint = KesarPaint.Choose(x.p.id);
+                var painted = all.Where(x => x.paint != 0).ToList(); int close = 0, same = 0; for (int i = 0; i < painted.Count; i++) for (int j = i + 1; j < painted.Count; j++) { double dx = painted[i].p.x - painted[j].p.x, dz = painted[i].p.z - painted[j].p.z; if (dx * dx + dz * dz > 256) continue; close++; if ((painted[i].paint >> 1 & 31) == (painted[j].paint >> 1 & 31)) same++; }
+                Say($"colours from the placement ids: {painted.Count} copies, {painted.Select(x => x.paint).Distinct().Count()} different sets; of {close} pairs of buildings within 16 m, {same} share a wall colour");
+            }
 
             // ---- materials
             var ground = Mat("Ground", "FPSKit/KesarGround", m => { m.SetTexture("_Detail", DetailTexture()); m.SetFloat("_Strength", 0.55f); m.SetFloat("_Smoothness", 0.06f); });
@@ -159,8 +180,9 @@ namespace FPSKit.EditorTools
                         var o = new GameObject($"{p.id} {p.kind} (empty plot)"); o.transform.SetParent(gPlots, false); o.transform.position = mid; ps.Add(new KesarTile.Plot { id = p.id, key = p.key, kind = p.kind, at = mid - at }); sv.Add(p, x.sign); manifest.Add($"{p.id}|{p.kind}|{tile}|{mid.x:F3} {mid.y:F3} {mid.z:F3}|{x.sign}"); continue;
                     }
                     var b = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(x.made.prefab), scene); b.name = $"{p.id} {x.made.key}"; b.transform.SetParent(gBuildings, true); b.transform.SetPositionAndRotation(here, Quaternion.Euler(0, (float)p.yawDeg, 0));
-                    var kb = b.GetComponent<KesarBuilding>(); kb.id = p.id; kb.key = p.key; kb.closed = x.closed; kb.tint = x.tint; if (x.tint != Color.white) { var r = b.GetComponent<MeshRenderer>(); var ms = r.sharedMaterials; ms[0] = Tinted(x.tint); r.sharedMaterials = ms; }
-                    bs.Add(kb); manifest.Add($"{p.id}|{x.made.key}|{tile}|{here.x:F3} {here.y:F3} {here.z:F3}|{p.yawDeg:F3}|#{ColorUtility.ToHtmlStringRGB(x.tint)}|{(x.closed ? "closed" : "open")}");
+                    var kb = b.GetComponent<KesarBuilding>(); kb.id = p.id; kb.key = p.key; kb.closed = x.closed; kb.tint = x.tint; if (x.tint != Color.white) { var r = b.GetComponent<MeshRenderer>(); var ms = r.sharedMaterials; ms[0] = New ? TintOf(ms[0], x.tint) : Tinted(x.tint); r.sharedMaterials = ms; }
+                    kb.paint = x.paint;
+                    bs.Add(kb); manifest.Add($"{p.id}|{x.made.key}|{tile}|{here.x:F3} {here.y:F3} {here.z:F3}|{p.yawDeg:F3}|#{ColorUtility.ToHtmlStringRGB(x.tint)}|{(x.closed ? "closed" : "open")}{(New ? $"|colours {x.paint >> 1 & 31} {x.paint >> 6 & 31} {x.paint >> 11 & 15}" : "")}");
                 }
                 kt.buildings = bs.ToArray(); kt.plots = ps.ToArray(); var signs = sv.ToMesh(tile + "_plot_signs"); if (signs) kt.signs = new Renderer[] { Draw(gPlots, "plot signs", Keep(signs, $"{MeshFolder}/{tile}_plot_signs.asset"), signMat, false) };
             }
@@ -173,7 +195,7 @@ namespace FPSKit.EditorTools
             foreach (var t in tiles) roots[t].Find("navigation").SetSiblingIndex(6);
 
             // ---- what the main scene needs from the open tiles
-            var places = Places(byId, cs); var edges = Edges(n, src, ax, az); Standing(all, roots);
+            var places = Places(byId, cs); var edges = Edges(n, src, ax, az); Standing(all, roots); if (New) TypeViews(all);
             foreach (var t in tiles) { EditorSceneManager.MarkSceneDirty(scenes[t]); if (!EditorSceneManager.SaveScene(scenes[t], TilePath(t))) Problem("could not save " + TilePath(t)); }
             NavMesh.RemoveAllNavMeshData();
             Main(map, src, tiles, cells, places, edges, ground, street, water, ax, az); AssetDatabase.SaveAssets();
@@ -255,6 +277,25 @@ namespace FPSKit.EditorTools
                 Problem($"no free place in {room} of {id}"); return null;
             }
             InsideKirana = In("SLT-000002", cs.ByDesign[byId["SLT-000002"].design].model, "shop"); StairsKirana = In("SLT-000002", cs.ByDesign[byId["SLT-000002"].design].model, "hall"); InsideHome = In("SLT-000003", cs.ByDesign[byId["SLT-000003"].design].model, "h2_parsal"); return l;
+        }
+
+        [Serializable] class Views { public List<KesarTour.Spot> spots = new List<KesarTour.Spot>(); }
+        /// <summary>One eye-height view of every design for the comparison (the same in both scenes), and the same view through a longer lens from where
+        /// the version changes on Medium: before the change, after it, and for some half way through. The building stands alone in them.</summary>
+        static void TypeViews(List<Placed> all)
+        {
+            var one = new Views(); var far = new Views(); var k = WorldSettings.KesarNew;
+            foreach (var g in all.Where(x => x.design != "").GroupBy(x => x.design).OrderBy(g => g.Key, StringComparer.Ordinal))
+            {
+                var x = g.FirstOrDefault(q => q.p.id == "SLT-000003") ?? g.OrderBy(q => q.p.roofRemoved.Length).ThenBy(q => q.p.id, StringComparer.Ordinal).First(); var p = x.p; var d = x.made.design; string name = g.Key.Replace("design.", "").Replace('.', '_');
+                var turn = Quaternion.Euler(0, (float)p.yawDeg, 0); var at = new Vector3((float)p.x, (float)p.baseY, (float)p.z); float w = d.plotMax.x - d.plotMin.x, back = Mathf.Clamp(Mathf.Max(w * 0.75f, d.height * 0.9f), 9f, 20f); var mid = new Vector3((d.plotMin.x + d.plotMax.x) / 2, 0, d.plotMax.y);
+                var e = p.entrances[0]; var stand = new Vector3((float)e.x, 0, (float)e.z) - new Vector3((float)p.ayX, 0, (float)p.ayZ) * 1.6f; if (!Top(stand.x, stand.z, out var h)) continue; stand.y = h.point.y;
+                var dir = turn * new Vector3(0.5f, 0, 1f).normalized; var aim = at + turn * (mid + Vector3.back * 3f); float eye = at.y + 1.6f, look = at.y + d.height * 0.42f;
+                KesarTour.Spot From(string n, float m, float fov, int version, float fade = 0) { var q = aim + dir * m; q.y = eye; return new KesarTour.Spot { name = n, at = stand, yaw = Quaternion.LookRotation(-dir).eulerAngles.y, pitch = -Mathf.Atan2(look - eye, m) * Mathf.Rad2Deg, fromEye = true, eye = q, fov = fov, only = p.id, version = version, fade = fade }; }
+                float Lens(float m) => 2 * Mathf.Atan(Mathf.Tan(34f * Mathf.Deg2Rad) * (back + 3f) / m) * Mathf.Rad2Deg; one.spots.Add(From(name, back + 3f, 68f, d.full ? 0 : 2)); float m = k.street_within_m[1] + 3; far.spots.Add(From(name + "_switch_after", m, Lens(m), 2));
+                if (name.StartsWith("B_t") || name == "D_chai-a") { far.spots.Add(From(name + "_switch_before", m, Lens(m), 1)); far.spots.Add(From(name + "_switch_half", m, Lens(m), 2, 0.5f)); float m2 = k.near_within_m[1] + 3; far.spots.Add(From(name + "_far_before", m2, Lens(m2), 2)); far.spots.Add(From(name + "_far_after", m2, Lens(m2), 3)); }
+            }
+            File.WriteAllText(Path.Combine(ReportDir, "type-views.json"), JsonUtility.ToJson(one, true)); File.WriteAllText(Path.Combine(ReportDir, "type-views-far.json"), JsonUtility.ToJson(far, true)); Say($"{one.spots.Count} designs and {far.spots.Count} distance views listed for the pictures");
         }
 
         /// <summary>No building floats or is buried: at every entrance the step from the walking surface to the building's own floor level is small.</summary>

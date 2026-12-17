@@ -20,6 +20,8 @@ public sealed class KesarWorld : MonoBehaviour
     [Tooltip("Under a roof the soft light is raised by this much, so rooms can be seen in.")] [Range(1f, 3f)] public float indoorLift = 1.25f;
     [Tooltip("Seconds for the eye to follow from outdoors to indoors.")] public float indoorSeconds = 0.8f;
 
+    [Tooltip("The name of the folder this scene keeps its own files in.")] public string saveName = "Kesar";
+
     public static KesarWorld Instance { get; private set; }
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     static void ResetStatics() { Instance = null; _folder = null; }
@@ -32,7 +34,7 @@ public sealed class KesarWorld : MonoBehaviour
         {
             if (_folder != null) return _folder;
             var a = Environment.GetCommandLineArgs(); int i = Array.IndexOf(a, "-kesarSave");
-            _folder = i >= 0 && i + 1 < a.Length ? a[i + 1] : Path.Combine(Application.persistentDataPath, "Kesar");
+            _folder = i >= 0 && i + 1 < a.Length ? a[i + 1] : Path.Combine(Application.persistentDataPath, Instance ? Instance.saveName : "Kesar");
             Directory.CreateDirectory(_folder); return _folder;
         }
     }

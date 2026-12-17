@@ -15,6 +15,11 @@ public sealed class KesarDesign : ScriptableObject
     public Material[] nearMaterials = new Material[0];
     [Tooltip("The far version (at most 160 triangles): joined into a block with its neighbours at run time.")] public Mesh far;
     [Tooltip("The full-detail version with doors and rooms; none for a stand-in, whose doors stay shut.")] public GameObject full;
+    [Header("A finished building's own distance versions (none on a stand-in)")]
+    [Tooltip("The whole outside as modelled, its doors joined to it and the rooms dark: between the full version and the near one.")] public Mesh street;
+    public Material[] streetMaterials = new Material[0];
+    [Tooltip("The simple outside, drawn between the near version and the joined blocks.")] public Mesh beyond;
+    public Material[] beyondMaterials = new Material[0];
     [Header("The plot, in the building's own space (x across, street towards +z)")]
     public Vector2 plotMin, plotMax;
     public float height;

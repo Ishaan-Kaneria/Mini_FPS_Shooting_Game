@@ -75,4 +75,6 @@ mono_crash*
 /Assets/FPSKit_Generated/WorldG4.meta
 /Assets/FPSKit_Generated/Kesar/
 /Assets/FPSKit_Generated/Kesar.meta
+/Assets/FPSKit_Generated/KesarTrial/
+/Assets/FPSKit_Generated/KesarTrial.meta
 # PROTECTED-END

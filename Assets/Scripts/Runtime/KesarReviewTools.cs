@@ -25,6 +25,7 @@ public sealed class KesarReviewTools : MonoBehaviour
     /// <summary>Unity's total where the player has one, else the sum of the kinds it does count (the Linux player leaves the total at 0).</summary>
     public int DrawCalls { get { if (_draws.Valid && _draws.LastValue > 0) return (int)_draws.LastValue; long n = 0; if (_kinds != null) foreach (var k in _kinds) if (k.Valid) n += k.LastValue; return n > 0 ? (int)n : -1; } }
     public int SetPass => _setPass.Valid ? (int)_setPass.LastValue : -1;
+    public long MemoryMB => _mem.Valid ? _mem.LastValue / 1048576 : -1;
     public long Triangles => _tris.Valid ? _tris.LastValue : -1;
 
     void OnEnable()
@@ -50,7 +51,7 @@ public sealed class KesarReviewTools : MonoBehaviour
         if (Time.unscaledTime < _next) return;
         _next = Time.unscaledTime + 0.5f; _plate.gameObject.SetActive(_stats || _help); var b = KesarBuildings.Instance; string t = "";
         if (_stats) t = $"{1000f * _frames / Mathf.Max(1f, _ms):0} fps, worst {_worst:0} ms   draw calls {(DrawCalls >= 0 ? DrawCalls.ToString() : "n/a")}   triangles {(Triangles >= 0 ? (Triangles / 1000) + "k" : "n/a")}   memory {_mem.LastValue / 1048576} MB\n" +
-                        (b ? $"buildings: {b.FullShown} full, {b.NearShown} near, {b.BlocksShown} far blocks   haze {(haze.hazeOn ? haze.EffectiveRadius.ToString("0") + " m" : "off")}   {QualityTiers.Current}" : "");
+                        (b ? $"buildings: {b.FullShown} full, {(b.StreetShown + b.BeyondShown > 0 ? b.StreetShown + " outside, " : "")}{b.NearShown} near, {(b.StreetShown + b.BeyondShown > 0 ? b.BeyondShown + " simple, " : "")}{b.BlocksShown} far blocks   haze {(haze.hazeOn ? haze.EffectiveRadius.ToString("0") + " m" : "off")}   {QualityTiers.Current}" : "");
         if (_help) t += (t.Length > 0 ? "\n" : "") + string.Join("\n", Keys);
         _text.text = t; _ms = _worst = 0; _frames = 0;
     }

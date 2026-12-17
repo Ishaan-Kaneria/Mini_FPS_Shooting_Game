@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using UnityEngine;
 
 /// <summary>
@@ -15,7 +16,8 @@ public static class WorldSettings
     [Serializable] public class VisibilityDoc { public float low_m, medium_m, high_m; public string status; }
     [Serializable] public class HeightHazeDoc { public float start_m, full_m; public bool landmark_outline; public string status; }
     [Serializable] public class KesarDoc { public bool unoptimised_on_pc, review_tools; public int full_low, full_medium, full_high; public float full_within_m, near_within_m, far_block_m, sign_within_m; public int pc_fps, pc_width, pc_height; public string status; }
-    [Serializable] public class Doc { public PedestrianDoc pedestrian; public VisibilityDoc visibility; public HeightHazeDoc height_haze; public KesarDoc kesar; }
+    [Serializable] public class KesarNewDoc { public int[] full; public float[] full_within_m, street_within_m, near_within_m, beyond_within_m, fade_s; public string[] walls, bands, roofs; public string status; }
+    [Serializable] public class Doc { public PedestrianDoc pedestrian; public VisibilityDoc visibility; public HeightHazeDoc height_haze; public KesarDoc kesar; public KesarNewDoc kesar_new; }
 
     static Doc _doc;
 
@@ -42,6 +44,9 @@ public static class WorldSettings
         var k = d.kesar;
         if (k == null || k.full_low < 1 || k.full_medium < k.full_low || k.full_high < k.full_medium || k.full_within_m <= 0f || k.near_within_m <= k.full_within_m || k.far_block_m <= 0f || k.sign_within_m <= 0f || k.pc_fps <= 0)
             throw new InvalidOperationException("WorldSettings: kesar needs 1 <= full_low <= full_medium <= full_high, 0 < full_within_m < near_within_m, and positive far_block_m, sign_within_m and pc_fps");
+        var n = d.kesar_new;
+        if (n == null || new Array[] { n.full, n.full_within_m, n.street_within_m, n.near_within_m, n.beyond_within_m, n.fade_s }.Any(a => a == null || a.Length != 3) || n.walls == null || n.walls.Length < 8 || n.bands == null || n.bands.Length < 8 || n.roofs == null || n.roofs.Length < 2)
+            throw new InvalidOperationException("WorldSettings: kesar_new needs three numbers (Low, Medium, High) in each distance list and its wall, band and roof colours");
         return d;
     }
 
@@ -54,6 +59,9 @@ public static class WorldSettings
     public static float HeightHazeFullM => Data.height_haze.full_m;
 
     public static KesarDoc Kesar => Data.kesar;
+
+    /// <summary>The 22 finished buildings in Kesar (trial): distances per quality tier and the copies' colours.</summary>
+    public static KesarNewDoc KesarNew => Data.kesar_new;
 
     /// <summary>How many buildings may be drawn in full detail at once on a quality tier.</summary>
     public static int FullBuildings(GameSettings.Quality tier) => tier switch

@@ -34,5 +34,18 @@
     "pc_width": 1600,
     "pc_height": 900,
     "status": "provisional"
+  },
+  "kesar_new": {
+    "_about": "The 22 finished buildings in Kesar. Every list of three is Low, Medium, High. full: buildings with rooms, goods and working doors at once, within full_within_m; then the whole outside to street_within_m (0 = not used), the near version to near_within_m, the simple one to beyond_within_m, and joined blocks beyond. fade_s: seconds a change fades over. walls, bands, roofs: a copy's colours, chosen from its permanent id; most are the approved buildings' own (a number before the colon is the picture it is painted on: 3 band, 4 rusted band, 13 terracotta, 14 limewash). Add colours at the end only; changing the number of entries repaints the copies.",
+    "full": [1, 4, 7],
+    "full_within_m": [12, 18, 25],
+    "street_within_m": [0, 30, 42],
+    "near_within_m": [28, 75, 92],
+    "beyond_within_m": [64, 135, 180],
+    "fade_s": [0, 0.5, 0.5],
+    "walls": ["d4e3aa", "ebebe6", "e6938b", "aac688", "7ab5ad", "e3c9a2", "e38580", "668ed2", "aab5b8", "ffe693", "82aae3", "ffc193", "ffc64f", "b0daee", "c6aad4", "f4b558", "bbda93", "7799d7", "f1b560", "fff1cf", "fff1cc", "f3d9c4", "cfe0d8", "e8b7a6", "d9c27c", "9fc1b0", "f0e2b6", "c98f74", "b9c7e0", "e7cfe0", "a7b98f", "ddd3c3"],
+    "bands": ["4:ffffff", "3:89523a", "3:f9b94c", "3:ffffdb", "3:4f5292", "3:fffff3", "3:d46d34", "3:3a7c5e", "3:436dad", "3:982731", "3:8c4934", "3:6d808f", "3:52585e", "3:c86a46", "3:344679", "3:ffffc8", "3:7a3f2c", "3:5d7a4a", "3:2f6f73", "3:b8863c", "3:e9e2d0"],
+    "roofs": ["13:ffffff", "14:ffffff", "13:e9d6c8", "14:efe4d0", "13:d9c0b2", "14:dfe3e2", "13:fff0e4", "14:e6d5c4"],
+    "status": "in the scene from 2026-12-16, distances measured to fit the Medium and High frame budgets"
   }
 }

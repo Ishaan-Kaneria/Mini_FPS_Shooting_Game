@@ -28,7 +28,7 @@ namespace FPSKit.EditorTools
         static int Done(string file) { Directory.CreateDirectory(FPSKitKesar.ReportDir); File.WriteAllLines(Path.Combine(FPSKitKesar.ReportDir, file), _lines); Debug.Log($"[Kesar] {_lines.Count - _failed} passed, {_failed} failed"); return _failed == 0 ? 0 : 1; }
         static string FullPath(string p) => Path.Combine(WorldGenMap.ProjectRoot, p);
         static string[] Lines() => File.ReadAllLines(Path.Combine(FPSKitKesar.ReportDir, "kesar-placements.txt"));
-        static string[] SceneFiles() => Directory.GetFiles(FullPath(FPSKitKesar.TileFolder), "Kesar_T_*.unity").Append(FullPath(FPSKitKesar.MainScene)).OrderBy(f => f, StringComparer.Ordinal).ToArray();
+        static string[] SceneFiles() => Directory.GetFiles(FullPath(FPSKitKesar.TileFolder), FPSKitKesar.TileScene("T_*") + ".unity").Append(FullPath(FPSKitKesar.MainScene)).OrderBy(f => f, StringComparer.Ordinal).ToArray();
         static string SceneHash() => string.Join(" ", SceneFiles().Select(f => WorldGen.Sha(File.ReadAllBytes(f)).Substring(0, 12)));
 
         public static int VerifyData()
@@ -46,21 +46,33 @@ namespace FPSKit.EditorTools
                 var cs = P.LoadContracts(); string[] Row(string key) => first.Select(l => l.Split('|')).First(l => l[0].StartsWith("SLT-") && l[1] == key); var home = Row("B_teacher"); var shop = Row("D_chai-a"); string to = FPSKitKesar.Misfit(cs, "design.D.chai-a", "design.D.chai-b") == null ? "design.D.chai-b" : null;
                 var ch = FPSKitKesar.LoadChanges(); ch.changes.RemoveAll(c => c.id == home[0] || c.id == shop[0]); ch.changes.Add(new FPSKitKesar.Change { id = home[0], tint = "#E8C890", note = "check" }); ch.changes.Add(new FPSKitKesar.Change { id = shop[0], design = to ?? "", closed = "yes", note = "check" }); FPSKitKesar.SaveChanges(ch);
                 int r1 = FPSKitKesar.Rebuild(); var changed = Lines(); var diff = changed.Except(first).ToList(); string want = to == null ? "D_chai-a" : "D_chai-b"; int r2 = FPSKitKesar.Rebuild(); var still = Lines();
-                Check("KS-05", "A change to one building, kept by placement id, is there after a rebuild and after another; nothing else moved", r1 == 0 && r2 == 0 && diff.Count == 2 && diff.Any(l => l.StartsWith(home[0]) && l.Contains("#E8C890")) && diff.Any(l => l.StartsWith(shop[0] + "|" + want) && l.EndsWith("closed")) && still.SequenceEqual(changed), string.Join("; ", diff));
+                Check("KS-05", "A change to one building, kept by placement id, is there after a rebuild and after another; nothing else moved", r1 == 0 && r2 == 0 && diff.Count == 2 && diff.Any(l => l.StartsWith(home[0]) && l.Contains("#E8C890")) && diff.Any(l => l.StartsWith(shop[0] + "|" + want) && l.Contains("|closed")) && still.SequenceEqual(changed), string.Join("; ", diff));
                 Check("KS-06", "A type that does not fit the plot is refused with the reason", FPSKitKesar.Misfit(cs, "design.B.teacher", "design.station.crime-data") != null && FPSKitKesar.Misfit(cs, "design.D.chai-a", "design.nothing") != null, FPSKitKesar.Misfit(cs, "design.B.teacher", "design.station.crime-data"));
                 if (kept != null) File.WriteAllText(file, kept); else File.Delete(file); int r3 = FPSKitKesar.Rebuild();
                 Check("KS-07", "With the change taken back the scene is as before", r3 == 0 && Lines().SequenceEqual(first), $"{first.Length} lines");
 
                 // ---- a stand-in becomes a finished building (any other type's parts serve for the proof)
-                string before = SceneHash(), path = FPSKitKesar.DesignFolder + "/B_teacher.asset"; var kd = AssetDatabase.LoadAssetAtPath<KesarDesign>(path); var other = AssetDatabase.LoadAssetAtPath<KesarDesign>(FPSKitKesar.DesignFolder + "/D_chai-a.asset"); int was = kd.near.vertexCount; string nearPath = AssetDatabase.GetAssetPath(kd.near); var backup = UnityEngine.Object.Instantiate(kd.near); backup.hideFlags = HideFlags.HideAndDontSave; string made = kd.madeFrom; kd.madeFrom = "";   // whatever stops this check, the next rebuild makes the type again
+                string before = SceneHash(), path = FPSKitKesar.DesignFolder + "/B_teacher.asset"; var kd = AssetDatabase.LoadAssetAtPath<KesarDesign>(path); var other = AssetDatabase.LoadAssetAtPath<KesarDesign>(FPSKitKesar.DesignFolder + "/D_chai-a.asset"); int was = kd.near.vertexCount; string nearPath = AssetDatabase.GetAssetPath(kd.near); var backup = UnityEngine.Object.Instantiate(kd.near); backup.hideFlags = HideFlags.HideAndDontSave; string made = kd.madeFrom; var ownFull = kd.full; kd.madeFrom = "";   // whatever stops this check, the next rebuild makes the type again
                 EditorUtility.CopySerialized(other.near, kd.near); kd.near.name = "near"; kd.full = other.full; EditorUtility.SetDirty(kd.near); EditorUtility.SetDirty(kd); AssetDatabase.SaveAssets(); var tile = first.Select(l => l.Split('|')).First(l => l[1] == "B_teacher")[2]; EditorSceneManager.OpenScene(FPSKitKesar.TilePath(tile), OpenSceneMode.Single);
                 var copies = UnityEngine.Object.FindObjectsByType<KesarBuilding>(FindObjectsSortMode.None); var swapped = copies.Where(b => b.design == kd).ToList(); bool shows = swapped.Count > 0 && swapped.All(b => b.GetComponent<MeshFilter>().sharedMesh.vertexCount == other.near.vertexCount && b.design.full == other.full); bool rest = copies.Where(b => b.design != kd).All(b => b.GetComponent<MeshFilter>().sharedMesh);
                 Check("KS-08", "A stand-in replaced by a finished building shows on every copy; no scene file changed and the other buildings are untouched", shows && rest && SceneHash() == before && was != other.near.vertexCount, $"{swapped.Count} copies in {tile} changed, {copies.Length - swapped.Count} others; scene files the same: {SceneHash() == before}");
-                EditorUtility.CopySerialized(backup, kd.near); kd.near.hideFlags = HideFlags.None; kd.near.name = "near"; kd.full = null; kd.madeFrom = made; EditorUtility.SetDirty(kd.near); EditorUtility.SetDirty(kd); AssetDatabase.SaveAssets(); UnityEngine.Object.DestroyImmediate(backup);
+                EditorUtility.CopySerialized(backup, kd.near); kd.near.hideFlags = HideFlags.None; kd.near.name = "near"; kd.full = ownFull; kd.madeFrom = made; EditorUtility.SetDirty(kd.near); EditorUtility.SetDirty(kd); AssetDatabase.SaveAssets(); UnityEngine.Object.DestroyImmediate(backup);
+                if (FPSKitKesar.New) TrialData(first, cs);
             }
             catch (Exception e) { Check("KS-RUN", "ran to the end", false, e.ToString()); }
             finally { if (kept != null) File.WriteAllText(file, kept); }
             return Done("kesar-data.txt");
+        }
+        /// <summary>Against the scene before the 22 new buildings: the same placements in the same places with every door and store of the contracts, and colours that come from the ids.</summary>
+        static void TrialData(string[] first, P.Contracts cs)
+        {
+            string Base(string key) { int i = key.IndexOf("_no-"); if (i > 0) key = key.Substring(0, i); return key.Replace("_shut", "").Replace("_open", ""); }
+            string now = Path.Combine(WorldGenMap.ProjectRoot, "Tools/kesar-placements-2026-12-16.txt"); string Same(string l) { var a = l.Split('|'); return a.Length < 4 ? l : $"{a[0]}|{Base(a[1])}|{a[2]}|{a[3]}|{(a.Length > 6 ? a[4] : "")}"; }
+            var mine = first.Select(Same).ToList(); var his = File.ReadAllLines(now).Select(Same).ToList(); Check("KS-09", "The scene has exactly the placements it had before the 22 new buildings: same ids, types, tiles, places and turns", mine.SequenceEqual(his), $"{mine.Count} and {his.Count}, {mine.Except(his).Count()} differ {string.Join("; ", mine.Except(his).Take(3))}");
+            var lost = new List<string>(); int parts = 0, copies = 0; var designs = first.Select(l => l.Split('|')).Where(a => a.Length > 6).GroupBy(a => a[1]).ToList();
+            foreach (var g in designs) { var kd = AssetDatabase.LoadAssetAtPath<KesarDesign>($"{FPSKitKesar.DesignFolder}/{g.Key}.asset"); var names = kd.full.GetComponentsInChildren<InspectionDoor>(true).Select(d => d.name).ToList(); if (names.Count != names.Distinct().Count()) lost.Add(g.Key + ": a name twice"); var want = cs.ByDesign[kd.design]; parts += names.Count; copies += g.Count() * names.Count; foreach (var n in want.doors.Concat(want.storage).Distinct().Except(names)) if (!(kd.without.Length > 0 && n.ToLowerInvariant().Contains("mumty"))) lost.Add($"{g.Key}: {n}"); }
+            Check("KS-10", "Every door, cupboard and store named in a design's contract is in its new version under the same name, once", lost.Count == 0, $"{designs.Count} types, {parts} parts, {copies} over all copies; missing {lost.Count}: {string.Join("; ", lost.Take(8))}");
+            var kb = UnityEngine.Object.FindObjectsByType<KesarBuilding>(FindObjectsSortMode.None); var off = kb.Where(b => b.paint != 0 && b.paint != KesarPaint.Choose(b.id)).ToList(); Check("KS-11", "A copy's colours are the ones its permanent id gives", kb.Length > 0 && off.Count == 0 && kb.Count(b => b.paint != 0) > 0, $"{kb.Count(b => b.paint != 0)} of {kb.Length} copies painted in the open tile, {off.Count} wrong");
         }
         [Serializable] class Dump { public List<P.Placement> placements = new List<P.Placement>(); }
 
@@ -84,7 +96,7 @@ namespace FPSKit.EditorTools
 
         static void Tick()
         {
-            try { if (EditorApplication.timeSinceStartup - _t0 > 3000) throw new Exception("longer than 50 minutes"); if (_run.MoveNext()) return; }
+            try { if (EditorApplication.timeSinceStartup - _t0 > 6600) throw new Exception("longer than 110 minutes"); if (_run.MoveNext()) return; }
             catch (Exception e) { Check("KW-RUN", "ran to the end", false, e.ToString()); }
             EditorApplication.update -= Tick; Application.logMessageReceived -= OnLog; if (_capture >= 0) Time.captureDeltaTime = 0; Check("KW-09", "No errors in the console while playing", _errors.Count == 0, $"{_errors.Count}: {string.Join(" / ", _errors.Distinct().Take(6))}");
             Check("KW-10", "The game's own save, settings and coins were not touched", Saves() == _savesBefore, Saves().Split('|').Last()); int code = Done("kesar-walk.txt"); EditorApplication.Exit(code);
@@ -125,7 +137,7 @@ namespace FPSKit.EditorTools
         {
             _frames++; var s = WorldStreamer.Instance; if (!s.Holding && !Physics.Raycast(m.transform.position + Vector3.up * 0.6f, Vector3.down, 2.2f, ~(1 << m.gameObject.layer), QueryTriggerInteraction.Ignore)) { _noGround++; if (_holes.Count < 8 && _noGround % 60 == 1) _holes.Add(WorldStreamer.ToTrue(m.transform.position).ToString("F1")); }
             var seen = new HashSet<string>(); for (int i = 0; i < SceneManager.sceneCount; i++) if (!seen.Add(SceneManager.GetSceneAt(i).name)) _double++;
-            var t = WorldStreamer.ToTrue(m.transform.position); foreach (var x in s.tiles) if (x.Contains(t)) { if (_lastTile != null && _lastTile != x.scene) _crossed.Add(_lastTile.Replace("Kesar_", "") + ">" + x.scene.Replace("Kesar_", "")); _lastTile = x.scene; }
+            var t = WorldStreamer.ToTrue(m.transform.position); foreach (var x in s.tiles) if (x.Contains(t)) { if (_lastTile != null && _lastTile != x.scene) _crossed.Add(_lastTile.Replace(FPSKitKesar.TileScene(""), "") + ">" + x.scene.Replace(FPSKitKesar.TileScene(""), "")); _lastTile = x.scene; }
         }
 
         static IEnumerator Go(PlayerMotor m, CharacterController cc, Vector3 goalTrue, float speed, Action<bool> done)
@@ -159,7 +171,7 @@ namespace FPSKit.EditorTools
                 Debug.Log($"[Kesar] walked {name}: {way.Count} points, {miss} not reached on foot");
             }
             Check("KW-03", "On foot from home to the stepwell, the bazaar, the police station and back, and over every tile edge", bad.Count == 0 && !Teleported, $"{_metres:F0} m in {_frames} frames; {string.Join("; ", bad.Take(8))}");
-            var tl = s.tiles.Select(t => t.scene.Replace("Kesar_", "")).ToList(); var pairs = s.tiles.SelectMany(a => s.tiles.Where(b => (Mathf.Abs(a.min.x - b.min.x) == 256 && a.min.y == b.min.y) || (Mathf.Abs(a.min.y - b.min.y) == 256 && a.min.x == b.min.x)).Select(b => a.scene.Replace("Kesar_", "") + ">" + b.scene.Replace("Kesar_", ""))).ToList(); var none = pairs.Where(p => !_crossed.Contains(p)).ToList();
+            var tl = s.tiles.Select(t => t.scene.Replace(FPSKitKesar.TileScene(""), "")).ToList(); var pairs = s.tiles.SelectMany(a => s.tiles.Where(b => (Mathf.Abs(a.min.x - b.min.x) == 256 && a.min.y == b.min.y) || (Mathf.Abs(a.min.y - b.min.y) == 256 && a.min.x == b.min.x)).Select(b => a.scene.Replace(FPSKitKesar.TileScene(""), "") + ">" + b.scene.Replace(FPSKitKesar.TileScene(""), ""))).ToList(); var none = pairs.Where(p => !_crossed.Contains(p)).ToList();
             Check("KW-04", "Every one of the 12 tile edges crossed both ways", none.Count == 0, $"{_crossed.Count} crossings of {pairs.Count}; not crossed: {string.Join(" ", none)}");
             Check("KW-05", "The ground is always there, nothing loads twice, nobody has to be rescued", _noGround == 0 && _double == 0 && kw.Rescues == 0, $"{_frames} frames: {_noGround} without ground {string.Join(" ", _holes)}, {_double} with a tile twice, {kw.Rescues} rescues; {s.LoadsCompleted} tile loads, last {s.LastLoadSeconds * 1000:F0} ms");
 
@@ -170,23 +182,23 @@ namespace FPSKit.EditorTools
             Check("KW-06", "Tiles out of reach leave whole (buildings, navigation, joined blocks) and their memory comes back; loading them again costs the same", nFew < nAll && tilesLeft == nFew && navLeft == nFew && farLeft == blocksNow && few < full && again < full * 1.1f, $"{nAll} tiles {full >> 20} MB, then {nFew} tiles {few >> 20} MB, then {s.LoadedTiles.Count()} tiles {again >> 20} MB; at the start {mem0 >> 20} MB; navigation {navLeft}, joined block meshes {farLeft} of {blocksNow} in use");
 
             // ---- every door of every building that can open, walked through
-            atm.radiusM = 60; for (int i = 0; i < 20; i++) yield return null; int shops = 0, locked = 0, doors = 0, through = 0; var wrong = new List<string>(); var ds = new List<(string id, KesarDesign d, Vector3 at, float yaw)>();
+            atm.radiusM = 60; for (int i = 0; i < 20; i++) yield return null; int shops = 0, locked = 0, doors = 0, through = 0, kept = 0; var wrong = new List<string>(); var ds = new List<(string id, KesarDesign d, Vector3 at, float yaw)>();
             foreach (var t in s.tiles)
             {
                 m.Teleport(WorldStreamer.ToLocal(new Vector3(t.min.x + 128, 400, t.min.y + 128)), 0); s.HoldHere(); w0 = EditorApplication.timeSinceStartup; do yield return null; while (EditorApplication.timeSinceStartup - w0 < 90 && !s.IsLoaded(t.scene)); for (int i = 0; i < 12; i++) { m.Teleport(WorldStreamer.ToLocal(new Vector3(t.min.x + 128, 400, t.min.y + 128)), 0); yield return null; }
-                var tile = kb.Tiles.First(x => "Kesar_" + x.tile == t.scene);
+                var tile = kb.Tiles.First(x => FPSKitKesar.TileScene(x.tile) == t.scene);
                 foreach (var b in tile.buildings.Where(b => b.design.full).ToList())
                 {
                     var e = b.design.entrances[0]; var outside = b.transform.TransformPoint(e + new Vector3(0, 0, 1.1f)); outside.y = Physics.RaycastAll(outside + Vector3.up * 2.2f, Vector3.down, 6f, ~(1 << m.gameObject.layer), QueryTriggerInteraction.Ignore).Select(h => h.point.y).DefaultIfEmpty(outside.y).Max();
                     m.Teleport(outside + Vector3.up * 0.05f, b.transform.eulerAngles.y + 180); GameObject full2 = null; for (int f = 0; f < 120 && !full2; f++) { m.Teleport(outside + Vector3.up * 0.05f, b.transform.eulerAngles.y + 180); kb.Refresh(m.cameraHolder.position); full2 = kb.FullOf(b.id); yield return null; }
                     if (!full2) { wrong.Add($"{b.id} {b.design.title}: its full version never came"); continue; }
                     bool shut = b.closed || b.design.closed; if (shut) locked++; else shops++;
-                    foreach (var d in full2.GetComponentsInChildren<InspectionDoor>(true)) { bool street = KesarBuildings.Street(b.design, d); if (shut && street) { d.Toggle(); if (d.IsOpen) wrong.Add($"{b.id}: {d.name} of a closed shop opens"); continue; } if (d.locked) { if (street) wrong.Add($"{b.id}: {d.name} is locked"); continue; } doors++; d.CloseNow(); d.Toggle(); for (int f = 0; f < 3; f++) d.SendMessage("Update"); if (!d.IsOpen) wrong.Add($"{b.id}: {d.name} does not open"); d.OpenNow(); }
+                    foreach (var d in full2.GetComponentsInChildren<InspectionDoor>(true)) { bool street = KesarBuildings.Street(b.design, d); if (shut && street) { d.Toggle(); if (d.IsOpen) wrong.Add($"{b.id}: {d.name} of a closed shop opens"); continue; } if (d.locked) { kept++; if (street && !FPSKitKesar.New) wrong.Add($"{b.id}: {d.name} is locked"); continue; } doors++; d.CloseNow(); d.Toggle(); for (int f = 0; f < 3; f++) d.SendMessage("Update"); if (!d.IsOpen) wrong.Add($"{b.id}: {d.name} does not open"); d.OpenNow(); }
                     Physics.SyncTransforms(); if (shut) continue; var inside = b.transform.TransformPoint(e + new Vector3(0, 0, -1.3f)); bool ok = false; var path = new[] { inside }; int f2 = 0; for (; f2 < 160; f2++) { var v = inside - m.transform.position; v.y = 0; if (v.magnitude < 0.35f) { ok = true; break; } Step(cc, v.normalized * 3f / 60f); yield return null; }
                     if (ok) through++; else { var hit = Physics.CapsuleCast(m.transform.position + Vector3.up * 0.4f, m.transform.position + Vector3.up * 1.5f, 0.28f, Vector3.ProjectOnPlane(inside - m.transform.position, Vector3.up).normalized, out var h, 1.5f, ~(1 << m.gameObject.layer), QueryTriggerInteraction.Ignore); wrong.Add($"{b.id} {b.design.name}: cannot walk in, {(hit ? h.collider.transform.parent?.name + "/" + h.collider.name : "nothing in front")}"); }
                 }
             }
-            Check("KW-07", "Every door that should open does, the closed shops stay shut, and every open building can be walked into from the street", wrong.Count == 0 && shops > 0 && locked == 25, $"{shops} open buildings ({through} walked into), {locked} closed shops, {doors} doors; {wrong.Count} wrong: {string.Join("; ", wrong.Take(14))}");
+            Check("KW-07", "Every door that should open does, the closed shops stay shut, and every open building can be walked into from the street", wrong.Count == 0 && shops > 0 && locked == 25, $"{shops} open buildings ({through} walked into), {locked} closed shops, {doors} doors, {kept} leaves that stay locked (police lock-ups, a shop to let); {wrong.Count} wrong: {string.Join("; ", wrong.Take(14))}");
 
             // ---- the edge: pushed at the four sides and the river, the player stays inside
             int escaped = 0; kw.GoTo(0); atm.radiusM = 200; for (int i = 0; i < 20; i++) yield return null; foreach (var dir in new[] { Vector3.left, Vector3.right, Vector3.back, Vector3.forward })

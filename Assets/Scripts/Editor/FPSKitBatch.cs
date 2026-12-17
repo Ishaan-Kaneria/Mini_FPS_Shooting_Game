@@ -647,6 +647,13 @@ namespace FPSKit.EditorTools
         public static void VerifyFp1StandIns() => Exit(FPSKitFp1Buildings.VerifyStandIns());
 
         /// <summary>The Kesar scene (2026-12-15): the one command that makes all of it, again from scratch with -fpskitFresh.</summary>
+        public static void RebuildKesarTrial() { FPSKitKesar.Trial = true; RebuildKesar(); }
+        /// <summary>The trial copy with the 22 finished buildings (2026-12-16): the same checks on it. Reports in Build/KesarTrial.</summary>
+        public static void VerifyKesarTrialData() { FPSKitKesar.Trial = true; VerifyKesarData(); }
+        public static void VerifyKesarTrialWalk() { FPSKitKesar.Trial = true; VerifyKesarWalk(); }
+        public static void BuildKesarTrialLinux() { FPSKitKesar.Trial = true; Exit(FPSKitKesar.BuildLinux(ReadArg("-fpskitOut") ?? "Build/KesarTrial/Linux")); }
+        /// <summary>A player of his present scene, scenes untouched, with the tour's comparison views: the "before" of the trial.</summary>
+        public static void BuildKesarBefore() { FPSKitKesar.Trial = false; Exit(FPSKitKesar.BuildLinux("Build/KesarTrial/Before")); }
         public static void RebuildKesar() => Exit(FPSKitKesar.Rebuild(System.Environment.CommandLine.Contains("-fpskitFresh")));
         public static void RebuildKesarFresh() => Exit(FPSKitKesar.Rebuild(true));
         /// <summary>Rebuilds agree, his changes survive, a type can be swapped without touching a scene. Report Build/Kesar/kesar-data.txt.</summary>

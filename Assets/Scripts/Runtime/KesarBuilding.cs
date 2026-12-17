@@ -5,6 +5,7 @@ using UnityEngine;
 /// near version only; <see cref="KesarBuildings"/> swaps in the full version close by and the joined far block further off.
 /// Changes to one copy come from WorldPlan/kesar_changes.json by id, never from edits to the generated scene.
 /// </summary>
+[ExecuteAlways]
 [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer))]
 public sealed class KesarBuilding : MonoBehaviour
 {
@@ -16,8 +17,13 @@ public sealed class KesarBuilding : MonoBehaviour
 
     [Tooltip("Shut street doors and gates: solid while the near version is drawn, off while the full version's own doors are out.")] public Collider leaves;
 
-    MeshRenderer _renderer;
+    [Tooltip("This copy's wall, band and roof colour as the shader reads them, from its permanent id (KesarPaint); 0 = as designed.")] public uint paint;
+
+    MeshRenderer _renderer; MeshFilter _filter;
     public MeshRenderer Renderer => _renderer ? _renderer : _renderer = GetComponent<MeshRenderer>();
+    public MeshFilter Filter => _filter ? _filter : _filter = GetComponent<MeshFilter>();
+
+    void OnEnable() { if (design && design.street) { KesarPaint.Use(); Renderer.SetShaderUserValue(paint); } }
 
     /// <summary>Metres on the ground from a point to the plot (0 on it).</summary>
     public float PlotDistance(Vector3 point)

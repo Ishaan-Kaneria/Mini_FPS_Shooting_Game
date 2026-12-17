@@ -120,7 +120,7 @@ namespace FPSKit.EditorTools
             var mg = new GameObject("Kesar managers"); var st = mg.AddComponent<WorldStreamer>(); var home = places[0];
             st.tiles = tiles.Select(t => { var cell = cells.First(c => c.Tile == t); var (ti, tj) = WorldGrid.TileOfCell(cell.I, cell.J); return new WorldStreamer.Tile { scene = TileScene(t), path = TilePath(t), min = new Vector2((float)(WorldGrid.OriginM + ti * (double)WorldGrid.TileM), (float)(WorldGrid.OriginM + tj * (double)WorldGrid.TileM)), size = WorldGrid.TileM }; }).ToArray();
             st.loadRadius = 274f; st.unloadRadius = 306f; st.originStep = (float)ShiftStep; st.startOrigin = new Vector3((float)(Math.Round(home.at.x / ShiftStep) * ShiftStep), 0, (float)(Math.Round(home.at.z / ShiftStep) * ShiftStep));
-            var kb = mg.AddComponent<KesarBuildings>(); kb.surface = B.Surface; var kw = mg.AddComponent<KesarWorld>(); kw.places = places.ToArray(); kw.areaMin = new Vector2((float)ax, (float)az); kw.areaMax = kw.areaMin + Vector2.one * AreaM;
+            var kb = mg.AddComponent<KesarBuildings>(); kb.surface = New ? B.NewSurface : B.Surface; var kw = mg.AddComponent<KesarWorld>(); kw.places = places.ToArray(); kw.saveName = Name; kw.areaMin = new Vector2((float)ax, (float)az); kw.areaMax = kw.areaMin + Vector2.one * AreaM;
 
             // ---- light: a fixed dusty afternoon
             var sun = new GameObject("Sun (afternoon)").AddComponent<Light>(); sun.type = LightType.Directional; sun.transform.rotation = Quaternion.Euler(37f, 68f, 0); sun.color = new Color(1f, 0.89f, 0.72f); sun.intensity = 1.55f; sun.shadows = LightShadows.Soft; sun.shadowStrength = 0.92f; sun.shadowBias = 0.6f; sun.shadowNormalBias = 0.5f; kw.sun = sun;
@@ -203,22 +203,22 @@ namespace FPSKit.EditorTools
             if (say) EditorUtility.DisplayDialog("Kesar", "The Kesar scene is not in this project folder yet. Fetch it with Tools/kesar-fetch.sh, or rebuild it.", "OK"); return false;
         }
 
-        [MenuItem("FPSKit/Kesar/Open Kesar (all nine tiles)", false, 1)]
-        public static void OpenAll()
+        [MenuItem("FPSKit/Kesar/Open Kesar (all nine tiles)", false, 1)] public static void OpenAll() { Trial = false; OpenNine(); }
+        static void OpenNine()
         {
             if (!Ready() || !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return; EditorSceneManager.OpenScene(MainScene, OpenSceneMode.Single);
-            foreach (var f in Directory.GetFiles(Path.Combine(Root, TileFolder), "Kesar_T_*.unity").OrderBy(f => f, StringComparer.Ordinal)) EditorSceneManager.OpenScene(TileFolder + "/" + Path.GetFileName(f), OpenSceneMode.Additive);
+            foreach (var f in Directory.GetFiles(Path.Combine(Root, TileFolder), Name + "_T_*.unity").OrderBy(f => f, StringComparer.Ordinal)) EditorSceneManager.OpenScene(TileFolder + "/" + Path.GetFileName(f), OpenSceneMode.Additive);
             var p = GameObject.FindGameObjectWithTag("Player"); if (p && SceneView.lastActiveSceneView) SceneView.lastActiveSceneView.LookAt(p.transform.position + Vector3.up * 2, Quaternion.Euler(35, p.transform.eulerAngles.y, 0), 40);
         }
 
-        [MenuItem("FPSKit/Kesar/Open Kesar main scene only", false, 2)] static void OpenMain() { if (Ready() && EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) EditorSceneManager.OpenScene(MainScene, OpenSceneMode.Single); }
-        [MenuItem("FPSKit/Kesar/Rebuild Kesar (long)", false, 20)] static void RebuildMenu() { if (EditorUtility.DisplayDialog("Rebuild Kesar", "This makes the whole scene again from the map and your saved changes. On this laptop it takes long and runs hot; the Studio does it with Tools/kesar-rebuild.sh.", "Rebuild here", "Cancel")) Rebuild(); }
+        [MenuItem("FPSKit/Kesar/Open Kesar main scene only", false, 2)] static void OpenMain() { Trial = false; if (Ready() && EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) EditorSceneManager.OpenScene(MainScene, OpenSceneMode.Single); }
+        [MenuItem("FPSKit/Kesar/Rebuild Kesar (long)", false, 20)] static void RebuildMenu() { if (EditorUtility.DisplayDialog("Rebuild Kesar", "This makes the whole scene again from the map and your saved changes. On this laptop it takes long and runs hot; the Studio does it with Tools/kesar-rebuild.sh.", "Rebuild here", "Cancel")) { Trial = false; Rebuild(); } }
 
         /// <summary>Play starts in Kesar when Kesar is what is open (elsewhere Play starts at the dashboard, as before).</summary>
         [InitializeOnLoadMethod]
         static void PlayHere()
         {
-            void See() { if (EditorApplication.isPlayingOrWillChangePlaymode) return; if (SceneManager.GetActiveScene().path == MainScene) { FPSKitPlayMode.SuspendStartScene(); _here = true; } else if (_here) { _here = false; FPSKitPlayMode.RestoreStartScene(); } }
+            void See() { if (EditorApplication.isPlayingOrWillChangePlaymode) return; string at = SceneManager.GetActiveScene().path; if (at == "Assets/FPSKit_Generated/Kesar/Kesar.unity" || at == "Assets/FPSKit_Generated/KesarTrial/KesarTrial.unity") { FPSKitPlayMode.SuspendStartScene(); _here = true; } else if (_here) { _here = false; FPSKitPlayMode.RestoreStartScene(); } }
             if (Application.isBatchMode) return; EditorSceneManager.activeSceneChangedInEditMode += (a, b) => See(); EditorApplication.delayCall += () => EditorApplication.delayCall += See;
         }
         static bool _here;
@@ -227,7 +227,7 @@ namespace FPSKit.EditorTools
         /// so a tile arrives without a stall (the project setting is put back).</summary>
         public static int BuildLinux(string outDir)
         {
-            var scenes = new[] { MainScene }.Concat(Directory.GetFiles(Path.Combine(Root, TileFolder), "Kesar_T_*.unity").Select(f => TileFolder + "/" + Path.GetFileName(f)).OrderBy(f => f, StringComparer.Ordinal)).ToArray(); if (scenes.Length != 10) { Debug.LogError($"[Kesar] FAIL build: {scenes.Length - 1} tile scenes, expected 9"); return 1; }
+            var scenes = new[] { MainScene }.Concat(Directory.GetFiles(Path.Combine(Root, TileFolder), Name + "_T_*.unity").Select(f => TileFolder + "/" + Path.GetFileName(f)).OrderBy(f => f, StringComparer.Ordinal)).ToArray(); if (scenes.Length != 10) { Debug.LogError($"[Kesar] FAIL build: {scenes.Length - 1} tile scenes, expected 9"); return 1; }
             bool bake = PlayerSettings.bakeCollisionMeshes; try
             {
                 PlayerSettings.bakeCollisionMeshes = true; Directory.CreateDirectory(outDir); var r = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = scenes, locationPathName = Path.Combine(outDir, "Kesar.x86_64"), target = BuildTarget.StandaloneLinux64, targetGroup = BuildTargetGroup.Standalone, options = BuildOptions.Development });

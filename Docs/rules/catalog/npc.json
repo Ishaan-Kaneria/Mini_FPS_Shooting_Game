@@ -144,5 +144,35 @@
       "r3 2026-12-13 approved: Ishaan 2026-12-13: approve as recommended",
       "r4 2026-12-14 Save v2 records persistence; NPC system not built yet (partial)"
     ]
+  },
+  {
+    "id": "NPC-007",
+    "title": "Passers-by remember for a few minutes",
+    "revision": 1,
+    "approval": "proposed",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "later",
+    "owner": "reputation",
+    "depends_on": [
+      "NPC-006",
+      "FEAR-003"
+    ],
+    "source": "Ishaan 2026-12-18, for GTA-style street life",
+    "when": "A passer-by (an ambient NPC under NPC-006) sees or hears something a person does, such as a drawn gun, a fight, a shot or a bump.",
+    "rule": "The passer-by remembers it for a short time and acts on it: stays nervous, keeps away from that person, or mentions it to people nearby. The memory fades after a set time, is never saved, and does not make the passer-by persistent (NPC-006 decides that alone). If the passer-by is recycled, the memory goes with them.",
+    "parameters": {
+      "memory_minutes": 5
+    },
+    "example": "A shopper who saw you draw a gun in the bazaar crosses the lane to avoid you for the next few minutes; tomorrow a different shopper stands there with no memory of it.",
+    "questions": [
+      "How long does the memory last (5 minutes is a starting value)?",
+      "Does it pass to people nearby, and how far?",
+      "Does it apply to things heard but not seen?"
+    ],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-18 Ishaan 2026-12-18: add passers-by short memory as proposed; NPC-006 unchanged"
+    ]
   }
 ]

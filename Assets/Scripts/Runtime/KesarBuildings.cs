@@ -39,7 +39,7 @@ public sealed class KesarBuildings : MonoBehaviour
 
     public static KesarBuildings Instance { get; private set; }
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    static void ResetStatics() { Instance = null; Trying = null; }
+    static void ResetStatics() { Instance = null; Trying = null; FullShadowFromNear = false; }
 
     public int FullShown { get; private set; }
     public int NearShown { get; private set; }
@@ -52,6 +52,9 @@ public sealed class KesarBuildings : MonoBehaviour
     public float HoldFade { get; set; } = -1f;
     /// <summary>For measuring: full buildings at once, then the street, near and beyond distances, in place of the settings (null = the settings).</summary>
     public static float[] Trying { get; set; }
+    /// <summary>Trial only (the tour's -kesarFullShadowNear, never on in play): a building in full detail casts the near version's shadow, as the
+    /// street version does, instead of its whole outside's, to measure what that saves and how it looks before anyone decides.</summary>
+    public static bool FullShadowFromNear { get; set; }
     public bool Changing => _changing.Count > 0;
     public int BlocksShown { get; private set; }
     public int Buildings { get { int n = 0; foreach (var t in _tiles.Values) n += t.items.Count; return n; } }
@@ -213,7 +216,9 @@ public sealed class KesarBuildings : MonoBehaviour
         if (level == VFull) it.full.SetActive(true);
         if (b.leaves) b.leaves.enabled = level != VFull;
         if (level == VJoined) InBlock(it, true); else if (!(old == VJoined && fade)) InBlock(it, false);
-        Draw(b.Renderer, b, level); Shade(it, !b.design.street ? null : level == VStreet ? b.design.near : level == VNear ? b.design.beyond : null);
+        bool cheap = level == VFull && FullShadowFromNear;
+        Draw(b.Renderer, b, level); Shade(it, !b.design.street ? null : level == VStreet || cheap ? b.design.near : level == VNear ? b.design.beyond : null);
+        if (level == VFull && it.full) foreach (var part in it.fullParts) if (part && part.name == "outside") part.shadowCastingMode = cheap ? ShadowCastingMode.Off : ShadowCastingMode.On;
         if (!fade) return;
         it.was = old; it.fadeFrom = Time.unscaledTime; it.fadeFor = r.fade; _changing.Add(it);
         if (old > VFull && old < VJoined)

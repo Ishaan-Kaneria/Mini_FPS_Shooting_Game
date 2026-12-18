@@ -28,6 +28,7 @@ public sealed class KesarTour : MonoBehaviour
         if (!Application.isEditor && Array.IndexOf(a, "-kesarNoDrawer") >= 0) for (int q = 0; q < QualitySettings.names.Length; q++) if (QualitySettings.GetRenderPipelineAssetAt(q) is UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset u) u.gpuResidentDrawerMode = UnityEngine.Rendering.GPUResidentDrawerMode.Disabled;
         int f = Array.IndexOf(a, "-kesarSpots"); if (f >= 0 && f + 1 < a.Length) spots = JsonUtility.FromJson<SpotFile>(File.ReadAllText(a[f + 1])).spots;
         int w = Array.IndexOf(a, "-kesarWithin"); if (w >= 0 && w + 1 < a.Length) KesarBuildings.Trying = Array.ConvertAll(a[w + 1].Split(','), x => float.Parse(x, System.Globalization.CultureInfo.InvariantCulture));
+        KesarBuildings.FullShadowFromNear = Array.IndexOf(a, "-kesarFullShadowNear") >= 0;
         int o = Array.IndexOf(a, "-kesarPick"); if (o >= 0 && o + 1 < a.Length) { var names = a[o + 1].Split(','); spots = Array.FindAll(spots, s => Array.IndexOf(names, s.name) >= 0); }
         StartCoroutine(Run(a[i + 1]));
     }

@@ -180,7 +180,7 @@ namespace FPSKit.EditorTools
                         var e3 = new[] { To(f.a[j]), To(f.b[j]), To(f.c[j]) }; var next = new List<List<Vector2>>(); foreach (var p0 in left) { var p = p0; var off = new List<List<Vector2>>(); for (int e = 0; e < 3 && p.Count > 2; e++) { var y = Half(p, e3[e], e3[(e + 1) % 3], false); if (y.Count > 2 && Area(y) > 1e-7f) off.Add(y); p = Half(p, e3[e], e3[(e + 1) % 3], true); } if (p.Count > 2 && Area(p) > 1e-7f) { got.Add((part[j], p)); held += Area(p); if (part[j] == q) own += Area(p); next.AddRange(off); } else next.Add(p0); } left = next; if (left.Count == 0) break;
                     }
                     if (own > 0.985f * whole) { keep.Add(t); continue; } if (held < 0.02f * whole) { gone++; continue; } bool one = held > 0.985f * whole && got.All(g => g.part == got[0].part); if (one) { add[got[0].part].Add(t); moved++; continue; }
-                    cut++; foreach (var (to, p) in got) { var v = p.Select(y => Mixed(t, o + u * y.x + w * y.y)).ToList(); for (int k = 1; k + 1 < v.Count; k++) if (Vector3.Cross(v[k].p - v[0].p, v[k + 1].p - v[0].p).magnitude > 2e-7f) (to == q ? keep : add[to]).Add(new Tri3 { a = v[0], b = v[k], c = v[k + 1], mat = t.mat }); }
+                    cut++; foreach (var (to, p) in got.GroupBy(g => g.part).SelectMany(g => Joined(g.Select(x => x.p).ToList()).Select(x => (g.Key, x)))) { var v = p.Select(y => Mixed(t, o + u * y.x + w * y.y)).ToList(); for (int k = 1; k + 1 < v.Count; k++) if (Vector3.Cross(v[k].p - v[0].p, v[k + 1].p - v[0].p).magnitude > 2e-7f) (to == q ? keep : add[to]).Add(new Tri3 { a = v[0], b = v[k], c = v[k + 1], mat = t.mat }); }
                 }
                 parts[q].Clear(); parts[q].AddRange(keep);
             }
@@ -206,12 +206,46 @@ namespace FPSKit.EditorTools
             for (int i = 0; i < p.Count; i++) { var q = p[i]; var r = p[(i + 1) % p.Count]; float x = S(q), y = S(r); if (x >= 0) o.Add(q); if (x > 0 && y < 0 || x < 0 && y > 0) o.Add(q + (r - q) * (x / (x - y))); }
             return o;
         }
-        /// <summary>What is left of some outlines beside one triangle.</summary>
-        static List<List<Vector2>> Without(List<List<Vector2>> from, Vector2 a, Vector2 b, Vector2 c)
+        /// <summary>What is left of some outlines beside one convex outline (turning the same way).</summary>
+        static List<List<Vector2>> Without(List<List<Vector2>> from, List<Vector2> o)
         {
-            var o = new[] { a, b, c }; var next = new List<List<Vector2>>(); foreach (var p0 in from) { var p = p0; var got = new List<List<Vector2>>(); for (int e = 0; e < 3 && p.Count > 2; e++) { var off = Half(p, o[e], o[(e + 1) % 3], false); if (off.Count > 2 && Area(off) > 2e-6f) got.Add(off); p = Half(p, o[e], o[(e + 1) % 3], true); } if (p.Count > 2 && Area(p) > 2e-6f) next.AddRange(got); else next.Add(p0); } return next;
+            var next = new List<List<Vector2>>(); foreach (var p0 in from) { var p = p0; var got = new List<List<Vector2>>(); for (int e = 0; e < o.Count && p.Count > 2; e++) { var off = Half(p, o[e], o[(e + 1) % o.Count], false); if (off.Count > 2 && Area(off) > 2e-6f) got.Add(off); p = Half(p, o[e], o[(e + 1) % o.Count], true); } if (p.Count > 2 && Area(p) > 2e-6f) next.AddRange(got); else next.Add(p0); } return next;
         }
         static float Area(List<Vector2> p) { float s = 0; for (int i = 0; i < p.Count; i++) { var a = p[i]; var b = p[(i + 1) % p.Count]; s += a.x * b.y - b.x * a.y; } return s / 2; }
+        static double Area2(List<Vector2> p) { double s = 0; for (int i = 0; i < p.Count; i++) { var a = p[i]; var b = p[(i + 1) % p.Count]; s += (double)a.x * b.y - (double)b.x * a.y; } return s / 2; }
+
+        /// <summary>The convex outline round some points, turning left like the faces (corners in a straight line dropped).</summary>
+        static List<Vector2> Hull(IEnumerable<Vector2> pts)
+        {
+            var p = pts.Distinct().OrderBy(q => q.x).ThenBy(q => q.y).ToList(); if (p.Count < 3) return p; var h = new List<Vector2>();
+            static double Cr(Vector2 o, Vector2 a, Vector2 b) => ((double)a.x - o.x) * ((double)b.y - o.y) - ((double)a.y - o.y) * ((double)b.x - o.x);
+            foreach (var q in p) { while (h.Count >= 2 && Cr(h[h.Count - 2], h[h.Count - 1], q) <= 1e-9) h.RemoveAt(h.Count - 1); h.Add(q); }
+            int lower = h.Count + 1; for (int i = p.Count - 2; i >= 0; i--) { var q = p[i]; while (h.Count >= lower && Cr(h[h.Count - 2], h[h.Count - 1], q) <= 1e-9) h.RemoveAt(h.Count - 1); h.Add(q); }
+            h.RemoveAt(h.Count - 1); return h;
+        }
+
+        /// <summary>
+        /// Pieces of one face (which never overlap) joined wherever two of them together are exactly one convex piece: the hull of both has
+        /// no more area than the two. The same surface over the same place, in fewer triangles; nothing is added or taken away. Cutting a face
+        /// along a trim's triangles one after the other split it into slivers (a 9,019-triangle shop front became 15,354), this keeps a cut
+        /// face to the triangles its outline needs. A hole of 1e-4 m2 (the smallest cut made) is far over the tolerance, so none is closed.
+        /// </summary>
+        static List<List<Vector2>> Joined(List<List<Vector2>> parts)
+        {
+            var p = parts.Where(x => x.Count > 2).Select(x => (poly: x, area: Math.Abs(Area2(x)), lo: x.Aggregate(Vector2.Min), hi: x.Aggregate(Vector2.Max))).ToList();
+            for (bool again = true; again;)
+            {
+                again = false;
+                for (int i = 0; i < p.Count; i++)
+                    for (int j = i + 1; j < p.Count; j++)
+                    {
+                        var x = p[i]; var y = p[j]; if (x.lo.x > y.hi.x + 1e-4f || y.lo.x > x.hi.x + 1e-4f || x.lo.y > y.hi.y + 1e-4f || y.lo.y > x.hi.y + 1e-4f) continue;
+                        var h = Hull(x.poly.Concat(y.poly)); if (h.Count < 3) continue; double sum = x.area + y.area, ha = Area2(h); if (Math.Abs(ha - sum) > 1e-8 + 1e-6 * sum) continue;
+                        p[i] = (h, ha, Vector2.Min(x.lo, y.lo), Vector2.Max(x.hi, y.hi)); p.RemoveAt(j); j = i; again = true;
+                    }
+            }
+            return p.Select(x => x.poly).ToList();
+        }
 
         /// <summary>
         /// Two surfaces that share a plane and look different fight for every pixel. Where a player can see that, the one underneath is cut out
@@ -238,7 +272,9 @@ namespace FPSKit.EditorTools
             var made = new Geo[all.Count]; for (int i = 0; i < all.Count; i++)
             {
                 if (cuts[i] == null) continue; var t = all[i]; var n = f.n[i]; var u = (f.b[i] - f.a[i]).normalized; var w = Vector3.Cross(n, u); Vector2 To(Vector3 p) { p -= f.a[i]; return new Vector2(Vector3.Dot(p, u), Vector3.Dot(p, w)); } var left = new List<List<Vector2>> { new List<Vector2> { To(f.a[i]), To(f.b[i]), To(f.c[i]) } };
-                foreach (int j in cuts[i]) left = Without(left, To(f.a[j]), To(f.b[j]), To(f.c[j]));
+                // cut along whole outlines (a trim's two triangles are one quad), then join what is left
+                foreach (var o in Joined(cuts[i].Select(j => new List<Vector2> { To(f.a[j]), To(f.b[j]), To(f.c[j]) }).ToList())) left = Without(left, o);
+                left = Joined(left);
                 var g = new Geo(); foreach (var p in left) { var v = p.Select(q => Mixed(t, f.a[i] + u * q.x + w * q.y)).ToList(); for (int k = 1; k + 1 < v.Count; k++) { var x = new Tri3 { a = v[0], b = v[k], c = v[k + 1], mat = t.mat }; if (Vector3.Cross(x.b.p - x.a.p, x.c.p - x.a.p).magnitude > 2e-7f) g.Add(x); } } made[i] = g;
             }
             int at2 = 0; for (int q = 0; q < parts.Length; q++) { var o = new Geo(); foreach (var t in parts[q]) { if (!Opaque(s, t)) { o.Add(t); continue; } if (made[at2] != null) o.AddRange(made[at2]); else o.Add(t); at2++; } parts[q].Clear(); parts[q].AddRange(o); }
@@ -314,8 +350,17 @@ namespace FPSKit.EditorTools
             });
             static float Part(int k, float step) { float x = 0.5f + (k + 1) * step; return x - Mathf.Floor(x); }
             var near = new List<int>(); var add = parts.Select(_ => new Geo()).ToArray(); int n = 0; for (int i = 0; i < own; i++) { if (hit[i] == 0) continue; var t = all[i]; var m = -f.n[i]; var o = f.a[i]; var u = (f.b[i] - o).normalized; var w = Vector3.Cross(m, u); Vector2 To(Vector3 p) { p -= o; return new Vector2(Vector3.Dot(p, u), Vector3.Dot(p, w)); }
-                // what already looks that way in the same plane (the ceiling under a floor without thickness) stays; the rest gets its back, 2 mm thick, so it never shares a plane with the neighbour's wall on the plot's line
-                var left = new List<List<Vector2>> { new List<Vector2> { To(f.a[i]), To(f.c[i]), To(f.b[i]) } }; f.Near(i, 0.0015f, near); foreach (int j in near) if (left.Count > 0 && Vector3.Dot(m, f.n[j]) > 0.9998f && Math.Abs(Vector3.Dot(f.a[j] - o, m)) < 0.0012f) left = Without(left, To(f.a[j]), To(f.b[j]), To(f.c[j])); if (left.Count == 0) continue; n++;
+                // what already looks that way in the same plane (the ceiling under a floor without thickness) stays; the rest gets its back, 2 mm thick, so it never shares a plane with the neighbour's wall on the plot's line.
+                // Only the face's real other side is cut out: what covers 90 % of it, or a piece of 5 dm2 or more. The bottoms of the goods standing on a shelf
+                // (cans, boxes) lie in the shelf's plane too: the back 2 mm under the shelf hides them as the shelf does, instead of being cut round every one
+                // (a shop's shelves went from a few triangles to 4,300). They are not touched.
+                var me = new List<Vector2> { To(f.a[i]), To(f.c[i]), To(f.b[i]) }; f.Near(i, 0.0015f, near); var under = new List<(List<Vector2> p, float over)>();
+                foreach (int j in near)
+                {
+                    if (Vector3.Dot(m, f.n[j]) <= 0.9998f || Math.Abs(Vector3.Dot(f.a[j] - o, m)) >= 0.0012f) continue; var p = new List<Vector2> { To(f.a[j]), To(f.b[j]), To(f.c[j]) }; var x = p;
+                    for (int e = 0; e < 3 && x.Count > 2; e++) x = Half(x, me[e], me[(e + 1) % 3], true); float ov = x.Count > 2 ? Area(x) : 0; if (ov > 1e-6f) under.Add((p, ov));
+                }
+                bool other = under.Sum(x => x.over) >= 0.9f * f.area[i]; var left = new List<List<Vector2>> { me }; foreach (var (p, ov) in under) if (left.Count > 0 && (other || ov >= 0.05f)) left = Without(left, p); if (left.Count == 0) continue; left = Joined(left); n++;
                 foreach (var p in left) { var v = p.Select(q => { var x = Mixed(t, o + u * q.x + w * q.y); x.p += m * 0.002f; x.n = -x.n; return x; }).ToList(); for (int k = 1; k + 1 < v.Count; k++) if (Vector3.Cross(v[k].p - v[0].p, v[k + 1].p - v[0].p).magnitude > 2e-7f) add[from[i].part].Add(new Tri3 { a = v[0], b = v[k], c = v[k + 1], mat = t.mat }); }
             } for (int q = 0; q < parts.Length; q++) parts[q].AddRange(add[q]); return n;
         }

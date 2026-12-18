@@ -124,7 +124,7 @@ edit the JSON and regenerate. Process: `CATALOG.md`.
 | NPC-004 | 1 | NPCs as independent citizens | approved | none | none | later | schedule | - |
 | NPC-005 | 2 | Player and NPC are the same kind of record | approved | none | none | M3 | identity | - |
 | NPC-006 | 4 | Which NPCs persist | approved | partial | passing | G3 | save | NPC-003, NPC-005, FAMILY-002, PROTOTYPE-003 |
-| NPC-007 | 1 | Passers-by remember for a few minutes | proposed | none | none | later | reputation | NPC-006, FEAR-003 |
+| NPC-007 | 2 | Passers-by remember for a few minutes | proposed | none | none | later | reputation | NPC-006, FEAR-003 |
 
 ## POLICE (`catalog/police.json`)
 
@@ -205,6 +205,7 @@ edit the JSON and regenerate. Process: `CATALOG.md`.
 | NPC-001 | male_models | 2 |
 | NPC-001 | female_models | 2 |
 | NPC-007 | memory_minutes | 5 |
+| NPC-007 | spread_radius_m | 10 |
 | POLICE-004 | severity_table | "TBD" |
 | POLICE-005 | base_sentence_game_days | 0.5 |
 | POLICE-005 | counts | "playing time only" |
@@ -225,9 +226,6 @@ edit the JSON and regenerate. Process: `CATALOG.md`.
 
 ## Open questions (for Ishaan)
 
-- **NPC-007**: How long does the memory last (5 minutes is a starting value)?
-- **NPC-007**: Does it pass to people nearby, and how far?
-- **NPC-007**: Does it apply to things heard but not seen?
 - **WORLD-009**: Is the radius per quality tier (e.g. Low 120, Medium 156, High 250)?
 - **WORLD-009**: Does weather vary it (dust storms shorter, clear mornings longer)?
 - **WORLD-009**: Driving at speed: is the radius longer along main roads, or is short sight in a car accepted?

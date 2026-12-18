@@ -73,3 +73,4 @@ One line each, newest last. Detail lives in the doc named.
 - 2026-12-17 **Road details** (his): yellow strips before shop doors removed, tactile paving only at crossings; damp gutters at 40-50 % of drains, puddles only at low points; wear light on main roads, light to moderate residential, moderate in the old city and bazaar, moderate to heavy industrial.
 - 2026-12-18 **Kesar v2 accepted, road polish closed** (his): some road textures still mismatch in places, but no more perfecting now; the core gameplay comes first. Puddles and the 39 % damp gutters stay as they are.
 - 2026-12-18 **NPC-007 proposed** (his): passers-by keep a short, unsaved memory of what a person did (default 5 minutes) and act on it, for GTA-style street life; NPC-006 stays unchanged. Not part of FP1.4.
+- 2026-12-18 **NPC-007 answers** (his): memory 5 minutes; spreads to passers-by within 10 m (once, no chain); only what is seen, not heard. Still proposed.

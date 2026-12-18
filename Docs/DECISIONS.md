@@ -74,3 +74,4 @@ One line each, newest last. Detail lives in the doc named.
 - 2026-12-18 **Kesar v2 accepted, road polish closed** (his): some road textures still mismatch in places, but no more perfecting now; the core gameplay comes first. Puddles and the 39 % damp gutters stay as they are.
 - 2026-12-18 **NPC-007 proposed** (his): passers-by keep a short, unsaved memory of what a person did (default 5 minutes) and act on it, for GTA-style street life; NPC-006 stays unchanged. Not part of FP1.4.
 - 2026-12-18 **NPC-007 answers** (his): memory 5 minutes; spreads to passers-by within 10 m (once, no chain); only what is seen, not heard. Still proposed.
+- 2026-12-18 **PROTOTYPE-002 policy** (his): temporary civilians are recycled only out of view, and new ones appear only out of view (replacement_policy = recycle_out_of_view).

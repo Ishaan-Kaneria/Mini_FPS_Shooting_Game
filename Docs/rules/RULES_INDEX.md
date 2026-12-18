@@ -143,7 +143,7 @@ edit the JSON and regenerate. Process: `CATALOG.md`.
 | ID | Rev | Title | Approval | Built | Tested | Milestone | Owner | Depends on |
 |---|---|---|---|---|---|---|---|---|
 | PROTOTYPE-001 | 1 | Simple NPCs first | approved | none | none | M7 | foundation | - |
-| PROTOTYPE-002 | 1 | Temporary population first | approved | none | none | M7 | foundation | - |
+| PROTOTYPE-002 | 2 | Temporary population first | approved | none | none | M7 | foundation | - |
 | PROTOTYPE-003 | 1 | Permanent residents later | approved | none | none | later | foundation | - |
 | PROTOTYPE-004 | 1 | First playable priorities | approved | none | none | M7 | foundation | - |
 | PROTOTYPE-005 | 1 | The rulebook must not delay the playable | approved | none | none | foundation | foundation | - |
@@ -212,7 +212,7 @@ edit the JSON and regenerate. Process: `CATALOG.md`.
 | POLICE-005 | sentence_rules | "TBD per crime" |
 | POLICE-005 | inside_prison | "anything a free person can do, inside the prison" |
 | POLICE-007 | caught_escape_penalty_multiplier | 2 |
-| PROTOTYPE-002 | replacement_policy | "TBD" |
+| PROTOTYPE-002 | replacement_policy | "recycle_out_of_view" |
 | TIME-001 | real_minutes_per_game_day | 120 |
 | TIME-003 | max_catch_up_game_days | "none" |
 | WORLD-004 | placeholder_text | "{name} - coming soon" |

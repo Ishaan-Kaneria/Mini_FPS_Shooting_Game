@@ -23,7 +23,7 @@
   {
     "id": "PROTOTYPE-002",
     "title": "Temporary population first",
-    "revision": 1,
+    "revision": 2,
     "approval": "approved",
     "implementation": "none",
     "testing": "none",
@@ -32,15 +32,16 @@
     "depends_on": [],
     "source": "Rulebook v1.0 §10",
     "when": "The first playable is populated.",
-    "rule": "Temporary civilians may be replaced or respawned; the policy is a setting.",
+    "rule": "Temporary civilians may be replaced or respawned; the policy is a setting. Policy: a civilian is recycled only while out of the player's view, and a new one appears only out of view.",
     "parameters": {
-      "replacement_policy": "TBD"
+      "replacement_policy": "recycle_out_of_view"
     },
     "example": "A pedestrian leaving view is recycled.",
     "questions": [],
     "evidence": [],
     "changes": [
-      "r1 2026-12-12 from Rulebook v1.0 §10"
+      "r1 2026-12-12 from Rulebook v1.0 §10",
+      "r2 2026-12-18 Ishaan 2026-12-18: replacement policy = recycle only out of view"
     ]
   },
   {

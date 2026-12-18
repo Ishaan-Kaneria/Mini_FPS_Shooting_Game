@@ -1,6 +1,6 @@
 {
  "generatedBy": "Tools/rules-params.py",
- "catalogHash": "5e362f4e4faa08b5",
+ "catalogHash": "10cc1157068e469c",
  "rules": [
   {
    "id": "ARCH-001",
@@ -547,12 +547,12 @@
   },
   {
    "id": "PROTOTYPE-002",
-   "revision": 1,
+   "revision": 2,
    "parameters": [
     {
      "name": "replacement_policy",
-     "value": "TBD",
-     "kind": "tbd"
+     "value": "recycle_out_of_view",
+     "kind": "text"
     }
    ]
   },

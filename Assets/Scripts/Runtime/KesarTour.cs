@@ -28,13 +28,16 @@ public sealed class KesarTour : MonoBehaviour
         if (!Application.isEditor && Array.IndexOf(a, "-kesarNoDrawer") >= 0) for (int q = 0; q < QualitySettings.names.Length; q++) if (QualitySettings.GetRenderPipelineAssetAt(q) is UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset u) u.gpuResidentDrawerMode = UnityEngine.Rendering.GPUResidentDrawerMode.Disabled;
         int f = Array.IndexOf(a, "-kesarSpots"); if (f >= 0 && f + 1 < a.Length) spots = JsonUtility.FromJson<SpotFile>(File.ReadAllText(a[f + 1])).spots;
         int w = Array.IndexOf(a, "-kesarWithin"); if (w >= 0 && w + 1 < a.Length) KesarBuildings.Trying = Array.ConvertAll(a[w + 1].Split(','), x => float.Parse(x, System.Globalization.CultureInfo.InvariantCulture));
-        KesarBuildings.FullShadowFromNear = Array.IndexOf(a, "-kesarFullShadowNear") >= 0;
+        KesarBuildings.ShadowTrial = Array.IndexOf(a, "-kesarFullShadowNear") >= 0 ? 1 : Array.IndexOf(a, "-kesarFullShadowOwn") >= 0 ? -1 : 0;
         int o = Array.IndexOf(a, "-kesarPick"); if (o >= 0 && o + 1 < a.Length) { var names = a[o + 1].Split(','); spots = Array.FindAll(spots, s => Array.IndexOf(names, s.name) >= 0); }
         StartCoroutine(Run(a[i + 1]));
     }
 
     Spot _held;
-    void LateUpdate() { if (_held != null) player.eye.transform.SetPositionAndRotation(WorldStreamer.ToLocal(_held.eye), Quaternion.Euler(_held.pitch, _held.yaw, 0)); }
+    bool _eyeHeld; Vector3 _eyeAt; Quaternion _eyeTurn;
+    /// <summary>Holds the camera at a place in the scene's own coordinates with a lens (the people stage); null lets it go.</summary>
+    public void HoldEye(Vector3? at, Quaternion turn = default, float fov = 0f) { _eyeHeld = at.HasValue; if (at.HasValue) { _eyeAt = at.Value; _eyeTurn = turn; if (fov > 0) player.eye.fieldOfView = fov; } else player.eye.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity); }
+    void LateUpdate() { if (_eyeHeld) player.eye.transform.SetPositionAndRotation(_eyeAt, _eyeTurn); else if (_held != null) player.eye.transform.SetPositionAndRotation(WorldStreamer.ToLocal(_held.eye), Quaternion.Euler(_held.pitch, _held.yaw, 0)); }
 
     IEnumerator Run(string dir)
     {
@@ -42,6 +45,8 @@ public sealed class KesarTour : MonoBehaviour
         Application.logMessageReceived += (m, s, t) => { if (t == LogType.Error || t == LogType.Exception || t == LogType.Assert) { rep.errors++; if (rep.messages.Count < 30) rep.messages.Add(m); } };
         var motor = player.GetComponent<PlayerMotor>(); PlayerMotor.InputEnabled = false; Application.targetFrameRate = -1;
         var ca = Environment.GetCommandLineArgs(); int ti = Array.IndexOf(ca, "-kesarTier"); if (ti >= 0 && ti + 1 < ca.Length) { GameSettings.QualityTier = int.Parse(ca[ti + 1]); yield return null; tools.haze.enabled = false; tools.haze.enabled = true; rep.quality = QualityTiers.Current.ToString(); }
+        int stage = Array.IndexOf(ca, "-kesarPeopleStage");
+        if (stage >= 0) { yield return KesarPeopleStage.Run(this, dir, stage + 1 < ca.Length && !ca[stage + 1].StartsWith("-") ? ca[stage + 1] : "long_street"); rep.rescues = world.Rescues; File.WriteAllText(Path.Combine(dir, "tour.json"), JsonUtility.ToJson(rep, true)); Application.Quit(); yield break; }
         // which draw counters this player has, and what they say (a software driver leaves some at 0)
         var counters = new List<Unity.Profiling.ProfilerRecorder>(); var counterNames = new List<string>(); var handles = new List<Unity.Profiling.LowLevel.Unsafe.ProfilerRecorderHandle>(); Unity.Profiling.LowLevel.Unsafe.ProfilerRecorderHandle.GetAvailable(handles);
         foreach (var h in handles) { var d = Unity.Profiling.LowLevel.Unsafe.ProfilerRecorderHandle.GetDescription(h); if ((d.Name.Contains("Draw") || d.Name.Contains("Batch") || d.Name.Contains("SetPass")) && d.Name.Contains("Count")) { counterNames.Add(d.Name); counters.Add(Unity.Profiling.ProfilerRecorder.StartNew(d.Category, d.Name)); } }

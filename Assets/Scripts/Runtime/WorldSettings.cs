@@ -16,8 +16,9 @@ public static class WorldSettings
     [Serializable] public class VisibilityDoc { public float low_m, medium_m, high_m; public string status; }
     [Serializable] public class HeightHazeDoc { public float start_m, full_m; public bool landmark_outline; public string status; }
     [Serializable] public class KesarDoc { public bool unoptimised_on_pc, review_tools; public int full_low, full_medium, full_high; public float full_within_m, near_within_m, far_block_m, sign_within_m; public int pc_fps, pc_width, pc_height; public string status; }
-    [Serializable] public class KesarNewDoc { public int[] full; public float[] full_within_m, street_within_m, near_within_m, beyond_within_m, fade_s; public string[] walls, bands, roofs, roof_always; public string status; }
-    [Serializable] public class Doc { public PedestrianDoc pedestrian; public VisibilityDoc visibility; public HeightHazeDoc height_haze; public KesarDoc kesar; public KesarNewDoc kesar_new; }
+    [Serializable] public class KesarNewDoc { public int[] full; public float[] full_within_m, street_within_m, near_within_m, beyond_within_m, fade_s; public bool[] full_shadow_near; public bool drop_exact_copies; public string[] walls, bands, roofs, roof_always; public string status; }
+    [Serializable] public class PeopleDoc { public int[] count, full; public float[] full_within_m, merged_within_m, simple_within_m; public float gone_before_haze_m; public string[] shirts, trousers; public string status; }
+    [Serializable] public class Doc { public PedestrianDoc pedestrian; public VisibilityDoc visibility; public HeightHazeDoc height_haze; public KesarDoc kesar; public KesarNewDoc kesar_new; public PeopleDoc people; }
 
     static Doc _doc;
 
@@ -45,10 +46,17 @@ public static class WorldSettings
         if (k == null || k.full_low < 1 || k.full_medium < k.full_low || k.full_high < k.full_medium || k.full_within_m <= 0f || k.near_within_m <= k.full_within_m || k.far_block_m <= 0f || k.sign_within_m <= 0f || k.pc_fps <= 0)
             throw new InvalidOperationException("WorldSettings: kesar needs 1 <= full_low <= full_medium <= full_high, 0 < full_within_m < near_within_m, and positive far_block_m, sign_within_m and pc_fps");
         var n = d.kesar_new;
-        if (n == null || new Array[] { n.full, n.full_within_m, n.street_within_m, n.near_within_m, n.beyond_within_m, n.fade_s }.Any(a => a == null || a.Length != 3) || n.walls == null || n.walls.Length < 8 || n.bands == null || n.bands.Length < 8 || n.roofs == null || n.roofs.Length < 2)
+        if (n == null || new Array[] { n.full, n.full_within_m, n.street_within_m, n.near_within_m, n.beyond_within_m, n.fade_s, n.full_shadow_near }.Any(a => a == null || a.Length != 3) || n.walls == null || n.walls.Length < 8 || n.bands == null || n.bands.Length < 8 || n.roofs == null || n.roofs.Length < 2)
             throw new InvalidOperationException("WorldSettings: kesar_new needs three numbers (Low, Medium, High) in each distance list and its wall, band and roof colours");
+        var p = d.people;
+        if (p == null || new Array[] { p.count, p.full, p.full_within_m, p.merged_within_m, p.simple_within_m }.Any(x => x == null || x.Length != 3) || p.gone_before_haze_m < 0f || p.shirts == null || p.shirts.Length is < 2 or > 32 || p.trousers == null || p.trousers.Length is < 2 or > 32
+            || Enumerable.Range(0, 3).Any(t => p.count[t] < 0 || p.full[t] < 0 || p.full[t] > p.count[t] || p.merged_within_m[t] < p.full_within_m[t] || p.simple_within_m[t] < p.merged_within_m[t]))
+            throw new InvalidOperationException("WorldSettings: people needs three numbers (Low, Medium, High) in count, full and each distance, full <= count, full_within_m <= merged_within_m <= simple_within_m, and 2 to 32 shirt and trousers colours");
         return d;
     }
+
+    /// <summary>Kesar's walkers: counts, detail distances and clothes colours per quality tier (FP1.4).</summary>
+    public static PeopleDoc People => Data.people;
 
     public static float PedestrianRadiusM => Data.pedestrian.radius_m;
 

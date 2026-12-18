@@ -45,7 +45,7 @@ namespace FPSKit.EditorTools
         sealed class Source22
         {
             public string model; public List<Material> mats = new List<Material>(); public Geo outside = new Geo(), things = new Geo(), inside = new Geo(), lod1 = new Geo(), lod2 = new Geo(); public List<LeafSrc> leaves = new List<LeafSrc>();
-            public Vector3[] solidV; public int[] solidT; public List<StreetSetScene.Room> rooms; public float[] levels; public bool own; public List<RoomTint> tints; public int panes;   // own = Building 1, with surfaces of its own
+            public Vector3[] solidV; public int[] solidT; public List<StreetSetScene.Room> rooms; public float[] levels; public bool own; public List<RoomTint> tints; public int panes; public HashSet<string> twice;   // own = Building 1, with surfaces of its own
         }
         static Dictionary<string, Source22> _sources; static Dictionary<Material, Material> _newMats; static Dictionary<string, Color32[]> _sheets; static Dictionary<string, int> _sheetW;
 
@@ -121,7 +121,7 @@ namespace FPSKit.EditorTools
                 foreach (var d in doors) { var up = d.transform.parent ? d.transform.parent.GetComponentInParent<InspectionDoor>(true) : null; if (up) leafOf[d].on = s.leaves.IndexOf(leafOf[up]); }
                 // ---- solid: all that stands still, but not the goods on the shelves
                 var (solid, st) = Solids(h.root.GetComponentsInChildren<Collider>(true).Where(k => k.enabled && !k.isTrigger && !k.GetComponentInParent<InspectionDoor>(true) && !(k.TryGetComponent<ShopTarget>(out var g) && g.kind == ShopTarget.Kind.ShelfSlot)), frame, "collision"); s.solidV = solid.vertices; s.solidT = solid.triangles; UnityEngine.Object.DestroyImmediate(solid);
-                UnityEngine.Object.DestroyImmediate(frame.gameObject); string repaired = Repair(s, c, doc.routes.ToList()); _sources[h.id] = s;
+                UnityEngine.Object.DestroyImmediate(frame.gameObject); s.twice = Twice(s.outside.Concat(s.things).Concat(s.inside)); string repaired = Repair(s, c, doc.routes.ToList()); _sources[h.id] = s;
                 Debug.Log($"[Kesar] read {h.id}: outside {s.outside.Count + s.things.Count}, inside {s.inside.Count}, distance {s.lod1.Count} and {s.lod2.Count} triangles, {s.leaves.Count} doors, solid {st}{(left > 0 ? $"; {left} renderers not used" : "")}. {repaired}");
             }
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
@@ -292,7 +292,7 @@ namespace FPSKit.EditorTools
 
             // ---- drawn at a distance
             var whole = new Geo(outside.Concat(things)); foreach (var (l, _) in leaves.Where(x => x.l.outside)) whole.AddRange(Posed(l)); whole = Darkened(whole, s, tiles, cut); float roofAt = s.levels[s.levels.Length - 1]; res.backs = Backs(s, new[] { whole }, new Geo(), StreetEyes(c, roofAt, 7, 14), Around(whole));
-            var street = Keep(Build(whole, "street", s.mats, out var um, false), dir + "/street.asset"); var streetMats = Of(um); var nearGeo = Darkened(lod1, s, tiles, cut); res.backs += Backs(s, new[] { nearGeo }, new Geo(), StreetEyes(c, roofAt, 25), Around(nearGeo)); var near = Keep(Build(nearGeo, "near", s.mats, out um, false), dir + "/near.asset"); var nearMats = Of(um); lod2 = Panes(lod2, s, tiles); var beyond = Keep(Build(lod2, "beyond", s.mats, out um, false), dir + "/beyond.asset"); var beyondMats = Of(um);
+            whole = Once(whole, s.twice, ref res.copies); var street = Keep(Build(whole, "street", s.mats, out var um, false), dir + "/street.asset"); var streetMats = Of(um); var nearGeo = Darkened(lod1, s, tiles, cut); res.backs += Backs(s, new[] { nearGeo }, new Geo(), StreetEyes(c, roofAt, 25), Around(nearGeo)); var near = Keep(Build(nearGeo, "near", s.mats, out um, false), dir + "/near.asset"); var nearMats = Of(um); lod2 = Panes(lod2, s, tiles); var beyond = Keep(Build(lod2, "beyond", s.mats, out um, false), dir + "/beyond.asset"); var beyondMats = Of(um);
             var block = BlockOf(lod2, s, tiles, out float kept); var far = Keep(Build(block, "far", s.mats, out um, true), dir + "/far.asset"); res.near = Count(near); res.far = block.Count; if (um.Count != 1 || um[0] != tiles) problems.Add("the block version needs more than one material"); if (kept < 0.75f) problems.Add($"the block version keeps only {kept:P0} of the building's surface");
 
             // ---- solid: what stands still as one mesh; shut doors as another
@@ -308,7 +308,7 @@ namespace FPSKit.EditorTools
 
             // ---- the full version
             var root = new GameObject(key + " (full)"); MeshRenderer Put(Transform on, string name, Mesh m, Material[] ms, ShadowCastingMode cast) { var o = new GameObject(name); o.transform.SetParent(on, false); o.AddComponent<MeshFilter>().sharedMesh = m; var r = o.AddComponent<MeshRenderer>(); r.sharedMaterials = ms; r.shadowCastingMode = cast; return r; }
-            outside = new Geo(outside.Concat(things)); var mesh = Keep(Build(outside, "outside", s.mats, out um, false), dir + "/outside.asset"); Put(root.transform, "outside", mesh, Of(um), ShadowCastingMode.On); int draws = um.Count; mesh = Keep(Build(inside, "inside", s.mats, out um, false), dir + "/inside.asset"); Put(root.transform, "inside", mesh, Of(um), ShadowCastingMode.Off); draws += um.Count;
+            outside = Once(new Geo(outside.Concat(things)), s.twice, ref res.copies); inside = Once(inside, s.twice, ref res.copies); var mesh = Keep(Build(outside, "outside", s.mats, out um, false), dir + "/outside.asset"); Put(root.transform, "outside", mesh, Of(um), ShadowCastingMode.On); int draws = um.Count; mesh = Keep(Build(inside, "inside", s.mats, out um, false), dir + "/inside.asset"); Put(root.transform, "inside", mesh, Of(um), ShadowCastingMode.Off); draws += um.Count;
             var kl = root.AddComponent<KesarLeaves>(); var made = new Dictionary<int, (GameObject go, int index)>(); string leafBox = dir + "/leaves.asset"; AssetDatabase.DeleteAsset(leafBox); var box = new Mesh { name = "leaves" }; AssetDatabase.CreateAsset(box, leafBox); var packs = new[] { new Geo(), new Geo() }; var ranges = new List<(KesarLeaves.Leaf leaf, int pack, Dictionary<int, (int, int)> at)>(); var counts = new[] { new Dictionary<int, int>(), new Dictionary<int, int>() };
             foreach (var (l, i) in leaves.OrderBy(x => x.l.on < 0 ? 0 : 1))
             {
@@ -336,7 +336,7 @@ namespace FPSKit.EditorTools
             var tile = new GameObject(key); tile.AddComponent<MeshFilter>().sharedMesh = near; tile.AddComponent<MeshRenderer>().sharedMaterials = nearMats; var kb = tile.AddComponent<KesarBuilding>(); kb.design = kd; var cg = new GameObject("collision"); cg.transform.SetParent(tile.transform, false); cg.AddComponent<MeshCollider>().sharedMesh = solid;
             var dg = new GameObject("Door_leaves (shut)"); dg.transform.SetParent(tile.transform, false); var dc = dg.AddComponent<MeshCollider>(); dc.sharedMesh = shut; kb.leaves = dc; PrefabUtility.SaveAsPrefabAsset(tile, res.prefab); UnityEngine.Object.DestroyImmediate(tile); AssetDatabase.SaveAssets();
             res.design = AssetDatabase.LoadAssetAtPath<KesarDesign>(ap); res.ok = problems.Count == 0; res.missed = problems; res.design.madeFrom = res.ok ? stamp : ""; EditorUtility.SetDirty(res.design); AssetDatabase.SaveAssets();
-            res.line = $"{key}\tfull {res.full} triangles, {draws} draws\toutside {whole.Count}, {streetMats.Length}\tnear {res.near}, {nearMats.Length}\tsimple {lod2.Count}, {beyondMats.Length}\tblock {block.Count} ({kept:P0} of the surface)\tpanes {s.panes}\tbacks {res.backs}\tsolid {res.collision} + doors {st}\t{kl.leaves.Count} doors";
+            res.line = $"{key}\tfull {res.full} triangles, {draws} draws\texact copies left out {res.copies}\toutside {whole.Count}, {streetMats.Length}\tnear {res.near}, {nearMats.Length}\tsimple {lod2.Count}, {beyondMats.Length}\tblock {block.Count} ({kept:P0} of the surface)\tpanes {s.panes}\tbacks {res.backs}\tsolid {res.collision} + doors {st}\t{kl.leaves.Count} doors";
             Debug.Log("[Kesar] new design " + res.line.Replace('\t', ' ') + (cut != null ? $"; left out {string.Join(" and ", removed)}: {cut.dropped} triangles, {cut.straddle} across the edge kept" : "") + (res.notes.Count + problems.Count > 0 ? "; " + string.Join("; ", res.notes.Concat(problems)) : "")); return res;
 
             // triangles stay in the order given, list by list, so each door knows its stretch

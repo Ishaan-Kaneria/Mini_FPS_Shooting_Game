@@ -316,6 +316,65 @@ namespace FPSKit.EditorTools
             return closed;
         }
 
+        // ---------------------------------------------------------------- 4b. exact copies
+
+        /// <summary>Where a face lies: its corners to 0.1 mm, in any order, and which way it faces.</summary>
+        static string Corners(in Tri3 t)
+        {
+            var q = new[] { t.a.p, t.b.p, t.c.p }.Select(v => (Mathf.RoundToInt(v.x * 10000), Mathf.RoundToInt(v.y * 10000), Mathf.RoundToInt(v.z * 10000))).OrderBy(x => x).ToArray(); var n = Vector3.Cross(t.b.p - t.a.p, t.c.p - t.a.p).normalized;
+            return $"{q[0]}{q[1]}{q[2]}|{Mathf.RoundToInt(n.x * 100)},{Mathf.RoundToInt(n.y * 100)},{Mathf.RoundToInt(n.z * 100)}";
+        }
+        /// <summary>Places where the approved model itself has a face twice: those stay as they are (only Ishaan changes his models).</summary>
+        static HashSet<string> Twice(IEnumerable<Tri3> src) { var seen = new HashSet<string>(); var two = new HashSet<string>(); foreach (var t in src) if (!seen.Add(Corners(t))) two.Add(Corners(t)); return two; }
+        /// <summary>
+        /// Whether two faces in the same place look the same at every corner: surface, colour, shine, part, and the same picture. The picture is
+        /// the same also when the uvs differ by the same whole number of repeats at every corner (the surfaces tile; Ishaan 2026-12-18 agreed this
+        /// for the row-house's front patch).
+        /// </summary>
+        static bool SameLook(in Tri3 x, in Tri3 y)
+        {
+            if (x.mat != y.mat) return false; var ys = new[] { y.a, y.b, y.c }; Vector2? shift = null;
+            foreach (var v in new[] { x.a, x.b, x.c })
+            {
+                bool ok = false;
+                foreach (var w in ys)
+                {
+                    if ((v.p - w.p).sqrMagnitude >= 1e-8f || Math.Abs(v.c.r - w.c.r) > 2 || Math.Abs(v.c.g - w.c.g) > 2 || Math.Abs(v.c.b - w.c.b) > 2 || v.c.a != w.c.a || v.slice != w.slice || v.shine != w.shine || v.part != w.part) continue;
+                    var d = v.uv - w.uv; var whole = new Vector2(Mathf.Round(d.x), Mathf.Round(d.y));
+                    if (Math.Abs(d.x - whole.x) >= 1e-3f || Math.Abs(d.y - whole.y) >= 1e-3f || (shift.HasValue && shift.Value != whole)) continue;
+                    shift = whole; ok = true; break;
+                }
+                if (!ok) return false;
+            }
+            return true;
+        }
+        static float Area(in Tri3 t) => Vector3.Cross(t.b.p - t.a.p, t.c.p - t.a.p).magnitude / 2f;
+        static float Dark(in Tri3 t) => t.a.c.r * 0.2126f + t.a.c.g * 0.7152f + t.a.c.b * 0.0722f;
+
+        /// <summary>
+        /// A face drawn twice in exactly the same place and look, by the repairs (Ishaan 2026-12-18: the exact copies go, FP14_STEP1_REPORT.md):
+        /// the second is left out. A sliver under 2 cm2 drawn twice in two colours of one surface keeps only the darker (the band's: his choice
+        /// 2026-12-18 for the row-house's stair corner, pink kept over cream), so it cannot flicker. Any other copy that looks different, or one
+        /// the approved model already had, stays. kesar_new.drop_exact_copies false keeps every copy (the undo).
+        /// </summary>
+        static Geo Once(Geo g, HashSet<string> twice, ref int dropped)
+        {
+            if (!WorldSettings.KesarNew.drop_exact_copies) return g;
+            var kept = new Dictionary<string, List<int>>(); var o = new Geo();
+            foreach (var t in g)
+            {
+                var k = Corners(t);
+                if (kept.TryGetValue(k, out var l) && !twice.Contains(k))
+                {
+                    if (l.Any(x => SameLook(o[x], t))) { dropped++; continue; }
+                    int sib = -1; if (Area(t) < 2e-4f) foreach (int x in l) if (o[x].mat == t.mat) { sib = x; break; }
+                    if (sib >= 0) { if (Dark(t) < Dark(o[sib])) o[sib] = t; dropped++; continue; }
+                }
+                if (l == null) kept[k] = l = new List<int>(); l.Add(o.Count); o.Add(t);
+            }
+            return o;
+        }
+
         // ---------------------------------------------------------------- 5. backs
 
         /// <summary>Everywhere a player can stand and look from: the rooms, the routes and before the house.</summary>

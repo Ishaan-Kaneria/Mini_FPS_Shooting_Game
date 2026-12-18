@@ -32,7 +32,7 @@ namespace FPSKit.EditorTools
 
         internal static string KesarKey(string design, IEnumerable<string> removed, bool full) => design.Replace("design.", "").Replace('.', '_') + string.Concat(removed.OrderBy(s => s, StringComparer.Ordinal).Select(s => "_no-" + s.Replace(' ', '-'))) + (full == Finished(design) ? "" : full ? "_open" : "_shut");
 
-        internal sealed class KesarMade { public string key, prefab; public KesarDesign design; public int near, far, collision, full, drawsFull, backs; public List<string> left = new List<string>(), missed = new List<string>(), notes = new List<string>(), lost = new List<string>(); public string line = ""; public bool ok; }
+        internal sealed class KesarMade { public string key, prefab; public KesarDesign design; public int near, far, collision, full, drawsFull, backs, copies; public List<string> left = new List<string>(), missed = new List<string>(), notes = new List<string>(), lost = new List<string>(); public string line = ""; public bool ok; }
 
         internal static void KesarSurfaces(P.Contracts cs, bool remake) { _remake = remake; _source = null; Surfaces(cs, true); }
         static bool _remake; static string _source;

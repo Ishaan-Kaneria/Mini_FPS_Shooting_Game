@@ -19,7 +19,7 @@ public sealed class KesarBuildings : MonoBehaviour
 
     const int VFull = 0, VStreet = 1, VNear = 2, VBeyond = 3, VJoined = 4;
     /// <summary>How far each version reaches on this quality tier, metres from the plot.</summary>
-    struct Reach { public int count; public float full, street, near, beyond, fade; }
+    struct Reach { public int count; public float full, street, near, beyond, fade; public bool nearShadow; }
 
     sealed class Item
     {
@@ -39,7 +39,7 @@ public sealed class KesarBuildings : MonoBehaviour
 
     public static KesarBuildings Instance { get; private set; }
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    static void ResetStatics() { Instance = null; Trying = null; FullShadowFromNear = false; }
+    static void ResetStatics() { Instance = null; Trying = null; ShadowTrial = 0; }
 
     public int FullShown { get; private set; }
     public int NearShown { get; private set; }
@@ -52,9 +52,10 @@ public sealed class KesarBuildings : MonoBehaviour
     public float HoldFade { get; set; } = -1f;
     /// <summary>For measuring: full buildings at once, then the street, near and beyond distances, in place of the settings (null = the settings).</summary>
     public static float[] Trying { get; set; }
-    /// <summary>Trial only (the tour's -kesarFullShadowNear, never on in play): a building in full detail casts the near version's shadow, as the
-    /// street version does, instead of its whole outside's, to measure what that saves and how it looks before anyone decides.</summary>
-    public static bool FullShadowFromNear { get; set; }
+    /// <summary>In play the tier's kesar_new.full_shadow_near decides whether a building in full detail casts its near version's shadow, as a street
+    /// version does (Ishaan 2026-12-18: on for Medium and High). The tour overrides it to measure or compare: 1 near (-kesarFullShadowNear),
+    /// -1 its own whole outside (-kesarFullShadowOwn), 0 the setting.</summary>
+    public static int ShadowTrial { get; set; }
     public bool Changing => _changing.Count > 0;
     public int BlocksShown { get; private set; }
     public int Buildings { get { int n = 0; foreach (var t in _tiles.Values) n += t.items.Count; return n; } }
@@ -141,8 +142,8 @@ public sealed class KesarBuildings : MonoBehaviour
     {
         var k = WorldSettings.Kesar; if (!finished) return new Reach { count = WorldSettings.FullBuildings(QualityTiers.Current), full = k.full_within_m, near = k.near_within_m, beyond = k.near_within_m };
         var n = WorldSettings.KesarNew; int t = QualityTiers.Current == GameSettings.Quality.Low ? 0 : QualityTiers.Current == GameSettings.Quality.Medium ? 1 : 2;
-        if (Trying != null) return new Reach { count = (int)Trying[0], full = n.full_within_m[t], street = Trying[1], near = Trying[2], beyond = Trying[3], fade = n.fade_s[t] };
-        return new Reach { count = n.full[t], full = n.full_within_m[t], street = n.street_within_m[t], near = n.near_within_m[t], beyond = n.beyond_within_m[t], fade = n.fade_s[t] };
+        if (Trying != null) return new Reach { count = (int)Trying[0], full = n.full_within_m[t], street = Trying[1], near = Trying[2], beyond = Trying[3], fade = n.fade_s[t], nearShadow = n.full_shadow_near[t] };
+        return new Reach { count = n.full[t], full = n.full_within_m[t], street = n.street_within_m[t], near = n.near_within_m[t], beyond = n.beyond_within_m[t], fade = n.fade_s[t], nearShadow = n.full_shadow_near[t] };
     }
 
     /// <summary>Chooses every building's version for a viewer at <paramref name="eye"/> (public for the checks and the estimate).</summary>
@@ -216,7 +217,7 @@ public sealed class KesarBuildings : MonoBehaviour
         if (level == VFull) it.full.SetActive(true);
         if (b.leaves) b.leaves.enabled = level != VFull;
         if (level == VJoined) InBlock(it, true); else if (!(old == VJoined && fade)) InBlock(it, false);
-        bool cheap = level == VFull && FullShadowFromNear;
+        bool cheap = level == VFull && (ShadowTrial == 0 ? r.nearShadow : ShadowTrial > 0);
         Draw(b.Renderer, b, level); Shade(it, !b.design.street ? null : level == VStreet || cheap ? b.design.near : level == VNear ? b.design.beyond : null);
         if (level == VFull && it.full) foreach (var part in it.fullParts) if (part && part.name == "outside") part.shadowCastingMode = cheap ? ShadowCastingMode.Off : ShadowCastingMode.On;
         if (!fade) return;

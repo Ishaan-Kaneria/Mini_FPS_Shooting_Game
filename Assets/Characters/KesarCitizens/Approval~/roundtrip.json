@@ -1,0 +1,342 @@
+{
+ "MaleA": {
+  "bones": 64,
+  "missing": [],
+  "keys": [
+   "Basis",
+   "Blink",
+   "Talk",
+   "Happy",
+   "Angry",
+   "Fear",
+   "Pain",
+   "Surprise",
+   "Unconscious"
+  ],
+  "meshes": {
+   "Eyes_LOD0": [
+    172,
+    1,
+    0,
+    1
+   ],
+   "Body_LOD0": [
+    3399,
+    1,
+    0,
+    1
+   ],
+   "Head_LOD0": [
+    6100,
+    1,
+    0,
+    1
+   ],
+   "MaleA_LOD2": [
+    2635,
+    3,
+    0,
+    0
+   ],
+   "Top_LOD0": [
+    2297,
+    1,
+    0,
+    1
+   ],
+   "Brows_LOD0": [
+    192,
+    1,
+    0,
+    1
+   ],
+   "Hair_LOD0": [
+    2100,
+    1,
+    0,
+    1
+   ],
+   "MaleA_LOD1": [
+    7223,
+    3,
+    0,
+    0
+   ],
+   "MaleA_LOD3": [
+    735,
+    3,
+    0,
+    0
+   ],
+   "Shoes_LOD0": [
+    1120,
+    1,
+    0,
+    1
+   ],
+   "Trousers_LOD0": [
+    1952,
+    1,
+    0,
+    1
+   ]
+  },
+  "height": 1.6700000762939453,
+  "markers": 38
+ },
+ "MaleB": {
+  "bones": 64,
+  "missing": [],
+  "keys": [
+   "Basis",
+   "Blink",
+   "Talk",
+   "Happy",
+   "Angry",
+   "Fear",
+   "Pain",
+   "Surprise",
+   "Unconscious"
+  ],
+  "meshes": {
+   "Hair_LOD0": [
+    2100,
+    1,
+    0,
+    1
+   ],
+   "Eyes_LOD0": [
+    172,
+    1,
+    0,
+    1
+   ],
+   "Brows_LOD0": [
+    192,
+    1,
+    0,
+    1
+   ],
+   "MaleB_LOD2": [
+    2636,
+    3,
+    0,
+    0
+   ],
+   "MaleB_LOD3": [
+    738,
+    3,
+    0,
+    0
+   ],
+   "Shoes_LOD0": [
+    1119,
+    1,
+    0,
+    1
+   ],
+   "Top_LOD0": [
+    2738,
+    1,
+    0,
+    1
+   ],
+   "Trousers_LOD0": [
+    1512,
+    1,
+    0,
+    1
+   ],
+   "Body_LOD0": [
+    3400,
+    1,
+    0,
+    1
+   ],
+   "Head_LOD0": [
+    6100,
+    1,
+    0,
+    1
+   ],
+   "MaleB_LOD1": [
+    7225,
+    3,
+    0,
+    0
+   ]
+  },
+  "height": 1.6999999284744263,
+  "markers": 38
+ },
+ "FemaleA": {
+  "bones": 64,
+  "missing": [],
+  "keys": [
+   "Basis",
+   "Blink",
+   "Talk",
+   "Happy",
+   "Angry",
+   "Fear",
+   "Pain",
+   "Surprise",
+   "Unconscious"
+  ],
+  "meshes": {
+   "FemaleA_LOD1": [
+    7226,
+    3,
+    0,
+    0
+   ],
+   "Brows_LOD0": [
+    192,
+    1,
+    0,
+    1
+   ],
+   "Body_LOD0": [
+    3399,
+    1,
+    0,
+    1
+   ],
+   "Eyes_LOD0": [
+    172,
+    1,
+    0,
+    1
+   ],
+   "FemaleA_LOD2": [
+    2636,
+    3,
+    0,
+    0
+   ],
+   "FemaleA_LOD3": [
+    737,
+    3,
+    0,
+    0
+   ],
+   "Hair_LOD0": [
+    2100,
+    1,
+    0,
+    1
+   ],
+   "Trousers_LOD0": [
+    1712,
+    1,
+    0,
+    1
+   ],
+   "Head_LOD0": [
+    6100,
+    1,
+    0,
+    1
+   ],
+   "Shoes_LOD0": [
+    1120,
+    1,
+    0,
+    1
+   ],
+   "Top_LOD0": [
+    2524,
+    1,
+    0,
+    1
+   ]
+  },
+  "height": 1.649999976158142,
+  "markers": 38
+ },
+ "FemaleB": {
+  "bones": 64,
+  "missing": [],
+  "keys": [
+   "Basis",
+   "Blink",
+   "Talk",
+   "Happy",
+   "Angry",
+   "Fear",
+   "Pain",
+   "Surprise",
+   "Unconscious"
+  ],
+  "meshes": {
+   "Eyes_LOD0": [
+    172,
+    1,
+    0,
+    1
+   ],
+   "Brows_LOD0": [
+    192,
+    1,
+    0,
+    1
+   ],
+   "FemaleB_LOD2": [
+    2635,
+    3,
+    0,
+    0
+   ],
+   "Hair_LOD0": [
+    2100,
+    1,
+    0,
+    1
+   ],
+   "Top_LOD0": [
+    1724,
+    1,
+    0,
+    1
+   ],
+   "Trousers_LOD0": [
+    1712,
+    1,
+    0,
+    1
+   ],
+   "FemaleB_LOD1": [
+    7225,
+    3,
+    0,
+    0
+   ],
+   "Body_LOD0": [
+    3398,
+    1,
+    0,
+    1
+   ],
+   "FemaleB_LOD3": [
+    737,
+    3,
+    0,
+    0
+   ],
+   "Head_LOD0": [
+    6100,
+    1,
+    0,
+    1
+   ],
+   "Shoes_LOD0": [
+    1120,
+    1,
+    0,
+    1
+   ]
+  },
+  "height": 1.6699998378753662,
+  "markers": 38
+ }
+}

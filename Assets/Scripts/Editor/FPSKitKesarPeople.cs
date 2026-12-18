@@ -309,7 +309,9 @@ namespace FPSKit.EditorTools
                 }
                 log.AppendLine($"{b}: Humanoid, 64 bones, {string.Join(" / ", c.levels.Select(lv => $"{lv.triangles} tris {lv.draws} draws"))}, {c.height:0.000} m, faces {faces}, 16 links off");
             }
-            if (!File.ReadAllText("LICENSES.md").Contains("KesarCitizens")) Fail("LICENSES.md has no line for the Kesar citizens");
+            // the Studio copy has no LICENSES.md (sync sends Assets, Packages, ProjectSettings, Tools, WorldPlan): checked where it exists
+            if (!File.Exists("LICENSES.md")) log.AppendLine("LICENSES.md not in this copy of the project; checked on the laptop");
+            else if (!File.ReadAllText("LICENSES.md").Contains("KesarCitizens")) Fail("LICENSES.md has no line for the Kesar citizens");
             log.Insert(0, $"Kesar citizens check {DateTime.UtcNow:yyyy-MM-dd HH:mm} UTC: {(bad == 0 ? "PASS" : $"FAIL ({bad})")}\n");
             Directory.CreateDirectory("Build/KesarPeople"); File.WriteAllText("Build/KesarPeople/verify.txt", log.ToString());
             Debug.Log($"[FPSKit] {(bad == 0 ? "PASS" : "FAIL")} VerifyKesarPeople\n{log}");

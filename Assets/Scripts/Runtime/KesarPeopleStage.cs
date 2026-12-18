@@ -29,6 +29,8 @@ public static class KesarPeopleStage
         motor.Teleport(WorldStreamer.ToLocal(spot.at) + Vector3.up * 0.05f, spot.yaw); WorldStreamer.Instance.HoldHere();
         float t0 = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - t0 < 90f && WorldStreamer.Instance.Holding) yield return null;
         for (int f = 0; f < 40; f++) yield return null;
+        // without all four prefabs the stage stops here and the tour quits, rather than failing halfway and waiting out its time limit
+        foreach (var b in new[] { "MaleA", "MaleB", "FemaleA", "FemaleB" }) if (!Resources.Load<GameObject>("KesarPeople/" + b)) { Debug.LogError("[Kesar] no citizen prefab " + b + "; people stage stopped"); tour.HoldEye(null); File.WriteAllText(Path.Combine(dir, "people.json"), JsonUtility.ToJson(rep, true)); yield break; }
         var people = WorldSettings.People; KesarCitizen.SetPalettes(people.shirts, people.trousers);
         int tier = QualityTiers.Current == GameSettings.Quality.Low ? 0 : QualityTiers.Current == GameSettings.Quality.Medium ? 1 : 2;
         var fwd = Quaternion.Euler(0, spot.yaw, 0) * Vector3.forward; var right = Vector3.Cross(Vector3.up, fwd);

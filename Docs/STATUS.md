@@ -4,7 +4,7 @@
 decals and stains no longer lie in or past their walls (6,334 and 1,178 to 0); one opaque street surface per tile with its paint, drains, damp,
 repairs and kerb stone drawn in it (KR-01..07). Checks: walk, data, world flow, replay, geometry gate pass. Tool: `Tools/geometry/check_buildings.py`.
 **Waiting for him:** triangles rose 9-16 % in town views (bazaar Medium 651k of 600k, High 1,615k of 1.5M): his choice how to bring it back.
-Open: no puddles placed (no low point had room), damp gutters 39 % (asked 40-50 %); real-GPU flicker is his to judge.
+**He accepted v2 on 2026-12-18 and closed road polish** (some textures mismatch in places; left as they are, with no puddles and 39 % damp gutters). Next: core gameplay.
 Proposed, not started: clearing out the old arena game and unused packs; expansion to 12 tiles (`KESAR_EXPANSION.md`).
 
 Updated 2026-12-15 (FP1.0 and FP1.1 done, stopped at Stop A). Keep under about 60 lines; history goes in git and `DECISIONS.md`.

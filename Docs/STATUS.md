@@ -1,9 +1,10 @@
 # Development status
 
-**Waiting for him: his list of mistakes by placement ID** after playing Kesar with the 22 buildings (2026-12-17: runs smoothly; textures leak in
-places, several roofs are shut off). Nothing is fixed, deleted or expanded before his yes to each. `KESAR_SCENE.md`, commit 86ebcaa2.
-Known: 186 of 825 copies have no stair head room (the map's roof variety, WORLD-003), so their stairs end at a closed roof. Low is over (221k of
-150k triangles, 1.31 of 1.2 GB), mostly ground and roads; T_032_053's navmesh can vanish during repeated builds (put back with a warning).
+**Kesar v2 (2026-12-18): roofs open, geometry pass, new streets.** All 186 shut stairs reach their roofs again (KW-11: 227 of 227 climbs);
+decals and stains no longer lie in or past their walls (6,334 and 1,178 to 0); one opaque street surface per tile with its paint, drains, damp,
+repairs and kerb stone drawn in it (KR-01..07). Checks: walk, data, world flow, replay, geometry gate pass. Tool: `Tools/geometry/check_buildings.py`.
+**Waiting for him:** triangles rose 9-16 % in town views (bazaar Medium 651k of 600k, High 1,615k of 1.5M): his choice how to bring it back.
+Open: no puddles placed (no low point had room), damp gutters 39 % (asked 40-50 %); real-GPU flicker is his to judge.
 Proposed, not started: clearing out the old arena game and unused packs; expansion to 12 tiles (`KESAR_EXPANSION.md`).
 
 Updated 2026-12-15 (FP1.0 and FP1.1 done, stopped at Stop A). Keep under about 60 lines; history goes in git and `DECISIONS.md`.

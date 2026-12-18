@@ -19,6 +19,8 @@ namespace FPSKit.EditorTools
     /// the managers; the menu items; and the Linux build. See FPSKitKesar.cs.</summary>
     public static partial class FPSKitKesar
     {
+        static readonly List<(string tile, Vector3 at, Mesh land, Material landMat, Mesh roads, Material roadMat)> _groundLayer = new List<(string, Vector3, Mesh, Material, Mesh, Material)>();
+
         sealed class Rim { public Mesh river; public List<Mesh> fences = new List<Mesh>(); public Color soil; public List<KesarTour.Spot> spots = new List<KesarTour.Spot>(); }
 
         // ================================================================== the edge of the area (measured on the open tiles)
@@ -131,7 +133,7 @@ namespace FPSKit.EditorTools
 
             // ---- the player, as everywhere else in the game but without weapons
             var pl = new GameObject("Player") { tag = "Player" }; int layer = LayerMask.NameToLayer("Player"); if (layer >= 0) pl.layer = layer; pl.transform.SetPositionAndRotation(home.at + Vector3.up * 0.05f, Quaternion.Euler(0, home.yaw, 0));
-            var cc = pl.AddComponent<CharacterController>(); cc.height = 1.8f; cc.radius = 0.3f; cc.center = new Vector3(0, 0.9f, 0); cc.stepOffset = 0.35f; cc.slopeLimit = 50f; var au = pl.AddComponent<AudioSource>(); au.playOnAwake = false;
+            var cc = pl.AddComponent<CharacterController>(); cc.height = 1.8f; cc.radius = 0.3f; cc.center = new Vector3(0, 0.9f, 0); cc.stepOffset = 0.35f; cc.slopeLimit = 50f; cc.skinWidth = 0.03f; var au = pl.AddComponent<AudioSource>(); au.playOnAwake = false;
             var holder = new GameObject("CameraHolder").transform; holder.SetParent(pl.transform, false); holder.localPosition = new Vector3(0, 1.65f, 0); var cam = new GameObject("Main Camera") { tag = "MainCamera" }.AddComponent<Camera>(); cam.transform.SetParent(holder, false); cam.gameObject.AddComponent<AudioListener>(); cam.fieldOfView = 68f; cam.nearClipPlane = 0.05f; cam.farClipPlane = 1300f; cam.clearFlags = CameraClearFlags.Skybox;
             var cd = cam.GetUniversalAdditionalCameraData(); cd.renderPostProcessing = true; cd.requiresDepthTexture = true;
             var pm = pl.AddComponent<PlayerMotor>(); pm.walkOnly = true; pm.cameraHolder = holder; pm.footstepSource = au; pm.footstepClips = Enumerable.Range(1, 4).Select(i => AssetDatabase.LoadAssetAtPath<AudioClip>($"Assets/Audio/SFX/footstep_0{i}.wav")).Where(c => c).ToArray(); pm.landClip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/SFX/land.wav"); pm.controls = AssetDatabase.LoadAssetAtPath<ControlSettings>("Assets/FPSKit_Generated/Controls.asset");
@@ -149,10 +151,15 @@ namespace FPSKit.EditorTools
             }
             kl.landmarks = marks.ToArray(); atm.tallLandmarks = sil.ToArray(); double cx = ax + AreaM / 2, cz = az + AreaM / 2, eyeY = src.HeightAt(cx, cz) + 1.6; var mt = Draw(lg, "mountains", Mountains(src, cx, cz, eyeY, kl.shellM), Mat("Outline_mountains", "Universal Render Pipeline/Unlit", m => { m.SetColor("_BaseColor", new Color(0.45f, 0.42f, 0.40f)); m.renderQueue = 2990; })); kl.mountains = mt.transform; kl.mountainsEyeY = (float)eyeY; sil.Add(mt); atm.silhouettes = sil.ToArray();
 
+            // ---- the land and the streets of every tile, here and not in the tiles: what you stand on is never loaded, so it can never be missing
+            var gl = new GameObject("Land and streets").AddComponent<KesarGroundLayer>(); var gr = new List<Renderer>();
+            foreach (var (tile, at, landMesh, landMat, roadMesh, roadMat) in _groundLayer) { var tg = Group(tile, at); tg.SetParent(gl.transform, true); gr.Add(Draw(tg, "land", landMesh, landMat)); gr.Add(Draw(tg, "streets", roadMesh, roadMat)); }
+            gl.parts = gr.ToArray();
+
             // ---- beyond the area, and its edge
             var bl = Group("Land beyond the area", corner); int k = 0; foreach (var (land, w) in Beyond(src, ax, az, rim.soil)) { Draw(bl, "land beyond " + ++k, land, ground); if (w) Draw(bl, "water beyond " + k, w, water); }
             var eg = Group("Edge of the area", corner); foreach (var m in rim.fences) Draw(eg, m.name, m, street, false);
-            for (int s = 0; s < 4; s++) { var w = new GameObject("edge wall " + "SNWE"[s]).AddComponent<BoxCollider>(); w.transform.SetParent(eg, false); bool ax2 = s < 2; float fix = s % 2 == 0 ? 0.65f : AreaM - 0.65f; w.center = ax2 ? new Vector3(AreaM / 2, 300, fix) : new Vector3(fix, 300, AreaM / 2); w.size = ax2 ? new Vector3(AreaM, 1400, 1.3f) : new Vector3(1.3f, 1400, AreaM); }
+            for (int s = 0; s < 4; s++) { var w = new GameObject("edge wall " + "SNWE"[s]).AddComponent<BoxCollider>(); w.transform.SetParent(eg, false); bool ax2 = s < 2; float fix = s % 2 == 0 ? -0.35f : AreaM + 0.35f; /* 0.3 m inside the edge: plots touch it, and 1.3 m closed the stair of SLT-000385 (2026-12-17) */ w.center = ax2 ? new Vector3(AreaM / 2, 300, fix) : new Vector3(fix, 300, AreaM / 2); w.size = ax2 ? new Vector3(AreaM, 1400, 1.3f) : new Vector3(1.3f, 1400, AreaM); }
             if (rim.river.vertexCount > 0) { var rw = new GameObject("river edge (deep water)"); rw.transform.SetParent(eg, false); rw.AddComponent<MeshCollider>().sharedMesh = Keep(rim.river, dir + "/river_edge.asset"); }
 
             // ---- the picture's tone

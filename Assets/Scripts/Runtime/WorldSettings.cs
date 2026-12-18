@@ -16,7 +16,7 @@ public static class WorldSettings
     [Serializable] public class VisibilityDoc { public float low_m, medium_m, high_m; public string status; }
     [Serializable] public class HeightHazeDoc { public float start_m, full_m; public bool landmark_outline; public string status; }
     [Serializable] public class KesarDoc { public bool unoptimised_on_pc, review_tools; public int full_low, full_medium, full_high; public float full_within_m, near_within_m, far_block_m, sign_within_m; public int pc_fps, pc_width, pc_height; public string status; }
-    [Serializable] public class KesarNewDoc { public int[] full; public float[] full_within_m, street_within_m, near_within_m, beyond_within_m, fade_s; public string[] walls, bands, roofs; public string status; }
+    [Serializable] public class KesarNewDoc { public int[] full; public float[] full_within_m, street_within_m, near_within_m, beyond_within_m, fade_s; public string[] walls, bands, roofs, roof_always; public string status; }
     [Serializable] public class Doc { public PedestrianDoc pedestrian; public VisibilityDoc visibility; public HeightHazeDoc height_haze; public KesarDoc kesar; public KesarNewDoc kesar_new; }
 
     static Doc _doc;

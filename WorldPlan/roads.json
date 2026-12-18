@@ -1,0 +1,47 @@
+{
+  "_about": "How Kesar's streets look (Ishaan's road brief, 2026-12-17). Read by the scene builder (FPSKitKesarRoads.cs) for every tile, now and later. It changes the look only: street lines, widths, heights, collision and crossings stay those of the approved map. metres: what one picture covers. along: the picture follows the street; otherwise it lies on the world's grid. per_m: one about every so many metres (0 = none).",
+  "surfaces": [
+    { "name": "asphalt",     "picture": "Asphalt/Lib_Asphalt_Arterial",  "metres": 2.0, "along": false, "smooth": 0.20, "tint": [255, 255, 255] },
+    { "name": "old asphalt", "picture": "Asphalt/Lib_Asphalt_OldLane",   "metres": 2.0, "along": false, "smooth": 0.14, "tint": [196, 192, 186] },
+    { "name": "stone slabs", "picture": "Street/Lib_Street_Bazaar",      "metres": 2.8, "along": true,  "smooth": 0.18, "tint": [255, 246, 226] },
+    { "name": "brick",       "picture": "Street/Lib_Street_Footway",     "metres": 1.6, "along": true,  "smooth": 0.12, "tint": [255, 250, 240] },
+    { "name": "kerb stone",  "picture": "Street/Lib_Street_Kerb",        "metres": 1.5, "along": true,  "smooth": 0.12, "tint": [255, 255, 255] },
+    { "name": "tactile",     "picture": "Street/Lib_Street_Tactile",     "metres": 0.3, "along": true,  "smooth": 0.12, "tint": [255, 255, 255] }
+  ],
+  "details": [
+    { "name": "manhole",  "picture": "Drainage/Lib_Drainage_Cover",  "length": 0.70, "width": 0.70, "smooth": 0.35 },
+    { "name": "inlet",    "picture": "Drainage/Lib_Drainage_Inlet",  "length": 0.72, "width": 0.40, "smooth": 0.30 },
+    { "name": "moss",     "picture": "Drainage/Lib_Drainage_Moss",   "length": 1.30, "width": 0.24, "smooth": 0.10 },
+    { "name": "wet",      "picture": "Drainage/Lib_Drainage_Runoff", "length": 1.70, "width": 0.85, "smooth": 0.74 },
+    { "name": "leaves",   "picture": "Decal/Lib_Decal_NeemLitter",   "length": 0.38, "width": 0.38, "smooth": 0.10 },
+    { "name": "paws",     "picture": "Decal/Lib_Decal_PawTrail",     "length": 1.00, "width": 0.38, "smooth": 0.10 },
+    { "name": "pothole",  "picture": "Decal/Lib_Decal_Pothole",      "length": 0.95, "width": 0.62, "smooth": 0.08 },
+    { "name": "repair",   "picture": "Decal/Lib_Decal_TarRepair",    "length": 2.40, "width": 2.30, "smooth": 0.30 },
+    { "name": "cracks",   "picture": "Decal/Lib_Decal_CrackCrazing", "length": 1.60, "width": 1.70, "smooth": 0.10 },
+    { "name": "grime",    "picture": "",                             "length": 1.70, "width": 1.30, "smooth": 0.10 },
+    { "name": "damp",     "picture": "",                             "length": 2.60, "width": 0.46, "smooth": 0.42 }
+  ],
+  "uses": [
+    { "on": "arterial",   "surface": "asphalt",     "dust": 0.30, "repair_per_m": 85, "cracks_per_m": 0,  "pothole_per_m": 0,   "manhole_per_m": 55, "wear": 0.2 },
+    { "on": "collector",  "surface": "asphalt",     "dust": 0.38, "repair_per_m": 60, "cracks_per_m": 0,  "pothole_per_m": 0,   "manhole_per_m": 50, "wear": 0.22 },
+    { "on": "street",     "surface": "old asphalt", "dust": 0.60, "repair_per_m": 26, "cracks_per_m": 45, "pothole_per_m": 130, "manhole_per_m": 45, "wear": 0.35 },
+    { "on": "lane",       "surface": "old asphalt", "dust": 0.75, "repair_per_m": 24, "cracks_per_m": 40, "pothole_per_m": 110, "manhole_per_m": 42, "wear": 0.42 },
+    { "on": "bazaar",     "surface": "stone slabs", "dust": 0.60, "repair_per_m": 0,  "cracks_per_m": 0,  "pothole_per_m": 0,   "manhole_per_m": 40, "wear": 0.5 },
+    { "on": "main lane",  "surface": "stone slabs", "dust": 0.60, "repair_per_m": 0,  "cracks_per_m": 0,  "pothole_per_m": 0,   "manhole_per_m": 38, "wear": 0.5 },
+    { "on": "side lane",  "surface": "stone slabs", "dust": 0.80, "repair_per_m": 0,  "cracks_per_m": 0,  "pothole_per_m": 0,   "manhole_per_m": 0, "wear": 0.55 },
+    { "on": "passage",    "surface": "old asphalt", "dust": 0.80, "repair_per_m": 0,  "cracks_per_m": 0,  "pothole_per_m": 0,   "manhole_per_m": 0, "wear": 0.55 },
+    { "on": "square",     "surface": "stone slabs", "dust": 0.20, "repair_per_m": 0,  "cracks_per_m": 0,  "pothole_per_m": 0,   "manhole_per_m": 0, "wear": 0.35 },
+    { "on": "deck",       "surface": "asphalt",     "dust": 0.30, "repair_per_m": 0,  "cracks_per_m": 0,  "pothole_per_m": 0,   "manhole_per_m": 0, "wear": 0.2 },
+    { "on": "footway",    "surface": "brick",       "dust": 0.25, "repair_per_m": 0,  "cracks_per_m": 0,  "pothole_per_m": 0,   "manhole_per_m": 0, "wear": 0.3 },
+    { "on": "kerb",       "surface": "kerb stone",  "dust": 0.0,  "repair_per_m": 0,  "cracks_per_m": 0,  "pothole_per_m": 0,   "manhole_per_m": 0, "wear": 0.3 }
+  ],
+  "inlet_gap_m": 36,
+  "inlet_low_m": 0.04,
+  "damp_share": 0.45,
+  "damp_fall_m": 0.005,
+  "stop_before_crossing_m": 1.0,
+  "kerb_stone_m": 0.15,
+  "leaves_per_tree": 3,
+  "dust_colour": [176, 148, 112],
+  "paint_colour": [226, 224, 214]
+}

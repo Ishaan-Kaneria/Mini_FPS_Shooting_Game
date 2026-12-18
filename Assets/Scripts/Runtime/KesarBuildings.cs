@@ -304,8 +304,8 @@ public sealed class KesarBuildings : MonoBehaviour
         }
     }
 
-    /// <summary>Whether a door is on the street front (within 2.5 m of the plot's street edge).</summary>
-    public static bool Street(KesarDesign d, InspectionDoor door) => door.kind != InspectionDoor.Kind.Seat && !door.name.Contains("_cab_") && Root(door).InverseTransformPoint(door.transform.position).z > d.plotMax.y - 2.5f;
+    /// <summary>Whether a door is on the street front: within 2.5 m of the plot's street edge and on the ground floor. The homes above a closed shop are not shut with it.</summary>
+    public static bool Street(KesarDesign d, InspectionDoor door) { if (door.kind == InspectionDoor.Kind.Seat || door.name.Contains("_cab_")) return false; var at = Root(door).InverseTransformPoint(door.transform.position); return at.z > d.plotMax.y - 2.5f && at.y < 2.7f; }
     static Transform Root(InspectionDoor d) { var t = d.transform; while (t.parent && !t.parent.TryGetComponent<KesarBuilding>(out _)) t = t.parent; return t; }
 
     /// <summary>Remembers a door the player has used.</summary>

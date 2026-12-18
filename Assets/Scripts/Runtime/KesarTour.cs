@@ -44,16 +44,18 @@ public sealed class KesarTour : MonoBehaviour
         // which draw counters this player has, and what they say (a software driver leaves some at 0)
         var counters = new List<Unity.Profiling.ProfilerRecorder>(); var counterNames = new List<string>(); var handles = new List<Unity.Profiling.LowLevel.Unsafe.ProfilerRecorderHandle>(); Unity.Profiling.LowLevel.Unsafe.ProfilerRecorderHandle.GetAvailable(handles);
         foreach (var h in handles) { var d = Unity.Profiling.LowLevel.Unsafe.ProfilerRecorderHandle.GetDescription(h); if ((d.Name.Contains("Draw") || d.Name.Contains("Batch") || d.Name.Contains("SetPass")) && d.Name.Contains("Count")) { counterNames.Add(d.Name); counters.Add(Unity.Profiling.ProfilerRecorder.StartNew(d.Category, d.Name)); } }
-        foreach (var s in spots)
+        Spot before = null; foreach (var s in spots)
         {
+            // a step of a moving camera needs no settling: the street around it is already there
+            bool step = before != null && s.fromEye && before.fromEye && (s.eye - before.eye).sqrMagnitude < 4f && s.version == before.version && s.fade <= 0; before = s; int settle = step ? 3 : 25, turn = step ? 2 : 20;
             motor.Teleport(WorldStreamer.ToLocal(s.at) + Vector3.up * 0.05f, s.yaw); WorldStreamer.Instance.HoldHere(); float t0 = Time.realtimeSinceStartup;
             while (Time.realtimeSinceStartup - t0 < 60f && (WorldStreamer.Instance.Holding || !Ready(s.at))) yield return null;
             var kb = KesarBuildings.Instance; float lens = player.eye.fieldOfView; _held = s.fromEye ? s : null; if (s.fov > 0) player.eye.fieldOfView = s.fov; kb.Only = string.IsNullOrEmpty(s.only) ? Array.IndexOf(ca, "-kesarNoBuildings") >= 0 ? "none" : null : s.only;   // "none": what the rest of the frame costs
              kb.OnlyAs = s.fade > 0 ? s.version - 1 : s.version;
-            for (int f = 0; f < 25; f++) yield return null; float t1 = Time.realtimeSinceStartup; while (kb.Changing && Time.realtimeSinceStartup - t1 < 20f) yield return null;
+            for (int f = 0; f < settle; f++) yield return null; float t1 = Time.realtimeSinceStartup; while (kb.Changing && Time.realtimeSinceStartup - t1 < 20f) yield return null;
             if (s.fade > 0) { kb.HoldFade = s.fade; kb.OnlyAs = s.version; for (int f = 0; f < 10; f++) yield return null; }
             if (s.openDoors > 0) foreach (var d in FindObjectsByType<InspectionDoor>(FindObjectsSortMode.None)) if (!d.locked && d.kind != InspectionDoor.Kind.Seat && !d.name.Contains("_cab_") && (d.transform.position - motor.transform.position).magnitude < s.openDoors) d.OpenNow();
-            motor.cameraHolder.localRotation = Quaternion.Euler(s.pitch, 0, 0); for (int f = 0; f < 20; f++) { motor.cameraHolder.localRotation = Quaternion.Euler(s.pitch, 0, 0); yield return null; }
+            motor.cameraHolder.localRotation = Quaternion.Euler(s.pitch, 0, 0); for (int f = 0; f < turn; f++) { motor.cameraHolder.localRotation = Quaternion.Euler(s.pitch, 0, 0); yield return null; }
             var shot = tools ? tools.Picture(Path.GetFileNameWithoutExtension(s.name)) : null; float m0 = Time.realtimeSinceStartup; for (int f = 0; f < 5; f++) yield return null;
             var b = KesarBuildings.Instance; rep.spots.Add(new Seen { name = s.name, nearest = shot?.nearestId, drawCalls = tools ? tools.DrawCalls : -1, triangles = tools ? tools.Triangles : -1, full = b.FullShown, street = b.StreetShown, near = b.NearShown, beyond = b.BeyondShown, memoryMB = tools ? tools.MemoryMB : 0, blocks = b.BlocksShown, ms = (Time.realtimeSinceStartup - m0) * 200f });
             rep.spots[rep.spots.Count - 1].setPass = tools ? tools.SetPass : -1; var line = new System.Text.StringBuilder(); for (int c = 0; c < counters.Count; c++) if (counters[c].LastValue > 0) line.Append(counterNames[c]).Append(' ').Append(counters[c].LastValue).Append("; "); rep.spots[rep.spots.Count - 1].counters = line.ToString();

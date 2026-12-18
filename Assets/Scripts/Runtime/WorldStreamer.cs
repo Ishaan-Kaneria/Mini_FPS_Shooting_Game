@@ -71,6 +71,9 @@ public class WorldStreamer : MonoBehaviour
     [Tooltip("A loaded tile unloads when the player is further than this from its square. Must be more than Load Radius.")]
     public float unloadRadius = 96f;
 
+    [Tooltip("Tiles are also loaded for where the player will be after this many seconds at the present speed: nothing on foot, a whole street ahead in a car.")]
+    public float lookAheadSeconds = 4f;
+
     [Tooltip("The world shifts back to the origin when the player is this far from it, metres. Physics and animation jitter past about 5 km.")]
     public float originShiftDistance = 2000f;
 
@@ -105,7 +108,7 @@ public class WorldStreamer : MonoBehaviour
     /// <summary>Ground distance from the nearest place whose tiles are wanted: the player, or any extra anchor.</summary>
     float WantedDistance(Tile t, Vector3 playerTrue)
     {
-        float d = t.DistanceTo(playerTrue);
+        float d = Mathf.Min(t.DistanceTo(playerTrue), t.DistanceTo(playerTrue + _going * lookAheadSeconds));
         foreach (var a in ExtraAnchors) d = Mathf.Min(d, t.DistanceTo(a));
         return d;
     }
@@ -115,6 +118,18 @@ public class WorldStreamer : MonoBehaviour
 
     /// <summary>Raised after an origin shift, with the local offset everything was moved by.</summary>
     public event Action<Vector3> Shifted;
+
+    /// <summary>How the player moves over the ground, metres a second, smoothed. A jump (a respawn, a test) is not a speed.</summary>
+    Vector3 _going, _was;
+    bool _hasWas;
+
+    void Follow(Vector3 truePos)
+    {
+        float dt = Time.deltaTime; Vector3 step = truePos - _was; step.y = 0; bool known = _hasWas; _was = truePos; _hasWas = true;
+        if (!known || dt <= 0) return;
+        if (step.magnitude > Mathf.Max(5f, 80f * dt)) { _going = Vector3.zero; return; }
+        _going = Vector3.Lerp(_going, step / dt, 1f - Mathf.Exp(-3f * dt));
+    }
 
     readonly Dictionary<string, Scene> _loaded = new Dictionary<string, Scene>();
     readonly HashSet<string> _busy = new HashSet<string>();
@@ -200,6 +215,7 @@ public class WorldStreamer : MonoBehaviour
         if (player == null) return;
 
         Vector3 truePos = player.position + Origin;
+        Follow(truePos);
         FinishOperation();
         UpdateHold(truePos);
         if (_op == null) StartNextOperation(truePos);

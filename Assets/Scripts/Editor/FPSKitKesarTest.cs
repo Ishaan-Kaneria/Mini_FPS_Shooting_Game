@@ -129,7 +129,8 @@ namespace FPSKit.EditorTools
             return res;
         }
 
-        static float _fall; static readonly List<string> _holes = new List<string>();
+        /// <summary>Only the climbs to the roofs (VerifyKesarRoofs): the other checks of this run say nothing then.</summary>
+        public static bool RoofsOnly; static int _aside, _shutOnWay; static float _fall; static readonly List<string> _holes = new List<string>();
         /// <summary>One step of the test walker: along, and down as the player falls, so it goes down steps and slopes too.</summary>
         static void Step(CharacterController cc, Vector3 along) { _fall = cc.isGrounded ? 2f : Mathf.Min(_fall + 24f / 60f, 20f); cc.Move(along + Vector3.down * _fall / 60f); }
         static int _frames, _noGround, _double, _stuck; static float _metres; static readonly HashSet<string> _crossed = new HashSet<string>(); static string _lastTile;
@@ -153,6 +154,33 @@ namespace FPSKit.EditorTools
             var e = goal - m.transform.position; e.y = 0; done(e.magnitude < 1f);
         }
 
+        /// <summary>Along the plan's own walk to the roof, with the player's body (1.8 m tall, 0.3 m round) and every door open. done: null = there, "-" = this design has no such walk, else why not.</summary>
+        static IEnumerator ToRoof(KesarBuilding b, CharacterController cc, PlayerMotor m, bool shut, Action<string> done)
+        {
+            var doc = StreetSetScene.Read(FPSKitFp1Buildings.PlanOf(b.design.design)); var r = doc.routes.FirstOrDefault(x => x.label.Contains("roof")); if (r == null) { done("-"); yield break; } var pts = r.points.Select(p => b.transform.TransformPoint(new Vector3(-p.x, p.z, -p.y))).ToList(); float top = doc.levels.Max(l => l.z); int last = Array.FindLastIndex(r.points, p => Mathf.Abs(p.z - top) < 0.1f); if (last < 0) { done("the plan's walk never gets to the roof"); yield break; }
+            int from = shut ? Array.FindIndex(r.points, p => p.y > 2.4f) : 0; m.Teleport(pts[from] + Vector3.up * 0.1f, 0); Physics.SyncTransforms(); _fall = 0; yield return null;
+            int nudges = 0; for (int i = from + 1; i <= last; i++)
+            {
+                float idle = 0; for (int f = 0; ; f++)
+                {
+                    var d = pts[i] - m.transform.position; d.y = 0; if (d.magnitude < 0.16f) break;
+                    // as people do, keep off a wall that is close when there is room on the other side: the plan's line runs along some walls at 31 cm
+                    var dir = d.normalized; var right = Vector3.Cross(Vector3.up, dir); float Room(Vector3 to) => Physics.SphereCast(m.transform.position + Vector3.up * 0.95f, 0.1f, to, out var wall, 0.8f, ~(1 << m.gameObject.layer), QueryTriggerInteraction.Ignore) ? wall.distance + 0.1f : 0.9f; float rr = Room(right), rl = Room(-right), off = Mathf.Min(rr, rl) < 0.45f ? Mathf.Clamp((rr - rl) / 2, -0.25f, 0.25f) : 0; var past = Vector3.Dot(pts[i] - pts[i - 1], d); if (d.magnitude < 0.5f && (past <= 0 || Mathf.Abs(Vector3.Dot(d, Vector3.Cross(Vector3.up, Vector3.ProjectOnPlane(pts[i] - pts[i - 1], Vector3.up).normalized))) > d.magnitude * 0.9f)) break; if (d.magnitude > 0.5f) d = (dir + right * off * 2f).normalized * d.magnitude; var was = m.transform.position; Step(cc, Vector3.ClampMagnitude(d.normalized * 3.5f / 60f, d.magnitude)); yield return null; idle = Vector3.ProjectOnPlane(m.transform.position - was, Vector3.up).magnitude < 0.008f ? idle + 1 : 0;
+                    // an open leaf across the way: a player shuts it and goes on
+                    if (idle > 20) { var leaf = Physics.OverlapCapsule(m.transform.position + Vector3.up * 0.3f, m.transform.position + Vector3.up * 1.5f, 0.36f, ~(1 << m.gameObject.layer), QueryTriggerInteraction.Ignore).Select(c => c.GetComponentInParent<InspectionDoor>()).FirstOrDefault(x => x && x.IsOpen && !x.locked); if (leaf) { leaf.CloseNow(); Physics.SyncTransforms(); _shutOnWay++; idle = 0; continue; } }
+                    if (idle > 40 && nudges < 8 && d.magnitude >= 0.45f)
+                    {
+                        // the plan's line runs 2 cm off a wall's corner in places: a person moves over a little and goes on, so does this one (counted)
+                        var aside = Vector3.Cross(Vector3.up, d.normalized) * (nudges % 2 == 0 ? 1 : -1); nudges++; _aside++; for (int k = 0; k < 14; k++) { Step(cc, aside * 0.02f); yield return null; } idle = 0;
+                        for (int k = 0; k < 20; k++) { Step(cc, d.normalized * 3.5f / 60f); yield return null; } continue;
+                    }
+                    if (idle > 40 || f > 900) { if (d.magnitude < 0.45f) break; var at = b.transform.InverseTransformPoint(m.transform.position); var h = Physics.CapsuleCastAll(m.transform.position + Vector3.up * 0.4f, m.transform.position + Vector3.up * 1.5f, 0.28f, d.normalized, 0.6f, ~(1 << m.gameObject.layer), QueryTriggerInteraction.Ignore).FirstOrDefault(); string on = string.Join(", ", Physics.OverlapCapsule(m.transform.position + Vector3.up * 0.3f, m.transform.position + Vector3.up * 1.5f, 0.34f, ~(1 << m.gameObject.layer), QueryTriggerInteraction.Ignore).Select(x => x.transform.parent?.name + "/" + x.name).Distinct().Take(5));
+                        done($"stopped at plan {-at.x:F2}, {-at.z:F2}, {at.y:F2} on the way to {r.points[i].x:F2}, {r.points[i].y:F2}, {r.points[i].z:F2} (point {i}, {f} frames, {d.magnitude:F2} m left, flags {cc.collisionFlags}, ground {cc.isGrounded}, size {cc.radius:F2} x {cc.height:F2}, step {cc.stepOffset:F2}); touches {on}; ahead {(h.collider ? h.collider.name + " " + h.normal.ToString("F2") : "nothing")}; skin {cc.skinWidth:F3}, around {string.Join(", ", Physics.OverlapCapsule(m.transform.position + Vector3.up * 0.3f, m.transform.position + Vector3.up * 1.5f, 0.6f, ~0, QueryTriggerInteraction.Collide).Where(x => x != cc).Select(x => x.name + "/" + LayerMask.LayerToName(x.gameObject.layer) + (x.isTrigger ? "/trigger" : "")).Distinct().Take(8))}"); yield break; }
+                }
+            }
+            float y = b.transform.InverseTransformPoint(m.transform.position).y; done(Mathf.Abs(y - top) < 0.3f ? null : $"ended at {y:F2} m, the roof is at {top:F2} m");
+        }
+
         static IEnumerator Walk()
         {
             _capture = -1; while (!EditorApplication.isPlaying) { EditorApplication.EnterPlaymode(); yield return null; }
@@ -165,7 +193,7 @@ namespace FPSKit.EditorTools
 
             // ---- the round walk and the edges
             var bad = new List<string>(); bool Teleported = false;
-            foreach (var (name, way) in _routes)
+            if (!RoofsOnly) foreach (var (name, way) in _routes)
             {
                 int miss = 0; foreach (var p in way) { bool ok = false; var g = Go(m, cc, p, 8f, r => ok = r); while (g.MoveNext()) yield return null; if (!ok) { miss++; if (miss <= 2) bad.Add($"{name}: stopped at {WorldStreamer.ToTrue(m.transform.position).ToString("F1")} on the way to {p.ToString("F1")}"); m.Teleport(WorldStreamer.ToLocal(p) + Vector3.up * 0.2f, 0); Teleported = true; for (int i = 0; i < 5; i++) yield return null; } }
                 Debug.Log($"[Kesar] walked {name}: {way.Count} points, {miss} not reached on foot");
@@ -183,6 +211,7 @@ namespace FPSKit.EditorTools
 
             // ---- every door of every building that can open, walked through
             atm.radiusM = 60; for (int i = 0; i < 20; i++) yield return null; int shops = 0, locked = 0, doors = 0, through = 0, kept = 0; var wrong = new List<string>(); var ds = new List<(string id, KesarDesign d, Vector3 at, float yaw)>();
+            var here2 = new HashSet<string>(Lines().Select(x => x.Split('|')).Where(x => x.Length > 6).Select(x => x[0])); var came = new HashSet<string>(WorldGenMap.Load().slots.Where(x => here2.Contains(x.id) && x.roofRemoved != null && x.roofRemoved.Contains("stair head room")).Select(x => x.id)); var climbed = new HashSet<string>(); var noRoof = new List<string>(); int roofs = 0, back = 0;
             foreach (var t in s.tiles)
             {
                 m.Teleport(WorldStreamer.ToLocal(new Vector3(t.min.x + 128, 400, t.min.y + 128)), 0); s.HoldHere(); w0 = EditorApplication.timeSinceStartup; do yield return null; while (EditorApplication.timeSinceStartup - w0 < 90 && !s.IsLoaded(t.scene)); for (int i = 0; i < 12; i++) { m.Teleport(WorldStreamer.ToLocal(new Vector3(t.min.x + 128, 400, t.min.y + 128)), 0); yield return null; }
@@ -190,14 +219,19 @@ namespace FPSKit.EditorTools
                 foreach (var b in tile.buildings.Where(b => b.design.full).ToList())
                 {
                     var e = b.design.entrances[0]; var outside = b.transform.TransformPoint(e + new Vector3(0, 0, 1.1f)); outside.y = Physics.RaycastAll(outside + Vector3.up * 2.2f, Vector3.down, 6f, ~(1 << m.gameObject.layer), QueryTriggerInteraction.Ignore).Select(h => h.point.y).DefaultIfEmpty(outside.y).Max();
+                    if (RoofsOnly && !came.Contains(b.id) && climbed.Contains(b.design.name)) continue;
                     m.Teleport(outside + Vector3.up * 0.05f, b.transform.eulerAngles.y + 180); GameObject full2 = null; for (int f = 0; f < 120 && !full2; f++) { m.Teleport(outside + Vector3.up * 0.05f, b.transform.eulerAngles.y + 180); kb.Refresh(m.cameraHolder.position); full2 = kb.FullOf(b.id); yield return null; }
                     if (!full2) { wrong.Add($"{b.id} {b.design.title}: its full version never came"); continue; }
                     bool shut = b.closed || b.design.closed; if (shut) locked++; else shops++;
                     foreach (var d in full2.GetComponentsInChildren<InspectionDoor>(true)) { bool street = KesarBuildings.Street(b.design, d); if (shut && street) { d.Toggle(); if (d.IsOpen) wrong.Add($"{b.id}: {d.name} of a closed shop opens"); continue; } if (d.locked) { kept++; if (street && !FPSKitKesar.New) wrong.Add($"{b.id}: {d.name} is locked"); continue; } doors++; d.CloseNow(); d.Toggle(); for (int f = 0; f < 3; f++) d.SendMessage("Update"); if (!d.IsOpen) wrong.Add($"{b.id}: {d.name} does not open"); d.OpenNow(); }
-                    Physics.SyncTransforms(); if (shut) continue; var inside = b.transform.TransformPoint(e + new Vector3(0, 0, -1.3f)); bool ok = false; var path = new[] { inside }; int f2 = 0; for (; f2 < 160; f2++) { var v = inside - m.transform.position; v.y = 0; if (v.magnitude < 0.35f) { ok = true; break; } Step(cc, v.normalized * 3f / 60f); yield return null; }
+                    Physics.SyncTransforms();
+                    // ---- up its own stairs to the roof: every copy whose stair head room came back (2026-12-17), and one of every other type. A closed shop's street doors stay shut: that walk starts behind them
+                    if (came.Contains(b.id) || climbed.Add(b.design.name)) { string no = null; var w = ToRoof(b, cc, m, shut, x => no = x); while (w.MoveNext()) yield return null; if (no != "-") { roofs++; if (came.Contains(b.id)) back++; if (no != null) noRoof.Add($"{b.id} {b.design.name}: {no}"); } m.Teleport(outside + Vector3.up * 0.05f, b.transform.eulerAngles.y + 180); Physics.SyncTransforms(); _fall = 0; }
+                    if (shut) continue; var inside = b.transform.TransformPoint(e + new Vector3(0, 0, -1.3f)); bool ok = false; var path = new[] { inside }; int f2 = 0; for (; f2 < 160; f2++) { var v = inside - m.transform.position; v.y = 0; if (v.magnitude < 0.35f) { ok = true; break; } Step(cc, v.normalized * 3f / 60f); yield return null; }
                     if (ok) through++; else { var hit = Physics.CapsuleCast(m.transform.position + Vector3.up * 0.4f, m.transform.position + Vector3.up * 1.5f, 0.28f, Vector3.ProjectOnPlane(inside - m.transform.position, Vector3.up).normalized, out var h, 1.5f, ~(1 << m.gameObject.layer), QueryTriggerInteraction.Ignore); wrong.Add($"{b.id} {b.design.name}: cannot walk in, {(hit ? h.collider.transform.parent?.name + "/" + h.collider.name : "nothing in front")}"); }
                 }
             }
+            if (FPSKitKesar.New) Check("KW-11", "The stairs lead to the roof in every type of building and in every copy that had its stair closed, on foot with the body of the player", roofs > 0 && back == came.Count && noRoof.Count == 0, $"{roofs} roofs reached on foot or tried, {back} of the {came.Count} that were closed, {_aside} small steps aside at a wall's corner, {_shutOnWay} open doors shut on the way; {noRoof.Count} not reached: {string.Join("; ", noRoof.GroupBy(x => x.Split(' ')[1].Split('_')[0] + x.Substring(x.IndexOf("stopped") < 0 ? 0 : x.IndexOf("stopped")).Split('(')[0]).Select(g => $"{g.Count()} x {g.First()}").Take(14))}");
             Check("KW-07", "Every door that should open does, the closed shops stay shut, and every open building can be walked into from the street", wrong.Count == 0 && shops > 0 && locked == 25, $"{shops} open buildings ({through} walked into), {locked} closed shops, {doors} doors, {kept} leaves that stay locked (police lock-ups, a shop to let); {wrong.Count} wrong: {string.Join("; ", wrong.Take(14))}");
 
             // ---- the edge: pushed at the four sides and the river, the player stays inside

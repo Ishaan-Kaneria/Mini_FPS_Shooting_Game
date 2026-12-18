@@ -655,10 +655,13 @@ namespace FPSKit.EditorTools
         /// <summary>A player of his present scene, scenes untouched, with the tour's comparison views: the "before" of the trial.</summary>
         public static void BuildKesarBefore() { FPSKitKesar.Trial = false; Exit(FPSKitKesar.BuildLinux("Build/KesarTrial/Before")); }
         public static void RebuildKesar() => Exit(FPSKitKesar.Rebuild(System.Environment.CommandLine.Contains("-fpskitFresh")));
+        /// <summary>Only Kesar's streets, made again and checked (2026-12-17). Report Build/Kesar/kesar-roads.txt.</summary>
+        public static void RebuildKesarRoads() => Exit(FPSKitKesar.RebuildRoads());
         public static void RebuildKesarFresh() => Exit(FPSKitKesar.Rebuild(true));
         /// <summary>Rebuilds agree, his changes survive, a type can be swapped without touching a scene. Report Build/Kesar/kesar-data.txt.</summary>
         public static void VerifyKesarData() => Exit(FPSKitKesarTest.VerifyData());
         /// <summary>Plays the scene: the round walk, every tile edge, memory, every door, the area's edge. Report Build/Kesar/kesar-walk.txt.</summary>
+        public static void VerifyKesarRoofs() { FPSKitKesarTest.RoofsOnly = true; FPSKitKesarTest.VerifyWalk(); }
         public static void VerifyKesarWalk() => FPSKitKesarTest.VerifyWalk();
         public static void BuildKesarLinux() => Exit(FPSKitKesar.BuildLinux(ReadArg("-fpskitOut") ?? "Build/Kesar/Linux"));
 

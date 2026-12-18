@@ -121,8 +121,8 @@ namespace FPSKit.EditorTools
                 foreach (var d in doors) { var up = d.transform.parent ? d.transform.parent.GetComponentInParent<InspectionDoor>(true) : null; if (up) leafOf[d].on = s.leaves.IndexOf(leafOf[up]); }
                 // ---- solid: all that stands still, but not the goods on the shelves
                 var (solid, st) = Solids(h.root.GetComponentsInChildren<Collider>(true).Where(k => k.enabled && !k.isTrigger && !k.GetComponentInParent<InspectionDoor>(true) && !(k.TryGetComponent<ShopTarget>(out var g) && g.kind == ShopTarget.Kind.ShelfSlot)), frame, "collision"); s.solidV = solid.vertices; s.solidT = solid.triangles; UnityEngine.Object.DestroyImmediate(solid);
-                UnityEngine.Object.DestroyImmediate(frame.gameObject); _sources[h.id] = s;
-                Debug.Log($"[Kesar] read {h.id}: outside {s.outside.Count + s.things.Count}, inside {s.inside.Count}, distance {s.lod1.Count} and {s.lod2.Count} triangles, {s.leaves.Count} doors, solid {st}{(left > 0 ? $"; {left} renderers not used" : "")}");
+                UnityEngine.Object.DestroyImmediate(frame.gameObject); string repaired = Repair(s, c, doc.routes.ToList()); _sources[h.id] = s;
+                Debug.Log($"[Kesar] read {h.id}: outside {s.outside.Count + s.things.Count}, inside {s.inside.Count}, distance {s.lod1.Count} and {s.lod2.Count} triangles, {s.leaves.Count} doors, solid {st}{(left > 0 ? $"; {left} renderers not used" : "")}. {repaired}");
             }
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             static float Ratio(float a, float b) => Mathf.Abs(b) < 1e-6f ? 1f : a / b;
@@ -130,31 +130,14 @@ namespace FPSKit.EditorTools
 
         // ---------------------------------------------------------------- what one copy of the type leaves out, and the dark rooms
 
-        sealed class Cut { public List<Bounds> gone = new List<Bounds>(), tank = new List<Bounds>(); public float lower; public Geo lid = new Geo(); public int dropped, straddle; }
+        /// <summary>Roof parts this copy leaves out. Only the water tank can be: the stair head room always stands, or the way to the roof is closed (Ishaan, 2026-12-17).</summary>
+        sealed class Cut { public List<Bounds> gone = new List<Bounds>(); public int dropped, straddle; }
 
         static bool Inside(Bounds b, in Tri3 t) => b.Contains(t.a.p) && b.Contains(t.b.p) && b.Contains(t.c.p);
-        /// <summary>False when the face goes; a tank that stays is set down on the closed stair opening.</summary>
-        static bool Cuts(Cut c, ref Tri3 t)
-        {
-            var q = t; if (c.lower > 0 && c.tank.Any(b => Inside(b, q))) { t.a.p.y -= c.lower; t.b.p.y -= c.lower; t.c.p.y -= c.lower; return true; } return !c.gone.Any(b => Inside(b, q));
-        }
         static Geo CutOut(Geo g, Cut c)
         {
             if (c == null) return g; var o = new Geo();
-            foreach (var t0 in g)
-            {
-                var t = t0; if (!Cuts(c, ref t)) { c.dropped++; continue; } var mid = (t0.a.p + t0.b.p + t0.c.p) / 3; if (t.a.p.y == t0.a.p.y && c.gone.Any(b => b.Contains(mid))) c.straddle++;
-                o.Add(t);
-            }
-            return o;
-        }
-
-        /// <summary>The same 20 cm rule as <see cref="Trim"/>: the skin past the plot's sides and back is drawn to the plot line, so two neighbours' shared wall never flickers.</summary>
-        static Geo Trim(Geo g, P.Contract c)
-        {
-            const float Most = 0.2f; float x0 = (float)-c.plotX1, x1 = (float)-c.plotX0, z0 = (float)-c.plotY1; var o = new Geo();
-            Vector3 F(Vector3 p) { if (p.x < x0 && p.x > x0 - Most) p.x = x0; else if (p.x > x1 && p.x < x1 + Most) p.x = x1; if (p.z < z0 && p.z > z0 - Most) p.z = z0; return p; }
-            foreach (var t0 in g) { var t = t0; t.a.p = F(t.a.p); t.b.p = F(t.b.p); t.c.p = F(t.c.p); if (Vector3.Cross(t.b.p - t.a.p, t.c.p - t.a.p).sqrMagnitude > 1e-12f) o.Add(t); }
+            foreach (var t in g) { var q = t; if (c.gone.Any(b => Inside(b, q))) { c.dropped++; continue; } var mid = (t.a.p + t.b.p + t.c.p) / 3; if (c.gone.Any(b => b.Contains(mid))) c.straddle++; o.Add(t); }
             return o;
         }
 
@@ -282,7 +265,7 @@ namespace FPSKit.EditorTools
         static string NewStamp(P.Contracts cs, string design)
         {
             string Sha(string p) { p = Path.Combine(WorldGenMap.ProjectRoot, p); return File.Exists(p) ? WorldGen.Sha(File.ReadAllBytes(p)) : "-"; } var c = cs.ByDesign[design]; string model = SetModel(c);
-            _newSource ??= Sha("Assets/Scripts/Editor/FPSKitKesarNew.cs") + Sha(StreetSetScene.ScenePath); return WorldGen.Sha(System.Text.Encoding.UTF8.GetBytes(_newSource + Sha($"{StreetSetScene.Folder}Meshes/{model}.asset") + Sha($"{StreetSetScene.Source}{model}.json") + Sha(WorldBuildings.PrefabFor(cs, design)) + c.hash));
+            _newSource ??= Sha("Assets/Scripts/Editor/FPSKitKesarNew.cs") + Sha("Assets/Scripts/Editor/FPSKitKesarGeometry.cs") + Sha(StreetSetScene.ScenePath); return WorldGen.Sha(System.Text.Encoding.UTF8.GetBytes(_newSource + Sha($"{StreetSetScene.Folder}Meshes/{model}.asset") + Sha($"{StreetSetScene.Source}{model}.json") + Sha(WorldBuildings.PrefabFor(cs, design)) + c.hash));
         }
         internal static string NewKey(string design, IEnumerable<string> removed) => design.Replace("design.", "").Replace('.', '_') + string.Concat(removed.OrderBy(s => s, StringComparer.Ordinal).Select(s => "_no-" + s.Replace(' ', '-')));
 
@@ -294,30 +277,22 @@ namespace FPSKit.EditorTools
             ReadStreet(cs); if (!_sources.TryGetValue(SetModel(c), out var s)) throw new Exception("the approved street has no " + SetModel(c));
             int tiles = s.mats.FindIndex(m => IsArray(m) && m.name.Contains("Tiles")); var problems = new List<string>();
 
-            // ---- roof parts this copy leaves out (WORLD-003). The tank stands on the stair head room: without that, it stands on the closed stair opening
+            // ---- roof parts this copy leaves out (WORLD-003): the water tank, and nothing else
             Cut cut = null;
             if (removed.Length > 0)
             {
-                cut = new Cut(); var tank = new List<Bounds>(); float roof = s.levels[s.levels.Length - 1]; var orig = (GameObject)UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(WorldBuildings.PrefabFor(cs, design))); orig.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
-                foreach (var r in orig.GetComponentsInChildren<Renderer>(true).Where(r => { for (var t = r.transform; t && t != orig.transform; t = t.parent) if (t.name.ToLowerInvariant().Contains("water_tank")) return true; return false; })) { var b = r.bounds; b.Expand(0.5f); b.SetMinMax(new Vector3(b.min.x, b.min.y + 0.22f, b.min.z), b.max); tank.Add(b); }
-                UnityEngine.Object.DestroyImmediate(orig); bool noTank = removed.Contains("water tank"), noCabin = removed.Contains("stair head room"); foreach (var x in removed) if (x != "water tank" && x != "stair head room") problems.Add("cannot leave out " + x);
-                if (tank.Count == 0) problems.Add("no water tank found in the model"); else if (noTank) cut.gone.AddRange(tank);
-                if (noCabin)
-                {
-                    float seat = tank.Count > 0 ? tank.Min(b => b.min.y) : roof + 2.8f; var cabins = s.rooms.Where(r => r.kind == "stair" && Mathf.Abs(r.z - roof) < 0.06f).ToList(); if (cabins.Count == 0) problems.Add("no stair head room in the plan");
-                    foreach (var r in cabins) { var b = new Bounds(); b.SetMinMax(new Vector3(-r.rect[2] - 0.4f, roof + 0.03f, -r.rect[3] - 0.4f), new Vector3(-r.rect[0] + 0.4f, seat + 2.6f, -r.rect[1] + 0.4f)); cut.gone.Add(b); var lid = new Bounds(); lid.SetMinMax(new Vector3(-r.rect[2] - 0.02f, roof - 0.14f, -r.rect[3] - 0.02f), new Vector3(-r.rect[0] + 0.02f, roof + 0.1f, -r.rect[1] + 0.02f)); var under = new Geo(); AddBox(under, lid, new Color32(255, 255, 255, 0), tiles, 15, s.own ? (byte)0 : (byte)14, s.own ? (byte)0 : (byte)KesarPaint.Roof); cut.lid.AddRange(under); foreach (var t in under.Take(2)) cut.lid.Add(Below(t, roof - 0.14f)); }
-                    if (!noTank) { cut.tank = tank; cut.lower = seat + 0.03f - (roof + 0.1f); }
-                }
-                static Tri3 Below(Tri3 t, float y) { Vtx F(Vtx v) { v.p.y = y; v.n = Vector3.down; return v; } return new Tri3 { a = F(t.a), b = F(t.c), c = F(t.b), mat = t.mat }; }
+                cut = new Cut(); var orig = (GameObject)UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(WorldBuildings.PrefabFor(cs, design))); orig.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+                foreach (var r in orig.GetComponentsInChildren<Renderer>(true).Where(r => { for (var t = r.transform; t && t != orig.transform; t = t.parent) if (t.name.ToLowerInvariant().Contains("water_tank")) return true; return false; })) { var b = r.bounds; b.Expand(0.5f); b.SetMinMax(new Vector3(b.min.x, b.min.y + 0.22f, b.min.z), b.max); cut.gone.Add(b); }
+                UnityEngine.Object.DestroyImmediate(orig); foreach (var x in removed) if (x != "water tank") problems.Add("cannot leave out " + x); if (cut.gone.Count == 0) problems.Add("no water tank found in the model");
             }
-            Geo Ready(Geo g, bool lid = false) { var o = CutOut(g, cut); if (lid && cut != null) o = new Geo(o.Concat(cut.lid)); return Trim(o, c); }
             var leaves = s.leaves.Select((l, i) => (l, i)).Where(x => { if (cut == null) return true; var b = Centre(x.l); return !cut.gone.Any(g => g.Contains(b)); }).ToList(); Vector3 Centre(LeafSrc l) { var m = Pose(s, l, false); var v = Vector3.zero; foreach (var t in l.geo) v += (t.a.p + t.b.p + t.c.p) / 3; return l.geo.Count > 0 ? m.MultiplyPoint3x4(v / l.geo.Count) : m.GetPosition(); }
-            Geo outside = Ready(s.outside, true), things = Ready(s.things), inside = Ready(s.inside), lod1 = Ready(s.lod1, true), lod2 = Ready(s.lod2, true); var mats = s.mats.Select(m => NewMat(m, _newMatFolder)).ToList(); Material[] Of(List<int> u) => u.Select(i => mats[i]).ToArray();
+            Geo outside = CutOut(s.outside, cut), things = CutOut(s.things, cut), inside = CutOut(s.inside, cut), lod1 = CutOut(s.lod1, cut), lod2 = CutOut(s.lod2, cut); var mats = s.mats.Select(m => NewMat(m, _newMatFolder)).ToList(); Material[] Of(List<int> u) => u.Select(i => mats[i]).ToArray();
+            static Bounds Around(Geo g) { var b = new Bounds(g[0].a.p, Vector3.zero); foreach (var t in g) { b.Encapsulate(t.a.p); b.Encapsulate(t.b.p); b.Encapsulate(t.c.p); } return b; }
             Geo Posed(LeafSrc l) { var m = Pose(s, l, !l.startsShut); var o = new Geo(); bool flip = m.determinant < 0; var nm = m.inverse.transpose; Vtx F(Vtx v) { v.p = m.MultiplyPoint3x4(v.p); v.n = nm.MultiplyVector(v.n).normalized; return v; } foreach (var t in l.geo) o.Add(new Tri3 { a = F(t.a), b = F(flip ? t.c : t.b), c = F(flip ? t.b : t.c), mat = t.mat }); return o; }
 
             // ---- drawn at a distance
-            var whole = new Geo(outside.Concat(things)); foreach (var (l, _) in leaves.Where(x => x.l.outside)) whole.AddRange(Posed(l)); whole = Darkened(whole, s, tiles, cut);
-            var street = Keep(Build(whole, "street", s.mats, out var um, false), dir + "/street.asset"); var streetMats = Of(um); var near = Keep(Build(Darkened(lod1, s, tiles, cut), "near", s.mats, out um, false), dir + "/near.asset"); var nearMats = Of(um); lod2 = Panes(lod2, s, tiles); var beyond = Keep(Build(lod2, "beyond", s.mats, out um, false), dir + "/beyond.asset"); var beyondMats = Of(um);
+            var whole = new Geo(outside.Concat(things)); foreach (var (l, _) in leaves.Where(x => x.l.outside)) whole.AddRange(Posed(l)); whole = Darkened(whole, s, tiles, cut); float roofAt = s.levels[s.levels.Length - 1]; res.backs = Backs(s, new[] { whole }, new Geo(), StreetEyes(c, roofAt, 7, 14), Around(whole));
+            var street = Keep(Build(whole, "street", s.mats, out var um, false), dir + "/street.asset"); var streetMats = Of(um); var nearGeo = Darkened(lod1, s, tiles, cut); res.backs += Backs(s, new[] { nearGeo }, new Geo(), StreetEyes(c, roofAt, 25), Around(nearGeo)); var near = Keep(Build(nearGeo, "near", s.mats, out um, false), dir + "/near.asset"); var nearMats = Of(um); lod2 = Panes(lod2, s, tiles); var beyond = Keep(Build(lod2, "beyond", s.mats, out um, false), dir + "/beyond.asset"); var beyondMats = Of(um);
             var block = BlockOf(lod2, s, tiles, out float kept); var far = Keep(Build(block, "far", s.mats, out um, true), dir + "/far.asset"); res.near = Count(near); res.far = block.Count; if (um.Count != 1 || um[0] != tiles) problems.Add("the block version needs more than one material"); if (kept < 0.75f) problems.Add($"the block version keeps only {kept:P0} of the building's surface");
 
             // ---- solid: what stands still as one mesh; shut doors as another
@@ -326,8 +301,8 @@ namespace FPSKit.EditorTools
             // and a wall that leans a hand over its plot's line (compound walls, 0.12 m) ends at the line there, or it closes the 1 m passages between plots
             bool gates = true; Vector3 Wider(Vector3 v) { for (int i = 0; i + 1 < c.entrances.Count; i += 2) { float ex = -(float)c.entrances[i], ez = -(float)c.entrances[i + 1], off = v.x - ex; if (Mathf.Abs(v.z - ez) < 0.25f && v.y > -0.05f && v.y < 2.2f && Mathf.Abs(off) > 0.25f && Mathf.Abs(off) < 0.45f) v.x = ex + 0.45f * Mathf.Sign(off); } v.x = Within(v.x, -(float)c.plotX1, -(float)c.plotX0); v.z = Within(v.z, -(float)c.plotY1, -(float)c.plotY0); return v; }
             float Within(float at, float lo, float hi) => at < lo && at > lo - 0.2f ? lo : at > hi && at < hi + 0.2f ? hi : at;
-            var sv = new List<Vector3>(); var si = new List<int>(); for (int i = 0; i < s.solidT.Length; i += 3) { var t = new Tri3 { a = new Vtx { p = s.solidV[s.solidT[i]] }, b = new Vtx { p = s.solidV[s.solidT[i + 1]] }, c = new Vtx { p = s.solidV[s.solidT[i + 2]] } }; if (cut != null && !Cuts(cut, ref t)) continue; Corner(t); }
-            if (cut != null) foreach (var t in cut.lid) Corner(t); void Corner(Tri3 t) { foreach (var v in new[] { t.a, t.b, t.c }) { var at = gates ? Wider(v.p) : v.p; if (!_weld.TryGetValue(at, out int k)) { _weld[at] = k = sv.Count; sv.Add(at); } si.Add(k); } }
+            var sv = new List<Vector3>(); var si = new List<int>(); for (int i = 0; i < s.solidT.Length; i += 3) { var t = new Tri3 { a = new Vtx { p = s.solidV[s.solidT[i]] }, b = new Vtx { p = s.solidV[s.solidT[i + 1]] }, c = new Vtx { p = s.solidV[s.solidT[i + 2]] } }; if (cut != null && cut.gone.Any(b => Inside(b, t))) continue; Corner(t); }
+            void Corner(Tri3 t) { foreach (var v in new[] { t.a, t.b, t.c }) { var at = gates ? Wider(v.p) : v.p; if (!_weld.TryGetValue(at, out int k)) { _weld[at] = k = sv.Count; sv.Add(at); } si.Add(k); } }
             Mesh Solid(string name) { var m = new Mesh { name = name, indexFormat = sv.Count < 65000 ? IndexFormat.UInt16 : IndexFormat.UInt32 }; m.SetVertices(sv); m.SetTriangles(si, 0); m.RecalculateBounds(); m = Keep(m, $"{dir}/{name.Replace(' ', '_')}.asset"); _weld.Clear(); sv.Clear(); si.Clear(); return m; }
             res.collision = si.Count / 3; var solid = Solid("collision"); gates = false; foreach (var (l, _) in leaves.Where(x => x.l.kind != InspectionDoor.Kind.Seat && !x.l.name.Contains("_cab_") && !x.l.name.Contains("_drawer_"))) { var m = Pose(s, l, false); foreach (var t0 in l.geo) { var t = t0; t.a.p = m.MultiplyPoint3x4(t.a.p); t.b.p = m.MultiplyPoint3x4(t.b.p); t.c.p = m.MultiplyPoint3x4(t.c.p); Corner(t); } } int st = si.Count / 3; var shut = Solid("doors shut");
 
@@ -361,7 +336,7 @@ namespace FPSKit.EditorTools
             var tile = new GameObject(key); tile.AddComponent<MeshFilter>().sharedMesh = near; tile.AddComponent<MeshRenderer>().sharedMaterials = nearMats; var kb = tile.AddComponent<KesarBuilding>(); kb.design = kd; var cg = new GameObject("collision"); cg.transform.SetParent(tile.transform, false); cg.AddComponent<MeshCollider>().sharedMesh = solid;
             var dg = new GameObject("Door_leaves (shut)"); dg.transform.SetParent(tile.transform, false); var dc = dg.AddComponent<MeshCollider>(); dc.sharedMesh = shut; kb.leaves = dc; PrefabUtility.SaveAsPrefabAsset(tile, res.prefab); UnityEngine.Object.DestroyImmediate(tile); AssetDatabase.SaveAssets();
             res.design = AssetDatabase.LoadAssetAtPath<KesarDesign>(ap); res.ok = problems.Count == 0; res.missed = problems; res.design.madeFrom = res.ok ? stamp : ""; EditorUtility.SetDirty(res.design); AssetDatabase.SaveAssets();
-            res.line = $"{key}\tfull {res.full} triangles, {draws} draws\toutside {whole.Count}, {streetMats.Length}\tnear {res.near}, {nearMats.Length}\tsimple {lod2.Count}, {beyondMats.Length}\tblock {block.Count} ({kept:P0} of the surface)\tpanes {s.panes}\tsolid {res.collision} + doors {st}\t{kl.leaves.Count} doors";
+            res.line = $"{key}\tfull {res.full} triangles, {draws} draws\toutside {whole.Count}, {streetMats.Length}\tnear {res.near}, {nearMats.Length}\tsimple {lod2.Count}, {beyondMats.Length}\tblock {block.Count} ({kept:P0} of the surface)\tpanes {s.panes}\tbacks {res.backs}\tsolid {res.collision} + doors {st}\t{kl.leaves.Count} doors";
             Debug.Log("[Kesar] new design " + res.line.Replace('\t', ' ') + (cut != null ? $"; left out {string.Join(" and ", removed)}: {cut.dropped} triangles, {cut.straddle} across the edge kept" : "") + (res.notes.Count + problems.Count > 0 ? "; " + string.Join("; ", res.notes.Concat(problems)) : "")); return res;
 
             // triangles stay in the order given, list by list, so each door knows its stretch

@@ -8,17 +8,19 @@ Shader "FPSKit/KesarGround"
         _Detail ("Grey detail (tiling)", 2D) = "gray" {}
         _Strength ("Detail strength", Range(0, 1)) = 0.5
         _Smoothness ("Smoothness", Range(0, 1)) = 0.08
+        _Back ("Depth step back (the open ground under streets)", Float) = 0
     }
     SubShader
     {
         Tags { "RenderType" = "Opaque" "Queue" = "Geometry" "RenderPipeline" = "UniversalPipeline" }
+        Offset [_Back], [_Back]
         HLSLINCLUDE
         #pragma target 3.5
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
         TEXTURE2D(_Detail); SAMPLER(sampler_Detail);
         CBUFFER_START(UnityPerMaterial)
-            float4 _Detail_ST; half _Strength; half _Smoothness;
+            float4 _Detail_ST; half _Strength; half _Smoothness; float _Back;
         CBUFFER_END
         struct A { float4 positionOS : POSITION; float3 normalOS : NORMAL; half4 color : COLOR; };
         ENDHLSL

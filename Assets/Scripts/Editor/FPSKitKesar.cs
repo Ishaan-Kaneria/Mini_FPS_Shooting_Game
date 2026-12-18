@@ -68,7 +68,7 @@ namespace FPSKit.EditorTools
         internal static void ShowTint(KesarBuilding b, Color c) { Undo.RecordObjects(new UnityEngine.Object[] { b, b.Renderer }, "Kesar colour"); b.tint = c; var ms = b.Renderer.sharedMaterials; ms[0] = c == Color.white ? b.design.nearMaterials[0] : TintOf(b.design.nearMaterials[0], c); b.Renderer.sharedMaterials = ms; EditorSceneManager.MarkSceneDirty(b.gameObject.scene); }
         static Material TintOf(Material from, Color c) => Mat("BuildingSurface_" + ColorUtility.ToHtmlStringRGB(c), from.shader.name, m => { m.CopyPropertiesFromMaterial(from); m.SetColor("_Tint", c); m.enableInstancing = true; });
 
-        sealed class Placed { public P.Placement p; public string tile, design, sign; public Color tint = Color.white; public bool closed; public B.KesarMade made; public uint paint; }
+        sealed class Placed { public P.Placement p; public string tile, design, sign; public Color tint = Color.white; public bool closed; public B.KesarMade made; public uint paint; public string[] without = Array.Empty<string>(); }
 
         // ================================================================== the one command
 
@@ -94,7 +94,7 @@ namespace FPSKit.EditorTools
 
         static string InputStamp()
         {
-            var files = Directory.GetFiles(Path.Combine(Root, "WorldPlan"), "*.json", SearchOption.AllDirectories).Where(f => !f.EndsWith("kesar_changes.json")).Concat(Directory.GetFiles(Path.Combine(Root, "Assets/Scripts/Editor"), "FPSKitWorldGen*.cs")).OrderBy(f => f, StringComparer.Ordinal);
+            var files = Directory.GetFiles(Path.Combine(Root, "WorldPlan"), "*.json", SearchOption.AllDirectories).Where(f => !f.EndsWith("kesar_changes.json") && !f.EndsWith("roads.json")).Concat(Directory.GetFiles(Path.Combine(Root, "Assets/Scripts/Editor"), "FPSKitWorldGen*.cs")).OrderBy(f => f, StringComparer.Ordinal);
             var sb = new StringBuilder(); foreach (var f in files) sb.Append(Path.GetFileName(f)).Append(WorldGen.Sha(File.ReadAllBytes(f))); return WorldGen.Sha(Encoding.UTF8.GetBytes(sb.ToString()));
         }
 
@@ -128,10 +128,13 @@ namespace FPSKit.EditorTools
             }
             Say($"{all.Count} placements: {all.Count(x => x.design != "")} buildings, {all.Count(x => x.design == "")} empty plots; {applied} of his changes applied");
 
+            // ---- roof parts: the frozen map keeps its list; the parts named in the settings stay on every roof (the stair head room: without it the way up is closed)
+            if (New) { var keep = WorldSettings.KesarNew.roof_always ?? Array.Empty<string>(); foreach (var x in all) x.without = x.p.roofRemoved.Where(r => !keep.Contains(r)).ToArray(); Say($"roof parts: {string.Join(", ", keep)} stands on all {all.Count(x => x.design != "")} buildings ({all.Count(x => x.design != "" && x.p.roofRemoved.Any(keep.Contains))} had lost it); {all.Count(x => x.design != "" && x.without.Length > 0)} without a water tank"); }
+
             // ---- types (the family home's design is shared with ordinary homes, which stay shut until he decides)
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single); if (New) B.NewSurfaces(MaterialFolder, fresh); else B.KesarSurfaces(cs, fresh); var made = new Dictionary<string, B.KesarMade>();
             bool Opens(Placed x) => x.design.StartsWith("design.D.") || x.p.id == "SLT-000003";
-            if (New) foreach (var x in all.Where(x => x.design != "")) { string key = B.NewKey(x.design, x.p.roofRemoved); if (!made.TryGetValue(key, out var m)) { made[key] = m = B.MakeNewDesign(cs, x.design, x.p.roofRemoved, DesignFolder); if (!m.ok) Problem($"type {key}: {string.Join("; ", m.missed)}"); } x.made = m; }
+            if (New) foreach (var x in all.Where(x => x.design != "")) { string key = B.NewKey(x.design, x.without); if (!made.TryGetValue(key, out var m)) { made[key] = m = B.MakeNewDesign(cs, x.design, x.without, DesignFolder); if (!m.ok) Problem($"type {key}: {string.Join("; ", m.missed)}"); } x.made = m; }
             else foreach (var x in all.Where(x => x.design != "")) { bool open = Opens(x) && B.Finished(x.design); string key = B.KesarKey(x.design, x.p.roofRemoved, open); if (!made.TryGetValue(key, out var m)) { made[key] = m = B.MakeKesarDesign(cs, x.design, x.p.roofRemoved, DesignFolder, open); if (!m.ok) Problem($"type {key}: near {m.near}, far {m.far} triangles; openings without a wall {m.missed.Count}"); } x.made = m; }
             Say($"{made.Count} types and roof versions; near {made.Values.Min(m => m.near)}-{made.Values.Max(m => m.near)}, far {made.Values.Min(m => m.far)}-{made.Values.Max(m => m.far)} triangles; with a full version {made.Values.Count(m => m.design.full)}");
 
@@ -151,10 +154,12 @@ namespace FPSKit.EditorTools
             var signMat = Mat("PlotSigns", "Universal Render Pipeline/Simple Lit", m => { var letters = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/UI/Kesar/SignGlyphs.png"); if (!letters) throw new Exception("the plot signs' lettering picture did not load: Assets/UI/Kesar/SignGlyphs.png"); m.SetTexture("_BaseMap", letters); m.SetColor("_BaseColor", new Color(0.12f, 0.1f, 0.08f)); m.SetFloat("_AlphaClip", 1); m.SetFloat("_Cutoff", 0.4f); m.EnableKeyword("_ALPHATEST_ON"); m.renderQueue = 2450; });
             var trees = JsonUtility.FromJson<TreeDoc>(File.ReadAllText(Path.Combine(Root, "Build/WorldGen/g4/g4-trees.json"))); var treeMesh = Copy($"{FPSKitWorldGenG4.OutRoot}/G4_Tree.asset", "Tree");
             var treeMats = new[] { Mat("TreeTrunk", "Universal Render Pipeline/Lit", m => { m.SetColor("_BaseColor", new Color(0.36f, 0.29f, 0.22f)); m.SetFloat("_Smoothness", 0.1f); m.enableInstancing = true; }), Mat("TreeCanopy", "Universal Render Pipeline/Lit", m => { m.SetColor("_BaseColor", new Color(0.36f, 0.42f, 0.22f)); m.SetFloat("_Smoothness", 0.05f); m.enableInstancing = true; }) };
+            _rr = JsonUtility.FromJson<RoadRules>(File.ReadAllText(Path.Combine(Root, RoadsFile))); _junction.Clear(); var roads = RoadMaterial(); var land = Mat("Land", "FPSKit/KesarGround", m => { m.CopyPropertiesFromMaterial(ground); m.SetFloat("_Back", 1); });   // drawn a depth step back: the streets lie 4 cm above it and must win at any distance
+            var corners = tiles.ToDictionary(t => t, t => { var c0 = cells.First(c => c.Tile == t); var (a, b) = WorldGrid.TileOfCell(c0.I, c0.J); return new Vector3((float)(WorldGrid.OriginM + a * (double)WorldGrid.TileM), 0, (float)(WorldGrid.OriginM + b * (double)WorldGrid.TileM)); }); var skins = Roads(n, tiles, corners, trees.trees); _groundLayer.Clear();
             AssetDatabase.SaveAssets();
 
             // ---- the tiles, all open at once so that navigation joins across their edges
-            var scenes = new Dictionary<string, Scene>(); var roots = new Dictionary<string, Transform>(); var manifest = new List<string>(); int backdrop = LayerMask.NameToLayer("Backdrop");
+            var scenes = new Dictionary<string, Scene>(); var roots = new Dictionary<string, Transform>(); var manifest = new List<string>();
             var work = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single); bool first = true;
             foreach (var tile in tiles)
             {
@@ -165,8 +170,8 @@ namespace FPSKit.EditorTools
                 Transform gGround = G("ground"), gStreets = G("streets"), gBuildings = G("buildings"), gPlants = G("plants"), gSolid = G("collision"), gPlots = G("placeholders");
                 MeshRenderer Draw(Transform g, string name, Mesh m, Material mat, bool shadow) { if (!m || m.vertexCount == 0) return null; var o = new GameObject(name); o.transform.SetParent(g, false); o.AddComponent<MeshFilter>().sharedMesh = m; var r = o.AddComponent<MeshRenderer>(); r.sharedMaterial = mat; r.shadowCastingMode = shadow ? ShadowCastingMode.On : ShadowCastingMode.Off; return r; }
                 void Solid(string name, Mesh m) { if (!m || m.vertexCount == 0) return; var o = new GameObject(name); o.transform.SetParent(gSolid, false); o.AddComponent<MeshCollider>().sharedMesh = m; }
-                Mesh gm = Copy($"{FPSKitWorldGenG2.OutRoot}/B/{tile}_ground.asset", tile + "_ground"), wm = Copy($"{FPSKitWorldGenG2.OutRoot}/B/{tile}_water.asset", tile + "_water"), sm = Copy($"{FPSKitWorldGenG3a.OutRoot}/tiles/{tile}_streets.asset", tile + "_streets"), dm = Copy($"{FPSKitWorldGenG3a.OutRoot}/tiles/{tile}_streetdeco.asset", tile + "_street_marks"), pm = Copy($"{FPSKitWorldGenG3b.OutRoot}/tiles/{tile}_plinths.asset", tile + "_plinths"), tm = Copy($"{FPSKitWorldGenG4.OutRoot}/{tile}_trunks.asset", tile + "_trunks", true);
-                Draw(gGround, "terrain", gm, ground, false); Draw(gGround, "river water", wm, water, false); Draw(gStreets, "streets", sm, street, false); var deco = Draw(gStreets, "street marks", dm, street, false); if (deco && backdrop >= 0) deco.gameObject.layer = backdrop; Draw(gBuildings, "plinths, steps and plot fences", pm, ground, true);
+                Mesh gm = Copy($"{FPSKitWorldGenG2.OutRoot}/B/{tile}_ground.asset", tile + "_ground"), wm = Copy($"{FPSKitWorldGenG2.OutRoot}/B/{tile}_water.asset", tile + "_water"), sm = Copy($"{FPSKitWorldGenG3a.OutRoot}/tiles/{tile}_streets.asset", tile + "_streets"), pm = Copy($"{FPSKitWorldGenG3b.OutRoot}/tiles/{tile}_plinths.asset", tile + "_plinths"), tm = Copy($"{FPSKitWorldGenG4.OutRoot}/{tile}_trunks.asset", tile + "_trunks", true);
+                EvenLight(n, gm, at); _groundLayer.Add((tile, at, gm, land, skins[tile], roads)); Draw(gGround, "river water", wm, water, false); Draw(gBuildings, "plinths, steps and plot fences", pm, ground, true);
                 Solid("ground", gm); Solid("streets", sm); Solid("plinths", pm); Solid("vegetation_trunks", tm);
                 var mine = trees.trees.Where(t => t.tile == tile).ToList();
                 if (mine.Count > 0) { var vf = gPlants.gameObject.AddComponent<VegetationField>(); vf.mesh = treeMesh; vf.materials = treeMats; vf.ids = mine.Select(t => t.id).ToArray(); vf.matrices = mine.Select(t => Matrix4x4.TRS(new Vector3(t.x, t.y, t.z), Quaternion.Euler(0, t.yaw, 0), Vector3.one * t.scale)).ToArray(); vf.builtAt = gPlants.position; vf.drawDistanceM = 260f; foreach (var t in mine) manifest.Add($"{t.id}|tree|{tile}|{t.x:F3} {t.y:F3} {t.z:F3}|{t.yaw:F2}"); }
@@ -186,7 +191,7 @@ namespace FPSKit.EditorTools
                 }
                 kt.buildings = bs.ToArray(); kt.plots = ps.ToArray(); var signs = sv.ToMesh(tile + "_plot_signs"); if (signs) kt.signs = new Renderer[] { Draw(gPlots, "plot signs", Keep(signs, $"{MeshFolder}/{tile}_plot_signs.asset"), signMat, false) };
             }
-            Physics.SyncTransforms();
+            Physics.SyncTransforms(); if (VerifyRoads(n, tiles, corners) != 0) Problem("the streets are not right: see kesar-roads.txt");
 
             // ---- navigation, baked where it stands, with G4's own entrance, edge and route checks on it
             string navDir = Folder + "/Navigation"; AssetDatabase.DeleteAsset(navDir); Directory.CreateDirectory(Path.Combine(Root, navDir)); AssetDatabase.Refresh(); var homeless = byId.Values.Where(x => x.design != "").Select(x => x.p).ToList();

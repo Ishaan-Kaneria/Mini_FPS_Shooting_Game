@@ -264,11 +264,20 @@ namespace FPSKit.EditorTools
         }
 
         /// <summary>Puts a Humanoid body in a clip's pose at a time (edit mode).</summary>
+        static bool _sampleDirect;
         static void Pose(Animator an, AnimationClip clip, float t)
         {
+            if (_sampleDirect) { var c0 = an.cullingMode; an.cullingMode = AnimatorCullingMode.AlwaysAnimate; try { clip.SampleAnimation(an.gameObject, t); } finally { an.cullingMode = c0; } return; }
+            // the body's renderers are off while it is built, and an Animator that culls by renderer then moves no bone (FP1.4 step 3, first
+            // Studio run: the hand stood still): sample with it always animating, then put its mode back
+            var cull = an.cullingMode; an.cullingMode = AnimatorCullingMode.AlwaysAnimate;
             var graph = UnityEngine.Playables.PlayableGraph.Create("kesar pose"); graph.SetTimeUpdateMode(UnityEngine.Playables.DirectorUpdateMode.Manual);
-            var cp = UnityEngine.Animations.AnimationClipPlayable.Create(graph, clip); cp.SetApplyFootIK(false); var o = UnityEngine.Animations.AnimationPlayableOutput.Create(graph, "pose", an); o.SetSourcePlayable(cp);
-            cp.SetTime(t); graph.Evaluate(); graph.Destroy();
+            try
+            {
+                var cp = UnityEngine.Animations.AnimationClipPlayable.Create(graph, clip); cp.SetApplyFootIK(false); var o = UnityEngine.Animations.AnimationPlayableOutput.Create(graph, "pose", an); o.SetSourcePlayable(cp);
+                cp.SetTime(t); graph.Evaluate();
+            }
+            finally { graph.Destroy(); an.cullingMode = cull; }
         }
 
         /// <summary>How fast a clip carries the body over the ground with the root held still: the planted (lower) foot slides back at that
@@ -304,7 +313,9 @@ namespace FPSKit.EditorTools
             if (covers.Count != 3) { log.AppendLine($"FAIL {b}: expected Top, Trousers and Shoes at full detail, found {string.Join(", ", covers.Select(c => c.name))}"); return false; }
             var poses = Poses(); an.Rebind();
             {   // the poses must really move the body (a pose sampler that did nothing would pass everything)
-                var hand = an.GetBoneTransform(HumanBodyBones.RightHand); var walkPoses = poses.Where(x => x.name == "walk").ToList(); Pose(an, walkPoses[0].clip, walkPoses[0].t); var h0 = hand.position; Pose(an, walkPoses[walkPoses.Count / 2].clip, walkPoses[walkPoses.Count / 2].t); var h1 = hand.position;
+                var hand = an.GetBoneTransform(HumanBodyBones.RightHand); var walkPoses = poses.Where(x => x.name == "walk").ToList(); Vector3 h0 = default, h1 = default;
+                foreach (var direct in new[] { false, true }) { _sampleDirect = direct; Pose(an, walkPoses[0].clip, walkPoses[0].t); h0 = hand.position; Pose(an, walkPoses[walkPoses.Count / 2].clip, walkPoses[walkPoses.Count / 2].t); h1 = hand.position; if ((h1 - h0).magnitude >= 0.05f) break; }
+                log.AppendLine($"{b}: poses sampled {(_sampleDirect ? "by AnimationClip.SampleAnimation (the playable graph moved nothing)" : "by a playable graph")}");
                 if ((h1 - h0).magnitude < 0.05f) { log.AppendLine($"FAIL {b}: sampling the walk did not move the hand ({(h1 - h0).magnitude:0.000} m)"); return false; }
                 log.AppendLine($"{b}: {poses.Count} poses sampled (the right hand travels {(h1 - h0).magnitude:0.00} m between two walk frames)");
             }

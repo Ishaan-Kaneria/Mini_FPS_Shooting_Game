@@ -40,20 +40,25 @@ namespace FPSKit.EditorTools
         {
             NavMesh.RemoveAllNavMeshData(); var holders = new List<WorldTileNavMesh>(); var bad = new List<string>();
             foreach (var t in tiles) { var h = roots[t].GetComponentInChildren<WorldTileNavMesh>(true); if (!h || !h.data) { bad.Add(t + " has no navmesh"); continue; } h.Remove(); h.Add(); holders.Add(h); }
-            foreach (var t in tiles)
-            {
-                var o = roots[t].position; int hit = 0;
-                for (int i = 0; i < 16; i++) for (int j = 0; j < 16; j++) if (NavMesh.SamplePosition(new Vector3(o.x + 8 + i * 16, 60, o.z + 8 + j * 16), out var h, 80f, NavMesh.AllAreas) && h.position.x > o.x && h.position.x < o.x + 256 && h.position.z > o.z && h.position.z < o.z + 256) hit++;
-                if (hit < 64) bad.Add($"{t} stands on {hit} of 256 points");
+            int stand = 0;
+            foreach (var h in holders)
+            {   // 16 x 16 points over the area this navmesh was baked for, each must find navmesh inside that area
+                var d = h.data; var rot = d.rotation; var b = d.sourceBounds; int hit = 0;
+                for (int i = 0; i < 16; i++) for (int j = 0; j < 16; j++)
+                {
+                    var local = new Vector3(b.min.x + b.size.x * (i + 0.5f) / 16f, b.center.y, b.min.z + b.size.z * (j + 0.5f) / 16f); var at = d.position + rot * local;
+                    if (NavMesh.SamplePosition(at, out var q, b.extents.y + 6f, NavMesh.AllAreas)) { var back = Quaternion.Inverse(rot) * (q.position - d.position); if (back.x >= b.min.x - 0.5f && back.x <= b.max.x + 0.5f && back.z >= b.min.z - 0.5f && back.z <= b.max.z + 0.5f) hit++; }
+                }
+                if (hit >= 64) stand++; else bad.Add($"{h.gameObject.scene.name} stands on {hit} of 256 points (baked area {b.size.x:0} x {b.size.z:0} m at {d.position + rot * b.center})");
             }
-            Say($"navigation loaded again tile by tile, as the game loads it: {holders.Count} of {tiles.Count} tiles stand{(bad.Count > 0 ? "; " + string.Join("; ", bad) : "")}");
+            Say($"navigation loaded again tile by tile, as the game loads it: {stand} of {tiles.Count} tiles stand{(bad.Count > 0 ? "; " + string.Join("; ", bad) : "")}");
             foreach (var b in bad) Problem("navigation: " + b);
         }
 
         /// <summary>
         /// The walkers' routes: pavements, zebra crossings and the lanes without a pavement; never entrance links (into buildings) or ghat
         /// steps. Each metre of a link gets the band a walker may use: on the navmesh, on a pavement piece with kerb_m to spare (footways),
-        /// and door_clear_m from every entrance. A link with no room anywhere along it is left out, and only the largest joined network is kept
+        /// and door_clear_m from every entrance. A link with no room anywhere along it is left out, and joined pieces under 60 m are left out
         /// (nothing unreachable). Written to <see cref="WalkGraphPath"/>, read by <see cref="KesarPeople"/>. Needs the navmesh loaded.
         /// </summary>
         static void WalkGraph(WorldGenStreets.Network n, IEnumerable<(double x, double y, double z)> entrances, double ax, double az)
@@ -111,20 +116,21 @@ namespace FPSKit.EditorTools
                 links.Add((l.a, l.b, kind, len, lo, hi));
             }
 
-            // only the largest joined network: nothing a walker could be stranded in
+            // every joined piece of at least 60 m: a pavement block bounded by roads without a zebra is a real place, walked on its own (a walker
+            // never crosses there); shorter scraps are left out
             var adj = new Dictionary<string, List<int>>(); for (int i = 0; i < links.Count; i++) foreach (var e in new[] { links[i].a, links[i].b }) { if (!adj.TryGetValue(e, out var li)) adj[e] = li = new List<int>(); li.Add(i); }
             var comp = new Dictionary<string, int>(); int nc = 0; var size = new List<float>();
             foreach (var start in adj.Keys) { if (comp.ContainsKey(start)) continue; float s = 0; var st = new Stack<string>(); st.Push(start); comp[start] = nc; while (st.Count > 0) { var x = st.Pop(); foreach (var li in adj[x]) { var o = links[li].a == x ? links[li].b : links[li].a; if (comp.ContainsKey(o)) continue; comp[o] = nc; st.Push(o); } } size.Add(0); nc++; }
             for (int i = 0; i < links.Count; i++) size[comp[links[i].a]] += links[i].len;
-            int main = size.Count == 0 ? -1 : size.IndexOf(size.Max()); int strayLinks = links.Count(x => comp[x.a] != main); float strayM = links.Where(x => comp[x.a] != main).Sum(x => x.len);
+            bool Kept(int c) => size[c] >= 60f; int kept = Enumerable.Range(0, nc).Count(Kept); float mainM = size.Count == 0 ? 0 : size.Max(); int strayLinks = links.Count(x => !Kept(comp[x.a])); float strayM = links.Where(x => !Kept(comp[x.a])).Sum(x => x.len);
 
             var g2 = new KesarWalkGraph { doorClearM = door, kerbM = kerb, doors = doors.ToArray() }; var index = new Dictionary<string, int>(); var nl = new List<KesarWalkGraph.Link>(); var los = new List<float>(); var his = new List<float>(); var pts = new List<Vector3>();
             int Node(string id) { if (index.TryGetValue(id, out int i)) return i; var q = nodes[id]; index[id] = pts.Count; pts.Add(new Vector3((float)q.x, (float)q.y, (float)q.z)); return pts.Count - 1; }
-            foreach (var x in links.Where(x => comp[x.a] == main)) { nl.Add(new KesarWalkGraph.Link { a = Node(x.a), b = Node(x.b), kind = x.kind, length = x.len, band = los.Count, bands = x.lo.Length }); los.AddRange(x.lo); his.AddRange(x.hi); }
+            foreach (var x in links.Where(x => Kept(comp[x.a]))) { nl.Add(new KesarWalkGraph.Link { a = Node(x.a), b = Node(x.b), kind = x.kind, length = x.len, band = los.Count, bands = x.lo.Length }); los.AddRange(x.lo); his.AddRange(x.hi); }
             g2.nodes = pts.ToArray(); g2.links = nl.ToArray(); g2.lo = los.ToArray(); g2.hi = his.ToArray();
             float Km(byte k) => nl.Where(x => x.kind == k).Sum(x => x.length) / 1000f;
             g2.summary = $"{nl.Count} links, {pts.Count} nodes, {doors.Count} doors: footways {Km(0):F1} km, zebra crossings {nl.Count(x => x.kind == 1)} ({Km(1) * 1000:F0} m), lanes without a pavement {Km(2):F1} km; " +
-                         $"left out {string.Join(", ", why.OrderByDescending(x => x.Value).Select(x => $"{x.Value} {x.Key}"))}; {strayLinks} links ({strayM:F0} m) in {nc - 1} pieces not joined to the main network";
+                         $"left out {string.Join(", ", why.OrderByDescending(x => x.Value).Select(x => $"{x.Value} {x.Key}"))}; {kept} joined pieces kept (the largest {mainM:F0} m; each a block of pavement walked on its own), {strayLinks} links ({strayM:F0} m) in {nc - kept} scraps under 60 m left out";
             File.WriteAllText(Path.Combine(Root, WalkGraphPath), JsonUtility.ToJson(g2)); AssetDatabase.ImportAsset(WalkGraphPath, ImportAssetOptions.ForceSynchronousImport);
             Say("walkers' routes: " + g2.summary);
             if (nl.Count < 500 || g2.links.All(x => x.kind != KesarWalkGraph.Zebra)) Problem("walkers' routes: too few links or no zebra crossing: " + g2.summary);

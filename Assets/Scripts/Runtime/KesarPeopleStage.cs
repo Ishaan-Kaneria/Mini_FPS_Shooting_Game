@@ -185,7 +185,7 @@ public static class KesarPeopleStage
                 var m = new Measured { place = place, quality = rep.quality, people = kp.Walkers.Count, shadowLevels = shadows < 0 ? 4 : shadows }; int k = 0; long tri = 0, mem = 0; int draws = 0, sp = 0; float ms = 0f, fms = 0f;
                 for (int s = 0; s < 4; s++)
                 {
-                    for (int f = 0; f < 30; f++) yield return null;   // a second of walking between the frames measured
+                    eyeCam.enabled = false; for (int f = 0; f < 28; f++) yield return null; eyeCam.enabled = true; yield return null; yield return null;   // a second of walking between the frames measured, drawn only around them
                     float r0 = Time.realtimeSinceStartup; yield return null; fms += (Time.realtimeSinceStartup - r0) * 1000f;
                     tri += tools.Triangles; draws += tools.DrawCalls; sp += tools.SetPass; mem += tools.MemoryMB; ms += kp.UpdateMsMean; k++;
                     foreach (var w in kp.Walkers) { if (kp.InView(w)) m.inView++; switch (w.body.Shown) { case 0: m.full++; break; case 1: m.merged++; break; case 2: m.simple++; break; case 3: m.cheapest++; break; } }
@@ -230,7 +230,7 @@ public static class KesarPeopleStage
             KesarPeople.Walker w;
             w = kp.Place(0, link, startT, 1, side);   // a zebra's ends are its dropped kerbs: walked from one pavement over to the other
             var gr = new Grounded { place = what, link = $"{(l.kind == 0 ? "footway" : l.kind == 1 ? "zebra" : "lane")} {l.length:0.0} m, rise {g.nodes[l.b].y - g.nodes[l.a].y:0.00} m" };
-            float prevY = w.y, err = 0f, start = w.local.y; Time.captureDeltaTime = 1f / 30f; int shot = 0;
+            float prevY = w.y, err = 0f, start = w.local.y; Time.captureDeltaTime = 1f / 30f; int shot = 0; eyeCam.enabled = false;
             for (int f = 0; f < 150; f++)
             {
                 yield return null; var p = w.local; float e = float.NaN;
@@ -239,11 +239,11 @@ public static class KesarPeopleStage
                 gr.maxStepM = Mathf.Max(gr.maxStepM, Mathf.Abs(w.y - prevY)); prevY = w.y; gr.metres += w.speed / 30f;
                 if (f % 50 == 25)
                 {
-                    var right = Quaternion.Euler(0, w.yaw + 90f, 0) * Vector3.forward; var cam = p + right * 2.4f + Vector3.up * 0.55f; tour.HoldEye(cam, Quaternion.LookRotation(p + Vector3.up * 0.35f - cam), 40f);
-                    yield return null; yield return null; string name = $"ground_{what}_{shot++}.png"; ScreenCapture.CaptureScreenshot(Path.Combine(dir, name)); gr.picture += name + " "; yield return null; tour.HoldEye(null);
+                    var right = Quaternion.Euler(0, w.yaw + 90f, 0) * Vector3.forward; var cam = p + right * 2.4f + Vector3.up * 0.55f; eyeCam.enabled = true; tour.HoldEye(cam, Quaternion.LookRotation(p + Vector3.up * 0.35f - cam), 40f);
+                    yield return null; yield return null; string name = $"ground_{what}_{shot++}.png"; ScreenCapture.CaptureScreenshot(Path.Combine(dir, name)); gr.picture += name + " "; yield return null; tour.HoldEye(null); eyeCam.enabled = false;
                 }
             }
-            gr.meanErrorM = gr.frames > 0 ? err / gr.frames : -1f; gr.climbM = w.local.y - start; rep.ground.Add(gr); kp.Clear(); Time.captureDeltaTime = 0f;
+            eyeCam.enabled = true; gr.meanErrorM = gr.frames > 0 ? err / gr.frames : -1f; gr.climbM = w.local.y - start; rep.ground.Add(gr); kp.Clear(); Time.captureDeltaTime = 0f;
             Debug.Log($"[Kesar] grounding at a {what}: {gr.frames} frames, mean {gr.meanErrorM * 1000:0} mm, worst {gr.maxErrorM * 1000:0} mm, largest step a frame {gr.maxStepM * 1000:0} mm, {gr.metres:0.0} m walked");
         }
 

@@ -313,9 +313,12 @@ namespace FPSKit.EditorTools
             if (covers.Count != 3) { log.AppendLine($"FAIL {b}: expected Top, Trousers and Shoes at full detail, found {string.Join(", ", covers.Select(c => c.name))}"); return false; }
             var poses = Poses(); an.Rebind();
             {   // the poses must really move the body (a pose sampler that did nothing would pass everything)
-                var hand = an.GetBoneTransform(HumanBodyBones.RightHand); var walkPoses = poses.Where(x => x.name == "walk").ToList(); Vector3 h0 = default, h1 = default;
-                foreach (var direct in new[] { false, true }) { _sampleDirect = direct; Pose(an, walkPoses[0].clip, walkPoses[0].t); h0 = hand.position; Pose(an, walkPoses[walkPoses.Count / 2].clip, walkPoses[walkPoses.Count / 2].t); h1 = hand.position; if ((h1 - h0).magnitude >= 0.05f) break; }
-                log.AppendLine($"{b}: poses sampled {(_sampleDirect ? "by AnimationClip.SampleAnimation (the playable graph moved nothing)" : "by a playable graph")}");
+                var hand = an.GetBoneTransform(HumanBodyBones.RightHand); var walkPoses = poses.Where(x => x.name == "walk").ToList(); // the widest the hand travels between any two of the walk's frames (two frames half a cycle apart can hold the arm in the same place)
+                var arm = an.GetBoneTransform(HumanBodyBones.RightUpperArm); float turn = 0f;
+                float Travel() { var at = new List<Vector3>(); var rot = new List<Quaternion>(); foreach (var w in walkPoses) { Pose(an, w.clip, w.t); at.Add(hand.position); rot.Add(arm.localRotation); } float m = 0f; turn = 0f; for (int i = 0; i < at.Count; i++) for (int j = 0; j < at.Count; j++) { m = Mathf.Max(m, (at[i] - at[j]).magnitude); turn = Mathf.Max(turn, Quaternion.Angle(rot[i], rot[j])); } return m; }
+                _sampleDirect = false; float graphM = Travel(), graphTurn = turn; _sampleDirect = true; float directM = Travel(), directTurn = turn; _sampleDirect = directM > graphM * 1.5f && graphM < 0.05f;
+                var h0 = Vector3.zero; var h1 = Vector3.right * (_sampleDirect ? directM : graphM);
+                log.AppendLine($"{b}: right hand over the walk: {graphM:0.000} m (upper arm turns {graphTurn:0} deg) by a playable graph, {directM:0.000} m ({directTurn:0} deg) by AnimationClip.SampleAnimation; walk clip {walkPoses[0].clip.name}, {walkPoses[0].clip.length:0.00} s, humanoid {walkPoses[0].clip.isHumanMotion}; animator initialised {an.isInitialized}, active {an.isActiveAndEnabled}; poses sampled by {(_sampleDirect ? "SampleAnimation" : "the playable graph")}");
                 if ((h1 - h0).magnitude < 0.05f) { log.AppendLine($"FAIL {b}: sampling the walk did not move the hand ({(h1 - h0).magnitude:0.000} m)"); return false; }
                 log.AppendLine($"{b}: {poses.Count} poses sampled (the right hand travels {(h1 - h0).magnitude:0.00} m between two walk frames)");
             }

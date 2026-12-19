@@ -103,7 +103,7 @@ namespace FPSKit.EditorTools
             // ---- the pavement drawn and the pavement stood on: the same height? (the step 2 line-up's sunk feet)
             {
                 int samples = 0, missed = 0, apart = 0; float worst = 0f; var rs = new System.Random(5);
-                foreach (var tileRoot in s.tiles.Where(x => s.IsLoaded(x.scene)).Select(x => UnityEngine.SceneManagement.SceneManager.GetSceneByPath(x.scene)).SelectMany(sc => sc.GetRootGameObjects()))
+                foreach (var tileRoot in s.tiles.Where(x => s.IsLoaded(x.scene)).Select(x => { var sc = UnityEngine.SceneManagement.SceneManager.GetSceneByPath(x.scene); return sc.IsValid() ? sc : UnityEngine.SceneManagement.SceneManager.GetSceneByName(System.IO.Path.GetFileNameWithoutExtension(x.scene)); }).Where(sc => sc.IsValid() && sc.isLoaded).SelectMany(sc => sc.GetRootGameObjects()))
                     foreach (var st in tileRoot.GetComponentsInChildren<Transform>(true).Where(x => x.name == "streets"))
                     {
                         var col = st.GetComponent<MeshCollider>(); var mf = st.GetComponent<MeshFilter>(); if (!col || !mf) continue;

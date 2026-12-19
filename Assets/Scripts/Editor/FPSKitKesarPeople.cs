@@ -208,6 +208,9 @@ namespace FPSKit.EditorTools
             var an = go.GetComponent<Animator>() ?? go.AddComponent<Animator>();
             an.runtimeAnimatorController = ctrl; an.applyRootMotion = false; an.cullingMode = AnimatorCullingMode.CullUpdateTransforms;
             if (!an.avatar || !an.avatar.isHuman || !an.avatar.isValid) { log.AppendLine($"FAIL {b}: the avatar is not a valid Humanoid"); Object.DestroyImmediate(go); return null; }
+            // the importer makes a LODGroup from the _LOD0.._LOD3 names; it hid the merged levels whenever the body was near (2026-12-18).
+            // KesarCitizen.Show alone picks the level, so the group goes
+            foreach (var g in go.GetComponentsInChildren<LODGroup>(true)) Object.DestroyImmediate(g);
             var cit = go.AddComponent<KesarCitizen>(); cit.body = b; cit.male = b.StartsWith("Male"); cit.animator = an;
             var lv = new List<SkinnedMeshRenderer>[4]; for (int i = 0; i < 4; i++) lv[i] = new List<SkinnedMeshRenderer>();
             foreach (var r in go.GetComponentsInChildren<SkinnedMeshRenderer>(true))
@@ -215,7 +218,7 @@ namespace FPSKit.EditorTools
                 int l = r.name.EndsWith("_LOD0") ? 0 : r.name == b + "_LOD1" ? 1 : r.name == b + "_LOD2" ? 2 : r.name == b + "_LOD3" ? 3 : -1;
                 if (l < 0) { log.AppendLine($"{b}: {r.name} is not a detail level, removed"); Object.DestroyImmediate(r.gameObject); continue; }
                 r.sharedMaterials = r.sharedMaterials.Select(m => mats[Kind(m, b)]).ToArray(); r.enabled = false;
-                r.quality = SkinQuality.Auto;   // the reduced Bone2/Bone1 qualities left the merged levels invisible in the player (2026-12-18)
+                r.quality = l == 0 ? SkinQuality.Bone4 : l == 3 ? SkinQuality.Bone1 : SkinQuality.Bone2;
                 r.updateWhenOffscreen = false; r.skinnedMotionVectors = false; r.shadowCastingMode = ShadowCastingMode.On; r.lightProbeUsage = LightProbeUsage.BlendProbes; r.reflectionProbeUsage = ReflectionProbeUsage.Off;
                 lv[l].Add(r);
             }
@@ -225,7 +228,6 @@ namespace FPSKit.EditorTools
                 cit.levels[l] = new KesarCitizen.Level { renderers = lv[l].OrderBy(r => r.name).ToArray(), triangles = lv[l].Sum(r => Tris(r.sharedMesh)), draws = lv[l].Sum(r => r.sharedMesh.subMeshCount) };
             }
             cit.faces = new[] { "Head_LOD0", "Brows_LOD0" }.Select(n => lv[0].FirstOrDefault(r => r.name == n)).Where(r => r).ToArray();
-            for (int l = 1; l < 4; l++) foreach (var r in lv[l]) { Reskin(b, l, r, lv[0], log); Keyed(b, l, r, log); }
             var bounds = new Bounds(go.transform.position, Vector3.zero); foreach (var r in lv[0]) bounds.Encapsulate(r.bounds);
             cit.height = bounds.max.y - Mathf.Max(0f, bounds.min.y);
             float radius = global::WorldSettings.PedestrianRadiusM;
@@ -242,64 +244,6 @@ namespace FPSKit.EditorTools
             float lo = float.MaxValue, hi = float.MinValue;
             foreach (var r in rs) { var m = new Mesh(); r.BakeMesh(m, true); foreach (var x in m.vertices) { float y = r.transform.TransformPoint(x).y; lo = Mathf.Min(lo, y); hi = Mathf.Max(hi, y); } Object.DestroyImmediate(m); }
             return hi > lo ? hi - lo : 0f;
-        }
-
-        /// <summary>
-        /// A merged level that draws as a point (2026-12-18: the merged levels came through with their skin weights or bind poses broken, and
-        /// showed as a dot) is given a skin again from full detail, on a copy in the generated folder (the approved FBX stays as it is): every vertex
-        /// takes the weights of the nearest full-detail vertex, and the bind poses are the bones' as they stand in the model's rest pose.
-        /// A level that already draws at full height is left alone.
-        /// </summary>
-        static void Reskin(string b, int level, SkinnedMeshRenderer r, List<SkinnedMeshRenderer> full, StringBuilder log)
-        {
-            float want = Drawn(full), got = Drawn(new[] { r });
-            int unweighted = 0; var src = r.sharedMesh; var per = src.GetBonesPerVertex(); var all = src.GetAllBoneWeights();
-            for (int i = 0, k = 0; i < per.Length; k += per[i], i++) { float w = 0; for (int j = 0; j < per[i]; j++) w += all[k + j].weight; if (w < 0.01f) unweighted++; }
-            log.AppendLine($"{b}: {r.name} draws {got:0.000} m of {want:0.000} m; {src.bindposes.Length} bind poses, {r.bones.Length} bones, {per.Length} vertices, {unweighted} unweighted");
-            if (got > 0.9f * want && unweighted == 0) return;
-
-            // full detail in world space, with each vertex's weights as bone transforms
-            var pts = new List<Vector3>(); var ws = new List<(Transform bone, float w)[]>();
-            foreach (var f in full)
-            {
-                var baked = new Mesh(); f.BakeMesh(baked, true); var v = baked.vertices; Object.DestroyImmediate(baked);
-                var fp = f.sharedMesh.GetBonesPerVertex(); var fw = f.sharedMesh.GetAllBoneWeights();
-                for (int i = 0, k = 0; i < v.Length; k += fp[i], i++)
-                {
-                    var one = new (Transform, float)[fp[i]]; for (int j = 0; j < fp[i]; j++) one[j] = (f.bones[fw[k + j].boneIndex], fw[k + j].weight);
-                    pts.Add(f.transform.TransformPoint(v[i])); ws.Add(one);
-                }
-            }
-            var bones = full.OrderByDescending(f => f.bones.Length).First().bones.ToList();
-            var mesh = Object.Instantiate(src); mesh.name = src.name + "_reskinned"; var mv = mesh.vertices;
-            var nper = new byte[mv.Length]; var nw = new List<BoneWeight1>();
-            for (int i = 0; i < mv.Length; i++)
-            {
-                var at = r.transform.TransformPoint(mv[i]); int best = 0; float bd = float.MaxValue;
-                for (int j = 0; j < pts.Count; j++) { float d = (pts[j] - at).sqrMagnitude; if (d < bd) { bd = d; best = j; } }
-                var one = ws[best].Where(x => x.bone && x.w > 0f).OrderByDescending(x => x.w).Take(4).ToArray(); float sum = one.Sum(x => x.w);
-                foreach (var (bone, w) in one) { int bi = bones.IndexOf(bone); if (bi < 0) { bones.Add(bone); bi = bones.Count - 1; } nw.Add(new BoneWeight1 { boneIndex = bi, weight = w / sum }); }
-                nper[i] = (byte)one.Length;
-            }
-            using (var a1 = new Unity.Collections.NativeArray<byte>(nper, Unity.Collections.Allocator.Temp))
-            using (var a2 = new Unity.Collections.NativeArray<BoneWeight1>(nw.ToArray(), Unity.Collections.Allocator.Temp)) mesh.SetBoneWeights(a1, a2);
-            mesh.bindposes = bones.Select(t => t.worldToLocalMatrix * r.transform.localToWorldMatrix).ToArray();
-            var path = $"{Out}/{b}_LOD{level}_reskinned.asset"; AssetDatabase.DeleteAsset(path); AssetDatabase.CreateAsset(mesh, path);
-            r.bones = bones.ToArray(); r.rootBone = full[0].rootBone; r.sharedMesh = mesh;
-            log.AppendLine($"{b}: {r.name} given its skin again from full detail; now draws {Drawn(new[] { r }):0.000} m");
-        }
-
-        /// <summary>
-        /// The merged levels drew nothing in the player while every full-detail piece (all with shape keys) drew (2026-12-18, Vulkan): a merged
-        /// level gets one empty shape key, on a copy in the generated folder (the approved FBX stays as it is), so it is skinned the same way.
-        /// </summary>
-        static void Keyed(string b, int level, SkinnedMeshRenderer r, StringBuilder log)
-        {
-            if (r.sharedMesh.blendShapeCount > 0) return;
-            var mesh = Object.Instantiate(r.sharedMesh); mesh.name = r.sharedMesh.name + "_keyed"; var zero = new Vector3[mesh.vertexCount];
-            mesh.AddBlendShapeFrame("Rest", 100f, zero, zero, zero);
-            var path = $"{Out}/{b}_LOD{level}_keyed.asset"; AssetDatabase.DeleteAsset(path); AssetDatabase.CreateAsset(mesh, path); r.sharedMesh = mesh;
-            log.AppendLine($"{b}: {r.name} given one empty shape key");
         }
 
         [Serializable] class Wrap { public Region[] r; }
@@ -373,6 +317,7 @@ namespace FPSKit.EditorTools
                 float h = float.Parse(System.Text.RegularExpressions.Regex.Match(File.ReadAllText($"{Approval}/roundtrip.json"), $"\"{b}\".*?\"height\": ([0-9.]+)", System.Text.RegularExpressions.RegexOptions.Singleline).Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture);
                 if (Mathf.Abs(c.height - h) > 0.04f) Fail($"{b}: {c.height:0.000} m tall in Unity, {h:0.000} m approved (hair adds 1-2 cm)");
                 if (c.woundLinks.Length != 16 || c.woundLinks.Any(w => !w || w.enabled)) Fail($"{b}: {c.woundLinks.Length} wound links, all must be there and off");
+                if (p.GetComponentInChildren<LODGroup>(true)) Fail($"{b}: has a LODGroup; it would hide levels KesarCitizen shows");
                 if (p.GetComponentInChildren<Health>(true)) Fail($"{b}: has Health; nobody is harmable in FP1.4");
                 foreach (var m in new[] { $"{Source}/{b}_Skin.png", $"{Source}/{b}_Trim.png", $"{Out}/{b}_Wear.png" })
                 {

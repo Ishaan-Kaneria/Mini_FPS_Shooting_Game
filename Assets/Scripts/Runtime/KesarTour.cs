@@ -45,6 +45,8 @@ public sealed class KesarTour : MonoBehaviour
         Application.logMessageReceived += (m, s, t) => { if (t == LogType.Error || t == LogType.Exception || t == LogType.Assert) { rep.errors++; if (rep.messages.Count < 30) rep.messages.Add(m); } };
         var motor = player.GetComponent<PlayerMotor>(); PlayerMotor.InputEnabled = false; Application.targetFrameRate = -1;
         var ca = Environment.GetCommandLineArgs(); int ti = Array.IndexOf(ca, "-kesarTier"); if (ti >= 0 && ti + 1 < ca.Length) { GameSettings.QualityTier = int.Parse(ca[ti + 1]); yield return null; tools.haze.enabled = false; tools.haze.enabled = true; rep.quality = QualityTiers.Current.ToString(); }
+        if (Array.IndexOf(ca, "-kesarPoseStage") >= 0) { yield return KesarPeopleStage.Poses(this, dir); File.WriteAllText(Path.Combine(dir, "tour.json"), JsonUtility.ToJson(rep, true)); Application.Quit(); yield break; }
+        if (Array.IndexOf(ca, "-kesarStreetStage") >= 0) { yield return KesarPeopleStage.Streets(this, dir); rep.rescues = world.Rescues; File.WriteAllText(Path.Combine(dir, "tour.json"), JsonUtility.ToJson(rep, true)); Application.Quit(); yield break; }
         int stage = Array.IndexOf(ca, "-kesarPeopleStage");
         if (stage >= 0) { yield return KesarPeopleStage.Run(this, dir, stage + 1 < ca.Length && !ca[stage + 1].StartsWith("-") ? ca[stage + 1] : "long_street"); rep.rescues = world.Rescues; File.WriteAllText(Path.Combine(dir, "tour.json"), JsonUtility.ToJson(rep, true)); Application.Quit(); yield break; }
         // which draw counters this player has, and what they say (a software driver leaves some at 0)

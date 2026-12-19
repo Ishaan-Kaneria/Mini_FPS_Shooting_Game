@@ -1,0 +1,242 @@
+#if UNITY_EDITOR
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using V2 = FPSKit.EditorTools.WorldGenStreets.V2;
+
+namespace FPSKit.EditorTools
+{
+    /// <summary>
+    /// Kesar's walkers played (FP1.4 step 3, <c>FPSKitBatch.VerifyKesarWalkers</c>, on the Studio): on Low, Medium and High in turn the player
+    /// walks the routes while every walker is watched every frame (pavement, zebras, doors, walls, footing, detail, haze, view); then the nine
+    /// tiles, tiles leaving and coming back, a moved origin, a client that is not the host, gunfire seen and unseen, a shot, and that nothing
+    /// was kept or saved. Report Build/Kesar/kesar-walkers.txt.
+    /// </summary>
+    public static class FPSKitKesarWalkersTest
+    {
+        static readonly List<string> _lines = new List<string>(); static int _failed; static readonly List<string> _errors = new List<string>();
+        static void Check(string id, string what, bool ok, string detail) { if (!ok) _failed++; string s = $"{(ok ? "PASS" : "FAIL")} {id} {what} ({detail})"; _lines.Add(s); if (ok) Debug.Log("[Kesar] " + s); else Debug.LogError("[Kesar] " + s); }
+        static void Note(string s) { _lines.Add("     " + s); Debug.Log("[Kesar] " + s); }
+        static IEnumerator _run; static double _t0; static float _capture = -1; static string _savesBefore, _kesarBefore;
+        static string KesarFolder() { var d = KesarWorld.SaveFolder; return string.Join("|", Directory.GetFiles(d, "*", SearchOption.AllDirectories).Where(f => !f.Contains("pictures")).OrderBy(f => f, StringComparer.Ordinal).Select(f => Path.GetFileName(f) + ":" + new FileInfo(f).Length)); }
+        static List<WorldGenStreets.Piece> _pave, _road; static Dictionary<(int, int), List<WorldGenStreets.Piece>> _paveGrid, _roadGrid;
+
+        public static void Verify()
+        {
+            _lines.Clear(); _failed = 0; _errors.Clear();
+            try
+            {
+                var map = WorldGenMap.Load(); var cells = WorldGen.NeighbourhoodArea(map, 0); var n = WorldGenStreets.For(new WorldGen.Context(map, cells, WorldGenTerrain.Source.LoadDefault()));
+                _pave = n.Pieces.Where(p => p.kind == "pavement" || p.kind == "bridge" && p.sub == "footway").ToList(); _road = n.Pieces.Where(p => p.kind == "road" || p.kind == "junction").ToList();
+                _paveGrid = Grid(_pave); _roadGrid = Grid(_road); WorldGenStreets.Use(null, null, null);
+                _savesBefore = Saves(); EditorSceneManager.OpenScene(FPSKitKesar.MainScene, OpenSceneMode.Single); FPSKitPlayMode.SuspendStartScene(); Application.logMessageReceived += OnLog;
+                _run = Run(); _t0 = EditorApplication.timeSinceStartup; EditorApplication.update += Tick;
+            }
+            catch (Exception e) { Debug.LogError("[Kesar] FAIL walkers check could not start: " + e); EditorApplication.Exit(1); }
+        }
+
+        static Dictionary<(int, int), List<WorldGenStreets.Piece>> Grid(List<WorldGenStreets.Piece> ps)
+        {
+            var g = new Dictionary<(int, int), List<WorldGenStreets.Piece>>();
+            foreach (var pc in ps) for (int i = (int)Math.Floor(pc.x0 / 8); i <= (int)Math.Floor(pc.x1 / 8); i++) for (int j = (int)Math.Floor(pc.z0 / 8); j <= (int)Math.Floor(pc.z1 / 8); j++) { if (!g.TryGetValue((i, j), out var l)) g[(i, j)] = l = new List<WorldGenStreets.Piece>(); l.Add(pc); }
+            return g;
+        }
+        static bool In(Dictionary<(int, int), List<WorldGenStreets.Piece>> g, Vector3 t) { if (!g.TryGetValue(((int)Math.Floor(t.x / 8), (int)Math.Floor(t.z / 8)), out var l)) return false; var v = new V2(t.x, t.z); foreach (var pc in l) if (t.x >= pc.x0 && t.x <= pc.x1 && t.z >= pc.z0 && t.z <= pc.z1 && WorldGenStreets.Inside(pc.poly, v)) return true; return false; }
+
+        static void OnLog(string m, string s, LogType t) { if ((t == LogType.Error || t == LogType.Exception || t == LogType.Assert) && !m.StartsWith("[Kesar]") && !FPSKitPlayMode.IsEditorNoise(m)) _errors.Add(m); }
+        static string Saves() { string dir = Application.persistentDataPath; return string.Join("|", (Directory.Exists(dir) ? Directory.GetFiles(dir, "*.json*", SearchOption.TopDirectoryOnly) : new string[0]).OrderBy(f => f, StringComparer.Ordinal).Select(f => Path.GetFileName(f) + ":" + new FileInfo(f).Length + ":" + File.GetLastWriteTimeUtc(f).Ticks)) + "|coins " + PlayerPrefs.GetInt("coins", -1); }
+
+        static void Tick()
+        {
+            try { if (EditorApplication.timeSinceStartup - _t0 > 5400) throw new Exception("longer than 90 minutes"); if (_run.MoveNext()) return; }
+            catch (Exception e) { Check("KP-RUN", "ran to the end", false, e.ToString()); }
+            EditorApplication.update -= Tick; Application.logMessageReceived -= OnLog; if (_capture >= 0) Time.captureDeltaTime = _capture;
+            KesarPeople.CountOverride = -1; KesarPeople.AuthorityOverride = null; KesarPeople.ShadowLevelsOverride = -1;
+            Check("KP-19", "No errors in the console while playing", _errors.Count == 0, $"{_errors.Count}: {string.Join(" / ", _errors.Distinct().Take(6))}");
+            Check("KP-20", "Nothing saved: the game's own save, settings and coins untouched (PROTOTYPE-002, NPC-006)", Saves() == _savesBefore, Saves().Split('|').Last());
+            Directory.CreateDirectory(FPSKitKesar.ReportDir); File.WriteAllLines(Path.Combine(FPSKitKesar.ReportDir, "kesar-walkers.txt"), _lines);
+            Debug.Log($"[Kesar] walkers: {_lines.Count(l => l.StartsWith("PASS"))} passed, {_failed} failed"); EditorApplication.Exit(_failed == 0 ? 0 : 1);
+        }
+
+        sealed class Watch
+        {
+            public int frames, walkerFrames, offBand, offPave, onRoadNotZebra, nearDoor, inWall, groundFrames, overFull, beyondHaze, closePairs, pairFrames, inStep, lanes, zebraFrames;
+            public float errSum, errMax, stepMax, doorMin = 99f; public int maxCount, minCountAfterFill = 999, pauses, turns, spawnSeen, recycleSeen;
+            public readonly HashSet<string> tiles = new HashSet<string>();
+        }
+
+        static IEnumerator Run()
+        {
+            while (!EditorApplication.isPlaying) { EditorApplication.EnterPlaymode(); yield return null; }
+            _capture = Time.captureDeltaTime; Time.captureDeltaTime = 1f / 30f; for (int i = 0; i < 10; i++) yield return null;
+            var m = UnityEngine.Object.FindAnyObjectByType<PlayerMotor>(); var cc = m.GetComponent<CharacterController>(); var s = WorldStreamer.Instance; var kw = KesarWorld.Instance; var kp = KesarPeople.Instance; var atm = AtmosphericVisibility.Active; var eye = m.GetComponentInChildren<Camera>();
+            PlayerMotor.InputEnabled = false;
+            bool Ready() => !s.Holding && s.tiles.All(t => t.DistanceTo(WorldStreamer.ToTrue(m.transform.position)) > s.loadRadius || s.IsLoaded(t.scene));
+            IEnumerator Settle() { double w0 = EditorApplication.timeSinceStartup; while (!Ready() && EditorApplication.timeSinceStartup - w0 < 240) yield return null; for (int i = 0; i < 20; i++) yield return null; }
+            yield return Settle();
+            var g = kp ? kp.Graph : null; _kesarBefore = KesarFolder();
+            Check("KP-01", "The walkers' routes are in the scene: pavements, zebra crossings, lanes, every entrance (from the walking graph, on the navmesh)", g != null && g.links.Length > 500 && g.links.Any(l => l.kind == KesarWalkGraph.Zebra) && g.doors.Length > 500, g == null ? "no KesarPeople or routes" : g.summary);
+            if (g == null) yield break;
+            Check("KP-02", "Counts per tier and the replacement policy come from data (WorldSettings people.count; PROTOTYPE-002 replacement_policy)", WorldSettings.People.count.SequenceEqual(new[] { 8, 16, 24 }) && RuleParams.Text("PROTOTYPE-002", "replacement_policy") == "recycle_out_of_view", $"count {string.Join("/", WorldSettings.People.count)}, full {string.Join("/", WorldSettings.People.full)}, policy {RuleParams.Text("PROTOTYPE-002", "replacement_policy")}");
+
+            // ---- the pavement drawn and the pavement stood on: the same height? (the step 2 line-up's sunk feet)
+            {
+                int samples = 0, missed = 0, apart = 0; float worst = 0f; var rs = new System.Random(5);
+                foreach (var tileRoot in s.tiles.Where(x => s.IsLoaded(x.scene)).Select(x => UnityEngine.SceneManagement.SceneManager.GetSceneByPath(x.scene)).SelectMany(sc => sc.GetRootGameObjects()))
+                    foreach (var st in tileRoot.GetComponentsInChildren<Transform>(true).Where(x => x.name == "streets"))
+                    {
+                        var col = st.GetComponent<MeshCollider>(); var mf = st.GetComponent<MeshFilter>(); if (!col || !mf) continue;
+                        var probe = new GameObject("visual probe"); probe.transform.SetPositionAndRotation(st.position, st.rotation); probe.transform.localScale = st.lossyScale; var vis = probe.AddComponent<MeshCollider>(); vis.sharedMesh = mf.sharedMesh;
+                        foreach (var pc in _pave.OrderBy(_ => rs.Next()).Take(4000))
+                        {
+                            var at = WorldStreamer.ToLocal(new Vector3((float)((pc.x0 + pc.x1) / 2), 0f, (float)((pc.z0 + pc.z1) / 2))); if (!col.bounds.Contains(new Vector3(at.x, col.bounds.center.y, at.z))) continue;
+                            var ray = new Ray(new Vector3(at.x, col.bounds.max.y + 1f, at.z), Vector3.down); bool a = col.Raycast(ray, out var hc, 200f), b = vis.Raycast(ray, out var hv, 200f);
+                            if (!a && !b) continue; samples++; if (a != b) { missed++; continue; } float d = Mathf.Abs(hc.point.y - hv.point.y); worst = Mathf.Max(worst, d); if (d > 0.01f) apart++;
+                        }
+                        UnityEngine.Object.DestroyImmediate(probe);
+                    }
+                Check("KP-17", "The pavement people stand on is the pavement drawn: the street collider and the drawn street agree on every loaded tile (so the step 2 line-up's sunk feet were its placement, not the ground)", samples > 100 && missed == 0 && apart == 0, $"{samples} pavement points: one without the other {missed}, more than 1 cm apart {apart}, worst {worst * 1000:0} mm");
+            }
+
+            // ---- a walk on each tier, every walker watched every frame
+            var planes = new Plane[6]; var ourCols = new HashSet<Collider>(); var hits = new RaycastHit[16]; var over = new Collider[16];
+            bool Seen(KesarPeople.Walker w)
+            {   // the check's own view test: the camera's frustum, then any of three lines from the eye not blocked
+                GeometryUtility.CalculateFrustumPlanes(eye, planes); var e = eye.transform.position; if (Vector3.Distance(e, w.local) > kp.Cutoff) return false;
+                if (!GeometryUtility.TestPlanesAABB(planes, new Bounds(w.local + Vector3.up * 0.9f, new Vector3(0.6f, 1.8f, 0.6f)))) return false;
+                foreach (var h in new[] { 1.6f, 0.9f, 0.3f }) { var to = w.local + Vector3.up * h; var d = to - e; int n = Physics.RaycastNonAlloc(e, d.normalized, hits, d.magnitude, ~0, QueryTriggerInteraction.Ignore); bool clear = true; for (int i = 0; i < n; i++) { var c = hits[i].collider; if (c.GetComponentInParent<KesarCitizen>() || c.GetComponentInParent<PlayerMotor>()) continue; clear = false; break; } if (clear) return true; }
+                return false;
+            }
+            var watch = new Watch(); kp.OnSpawn += w => { if (Seen(w)) watch.spawnSeen++; }; kp.OnRecycle += w => { if (w.distance <= kp.Cutoff && Seen(w)) watch.recycleSeen++; };
+            var last = new Dictionary<KesarPeople.Walker, (int link, int dir, float y, float pause)>();
+            void Observe()
+            {
+                var st = watch; st.frames++; int full = 0; var cutoff = kp.Cutoff; var e = eye.transform.position;
+                foreach (var w in kp.Walkers)
+                {
+                    st.walkerFrames++; var t = WorldStreamer.ToTrue(w.local); var l = g.links[w.link];
+                    g.Band(w.link, w.t, out float lo, out float hi); if (w.side < lo - 0.15f || w.side > hi + 0.15f) st.offBand++;
+                    bool pave = In(_paveGrid, t), road = In(_roadGrid, t) && !pave;
+                    if (l.kind == KesarWalkGraph.Footway && !pave) st.offPave++;
+                    if (l.kind == KesarWalkGraph.Footway && road) st.onRoadNotZebra++;
+                    if (l.kind == KesarWalkGraph.Lane) st.lanes++; if (l.kind == KesarWalkGraph.Zebra) st.zebraFrames++;
+                    foreach (var d in g.doors) { float dx = d.x - t.x, dz = d.z - t.z; float dd = dx * dx + dz * dz; if (dd < 9f) { float r = Mathf.Sqrt(dd); st.doorMin = Mathf.Min(st.doorMin, r); if (r < g.doorClearM - 0.05f) st.nearDoor++; } }
+                    int no = Physics.OverlapCapsuleNonAlloc(w.local + Vector3.up * 0.45f, w.local + Vector3.up * 1.6f, 0.2f, over, ~0, QueryTriggerInteraction.Ignore); for (int i = 0; i < no; i++) if (!over[i].GetComponentInParent<KesarCitizen>() && !over[i].GetComponentInParent<PlayerMotor>()) { st.inWall++; break; }
+                    if (Physics.Raycast(w.local + Vector3.up * 0.5f, Vector3.down, out var gh, 1.5f, ~0, QueryTriggerInteraction.Ignore) && !gh.collider.GetComponentInParent<KesarCitizen>()) { float err = Mathf.Abs(w.local.y - gh.point.y); st.groundFrames++; st.errSum += err; st.errMax = Mathf.Max(st.errMax, err); }
+                    if (w.body.Shown == 0) full++; if (w.body.Shown >= 0 && w.distance > cutoff + 0.5f) st.beyondHaze++;
+                    foreach (var x in s.tiles) if (x.Contains(t)) st.tiles.Add(x.scene);
+                    if (last.TryGetValue(w, out var p)) { st.stepMax = Mathf.Max(st.stepMax, Mathf.Abs(w.local.y - p.y)); if (p.link == w.link && p.dir != w.dir) st.turns++; if (p.pause <= 0f && w.pause > 0f) st.pauses++; }
+                    last[w] = (w.link, w.dir, w.local.y, w.pause);
+                }
+                if (full > WorldSettings.People.full[kp.Tier]) st.overFull++;
+                for (int i = 0; i < kp.Walkers.Count; i++) for (int j = i + 1; j < kp.Walkers.Count; j++)
+                {
+                    var a = kp.Walkers[i]; var b = kp.Walkers[j]; float d = Vector3.Distance(a.local, b.local); if (d < 0.45f) st.closePairs++;
+                    if (d < 4f && a.speed > 0.8f && b.speed > 0.8f && a.speed < 2.5f && b.speed < 2.5f && a.body.isActiveAndEnabled && b.body.isActiveAndEnabled)
+                    {
+                        st.pairFrames++; float pa = a.body.animator.GetCurrentAnimatorStateInfo(0).normalizedTime % 1f, pb = b.body.animator.GetCurrentAnimatorStateInfo(0).normalizedTime % 1f; float dp = Mathf.Abs(pa - pb); dp = Mathf.Min(dp, 1f - dp);
+                        if (dp < 0.04f && Mathf.Abs(a.speed - b.speed) < 0.04f && Vector3.Dot(a.body.transform.forward, b.body.transform.forward) > 0.9f) st.inStep++;
+                    }
+                }
+            }
+
+            // the player walks the routes (as a person would, turning to look where it goes)
+            var rnd = new System.Random(19); int node = 0; float bestD = float.MaxValue; var start = WorldStreamer.ToTrue(m.transform.position); for (int i = 0; i < g.nodes.Length; i++) { float d = (g.nodes[i] - start).sqrMagnitude; if (d < bestD) { bestD = d; node = i; } }
+            IEnumerator Walk(int frames, Action each)
+            {
+                int target = -1; float fall = 0f;
+                for (int f = 0; f < frames; f++)
+                {
+                    if (target < 0 || (new Vector2(g.nodes[target].x, g.nodes[target].z) - new Vector2(WorldStreamer.ToTrue(m.transform.position).x, WorldStreamer.ToTrue(m.transform.position).z)).magnitude < 0.8f)
+                    { if (target >= 0) node = target; var at = g.at[node]; var li = at[rnd.Next(at.Count)]; target = g.Other(li, node); }
+                    var to = WorldStreamer.ToLocal(g.nodes[target]) - m.transform.position; to.y = 0; var step = to.normalized * Mathf.Min(1.4f / 30f, to.magnitude);
+                    fall = cc.isGrounded ? 2f : Mathf.Min(fall + 24f / 30f, 20f); cc.Move(step + Vector3.down * fall / 30f); if (step.sqrMagnitude > 1e-6f) m.transform.rotation = Quaternion.Slerp(m.transform.rotation, Quaternion.LookRotation(step), 0.2f);
+                    yield return null; each?.Invoke();
+                }
+            }
+
+            var perTier = new List<string>();
+            foreach (int tier in new[] { 0, 1, 2 })
+            {
+                GameSettings.QualityTier = tier; atm.enabled = false; atm.enabled = true; KesarPeople.CountOverride = -1; kp.Clear(); last.Clear(); watch = new Watch();
+                int s0 = kp.Spawned, r0 = kp.Recycled, siv = kp.SpawnedInView, riv = kp.RecycledInView, off0 = kp.OffNavmesh; kp.FullShownMax = 0;
+                kw.GoTo(1); yield return Settle(); var t0 = WorldStreamer.ToTrue(m.transform.position);
+                yield return Walk(150, null);   // filling
+                yield return Walk(2400, () => { Observe(); watch.maxCount = Mathf.Max(watch.maxCount, kp.Walkers.Count); watch.minCountAfterFill = Mathf.Min(watch.minCountAfterFill, kp.Walkers.Count); });
+                var p = WorldSettings.People; float haze = tier == 0 ? WorldSettings.Data.visibility.low_m : tier == 1 ? WorldSettings.Data.visibility.medium_m : WorldSettings.Data.visibility.high_m; string name = ((GameSettings.Quality)tier).ToString();
+                int walked = (int)(WorldStreamer.ToTrue(m.transform.position) - t0).magnitude;
+                Check($"KP-03{"LMH"[tier]}", $"{name}: {p.count[tier]} walkers at once, kept up while the player walks", watch.maxCount == p.count[tier] && watch.minCountAfterFill >= p.count[tier] - 3, $"{watch.minCountAfterFill}-{watch.maxCount} over {watch.frames} frames; spawned {kp.Spawned - s0}, recycled {kp.Recycled - r0}; the player ended {walked} m from the start");
+                Check($"KP-04{"LMH"[tier]}", $"{name}: at most {p.full[tier]} in full detail, and walkers removed {p.gone_before_haze_m} m inside the haze ({haze - p.gone_before_haze_m} m, under the {haze} m haze edge)", watch.overFull == 0 && kp.FullShownMax <= p.full[tier] && watch.beyondHaze == 0 && kp.Cutoff < haze, $"most in full detail {kp.FullShownMax}; frames over {watch.overFull}; shown beyond the cut-off {watch.beyondHaze}; cut-off {kp.Cutoff:0} m");
+                Check($"KP-05{"LMH"[tier]}", $"{name}: new walkers appear and old ones go only out of view (PROTOTYPE-002 recycle_out_of_view)", kp.SpawnedInView == siv && kp.RecycledInView == riv && watch.spawnSeen == 0 && watch.recycleSeen == 0 && kp.Spawned - s0 > 0, $"spawned {kp.Spawned - s0}, in view {kp.SpawnedInView - siv} (by this check's own eye {watch.spawnSeen}); recycled {kp.Recycled - r0}, in view {kp.RecycledInView - riv} ({watch.recycleSeen})");
+                Check($"KP-06{"LMH"[tier]}", $"{name}: on the pavement, over the road only on zebra crossings, {g.doorClearM} m from every entrance, never in a wall, never off the navmesh", watch.offBand == 0 && watch.offPave == 0 && watch.onRoadNotZebra == 0 && watch.nearDoor == 0 && watch.inWall == 0 && kp.OffNavmesh == off0,
+                      $"{watch.walkerFrames} walker-frames: outside the band {watch.offBand}, footway frames off the pavement {watch.offPave}, on a road away from a zebra {watch.onRoadNotZebra}; on zebras {watch.zebraFrames}, on lanes without a pavement {watch.lanes}; nearest to a door {watch.doorMin:0.00} m ({watch.nearDoor} too near); in a wall {watch.inWall}; off the navmesh {kp.OffNavmesh - off0}");
+                float mean = watch.groundFrames > 0 ? watch.errSum / watch.groundFrames : 99f;
+                Check($"KP-07{"LMH"[tier]}", $"{name}: on the ground, no floating, sinking or snapping (feet within 3 cm on average, 8 cm at worst; under 6 cm a frame up or down)", mean < 0.03f && watch.errMax < 0.08f && watch.stepMax < 0.06f, $"{watch.groundFrames} frames: mean {mean * 1000:0} mm, worst {watch.errMax * 1000:0} mm, largest change in a frame {watch.stepMax * 1000:0} mm");
+                Check($"KP-08{"LMH"[tier]}", $"{name}: they pause, turn back, keep apart and never walk in step", watch.pauses > 0 && watch.turns > 0 && watch.closePairs <= watch.frames / 100 && (watch.pairFrames == 0 || watch.inStep <= watch.pairFrames / 50), $"pauses {watch.pauses}, turns back {watch.turns}; pairs nearer than 0.45 m {watch.closePairs} frames; walking side by side {watch.pairFrames} pair-frames, in step {watch.inStep}");
+                perTier.Add($"{name}: walkers' own time {kp.UpdateMsMean:0.00} ms a frame (Studio CPU, editor)");
+            }
+            foreach (var l in perTier) Note(l);
+
+            // ---- all nine tiles: walkers on each
+            GameSettings.QualityTier = 2; atm.enabled = false; atm.enabled = true; var tilesWith = new HashSet<string>();
+            foreach (var tile in s.tiles)
+            {
+                var mid = new Vector3(tile.min.x + tile.size / 2, 0, tile.min.y + tile.size / 2); int nd = 0; float bd = float.MaxValue; for (int i = 0; i < g.nodes.Length; i++) { float d = (new Vector2(g.nodes[i].x, g.nodes[i].z) - new Vector2(mid.x, mid.z)).sqrMagnitude; if (d < bd) { bd = d; nd = i; } }
+                m.Teleport(WorldStreamer.ToLocal(g.nodes[nd]) + Vector3.up * 0.1f, 0f); s.HoldHere(); yield return Settle(); node = nd; kp.Clear();
+                yield return Walk(600, () => { foreach (var w in kp.Walkers) foreach (var x in s.tiles) if (x.Contains(WorldStreamer.ToTrue(w.local))) tilesWith.Add(x.scene); });
+            }
+            Check("KP-09", "Walkers on all nine tiles, and across their edges", tilesWith.Count == s.tiles.Length, $"{tilesWith.Count} of {s.tiles.Length}: {string.Join(" ", tilesWith.Select(x => x.Replace(FPSKitKesar.TileScene(""), "")).OrderBy(x => x))}");
+
+            // ---- tiles leave and come back
+            kw.GoTo(1); yield return Settle(); yield return Walk(300, null); atm.radiusFromTier = false; atm.radiusM = 30f; int lostGround = 0, onGone = 0; int before = kp.Walkers.Count;
+            yield return Walk(600, () => { foreach (var w in kp.Walkers) { if (!w.grounded) lostGround++; bool loaded = false; foreach (var x in s.tiles) if (x.Contains(WorldStreamer.ToTrue(w.local))) loaded = s.IsLoaded(x.scene); if (!loaded) onGone++; } });
+            int few = kp.Walkers.Count, tilesFew = s.LoadedTiles.Count(); atm.radiusFromTier = true; atm.enabled = false; atm.enabled = true; yield return Walk(900, null); int again = kp.Walkers.Count;
+            Check("KP-10", "When the haze closes in and tiles unload, the walkers there go with them; when the tiles come back, so do walkers", onGone == 0 && lostGround == 0 && few < before && again >= WorldSettings.People.count[2] - 3, $"{before} walkers, then {few} with {tilesFew} tiles loaded; walker-frames on an unloaded tile {onGone}, without ground {lostGround}; again {again}");
+
+            // ---- the origin moves under them
+            yield return Walk(120, null); var trueBefore = kp.Walkers.ToDictionary(w => w, w => WorldStreamer.ToTrue(w.local)); int shifts = s.Shifts; s.ShiftOrigin(new Vector3(300f, 0f, -200f)); yield return null;
+            float moved = trueBefore.Where(x => kp.Walkers.Contains(x.Key)).Select(x => (WorldStreamer.ToTrue(x.Key.local) - x.Value).magnitude).DefaultIfEmpty(0).Max(); int okAfter = 0;
+            yield return Walk(300, () => { okAfter = kp.Walkers.Count(w => w.grounded && w.onNavmesh); });
+            Check("KP-11", "An origin shift leaves every walker where it was in the world, on the ground and on the navmesh", s.Shifts == shifts + 1 && moved < 0.25f && okAfter == kp.Walkers.Count, $"shifted by (300, -200); largest change in true position over the frame {moved:0.000} m; {okAfter} of {kp.Walkers.Count} on the ground and navmesh afterwards");
+
+            // ---- only the host moves them
+            var where = kp.Walkers.ToDictionary(w => w, w => w.local); int sp = kp.Spawned; KesarPeople.AuthorityOverride = false; KesarPeople.CountOverride = WorldSettings.People.count[2] + 4;
+            for (int f = 0; f < 90; f++) yield return null; float drift = where.Max(x => (x.Key.local - x.Value).magnitude); int spawnedAsClient = kp.Spawned - sp; KesarPeople.AuthorityOverride = null; KesarPeople.CountOverride = -1;
+            for (int f = 0; f < 30; f++) yield return null; float driftHost = where.Where(x => kp.Walkers.Contains(x.Key)).Select(x => (x.Key.local - x.Value).magnitude).DefaultIfEmpty(0).Max();
+            Check("KP-12", "Only the host spawns and moves walkers (NetSession.IsAuthority)", drift < 1e-4f && spawnedAsClient == 0 && driftHost > 0.1f, $"as a client for 3 s: moved {drift:0.0000} m, spawned {spawnedAsClient}; as the host again: moved {driftHost:0.00} m");
+
+            // ---- FEAR-003: they run only from gunfire they see
+            KesarPeople.Walker seer = null, blind = null; Vector3 seen = default, unseen = default;
+            foreach (var w in kp.Walkers) { if (w.fear > 0.1f) continue; var fwd = Quaternion.Euler(0, w.yaw, 0) * Vector3.forward; var front = w.local + Vector3.up * 1.4f + fwd * 10f; var back = w.local + Vector3.up * 1.4f - fwd * 10f; if (seer == null && w.Sees(front)) { seer = w; seen = front; } else if (blind == null && w != seer && !w.Sees(back)) { blind = w; unseen = back; } }
+            bool ranSeen = false, ranUnseen = false; float speed0 = 0f;
+            if (blind != null) { NoiseSystem.Emit(unseen, 200f, NoiseKind.Gunfire, null); for (int f = 0; f < 10; f++) yield return null; ranUnseen = blind.fear > 0.5f; }
+            if (seer != null) { speed0 = seer.speed; NoiseSystem.Emit(seen, 200f, NoiseKind.Gunfire, null); for (int f = 0; f < 45; f++) yield return null; ranSeen = seer.fear > 0.5f && seer.speed > seer.walkSpeed + 1.5f; }
+            Check("KP-13", "Walkers run from gunfire they see, and not from gunfire behind them (FEAR-003)", seer != null && blind != null && ranSeen && !ranUnseen, $"seen: {(seer == null ? "no walker found" : $"fear {seer.fear:0.0}, speed {speed0:0.0} -> {seer.speed:0.0} m/s")}; behind: {(blind == null ? "no walker found" : $"fear {blind.fear:0.0}")}");
+
+            // ---- a shot is an impact only
+            var any = kp.Walkers.FirstOrDefault(w => w.fear < 0.5f) ?? kp.Walkers.FirstOrDefault(); bool unharmed = false; string shotWhat = "no walker";
+            if (any != null)
+            {
+                var c = any.body; var from = c.transform.position + c.transform.forward * 6f + Vector3.up * 1.3f; bool hit = c.capsule.Raycast(new Ray(from, (c.transform.position + Vector3.up * 1.3f - from).normalized), out var h, 10f);
+                var surface = hit ? FPSImpactManager.SurfaceOf(h) : ImpactSurface.Flesh; c.Shot(from); yield return null;
+                unharmed = hit && surface != ImpactSurface.Flesh && !c.GetComponentInChildren<Health>(true) && !c.GetComponentInChildren<Hitbox>(true) && c.woundLinks.Length == 16 && c.woundLinks.All(x => !x.enabled) && any.fear > 0.5f && c.gameObject.activeSelf;
+                shotWhat = $"the shot meets the body capsule: {hit}, as {surface} (an impact, no blood); Health {(bool)c.GetComponentInChildren<Health>(true)}, Hitbox {(bool)c.GetComponentInChildren<Hitbox>(true)}; wound links {c.woundLinks.Count(x => x.enabled)} of {c.woundLinks.Length} on; it ran: {any.fear > 0.5f}";
+            }
+            Check("KP-14", "Nobody can be harmed: a shot gives an impact only, the wound links stay off (PROTOTYPE-001, FP1.4)", unharmed, shotWhat);
+
+            // ---- nothing kept: a recycled walker is nobody; looks apart from who they are; NPC-007's slots only
+            var near = new List<KesarPeople.Walker>(); kp.Near(m.transform.position, 60f, near); foreach (var w in kp.Walkers) w.memory.Add("check");
+            var bodies = kp.Walkers.Select(w => w.body).ToList(); kp.Clear(); yield return null;
+            bool cleared = bodies.All(b => !b.gameObject.activeSelf && b.Seed == 0 && b.Shown < 0); bool noIds = KesarFolder() == _kesarBefore;
+            Check("KP-15", "A recycled walker takes nothing with it: no id, no memory, its body back in the pool undressed (PROTOTYPE-002, NPC-006); NPC-007 has its slots only", cleared && noIds && kp.Walkers.Count == 0, $"{bodies.Count} bodies back, all undressed: {cleared}; the Kesar save folder unchanged by them: {noIds}; NPC-007 slots: sight (KP-13), memory list, lookup within a radius ({near.Count} within 60 m) - memory and its spreading are not built");
+            Check("KP-16", "How a walker looks is apart from who it is (NPC-003): bodies are a pool any walker wears, dressed from its seed", bodies.Select(b => b.body).Distinct().Count() >= 3 && bodies.Count >= 8, $"{bodies.Count} bodies of {bodies.Select(b => b.body).Distinct().Count()} kinds in the pool");
+            yield return null;
+        }
+    }
+}
+#endif

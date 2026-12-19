@@ -22,6 +22,8 @@ public sealed class KesarCitizen : MonoBehaviour
     [Tooltip("The sixteen wound regions from the model's own data, made and switched off until people can be hurt.")] public Collider[] woundLinks = new Collider[0];
     [Tooltip("The body part of each wound link (Head, Neck, Torso...), in the same order.")] public string[] woundParts = new string[0];
     [Tooltip("Sole to scalp, metres.")] public float height = 1.7f;
+    [Tooltip("Metres a second the walk clip carries the body over the ground (measured by the builder from the planted foot).")] public float walkClipSpeed = 1.4f;
+    [Tooltip("The same for the run clip (fleeing plays it faster).")] public float runClipSpeed = 4.8f;
 
     public static readonly int SpeedId = Animator.StringToHash("Speed"), FearId = Animator.StringToHash("Fear");
 
@@ -59,6 +61,9 @@ public sealed class KesarCitizen : MonoBehaviour
 
     /// <summary>Everything a walker carried is cleared (a recycled walker is a new person; PROTOTYPE-002).</summary>
     public void Clear() { Seed = 0; Shirt = Trousers = 0; Show(-1); Blink(0f); if (animator) { animator.SetFloat(SpeedId, 0f); animator.SetFloat(FearId, 0f); } }
+
+    /// <summary>A shot met this body: an impact only (nobody can be harmed in FP1.4); its walker runs from where it came.</summary>
+    public void Shot(Vector3 from) { if (KesarPeople.Instance) KesarPeople.Instance.Struck(this, from); }
 
     static int Pick(uint h, int n) { if (n <= 1) return 0; float r = (h & 0xFFFFFF) / 16777216f; return Mathf.Min(n - 1, (int)(n * r * r)); }
     static uint Hash(uint x) { x ^= x >> 16; x *= 0x7FEB352Du; x ^= x >> 15; x *= 0x846CA68Bu; x ^= x >> 16; return x; }

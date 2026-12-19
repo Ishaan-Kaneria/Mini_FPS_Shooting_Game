@@ -7,6 +7,7 @@ using System.Text;
 using UnityEditor;
 using UnityEditor.Animations;
 using UnityEngine;
+using UnityEngine.Playables;
 using UnityEngine.Rendering;
 using Object = UnityEngine.Object;
 
@@ -168,6 +169,16 @@ namespace FPSKit.EditorTools
             return m;
         }
 
+        /// <summary>The citizens' clips: idle, walk, run (flee is the run played faster) and cower.</summary>
+        static (AnimationClip idle, AnimationClip walk, AnimationClip run, AnimationClip cower) Clips()
+        {
+            const string starter = "Assets/Survivalist/StarterAssets/ThirdPersonController/Character/Animations/";
+            var idle = Clip("Assets/Animations/Mixamo/Idle/Idle_Breathing.fbx") ?? Clip(starter + "Stand--Idle.anim.fbx");
+            var walk = Clip(starter + "Locomotion--Walk_N.anim.fbx"); var run = Clip(starter + "Locomotion--Run_N.anim.fbx"); var cower = Clip("Assets/Animations/Mixamo/Life/Life_Cower.fbx");
+            if (!idle || !walk || !run) throw new Exception("the idle, walk or run clip is missing");
+            return (idle, walk, run, cower);
+        }
+
         static AnimationClip Clip(string path) => AssetDatabase.LoadAllAssetsAtPath(path).OfType<AnimationClip>().FirstOrDefault(c => !c.name.StartsWith("__preview"));
 
         /// <summary>
@@ -179,10 +190,7 @@ namespace FPSKit.EditorTools
             string path = $"{Out}/KesarCitizen.controller"; AssetDatabase.DeleteAsset(path);
             var c = AnimatorController.CreateAnimatorControllerAtPath(path);
             c.AddParameter("Speed", AnimatorControllerParameterType.Float); c.AddParameter("Fear", AnimatorControllerParameterType.Float);
-            const string starter = "Assets/Survivalist/StarterAssets/ThirdPersonController/Character/Animations/";
-            var idle = Clip("Assets/Animations/Mixamo/Idle/Idle_Breathing.fbx") ?? Clip(starter + "Stand--Idle.anim.fbx");
-            var walk = Clip(starter + "Locomotion--Walk_N.anim.fbx"); var run = Clip(starter + "Locomotion--Run_N.anim.fbx"); var cower = Clip("Assets/Animations/Mixamo/Life/Life_Cower.fbx");
-            if (!idle || !walk || !run) throw new Exception("the idle, walk or run clip is missing");
+            var (idle, walk, run, cower) = Clips();
             var sm = c.layers[0].stateMachine; var loco = c.CreateBlendTreeInController("Locomotion", out var tree, 0);
             tree.blendType = BlendTreeType.Simple1D; tree.blendParameter = "Speed"; tree.useAutomaticThresholds = false;
             tree.AddChild(idle, 0f); tree.AddChild(walk, 1.4f); tree.AddChild(run, 4.8f); tree.AddChild(run, 6.0f);
@@ -222,9 +230,16 @@ namespace FPSKit.EditorTools
                 r.updateWhenOffscreen = false; r.skinnedMotionVectors = false; r.shadowCastingMode = ShadowCastingMode.On; r.lightProbeUsage = LightProbeUsage.BlendProbes; r.reflectionProbeUsage = ReflectionProbeUsage.Off;
                 lv[l].Add(r);
             }
+            if (lv.Any(x => x.Count == 0)) { log.AppendLine($"FAIL {b}: a level is missing"); Object.DestroyImmediate(go); return null; }
+            if (!Trim(b, go, an, lv, log)) { Object.DestroyImmediate(go); return null; }
+            {   // the ground speed of the walk and the run: a walker's stride rate is its pace over these, so its feet do not slide
+                var (_, walkClip, runClip, _) = Clips(); var cit0 = go.GetComponent<KesarCitizen>();
+                cit0.walkClipSpeed = PlantedSpeed(an, walkClip); cit0.runClipSpeed = PlantedSpeed(an, runClip); an.Rebind();
+                log.AppendLine($"{b}: the walk clip covers {cit0.walkClipSpeed:0.00} m/s on the ground, the run {cit0.runClipSpeed:0.00} m/s");
+                if (cit0.walkClipSpeed < 0.6f || cit0.walkClipSpeed > 2.5f || cit0.runClipSpeed < 2.5f || cit0.runClipSpeed > 8f) { log.AppendLine($"FAIL {b}: the clip speeds are not a walk and a run"); Object.DestroyImmediate(go); return null; }
+            }
             for (int l = 0; l < 4; l++)
             {
-                if (lv[l].Count == 0) { log.AppendLine($"FAIL {b}: no level {l}"); Object.DestroyImmediate(go); return null; }
                 cit.levels[l] = new KesarCitizen.Level { renderers = lv[l].OrderBy(r => r.name).ToArray(), triangles = lv[l].Sum(r => Tris(r.sharedMesh)), draws = lv[l].Sum(r => r.sharedMesh.subMeshCount) };
             }
             cit.faces = new[] { "Head_LOD0", "Brows_LOD0" }.Select(n => lv[0].FirstOrDefault(r => r.name == n)).Where(r => r).ToArray();
@@ -236,6 +251,130 @@ namespace FPSKit.EditorTools
             var path = $"{Prefabs}/{b}.prefab"; var saved = PrefabUtility.SaveAsPrefabAsset(go, path); Object.DestroyImmediate(go);
             log.AppendLine($"{b}: {string.Join(", ", Enumerable.Range(0, 4).Select(l => $"level {l} {cit.levels[l].triangles} triangles / {cit.levels[l].draws} draws"))}; height {cit.height:0.000} m; {cit.woundLinks.Length} wound links off");
             return saved;
+        }
+
+        // ------------------------------------------------------------------ the merged levels' hidden skin (FP1.4 step 3, Ishaan 2026-12-19)
+
+        /// <summary>Sampled poses: idle, walk and run (flee is the run, faster) through their cycles, and cower.</summary>
+        static List<(string name, AnimationClip clip, float t)> Poses()
+        {
+            var (idle, walk, run, cower) = Clips(); var res = new List<(string, AnimationClip, float)>();
+            foreach (var (n, c, k) in new[] { ("idle", idle, 4), ("walk", walk, 8), ("run", run, 8), ("cower", cower, 4) }) if (c) for (int i = 0; i < k; i++) res.Add((n, c, c.length * i / k));
+            return res;
+        }
+
+        /// <summary>Puts a Humanoid body in a clip's pose at a time (edit mode).</summary>
+        static void Pose(Animator an, AnimationClip clip, float t)
+        {
+            var graph = UnityEngine.Playables.PlayableGraph.Create("kesar pose"); graph.SetTimeUpdateMode(UnityEngine.Playables.DirectorUpdateMode.Manual);
+            var cp = UnityEngine.Animations.AnimationClipPlayable.Create(graph, clip); cp.SetApplyFootIK(false); var o = UnityEngine.Animations.AnimationPlayableOutput.Create(graph, "pose", an); o.SetSourcePlayable(cp);
+            cp.SetTime(t); graph.Evaluate(); graph.Destroy();
+        }
+
+        /// <summary>How fast a clip carries the body over the ground with the root held still: the planted (lower) foot slides back at that
+        /// speed. The median over a cycle of the lower foot's backward speed.</summary>
+        static float PlantedSpeed(Animator an, AnimationClip clip)
+        {
+            var l = an.GetBoneTransform(HumanBodyBones.LeftToes) ?? an.GetBoneTransform(HumanBodyBones.LeftFoot); var r = an.GetBoneTransform(HumanBodyBones.RightToes) ?? an.GetBoneTransform(HumanBodyBones.RightFoot);
+            const int N = 80; var speeds = new List<float>(); float dt = clip.length / N; Vector3 pl = default, pr = default;
+            for (int i = 0; i <= N; i++)
+            {
+                Pose(an, clip, i * dt); var fl = an.transform.InverseTransformPoint(l.position); var fr = an.transform.InverseTransformPoint(r.position);
+                if (i > 0) { var low = fl.y < fr.y ? (fl, pl) : (fr, pr); speeds.Add(-(low.Item1.z - low.Item2.z) / dt); }
+                pl = fl; pr = fr;
+            }
+            speeds.Sort(); return speeds.Count == 0 ? 0f : speeds[speeds.Count / 2];
+        }
+
+        /// <summary>A skinned piece as drawn in the pose it is in now, in world space.</summary>
+        static Mesh Baked(SkinnedMeshRenderer r)
+        {
+            var m = new Mesh(); r.BakeMesh(m, false); var w = r.transform.localToWorldMatrix; var v = m.vertices; for (int i = 0; i < v.Length; i++) v[i] = w.MultiplyPoint3x4(v[i]); m.vertices = v; m.RecalculateBounds(); return m;
+        }
+
+        /// <summary>
+        /// The merged levels (1-3) lose only the skin the clothes always hide: a skin triangle goes when the full-detail shirt, trousers or shoes
+        /// lie over it (from 4 cm inside to 6 cm outside, at its middle and near each corner) in every sampled frame of idle, walk, run and cower.
+        /// The trimmed copies are this builder's (Out/*_LOD*_Trimmed.asset); the model and its complete bodies are untouched. Then, from 30 cm
+        /// out, each removed place must meet the trimmed level's own surface from the outside in every pose (no hole into the body).
+        /// </summary>
+        static bool Trim(string b, GameObject go, Animator an, List<SkinnedMeshRenderer>[] lv, StringBuilder log)
+        {
+            var covers = lv[0].Where(r => r.name == "Top_LOD0" || r.name == "Trousers_LOD0" || r.name == "Shoes_LOD0").ToList();
+            if (covers.Count != 3) { log.AppendLine($"FAIL {b}: expected Top, Trousers and Shoes at full detail, found {string.Join(", ", covers.Select(c => c.name))}"); return false; }
+            var poses = Poses(); an.Rebind();
+            {   // the poses must really move the body (a pose sampler that did nothing would pass everything)
+                var hand = an.GetBoneTransform(HumanBodyBones.RightHand); var walkPoses = poses.Where(x => x.name == "walk").ToList(); Pose(an, walkPoses[0].clip, walkPoses[0].t); var h0 = hand.position; Pose(an, walkPoses[walkPoses.Count / 2].clip, walkPoses[walkPoses.Count / 2].t); var h1 = hand.position;
+                if ((h1 - h0).magnitude < 0.05f) { log.AppendLine($"FAIL {b}: sampling the walk did not move the hand ({(h1 - h0).magnitude:0.000} m)"); return false; }
+                log.AppendLine($"{b}: {poses.Count} poses sampled (the right hand travels {(h1 - h0).magnitude:0.00} m between two walk frames)");
+            }
+            bool backs = Physics.queriesHitBackfaces; Physics.queriesHitBackfaces = true; var temp = new List<Object>(); bool ok = true;
+            try
+            {
+                var levels = new[] { 1, 2, 3 }.Select(l => lv[l][0]).ToArray(); var source = levels.Select(r => r.sharedMesh).ToArray();
+                var skinSub = levels.Select(r => Array.FindIndex(r.sharedMaterials, m => m && m.name == $"{b}_Skin")).ToArray();
+                if (skinSub.Any(x => x < 0)) { log.AppendLine($"FAIL {b}: a merged level has no skin part"); return false; }
+                var hidden = levels.Select((r, i) => Enumerable.Repeat(true, (int)(source[i].GetIndexCount(skinSub[i]) / 3)).ToArray()).ToArray();
+                var holder = new GameObject("kesar trim covers"); temp.Add(holder); var cols = new HashSet<Collider>();
+                foreach (var (name, clip, t) in poses)
+                {
+                    Pose(an, clip, t); foreach (Transform c in holder.transform) Object.DestroyImmediate(c.gameObject); cols.Clear();
+                    foreach (var c in covers) { var m = Baked(c); temp.Add(m); var o = new GameObject(c.name); o.transform.SetParent(holder.transform, false); var mc = o.AddComponent<MeshCollider>(); mc.sharedMesh = m; cols.Add(mc); }
+                    Physics.SyncTransforms();
+                    for (int i = 0; i < levels.Length; i++)
+                    {
+                        var m = Baked(levels[i]); temp.Add(m); var v = m.vertices; var tri = source[i].GetTriangles(skinSub[i]);
+                        for (int k = 0; k < hidden[i].Length; k++)
+                        {
+                            if (!hidden[i][k]) continue; Vector3 a = v[tri[3 * k]], bb = v[tri[3 * k + 1]], c = v[tri[3 * k + 2]], mid = (a + bb + c) / 3f, n = Vector3.Cross(bb - a, c - a);
+                            if (n.sqrMagnitude < 1e-12f) continue; n.Normalize();
+                            foreach (var p in new[] { mid, Vector3.Lerp(mid, a, 0.75f), Vector3.Lerp(mid, bb, 0.75f), Vector3.Lerp(mid, c, 0.75f) })
+                            {
+                                bool over = false; foreach (var h in Physics.RaycastAll(p - n * 0.04f, n, 0.10f, ~0, QueryTriggerInteraction.Collide)) if (cols.Contains(h.collider)) { over = true; break; }
+                                if (!over) { hidden[i][k] = false; break; }
+                            }
+                        }
+                    }
+                }
+                // the trimmed copies, then the hole check on each in every pose
+                var trimmed = new Mesh[3];
+                for (int i = 0; i < 3; i++)
+                {
+                    var src = source[i]; var copy = Object.Instantiate(src); copy.name = src.name + "_Trimmed"; var tri = src.GetTriangles(skinSub[i]); var keep = new List<int>(tri.Length);
+                    for (int k = 0; k < hidden[i].Length; k++) if (!hidden[i][k]) { keep.Add(tri[3 * k]); keep.Add(tri[3 * k + 1]); keep.Add(tri[3 * k + 2]); }
+                    copy.SetTriangles(keep, skinSub[i], true); string path = $"{Out}/{b}_LOD{i + 1}_Trimmed.asset"; var old = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+                    if (old) { EditorUtility.CopySerialized(copy, old); Object.DestroyImmediate(copy); trimmed[i] = old; } else { AssetDatabase.CreateAsset(copy, path); trimmed[i] = copy; }
+                    levels[i].sharedMesh = trimmed[i];
+                }
+                var holes = new int[3]; var worst = new string[3];
+                foreach (var (name, clip, t) in poses)
+                {
+                    Pose(an, clip, t);
+                    for (int i = 0; i < 3; i++)
+                    {
+                        var after = Baked(levels[i]); temp.Add(after); var before = after;   // the trimmed copy keeps every vertex: only its skin triangles are fewer
+                        foreach (Transform c in holder.transform) Object.DestroyImmediate(c.gameObject); var o = new GameObject("trimmed"); o.transform.SetParent(holder.transform, false); var mc = o.AddComponent<MeshCollider>(); mc.sharedMesh = after; Physics.SyncTransforms();
+                        var v = before.vertices; var tri = source[i].GetTriangles(skinSub[i]); int here = 0;
+                        for (int k = 0; k < hidden[i].Length; k++)
+                        {
+                            if (!hidden[i][k]) continue; Vector3 a = v[tri[3 * k]], bb = v[tri[3 * k + 1]], c = v[tri[3 * k + 2]], mid = (a + bb + c) / 3f, n = Vector3.Cross(bb - a, c - a); if (n.sqrMagnitude < 1e-12f) continue; n.Normalize();
+                            // from outside in: the first thing met must be a surface facing out, at most 6 cm inside where the skin was
+                            if (!mc.Raycast(new Ray(mid + n * 0.3f, -n), out var h, 0.36f) || Vector3.Dot(h.normal, n) < 0f) here++;
+                        }
+                        if (here > holes[i]) { holes[i] = here; worst[i] = $"{name} at {t:0.00} s"; }
+                    }
+                }
+                for (int i = 0; i < 3; i++)
+                {
+                    int removed = hidden[i].Count(x => x), all = hidden[i].Length; float share = removed == 0 ? 0 : holes[i] / (float)removed;
+                    log.AppendLine($"{b}: level {i + 1} skin {all} triangles, {removed} always under the clothes removed ({Tris(source[i])} -> {Tris(trimmed[i])} triangles); places seen into from outside, worst pose: {holes[i]}{(holes[i] > 0 ? $" ({worst[i]})" : "")}");
+                    if (share > 0.01f) { log.AppendLine($"FAIL {b}: level {i + 1} has {holes[i]} of {removed} removed places open to the outside ({worst[i]})"); ok = false; }
+                    // no CPU copy in the game (ASSET_OPTIMIZATION.md), as the model's own meshes
+                    var so = new SerializedObject(trimmed[i]); so.FindProperty("m_IsReadable").boolValue = false; so.ApplyModifiedPropertiesWithoutUndo(); EditorUtility.SetDirty(trimmed[i]);
+                }
+            }
+            finally { Physics.queriesHitBackfaces = backs; foreach (var o in temp) if (o) Object.DestroyImmediate(o); an.Rebind(); }
+            return ok;
         }
 
         /// <summary>Height of what a skinned renderer draws in the pose it is in now (CPU skinning, world metres).</summary>
@@ -304,7 +443,18 @@ namespace FPSKit.EditorTools
                 for (int l = 0; l < 4; l++)
                 {
                     var lv = c.levels[l]; if (lv == null || lv.renderers.Length == 0) { Fail($"{b}: level {l} empty"); continue; }
-                    if (l < stats.Length && (lv.triangles != stats[l].Item1 || lv.renderers.Length != stats[l].Item2)) Fail($"{b}: level {l} has {lv.triangles} triangles in {lv.renderers.Length} pieces, approved {stats[l].Item1} in {stats[l].Item2}");
+                    // the approved model's own levels; a merged level drawn is its trimmed copy, which may only have less skin (FP1.4 step 3)
+                    int whole = lv.triangles;
+                    if (l > 0)
+                    {
+                        var r = lv.renderers[0]; var src = AssetDatabase.LoadAllAssetsAtPath($"{Source}/{b}.fbx").OfType<Mesh>().FirstOrDefault(m => m.name == $"{b}_LOD{l}");
+                        if (!src) { Fail($"{b}: the model has no {b}_LOD{l}"); continue; }
+                        whole = Tris(src); var mine = r.sharedMesh; int skin = Array.FindIndex(r.sharedMaterials, m => m && m.name == $"{b}_Skin");
+                        if (AssetDatabase.GetAssetPath(mine) != $"{Out}/{b}_LOD{l}_Trimmed.asset") Fail($"{b}: level {l} does not draw its trimmed copy ({AssetDatabase.GetAssetPath(mine)})");
+                        else if (mine.vertexCount != src.vertexCount || mine.subMeshCount != src.subMeshCount || Enumerable.Range(0, src.subMeshCount).Any(k => k != skin && mine.GetIndexCount(k) != src.GetIndexCount(k)) || mine.GetIndexCount(skin) > src.GetIndexCount(skin)) Fail($"{b}: level {l}'s trimmed copy differs from the model in more than its skin");
+                        else log.AppendLine($"{b}: level {l} draws {lv.triangles} of the model's {whole} triangles ({(whole - lv.triangles)} hidden skin left out)");
+                    }
+                    if (l < stats.Length && (whole != stats[l].Item1 || lv.renderers.Length != stats[l].Item2)) Fail($"{b}: level {l} of the model has {whole} triangles in {lv.renderers.Length} pieces, approved {stats[l].Item1} in {stats[l].Item2}");
                     foreach (var r in lv.renderers) foreach (var m in r.sharedMaterials) if (!m || m.shader.name != "FPSKit/KesarCitizen" || !m.GetTexture("_BaseMap")) Fail($"{b}: {r.name} has a material without its map");
                 }
                 var faces = c.faces.Where(f => f && f.sharedMesh.GetBlendShapeIndex("Blink") >= 0).Count(); if (faces < 1) Fail($"{b}: no face with a Blink key in full detail");

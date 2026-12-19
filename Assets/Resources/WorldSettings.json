@@ -45,7 +45,22 @@
     "gone_before_haze_m": 10,
     "shirts": ["#F2EFE6", "#E9DFC8", "#8FB3D9", "#2F3F66", "#7A2E36", "#6B7343", "#C99A2E", "#8C8C88", "#2B2B2E", "#B5654A", "#4E7F78", "#D8B4B8", "#5D4A7A", "#C4C9A0"],
     "trousers": ["#2A3550", "#1F1F22", "#5A5C60", "#9C8A67", "#3D5A80", "#4B3A2C", "#6E6A5E", "#33402E"],
-    "status": "counts and full detail approved; distances and colours provisional"
+    "walk": "How walkers move (FP1.4 step 3, this session's provisional picks; nothing here is a rule number). walk_m_s, flee_m_s: their own pace is drawn from the range by their seed (never two in step; the player sprints at 8.2). pause_chance: at each junction of the routes, the chance to stop for pause_s; turn_chance: the chance to turn back there. spawn_m: a new walker appears only this far away (min, max) and only out of view (PROTOTYPE-002); recycle_beyond_m: one out of view and further than this is recycled near the player. door_clear_m: kept from every entrance; kerb_m: kept from a kerb edge and a wall. fear_sight_m, fear_view_deg: gunfire is seen within this distance and field of view, with nothing in between (FEAR-003); flee_s: running away for this long (min, max), then calm_s to settle. shadow_levels: per tier, how many detail levels from full detail down cast a shadow (4 = all; 2 = the two cheapest cast none, his first saving if the Medium bazaar is over budget).",
+    "walk_m_s": [1.1, 1.55],
+    "flee_m_s": [4.2, 5.6],
+    "pause_chance": 0.12,
+    "pause_s": [1.5, 6],
+    "turn_chance": 0.06,
+    "spawn_m": [22, 95],
+    "recycle_beyond_m": 120,
+    "door_clear_m": 1.0,
+    "kerb_m": 0.35,
+    "fear_sight_m": 90,
+    "fear_view_deg": 200,
+    "flee_s": [8, 16],
+    "calm_s": 6,
+    "shadow_levels": [4, 4, 4],
+    "status": "counts and full detail approved; distances, colours and walking provisional"
   },
   "kesar_new": {
     "_about": "The 22 finished buildings in Kesar. Every list of three is Low, Medium, High. full: buildings with rooms, goods and working doors at once, within full_within_m (High 7 -> 6 and street 30 -> 26 m Medium, 42 -> 36 m High, Ishaan 2026-12-18, FP14_STEP1_REPORT.md); drop_exact_copies: the generated versions leave out a face the repairs drew twice in the same place and look (Ishaan 2026-12-18; 2,665 over 42 types; 2,670 with the row-house fixes), false keeps them all (then RebuildKesar); the approved models are never changed; full_shadow_near: a building in full detail casts its near version's shadow, as a street version does (his choice 2026-12-18, on for Medium and High: the bazaar fits its frame budget with room for people); then the whole outside to street_within_m (0 = not used), the near version to near_within_m, the simple one to beyond_within_m, and joined blocks beyond. fade_s: seconds a change fades over. walls, bands, roofs: a copy's colours, chosen from its permanent id; most are the approved buildings' own (a number before the colon is the picture it is painted on: 3 band, 4 rusted band, 13 terracotta, 14 limewash). Add colours at the end only; changing the number of entries repaints the copies. roof_always: roof parts that stand on every copy, whatever the map leaves out there.",

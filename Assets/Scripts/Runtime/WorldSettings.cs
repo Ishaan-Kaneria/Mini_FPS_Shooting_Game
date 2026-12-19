@@ -17,7 +17,7 @@ public static class WorldSettings
     [Serializable] public class HeightHazeDoc { public float start_m, full_m; public bool landmark_outline; public string status; }
     [Serializable] public class KesarDoc { public bool unoptimised_on_pc, review_tools; public int full_low, full_medium, full_high; public float full_within_m, near_within_m, far_block_m, sign_within_m; public int pc_fps, pc_width, pc_height; public string status; }
     [Serializable] public class KesarNewDoc { public int[] full; public float[] full_within_m, street_within_m, near_within_m, beyond_within_m, fade_s; public bool[] full_shadow_near; public bool drop_exact_copies; public string[] walls, bands, roofs, roof_always; public string status; }
-    [Serializable] public class PeopleDoc { public int[] count, full; public float[] full_within_m, merged_within_m, simple_within_m; public float gone_before_haze_m; public string[] shirts, trousers; public string status; }
+    [Serializable] public class PeopleDoc { public int[] count, full; public float[] full_within_m, merged_within_m, simple_within_m; public float gone_before_haze_m; public string[] shirts, trousers; public float[] walk_m_s, flee_m_s, pause_s, spawn_m, flee_s; public int[] shadow_levels; public float pause_chance, turn_chance, recycle_beyond_m, door_clear_m, kerb_m, fear_sight_m, fear_view_deg, calm_s; public string status; }
     [Serializable] public class Doc { public PedestrianDoc pedestrian; public VisibilityDoc visibility; public HeightHazeDoc height_haze; public KesarDoc kesar; public KesarNewDoc kesar_new; public PeopleDoc people; }
 
     static Doc _doc;

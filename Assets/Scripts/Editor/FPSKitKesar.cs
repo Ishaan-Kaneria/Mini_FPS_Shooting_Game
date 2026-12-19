@@ -196,8 +196,9 @@ namespace FPSKit.EditorTools
             // ---- navigation, baked where it stands, with G4's own entrance, edge and route checks on it
             string navDir = Folder + "/Navigation"; AssetDatabase.DeleteAsset(navDir); Directory.CreateDirectory(Path.Combine(Root, navDir)); AssetDatabase.Refresh(); var homeless = byId.Values.Where(x => x.design != "").Select(x => x.p).ToList();
             FPSKitWorldGenG4.LeastSources = t => all.Count(x => x.tile == t && x.design != "") + 2;   // every building, the ground and the streets
-            var (ok, lines, failed) = FPSKitWorldGenG4.NavigationFor(t => roots.TryGetValue(t, out var r) ? r : null, tiles, n, homeless, ax, az, navDir, "navigation", "collision/ground"); foreach (var l in lines) Say("navigation: " + l); foreach (var f in failed) Problem("navigation: " + f);
+            var (ok, lines, failed) = BakeNavigation(() => FPSKitWorldGenG4.NavigationFor(t => roots.TryGetValue(t, out var r) ? r : null, tiles, n, homeless, ax, az, navDir, "navigation", "collision/ground")); foreach (var l in lines) Say("navigation: " + l); foreach (var f in failed) Problem("navigation: " + f);
             foreach (var t in tiles) roots[t].Find("navigation").SetSiblingIndex(6);
+            SettleNavigation(tiles, roots); WalkGraph(n, all.Where(x => x.design != "").SelectMany(x => x.p.entrances.Select(e => (e.x, e.walkY, e.z))), ax, az);
 
             // ---- what the main scene needs from the open tiles
             var places = Places(byId, cs); var edges = Edges(n, src, ax, az); Standing(all, roots); if (New) TypeViews(all);

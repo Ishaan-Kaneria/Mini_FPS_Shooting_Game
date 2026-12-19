@@ -667,6 +667,8 @@ namespace FPSKit.EditorTools
         public static void BuildKesarPeople() => Exit(FPSKitKesarPeople.Build());
         /// <summary>The citizens: Humanoid, 64 bones, the approved triangles per level, maps 512 compressed with mips, wound links off. Report Build/KesarPeople/verify.txt.</summary>
         public static void VerifyKesarPeople() => Exit(FPSKitKesarPeople.Verify());
+        /// <summary>FP1.4 step 3: Kesar's walkers played on every tier (pavements, zebras, doors, view, haze, tiles, origin, host, fear, harm). Report Build/Kesar/kesar-walkers.txt.</summary>
+        public static void VerifyKesarWalkers() => FPSKitKesarWalkersTest.Verify();
         public static void BuildKesarLinux() => Exit(FPSKitKesar.BuildLinux(ReadArg("-fpskitOut") ?? "Build/Kesar/Linux"));
 
         /// <summary>G4 (2026-12-14): world collision, per-tile navmeshes and seam links, entrances, pedestrian routes, basic

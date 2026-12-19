@@ -302,8 +302,8 @@ namespace FPSKit.EditorTools
         }
 
         /// <summary>
-        /// The merged levels (1-3) lose only the skin the clothes always hide: a skin triangle goes when the full-detail shirt, trousers or shoes
-        /// lie over it (from 4 cm inside to 6 cm outside, at its middle and near each corner) in every sampled frame of idle, walk, run and cower.
+        /// The merged levels (1-3) lose only the skin the clothes always hide: a skin triangle goes when that level's own clothes lie over it, seen
+        /// straight from outside (30 cm out to 6 cm in, at its middle and near each corner), in every sampled frame of idle, walk, run and cower.
         /// The trimmed copies are this builder's (Out/*_LOD*_Trimmed.asset); the model and its complete bodies are untouched. Then, from 30 cm
         /// out, each removed place must meet the trimmed level's own surface from the outside in every pose (no hole into the body).
         /// </summary>
@@ -330,23 +330,23 @@ namespace FPSKit.EditorTools
                 if (skinSub.Any(x => x < 0)) { log.AppendLine($"FAIL {b}: a merged level has no skin part"); return false; }
                 var hidden = levels.Select((r, i) => Enumerable.Repeat(true, (int)(source[i].GetIndexCount(skinSub[i]) / 3)).ToArray()).ToArray();
                 var holder = new GameObject("kesar trim covers"); temp.Add(holder); var cols = new HashSet<Collider>();
+                // a skin triangle goes only where this level's own clothes lie over it, seen straight from outside (from 30 cm out to 6 cm
+                // inside), at its middle and near each corner, in every pose: what the level draws, not the full-detail clothes (first Studio
+                // run: tested against those, 1-6% of the removed places showed through the simpler clothes of the cheaper levels)
                 foreach (var (name, clip, t) in poses)
                 {
-                    Pose(an, clip, t); foreach (Transform c in holder.transform) Object.DestroyImmediate(c.gameObject); cols.Clear();
-                    foreach (var c in covers) { var m = Baked(c); temp.Add(m); var o = new GameObject(c.name); o.transform.SetParent(holder.transform, false); var mc = o.AddComponent<MeshCollider>(); mc.sharedMesh = m; cols.Add(mc); }
-                    Physics.SyncTransforms();
+                    Pose(an, clip, t);
                     for (int i = 0; i < levels.Length; i++)
                     {
                         var m = Baked(levels[i]); temp.Add(m); var v = m.vertices; var tri = source[i].GetTriangles(skinSub[i]);
+                        var cloth = new Mesh { indexFormat = m.indexFormat }; temp.Add(cloth); cloth.vertices = v; var ct = new List<int>(); for (int sm = 0; sm < source[i].subMeshCount; sm++) if (sm != skinSub[i]) ct.AddRange(source[i].GetTriangles(sm)); cloth.triangles = ct.ToArray(); cloth.RecalculateBounds();
+                        foreach (Transform c in holder.transform) Object.DestroyImmediate(c.gameObject); var o = new GameObject("clothes"); o.transform.SetParent(holder.transform, false); var mc = o.AddComponent<MeshCollider>(); mc.sharedMesh = cloth; Physics.SyncTransforms();
                         for (int k = 0; k < hidden[i].Length; k++)
                         {
                             if (!hidden[i][k]) continue; Vector3 a = v[tri[3 * k]], bb = v[tri[3 * k + 1]], c = v[tri[3 * k + 2]], mid = (a + bb + c) / 3f, n = Vector3.Cross(bb - a, c - a);
                             if (n.sqrMagnitude < 1e-12f) continue; n.Normalize();
                             foreach (var p in new[] { mid, Vector3.Lerp(mid, a, 0.75f), Vector3.Lerp(mid, bb, 0.75f), Vector3.Lerp(mid, c, 0.75f) })
-                            {
-                                bool over = false; foreach (var h in Physics.RaycastAll(p - n * 0.04f, n, 0.10f, ~0, QueryTriggerInteraction.Collide)) if (cols.Contains(h.collider)) { over = true; break; }
-                                if (!over) { hidden[i][k] = false; break; }
-                            }
+                                if (!mc.Raycast(new Ray(p + n * 0.3f, -n), out var h, 0.36f) || Vector3.Dot(h.normal, n) <= 0f) { hidden[i][k] = false; break; }
                         }
                     }
                 }

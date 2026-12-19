@@ -28,7 +28,7 @@ namespace FPSKit.EditorTools
 
         public static void Verify()
         {
-            _lines.Clear(); _failed = 0; _errors.Clear();
+            _lines.Clear(); _failed = 0; _errors.Clear(); _stack.Clear();
             try
             {
                 var map = WorldGenMap.Load(); var cells = WorldGen.NeighbourhoodArea(map, 0); var n = WorldGenStreets.For(new WorldGen.Context(map, cells, WorldGenTerrain.Source.LoadDefault()));
@@ -51,9 +51,25 @@ namespace FPSKit.EditorTools
         static void OnLog(string m, string s, LogType t) { if ((t == LogType.Error || t == LogType.Exception || t == LogType.Assert) && !m.StartsWith("[Kesar]") && !FPSKitPlayMode.IsEditorNoise(m)) _errors.Add(m); }
         static string Saves() { string dir = Application.persistentDataPath; return string.Join("|", (Directory.Exists(dir) ? Directory.GetFiles(dir, "*.json*", SearchOption.TopDirectoryOnly) : new string[0]).OrderBy(f => f, StringComparer.Ordinal).Select(f => Path.GetFileName(f) + ":" + new FileInfo(f).Length + ":" + File.GetLastWriteTimeUtc(f).Ticks)) + "|coins " + PlayerPrefs.GetInt("coins", -1); }
 
+        // the editor drives the check itself, frame by frame: a step that yields another runs that one to its end first (as Unity's own
+        // coroutines do; without this every wait and walk returned at once, and the first Studio run watched 0 frames)
+        static readonly Stack<IEnumerator> _stack = new Stack<IEnumerator>();
+        static bool Step()
+        {
+            if (_stack.Count == 0 && _run != null) { _stack.Push(_run); _run = null; }
+            while (_stack.Count > 0)
+            {
+                var top = _stack.Peek();
+                if (!top.MoveNext()) { _stack.Pop(); continue; }
+                if (top.Current is IEnumerator inner) { _stack.Push(inner); continue; }
+                return true;
+            }
+            return false;
+        }
+
         static void Tick()
         {
-            try { if (EditorApplication.timeSinceStartup - _t0 > 5400) throw new Exception("longer than 90 minutes"); if (_run.MoveNext()) return; }
+            try { if (EditorApplication.timeSinceStartup - _t0 > 5400) throw new Exception("longer than 90 minutes"); if (Step()) return; }
             catch (Exception e) { Check("KP-RUN", "ran to the end", false, e.ToString()); }
             EditorApplication.update -= Tick; Application.logMessageReceived -= OnLog; if (_capture >= 0) Time.captureDeltaTime = _capture;
             KesarPeople.CountOverride = -1; KesarPeople.AuthorityOverride = null; KesarPeople.ShadowLevelsOverride = -1;

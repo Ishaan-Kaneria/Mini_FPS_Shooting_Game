@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using UnityEngine;
 
 /// <summary>
@@ -140,8 +141,8 @@ public static class KesarPeopleStage
         Debug.Log($"[Kesar] pose stage done: {rep.pictures.Count} pictures, {rep.errors} errors");
     }
 
-    [Serializable] public class Measured { public string place, quality; public int people, shadowLevels, inView, full, merged, simple, cheapest, drawCalls, setPass; public long triangles, memoryMB; public float peopleMs, frameMs; }
-    [Serializable] public class Grounded { public string place, link; public int frames; public float meanErrorM, maxErrorM, maxStepM, climbM, metres; public string picture; }
+    [Serializable] public class Measured { public string place, quality, spread; public int people, shadowLevels, inView, full, merged, simple, cheapest, drawCalls, setPass; public long triangles, memoryMB; public float peopleMs, frameMs; }
+    [Serializable] public class Grounded { public string place, link; public int frames; public float meanErrorM, maxErrorM, maxStepM, climbM, metres, toeLowM, toeMeanM, toeHighM; public string picture; }
     [Serializable] public class StreetReport { public string device, quality; public List<Measured> rows = new List<Measured>(); public List<Grounded> ground = new List<Grounded>(); public List<string> clips = new List<string>(); public List<string> notes = new List<string>(); public int errors; }
 
     /// <summary>
@@ -160,11 +161,20 @@ public static class KesarPeopleStage
         tier = QualityTiers.Current == GameSettings.Quality.Low ? 0 : QualityTiers.Current == GameSettings.Quality.Medium ? 1 : 2;
         KesarPeople.CountOverride = 0; kp.Clear();
         var spots = new List<(string name, Vector3 at, float yaw)>();
-        foreach (var n in new[] { ("bazaar", "bazaar"), ("residential", "family_home") }) { var s = Array.Find(tour.spots, x => x.name == n.Item2); if (s != null) spots.Add((n.Item1, s.at, s.yaw)); }
+        foreach (var n in new[] { ("bazaar", "bazaar"), ("residential", "long_street") }) { var s = Array.Find(tour.spots, x => x.name == n.Item2); if (s != null) spots.Add((n.Item1, s.at, s.yaw)); }
         // the zebra nearest the bazaar: standing on the pavement at one end, looking across
         int zebra = -1; float zd = float.MaxValue; var baz = spots.Count > 0 ? spots[0].at : g.nodes[0];
         for (int i = 0; i < g.links.Length; i++) if (g.links[i].kind == KesarWalkGraph.Zebra && g.links[i].length > 5f) { float d = (g.Point(i, g.links[i].length / 2, 0) - baz).sqrMagnitude; if (d < zd) { zd = d; zebra = i; } }
-        if (zebra >= 0) { var dz = g.Dir(zebra); var a = g.nodes[g.links[zebra].a] - dz * 4f; spots.Add(("crossing", a, Quaternion.LookRotation(dz).eulerAngles.y)); }
+        if (zebra >= 0)
+        {   // on the pavement beside the zebra's end, looking across the road along the crossing (not 4 m back along it: that stood in a wall)
+            var dz = g.Dir(zebra); var perp = new Vector3(-dz.z, 0, dz.x); var end = g.nodes[g.links[zebra].a]; var mid = g.Point(zebra, g.links[zebra].length / 2, 0); bool found = false;
+            foreach (var k in new[] { 4f, -4f, 6f, -6f, 2.5f, -2.5f })
+            {
+                var at = end + perp * k - dz * 0.8f; var local = WorldStreamer.ToLocal(at);
+                if (UnityEngine.AI.NavMesh.SamplePosition(local, out var hit, 0.4f, UnityEngine.AI.NavMesh.AllAreas)) { var look = mid - at; look.y = 0; spots.Add(("crossing", WorldStreamer.ToTrue(hit.position), Quaternion.LookRotation(look).eulerAngles.y)); found = true; break; }
+            }
+            if (!found) spots.Add(("crossing", end - dz * 0.8f, Quaternion.LookRotation(dz).eulerAngles.y));
+        }
 
         IEnumerator Stand(Vector3 trueAt, float yaw)
         {
@@ -176,23 +186,27 @@ public static class KesarPeopleStage
         foreach (var (place, at, yaw) in spots)
         {
             yield return Stand(at, yaw);
-            var runs = new List<(int n, int shadows)>(); foreach (var n in counts) runs.Add((n, -1)); if (tier == 1 && place == "bazaar") runs.Add((16, 2));
-            foreach (var (n, shadows) in runs)
+            // "as they come": spawned out of view and given 30 s to walk in, as in play; "in view": the same count placed where this camera sees
+            // them, 6-60 m off (the cost when the street is full in front of the player, the number the budget is about)
+            var runs = new List<(int n, int shadows, bool seen)>(); foreach (var n in counts) runs.Add((n, -1, false)); foreach (var n in counts) if (n > 0) runs.Add((n, -1, true));
+            if (tier == 1 && place == "bazaar") { runs.Add((16, 2, false)); runs.Add((16, 2, true)); }
+            foreach (var (n, shadows, seen) in runs)
             {
                 kp.Clear(); UnityEngine.Random.InitState(1000 + n); kp.Reseed(4242u); KesarPeople.CountOverride = n; KesarPeople.ShadowLevelsOverride = shadows;
-                // 30 seconds for the walkers to come and spread, without drawing (the Studio's software renderer takes seconds a frame)
-                eyeCam.enabled = false; Time.captureDeltaTime = 1f / 30f; for (int f = 0; f < 900; f++) yield return null; eyeCam.enabled = true;
-                var m = new Measured { place = place, quality = rep.quality, people = kp.Walkers.Count, shadowLevels = shadows < 0 ? 4 : shadows }; int k = 0; long tri = 0, mem = 0; int draws = 0, sp = 0; float ms = 0f, fms = 0f;
+                Time.captureDeltaTime = 1f / 30f;
+                if (seen) { InFront(kp, g, eyeCam, n); eyeCam.enabled = false; for (int f = 0; f < 15; f++) yield return null; eyeCam.enabled = true; }
+                else { eyeCam.enabled = false; for (int f = 0; f < 900; f++) yield return null; eyeCam.enabled = true; }   // 30 s without drawing (the Studio's software renderer takes seconds a frame)
+                var m = new Measured { place = place, quality = rep.quality, spread = seen ? "in view" : "as they come", people = kp.Walkers.Count, shadowLevels = shadows < 0 ? 4 : shadows }; int k = 0; long tri = 0, mem = 0; int draws = 0, sp = 0; float ms = 0f, fms = 0f;
                 for (int s = 0; s < 4; s++)
                 {
-                    eyeCam.enabled = false; for (int f = 0; f < 28; f++) yield return null; eyeCam.enabled = true; yield return null; yield return null;   // a second of walking between the frames measured, drawn only around them
+                    eyeCam.enabled = false; for (int f = 0; f < (seen ? 8 : 28); f++) yield return null; eyeCam.enabled = true; yield return null; yield return null;   // walking between the frames measured, drawn only around them
                     float r0 = Time.realtimeSinceStartup; yield return null; fms += (Time.realtimeSinceStartup - r0) * 1000f;
                     tri += tools.Triangles; draws += tools.DrawCalls; sp += tools.SetPass; mem += tools.MemoryMB; ms += kp.UpdateMsMean; k++;
                     foreach (var w in kp.Walkers) { if (kp.InView(w)) m.inView++; switch (w.body.Shown) { case 0: m.full++; break; case 1: m.merged++; break; case 2: m.simple++; break; case 3: m.cheapest++; break; } }
                 }
                 m.triangles = tri / k; m.drawCalls = draws / k; m.setPass = sp / k; m.memoryMB = mem / k; m.peopleMs = ms / k; m.frameMs = fms / k; m.inView /= k; m.full /= k; m.merged /= k; m.simple /= k; m.cheapest /= k;
-                rep.rows.Add(m); Debug.Log($"[Kesar] {place} {rep.quality} {n} people (shadow levels {m.shadowLevels}): {m.triangles} triangles, {m.drawCalls} draws, {m.memoryMB} MB, walkers {m.peopleMs:0.00} ms, {m.inView} in view");
-                if (shadows < 0 && (n == counts[counts.Length - 1] || n == 16)) { ScreenCapture.CaptureScreenshot(Path.Combine(dir, $"{place}_{n}.png")); yield return null; yield return null; }
+                rep.rows.Add(m); Debug.Log($"[Kesar] {place} {rep.quality} {n} people {m.spread} (shadow levels {m.shadowLevels}): {m.triangles} triangles, {m.drawCalls} draws, {m.memoryMB} MB, walkers {m.peopleMs:0.00} ms, {m.inView} in view");
+                if (shadows < 0 && (n == counts[counts.Length - 1] || n == 16)) { ScreenCapture.CaptureScreenshot(Path.Combine(dir, $"{place}_{n}{(seen ? "_inview" : "")}.png")); yield return null; yield return null; }
             }
             KesarPeople.ShadowLevelsOverride = -1; Time.captureDeltaTime = 0f;
         }
@@ -230,6 +244,7 @@ public static class KesarPeopleStage
             KesarPeople.Walker w;
             w = kp.Place(0, link, startT, 1, side);   // a zebra's ends are its dropped kerbs: walked from one pavement over to the other
             var gr = new Grounded { place = what, link = $"{(l.kind == 0 ? "footway" : l.kind == 1 ? "zebra" : "lane")} {l.length:0.0} m, rise {g.nodes[l.b].y - g.nodes[l.a].y:0.00} m" };
+            int toeN = 0; float toeSum = 0f; gr.toeLowM = float.MaxValue; gr.toeHighM = float.MinValue;
             float prevY = w.y, err = 0f, start = w.local.y; Time.captureDeltaTime = 1f / 30f; int shot = 0; eyeCam.enabled = false;
             for (int f = 0; f < 150; f++)
             {
@@ -237,14 +252,22 @@ public static class KesarPeopleStage
                 if (Physics.Raycast(p + Vector3.up * 0.5f, Vector3.down, out var h, 1.5f, ~0, QueryTriggerInteraction.Ignore) && !h.collider.GetComponentInParent<KesarCitizen>()) e = p.y - h.point.y;
                 if (!float.IsNaN(e)) { gr.frames++; err += Mathf.Abs(e); gr.maxErrorM = Mathf.Max(gr.maxErrorM, Mathf.Abs(e)); }
                 gr.maxStepM = Mathf.Max(gr.maxStepM, Mathf.Abs(w.y - prevY)); prevY = w.y; gr.metres += w.speed / 30f;
+                {   // the lower toe over the surface right under it: a planted foot stands a few cm up (the toe joint), sinking goes under 0, floating well over
+                    float low = float.MaxValue; foreach (var bone in new[] { HumanBodyBones.LeftToes, HumanBodyBones.RightToes })
+                    {
+                        var tb = w.body.animator.GetBoneTransform(bone) ?? w.body.animator.GetBoneTransform(bone == HumanBodyBones.LeftToes ? HumanBodyBones.LeftFoot : HumanBodyBones.RightFoot); if (!tb) continue;
+                        foreach (var th in Physics.RaycastAll(tb.position + Vector3.up * 0.4f, Vector3.down, 1.2f, ~0, QueryTriggerInteraction.Ignore).OrderBy(x => x.distance)) { if (th.collider.GetComponentInParent<KesarCitizen>()) continue; low = Mathf.Min(low, tb.position.y - th.point.y); break; }
+                    }
+                    if (low < float.MaxValue) { toeN++; toeSum += low; gr.toeLowM = Mathf.Min(gr.toeLowM, low); gr.toeHighM = Mathf.Max(gr.toeHighM, low); }
+                }
                 if (f % 50 == 25)
                 {
                     var right = Quaternion.Euler(0, w.yaw + 90f, 0) * Vector3.forward; var cam = p + right * 2.4f + Vector3.up * 0.55f; eyeCam.enabled = true; tour.HoldEye(cam, Quaternion.LookRotation(p + Vector3.up * 0.35f - cam), 40f);
                     yield return null; yield return null; string name = $"ground_{what}_{shot++}.png"; ScreenCapture.CaptureScreenshot(Path.Combine(dir, name)); gr.picture += name + " "; yield return null; tour.HoldEye(null); eyeCam.enabled = false;
                 }
             }
-            eyeCam.enabled = true; gr.meanErrorM = gr.frames > 0 ? err / gr.frames : -1f; gr.climbM = w.local.y - start; rep.ground.Add(gr); kp.Clear(); Time.captureDeltaTime = 0f;
-            Debug.Log($"[Kesar] grounding at a {what}: {gr.frames} frames, mean {gr.meanErrorM * 1000:0} mm, worst {gr.maxErrorM * 1000:0} mm, largest step a frame {gr.maxStepM * 1000:0} mm, {gr.metres:0.0} m walked");
+            eyeCam.enabled = true; gr.meanErrorM = gr.frames > 0 ? err / gr.frames : -1f; gr.toeMeanM = toeN > 0 ? toeSum / toeN : -1f; gr.climbM = w.local.y - start; rep.ground.Add(gr); kp.Clear(); Time.captureDeltaTime = 0f;
+            Debug.Log($"[Kesar] grounding at a {what}: {gr.frames} frames, mean {gr.meanErrorM * 1000:0} mm, worst {gr.maxErrorM * 1000:0} mm, largest step a frame {gr.maxStepM * 1000:0} mm, {gr.metres:0.0} m walked; lower toe over the surface {gr.toeLowM * 1000:0} to {gr.toeHighM * 1000:0} mm, mean {gr.toeMeanM * 1000:0} mm");
         }
 
         // ---- the clips (High): the bazaar walking, then gunfire in plain view
@@ -266,6 +289,25 @@ public static class KesarPeopleStage
         }
         File.WriteAllText(Path.Combine(dir, "street.json"), JsonUtility.ToJson(rep, true));
         Debug.Log($"[Kesar] street stage done: {rep.rows.Count} measurements, {rep.ground.Count} grounding runs, {rep.clips.Count} clips, {rep.errors} errors");
+    }
+
+    /// <summary>Places n walkers where the camera sees them, 6 to 60 m off, at least 3 m apart, each walking its own way (a fixed seed).</summary>
+    static void InFront(KesarPeople kp, KesarWalkGraph g, Camera cam, int n)
+    {
+        var planes = GeometryUtility.CalculateFrustumPlanes(cam); var eye = cam.transform.position; var cands = new List<(int link, float t, float side, Vector3 at)>();
+        for (int l = 0; l < g.links.Length; l++)
+        {
+            var ln = g.links[l]; if ((WorldStreamer.ToLocal(g.nodes[ln.a]) - eye).sqrMagnitude > 140f * 140f && (WorldStreamer.ToLocal(g.nodes[ln.b]) - eye).sqrMagnitude > 140f * 140f) continue;
+            for (float t = 1f; t < ln.length - 0.5f; t += 3f)
+            {
+                g.Band(l, t, out float lo, out float hi); if (hi < lo) continue; float side = (lo + hi) / 2f; var at = WorldStreamer.ToLocal(g.Point(l, t, side)); float d = Vector3.Distance(eye, at);
+                if (d < 6f || d > 60f || !GeometryUtility.TestPlanesAABB(planes, new Bounds(at + Vector3.up * 0.9f, new Vector3(0.6f, 1.8f, 0.6f)))) continue;
+                if (Physics.Linecast(eye, at + Vector3.up * 1.5f, ~0, QueryTriggerInteraction.Ignore)) continue;
+                cands.Add((l, t, side, at));
+            }
+        }
+        var rnd = new System.Random(90 + n); cands = cands.OrderBy(_ => rnd.Next()).ToList(); var taken = new List<Vector3>(); int i = 0;
+        foreach (var c in cands) { if (taken.Count >= n) break; if (taken.Any(x => (x - c.at).sqrMagnitude < 9f)) continue; taken.Add(c.at); kp.Place(i % 4, c.link, c.t, rnd.Next(2) == 0 ? 1 : -1, c.side, false); i++; }
     }
 
     static Vector3 Ground(Vector3 p)

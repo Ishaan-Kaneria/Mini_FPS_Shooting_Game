@@ -130,7 +130,10 @@ public sealed class KesarPeople : MonoBehaviour
         var eye = _eye.transform.position; var trueEye = WorldStreamer.ToTrue(eye);
         if (Time.time >= _nextNear) { _nextNear = Time.time + 1.5f; Nearby(trueEye); }
         if (_near.Count == 0) return;
-        for (int attempt = 0; attempt < 12; attempt++)
+        // up to 24 valid places, one chosen by weight: a place with a clear line to the player but outside the view (behind or beside them, in
+        // their own street) counts six times, so people come into the street the player is in rather than the ones behind the buildings
+        _cands.Clear(); float sum = 0f;
+        for (int attempt = 0; attempt < 24 && _cands.Count < 6; attempt++)
         {
             var (link, t) = _near[UnityEngine.Random.Range(0, _near.Count)];
             Graph.Band(link, t, out float lo, out float hi); if (hi < lo) continue;
@@ -142,9 +145,19 @@ public sealed class KesarPeople : MonoBehaviour
             if (!NavMesh.SamplePosition(new Vector3(local.x, gy, local.z), out _, 0.6f, NavMesh.AllAreas)) continue;
             var w = new Walker { owner = this, link = link, t = t, side = side, y = gy, local = new Vector3(local.x, gy, local.z), grounded = true };
             if (InView(w)) continue;   // PROTOTYPE-002: never appears in view
-            Make(w); return;
+            bool street = Clear(eye, w.local + Vector3.up * 1.5f, null); float wt = street ? 6f : 1f; sum += wt; _cands.Add((w, wt, street));
+        }
+        if (_cands.Count == 0) return;
+        float r = UnityEngine.Random.value * sum; var pick = _cands[_cands.Count - 1];
+        foreach (var c in _cands) { if ((r -= c.weight) <= 0f) { pick = c; break; } }
+        Make(pick.w);
+        if (pick.street && UnityEngine.Random.value < 0.7f)
+        {   // in the player's street: most set off towards the player, so they are seen walking past
+            var toward = eye - pick.w.local; toward.y = 0; int d = Vector3.Dot(Graph.Dir(pick.w.link), toward) >= 0f ? 1 : -1;
+            if (d != pick.w.dir) { pick.w.dir = d; pick.w.yaw = Quaternion.LookRotation(Graph.Dir(pick.w.link) * d).eulerAngles.y; pick.w.body.transform.rotation = Quaternion.Euler(0, pick.w.yaw, 0); }
         }
     }
+    readonly List<(Walker w, float weight, bool street)> _cands = new List<(Walker, float, bool)>();
 
     void Nearby(Vector3 trueEye)
     {
@@ -161,6 +174,9 @@ public sealed class KesarPeople : MonoBehaviour
         w.walkSpeed = w.Range(P.walk_m_s); w.fleeSpeed = w.Range(P.flee_m_s); w.speed = w.walkSpeed; w.keep = (w.Next() < 0.5f ? -1f : 1f) * w.Next() * 0.6f;
         w.dir = w.Next() < 0.5f ? 1 : -1; w.heard = NoiseSystem.Latest; w.nextGuard = Time.time + w.Next() * 0.5f;
         w.yaw = Quaternion.LookRotation(Graph.Dir(w.link) * w.dir).eulerAngles.y; w.body.transform.SetPositionAndRotation(w.local, Quaternion.Euler(0, w.yaw, 0)); w.body.gameObject.SetActive(true);
+        // never a wall for the player: a walker steps aside (Avoid), and its capsule is there only to take a shot's impact. Set on every
+        // placing, as switching a body off forgets it (the Kesar walk check found the player held up 0.3-0.6 m short in narrow places)
+        if (_playerCol) foreach (var col in w.body.GetComponentsInChildren<Collider>(true)) Physics.IgnoreCollision(_playerCol, col, true);
         // a stride of its own: never two in step
         w.body.animator.Rebind(); w.body.animator.Play(0, 0, w.Next()); w.body.animator.SetFloat(KesarCitizen.SpeedId, 1.4f);
         Walkers.Add(w); if (counted) { Spawned++; if (InView(w)) SpawnedInView++; OnSpawn?.Invoke(w); }

@@ -6,7 +6,14 @@ The keeper moves handled entries to the bottom with the outcome.
 
 ## Open
 
-None.
+- **2026-12-19, FP1.4 step 3 session, PROTOTYPE-002** (his words, this conversation): what "out of view" means when a
+  temporary person appears. The player cannot see the spot: (1) behind an arrival cover - on arrival or a reload the
+  streets are filled, ahead of the player too; (2) behind buildings - walls or corners block the line of sight, people
+  walk round them into view; (3) from doorways - people step out of building doors, never one the player looks at from
+  up close (built: 30 m); (4) at the haze edge - at the far end of a long street, inside the haze, fading in as they
+  come closer, never popping in near. Recycling stays strictly out of view (unchanged: recycle_out_of_view). Also: the
+  1 m clearance from entrances does not apply while someone steps out of a door. Built in `KesarPeople` (FP1.4 step 3);
+  asks the keeper to record this meaning in PROTOTYPE-002 (its text or a parameter), as Ishaan's decision.
 
 ## Handled
 

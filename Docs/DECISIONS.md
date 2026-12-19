@@ -75,3 +75,5 @@ One line each, newest last. Detail lives in the doc named.
 - 2026-12-18 **NPC-007 proposed** (his): passers-by keep a short, unsaved memory of what a person did (default 5 minutes) and act on it, for GTA-style street life; NPC-006 stays unchanged. Not part of FP1.4.
 - 2026-12-18 **NPC-007 answers** (his): memory 5 minutes; spreads to passers-by within 10 m (once, no chain); only what is seen, not heard. Still proposed.
 - 2026-12-18 **PROTOTYPE-002 policy** (his): temporary civilians are recycled only out of view, and new ones appear only out of view (replacement_policy = recycle_out_of_view).
+- 2026-12-19 **Kesar people appear "out of view"** (his): behind an arrival cover (fill on arrival or reload, ahead too), round corners, out of doorways (not looked at from close), and out of the far haze; recycling strictly out of view. PROTOTYPE-002 wording requested in REQUESTS.md.
+- 2026-12-19 **Medium: people's two cheapest versions cast no shadow** (his): WorldSettings people.shadow_levels [4, 2, 4]; Medium bazaar with 16 people in view measured 596,580 -> 576,178 triangles (budget 600k), for margin. No budget raised.

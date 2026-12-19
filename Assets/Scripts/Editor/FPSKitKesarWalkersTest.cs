@@ -81,7 +81,7 @@ namespace FPSKit.EditorTools
 
         sealed class Watch
         {
-            public int frames, walkerFrames, offBand, offPave, onRoadNotZebra, nearDoor, inWall, groundFrames, overFull, beyondHaze, closePairs, pairFrames, inStep, lanes, zebraFrames;
+            public int stepping; public int frames, walkerFrames, offBand, offPave, onRoadNotZebra, nearDoor, inWall, groundFrames, overFull, beyondHaze, closePairs, pairFrames, inStep, lanes, zebraFrames;
             public float errSum, errMax, stepMax, doorMin = 99f; public int maxCount, minCountAfterFill = 999, pauses, turns, spawnSeen, recycleSeen;
             public readonly HashSet<string> tiles = new HashSet<string>();
         }
@@ -128,7 +128,7 @@ namespace FPSKit.EditorTools
                 foreach (var h in new[] { 1.6f, 0.9f, 0.3f }) { var to = w.local + Vector3.up * h; var d = to - e; int n = Physics.RaycastNonAlloc(e, d.normalized, hits, d.magnitude, ~0, QueryTriggerInteraction.Ignore); bool clear = true; for (int i = 0; i < n; i++) { var c = hits[i].collider; if (c.GetComponentInParent<KesarCitizen>() || c.GetComponentInParent<PlayerMotor>()) continue; clear = false; break; } if (clear) return true; }
                 return false;
             }
-            var watch = new Watch(); kp.OnSpawn += w => { if (Seen(w)) watch.spawnSeen++; }; kp.OnRecycle += w => { if (w.distance <= kp.Cutoff && Seen(w)) watch.recycleSeen++; };
+            var watch = new Watch(); kp.OnSpawn += w => { if (Seen(w) && !kp.AllowedInView(w)) watch.spawnSeen++; }; kp.OnRecycle += w => { if (w.distance <= kp.Cutoff && Seen(w)) watch.recycleSeen++; };
             var last = new Dictionary<KesarPeople.Walker, (int link, int dir, float y, float pause)>();
             void Observe()
             {
@@ -136,12 +136,12 @@ namespace FPSKit.EditorTools
                 foreach (var w in kp.Walkers)
                 {
                     st.walkerFrames++; var t = WorldStreamer.ToTrue(w.local); var l = g.links[w.link];
-                    g.Band(w.link, w.t, out float lo, out float hi); if (w.side < lo - 0.15f || w.side > hi + 0.15f) st.offBand++;
+                    if (w.entering) st.stepping++; else { g.Band(w.link, w.t, out float lo, out float hi); if (w.side < lo - 0.15f || w.side > hi + 0.15f) st.offBand++; }
                     bool pave = In(_paveGrid, t), road = In(_roadGrid, t) && !pave;
-                    if (l.kind == KesarWalkGraph.Footway && !pave) st.offPave++;
-                    if (l.kind == KesarWalkGraph.Footway && road) st.onRoadNotZebra++;
+                    if (l.kind == KesarWalkGraph.Footway && !pave && !w.entering) st.offPave++;
+                    if (l.kind == KesarWalkGraph.Footway && road && !w.entering) st.onRoadNotZebra++;
                     if (l.kind == KesarWalkGraph.Lane) st.lanes++; if (l.kind == KesarWalkGraph.Zebra) st.zebraFrames++;
-                    foreach (var d in g.doors) { float dx = d.x - t.x, dz = d.z - t.z; float dd = dx * dx + dz * dz; if (dd < 9f) { float r = Mathf.Sqrt(dd); st.doorMin = Mathf.Min(st.doorMin, r); if (r < g.doorClearM - 0.05f) st.nearDoor++; } }
+                    if (!w.entering) foreach (var d in g.doors) { float dx = d.x - t.x, dz = d.z - t.z; float dd = dx * dx + dz * dz; if (dd < 9f) { float r = Mathf.Sqrt(dd); st.doorMin = Mathf.Min(st.doorMin, r); if (r < g.doorClearM - 0.05f) st.nearDoor++; } }
                     int no = Physics.OverlapCapsuleNonAlloc(w.local + Vector3.up * 0.45f, w.local + Vector3.up * 1.6f, 0.2f, over, ~0, QueryTriggerInteraction.Ignore); for (int i = 0; i < no; i++) if (!over[i].GetComponentInParent<KesarCitizen>() && !over[i].GetComponentInParent<PlayerMotor>()) { st.inWall++; break; }
                     if (Physics.Raycast(w.local + Vector3.up * 0.5f, Vector3.down, out var gh, 1.5f, ~0, QueryTriggerInteraction.Ignore) && !gh.collider.GetComponentInParent<KesarCitizen>()) { float err = Mathf.Abs(w.local.y - gh.point.y); st.groundFrames++; st.errSum += err; st.errMax = Mathf.Max(st.errMax, err); }
                     if (w.body.Shown == 0) full++; if (w.body.Shown >= 0 && w.distance > cutoff + 0.5f) st.beyondHaze++;
@@ -188,7 +188,7 @@ namespace FPSKit.EditorTools
                 int walked = (int)(WorldStreamer.ToTrue(m.transform.position) - t0).magnitude;
                 Check($"KP-03{"LMH"[tier]}", $"{name}: {p.count[tier]} walkers at once, kept up while the player walks", watch.maxCount == p.count[tier] && watch.minCountAfterFill >= p.count[tier] - 3, $"{watch.minCountAfterFill}-{watch.maxCount} over {watch.frames} frames; spawned {kp.Spawned - s0}, recycled {kp.Recycled - r0}; the player ended {walked} m from the start");
                 Check($"KP-04{"LMH"[tier]}", $"{name}: at most {p.full[tier]} in full detail, and walkers removed {p.gone_before_haze_m} m inside the haze ({haze - p.gone_before_haze_m} m, under the {haze} m haze edge)", watch.overFull == 0 && kp.FullShownMax <= p.full[tier] && watch.beyondHaze == 0 && kp.Cutoff < haze, $"most in full detail {kp.FullShownMax}; frames over {watch.overFull}; shown beyond the cut-off {watch.beyondHaze}; cut-off {kp.Cutoff:0} m");
-                Check($"KP-05{"LMH"[tier]}", $"{name}: new walkers appear and old ones go only out of view (PROTOTYPE-002 recycle_out_of_view)", kp.SpawnedInView == siv && kp.RecycledInView == riv && watch.spawnSeen == 0 && watch.recycleSeen == 0 && kp.Spawned - s0 > 0, $"spawned {kp.Spawned - s0}, in view {kp.SpawnedInView - siv} (by this check's own eye {watch.spawnSeen}); recycled {kp.Recycled - r0}, in view {kp.RecycledInView - riv} ({watch.recycleSeen})");
+                Check($"KP-05{"LMH"[tier]}", $"{name}: new walkers appear only where the player cannot see them (behind the arrival cover, round corners, out of doors not looked at from close, out of the far haze), and go only out of view (PROTOTYPE-002 recycle_out_of_view)", kp.SpawnedInView == siv && kp.RecycledInView == riv && watch.spawnSeen == 0 && watch.recycleSeen == 0 && kp.Spawned - s0 > 0, $"spawned {kp.Spawned - s0} (so far: covered fills {kp.Fills} placing {kp.Filled}, round corners {kp.FromCorner}, out of doors {kp.FromDoor}, out of the haze {kp.FromHaze}; stepping out of doors {watch.stepping} walker-frames), in view {kp.SpawnedInView - siv} (by this check's own eye {watch.spawnSeen}); recycled {kp.Recycled - r0}, in view {kp.RecycledInView - riv} ({watch.recycleSeen})");
                 Check($"KP-06{"LMH"[tier]}", $"{name}: on the pavement, over the road only on zebra crossings, {g.doorClearM} m from every entrance, never in a wall, never off the navmesh", watch.offBand == 0 && watch.offPave == 0 && watch.onRoadNotZebra == 0 && watch.nearDoor == 0 && watch.inWall == 0 && kp.OffNavmesh == off0,
                       $"{watch.walkerFrames} walker-frames: outside the band {watch.offBand}, footway frames off the pavement {watch.offPave}, on a road away from a zebra {watch.onRoadNotZebra}; on zebras {watch.zebraFrames}, on lanes without a pavement {watch.lanes}; nearest to a door {watch.doorMin:0.00} m ({watch.nearDoor} too near); in a wall {watch.inWall}; off the navmesh {kp.OffNavmesh - off0}");
                 float mean = watch.groundFrames > 0 ? watch.errSum / watch.groundFrames : 99f;

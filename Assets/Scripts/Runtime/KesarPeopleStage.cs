@@ -182,6 +182,10 @@ public static class KesarPeopleStage
             float t0 = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - t0 < 90f && WorldStreamer.Instance.Holding) yield return null; for (int f = 0; f < 30; f++) yield return null;
         }
 
+        // ---- walking into the bazaar from a side lane: does it look lived-in within ~10 s, with no covered fill to help (the street is
+        // emptied first, then only the continuous ways of coming run: round corners, out of doors, out of the haze)
+        if (spots.Count > 0) yield return Arrive(tour, dir, rep, kp, g, spots[0].at, spots[0].yaw, tier == 1);
+
         var counts = tier == 2 ? new[] { 0, 4, 8, 16, 24 } : new[] { 0, 4, 8, 16 };
         foreach (var (place, at, yaw) in spots)
         {
@@ -289,6 +293,55 @@ public static class KesarPeopleStage
         }
         File.WriteAllText(Path.Combine(dir, "street.json"), JsonUtility.ToJson(rep, true));
         Debug.Log($"[Kesar] street stage done: {rep.rows.Count} measurements, {rep.ground.Count} grounding runs, {rep.clips.Count} clips, {rep.errors} errors");
+    }
+
+    static IEnumerator Arrive(KesarTour tour, string dir, StreetReport rep, KesarPeople kp, KesarWalkGraph g, Vector3 bazaarTrue, float bazaarYaw, bool clip)
+    {
+        var motor = tour.player.GetComponent<PlayerMotor>(); var eyeCam = tour.player.eye; var fwd = Quaternion.Euler(0, bazaarYaw, 0) * Vector3.forward;
+        motor.Teleport(WorldStreamer.ToLocal(bazaarTrue) + Vector3.up * 0.05f, bazaarYaw); WorldStreamer.Instance.HoldHere();
+        float w0 = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - w0 < 90f && WorldStreamer.Instance.Holding) yield return null; for (int f = 0; f < 20; f++) yield return null;
+        // the side lane: a route leaving the bazaar street sideways at a junction within 40 m, its far part out of sight of the bazaar
+        int bestLink = -1, bestNode = -1; float bestD = float.MaxValue; var eye0 = eyeCam.transform.position;
+        for (int i = 0; i < g.links.Length; i++)
+        {
+            var l = g.links[i]; if (l.kind == KesarWalkGraph.Zebra || l.length < 14f) continue; var d = g.Dir(i); if (Mathf.Abs(Vector3.Dot(d, fwd)) > 0.4f) continue;
+            foreach (var (n, other) in new[] { (l.a, l.b), (l.b, l.a) })
+            {
+                float dn = (g.nodes[n] - bazaarTrue).magnitude; if (dn > 40f || dn >= bestD) continue;
+                var away = (g.nodes[other] - g.nodes[n]).normalized; var start = WorldStreamer.ToLocal(g.nodes[n] + away * 12f) + Vector3.up * 1.6f;
+                if (!Physics.Linecast(eye0, start, ~0, QueryTriggerInteraction.Ignore)) continue;   // must be out of the bazaar's sight
+                bestD = dn; bestLink = i; bestNode = n;
+            }
+        }
+        if (bestLink < 0) { rep.notes.Add("arrival: no side lane found next to the bazaar"); yield break; }
+        var ln = g.links[bestLink]; var junction = g.nodes[bestNode]; var awayDir = (g.nodes[bestNode == ln.a ? ln.b : ln.a] - junction).normalized; var startTrue = junction + awayDir * 12f;
+        var inTrue = junction + fwd * 14f;
+        kp.Clear(); KesarPeople.CountOverride = -1; int fills0 = kp.Fills;
+        motor.Teleport(WorldStreamer.ToLocal(startTrue) + Vector3.up * 0.05f, Quaternion.LookRotation(-awayDir).eulerAngles.y); WorldStreamer.Instance.HoldHere();
+        w0 = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - w0 < 90f && (WorldStreamer.Instance.Holding || kp.Fills == fills0)) yield return null; yield return null; yield return null;
+        kp.Clear();   // the arrival fill is not what is being tested: the street starts empty
+        Time.captureDeltaTime = 1f / 24f; eyeCam.enabled = false; for (int f = 0; f < 20 * 24; f++) yield return null;   // 20 s standing in the lane while people come
+        string folder = Path.Combine(dir, "clips", "bazaar_arrive"); if (clip) Directory.CreateDirectory(folder);
+        var path = new[] { startTrue, junction, inTrue }; int leg = 0, frame = 0, shot = 0; var pos = startTrue; float entered = -1f, t = 0f; var seen = new List<string>();
+        while (t < 30f)
+        {
+            if (leg < path.Length - 1) { var to = path[leg + 1]; pos = Vector3.MoveTowards(pos, to, 1.4f / 24f); if ((pos - to).sqrMagnitude < 0.01f) { leg++; if (leg == 1) entered = t; } }
+            var look = leg < path.Length - 1 ? path[leg + 1] - pos : fwd; look.y = 0; if (look.sqrMagnitude < 1e-4f) look = fwd;
+            var local = Ground(WorldStreamer.ToLocal(pos)); motor.Teleport(local + Vector3.up * 0.02f, Quaternion.LookRotation(look).eulerAngles.y);
+            bool record = clip && frame % 2 == 0; bool count = entered >= 0f && (Mathf.Abs(t - entered - 5f) < 0.02f || Mathf.Abs(t - entered - 10f) < 0.02f || Mathf.Abs(t - entered - 15f) < 0.02f);
+            eyeCam.enabled = record || count; yield return null; frame++; t += 1f / 24f;
+            if (record) ScreenCapture.CaptureScreenshot(Path.Combine(folder, $"{shot++:000}.png"));
+            if (count)
+            {
+                int inView = 0, near = 0; foreach (var w in kp.Walkers) if (kp.InView(w)) { inView++; if (w.distance < 40f) near++; }
+                seen.Add($"{t - entered:0} s in: {inView} in view ({near} within 40 m) of {kp.Walkers.Count}");
+                if (Mathf.Abs(t - entered - 10f) < 0.05f) { yield return null; ScreenCapture.CaptureScreenshot(Path.Combine(dir, "bazaar_arrive_10s.png")); yield return null; }
+            }
+        }
+        eyeCam.enabled = true; Time.captureDeltaTime = 0f; if (clip) rep.clips.Add("bazaar_arrive");
+        rep.notes.Add($"arrival from a side lane ({ln.length:0} m lane, junction {bestD:0} m from the bazaar spot; the street emptied, 20 s of coming people while standing in the lane): {string.Join("; ", seen)}; so far round corners {kp.FromCorner}, out of doors {kp.FromDoor}, out of the haze {kp.FromHaze}");
+        Debug.Log("[Kesar] " + rep.notes[rep.notes.Count - 1]);
+        KesarPeople.CountOverride = 0; kp.Clear();
     }
 
     /// <summary>Places n walkers where the camera sees them, 6 to 60 m off, at least 3 m apart, each walking its own way (a fixed seed).</summary>

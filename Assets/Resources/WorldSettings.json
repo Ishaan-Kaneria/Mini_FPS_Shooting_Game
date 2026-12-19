@@ -59,7 +59,7 @@
     "fear_view_deg": 200,
     "flee_s": [8, 16],
     "calm_s": 6,
-    "shadow_levels": [4, 4, 4],
+    "shadow_levels": [4, 2, 4],
     "status": "counts and full detail approved; distances, colours and walking provisional"
   },
   "kesar_new": {

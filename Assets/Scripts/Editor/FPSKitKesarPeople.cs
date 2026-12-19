@@ -350,8 +350,12 @@ namespace FPSKit.EditorTools
                         }
                     }
                 }
-                // the trimmed copies, then the hole check on each in every pose
-                var trimmed = new Mesh[3];
+                // the trimmed copies, then the hole check on each in every pose. A removed place the check finds open (an arm hanging against the
+                // body can stand between, which the clothes-only test above does not see) is put back and the copies made again, until none is
+                // open; the last round's count is reported and must be 0
+                var trimmed = new Mesh[3]; var holes = new int[3]; var worst = new string[3]; var restored = new int[3]; int round = 0;
+                while (true)
+                {
                 for (int i = 0; i < 3; i++)
                 {
                     var src = source[i]; var copy = Object.Instantiate(src); copy.name = src.name + "_Trimmed"; var tri = src.GetTriangles(skinSub[i]); var keep = new List<int>(tri.Length);
@@ -360,7 +364,7 @@ namespace FPSKit.EditorTools
                     if (old) { EditorUtility.CopySerialized(copy, old); Object.DestroyImmediate(copy); trimmed[i] = old; } else { AssetDatabase.CreateAsset(copy, path); trimmed[i] = copy; }
                     levels[i].sharedMesh = trimmed[i];
                 }
-                var holes = new int[3]; var worst = new string[3];
+                var open = new[] { new HashSet<int>(), new HashSet<int>(), new HashSet<int>() }; holes = new int[3]; worst = new string[3];
                 foreach (var (name, clip, t) in poses)
                 {
                     Pose(an, clip, t);
@@ -373,16 +377,20 @@ namespace FPSKit.EditorTools
                         {
                             if (!hidden[i][k]) continue; Vector3 a = v[tri[3 * k]], bb = v[tri[3 * k + 1]], c = v[tri[3 * k + 2]], mid = (a + bb + c) / 3f, n = Vector3.Cross(bb - a, c - a); if (n.sqrMagnitude < 1e-12f) continue; n.Normalize();
                             // from outside in: the first thing met must be a surface facing out, at most 6 cm inside where the skin was
-                            if (!mc.Raycast(new Ray(mid + n * 0.3f, -n), out var h, 0.36f) || Vector3.Dot(h.normal, n) < 0f) here++;
+                            if (!mc.Raycast(new Ray(mid + n * 0.3f, -n), out var h, 0.36f) || Vector3.Dot(h.normal, n) < 0f) { here++; open[i].Add(k); }
                         }
                         if (here > holes[i]) { holes[i] = here; worst[i] = $"{name} at {t:0.00} s"; }
                     }
                 }
+                if (open.All(x => x.Count == 0) || round == 6) break;
+                for (int i = 0; i < 3; i++) foreach (var k in open[i]) { hidden[i][k] = false; restored[i]++; }
+                round++;
+                }
                 for (int i = 0; i < 3; i++)
                 {
                     int removed = hidden[i].Count(x => x), all = hidden[i].Length; float share = removed == 0 ? 0 : holes[i] / (float)removed;
-                    log.AppendLine($"{b}: level {i + 1} skin {all} triangles, {removed} always under the clothes removed ({Tris(source[i])} -> {Tris(trimmed[i])} triangles); places seen into from outside, worst pose: {holes[i]}{(holes[i] > 0 ? $" ({worst[i]})" : "")}");
-                    if (share > 0.01f) { log.AppendLine($"FAIL {b}: level {i + 1} has {holes[i]} of {removed} removed places open to the outside ({worst[i]})"); ok = false; }
+                    log.AppendLine($"{b}: level {i + 1} skin {all} triangles, {removed} always under the clothes removed ({Tris(source[i])} -> {Tris(trimmed[i])} triangles); {restored[i]} put back after the hole check ({round} rounds); places seen into from outside, worst pose: {holes[i]}{(holes[i] > 0 ? $" ({worst[i]})" : "")}");
+                    if (holes[i] > 0) { log.AppendLine($"FAIL {b}: level {i + 1} has {holes[i]} of {removed} removed places open to the outside ({worst[i]})"); ok = false; }
                     // no CPU copy in the game (ASSET_OPTIMIZATION.md), as the model's own meshes
                     var so = new SerializedObject(trimmed[i]); so.FindProperty("m_IsReadable").boolValue = false; so.ApplyModifiedPropertiesWithoutUndo(); EditorUtility.SetDirty(trimmed[i]);
                 }

@@ -117,7 +117,7 @@ SkinnedMeshRenderer:
   m_Quality: 2
   m_UpdateWhenOffscreen: 0
   m_SkinnedMotionVectors: 0
-  m_Mesh: {fileID: -4358123426604754574, guid: a397b2eb55334f70a2f0ae7eca6c3fe6, type: 3}
+  m_Mesh: {fileID: 4300000, guid: eea82534613402090a0340cc38635459, type: 2}
   m_Bones:
   - {fileID: 2525686000431785981}
   - {fileID: 8060609472289905124}
@@ -1126,7 +1126,7 @@ SkinnedMeshRenderer:
   m_Quality: 2
   m_UpdateWhenOffscreen: 0
   m_SkinnedMotionVectors: 0
-  m_Mesh: {fileID: -611180064051388107, guid: a397b2eb55334f70a2f0ae7eca6c3fe6, type: 3}
+  m_Mesh: {fileID: 4300000, guid: 817b9fed1e8247c94b4bfcc3d0421768, type: 2}
   m_Bones:
   - {fileID: 2525686000431785981}
   - {fileID: 8060609472289905124}
@@ -1615,15 +1615,15 @@ MonoBehaviour:
     draws: 8
   - renderers:
     - {fileID: 1256760404608606384}
-    triangles: 7225
+    triangles: 6397
     draws: 3
   - renderers:
     - {fileID: 8672013868156775547}
-    triangles: 2635
+    triangles: 2492
     draws: 3
   - renderers:
     - {fileID: 2355158996428342472}
-    triangles: 737
+    triangles: 716
     draws: 3
   faces:
   - {fileID: 220130767921086154}
@@ -1665,6 +1665,9 @@ MonoBehaviour:
   - RightShin
   - RightShin
   height: 1.6811421
+  walkClipSpeed: 1.9766954
+  runClipSpeed: 4.343705
+  soleLift: 0.021771453
 --- !u!136 &5468497605138973349
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -4768,7 +4771,7 @@ SkinnedMeshRenderer:
   m_Quality: 1
   m_UpdateWhenOffscreen: 0
   m_SkinnedMotionVectors: 0
-  m_Mesh: {fileID: 6138495269795921120, guid: a397b2eb55334f70a2f0ae7eca6c3fe6, type: 3}
+  m_Mesh: {fileID: 4300000, guid: 64a0db14de5114952bc9bd87fcec4019, type: 2}
   m_Bones:
   - {fileID: 2525686000431785981}
   - {fileID: 8060609472289905124}

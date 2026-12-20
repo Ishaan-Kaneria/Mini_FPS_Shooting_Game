@@ -196,14 +196,19 @@ namespace FPSKit.EditorTools
             tree.AddChild(idle, 0f); tree.AddChild(walk, 1.4f); tree.AddChild(run, 4.8f); tree.AddChild(run, 6.0f);
             var kids = tree.children; kids[3].timeScale = 1.25f; tree.children = kids;
             sm.defaultState = loco;
+            // Foot IK on: the clips are retargeted from another skeleton, and without it the MPFB bodies' soles drift 7 cm up and down over a
+            // step (FP1.4 step 3: -65 to +4 mm from the root); with it each foot goes where the clip put it, planted at the root
+            loco.iKOnFeet = true;
             if (cower)
             {
-                var st = sm.AddState("Cower"); st.motion = cower;
+                var st = sm.AddState("Cower"); st.motion = cower; st.iKOnFeet = true;
                 var into = loco.AddTransition(st); into.hasExitTime = false; into.duration = 0.25f; into.AddCondition(AnimatorConditionMode.Greater, 0.5f, "Fear"); into.AddCondition(AnimatorConditionMode.Less, 0.1f, "Speed");
                 var back = st.AddTransition(loco); back.hasExitTime = false; back.duration = 0.25f; back.AddCondition(AnimatorConditionMode.Greater, 0.1f, "Speed");
                 var calm = st.AddTransition(loco); calm.hasExitTime = false; calm.duration = 0.4f; calm.AddCondition(AnimatorConditionMode.Less, 0.5f, "Fear");
             }
             log.AppendLine($"animator: idle {idle.name}, walk {walk.name}, run {run.name}, flee {run.name} x1.25, cower {(cower ? cower.name : "none")}");
+            // the feet go onto the real surface near the player (KesarCitizen.OnAnimatorIK): the base layer runs the IK pass
+            var layers = c.layers; layers[0].iKPass = true; c.layers = layers;
             EditorUtility.SetDirty(c); return c;
         }
 
@@ -237,6 +242,19 @@ namespace FPSKit.EditorTools
                 cit0.walkClipSpeed = PlantedSpeed(an, walkClip); cit0.runClipSpeed = PlantedSpeed(an, runClip); an.Rebind();
                 log.AppendLine($"{b}: the walk clip covers {cit0.walkClipSpeed:0.00} m/s on the ground, the run {cit0.runClipSpeed:0.00} m/s");
                 if (cit0.walkClipSpeed < 0.6f || cit0.walkClipSpeed > 2.5f || cit0.runClipSpeed < 2.5f || cit0.runClipSpeed > 8f) { log.AppendLine($"FAIL {b}: the clip speeds are not a walk and a run"); Object.DestroyImmediate(go); return null; }
+                // the sole: the lowest point of the shoes over the walk, from the root (the clips hold the planted foot a little under it);
+                // the body stands that much higher so the planted sole meets the ground (step 3: the feet sank 1-3 cm)
+                var shoes = lv[0].FirstOrDefault(r => r.name == "Shoes_LOD0"); if (!shoes) { log.AppendLine($"FAIL {b}: no Shoes_LOD0 to measure the sole"); Object.DestroyImmediate(go); return null; }
+                float lowest = float.MaxValue; var lows = new List<float>();
+                for (int i = 0; i < 16; i++)
+                {
+                    Pose(an, walkClip, walkClip.length * i / 16f); var m = Baked(shoes); float low = float.MaxValue; foreach (var v in m.vertices) low = Mathf.Min(low, v.y - go.transform.position.y); Object.DestroyImmediate(m);
+                    lows.Add(low); lowest = Mathf.Min(lowest, low);
+                }
+                cit0.soleLift = -lows.Average(); an.Rebind();   // far away (no foot IK) the soles go as much up as down; near, the IK plants them
+                log.AppendLine($"{b}: the planted sole is {lowest * 1000:0} mm from the root over the walk (frames {string.Join(" ", lows.Select(x => (x * 1000).ToString("0")))} mm): the body stands {cit0.soleLift * 1000:0} mm up (the step's average)");
+                if (lows.Max() - lows.Min() > 0.02f) log.AppendLine($"{b}: the clip's lower sole moves {(lows.Max() - lows.Min()) * 1000:0} mm over a step even on its own foot goals: the walkers' foot IK moves the body to plant it");
+                if (Mathf.Abs(cit0.soleLift) > 0.08f) { log.AppendLine($"FAIL {b}: a sole lift of {cit0.soleLift:0.000} m is not a small correction"); Object.DestroyImmediate(go); return null; }
             }
             for (int l = 0; l < 4; l++)
             {
@@ -274,7 +292,7 @@ namespace FPSKit.EditorTools
             var graph = UnityEngine.Playables.PlayableGraph.Create("kesar pose"); graph.SetTimeUpdateMode(UnityEngine.Playables.DirectorUpdateMode.Manual);
             try
             {
-                var cp = UnityEngine.Animations.AnimationClipPlayable.Create(graph, clip); cp.SetApplyFootIK(false); var o = UnityEngine.Animations.AnimationPlayableOutput.Create(graph, "pose", an); o.SetSourcePlayable(cp);
+                var cp = UnityEngine.Animations.AnimationClipPlayable.Create(graph, clip); cp.SetApplyFootIK(true);   // as the game plays it (the states' Foot IK) var o = UnityEngine.Animations.AnimationPlayableOutput.Create(graph, "pose", an); o.SetSourcePlayable(cp);
                 cp.SetTime(t); graph.Evaluate();
             }
             finally { graph.Destroy(); an.cullingMode = cull; }

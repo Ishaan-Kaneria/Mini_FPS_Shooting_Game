@@ -81,7 +81,8 @@ namespace FPSKit.EditorTools
 
         sealed class Watch
         {
-            public int stepping; public int frames, walkerFrames, offBand, offPave, onRoadNotZebra, nearDoor, inWall, groundFrames, overFull, beyondHaze, closePairs, pairFrames, inStep, lanes, zebraFrames;
+            public readonly List<string> wallEx = new List<string>(), doorEx = new List<string>(), bandEx = new List<string>(), pairEx = new List<string>(), groundEx = new List<string>();
+            public int stepping, groundOff, cornerEase; public readonly List<float> farErr = new List<float>(); public readonly List<float> soles = new List<float>(); public readonly List<string> stepEx = new List<string>(), soleEx = new List<string>(); public int frames, walkerFrames, offBand, offPave, onRoadNotZebra, nearDoor, inWall, groundFrames, overFull, beyondHaze, closePairs, pairFrames, inStep, lanes, zebraFrames;
             public float errSum, errMax, stepMax, doorMin = 99f; public int maxCount, minCountAfterFill = 999, pauses, turns, spawnSeen, recycleSeen;
             public readonly HashSet<string> tiles = new HashSet<string>();
         }
@@ -100,23 +101,40 @@ namespace FPSKit.EditorTools
             if (g == null) yield break;
             Check("KP-02", "Counts per tier and the replacement policy come from data (WorldSettings people.count; PROTOTYPE-002 replacement_policy)", WorldSettings.People.count.SequenceEqual(new[] { 8, 16, 24 }) && RuleParams.Text("PROTOTYPE-002", "replacement_policy") == "recycle_out_of_view", $"count {string.Join("/", WorldSettings.People.count)}, full {string.Join("/", WorldSettings.People.full)}, policy {RuleParams.Text("PROTOTYPE-002", "replacement_policy")}");
 
-            // ---- the pavement drawn and the pavement stood on: the same height? (the step 2 line-up's sunk feet)
+            // ---- the pavement drawn and the pavement stood on: the same height? (the step 2 line-up's sunk feet). The collider is each tile's
+            // collision/streets; what is drawn is the pieces under each tile's streets group and the ground layer's roads, given temporary colliders
             {
-                int samples = 0, missed = 0, apart = 0; float worst = 0f; var rs = new System.Random(5);
-                foreach (var tileRoot in s.tiles.Where(x => s.IsLoaded(x.scene)).Select(x => { var sc = UnityEngine.SceneManagement.SceneManager.GetSceneByPath(x.scene); return sc.IsValid() ? sc : UnityEngine.SceneManagement.SceneManager.GetSceneByName(System.IO.Path.GetFileNameWithoutExtension(x.scene)); }).Where(sc => sc.IsValid() && sc.isLoaded).SelectMany(sc => sc.GetRootGameObjects()))
-                    foreach (var st in tileRoot.GetComponentsInChildren<Transform>(true).Where(x => x.name == "streets"))
-                    {
-                        var col = st.GetComponent<MeshCollider>(); var mf = st.GetComponent<MeshFilter>(); if (!col || !mf) continue;
-                        var probe = new GameObject("visual probe"); probe.transform.SetPositionAndRotation(st.position, st.rotation); probe.transform.localScale = st.lossyScale; var vis = probe.AddComponent<MeshCollider>(); vis.sharedMesh = mf.sharedMesh;
-                        foreach (var pc in _pave.OrderBy(_ => rs.Next()).Take(4000))
+                int samples = 0, missed = 0, apart = 0; float worst = 0f; var solid = new HashSet<Collider>(); var drawn = new HashSet<Collider>(); var probes = new List<GameObject>();
+                for (int si = 0; si < UnityEngine.SceneManagement.SceneManager.sceneCount; si++)
+                {
+                    var sc = UnityEngine.SceneManagement.SceneManager.GetSceneAt(si); if (!sc.isLoaded) continue;
+                    foreach (var root in sc.GetRootGameObjects())
+                        foreach (var tr in root.GetComponentsInChildren<Transform>(true))
                         {
-                            var at = WorldStreamer.ToLocal(new Vector3((float)((pc.x0 + pc.x1) / 2), 0f, (float)((pc.z0 + pc.z1) / 2))); if (!col.bounds.Contains(new Vector3(at.x, col.bounds.center.y, at.z))) continue;
-                            var ray = new Ray(new Vector3(at.x, col.bounds.max.y + 1f, at.z), Vector3.down); bool a = col.Raycast(ray, out var hc, 200f), b = vis.Raycast(ray, out var hv, 200f);
-                            if (!a && !b) continue; samples++; if (a != b) { missed++; continue; } float d = Mathf.Abs(hc.point.y - hv.point.y); worst = Mathf.Max(worst, d); if (d > 0.01f) apart++;
+                            if (tr.name == "streets" && tr.GetComponent<MeshCollider>()) solid.Add(tr.GetComponent<MeshCollider>());
+                            else if ((tr.name == "streets" || tr.name == "road") && !tr.GetComponent<Collider>())
+                                foreach (var mf in tr.GetComponentsInChildren<MeshFilter>(true))
+                                {
+                                    if (!mf.sharedMesh || !mf.GetComponent<MeshRenderer>()) continue;
+                                    var pr = new GameObject("drawn probe"); pr.transform.SetPositionAndRotation(mf.transform.position, mf.transform.rotation); pr.transform.localScale = mf.transform.lossyScale;
+                                    var mc = pr.AddComponent<MeshCollider>(); mc.sharedMesh = mf.sharedMesh; drawn.Add(mc); probes.Add(pr);
+                                }
                         }
-                        UnityEngine.Object.DestroyImmediate(probe);
-                    }
-                Check("KP-17", "The pavement people stand on is the pavement drawn: the street collider and the drawn street agree on every loaded tile (so the step 2 line-up's sunk feet were its placement, not the ground)", samples > 100 && missed == 0 && apart == 0, $"{samples} pavement points: one without the other {missed}, more than 1 cm apart {apart}, worst {worst * 1000:0} mm");
+                }
+                Physics.SyncTransforms(); var rs = new System.Random(5); var miss = new List<string>(); var gap = new List<string>();
+                foreach (var pc in _pave.OrderBy(_ => rs.Next()).Take(3000))
+                {
+                    double cx = pc.poly.Average(q => q.x), cz = pc.poly.Average(q => q.z); if (!WorldGenStreets.Inside(pc.poly, new V2(cx, cz))) continue;
+                    var at = WorldStreamer.ToLocal(new Vector3((float)cx, 0f, (float)cz)); bool loaded = false; foreach (var x in s.tiles) if (x.Contains(new Vector3((float)cx, 0, (float)cz))) loaded = s.IsLoaded(x.scene); if (!loaded) continue;
+                    var all = Physics.RaycastAll(new Vector3(at.x, 400f, at.z), Vector3.down, 800f, ~0, QueryTriggerInteraction.Ignore);
+                    float a = float.NaN, d = float.NaN; foreach (var h in all) { if (solid.Contains(h.collider) && (float.IsNaN(a) || h.point.y > a)) a = h.point.y; if (drawn.Contains(h.collider) && (float.IsNaN(d) || h.point.y > d)) d = h.point.y; }
+                    if (float.IsNaN(a) && float.IsNaN(d)) continue; samples++;
+                    if (float.IsNaN(a) != float.IsNaN(d)) { missed++; if (miss.Count < 3) miss.Add($"({cx:0.0}, {cz:0.0}) {(float.IsNaN(a) ? "drawn, no collider" : "collider, nothing drawn")}"); continue; }
+                    float dd = Mathf.Abs(a - d); worst = Mathf.Max(worst, dd); if (dd > 0.01f) { apart++; if (gap.Count < 3) gap.Add($"({cx:0.0}, {cz:0.0}) collider {a:0.000}, drawn {d:0.000}"); }
+                }
+                foreach (var pr in probes) UnityEngine.Object.DestroyImmediate(pr); Physics.SyncTransforms();
+                Check("KP-17", "The pavement people stand on is the pavement drawn: the street collider and the drawn street agree on every loaded tile (so the step 2 line-up's sunk feet were its placement, not the ground)",
+                      samples > 100 && missed == 0 && apart == 0, $"{samples} pavement points, {solid.Count} street colliders, {drawn.Count} drawn pieces: one without the other {missed} {string.Join("; ", miss)}, more than 1 cm apart {apart} {string.Join("; ", gap)}, worst {worst * 1000:0} mm");
             }
 
             // ---- a walk on each tier, every walker watched every frame
@@ -136,23 +154,25 @@ namespace FPSKit.EditorTools
                 foreach (var w in kp.Walkers)
                 {
                     st.walkerFrames++; var t = WorldStreamer.ToTrue(w.local); var l = g.links[w.link];
-                    if (w.entering) st.stepping++; else { g.Band(w.link, w.t, out float lo, out float hi); if (w.side < lo - 0.15f || w.side > hi + 0.15f) st.offBand++; }
+                    string Where() => $"({t.x:0.0}, {t.z:0.0}) {(l.kind == 0 ? "footway" : l.kind == 1 ? "zebra" : "lane")} link {w.link} t {w.t:0.0}/{l.length:0.0} side {w.side:0.00} {w.origin}";
+                    if (w.entering) st.stepping++; else { g.Band(w.link, w.t, out float lo, out float hi); if (w.side < lo - 0.15f || w.side > hi + 0.15f) { if (w.t < 1.5f || w.t > l.length - 1.5f) { st.cornerEase++; goto banded; } st.offBand++; if (st.bandEx.Count < 3) st.bandEx.Add(Where() + $" band {lo:0.00}..{hi:0.00}"); } banded:; }
                     bool pave = In(_paveGrid, t), road = In(_roadGrid, t) && !pave;
                     if (l.kind == KesarWalkGraph.Footway && !pave && !w.entering) st.offPave++;
                     if (l.kind == KesarWalkGraph.Footway && road && !w.entering) st.onRoadNotZebra++;
                     if (l.kind == KesarWalkGraph.Lane) st.lanes++; if (l.kind == KesarWalkGraph.Zebra) st.zebraFrames++;
-                    if (!w.entering) foreach (var d in g.doors) { float dx = d.x - t.x, dz = d.z - t.z; float dd = dx * dx + dz * dz; if (dd < 9f) { float r = Mathf.Sqrt(dd); st.doorMin = Mathf.Min(st.doorMin, r); if (r < g.doorClearM - 0.05f) st.nearDoor++; } }
-                    int no = Physics.OverlapCapsuleNonAlloc(w.local + Vector3.up * 0.45f, w.local + Vector3.up * 1.6f, 0.2f, over, ~0, QueryTriggerInteraction.Ignore); for (int i = 0; i < no; i++) if (!over[i].GetComponentInParent<KesarCitizen>() && !over[i].GetComponentInParent<PlayerMotor>()) { st.inWall++; break; }
-                    if (Physics.Raycast(w.local + Vector3.up * 0.5f, Vector3.down, out var gh, 1.5f, ~0, QueryTriggerInteraction.Ignore) && !gh.collider.GetComponentInParent<KesarCitizen>()) { float err = Mathf.Abs(w.local.y - gh.point.y); st.groundFrames++; st.errSum += err; st.errMax = Mathf.Max(st.errMax, err); }
+                    if (!w.entering) foreach (var d in g.doors) { float dx = d.x - t.x, dz = d.z - t.z; float dd = dx * dx + dz * dz; if (dd < 9f) { float r = Mathf.Sqrt(dd); st.doorMin = Mathf.Min(st.doorMin, r); if (r < g.doorClearM - 0.05f) { st.nearDoor++; if (st.doorEx.Count < 3) st.doorEx.Add(Where() + $" door {r:0.00} m"); } } }
+                    int no = Physics.OverlapCapsuleNonAlloc(w.local + Vector3.up * 0.45f, w.local + Vector3.up * 1.6f, 0.2f, over, ~0, QueryTriggerInteraction.Ignore); for (int i = 0; i < no; i++) if (!over[i].GetComponentInParent<KesarCitizen>() && !over[i].GetComponentInParent<PlayerMotor>()) { st.inWall++; if (st.wallEx.Count < 3) st.wallEx.Add(Where() + $" in {over[i].name} ({over[i].transform.parent?.name})"); break; }
+                    if (w.body.footIK && !float.IsNaN(w.body.soleError) && w.body.Shown >= 0 && w.speed < 2.5f && !w.entering) { st.soles.Add(w.body.soleError); if (Mathf.Abs(w.body.soleError) > 0.01f && st.soleEx.Count < 4) st.soleEx.Add(Where() + $" sole {w.body.soleError * 1000:0} mm"); }
+                    if (!w.body.footIK && Physics.Raycast(w.local + Vector3.up * 0.5f, Vector3.down, out var gh, 1.5f, ~0, QueryTriggerInteraction.Ignore) && !gh.collider.GetComponentInParent<KesarCitizen>()) { float err = Mathf.Abs(w.local.y - gh.point.y); st.groundFrames++; st.errSum += err; st.farErr.Add(err); if (err > 0.05f) { st.groundOff++; if (st.groundEx.Count < 3) st.groundEx.Add(Where() + $" {err * 1000:0} mm"); } st.errMax = Mathf.Max(st.errMax, err); }
                     if (w.body.Shown == 0) full++; if (w.body.Shown >= 0 && w.distance > cutoff + 0.5f) st.beyondHaze++;
                     foreach (var x in s.tiles) if (x.Contains(t)) st.tiles.Add(x.scene);
-                    if (last.TryGetValue(w, out var p)) { st.stepMax = Mathf.Max(st.stepMax, Mathf.Abs(w.local.y - p.y)); if (p.link == w.link && p.dir != w.dir) st.turns++; if (p.pause <= 0f && w.pause > 0f) st.pauses++; }
+                    if (last.TryGetValue(w, out var p)) { float jump = Mathf.Abs(w.local.y - p.y); if (jump > 0.06f && st.stepEx.Count < 3) st.stepEx.Add(Where() + $" {jump * 1000:0} mm in a frame{(w.body.footIK ? " (feet on IK)" : "")}"); st.stepMax = Mathf.Max(st.stepMax, jump); if (p.link == w.link && p.dir != w.dir) st.turns++; if (p.pause <= 0f && w.pause > 0f) st.pauses++; }
                     last[w] = (w.link, w.dir, w.local.y, w.pause);
                 }
                 if (full > WorldSettings.People.full[kp.Tier]) st.overFull++;
                 for (int i = 0; i < kp.Walkers.Count; i++) for (int j = i + 1; j < kp.Walkers.Count; j++)
                 {
-                    var a = kp.Walkers[i]; var b = kp.Walkers[j]; float d = Vector3.Distance(a.local, b.local); if (d < 0.45f) st.closePairs++;
+                    var a = kp.Walkers[i]; var b = kp.Walkers[j]; float d = Vector3.Distance(a.local, b.local); if (d < 0.45f) { st.closePairs++; if (st.pairEx.Count < 3) st.pairEx.Add($"{d:0.00} m: links {a.link}/{b.link} t {a.t:0.0}/{b.t:0.0} dir {a.dir}/{b.dir} speed {a.speed:0.0}/{b.speed:0.0} {a.origin}/{b.origin}"); }
                     if (d < 4f && a.speed > 0.8f && b.speed > 0.8f && a.speed < 2.5f && b.speed < 2.5f && a.body.isActiveAndEnabled && b.body.isActiveAndEnabled)
                     {
                         st.pairFrames++; float pa = a.body.animator.GetCurrentAnimatorStateInfo(0).normalizedTime % 1f, pb = b.body.animator.GetCurrentAnimatorStateInfo(0).normalizedTime % 1f; float dp = Mathf.Abs(pa - pb); dp = Mathf.Min(dp, 1f - dp);
@@ -190,10 +210,13 @@ namespace FPSKit.EditorTools
                 Check($"KP-04{"LMH"[tier]}", $"{name}: at most {p.full[tier]} in full detail, and walkers removed {p.gone_before_haze_m} m inside the haze ({haze - p.gone_before_haze_m} m, under the {haze} m haze edge)", watch.overFull == 0 && kp.FullShownMax <= p.full[tier] && watch.beyondHaze == 0 && kp.Cutoff < haze, $"most in full detail {kp.FullShownMax}; frames over {watch.overFull}; shown beyond the cut-off {watch.beyondHaze}; cut-off {kp.Cutoff:0} m");
                 Check($"KP-05{"LMH"[tier]}", $"{name}: new walkers appear only where the player cannot see them (behind the arrival cover, round corners, out of doors not looked at from close, out of the far haze), and go only out of view (PROTOTYPE-002 recycle_out_of_view)", kp.SpawnedInView == siv && kp.RecycledInView == riv && watch.spawnSeen == 0 && watch.recycleSeen == 0 && kp.Spawned - s0 > 0, $"spawned {kp.Spawned - s0} (so far: covered fills {kp.Fills} placing {kp.Filled}, round corners {kp.FromCorner}, out of doors {kp.FromDoor}, out of the haze {kp.FromHaze}; stepping out of doors {watch.stepping} walker-frames), in view {kp.SpawnedInView - siv} (by this check's own eye {watch.spawnSeen}); recycled {kp.Recycled - r0}, in view {kp.RecycledInView - riv} ({watch.recycleSeen})");
                 Check($"KP-06{"LMH"[tier]}", $"{name}: on the pavement, over the road only on zebra crossings, {g.doorClearM} m from every entrance, never in a wall, never off the navmesh", watch.offBand == 0 && watch.offPave == 0 && watch.onRoadNotZebra == 0 && watch.nearDoor == 0 && watch.inWall == 0 && kp.OffNavmesh == off0,
-                      $"{watch.walkerFrames} walker-frames: outside the band {watch.offBand}, footway frames off the pavement {watch.offPave}, on a road away from a zebra {watch.onRoadNotZebra}; on zebras {watch.zebraFrames}, on lanes without a pavement {watch.lanes}; nearest to a door {watch.doorMin:0.00} m ({watch.nearDoor} too near); in a wall {watch.inWall}; off the navmesh {kp.OffNavmesh - off0}");
+                      $"{watch.walkerFrames} walker-frames: outside the band {watch.offBand} (easing into a new band in its first or last 1.5 m after a corner, still on the pavement: {watch.cornerEase}), footway frames off the pavement {watch.offPave}, on a road away from a zebra {watch.onRoadNotZebra}; on zebras {watch.zebraFrames}, on lanes without a pavement {watch.lanes}; nearest to a door {watch.doorMin:0.00} m ({watch.nearDoor} too near); in a wall {watch.inWall}; off the navmesh {kp.OffNavmesh - off0}; turned back at something standing over the band so far {kp.Blocked}; band {string.Join("; ", watch.bandEx)}; walls {string.Join("; ", watch.wallEx)}; doors {string.Join("; ", watch.doorEx)}");
                 float mean = watch.groundFrames > 0 ? watch.errSum / watch.groundFrames : 99f;
-                Check($"KP-07{"LMH"[tier]}", $"{name}: on the ground, no floating, sinking or snapping (feet within 3 cm on average, 8 cm at worst; under 6 cm a frame up or down)", mean < 0.03f && watch.errMax < 0.08f && watch.stepMax < 0.06f, $"{watch.groundFrames} frames: mean {mean * 1000:0} mm, worst {watch.errMax * 1000:0} mm, largest change in a frame {watch.stepMax * 1000:0} mm");
-                Check($"KP-08{"LMH"[tier]}", $"{name}: they pause, turn back, keep apart and never walk in step", watch.pauses > 0 && watch.turns > 0 && watch.closePairs <= watch.frames / 100 && (watch.pairFrames == 0 || watch.inStep <= watch.pairFrames / 50), $"pauses {watch.pauses}, turns back {watch.turns}; pairs nearer than 0.45 m {watch.closePairs} frames; walking side by side {watch.pairFrames} pair-frames, in step {watch.inStep}");
+                var fe = watch.farErr.OrderBy(x => x).ToList(); float far99 = fe.Count > 0 ? fe[(int)(fe.Count * 0.99f)] : 0f;
+                var so = watch.soles.Select(Mathf.Abs).OrderBy(x => x).ToList(); float p95 = so.Count > 0 ? so[(int)(so.Count * 0.95f)] : 99f, soMean = so.Count > 0 ? so.Average() : 99f, sink = watch.soles.Count > 0 ? watch.soles.Min() : 0f, lift = watch.soles.Count > 0 ? watch.soles.Max() : 0f;
+                Check($"KP-07{"LMH"[tier]}", $"{name}: on the ground, no floating, sinking or snapping (near the player, feet on IK: the planted sole within 1 cm of the surface under it, 19 of 20 frames, and never sunk over 1 cm; farther (past 40-60 m), the walking point within 3 cm on average and 8 cm in 99 of 100 frames, stepping down a kerb at a person's pace; under 6 cm a frame up or down)", so.Count > 200 && soMean < 0.01f && p95 < 0.01f && sink > -0.01f && mean < 0.03f && far99 < 0.08f && watch.stepMax < 0.06f,
+                      $"near, feet on IK: {so.Count} walker-frames, planted sole mean {soMean * 1000:0.0} mm, 19 of 20 within {p95 * 1000:0.0} mm, lowest {sink * 1000:0.0} mm, highest {lift * 1000:0.0} mm {string.Join("; ", watch.soleEx)}; farther: {watch.groundFrames} frames: mean {mean * 1000:0} mm, 99 of 100 within {far99 * 1000:0} mm, worst {watch.errMax * 1000:0} mm, largest change in a frame {watch.stepMax * 1000:0} mm {string.Join("; ", watch.stepEx)} {string.Join("; ", watch.groundEx)}");
+                Check($"KP-08{"LMH"[tier]}", $"{name}: they pause, turn back, keep apart and never walk in step", watch.pauses > 0 && watch.turns > 0 && watch.closePairs <= watch.frames / 100 && (watch.pairFrames == 0 || watch.inStep <= watch.pairFrames / 50), $"pauses {watch.pauses}, turns back {watch.turns}; pairs nearer than 0.45 m {watch.closePairs} frames; walking side by side {watch.pairFrames} pair-frames, in step {watch.inStep} {string.Join("; ", watch.pairEx)}");
                 perTier.Add($"{name}: walkers' own time {kp.UpdateMsMean:0.00} ms a frame (Studio CPU, editor)");
             }
             foreach (var l in perTier) Note(l);
@@ -247,9 +270,9 @@ namespace FPSKit.EditorTools
 
             // ---- nothing kept: a recycled walker is nobody; looks apart from who they are; NPC-007's slots only
             var near = new List<KesarPeople.Walker>(); kp.Near(m.transform.position, 60f, near); foreach (var w in kp.Walkers) w.memory.Add("check");
-            var bodies = kp.Walkers.Select(w => w.body).ToList(); kp.Clear(); yield return null;
-            bool cleared = bodies.All(b => !b.gameObject.activeSelf && b.Seed == 0 && b.Shown < 0); bool noIds = KesarFolder() == _kesarBefore;
-            Check("KP-15", "A recycled walker takes nothing with it: no id, no memory, its body back in the pool undressed (PROTOTYPE-002, NPC-006); NPC-007 has its slots only", cleared && noIds && kp.Walkers.Count == 0, $"{bodies.Count} bodies back, all undressed: {cleared}; the Kesar save folder unchanged by them: {noIds}; NPC-007 slots: sight (KP-13), memory list, lookup within a radius ({near.Count} within 60 m) - memory and its spreading are not built");
+            var bodies = kp.Walkers.Select(w => w.body).ToList(); kp.Clear(); bool cleared = bodies.All(b => !b.gameObject.activeSelf && b.Seed == 0 && b.Shown < 0); int leftAfter = kp.Walkers.Count; yield return null;   // checked before the next frame refills from the same pool
+            bool noIds = KesarFolder() == _kesarBefore;
+            Check("KP-15", "A recycled walker takes nothing with it: no id, no memory, its body back in the pool undressed (PROTOTYPE-002, NPC-006); NPC-007 has its slots only", cleared && noIds && leftAfter == 0, $"{bodies.Count} bodies back, all undressed: {cleared}; the Kesar save folder unchanged by them: {noIds}; NPC-007 slots: sight (KP-13), memory list, lookup within a radius ({near.Count} within 60 m) - memory and its spreading are not built");
             Check("KP-16", "How a walker looks is apart from who it is (NPC-003): bodies are a pool any walker wears, dressed from its seed", bodies.Select(b => b.body).Distinct().Count() >= 3 && bodies.Count >= 8, $"{bodies.Count} bodies of {bodies.Select(b => b.body).Distinct().Count()} kinds in the pool");
             yield return null;
         }

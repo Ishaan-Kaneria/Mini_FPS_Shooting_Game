@@ -24,6 +24,21 @@ public sealed class KesarCitizen : MonoBehaviour
     [Tooltip("Sole to scalp, metres.")] public float height = 1.7f;
     [Tooltip("Metres a second the walk clip carries the body over the ground (measured by the builder from the planted foot).")] public float walkClipSpeed = 1.4f;
     [Tooltip("The same for the run clip (fleeing plays it faster).")] public float runClipSpeed = 4.8f;
+    [Tooltip("Metres the body stands above its walking point so the planted shoe's sole meets the ground (measured by the builder over the walk; the clips put the feet a little below the root).")] public float soleLift;
+
+    /// <summary>Foot IK on (set by the walkers for people near the player): each foot goes onto the surface under it, a kerb, a slope or a
+    /// zebra's paint, keeping the clip's lift for the swinging foot. Off far away, where nobody sees the feet.</summary>
+    [NonSerialized] public bool footIK;
+    /// <summary>The lower of the two surfaces under the feet (last IK pass), and the planted (lower) sole's height over its surface after
+    /// IK: the feet's grounding as drawn, for the walkers (body height) and the checks.</summary>
+    [NonSerialized] public float groundLow = float.NaN, soleError = float.NaN;
+    /// <summary>Where the walker stands (its walking point), given by the walkers each frame: the clip's sole heights are measured from it.</summary>
+    [NonSerialized] public float walkY;
+    /// <summary>Running (fleeing): the feet keep the clip's flight, the body is not pulled down to a foot. Set by the walkers.</summary>
+    [NonSerialized] public bool running;
+    /// <summary>Colliders the feet ignore (the walkers' own capsules and wound links, the player): set by the walkers.</summary>
+    [NonSerialized] public static HashSet<Collider> Ignore;
+    static readonly RaycastHit[] _footHits = new RaycastHit[8];
 
     public static readonly int SpeedId = Animator.StringToHash("Speed"), FearId = Animator.StringToHash("Fear");
 
@@ -42,7 +57,7 @@ public sealed class KesarCitizen : MonoBehaviour
         if (level == Shown) return;
         for (int l = 0; l < levels.Length; l++) foreach (var r in levels[l].renderers) if (r) r.enabled = l == level;
         Shown = level;
-        if (animator) animator.cullingMode = level < 0 ? AnimatorCullingMode.CullCompletely : AnimatorCullingMode.CullUpdateTransforms;
+        if (animator) animator.cullingMode = level < 0 ? AnimatorCullingMode.CullCompletely : footIK ? AnimatorCullingMode.AlwaysAnimate : AnimatorCullingMode.CullUpdateTransforms;
         if (level != 0) Blink(0f);
     }
 
@@ -60,7 +75,7 @@ public sealed class KesarCitizen : MonoBehaviour
     }
 
     /// <summary>Everything a walker carried is cleared (a recycled walker is a new person; PROTOTYPE-002).</summary>
-    public void Clear() { Seed = 0; Shirt = Trousers = 0; Show(-1); Blink(0f); if (animator) { animator.SetFloat(SpeedId, 0f); animator.SetFloat(FearId, 0f); } }
+    public void Clear() { footIK = false; Seed = 0; Shirt = Trousers = 0; Show(-1); Blink(0f); if (animator) { animator.SetFloat(SpeedId, 0f); animator.SetFloat(FearId, 0f); } }
 
     /// <summary>A shot met this body: an impact only (nobody can be harmed in FP1.4); its walker runs from where it came.</summary>
     public void Shot(Vector3 from) { if (KesarPeople.Instance) KesarPeople.Instance.Struck(this, from); }
@@ -107,6 +122,56 @@ public sealed class KesarCitizen : MonoBehaviour
         float t = Time.time;
         if (_blinkAt < 0f && t >= _nextBlink) { _blinkAt = t; _nextBlink = t + 2f + (Hash((uint)(t * 1000f) ^ Seed) & 1023) / 256f; }
         if (_blinkAt >= 0f) { float k = (t - _blinkAt) / 0.16f; Blink(k >= 1f ? 0f : 100f * Mathf.Sin(k * Mathf.PI)); if (k >= 1f) _blinkAt = -1f; }
+    }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() => Ignore = null;
+
+    void OnAnimatorIK(int layer)
+    {
+        if (!animator) return;
+        if (!footIK) { _pelvisSet = false; animator.SetIKPositionWeight(AvatarIKGoal.LeftFoot, 0f); animator.SetIKPositionWeight(AvatarIKGoal.RightFoot, 0f); animator.SetIKRotationWeight(AvatarIKGoal.LeftFoot, 0f); animator.SetIKRotationWeight(AvatarIKGoal.RightFoot, 0f); groundLow = soleError = float.NaN; return; }
+        // The clips are another skeleton's, and their foot goals rise and fall 7 cm over a step even with Foot IK (FP1.4 step 3), so a
+        // fixed height can never plant them. Each frame the body moves by the planted foot's gap to its own surface (the foot nearer its
+        // ground; smoothed, at most 12 cm), and each foot then goes where the clip holds it, never under its own surface: the planted sole
+        // meets a pavement, a kerb, a slope or a zebra's paint, the swinging one clears them. Running keeps the clip's own flight.
+        var gl = animator.GetIKPosition(AvatarIKGoal.LeftFoot); var gr = animator.GetIKPosition(AvatarIKGoal.RightFoot);
+        float bl = animator.leftFeetBottomHeight, br = animator.rightFeetBottomHeight;
+        bool hl = Surface(gl, out var sl), hr = Surface(gr, out var sr);
+        if (!hl && !hr) { groundLow = float.NaN; animator.SetIKPositionWeight(AvatarIKGoal.LeftFoot, 0f); animator.SetIKPositionWeight(AvatarIKGoal.RightFoot, 0f); return; }
+        float gapL = hl ? (gl.y - bl) - sl.point.y : float.MaxValue, gapR = hr ? (gr.y - br) - sr.point.y : float.MaxValue;
+        float target = running ? 0f : -Mathf.Clamp(Mathf.Min(gapL, gapR), -0.12f, 0.12f);
+        float dt = Mathf.Max(Time.deltaTime, 1e-4f); _pelvis = _pelvisSet ? Mathf.MoveTowards(_pelvis, target, 0.9f * dt) : target; _pelvisSet = true;
+        animator.bodyPosition += Vector3.up * _pelvis;
+        void Foot(AvatarIKGoal goal, Vector3 g, float bottom, bool has, RaycastHit hit)
+        {
+            if (!has) { animator.SetIKPositionWeight(goal, 0f); animator.SetIKRotationWeight(goal, 0f); return; }
+            float y = Mathf.Max(g.y + _pelvis, hit.point.y + bottom); float lift = y - bottom - hit.point.y;
+            animator.SetIKPosition(goal, new Vector3(g.x, y, g.z)); animator.SetIKPositionWeight(goal, 1f);
+            animator.SetIKRotation(goal, Quaternion.FromToRotation(Vector3.up, hit.normal) * animator.GetIKRotation(goal)); animator.SetIKRotationWeight(goal, lift < 0.03f ? 0.7f : 0f);
+        }
+        Foot(AvatarIKGoal.LeftFoot, gl, bl, hl, sl); Foot(AvatarIKGoal.RightFoot, gr, br, hr, sr);
+        groundLow = Mathf.Min(hl ? sl.point.y : float.MaxValue, hr ? sr.point.y : float.MaxValue);
+    }
+    float _pelvis; bool _pelvisSet;
+
+    /// <summary>After the animation and its IK: the lower sole (foot bone minus its bottom height) over the surface under it.</summary>
+    void LateUpdate()
+    {
+        if (!footIK || !animator) return;
+        float best = float.MaxValue, err = float.NaN;
+        foreach (var (bone, bottom) in new[] { (HumanBodyBones.LeftFoot, animator.leftFeetBottomHeight), (HumanBodyBones.RightFoot, animator.rightFeetBottomHeight) })
+        {
+            var b = animator.GetBoneTransform(bone); if (!b) continue; float sole = b.position.y - bottom;
+            if (!Surface(b.position, out var hit)) continue; float e = sole - hit.point.y; if (e < best) { best = e; err = e; }
+        }
+        soleError = err;
+    }
+
+    bool Surface(Vector3 above, out RaycastHit best)
+    {
+        best = default; int n = Physics.RaycastNonAlloc(above + Vector3.up * 0.6f, Vector3.down, _footHits, 1.4f, ~0, QueryTriggerInteraction.Ignore); float top = float.MinValue; bool found = false;
+        for (int i = 0; i < n; i++) { var c = _footHits[i].collider; if (Ignore != null ? Ignore.Contains(c) : c.GetComponentInParent<KesarCitizen>()) continue; if (_footHits[i].point.y > top) { top = _footHits[i].point.y; best = _footHits[i]; found = true; } }
+        return found;
     }
 
     void Blink(float w)

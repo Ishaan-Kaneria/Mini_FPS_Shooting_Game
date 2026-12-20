@@ -19,7 +19,7 @@ public static class KesarPeopleStage
     [Serializable] public class Seen { public string picture; public int level; public long frameTriangles, frameTrianglesWithout; public int frameDraws, frameDrawsWithout; }
     [Serializable] public class Report { public string device, quality, view; public List<Row> table = new List<Row>(); public List<Seen> pictures = new List<Seen>(); public List<string> clips = new List<string>(); public int errors; }
 
-    static readonly float[] Distances = { 2.6f, 5f, 8f, 10f, 12f, 15f, 20f, 25f, 30f, 50f, 100f, 180f };
+    static float[] Distances => new[] { 2.6f, 5f, 8f, 10f, 12f, 15f, 20f, 25f, 30f, 50f, 100f, 180f };   // a table, made when asked: no static state (VerifyStatics)
 
     public static IEnumerator Run(KesarTour tour, string dir, string view)
     {
@@ -142,7 +142,7 @@ public static class KesarPeopleStage
     }
 
     [Serializable] public class Measured { public string place, quality, spread; public int people, shadowLevels, inView, full, merged, simple, cheapest, drawCalls, setPass; public long triangles, memoryMB; public float peopleMs, frameMs; }
-    [Serializable] public class Grounded { public string place, link; public int frames; public float meanErrorM, maxErrorM, maxStepM, climbM, metres, toeLowM, toeMeanM, toeHighM; public string picture; }
+    [Serializable] public class Grounded { public string place, link; public int frames; public float meanErrorM, maxErrorM, maxStepM, climbM, metres, toeLowM, toeMeanM, toeHighM, soleLowM, soleMeanM, soleHighM, sole95M; public int soleFrames; public string picture; }
     [Serializable] public class StreetReport { public string device, quality; public List<Measured> rows = new List<Measured>(); public List<Grounded> ground = new List<Grounded>(); public List<string> clips = new List<string>(); public List<string> notes = new List<string>(); public int errors; }
 
     /// <summary>
@@ -248,7 +248,7 @@ public static class KesarPeopleStage
             KesarPeople.Walker w;
             w = kp.Place(0, link, startT, 1, side);   // a zebra's ends are its dropped kerbs: walked from one pavement over to the other
             var gr = new Grounded { place = what, link = $"{(l.kind == 0 ? "footway" : l.kind == 1 ? "zebra" : "lane")} {l.length:0.0} m, rise {g.nodes[l.b].y - g.nodes[l.a].y:0.00} m" };
-            int toeN = 0; float toeSum = 0f; gr.toeLowM = float.MaxValue; gr.toeHighM = float.MinValue;
+            int toeN = 0; float toeSum = 0f; gr.toeLowM = float.MaxValue; gr.toeHighM = float.MinValue; var soles = new List<float>();
             float prevY = w.y, err = 0f, start = w.local.y; Time.captureDeltaTime = 1f / 30f; int shot = 0; eyeCam.enabled = false;
             for (int f = 0; f < 150; f++)
             {
@@ -264,14 +264,15 @@ public static class KesarPeopleStage
                     }
                     if (low < float.MaxValue) { toeN++; toeSum += low; gr.toeLowM = Mathf.Min(gr.toeLowM, low); gr.toeHighM = Mathf.Max(gr.toeHighM, low); }
                 }
+                if (w.body.footIK && !float.IsNaN(w.body.soleError)) soles.Add(w.body.soleError);   // the planted sole over the surface under it (feet on IK)
                 if (f % 50 == 25)
                 {
                     var right = Quaternion.Euler(0, w.yaw + 90f, 0) * Vector3.forward; var cam = p + right * 2.4f + Vector3.up * 0.55f; eyeCam.enabled = true; tour.HoldEye(cam, Quaternion.LookRotation(p + Vector3.up * 0.35f - cam), 40f);
                     yield return null; yield return null; string name = $"ground_{what}_{shot++}.png"; ScreenCapture.CaptureScreenshot(Path.Combine(dir, name)); gr.picture += name + " "; yield return null; tour.HoldEye(null); eyeCam.enabled = false;
                 }
             }
-            eyeCam.enabled = true; gr.meanErrorM = gr.frames > 0 ? err / gr.frames : -1f; gr.toeMeanM = toeN > 0 ? toeSum / toeN : -1f; gr.climbM = w.local.y - start; rep.ground.Add(gr); kp.Clear(); Time.captureDeltaTime = 0f;
-            Debug.Log($"[Kesar] grounding at a {what}: {gr.frames} frames, mean {gr.meanErrorM * 1000:0} mm, worst {gr.maxErrorM * 1000:0} mm, largest step a frame {gr.maxStepM * 1000:0} mm, {gr.metres:0.0} m walked; lower toe over the surface {gr.toeLowM * 1000:0} to {gr.toeHighM * 1000:0} mm, mean {gr.toeMeanM * 1000:0} mm");
+            eyeCam.enabled = true; gr.meanErrorM = gr.frames > 0 ? err / gr.frames : -1f; gr.toeMeanM = toeN > 0 ? toeSum / toeN : -1f; gr.climbM = w.local.y - start; gr.soleFrames = soles.Count; if (soles.Count > 0) { gr.soleLowM = soles.Min(); gr.soleHighM = soles.Max(); gr.soleMeanM = soles.Average(); var ab = soles.Select(Mathf.Abs).OrderBy(x => x).ToList(); gr.sole95M = ab[(int)(ab.Count * 0.95f)]; } rep.ground.Add(gr); kp.Clear(); Time.captureDeltaTime = 0f;
+            Debug.Log($"[Kesar] grounding at a {what}: {gr.frames} frames, mean {gr.meanErrorM * 1000:0} mm, worst {gr.maxErrorM * 1000:0} mm, largest step a frame {gr.maxStepM * 1000:0} mm, {gr.metres:0.0} m walked; lower toe over the surface {gr.toeLowM * 1000:0} to {gr.toeHighM * 1000:0} mm, mean {gr.toeMeanM * 1000:0} mm; planted sole over the surface (feet on IK, {gr.soleFrames} frames) {gr.soleLowM * 1000:0.0} to {gr.soleHighM * 1000:0.0} mm, mean {gr.soleMeanM * 1000:0.0} mm, 19 of 20 within {gr.sole95M * 1000:0.0} mm");
         }
 
         // ---- the clips (High): the bazaar walking, then gunfire in plain view

@@ -292,7 +292,7 @@ namespace FPSKit.EditorTools
             var graph = UnityEngine.Playables.PlayableGraph.Create("kesar pose"); graph.SetTimeUpdateMode(UnityEngine.Playables.DirectorUpdateMode.Manual);
             try
             {
-                var cp = UnityEngine.Animations.AnimationClipPlayable.Create(graph, clip); cp.SetApplyFootIK(true);   // as the game plays it (the states' Foot IK) var o = UnityEngine.Animations.AnimationPlayableOutput.Create(graph, "pose", an); o.SetSourcePlayable(cp);
+                var cp = UnityEngine.Animations.AnimationClipPlayable.Create(graph, clip); cp.SetApplyFootIK(false);   // with true a bare clip playable moves no bone (2026-12-20: the hand check fell back to SampleAnimation); the game's foot IK is in the states and the walkers var o = UnityEngine.Animations.AnimationPlayableOutput.Create(graph, "pose", an); o.SetSourcePlayable(cp);
                 cp.SetTime(t); graph.Evaluate();
             }
             finally { graph.Destroy(); an.cullingMode = cull; }

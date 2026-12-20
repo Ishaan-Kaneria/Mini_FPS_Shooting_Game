@@ -14,7 +14,7 @@ using UnityEngine;
 public sealed class KesarWalkGraph
 {
     public const byte Footway = 0, Zebra = 1, Lane = 2;
-    [Serializable] public struct Link { public int a, b; [Tooltip("Footway 0, Zebra 1, Lane 2.")] public byte kind; public float length; [Tooltip("First band sample, and how many (one a metre, ends included).")] public int band, bands; }
+    [Serializable] public struct Link { public int a, b; [Tooltip("Footway 0, Zebra 1, Lane 2.")] public byte kind; public float length; [Tooltip("First band sample, and how many (one a metre, ends included).")] public int band, bands; [Tooltip("Beside or along a bazaar street (the road data's pedestrian priority): a busy place, where more people walk.")] public bool bazaar; }
 
     public Vector3[] nodes = new Vector3[0];
     public Link[] links = new Link[0];

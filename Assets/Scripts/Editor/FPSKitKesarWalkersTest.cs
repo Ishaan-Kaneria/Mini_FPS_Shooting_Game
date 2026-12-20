@@ -218,6 +218,15 @@ namespace FPSKit.EditorTools
                       $"near, feet on IK: {so.Count} walker-frames, planted sole mean {soMean * 1000:0.0} mm, 19 of 20 within {p95 * 1000:0.0} mm, lowest {sink * 1000:0.0} mm, highest {lift * 1000:0.0} mm {string.Join("; ", watch.soleEx)}; farther: {watch.groundFrames} frames: mean {mean * 1000:0} mm, 99 of 100 within {far99 * 1000:0} mm, worst {watch.errMax * 1000:0} mm, largest change in a frame {watch.stepMax * 1000:0} mm {string.Join("; ", watch.stepEx)} {string.Join("; ", watch.groundEx)}");
                 Check($"KP-08{"LMH"[tier]}", $"{name}: they pause, turn back, keep apart and never walk in step", watch.pauses > 0 && watch.turns > 0 && watch.closePairs <= watch.frames / 100 && (watch.pairFrames == 0 || watch.inStep <= watch.pairFrames / 50), $"pauses {watch.pauses}, turns back {watch.turns}; pairs nearer than 0.45 m {watch.closePairs} frames; walking side by side {watch.pairFrames} pair-frames, in step {watch.inStep} {string.Join("; ", watch.pairEx)}");
                 perTier.Add($"{name}: walkers' own time {kp.UpdateMsMean:0.00} ms a frame (Studio CPU, editor)");
+                {   // ---- the bazaar from a side lane: lived-in within about 10 s of walking in (his test, 2026-12-19), no pictures
+                    bool hasBaz = kw.places.Length > 1; var baz = hasBaz ? kw.places[1] : default; var eyeCam = m.GetComponentInChildren<Camera>();   // place 1 is the bazaar (the tour's spot is made from it)
+                    var arr = new KesarPeopleStage.Arrival(); float cdt = Time.captureDeltaTime;
+                    if (hasBaz && eyeCam) yield return KesarPeopleStage.Arrive(m, eyeCam, null, new KesarPeopleStage.StreetReport(), kp, g, baz.at, baz.yaw, false, arr);
+                    Time.captureDeltaTime = cdt; KesarPeople.CountOverride = -1; int need = Mathf.Max(2, WorldSettings.People.count[tier] / 4);
+                    Check($"KP-21{"LMH"[tier]}", $"{name}: walking into the bazaar from a side lane, it looks lived-in within about 10 s: at least a quarter of the {WorldSettings.People.count[tier]} people in view 10 s in, half of those within 40 m (the street emptied first, 20 s standing in the lane)",
+                          hasBaz && eyeCam && arr.found && arr.at10 >= need && arr.near10 >= need / 2, !hasBaz || !eyeCam ? "no bazaar place or no eye camera" : $"{baz.name}: {arr.note}");
+                    kp.Clear(); kw.GoTo(1); yield return Settle();
+                }
             }
             foreach (var l in perTier) Note(l);
 

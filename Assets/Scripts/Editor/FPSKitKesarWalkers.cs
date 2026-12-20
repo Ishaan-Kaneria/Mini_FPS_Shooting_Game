@@ -67,6 +67,9 @@ namespace FPSKit.EditorTools
             bool In(double x, double z) => x > ax + 0.5 && x < ax + AreaM - 0.5 && z > az + 0.5 && z < az + AreaM - 0.5;
             var nodes = gr.pedNodes.Where(q => In(q.x, q.z)).ToDictionary(q => q.id);
             var zebra = new HashSet<string>(gr.crossings.Where(c => c.kind.StartsWith("zebra")).Select(c => c.id));
+            // the bazaar streets (pedestrian priority in the road data): their pavements and shared surface are busy places
+            var bazaarIds = new HashSet<string>(n.Streets.Where(s => s.src.pedestrianPriority).Select(s => s.src.id));
+            bool Bazaar(string refId) => !string.IsNullOrEmpty(refId) && refId.Split('@', ':').Any(bazaarIds.Contains);
 
             // the doors: every entrance node of the graph and every placed building's entrance
             var doors = new List<Vector3>(); void Door(double x, double y, double z) { var p = new Vector3((float)x, (float)y, (float)z); if (!doors.Any(d => (d - p).sqrMagnitude < 0.09f)) doors.Add(p); }
@@ -80,7 +83,7 @@ namespace FPSKit.EditorTools
             bool OnPave(Vector3 p) { if (!paveGrid.TryGetValue(((int)Math.Floor(p.x / 8), (int)Math.Floor(p.z / 8)), out var l)) return false; var v = new V2(p.x, p.z); foreach (var pc in l) if (p.x >= pc.x0 && p.x <= pc.x1 && p.z >= pc.z0 && p.z <= pc.z1 && WorldGenStreets.Inside(pc.poly, v)) return true; return false; }
             bool Nav(Vector3 p) => NavMesh.SamplePosition(p, out var h, 0.6f, NavMesh.AllAreas) && new Vector2(h.position.x - p.x, h.position.z - p.z).sqrMagnitude < 0.12f * 0.12f && Mathf.Abs(h.position.y - p.y) < 0.6f;
 
-            var links = new List<(string a, string b, byte kind, float len, float[] lo, float[] hi)>(); var why = new Dictionary<string, int>();
+            var links = new List<(string a, string b, byte kind, float len, float[] lo, float[] hi, bool bazaar)>(); var why = new Dictionary<string, int>();
             void Left(string reason) { why.TryGetValue(reason, out int c); why[reason] = c + 1; }
             foreach (var l in gr.pedLinks)
             {
@@ -113,7 +116,7 @@ namespace FPSKit.EditorTools
                     lo[i] = (a0 - steps) * 0.1f; hi[i] = (a1 - steps) * 0.1f;
                 }
                 if (!ok) { Left("no room anywhere across it at some point (" + (fail ?? "?") + ")"); continue; }
-                links.Add((l.a, l.b, kind, len, lo, hi));
+                links.Add((l.a, l.b, kind, len, lo, hi, Bazaar(l.refId)));
             }
 
             // every joined piece of at least 60 m: a pavement block bounded by roads without a zebra is a real place, walked on its own (a walker
@@ -126,12 +129,13 @@ namespace FPSKit.EditorTools
 
             var g2 = new KesarWalkGraph { doorClearM = door, kerbM = kerb, doors = doors.ToArray() }; var index = new Dictionary<string, int>(); var nl = new List<KesarWalkGraph.Link>(); var los = new List<float>(); var his = new List<float>(); var pts = new List<Vector3>();
             int Node(string id) { if (index.TryGetValue(id, out int i)) return i; var q = nodes[id]; index[id] = pts.Count; pts.Add(new Vector3((float)q.x, (float)q.y, (float)q.z)); return pts.Count - 1; }
-            foreach (var x in links.Where(x => Kept(comp[x.a]))) { nl.Add(new KesarWalkGraph.Link { a = Node(x.a), b = Node(x.b), kind = x.kind, length = x.len, band = los.Count, bands = x.lo.Length }); los.AddRange(x.lo); his.AddRange(x.hi); }
+            foreach (var x in links.Where(x => Kept(comp[x.a]))) { nl.Add(new KesarWalkGraph.Link { a = Node(x.a), b = Node(x.b), kind = x.kind, length = x.len, band = los.Count, bands = x.lo.Length, bazaar = x.bazaar }); los.AddRange(x.lo); his.AddRange(x.hi); }
             g2.nodes = pts.ToArray(); g2.links = nl.ToArray(); g2.lo = los.ToArray(); g2.hi = his.ToArray();
             float Km(byte k) => nl.Where(x => x.kind == k).Sum(x => x.length) / 1000f;
             g2.summary = $"{nl.Count} links, {pts.Count} nodes, {doors.Count} doors: footways {Km(0):F1} km, zebra crossings {nl.Count(x => x.kind == 1)} ({Km(1) * 1000:F0} m), lanes without a pavement {Km(2):F1} km; " +
                          $"left out {string.Join(", ", why.OrderByDescending(x => x.Value).Select(x => $"{x.Value} {x.Key}"))}; {kept} joined pieces kept (the largest {mainM:F0} m; each a block of pavement walked on its own), {strayLinks} links ({strayM:F0} m) in {nc - kept} scraps under 60 m left out";
             File.WriteAllText(Path.Combine(Root, WalkGraphPath), JsonUtility.ToJson(g2)); AssetDatabase.ImportAsset(WalkGraphPath, ImportAssetOptions.ForceSynchronousImport);
+            g2.summary += $"; bazaar links {nl.Count(x => x.bazaar)} ({nl.Where(x => x.bazaar).Sum(x => x.length) / 1000f:F2} km, from {bazaarIds.Count} bazaar streets)";
             Say("walkers' routes: " + g2.summary);
             if (nl.Count < 500 || g2.links.All(x => x.kind != KesarWalkGraph.Zebra)) Problem("walkers' routes: too few links or no zebra crossing: " + g2.summary);
         }

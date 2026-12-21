@@ -346,6 +346,7 @@ namespace FPSKit.EditorTools
                 var levels = new[] { 1, 2, 3 }.Select(l => lv[l][0]).ToArray(); var source = levels.Select(r => r.sharedMesh).ToArray();
                 var skinSub = levels.Select(r => Array.FindIndex(r.sharedMaterials, m => m && m.name == $"{b}_Skin")).ToArray();
                 if (skinSub.Any(x => x < 0)) { log.AppendLine($"FAIL {b}: a merged level has no skin part"); return false; }
+                Tuck(b, levels[2], ref source[2], skinSub[2], an, temp, log);
                 var hidden = levels.Select((r, i) => Enumerable.Repeat(true, (int)(source[i].GetIndexCount(skinSub[i]) / 3)).ToArray()).ToArray();
                 // what may cover skin: the shirt and trousers (the wear part) and the shoes (of the trim part, what hangs on the feet). Not the
                 // eyes, brows, teeth or hair, which share the trim part: counted as clothes, they took the eyelids, ears and nostrils away
@@ -441,6 +442,36 @@ namespace FPSKit.EditorTools
             }
             finally { Physics.queriesHitBackfaces = backs; foreach (var o in temp) if (o) Object.DestroyImmediate(o); an.Rebind(); }
             return ok;
+        }
+
+        /// <summary>
+        /// The cheapest level's skin runs in long triangles from the bare neck to under the shirt, and its simple shirt lies lower than the
+        /// body in places: skin showed through at the collar and shoulder, and leaving those triangles out would open the neck. So in this
+        /// builder's copy only, a skin corner the clothes lie over (or that stands out of them by up to 6 cm) is moved in until it is 2 cm under
+        /// the cloth. Corners on the head and corners no cloth covers stay where they are.
+        /// </summary>
+        static void Tuck(string b, SkinnedMeshRenderer r, ref Mesh source, int skinSub, Animator an, List<Object> temp, StringBuilder log)
+        {
+            var head = an.GetBoneTransform(HumanBodyBones.Head); var bones = r.bones; var bw = source.boneWeights; var v = source.vertices; var nor = source.normals;
+            float unit = 1.7f / Mathf.Max(source.bounds.size.x, Mathf.Max(source.bounds.size.y, source.bounds.size.z)) ; unit = unit > 0.3f && unit < 3f ? 1f : 1f / unit;   // mesh units a metre
+            bool Head(int i) { var w = bw[i]; float x = 0f; if (bones[w.boneIndex0].IsChildOf(head)) x += w.weight0; if (bones[w.boneIndex1].IsChildOf(head)) x += w.weight1; if (bones[w.boneIndex2].IsChildOf(head)) x += w.weight2; if (bones[w.boneIndex3].IsChildOf(head)) x += w.weight3; return x > 0.05f; }
+            var ct = new List<int>(); for (int s = 0; s < source.subMeshCount; s++) if (r.sharedMaterials[s].name == $"{b}_Wear") ct.AddRange(source.GetTriangles(s));
+            var cloth = new Mesh { indexFormat = source.indexFormat }; temp.Add(cloth); cloth.vertices = v; cloth.triangles = ct.ToArray(); cloth.RecalculateBounds();
+            var o = new GameObject("tuck cloth"); temp.Add(o); var mc = o.AddComponent<MeshCollider>(); mc.sharedMesh = cloth; Physics.SyncTransforms();
+            var skin = new HashSet<int>(source.GetTriangles(skinSub)); var place = new Dictionary<Vector3, Vector3>(); var sum = new Dictionary<Vector3, Vector3>(); var bare = new HashSet<Vector3>();
+            foreach (int i in skin) { sum.TryGetValue(v[i], out var n0); sum[v[i]] = n0 + nor[i]; if (Head(i)) bare.Add(v[i]); }   // corners that share a place move as one
+            int moved = 0; float most = 0f;
+            foreach (var kv in sum)
+            {
+                if (bare.Contains(kv.Key) || kv.Value.sqrMagnitude < 1e-8f) continue; var n = kv.Value.normalized;
+                if (!mc.Raycast(new Ray(kv.Key + n * 0.10f * unit, -n), out var h, 0.16f * unit) || Vector3.Dot(h.normal, n) <= 0f) continue;
+                float under = 0.10f - h.distance / unit, by = 0.02f - under; if (by <= 0f) continue;   // under: how far the cloth lies over the skin (less than 0: the skin stands out of it)
+                place[kv.Key] = kv.Key - n * by * unit; moved++; most = Mathf.Max(most, by);
+            }
+            foreach (int i in skin) if (place.TryGetValue(v[i], out var to)) v[i] = to;
+            int headMoved = 0; var was = source.vertices; for (int i = 0; i < v.Length; i++) if (v[i] != was[i] && Head(i)) headMoved++;
+            var copy = Object.Instantiate(source); copy.name = source.name; copy.vertices = v; temp.Add(copy); source = copy; r.sharedMesh = copy;
+            log.AppendLine($"{(headMoved == 0 ? "" : "FAIL ")}{b}: level 3: {moved} of {sum.Count} skin corners tucked 2 cm under the cloth over them (the most {most * 100f:0.0} cm); corners on the head moved: {headMoved} (must be 0)");
         }
 
         /// <summary>Height of what a skinned renderer draws in the pose it is in now (CPU skinning, world metres).</summary>

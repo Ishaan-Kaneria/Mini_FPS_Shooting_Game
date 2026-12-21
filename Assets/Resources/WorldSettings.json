@@ -57,6 +57,13 @@
     "near_share": 0.6,
     "spawn_hidden_min_m": 12,
     "busy_bazaar": 4,
+    "keep": "Nobody is taken away to be placed elsewhere while within keep_within_m of the player or seen in the last keep_seen_s seconds, even behind them (Ishaan 2026-12-21).",
+    "keep_within_m": 30,
+    "keep_seen_s": 10,
+    "busy_street": {
+      "_about": "Any busy street of the road data (pedestrianPriority there, or its street id listed in also; the walking graph carries the mark, so a change needs a Kesar rebuild). While the player is within near_m of one (until leave_m), at least min_on people are on it within within_m, and min_each_side on each side of the player along it, so whichever way they look some are ahead and turning round changes nothing (Ishaan 2026-12-21: 2/4/6 and 1/2/3 on Low, Medium, High). spare: this many more a side are aimed at, as people walk on. Short, someone from a far side street comes back on it by an allowed way (PROTOTYPE-002).",
+      "min_on": [2, 4, 6], "min_each_side": [1, 2, 3], "spare": 1, "within_m": 60, "near_m": 30, "leave_m": 45, "also": []
+    },
     "door_clear_m": 1.0,
     "kerb_m": 0.35,
     "fear_sight_m": 90,

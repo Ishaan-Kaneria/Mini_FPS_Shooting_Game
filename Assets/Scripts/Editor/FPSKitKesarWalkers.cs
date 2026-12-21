@@ -68,7 +68,7 @@ namespace FPSKit.EditorTools
             var nodes = gr.pedNodes.Where(q => In(q.x, q.z)).ToDictionary(q => q.id);
             var zebra = new HashSet<string>(gr.crossings.Where(c => c.kind.StartsWith("zebra")).Select(c => c.id));
             // the bazaar streets (pedestrian priority in the road data): their pavements and shared surface are busy places
-            var bazaarIds = new HashSet<string>(n.Streets.Where(s => s.src.pedestrianPriority).Select(s => s.src.id));
+            var bazaarIds = new HashSet<string>(n.Streets.Where(s => s.src.pedestrianPriority || (WorldSettings.People.busy_street?.also?.Contains(s.src.id) ?? false)).Select(s => s.src.id));
             bool Bazaar(string refId) => !string.IsNullOrEmpty(refId) && refId.Split('@', ':').Any(bazaarIds.Contains);
 
             // the doors: every entrance node of the graph and every placed building's entrance

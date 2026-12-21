@@ -27,11 +27,11 @@ namespace FPSKit.EditorTools
         static List<WorldGenStreets.Piece> _pave, _road; static Dictionary<(int, int), List<WorldGenStreets.Piece>> _paveGrid, _roadGrid;
 
         // The bazaar arrival's bar, Ishaan's 2026-12-21 (option 1; fixed before the runs, not to be tuned to them). At 10 s: this many on the
-        // bazaar within 60 m, both ways (a quarter of everyone), and this many in view, for Low, Medium, High; three rounds in a row, each its own seed.
-        static readonly int[] ArriveOnBazaar = { 2, 4, 6 }, ArriveInView = { 1, 2, 3 }; static readonly uint[] ArriveSeeds = { 1101u, 2202u, 3303u };
+        // bazaar within 60 m, both ways (a quarter of everyone), and this many in view, for Low, Medium, High; rounds in a row, each its own seed (three, and three more on 2026-12-21).
+        static readonly int[] ArriveOnBazaar = { 2, 4, 6 }, ArriveInView = { 1, 2, 3 }; static readonly uint[] ArriveSeeds = { 1101u, 2202u, 3303u, 4404u, 5505u, 6606u };
         static bool _arrivalOnly;
 
-        /// <summary>Only the bazaar arrival: three rounds of Low, Medium and High, a different seed each round; all nine results are reported.</summary>
+        /// <summary>Only the bazaar arrival: six rounds of Low, Medium and High, a different seed each round, all eighteen results reported; then the standing check on every tier.</summary>
         public static void VerifyArrival() { _arrivalOnly = true; Start(); }
         public static void Verify() { _arrivalOnly = false; Start(); }
         static void Start()
@@ -109,6 +109,7 @@ namespace FPSKit.EditorTools
             if (g == null) yield break;
             Check("KP-02", "Counts per tier and the replacement policy come from data (WorldSettings people.count; PROTOTYPE-002 replacement_policy)", WorldSettings.People.count.SequenceEqual(new[] { 8, 16, 24 }) && RuleParams.Text("PROTOTYPE-002", "replacement_policy") == "recycle_out_of_view", $"count {string.Join("/", WorldSettings.People.count)}, full {string.Join("/", WorldSettings.People.full)}, policy {RuleParams.Text("PROTOTYPE-002", "replacement_policy")}");
 
+            var planes = new Plane[6]; var ourCols = new HashSet<Collider>(); var hits = new RaycastHit[16]; var over = new Collider[16];
             IEnumerator ArriveOnce(int tier, int round)
             {   // the bazaar from a side street: lived-in 10 s after walking in (his test, 2026-12-19; his bar, 2026-12-21), no pictures
                 bool hasBaz = kw.places.Length > 1; var baz = hasBaz ? kw.places[1] : default; var eyeCam = m.GetComponentInChildren<Camera>();   // place 1 is the bazaar
@@ -118,10 +119,63 @@ namespace FPSKit.EditorTools
                 Check($"KP-21{"LMH"[tier]}{(_arrivalOnly ? $" round {round + 1}" : "")}", $"{(GameSettings.Quality)tier}, seed {seed}: 10 s after walking into the bazaar from a side street, at least {ArriveOnBazaar[tier]} of {WorldSettings.People.count[tier]} people are on it within 60 m, both ways, and at least {ArriveInView[tier]} in view (the street emptied first, 20 s standing in the side street)",
                       hasBaz && eyeCam && arr.found && arr.bazaar10 >= ArriveOnBazaar[tier] && arr.at10 >= ArriveInView[tier], !hasBaz || !eyeCam ? "no bazaar place or no eye camera" : $"on the bazaar {arr.bazaar10}, in view {arr.at10}; {baz.name}: {arr.note}");
             }
+            // someone walks past, the player turns round 5 s later: still there. Then 60 s standing, turning now and then: nobody pops in or goes
+            // in sight (Ishaan, 2026-12-21). Watched by the check's own eyes (Seen), every frame, not by the walkers' own bookkeeping
+            IEnumerator StayOnce(int tier)
+            {
+                UnityEngine.Random.InitState(9000 + tier); kp.Reseed((uint)(9000 + tier)); kw.GoTo(1); yield return Settle(); var baz = kw.places[1]; string name = ((GameSettings.Quality)tier).ToString();
+                // on the busy street itself, looking along it,
+                // in its middle, not at its mouth: of its places within 100 m of the bazaar place, the one with the most street round it
+                int bl = -1; float bt = 0f, bd = float.MinValue; var busy = new List<(int l, Vector3 p)>(); for (int l = 0; l < g.links.Length; l++) if (g.links[l].bazaar) busy.Add((l, g.Point(l, g.links[l].length / 2f, 0f)));
+                foreach (var (l, p) in busy) { float d = (p - baz.at).magnitude; if (d > 100f) continue; float sc = busy.Where(x => (x.p - p).sqrMagnitude < 3600f).Sum(x => g.links[x.l].length) - d * 0.1f; if (sc > bd) { bd = sc; bl = l; bt = g.links[l].length / 2f; } }
+                if (bl < 0) { Check($"KP-22{"LMH"[tier]}", $"{name}: people stay when the player turns round", false, "no busy street"); yield break; }
+                g.Band(bl, bt, out float blo, out float bhi); var standTrue = g.Point(bl, bt, Mathf.Lerp((blo + bhi) / 2f, bhi, 0.6f)); float yaw = Quaternion.LookRotation(g.Dir(bl)).eulerAngles.y;
+                void Face(float y) { var p = WorldStreamer.ToLocal(standTrue); if (Physics.Raycast(p + Vector3.up * 1.2f, Vector3.down, out var h, 3f, ~0, QueryTriggerInteraction.Ignore) && !h.collider.GetComponentInParent<PlayerMotor>() && !h.collider.GetComponentInParent<KesarCitizen>()) p = h.point; else p.y = m.transform.position.y; m.Teleport(p + Vector3.up * 0.02f, y); }
+                int pops = 0, vanished = 0, taken = 0, wrong = 0, came = 0, allowed = 0, jumps = 0; float clock = 0f; var seenAt = new Dictionary<KesarPeople.Walker, float>(); var seenNow = new HashSet<KesarPeople.Walker>(); var at = new Dictionary<KesarPeople.Walker, Vector3>(); var ex = new List<string>(); bool counting = false;
+                Action<KesarPeople.Walker> spawned = w => { if (!counting) return; came++; if (Seen(w)) { if (kp.AllowedInView(w)) allowed++; else { pops++; if (ex.Count < 5) ex.Add($"popped in ({w.origin})"); } } };
+                Action<KesarPeople.Walker> gone = w =>
+                {
+                    if (!counting) return; taken++; float dist = Vector3.Distance(eye.transform.position, w.local + Vector3.up * 1.5f);
+                    if (dist <= kp.Cutoff && (seenNow.Contains(w) || Seen(w))) { vanished++; if (ex.Count < 5) ex.Add($"vanished in sight at {dist:0} m"); }
+                    bool late = seenAt.TryGetValue(w, out float when) && clock - when < WorldSettings.People.keep_seen_s - 0.3f;
+                    if (dist <= kp.Cutoff && (dist < WorldSettings.People.keep_within_m - 0.5f || late)) { wrong++; if (ex.Count < 5) ex.Add($"taken at {dist:0} m, {(late ? $"seen {clock - when:0.0} s before" : "not seen lately")}"); }
+                };
+                void Look() { seenNow.Clear(); foreach (var w in kp.Walkers) { if (Seen(w)) { seenNow.Add(w); seenAt[w] = clock; } var tr = WorldStreamer.ToTrue(w.local); if (at.TryGetValue(w, out var was) && (tr - was).magnitude > 0.6f) { jumps++; if (ex.Count < 5) ex.Add($"jumped {(tr - was).magnitude:0.0} m"); } at[w] = tr; } }
+                kp.OnSpawn += spawned; kp.OnRecycle += gone;
+                Face(yaw); for (int f = 0; f < 300; f++) { yield return null; clock += 1f / 30f; Look(); }   // 10 s for the street to settle
+                counting = true;
+                // someone in front comes by and passes behind the player's back
+                KesarPeople.Walker passer = null; float passT = -1f; var ahead = new HashSet<KesarPeople.Walker>();
+                for (int f = 0; f < 5400 && passer == null; f++)
+                {
+                    if (f % 1800 == 1799) yaw += 180f;   // nobody that way for a minute: look the other way
+                    Face(yaw); yield return null; clock += 1f / 30f; Look(); var fw = Quaternion.Euler(0, yaw, 0) * Vector3.forward;
+                    foreach (var w in kp.Walkers) { var d = w.local - m.transform.position; d.y = 0; float al = Vector3.Dot(d, fw); if (al > 1f && d.magnitude < 12f && seenNow.Contains(w)) ahead.Add(w); else if (al < -0.5f && d.magnitude < 8f && ahead.Contains(w)) { passer = w; passT = clock; break; } }
+                }
+                bool there = false, visible = false; float away = -1f; uint who = passer != null ? passer.seed : 0;
+                if (passer != null)
+                {
+                    for (int f = 0; f < 150; f++) { Face(yaw); yield return null; clock += 1f / 30f; Look(); }
+                    for (int f = 0; f < 12; f++) { yaw += 15f; Face(yaw); yield return null; clock += 1f / 30f; Look(); }   // turning round takes 0.4 s
+                    there = kp.Walkers.Contains(passer) && passer.seed == who && passer.body != null && passer.body.gameObject.activeSelf; if (there) { away = Vector3.Distance(m.transform.position, passer.local); visible = seenNow.Contains(passer); }
+                }
+                Check($"KP-22{"LMH"[tier]}", $"{name}: someone walks past the player, who turns round 5 s later: they are still there", there, passer == null ? "nobody walked past in 3 minutes" : $"passed {passT:0} s in; after turning: still there {there}, {away:0.0} m away, in plain sight {visible}");
+                // standing still, turning now and then
+                int c0 = came, t0k = taken; float target = yaw; var turns = new[] { 180f, -90f, 60f, 180f, 120f, -180f, 90f, -45f }; int turn = 0; int minOn = 99; float busyShort = 0f;
+                for (int f = 0; f < 1800; f++)
+                {
+                    if (f % 225 == 200 && turn < turns.Length) target = yaw + turns[turn++]; yaw = Mathf.MoveTowards(yaw, target, 8f); Face(yaw); yield return null; clock += 1f / 30f; Look();
+                    int on = kp.Walkers.Count(w => g.links[w.link].bazaar && !w.entering && w.distance <= 60f); minOn = Mathf.Min(minOn, on); if (on < ArriveOnBazaar[tier]) busyShort += 1f / 30f;
+                }
+                kp.OnSpawn -= spawned; kp.OnRecycle -= gone;
+                Check($"KP-23{"LMH"[tier]}", $"{name}: 60 s standing still on the busy street, turning {turn} times: nobody pops in or vanishes in sight, and nobody within {WorldSettings.People.keep_within_m:0} m or seen in the last {WorldSettings.People.keep_seen_s:0} s is taken away (PROTOTYPE-002)", pops == 0 && vanished == 0 && wrong == 0 && jumps == 0,
+                      $"popped in {pops}, vanished in sight {vanished}, taken too near or too soon {wrong}, jumped {jumps}; in the minute {came - c0} came and {taken - t0k} went ({allowed} came in sight over the whole check, out of a door 30 m or more away or the far haze); people on the street within 60 m at least {minOn}, under his {ArriveOnBazaar[tier]} for {busyShort:0.0} s {string.Join("; ", ex)}");
+            }
             if (_arrivalOnly)
             {
                 for (int round = 0; round < ArriveSeeds.Length; round++)
                     foreach (int tier in new[] { 0, 1, 2 }) { GameSettings.QualityTier = tier; atm.enabled = false; atm.enabled = true; KesarPeople.CountOverride = -1; kp.Clear(); kw.GoTo(1); yield return Settle(); yield return ArriveOnce(tier, round); }
+                foreach (int tier in new[] { 0, 1, 2 }) { GameSettings.QualityTier = tier; atm.enabled = false; atm.enabled = true; KesarPeople.CountOverride = -1; kp.Clear(); yield return StayOnce(tier); }
                 yield break;
             }
 
@@ -162,7 +216,6 @@ namespace FPSKit.EditorTools
             }
 
             // ---- a walk on each tier, every walker watched every frame
-            var planes = new Plane[6]; var ourCols = new HashSet<Collider>(); var hits = new RaycastHit[16]; var over = new Collider[16];
             bool Seen(KesarPeople.Walker w)
             {   // the check's own view test: the camera's frustum, then any of three lines from the eye not blocked
                 GeometryUtility.CalculateFrustumPlanes(eye, planes); var e = eye.transform.position; if (Vector3.Distance(e, w.local) > kp.Cutoff) return false;
@@ -242,7 +295,7 @@ namespace FPSKit.EditorTools
                       $"near, feet on IK: {so.Count} walker-frames, planted sole mean {soMean * 1000:0.0} mm, 19 of 20 within {p95 * 1000:0.0} mm, lowest {sink * 1000:0.0} mm, highest {lift * 1000:0.0} mm {string.Join("; ", watch.soleEx)}; farther: {watch.groundFrames} frames: mean {mean * 1000:0} mm, 99 of 100 within {far99 * 1000:0} mm, worst {watch.errMax * 1000:0} mm, largest change in a frame {watch.stepMax * 1000:0} mm {string.Join("; ", watch.stepEx)} {string.Join("; ", watch.groundEx)}");
                 Check($"KP-08{"LMH"[tier]}", $"{name}: they pause, turn back, keep apart and never walk in step", watch.pauses > 0 && watch.turns > 0 && watch.closePairs <= watch.frames / 100 && (watch.pairFrames == 0 || watch.inStep <= watch.pairFrames / 50), $"pauses {watch.pauses}, turns back {watch.turns}; pairs nearer than 0.45 m {watch.closePairs} frames; walking side by side {watch.pairFrames} pair-frames, in step {watch.inStep} {string.Join("; ", watch.pairEx)} {string.Join("; ", watch.stepPairEx)}");
                 perTier.Add($"{name}: walkers' own time {kp.UpdateMsMean:0.00} ms a frame (Studio CPU, editor)");
-                yield return ArriveOnce(tier, 0); kp.Clear(); kw.GoTo(1); yield return Settle();
+                yield return ArriveOnce(tier, 0); yield return StayOnce(tier); kp.Clear(); kw.GoTo(1); yield return Settle();
             }
             foreach (var l in perTier) Note(l);
 

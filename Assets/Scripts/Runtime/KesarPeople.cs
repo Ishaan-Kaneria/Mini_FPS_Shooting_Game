@@ -34,7 +34,7 @@ public sealed class KesarPeople : MonoBehaviour
     public sealed class Walker
     {
         public uint seed; public KesarCitizen body; public int bodyIndex;
-        public int link, dir = 1; public float t, side, keep, speed, walkSpeed, fleeSpeed, pause, fear, fleeUntil, y, yaw, nextGuard; public Vector3 fleeFrom, local; public bool grounded, onNavmesh = true;
+        public int link, dir = 1; public float t, side, keep, lane, speed, walkSpeed, fleeSpeed, pause, fear, fleeUntil, y, yaw, nextGuard; public Vector3 fleeFrom, local; public bool grounded, onNavmesh = true;
         /// <summary>Placed for a picture or a check: walks straight on, never pauses, turns or is recycled.</summary>
         public bool hold;
         /// <summary>How it came: a street out of view, round a corner, out of a door, out of the haze at the far end, or the covered fill.</summary>
@@ -341,7 +341,7 @@ public sealed class KesarPeople : MonoBehaviour
     {
         uint n = (uint)(_made++); w.seed = Hash(_seedBase ^ (n * 2654435761u)); if (w.seed == 0) w.seed = 1; w.rng = Hash(w.seed ^ 0xA511E9B3u) | 1u;
         w.bodyIndex = (int)(Hash(w.seed ^ 0x51ED27u) >> 7 & 3); w.body = Body(w.bodyIndex); w.body.Dress(w.seed, P.shirts.Length, P.trousers.Length);
-        w.walkSpeed = w.Range(P.walk_m_s); w.fleeSpeed = w.Range(P.flee_m_s); w.speed = w.walkSpeed; w.keep = (w.Next() < 0.5f ? -1f : 1f) * w.Next() * 0.6f;
+        w.walkSpeed = w.Range(P.walk_m_s); w.fleeSpeed = w.Range(P.flee_m_s); w.speed = w.walkSpeed; w.lane = (w.Next() < 0.5f ? -1f : 1f) * w.Next(); w.keep = w.lane * 0.6f;
         w.dir = w.Next() < 0.5f ? 1 : -1; w.heard = NoiseSystem.Latest; w.nextGuard = Time.time + w.Next() * 0.5f;
         w.yaw = Quaternion.LookRotation(Graph.Dir(w.link) * w.dir).eulerAngles.y; Put(w); w.body.gameObject.SetActive(true);
         // never a wall for the player: a walker steps aside (Avoid), and its capsule is there only to take a shot's impact. Set on every
@@ -412,13 +412,17 @@ public sealed class KesarPeople : MonoBehaviour
             g.Band(w.link, Mathf.Clamp(w.t + w.dir * 1.2f, 0f, g.links[w.link].length), out float lo2, out float hi2);
             if (hi2 >= lo2) { float nlo = Mathf.Max(lo, lo2), nhi = Mathf.Min(hi, hi2); if (nhi >= nlo) { lo = nlo; hi = nhi; } else { lo = lo2; hi = hi2; } }
         }
+        // its own line, a share of the width there is: on a 7 m bazaar street people use the whole street (kept within 0.6 m of the middle, they
+        // walked in single file, queued behind the player and fell in step: FP1.4 step 3)
+        float keepWas = w.keep; w.keep = w.lane * Mathf.Max(0.6f, Mathf.Min(3f, (hi - lo) / 2f - 0.3f));
+        if (w.avoidSide != 0f) w.avoidSide += (keepWas - w.keep) * w.dir;   // Avoid worked it out from the line it had
         float want = Mathf.Clamp(w.keep * w.dir + w.avoidSide, lo, hi);
         w.side = Mathf.MoveTowards(w.side, want, (Mathf.Abs(w.avoidSide) > 0 ? 0.9f : 0.35f) * dt);
         if (w.side < lo || w.side > hi) w.side = Mathf.MoveTowards(w.side, Mathf.Clamp(w.side, lo, hi), 1.5f * dt);
         var tp = g.Point(w.link, w.t, w.side); var lp = WorldStreamer.ToLocal(tp);
         // room for the body where it steps (the graph's bands are the navmesh and the pavement at the feet; a facade, a sign or a shut leaf
         // can stand over them at body height: FP1.4 step 3, Low): at one, it stays and turns back
-        if (moved && !Room(new Vector3(lp.x, w.y, lp.z)) && Room(w.local)) { w.link = wasLink; w.t = wasT; w.side = wasSide; w.dir = -wasDir; w.speed = 0f; Blocked++; tp = g.Point(w.link, w.t, w.side); lp = WorldStreamer.ToLocal(tp); }
+        if (moved && !Room(new Vector3(lp.x, w.y, lp.z)) && Room(w.local)) { w.link = wasLink; w.t = wasT; w.side = wasSide; w.dir = -wasDir; w.speed = 0f; w.lane *= 0.5f; Blocked++; tp = g.Point(w.link, w.t, w.side); lp = WorldStreamer.ToLocal(tp); }
         // the ground: what the colliders say is under the feet (kerb, ramp, slope), followed smoothly, never snapped
         if (Ground(lp.x, lp.z, Mathf.Max(w.y, tp.y) + 0.6f, out float gy)) { w.grounded = true; w.lost = 0; w.y = Follow(w, w.y, gy, dt); }
         else if (++w.lost > 10) w.grounded = false;
@@ -514,14 +518,19 @@ public sealed class KesarPeople : MonoBehaviour
                 if (a.entering || b.entering) push *= 2f;   // the one stepping out of a door is not pushed: the other makes the room
                 if (!a.entering) Ease(a, -n, push); if (!b.entering) Ease(b, n, push);
             }
-        // never in step: two side by side at one pace and in one phase of the stride, one eases off a little until they drift apart
+        // never in step: of two near each other walking one way with their strides nearly together, the one whose stride is behind takes a
+        // slower cadence than the other until they are well apart. (Slowing a fixed one of the two could bring a faster walker down to the
+        // other's pace and hold the pair in step: FP1.4 step 3, Medium.)
         for (int i = 0; i < Walkers.Count; i++)
             for (int j = i + 1; j < Walkers.Count; j++)
             {
-                var a = Walkers[i]; var b = Walkers[j]; if (a.speed < 0.8f || b.speed < 0.8f || Mathf.Abs(a.speed - b.speed) > 0.08f) continue;
-                if ((a.local - b.local).sqrMagnitude > 16f || Vector3.Dot(a.body.transform.forward, b.body.transform.forward) < 0.85f) continue;
-                float pa = a.body.animator.GetCurrentAnimatorStateInfo(0).normalizedTime % 1f, pb = b.body.animator.GetCurrentAnimatorStateInfo(0).normalizedTime % 1f; float dp = Mathf.Abs(pa - pb); dp = Mathf.Min(dp, 1f - dp);
-                if (dp < 0.1f) b.slow = Mathf.Min(b.slow, 0.92f);
+                var a = Walkers[i]; var b = Walkers[j]; if (a.speed < 0.7f || b.speed < 0.7f || a.speed > 2.5f || b.speed > 2.5f) continue;
+                if ((a.local - b.local).sqrMagnitude > 25f || Vector3.Dot(a.body.transform.forward, b.body.transform.forward) < 0.8f) continue;
+                float lead = Mathf.Repeat(a.body.animator.GetCurrentAnimatorStateInfo(0).normalizedTime - b.body.animator.GetCurrentAnimatorStateInfo(0).normalizedTime + 0.5f, 1f) - 0.5f;
+                if (Mathf.Abs(lead) > 0.15f) continue;
+                var first = lead >= 0f ? a : b; var last = lead >= 0f ? b : a; if (last.entering) continue;   // out of a door it keeps its own pace
+                float pace = 0.88f * first.speed / first.body.walkClipSpeed * last.body.walkClipSpeed;
+                last.slow = Mathf.Min(last.slow, Mathf.Clamp(pace / Mathf.Max(0.1f, last.walkSpeed), 0.6f, 1f));
             }
     }
 

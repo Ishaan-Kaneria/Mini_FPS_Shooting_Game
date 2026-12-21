@@ -81,7 +81,7 @@ namespace FPSKit.EditorTools
 
         sealed class Watch
         {
-            public readonly List<string> wallEx = new List<string>(), doorEx = new List<string>(), bandEx = new List<string>(), pairEx = new List<string>(), groundEx = new List<string>();
+            public readonly List<string> wallEx = new List<string>(), doorEx = new List<string>(), bandEx = new List<string>(), pairEx = new List<string>(), stepPairEx = new List<string>(), groundEx = new List<string>();
             public int stepping, groundOff, cornerEase; public readonly List<float> farErr = new List<float>(); public readonly List<float> soles = new List<float>(); public readonly List<string> stepEx = new List<string>(), soleEx = new List<string>(); public int frames, walkerFrames, offBand, offPave, onRoadNotZebra, nearDoor, inWall, groundFrames, overFull, beyondHaze, closePairs, pairFrames, inStep, lanes, zebraFrames;
             public float errSum, errMax, stepMax, doorMin = 99f; public int maxCount, minCountAfterFill = 999, pauses, turns, spawnSeen, recycleSeen;
             public readonly HashSet<string> tiles = new HashSet<string>();
@@ -176,7 +176,7 @@ namespace FPSKit.EditorTools
                     if (d < 4f && a.speed > 0.8f && b.speed > 0.8f && a.speed < 2.5f && b.speed < 2.5f && a.body.isActiveAndEnabled && b.body.isActiveAndEnabled)
                     {
                         st.pairFrames++; float pa = a.body.animator.GetCurrentAnimatorStateInfo(0).normalizedTime % 1f, pb = b.body.animator.GetCurrentAnimatorStateInfo(0).normalizedTime % 1f; float dp = Mathf.Abs(pa - pb); dp = Mathf.Min(dp, 1f - dp);
-                        if (dp < 0.04f && Mathf.Abs(a.speed - b.speed) < 0.04f && Vector3.Dot(a.body.transform.forward, b.body.transform.forward) > 0.9f) st.inStep++;
+                        if (dp < 0.04f && Mathf.Abs(a.speed - b.speed) < 0.04f && Vector3.Dot(a.body.transform.forward, b.body.transform.forward) > 0.9f) { st.inStep++; if (st.stepPairEx.Count < 4 && st.inStep % 15 == 1) st.stepPairEx.Add($"{d:0.0} m apart, links {a.link}/{b.link}, speed {a.speed:0.00}/{b.speed:0.00} of {a.walkSpeed:0.00}/{b.walkSpeed:0.00}"); }
                     }
                 }
             }
@@ -216,7 +216,7 @@ namespace FPSKit.EditorTools
                 var so = watch.soles.Select(Mathf.Abs).OrderBy(x => x).ToList(); float p95 = so.Count > 0 ? so[(int)(so.Count * 0.95f)] : 99f, soMean = so.Count > 0 ? so.Average() : 99f, sink = watch.soles.Count > 0 ? watch.soles.Min() : 0f, lift = watch.soles.Count > 0 ? watch.soles.Max() : 0f;
                 Check($"KP-07{"LMH"[tier]}", $"{name}: on the ground, no floating, sinking or snapping (near the player, feet on IK: the planted sole within 1 cm of the surface under it, 19 of 20 frames, and never sunk over 1 cm; farther (past 40-60 m), the walking point within 3 cm on average and 8 cm in 99 of 100 frames, stepping down a kerb at a person's pace; under 6 cm a frame up or down)", so.Count > 200 && soMean < 0.01f && p95 < 0.01f && sink > -0.01f && mean < 0.03f && far99 < 0.08f && watch.stepMax < 0.06f,
                       $"near, feet on IK: {so.Count} walker-frames, planted sole mean {soMean * 1000:0.0} mm, 19 of 20 within {p95 * 1000:0.0} mm, lowest {sink * 1000:0.0} mm, highest {lift * 1000:0.0} mm {string.Join("; ", watch.soleEx)}; farther: {watch.groundFrames} frames: mean {mean * 1000:0} mm, 99 of 100 within {far99 * 1000:0} mm, worst {watch.errMax * 1000:0} mm, largest change in a frame {watch.stepMax * 1000:0} mm {string.Join("; ", watch.stepEx)} {string.Join("; ", watch.groundEx)}");
-                Check($"KP-08{"LMH"[tier]}", $"{name}: they pause, turn back, keep apart and never walk in step", watch.pauses > 0 && watch.turns > 0 && watch.closePairs <= watch.frames / 100 && (watch.pairFrames == 0 || watch.inStep <= watch.pairFrames / 50), $"pauses {watch.pauses}, turns back {watch.turns}; pairs nearer than 0.45 m {watch.closePairs} frames; walking side by side {watch.pairFrames} pair-frames, in step {watch.inStep} {string.Join("; ", watch.pairEx)}");
+                Check($"KP-08{"LMH"[tier]}", $"{name}: they pause, turn back, keep apart and never walk in step", watch.pauses > 0 && watch.turns > 0 && watch.closePairs <= watch.frames / 100 && (watch.pairFrames == 0 || watch.inStep <= watch.pairFrames / 50), $"pauses {watch.pauses}, turns back {watch.turns}; pairs nearer than 0.45 m {watch.closePairs} frames; walking side by side {watch.pairFrames} pair-frames, in step {watch.inStep} {string.Join("; ", watch.pairEx)} {string.Join("; ", watch.stepPairEx)}");
                 perTier.Add($"{name}: walkers' own time {kp.UpdateMsMean:0.00} ms a frame (Studio CPU, editor)");
                 {   // ---- the bazaar from a side lane: lived-in within about 10 s of walking in (his test, 2026-12-19), no pictures
                     bool hasBaz = kw.places.Length > 1; var baz = hasBaz ? kw.places[1] : default; var eyeCam = m.GetComponentInChildren<Camera>();   // place 1 is the bazaar (the tour's spot is made from it)

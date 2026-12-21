@@ -26,7 +26,15 @@ namespace FPSKit.EditorTools
         static string KesarFolder() { var d = KesarWorld.SaveFolder; return string.Join("|", Directory.GetFiles(d, "*", SearchOption.AllDirectories).Where(f => !f.Contains("pictures")).OrderBy(f => f, StringComparer.Ordinal).Select(f => Path.GetFileName(f) + ":" + new FileInfo(f).Length)); }
         static List<WorldGenStreets.Piece> _pave, _road; static Dictionary<(int, int), List<WorldGenStreets.Piece>> _paveGrid, _roadGrid;
 
-        public static void Verify()
+        // The bazaar arrival's bar, Ishaan's 2026-12-21 (option 1; fixed before the runs, not to be tuned to them). At 10 s: this many on the
+        // bazaar within 60 m, both ways (a quarter of everyone), and this many in view, for Low, Medium, High; three rounds in a row, each its own seed.
+        static readonly int[] ArriveOnBazaar = { 2, 4, 6 }, ArriveInView = { 1, 2, 3 }; static readonly uint[] ArriveSeeds = { 1101u, 2202u, 3303u };
+        static bool _arrivalOnly;
+
+        /// <summary>Only the bazaar arrival: three rounds of Low, Medium and High, a different seed each round; all nine results are reported.</summary>
+        public static void VerifyArrival() { _arrivalOnly = true; Start(); }
+        public static void Verify() { _arrivalOnly = false; Start(); }
+        static void Start()
         {
             _lines.Clear(); _failed = 0; _errors.Clear(); _stack.Clear();
             try
@@ -75,7 +83,7 @@ namespace FPSKit.EditorTools
             KesarPeople.CountOverride = -1; KesarPeople.AuthorityOverride = null; KesarPeople.ShadowLevelsOverride = -1;
             Check("KP-19", "No errors in the console while playing", _errors.Count == 0, $"{_errors.Count}: {string.Join(" / ", _errors.Distinct().Take(6))}");
             Check("KP-20", "Nothing saved: the game's own save, settings and coins untouched (PROTOTYPE-002, NPC-006)", Saves() == _savesBefore, Saves().Split('|').Last());
-            Directory.CreateDirectory(FPSKitKesar.ReportDir); File.WriteAllLines(Path.Combine(FPSKitKesar.ReportDir, "kesar-walkers.txt"), _lines);
+            Directory.CreateDirectory(FPSKitKesar.ReportDir); File.WriteAllLines(Path.Combine(FPSKitKesar.ReportDir, _arrivalOnly ? "kesar-arrival.txt" : "kesar-walkers.txt"), _lines);
             Debug.Log($"[Kesar] walkers: {_lines.Count(l => l.StartsWith("PASS"))} passed, {_failed} failed"); EditorApplication.Exit(_failed == 0 ? 0 : 1);
         }
 
@@ -100,6 +108,22 @@ namespace FPSKit.EditorTools
             Check("KP-01", "The walkers' routes are in the scene: pavements, zebra crossings, lanes, every entrance (from the walking graph, on the navmesh)", g != null && g.links.Length > 500 && g.links.Any(l => l.kind == KesarWalkGraph.Zebra) && g.doors.Length > 500, g == null ? "no KesarPeople or routes" : g.summary);
             if (g == null) yield break;
             Check("KP-02", "Counts per tier and the replacement policy come from data (WorldSettings people.count; PROTOTYPE-002 replacement_policy)", WorldSettings.People.count.SequenceEqual(new[] { 8, 16, 24 }) && RuleParams.Text("PROTOTYPE-002", "replacement_policy") == "recycle_out_of_view", $"count {string.Join("/", WorldSettings.People.count)}, full {string.Join("/", WorldSettings.People.full)}, policy {RuleParams.Text("PROTOTYPE-002", "replacement_policy")}");
+
+            IEnumerator ArriveOnce(int tier, int round)
+            {   // the bazaar from a side street: lived-in 10 s after walking in (his test, 2026-12-19; his bar, 2026-12-21), no pictures
+                bool hasBaz = kw.places.Length > 1; var baz = hasBaz ? kw.places[1] : default; var eyeCam = m.GetComponentInChildren<Camera>();   // place 1 is the bazaar
+                var arr = new KesarPeopleStage.Arrival(); float cdt = Time.captureDeltaTime; uint seed = ArriveSeeds[round];
+                if (hasBaz && eyeCam) yield return KesarPeopleStage.Arrive(m, eyeCam, null, new KesarPeopleStage.StreetReport(), kp, g, baz.at, baz.yaw, false, arr, seed);
+                Time.captureDeltaTime = cdt; KesarPeople.CountOverride = -1;
+                Check($"KP-21{"LMH"[tier]}{(_arrivalOnly ? $" round {round + 1}" : "")}", $"{(GameSettings.Quality)tier}, seed {seed}: 10 s after walking into the bazaar from a side street, at least {ArriveOnBazaar[tier]} of {WorldSettings.People.count[tier]} people are on it within 60 m, both ways, and at least {ArriveInView[tier]} in view (the street emptied first, 20 s standing in the side street)",
+                      hasBaz && eyeCam && arr.found && arr.bazaar10 >= ArriveOnBazaar[tier] && arr.at10 >= ArriveInView[tier], !hasBaz || !eyeCam ? "no bazaar place or no eye camera" : $"on the bazaar {arr.bazaar10}, in view {arr.at10}; {baz.name}: {arr.note}");
+            }
+            if (_arrivalOnly)
+            {
+                for (int round = 0; round < ArriveSeeds.Length; round++)
+                    foreach (int tier in new[] { 0, 1, 2 }) { GameSettings.QualityTier = tier; atm.enabled = false; atm.enabled = true; KesarPeople.CountOverride = -1; kp.Clear(); kw.GoTo(1); yield return Settle(); yield return ArriveOnce(tier, round); }
+                yield break;
+            }
 
             // ---- the pavement drawn and the pavement stood on: the same height? (the step 2 line-up's sunk feet). The collider is each tile's
             // collision/streets; what is drawn is the pieces under each tile's streets group and the ground layer's roads, given temporary colliders
@@ -218,15 +242,7 @@ namespace FPSKit.EditorTools
                       $"near, feet on IK: {so.Count} walker-frames, planted sole mean {soMean * 1000:0.0} mm, 19 of 20 within {p95 * 1000:0.0} mm, lowest {sink * 1000:0.0} mm, highest {lift * 1000:0.0} mm {string.Join("; ", watch.soleEx)}; farther: {watch.groundFrames} frames: mean {mean * 1000:0} mm, 99 of 100 within {far99 * 1000:0} mm, worst {watch.errMax * 1000:0} mm, largest change in a frame {watch.stepMax * 1000:0} mm {string.Join("; ", watch.stepEx)} {string.Join("; ", watch.groundEx)}");
                 Check($"KP-08{"LMH"[tier]}", $"{name}: they pause, turn back, keep apart and never walk in step", watch.pauses > 0 && watch.turns > 0 && watch.closePairs <= watch.frames / 100 && (watch.pairFrames == 0 || watch.inStep <= watch.pairFrames / 50), $"pauses {watch.pauses}, turns back {watch.turns}; pairs nearer than 0.45 m {watch.closePairs} frames; walking side by side {watch.pairFrames} pair-frames, in step {watch.inStep} {string.Join("; ", watch.pairEx)} {string.Join("; ", watch.stepPairEx)}");
                 perTier.Add($"{name}: walkers' own time {kp.UpdateMsMean:0.00} ms a frame (Studio CPU, editor)");
-                {   // ---- the bazaar from a side lane: lived-in within about 10 s of walking in (his test, 2026-12-19), no pictures
-                    bool hasBaz = kw.places.Length > 1; var baz = hasBaz ? kw.places[1] : default; var eyeCam = m.GetComponentInChildren<Camera>();   // place 1 is the bazaar (the tour's spot is made from it)
-                    var arr = new KesarPeopleStage.Arrival(); float cdt = Time.captureDeltaTime;
-                    if (hasBaz && eyeCam) yield return KesarPeopleStage.Arrive(m, eyeCam, null, new KesarPeopleStage.StreetReport(), kp, g, baz.at, baz.yaw, false, arr);
-                    Time.captureDeltaTime = cdt; KesarPeople.CountOverride = -1; int need = Mathf.Max(2, WorldSettings.People.count[tier] / 4);
-                    Check($"KP-21{"LMH"[tier]}", $"{name}: walking into the bazaar from a side lane, it looks lived-in within about 10 s: at least a quarter of the {WorldSettings.People.count[tier]} people in view 10 s in, half of those within 40 m (the street emptied first, 20 s standing in the lane)",
-                          hasBaz && eyeCam && arr.found && arr.at10 >= need && arr.near10 >= need / 2, !hasBaz || !eyeCam ? "no bazaar place or no eye camera" : $"{baz.name}: {arr.note}");
-                    kp.Clear(); kw.GoTo(1); yield return Settle();
-                }
+                yield return ArriveOnce(tier, 0); kp.Clear(); kw.GoTo(1); yield return Settle();
             }
             foreach (var l in perTier) Note(l);
 

@@ -669,6 +669,8 @@ namespace FPSKit.EditorTools
         public static void VerifyKesarPeople() => Exit(FPSKitKesarPeople.Verify());
         /// <summary>FP1.4 step 3: Kesar's walkers played on every tier (pavements, zebras, doors, view, haze, tiles, origin, host, fear, harm). Report Build/Kesar/kesar-walkers.txt.</summary>
         public static void VerifyKesarWalkers() => FPSKitKesarWalkersTest.Verify();
+        /// <summary>Only the bazaar arrival, three rounds on every tier, each round its own seed (his bar, 2026-12-21). Report Build/Kesar/kesar-arrival.txt.</summary>
+        public static void VerifyKesarArrival() => FPSKitKesarWalkersTest.VerifyArrival();
         public static void BuildKesarLinux() => Exit(FPSKitKesar.BuildLinux(ReadArg("-fpskitOut") ?? "Build/Kesar/Linux"));
 
         /// <summary>G4 (2026-12-14): world collision, per-tile navmeshes and seam links, entrances, pedestrian routes, basic

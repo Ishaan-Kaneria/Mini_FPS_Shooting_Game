@@ -1,6 +1,6 @@
 {
  "generatedBy": "Tools/rules-params.py",
- "catalogHash": "a5961022cd45a395",
+ "catalogHash": "207939878486a145",
  "rules": [
   {
    "id": "ARCH-001",
@@ -470,6 +470,11 @@
   {
    "id": "NPC-006",
    "revision": 4,
+   "parameters": []
+  },
+  {
+   "id": "NPC-008",
+   "revision": 2,
    "parameters": []
   },
   {

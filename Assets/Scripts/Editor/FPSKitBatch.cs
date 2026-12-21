@@ -663,6 +663,8 @@ namespace FPSKit.EditorTools
         /// <summary>Plays the scene: the round walk, every tile edge, memory, every door, the area's edge. Report Build/Kesar/kesar-walk.txt.</summary>
         public static void VerifyKesarRoofs() { FPSKitKesarTest.RoofsOnly = true; FPSKitKesarTest.VerifyWalk(); }
         public static void VerifyKesarWalk() => FPSKitKesarTest.VerifyWalk();
+        /// <summary>Measures only: the walk check's routes, who or what holds the player up and for how long. Report Build/Kesar/kesar-walk.txt.</summary>
+        public static void MeasureKesarStops() { FPSKitKesarTest.StopsOnly = true; FPSKitKesarTest.VerifyWalk(); }
         /// <summary>FP1.4 step 2: the four approved citizens as Humanoid prefabs (Resources/KesarPeople). Report Build/KesarPeople/people.txt.</summary>
         public static void BuildKesarPeople() => Exit(FPSKitKesarPeople.Build());
         /// <summary>The citizens: Humanoid, 64 bones, the approved triangles per level, maps 512 compressed with mips, wound links off. Report Build/KesarPeople/verify.txt.</summary>

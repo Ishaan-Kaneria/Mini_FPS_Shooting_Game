@@ -34,8 +34,10 @@ namespace FPSKit.EditorTools
             Time.captureDeltaTime = 1f / 30f; for (int i = 0; i < 10; i++) yield return null;
             var m = UnityEngine.Object.FindAnyObjectByType<PlayerMotor>(); var cc = m.GetComponent<CharacterController>(); var s = WorldStreamer.Instance; var kw = KesarWorld.Instance; var kp = KesarPeople.Instance; var atm = AtmosphericVisibility.Active; PlayerMotor.InputEnabled = false;
             GameSettings.QualityTier = 2; atm.enabled = false; atm.enabled = true;
-            foreach (int count in new[] { 24, 4, 8, 16, 24 })   // the first 24 only warms up
+            // each count twice: people spread as before the short-pieces fix (a fair comparison with the measurement before they were solid), and as now
+            foreach (bool oldPlaces in new[] { true, false }) foreach (int count in oldPlaces ? new[] { 24, 4, 8, 16, 24 } : new[] { 4, 8, 16, 24 })   // the first 24 only warms up
             {
+                kp.Places(oldPlaces);
                 KesarPeople.CountOverride = count; UnityEngine.Random.InitState(77); kp.Clear(); kp.Reseed(77u); kw.GoTo(1); double w0 = EditorApplication.timeSinceStartup;
                 for (int i = 0; i < 40 || (s.Holding || s.tiles.Any(t => t.DistanceTo(WorldStreamer.ToTrue(m.transform.position)) <= s.loadRadius && !s.IsLoaded(t.scene))) && EditorApplication.timeSinceStartup - w0 < 240; i++) yield return null;
                 var ms = new List<float>(); var ahead = m.transform.forward; float fall = 0f; int near = 0;
@@ -43,7 +45,7 @@ namespace FPSKit.EditorTools
                 {
                     if (f % 150 == 149) ahead = -ahead; fall = cc.isGrounded ? 2f : Mathf.Min(fall + 0.8f, 20f); cc.Move(ahead * (3f / 30f) + Vector3.down * fall / 30f); yield return null; ms.Add(kp.UpdateMs); near = Mathf.Max(near, kp.Walkers.Count(w => w.distance < 10f));
                 }
-                ms.Sort(); string l = $"High, {count} people: {ms.Average():0.000} ms a frame on average, 95 of 100 frames within {ms[(int)(ms.Count * 0.95f)]:0.000} ms, middle {ms[ms.Count / 2]:0.000} ms ({kp.Walkers.Count} there, up to {near} within 10 m; {ms.Count} frames, Studio processor, editor)"; _lines.Add(l); Debug.Log("[Kesar] " + l);
+                ms.Sort(); string l = $"High, {count} people{(oldPlaces ? ", spread as before" : ", spread as now")}: {ms.Average():0.000} ms a frame on average, 95 of 100 frames within {ms[(int)(ms.Count * 0.95f)]:0.000} ms, middle {ms[ms.Count / 2]:0.000} ms ({kp.Walkers.Count} there, up to {near} within 10 m; {ms.Count} frames, Studio processor, editor)"; _lines.Add(l); Debug.Log("[Kesar] " + l);
             }
             // a crowd: 24 on 6 m of street, the player pushing to and fro among them, several contacts at once (solid people only: no before)
             {

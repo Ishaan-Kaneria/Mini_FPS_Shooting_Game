@@ -130,6 +130,7 @@ namespace FPSKit.EditorTools
         }
 
         /// <summary>Only the climbs to the roofs (VerifyKesarRoofs): the other checks of this run say nothing then.</summary>
+        public static bool StopsOnly; static readonly List<string> Stops = new List<string>();
         public static bool RoofsOnly; static int _aside, _shutOnWay; static float _fall; static readonly List<string> _holes = new List<string>();
         /// <summary>One step of the test walker: along, and down as the player falls, so it goes down steps and slopes too.</summary>
         static void Step(CharacterController cc, Vector3 along) { _fall = cc.isGrounded ? 2f : Mathf.Min(_fall + 24f / 60f, 20f); cc.Move(along + Vector3.down * _fall / 60f); }
@@ -144,12 +145,19 @@ namespace FPSKit.EditorTools
         static IEnumerator Go(PlayerMotor m, CharacterController cc, Vector3 goalTrue, float speed, Action<bool> done)
         {
             var path = new NavMeshPath(); var goal = WorldStreamer.ToLocal(goalTrue); bool ok = NavMesh.SamplePosition(m.transform.position, out var a, 1.2f, NavMesh.AllAreas) && NavMesh.SamplePosition(goal, out var b, 1.2f, NavMesh.AllAreas) && NavMesh.CalculatePath(a.position, b.position, NavMesh.AllAreas, path) && path.status == NavMeshPathStatus.PathComplete;
-            var pts = ok ? path.corners : new[] { goal }; float idle = 0;
+            var pts = ok ? path.corners : new[] { goal }; float idle = 0, was41 = 0;
             foreach (var p in pts)
                 for (int f = 0; f < 4000; f++)
                 {
                     var d = p - m.transform.position; d.y = 0; if (d.magnitude < 0.15f) break; var was = m.transform.position; Step(cc, Vector3.ClampMagnitude(d.normalized * speed / 60f, d.magnitude)); yield return null; Watch(m);
-                    float moved = Vector3.ProjectOnPlane(m.transform.position - was, Vector3.up).magnitude; _metres += moved; idle = moved < speed / 60f * 0.15f ? idle + 1 : 0; if (idle > 40) { done(false); yield break; }
+                    float moved = Vector3.ProjectOnPlane(m.transform.position - was, Vector3.up).magnitude; _metres += moved; idle = moved < speed / 60f * 0.15f ? idle + 1 : 0; if (idle > 40)
+                    {
+                        if (!StopsOnly) { done(false); yield break; }
+                        // measuring only (-kesarStops): who or what is in the way, and how long until the player is past, still pushing straight on
+                        if (idle == 41) { var me = m.transform.position; var near = KesarPeople.Instance ? KesarPeople.Instance.Walkers.Where(w => w.body && (w.local - me).magnitude < 1.2f).Select(w => $"citizen {Vector3.ProjectOnPlane(w.local - me, Vector3.up).magnitude:F2} m, bearing {Vector3.SignedAngle(d, Vector3.ProjectOnPlane(w.local - me, Vector3.up), Vector3.up):F0}: {w.Trace}") : new string[0]; var solid = Physics.OverlapCapsule(me + Vector3.up * 0.4f, me + Vector3.up * 1.5f, 0.36f, ~0, QueryTriggerInteraction.Ignore).Where(c => !c.GetComponentInParent<PlayerMotor>()).Select(c => c.name); Stops.Add($"at {WorldStreamer.ToTrue(me).ToString("F1")}: touches {string.Join(", ", solid)}; {string.Join(" / ", near)}"); }
+                        if (idle > 900) { Stops[Stops.Count - 1] += "; NEVER free in 15 s"; done(false); yield break; }
+                    }
+                    else if (was41 > 40) Stops[Stops.Count - 1] += $"; free after {was41 / 60f:F1} s"; was41 = idle;
                 }
             var e = goal - m.transform.position; e.y = 0; done(e.magnitude < 1f);
         }
@@ -198,6 +206,7 @@ namespace FPSKit.EditorTools
                 int miss = 0; foreach (var p in way) { bool ok = false; var g = Go(m, cc, p, 8f, r => ok = r); while (g.MoveNext()) yield return null; if (!ok) { miss++; if (miss <= 2) bad.Add($"{name}: stopped at {WorldStreamer.ToTrue(m.transform.position).ToString("F1")} on the way to {p.ToString("F1")}"); m.Teleport(WorldStreamer.ToLocal(p) + Vector3.up * 0.2f, 0); Teleported = true; for (int i = 0; i < 5; i++) yield return null; } }
                 Debug.Log($"[Kesar] walked {name}: {way.Count} points, {miss} not reached on foot");
             }
+            if (StopsOnly) { foreach (var x in Stops) Check("KW-STOP", "held more than 0.67 s", true, x); Check("KW-STOPS", "measured", true, $"{Stops.Count} stops in {_metres:F0} m"); yield break; }
             Check("KW-03", "On foot from home to the stepwell, the bazaar, the police station and back, and over every tile edge", bad.Count == 0 && !Teleported, $"{_metres:F0} m in {_frames} frames; {string.Join("; ", bad.Take(8))}");
             var tl = s.tiles.Select(t => t.scene.Replace(FPSKitKesar.TileScene(""), "")).ToList(); var pairs = s.tiles.SelectMany(a => s.tiles.Where(b => (Mathf.Abs(a.min.x - b.min.x) == 256 && a.min.y == b.min.y) || (Mathf.Abs(a.min.y - b.min.y) == 256 && a.min.x == b.min.x)).Select(b => a.scene.Replace(FPSKitKesar.TileScene(""), "") + ">" + b.scene.Replace(FPSKitKesar.TileScene(""), ""))).ToList(); var none = pairs.Where(p => !_crossed.Contains(p)).ToList();
             Check("KW-04", "Every one of the 12 tile edges crossed both ways", none.Count == 0, $"{_crossed.Count} crossings of {pairs.Count}; not crossed: {string.Join(" ", none)}");

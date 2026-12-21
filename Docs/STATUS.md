@@ -1,9 +1,9 @@
 # Development status
 
-**FP1.4 step 3 (2026-12-21): walking citizens in Kesar, checks done, NOT complete** (`FP14_STEP3_REPORT.md`). His play-test: people can be walked
-through (this session had switched the collision off). **Now: FP1.4b stage 1, solid people**, approved with corrections (`DECISIONS.md`); then stop for
-his play-test. Open: nobody in view at one bazaar spot when standing still; High's bazaar 0.7 % over budget with all 24 placed in view. Speed proposal in
-the report waits for his decision. FP1.5 not started.
+**FP1.4b stage 1 (2026-12-21): solid people, built; waiting for his play-test** (`FP14B_STAGE1_REPORT.md`, build `Build/Kesar/Linux-fp14b1`).
+Nobody is walked through; the northern bazaar has people (short route pieces had no places). Open: one wedge in 17 in the tightest lane (KC-15);
+Kesar walk 10 of 11 (KW-03, likely a citizen in the way, not proven); 24 people 0.06 ms over the processor budget; High's bazaar 0.5 % over with
+all 24 placed in view. FP1.4 stays open; stage 2 and FP1.5 not started. The speed proposal (`FP14_STEP3_REPORT.md`) waits for his decision.
 
 **Kesar v2 (2026-12-18): roofs open, geometry pass, new streets.** All 186 shut stairs reach their roofs again (KW-11: 227 of 227 climbs);
 decals and stains no longer lie in or past their walls (6,334 and 1,178 to 0); one opaque street surface per tile with its paint, drains, damp,

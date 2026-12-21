@@ -40,7 +40,7 @@ public sealed class KesarCitizen : MonoBehaviour
     [NonSerialized] public static HashSet<Collider> Ignore;
     static readonly RaycastHit[] _footHits = new RaycastHit[8];
 
-    public static readonly int SpeedId = Animator.StringToHash("Speed"), FearId = Animator.StringToHash("Fear");
+    public static readonly int SpeedId = Animator.StringToHash("Speed"), FearId = Animator.StringToHash("Fear"), WayId = Animator.StringToHash("Way");
 
     /// <summary>The level now shown, -1 for none.</summary>
     public int Shown { get; private set; } = -1;
@@ -75,7 +75,7 @@ public sealed class KesarCitizen : MonoBehaviour
     }
 
     /// <summary>Everything a walker carried is cleared (a recycled walker is a new person; PROTOTYPE-002).</summary>
-    public void Clear() { footIK = false; Seed = 0; Shirt = Trousers = 0; Show(-1); Blink(0f); if (animator) { animator.SetFloat(SpeedId, 0f); animator.SetFloat(FearId, 0f); } }
+    public void Clear() { footIK = false; Seed = 0; Shirt = Trousers = 0; Show(-1); Blink(0f); if (animator) { animator.SetFloat(SpeedId, 0f); animator.SetFloat(FearId, 0f); } _swayDeg = _look = 0f; _looking = false; }
 
     /// <summary>A shot met this body: an impact only (nobody can be harmed in FP1.4); its walker runs from where it came.</summary>
     public void Shot(Vector3 from) { if (KesarPeople.Instance) KesarPeople.Instance.Struck(this, from); }
@@ -142,6 +142,9 @@ public sealed class KesarCitizen : MonoBehaviour
         float target = running ? 0f : -Mathf.Clamp(Mathf.Min(gapL, gapR), -0.12f, 0.12f);
         float dt = Mathf.Max(Time.deltaTime, 1e-4f); _pelvis = _pelvisSet ? Mathf.MoveTowards(_pelvis, target, 0.9f * dt) : target; _pelvisSet = true;
         animator.bodyPosition += Vector3.up * _pelvis;
+        // a push: the body leans with it and comes back (the feet stay where they stand); a look at who did it
+        if (_swayDeg > 0f) { float k = (Time.time - _swayAt) / 0.7f; if (k >= 1f) _swayDeg = 0f; else animator.bodyRotation = Quaternion.AngleAxis(_swayDeg * Mathf.Sin(Mathf.PI * Mathf.Sqrt(k)), Vector3.Cross(Vector3.up, _swayDir)) * animator.bodyRotation; }
+        _look = Mathf.MoveTowards(_look, _looking ? 1f : 0f, 4f * dt); animator.SetLookAtWeight(_look, 0.15f, 0.8f, 0f, 0.6f); if (_look > 0f) animator.SetLookAtPosition(_lookAt);
         void Foot(AvatarIKGoal goal, Vector3 g, float bottom, bool has, RaycastHit hit)
         {
             if (!has) { animator.SetIKPositionWeight(goal, 0f); animator.SetIKRotationWeight(goal, 0f); return; }
@@ -153,6 +156,11 @@ public sealed class KesarCitizen : MonoBehaviour
         groundLow = Mathf.Min(hl ? sl.point.y : float.MaxValue, hr ? sr.point.y : float.MaxValue);
     }
     float _pelvis; bool _pelvisSet;
+    float _swayDeg, _swayAt, _look; Vector3 _swayDir, _lookAt; bool _looking;
+    /// <summary>A push from a contact: the body leans this way by this much and comes back within 0.7 s (FP1.4b).</summary>
+    public void Sway(Vector3 direction, float degrees) { _swayDir = direction; _swayDeg = degrees; _swayAt = Time.time; }
+    /// <summary>The head turns to a point while on (someone who came close or bumped into them).</summary>
+    public void LookAt(Vector3 at, bool on) { _lookAt = at; _looking = on; }
 
     /// <summary>After the animation and its IK: the lower sole (foot bone minus its bottom height) over the surface under it.</summary>
     void LateUpdate()

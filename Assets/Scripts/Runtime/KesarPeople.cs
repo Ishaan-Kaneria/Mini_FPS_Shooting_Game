@@ -17,7 +17,7 @@ using UnityEngine.AI;
 /// <see cref="Near"/>); a recycled walker takes nothing with it.</para>
 /// </summary>
 [DefaultExecutionOrder(40)]
-public sealed class KesarPeople : MonoBehaviour
+public sealed partial class KesarPeople : MonoBehaviour
 {
     [Tooltip("The walking routes, written by the Kesar builder (KesarWalkGraph as JSON).")] public TextAsset graphFile;
 
@@ -31,7 +31,7 @@ public sealed class KesarPeople : MonoBehaviour
     public enum Origin : byte { Street, Corner, Door, Haze, Fill }
 
     /// <summary>One passer-by: who it is for now (a seed, a route, a mood), wearing a body (its look). Never saved.</summary>
-    public sealed class Walker
+    public sealed partial class Walker
     {
         public uint seed; public KesarCitizen body; public int bodyIndex;
         public int link, dir = 1; public float t, side, keep, lane, speed, walkSpeed, fleeSpeed, pause, fear, fleeUntil, y, yaw, nextGuard; public Vector3 fleeFrom, local; public bool grounded, onNavmesh = true;
@@ -43,7 +43,7 @@ public sealed class KesarPeople : MonoBehaviour
         public bool entering;
         /// <summary>When the player last had it in view (Time.time; looked at four times a second).</summary>
         public float lastSeen = -999f; internal float nextLook;
-        public int heard; internal uint rng; internal float avoidSide, slow = 1f, blocked; internal Vector3 carry; public float distance; public int lost;
+        public int heard; internal uint rng; internal float shownPace, avoidSide, slow = 1f, blocked; internal Vector3 carry; public float distance; public int lost;
         /// <summary>NPC-007's slot (not built): what this passer-by remembers, never saved, gone when it is recycled.</summary>
         public readonly List<string> memory = new List<string>(4);
         internal KesarPeople owner;
@@ -94,12 +94,68 @@ public sealed class KesarPeople : MonoBehaviour
         if (Graph == null) { Debug.LogWarning("[Kesar] no walking routes: no walkers"); enabled = false; return; }
         if (Array.Exists(_prefabs, p => !p)) { Debug.LogError("[Kesar] a citizen prefab is missing: no walkers"); enabled = false; return; }
         if (RuleParams.Text("PROTOTYPE-002", "replacement_policy") != "recycle_out_of_view") Debug.LogWarning("[Kesar] PROTOTYPE-002's policy is not recycle_out_of_view; walkers keep to it as the only policy built");
-        for (int l = 0; l < Graph.links.Length; l++) for (float t = 2f; t < Graph.links[l].length - 1f; t += 4f) _spots.Add((l, t));
+        Places();
         // a busy street's places, about 3 m apart, on its short pieces too (a bazaar's routes come in 2 m pieces, which _spots leaves out)
         for (int l = 0; l < Graph.links.Length; l++) if (Graph.links[l].bazaar) for (float t = Mathf.Min(1.5f, Graph.links[l].length / 2f); t < Graph.links[l].length; t += 3f) { var p = Graph.Point(l, t, 0f); bool there = false; foreach (var (l2, t2) in _busyAll) if ((Graph.Point(l2, t2, 0f) - p).sqrMagnitude < 6f) { there = true; break; } if (!there) _busyAll.Add((l, t)); }
-        _grid = new Dictionary<long, List<int>>(); for (int i = 0; i < _spots.Count; i++) { var p = Graph.Point(_spots[i].link, _spots[i].t, 0); long k = Cell(p); if (!_grid.TryGetValue(k, out var li)) _grid[k] = li = new List<int>(); li.Add(i); }
-        Doors();
         if (WorldStreamer.Instance) { WorldStreamer.Instance.TileChanged += (s, loaded) => _nextNear = 0f; WorldStreamer.Instance.Shifted += by => { foreach (var w in Walkers) w.local -= by; }; }   // the bodies moved with the scene; their places follow
+    }
+
+    const float PlaceEvery = 4f;
+    /// <summary>Where along the routes people may appear, for the checks.</summary>
+    public IReadOnlyList<(int link, float t)> AllPlaces => _spots;
+
+    /// <summary>
+    /// The places people can appear at: one about every 4 m of route, measured across joined pieces, so a street cut into short pieces has as
+    /// many as one drawn in long ones (pieces under 3 m had none: the northern 350 m of the bazaar was empty, its doors too, FP1.4b).
+    /// <paramref name="longPiecesOnly"/> is the old way, for the check's before and after.
+    /// </summary>
+    public void Places(bool longPiecesOnly = false)
+    {
+        _spots.Clear(); var L = Graph.links;
+        if (longPiecesOnly) for (int l = 0; l < L.Length; l++) for (float t = 2f; t < L[l].length - 1f; t += PlaceEvery) _spots.Add((l, t));
+        else
+        {
+            // walked from the ends of the routes inward, junction by junction, carrying the distance since the last place
+            var since = new float[Graph.nodes.Length]; for (int i = 0; i < since.Length; i++) since[i] = -1f; var done = new bool[L.Length]; var queue = new Queue<int>();
+            var starts = new List<int>(); for (int n = 0; n < since.Length; n++) if (Graph.at[n].Count == 1) starts.Add(n); for (int n = 0; n < since.Length; n++) starts.Add(n);
+            foreach (int start in starts)
+            {
+                if (since[start] >= 0f || Graph.at[start].Count == 0) continue; since[start] = PlaceEvery / 2f; queue.Enqueue(start);
+                while (queue.Count > 0)
+                {
+                    int n = queue.Dequeue();
+                    foreach (int l in Graph.at[n])
+                    {
+                        if (done[l]) continue; done[l] = true; bool fromA = L[l].a == n; int other = fromA ? L[l].b : L[l].a; float len = L[l].length, last = -since[n], t = Mathf.Max(0f, PlaceEvery - since[n]);
+                        for (; t <= len; t += PlaceEvery) { if (since[other] >= 0f && len - t + since[other] < PlaceEvery / 2f) break; _spots.Add((l, fromA ? t : len - t)); last = t; }
+                        float left = len - last; if (since[other] < 0f) { since[other] = left; queue.Enqueue(other); } else since[other] = Mathf.Min(since[other], left);
+                    }
+                }
+            }
+        }
+        _grid = new Dictionary<long, List<int>>(); for (int i = 0; i < _spots.Count; i++) { var p = Graph.Point(_spots[i].link, _spots[i].t, 0); long k = Cell(p); if (!_grid.TryGetValue(k, out var li)) _grid[k] = li = new List<int>(); li.Add(i); }
+        Doors(); _nextNear = 0f;
+    }
+
+    /// <summary>For the checks: why nobody can stand at this place, null when somebody can (its tile must be loaded).</summary>
+    public string PlaceBlocked(int link, float t)
+    {
+        Graph.Band(link, t, out float lo, out float hi); if (hi < lo) return "no width"; string why = null;
+        for (int i = 0; i <= 8; i++)
+        {
+            var p = Graph.Point(link, t, Mathf.Lerp(lo, hi, i / 8f)); if (!TileLoaded(p)) return "tile not loaded"; var l = WorldStreamer.ToLocal(p);
+            if (!Ground(l.x, l.z, p.y + 1f, out float gy)) { why ??= "no ground"; continue; } l.y = gy;
+            if (!NavMesh.SamplePosition(l, out _, 0.6f, NavMesh.AllAreas)) { why = "off the navmesh"; continue; } if (!Room(l)) { why = "something stands there"; continue; }
+            return null;
+        }
+        return why;
+    }
+
+    /// <summary>For the checks: whether someone can step out of door <paramref name="i"/> (seen from 40 m off, nobody about); if not, why.</summary>
+    public string DoorBlocked(int i)
+    {
+        if (_doorLink[i] < 0) return "no route within 8 m"; var was = (int[])DoorNo.Clone(); var w = AtDoor(i, WorldStreamer.ToLocal(Graph.doors[i]) + new Vector3(0f, 0f, 40f)); if (w != null) return null;
+        var names = new[] { "tile not loaded", "no ground", "no way out", "no floor in front", "no room at the door", "no room on the route", "looked at", "crowded" }; for (int k = 0; k < names.Length; k++) if (DoorNo[k] != was[k]) return names[k]; return "?";
     }
 
     void OnDestroy() { if (Instance == this) Instance = null; if (_cover) Destroy(_cover.gameObject); }
@@ -171,7 +227,7 @@ public sealed class KesarPeople : MonoBehaviour
                 if (_grid.TryGetValue(((long)(Mathf.FloorToInt(d[i].x / 32f) + cx) << 32) ^ (uint)(Mathf.FloorToInt(d[i].z / 32f) + cz), out var li))
                     foreach (var k in li)
                     {
-                        var (link, t0) = _spots[k]; var l = Graph.links[link]; var a = Graph.nodes[l.a]; var dir = Graph.Dir(link); float t = Mathf.Clamp(Vector3.Dot(d[i] - a, dir), 0.5f, l.length - 0.5f);
+                        var (link, t0) = _spots[k]; var l = Graph.links[link]; var a = Graph.nodes[l.a]; var dir = Graph.Dir(link); float end = Mathf.Min(0.5f, l.length / 2f), t = Mathf.Clamp(Vector3.Dot(d[i] - a, dir), end, l.length - end);
                         Graph.Band(link, t, out float lo, out float hi); if (hi < lo) continue; var q = Graph.Point(link, t, (lo + hi) / 2f); float dd = (q - d[i]).sqrMagnitude;
                         if (dd < best && Mathf.Abs(q.y - d[i].y) < 1.2f) { best = dd; _doorLink[i] = link; _doorT[i] = t; _doorSide[i] = (lo + hi) / 2f; }
                     }
@@ -205,20 +261,22 @@ public sealed class KesarPeople : MonoBehaviour
 
     /// <summary>Someone about to step out of this door, or null: it is too near or far, looked at from closer than 30 m, has no room, or
     /// somebody stands there.</summary>
+    /// <summary>For the checks: why doors were not used (distance or tile, ground, no way out, no floor at the start, no room at the start, none on the route, looked at from close, crowded, used).</summary>
+    public readonly int[] DoorNo = new int[9];
     Walker AtDoor(int i, Vector3 eye)
     {
         var door = Graph.doors[i]; var local = WorldStreamer.ToLocal(door); float d = Vector3.Distance(eye, local);
-        if (d < 8f || d > 80f || _doorLink[i] < 0 || !TileLoaded(door)) return null;
-        if (!Ground(local.x, local.z, door.y + 1.0f, out float gy) || !NavMesh.SamplePosition(new Vector3(local.x, gy, local.z), out _, 0.6f, NavMesh.AllAreas)) return null;
+        if (d < 8f || d > 80f || _doorLink[i] < 0 || !TileLoaded(door)) { DoorNo[0]++; return null; }
+        if (!Ground(local.x, local.z, door.y + 1.0f, out float gy) || !NavMesh.SamplePosition(new Vector3(local.x, gy, local.z), out _, 0.6f, NavMesh.AllAreas)) { DoorNo[1]++; return null; }
         // out of the doorway, not out of the leaf: the start is 0.5 m from the door towards its route point, and both it and the route
         // point must have room for a person (a shut leaf, a wall); a door without room is not used
-        var routeAt = WorldStreamer.ToLocal(Graph.Point(_doorLink[i], _doorT[i], _doorSide[i])); var outward = routeAt - local; outward.y = 0; if (outward.sqrMagnitude < 0.36f) return null;
-        var startAt = local + outward.normalized * 0.5f; if (!Ground(startAt.x, startAt.z, gy + 0.6f, out gy)) return null; startAt.y = gy;
-        if (!Room(startAt) || !Room(new Vector3(routeAt.x, routeAt.y, routeAt.z))) return null;
+        var routeAt = WorldStreamer.ToLocal(Graph.Point(_doorLink[i], _doorT[i], _doorSide[i])); var outward = routeAt - local; outward.y = 0; if (outward.sqrMagnitude < 0.36f) { DoorNo[2]++; return null; }
+        var startAt = local + outward.normalized * 0.5f; if (!Ground(startAt.x, startAt.z, gy + 0.6f, out gy)) { DoorNo[3]++; return null; } startAt.y = gy;
+        if (!Room(startAt)) { DoorNo[4]++; return null; } if (!Room(new Vector3(routeAt.x, routeAt.y, routeAt.z))) { DoorNo[5]++; return null; }
         var w = new Walker { owner = this, link = _doorLink[i], t = _doorT[i], side = _doorSide[i], y = gy, local = startAt, grounded = true, origin = Origin.Door, entering = true };
-        if (d < 30f && InView(w)) return null;   // never out of a door the player is looking at from close by
-        foreach (var o in Walkers) if ((o.local - w.local).sqrMagnitude < 9f) return null;
-        return w;
+        if (d < 30f && InView(w)) { DoorNo[6]++; return null; }   // never out of a door the player is looking at from close by
+        foreach (var o in Walkers) if ((o.local - w.local).sqrMagnitude < 9f) { DoorNo[7]++; return null; }
+        DoorNo[8]++; return w;
     }
 
     /// <summary>Out of the haze at the far end of a long street: in view, but 5-25 m inside the cut-off, where the haze still hides them,
@@ -266,14 +324,15 @@ public sealed class KesarPeople : MonoBehaviour
         else if (Walkers.Count < Target) { if (!BusyStreet()) TrySpawn(); }
 
         var eye = _eye.transform.position;
-        foreach (var w in Walkers) { Move(w, dt); w.distance = Vector3.Distance(eye, w.local + Vector3.up * 1.5f); if (Time.time >= w.nextLook) { w.nextLook = Time.time + 0.25f; if (InView(w)) w.lastSeen = Time.time; } }
-        Avoid();
+        Track(dt); foreach (var w in Walkers) Think(w, dt); _touched = false;
+        foreach (var w in Walkers) { w.before = WorldStreamer.ToTrue(w.local); Move(w, dt); Touch(w, dt); w.distance = Vector3.Distance(eye, w.local + Vector3.up * 1.5f); if (Time.time >= w.nextLook) { w.nextLook = Time.time + 0.25f; if (InView(w)) w.lastSeen = Time.time; } }
+        _anyTouch = _touched; Avoid();
         Detail();
         for (int i = Walkers.Count - 1; i >= 0; i--)
         {
             var w = Walkers[i];
             bool gone = w.distance > Cutoff, far = w.distance > P.recycle_beyond_m, lost = !w.grounded || !w.onNavmesh;
-            if (!w.hold && (gone || far && !Kept(w) || lost) && (gone || !InView(w))) Recycle(i);
+            if (!w.hold && !Engaged(w) && (gone || far && !Kept(w) || lost) && (gone || !InView(w))) Recycle(i);
         }
         // the people stay where the player is: with too few near, the farthest one out of view makes way (placed again near, out of view)
         if (Walkers.Count >= Target && Time.time >= _nextNearRecycle && P.near_m > 0f)
@@ -282,14 +341,18 @@ public sealed class KesarPeople : MonoBehaviour
             for (int i = 0; i < Walkers.Count; i++) { var w = Walkers[i]; if (w.distance <= P.near_m) near++; else if (!w.hold && w.distance > farD && !Kept(w) && !OnBusy(w) && !InView(w)) { farD = w.distance; far = i; } }
             if (near < P.near_share * Target && far >= 0) { Recycle(far); MadeWay++; } else BusyStreet();
         }
+        // the player's own movement next frame meets the bodies where they are now (transforms reach physics only when told to)
+        foreach (var w in Walkers) if (w.distance < 15f) { Physics.SyncTransforms(); break; }
         _sw.Stop(); UpdateMs = (float)_sw.Elapsed.TotalMilliseconds; _meanN = Mathf.Min(_meanN + 1, 600); UpdateMsMean += (UpdateMs - UpdateMsMean) / _meanN;
     }
 
     // ------------------------------------------------------------------ busy streets
 
     /// <summary>Beside the player or seen a moment ago: never taken away to be placed elsewhere, not even behind the player's back.</summary>
-    bool Kept(Walker w) => w.distance < P.keep_within_m || Time.time - w.lastSeen < P.keep_seen_s;
+    bool Kept(Walker w) => Engaged(w) || w.distance < P.keep_within_m || Time.time - w.lastSeen < P.keep_seen_s;
 
+    /// <summary>For the checks: what the busy-street rule last found.</summary>
+    public string BusyTrace = "";
     bool _busy; Vector3 _busyDir; readonly List<(int link, float t)> _busyAll = new List<(int, float)>(), _busySpots = new List<(int, float)>();
     /// <summary>On a busy street within reach of the player (who has to be in or near one for it to count).</summary>
     bool OnBusy(Walker w) => _busy && Graph.links[w.link].bazaar && w.distance <= P.busy_street.within_m;
@@ -305,7 +368,7 @@ public sealed class KesarPeople : MonoBehaviour
     {
         var b = P.busy_street; if (b == null || b.min_on == null || b.min_on.Length != 3 || b.min_each_side == null || b.min_each_side.Length != 3) return false;
         var eye = _eye.transform.position; var trueEye = WorldStreamer.ToTrue(eye); if (Time.time >= _nextNear) { _nextNear = Time.time + 1.5f; Nearby(trueEye); }
-        _busySpots.Clear(); float best = float.MaxValue; int at = -1;
+        _busySpots.Clear(); float best = float.MaxValue; int at = -1; BusyTrace = $"all {_busyAll.Count}";
         foreach (var (link, t) in _busyAll)
         {
             var p = Graph.Point(link, t, 0f) - trueEye; p.y = 0; float d = p.magnitude;
@@ -315,11 +378,11 @@ public sealed class KesarPeople : MonoBehaviour
         var dir = Graph.Dir(at); dir.y = 0; dir.Normalize(); if (Vector3.Dot(dir, _busyDir) < 0f) dir = -dir; _busyDir = dir;   // the same side stays the same side
         int fore = 0, back = 0; foreach (var w in Walkers) if (OnBusy(w)) { if (Vector3.Dot(w.local - eye, dir) >= 0f) fore++; else back++; }
         int side = b.min_each_side[Tier], aim = Mathf.Max(side + b.spare, Mathf.CeilToInt(b.min_on[Tier] / 2f)); aim = Mathf.Min(aim, Target / 2);
-        if (fore >= aim && back >= aim) return false;
+        BusyTrace += $" near {best:0} m, spots {_busySpots.Count}, fore {fore} back {back} aim {aim}"; if (fore >= aim && back >= aim) return false;
         int first = fore <= back ? 1 : -1; Walker made = null;
         if ((first > 0 ? fore : back) < aim) made = BusyPlace(eye, dir * first);
         if (made == null && (first > 0 ? back : fore) < aim) { first = -first; made = BusyPlace(eye, dir * first); }
-        if (made == null) return false;
+        BusyTrace += made == null ? " no place" : " place"; if (made == null) return false;
         if (Walkers.Count >= Target)
         {   // someone makes way: the farthest in a side street, out of view and not Kept; then the farthest on this street beyond its reach
             int go = -1; float score = -1f;
@@ -351,6 +414,7 @@ public sealed class KesarPeople : MonoBehaviour
         if (_doorGrid == null) return null; var te = WorldStreamer.ToTrue(eye); int c = Mathf.CeilToInt(reach / 32f), cx = Mathf.FloorToInt(te.x / 32f), cz = Mathf.FloorToInt(te.z / 32f); _busyDoors.Clear();
         for (int i = -c; i <= c; i++) for (int j = -c; j <= c; j++) if (_doorGrid.TryGetValue(((long)(cx + i) << 32) ^ (uint)(cz + j), out var li))
             foreach (var k in li) if (Graph.links[_doorLink[k]].bazaar) { var l = WorldStreamer.ToLocal(Graph.doors[k]); if (Vector3.Dot(l - eye, way) > 6f && Vector3.Distance(l, eye) <= reach) _busyDoors.Add(k); }
+        BusyTrace += $" doors {(Vector3.Dot(way, _busyDir) > 0 ? "fore" : "back")} {_busyDoors.Count}";
         for (int attempt = 0; attempt < 6 && _busyDoors.Count > 0; attempt++) { int k = UnityEngine.Random.Range(0, _busyDoors.Count); var w = AtDoor(_busyDoors[k], eye); _busyDoors.RemoveAt(k); if (w != null) return w; }
         return null;
     }
@@ -429,11 +493,9 @@ public sealed class KesarPeople : MonoBehaviour
         w.walkSpeed = w.Range(P.walk_m_s); w.fleeSpeed = w.Range(P.flee_m_s); w.speed = w.walkSpeed; w.lane = (w.Next() < 0.5f ? -1f : 1f) * w.Next(); w.keep = w.lane * 0.6f;
         w.dir = w.Next() < 0.5f ? 1 : -1; w.heard = NoiseSystem.Latest; w.nextGuard = Time.time + w.Next() * 0.5f;
         w.yaw = Quaternion.LookRotation(Graph.Dir(w.link) * w.dir).eulerAngles.y; Put(w); w.body.gameObject.SetActive(true);
-        // never a wall for the player: a walker steps aside (Avoid), and its capsule is there only to take a shot's impact. Set on every
-        // placing, as switching a body off forgets it (the Kesar walk check found the player held up 0.3-0.6 m short in narrow places)
-        if (_playerCol) foreach (var col in w.body.GetComponentsInChildren<Collider>(true)) Physics.IgnoreCollision(_playerCol, col, true);
+        Manners(w);   // solid for the player and for each other (FP1.4b): KesarPeopleContact
         // a stride of its own: never two in step
-        w.body.animator.Rebind(); w.body.animator.Play(0, 0, w.Next()); w.body.animator.SetFloat(KesarCitizen.SpeedId, 1.4f);
+        w.body.animator.Rebind(); w.body.animator.SetFloat(KesarCitizen.WayId, 1f); w.body.animator.Play(0, 0, w.Next()); w.body.animator.SetFloat(KesarCitizen.SpeedId, 1.4f);
         Walkers.Add(w); if (counted) { Spawned++; if (InView(w) && !AllowedInView(w)) SpawnedInView++; OnSpawn?.Invoke(w); }
     }
 
@@ -447,7 +509,7 @@ public sealed class KesarPeople : MonoBehaviour
     KesarCitizen Body(int i)
     {
         var pool = _pool[i]; foreach (var c in pool) if (!c.gameObject.activeSelf) return c;
-        var b = Instantiate(_prefabs[i]).GetComponent<KesarCitizen>(); b.name = "Walker " + Bodies[i] + " " + pool.Count; pool.Add(b);
+        var b = Instantiate(_prefabs[i]).GetComponent<KesarCitizen>(); b.name = "Walker " + Bodies[i] + " " + pool.Count; pool.Add(b); var rb = b.gameObject.AddComponent<Rigidbody>(); rb.isKinematic = true; rb.useGravity = false;   // a moving body, not a moving wall, to the physics
         foreach (var col in b.GetComponentsInChildren<Collider>(true)) _ours.Add(col); Shadows(b); b.gameObject.SetActive(false); return b;
     }
 
@@ -462,7 +524,7 @@ public sealed class KesarPeople : MonoBehaviour
 
     void Move(Walker w, float dt)
     {
-        var g = Graph; var p = P;
+        var g = Graph; var p = P; if (w.pinned) { w.shove = Vector3.zero; Put(w); return; }
         // FEAR-003: gunfire this walker sees
         _listening = w; w.heard = NoiseSystem.Listen(w.local + Vector3.up * 1.6f, 1000f, w.heard, _onNoise); _listening = null;
         if (w.fear > 0f && Time.time > w.fleeUntil) w.fear = Mathf.MoveTowards(w.fear, 0f, dt / Mathf.Max(0.5f, p.calm_s));
@@ -473,23 +535,32 @@ public sealed class KesarPeople : MonoBehaviour
             bool wait = false; foreach (var o in Walkers) { if (o == w) continue; var d = o.local - w.local; d.y = 0; if (d.sqrMagnitude < 1.44f && Vector3.Dot(d, flat) > 0f) { wait = true; break; } }   // out of a door, it waits for someone passing
             w.speed = Mathf.MoveTowards(w.speed, wait ? 0f : w.walkSpeed, (wait ? 4f : 1.6f) * dt);
             var stepTo = Vector3.MoveTowards(new Vector3(w.local.x, 0, w.local.z), new Vector3(target.x, 0, target.z), w.speed * dt);
+            stepTo.y = w.local.y; stepTo = Sweep(w, w.local, stepTo);
             if (Ground(stepTo.x, stepTo.z, w.y + 0.6f, out float ey)) { w.grounded = true; w.lost = 0; w.y = Follow(w, w.y, ey, dt); } else if (++w.lost > 10) w.grounded = false;
             w.local = new Vector3(stepTo.x, w.y, stepTo.z); if (flat.sqrMagnitude > 1e-4f) w.yaw = Mathf.MoveTowardsAngle(w.yaw, Quaternion.LookRotation(flat).eulerAngles.y, 300f * dt);
             Put(w); if (flat.magnitude < 0.25f || fleeing) w.entering = false;
             var ea = w.body.animator; ea.SetFloat(KesarCitizen.SpeedId, 1.4f); ea.speed = Mathf.Clamp(w.speed / w.body.walkClipSpeed, 0.5f, 2f); ea.SetFloat(KesarCitizen.FearId, w.fear);
             return;
         }
-        var wasCarry = w.carry; int wasLink = 0, wasDir = 0; float wasT = 0f, wasSide = 0f; bool moved = false;
-        if (w.pause > 0f && !fleeing) { w.pause -= dt; w.speed = 0f; }
+        var wasCarry = w.carry; int wasLink = 0, wasDir = 0; float wasT = 0f, wasSide = 0f; bool moved = false, pushed = false;
+        bool giving = w.give != Give.None && !fleeing, staggering = Time.time < w.staggerUntil; wasLink = w.link; wasT = w.t; wasSide = w.side; wasDir = w.dir;
+        if (staggering) { w.speed = 0f; w.backing = false; }
+        else if (w.pause > 0f && !fleeing) { w.pause -= dt; w.speed = 0f; }
         else
         {
-            w.pause = 0f; float goal = (fleeing ? w.fleeSpeed : w.walkSpeed) * w.slow;
+            w.pause = 0f; float goal = (fleeing ? w.fleeSpeed : w.walkSpeed) * w.slow; bool back = false;
+            if (giving) { back = w.planAlong < 0f; goal = w.give == Give.LeadOut ? w.leadSpeed : w.planAlong == 1f ? w.walkSpeed * w.slow : Mathf.Abs(w.planAlong) * Mathf.Max(1f, w.walkSpeed); }
+            if (back != w.backing) { w.backing = back; w.speed = 0f; }
             // held up by someone who does not move on (the player in a narrow lane): after a while it turns back
-            w.blocked = w.slow <= 0f ? w.blocked + dt : 0f; if (w.blocked > 3f) { w.blocked = 0f; w.dir = -w.dir; }
-            w.speed = Mathf.MoveTowards(w.speed, goal, (fleeing ? 6f : 1.6f) * dt);
-            wasLink = w.link; wasT = w.t; wasSide = w.side; wasDir = w.dir; moved = true;
-            w.t += w.dir * w.speed * dt;
+            w.blocked = w.slow <= 0f && !giving ? w.blocked + dt : 0f; if (w.blocked > 3f) { w.blocked = 0f; w.dir = -w.dir; }
+            w.speed = Mathf.MoveTowards(w.speed, goal, (fleeing || giving ? 6f : 1.6f) * dt);
+            moved = true;
+            w.t += w.dir * w.speed * dt * (w.backing ? -1f : 1f); if (w.backing) w.t = Mathf.Clamp(w.t, 0f, g.links[w.link].length);
             for (int guard = 0; guard < 4 && (w.t < 0f || w.t > g.links[w.link].length); guard++) Junction(w);
+        }
+        if (w.shove.sqrMagnitude > 1e-4f)
+        {   // a push: along and across its route, never off it
+            var sd = g.Dir(w.link); w.t = Mathf.Clamp(w.t + Vector3.Dot(w.shove, sd) * dt, 0f, g.links[w.link].length); w.side += Vector3.Dot(w.shove, new Vector3(-sd.z, 0, sd.x)) * dt; w.shove = Vector3.MoveTowards(w.shove, Vector3.zero, 4.5f * dt); moved = pushed = true;
         }
         // across the band: keeps its own side, steps aside for others, never off the pavement
         g.Band(w.link, w.t, out float lo, out float hi); if (hi < lo) { float m = (lo + hi) / 2; lo = hi = m; }
@@ -497,29 +568,48 @@ public sealed class KesarPeople : MonoBehaviour
             g.Band(w.link, Mathf.Clamp(w.t + w.dir * 1.2f, 0f, g.links[w.link].length), out float lo2, out float hi2);
             if (hi2 >= lo2) { float nlo = Mathf.Max(lo, lo2), nhi = Mathf.Min(hi, hi2); if (nhi >= nlo) { lo = nlo; hi = nhi; } else { lo = lo2; hi = hi2; } }
         }
+        if (pushed) w.side = Mathf.Clamp(w.side, Mathf.Min(lo - 0.1f, wasSide), Mathf.Max(hi + 0.1f, wasSide));   // a push takes nobody more than a hand past the edge
         // its own line, a share of the width there is: on a 7 m bazaar street people use the whole street (kept within 0.6 m of the middle, they
         // walked in single file, queued behind the player and fell in step: FP1.4 step 3)
-        float keepWas = w.keep; w.keep = w.lane * Mathf.Max(0.6f, Mathf.Min(3f, (hi - lo) / 2f - 0.3f));
+        float keepWas = w.keep; w.keep = w.lane * Mathf.Max(0.6f, Mathf.Min(3f, (hi - lo) / 2f - 0.3f)); if (w.line.HasValue) w.keep = w.line.Value * w.dir;
         if (w.avoidSide != 0f) w.avoidSide += (keepWas - w.keep) * w.dir;   // Avoid worked it out from the line it had
-        float want = Mathf.Clamp(w.keep * w.dir + w.avoidSide, lo, hi);
-        w.side = Mathf.MoveTowards(w.side, want, (Mathf.Abs(w.avoidSide) > 0 ? 0.9f : 0.35f) * dt);
-        if (w.side < lo || w.side > hi) w.side = Mathf.MoveTowards(w.side, Mathf.Clamp(w.side, lo, hi), 1.5f * dt);
+        // stepping aside for another passer-by comes at once and goes slowly (two walking side by side nudged each other to and fro)
+        w.avoidShown = Mathf.Lerp(w.avoidShown, w.avoidSide, 1f - Mathf.Exp(-dt / (Mathf.Abs(w.avoidSide) > Mathf.Abs(w.avoidShown) ? 0.1f : 1.2f)));
+        float want = Mathf.Clamp(w.keep * w.dir + w.avoidShown, lo, hi);
+        w.sideRate = Mathf.MoveTowards(w.sideRate, giving ? w.planSide : 0f, 8f * dt);
+        if (giving) { if (w.sideRate != 0f) { w.side = w.sideRate > 0f ? Mathf.Max(w.side, Mathf.Min(hi, w.side + w.sideRate * dt)) : Mathf.Min(w.side, Mathf.Max(lo, w.side + w.sideRate * dt)); moved = true; } }   // aside, and holds that line until the player is past
+        else if (!staggering && !w.holdLine && (w.speed > 0.1f || Mathf.Abs(w.avoidShown) > 0.05f)) w.side = Mathf.MoveTowards(w.side, want, (Mathf.Abs(w.avoidShown) > 0.05f ? 0.9f : 0.35f) * dt);
+        if (w.side < lo || w.side > hi) if (!(giving && w.side > lo - 0.11f && w.side < hi + 0.11f)) w.side = Mathf.MoveTowards(w.side, Mathf.Clamp(w.side, lo, hi), 1.5f * dt);
         if (w.speed > 0.3f) w.carry = Vector3.MoveTowards(w.carry, Vector3.zero, 0.8f * dt);
         var tp = g.Point(w.link, w.t, w.side) + w.carry; var lp = WorldStreamer.ToLocal(tp);
+        var was = w.local; lp.y = was.y;
+        // out of a door leaf that has swung into it
+        bool inside = (moved || w.distance < 6f) && !Room(was); if (inside) { var push = OutOf(w, dt); var own = lp - was; own.y = 0f; if (push.sqrMagnitude > 1e-10f) { var pn = push.normalized; own -= pn * Mathf.Min(0f, Vector3.Dot(own, pn)); } else own = Vector3.zero; lp = was + own + push; moved = true; }   // and goes on along it: a shoulder on a wall is no reason to stand wedged there
+        lp = Sweep(w, was, lp); lp.y = was.y;
         // room for the body where it steps (the graph's bands are the navmesh and the pavement at the feet; a facade, a sign or a shut leaf
-        // can stand over them at body height: FP1.4 step 3, Low): at one, it stays and turns back
-        if (moved && !Room(new Vector3(lp.x, w.y, lp.z)) && Room(w.local)) { w.link = wasLink; w.t = wasT; w.side = wasSide; w.dir = -wasDir; w.speed = 0f; w.lane *= 0.5f; Blocked++; w.carry = wasCarry; tp = g.Point(w.link, w.t, w.side) + w.carry; lp = WorldStreamer.ToLocal(tp); }
+        // can stand over them at body height: FP1.4 step 3, Low): at one, it stays, and turns back unless it is giving way or pushed
+        if (moved && !inside && (giving || staggering || w.touching || w.shove != Vector3.zero) && !Room(lp))
+        {   // giving way beside a wall: the part of the step along it, or across, that has room
+            var dirNow = g.Dir(w.link); var whole = lp - was; whole.y = 0f; var part = dirNow * Vector3.Dot(whole, dirNow); part.y = 0f; var one = Sweep(w, was, was + part); one.y = was.y;
+            if (Room(one) && (one - was).sqrMagnitude > 1e-8f) { lp = one; w.sideRate = 0f; } else { one = Sweep(w, was, was + (whole - part)); one.y = was.y; if (Room(one) && (one - was).sqrMagnitude > 1e-8f) lp = one; }
+        }
+        if (moved && !inside && !Room(lp)) { bool own = !giving && !staggering && w.shove == Vector3.zero; w.link = wasLink; w.t = wasT; w.side = wasSide; w.dir = own ? -wasDir : w.dir; w.speed = 0f; w.sideRate = 0f; w.shove = Vector3.zero; if (own) w.lane *= 0.5f; Blocked++; w.carry = wasCarry; lp = was; }
+        if (w.give == Give.None || moved) Settle(w, lp); tp = g.Point(w.link, w.t, w.side) + w.carry; lp = WorldStreamer.ToLocal(tp);
         // the ground: what the colliders say is under the feet (kerb, ramp, slope), followed smoothly, never snapped
         if (Ground(lp.x, lp.z, Mathf.Max(w.y, tp.y) + 0.6f, out float gy)) { w.grounded = true; w.lost = 0; w.y = Follow(w, w.y, gy, dt); }
         else if (++w.lost > 10) w.grounded = false;
         var to = new Vector3(lp.x, w.y, lp.z); var step = to - w.local; step.y = 0; w.local = to;
-        if (step.sqrMagnitude > 1e-6f) w.yaw = Mathf.MoveTowardsAngle(w.yaw, Quaternion.LookRotation(step).eulerAngles.y, 300f * dt);
+        float moving = step.magnitude / Mathf.Max(dt, 1e-4f); bool backwards = w.backing || staggering && Vector3.Dot(step, Quaternion.Euler(0, w.yaw, 0) * Vector3.forward) < 0f;
+        if (step.sqrMagnitude > 1e-6f && !staggering && moving > 0.12f) w.yaw = Mathf.MoveTowardsAngle(w.yaw, Quaternion.LookRotation(w.backing ? -step : step).eulerAngles.y, 300f * dt);
+        w.body.LookAt(_eye.transform.position, Time.time < w.lookUntil);
         Put(w);
         // never off the navmesh (twice a second, staggered)
         if (Time.time >= w.nextGuard) { w.nextGuard = Time.time + 0.5f; w.onNavmesh = NavMesh.SamplePosition(w.local, out _, 0.6f, NavMesh.AllAreas); if (!w.onNavmesh) OffNavmesh++; }
         // the stride matches the pace: the walk or run clip at its own speed, scaled (no blend into idle, so the feet do not slide)
-        var an = w.body.animator; bool run = w.speed > 2.8f; w.body.running = run;
-        an.SetFloat(KesarCitizen.SpeedId, w.speed < 0.15f ? 0f : run ? 4.8f : 1.4f); an.speed = w.speed < 0.15f ? 1f : Mathf.Clamp(w.speed / (run ? w.body.runClipSpeed : w.body.walkClipSpeed), 0.5f, 2f);
+        // giving way or pushed, the legs go at the body's real pace over the ground, side steps too; held up by someone, they stand
+        w.shownPace = giving || staggering || w.touching ? Mathf.MoveTowards(w.shownPace, Mathf.Min(moving, 7f), 12f * dt) : w.speed; float legs = w.shownPace;
+        var an = w.body.animator; bool run = legs > 2.8f; w.body.running = run; an.SetFloat(KesarCitizen.WayId, backwards ? -1f : 1f);
+        an.SetFloat(KesarCitizen.SpeedId, legs < 0.15f ? 0f : run ? 4.8f : 1.4f); an.speed = legs < 0.15f ? 1f : Mathf.Clamp(legs / (run ? w.body.runClipSpeed : w.body.walkClipSpeed), 0.5f, 2f);
         an.SetFloat(KesarCitizen.FearId, w.fear);
     }
 
@@ -540,7 +630,7 @@ public sealed class KesarPeople : MonoBehaviour
     void Junction(Walker w)
     {
         var g = Graph; var l = g.links[w.link]; bool atB = w.t > l.length; int node = atB ? l.b : l.a; float over = atB ? w.t - l.length : -w.t;
-        var pos = g.Point(w.link, Mathf.Clamp(w.t, 0, l.length), w.side); var travel = g.Dir(w.link) * w.dir; bool fleeing = w.fear > 0.5f;
+        var pos = g.Point(w.link, Mathf.Clamp(w.t, 0, l.length), w.side); var travel = g.Dir(w.link) * w.dir; bool fleeing = w.fear > 0.5f || w.give == Give.LeadOut; if (w.give == Give.LeadOut) w.fleeFrom = _playerAt;
         int pick = -1; float best = float.MinValue, total = 0f; var at = g.at[node];
         // the chances are per 10 m walked, not per end of a piece (a bazaar's routes come in 2 m pieces: people zig-zagged, FP1.4 step 3)
         float per = Mathf.Clamp01(l.length / 10f); float turnP = 1f - Mathf.Pow(1f - P.turn_chance, per), pauseP = 1f - Mathf.Pow(1f - P.pause_chance, per);
@@ -578,21 +668,23 @@ public sealed class KesarPeople : MonoBehaviour
     void Avoid()
     {
         foreach (var w in Walkers) { w.avoidSide = 0f; w.slow = 1f; }
-        bool hasPlayer = _playerCol; var player = hasPlayer ? _playerCol.transform.position : default;
         for (int i = 0; i < Walkers.Count; i++)
         {
             var a = Walkers[i]; var ta = Graph.Dir(a.link) * a.dir;
-            for (int j = hasPlayer ? -1 : 0; j < Walkers.Count; j++)
+            for (int j = 0; j < Walkers.Count; j++)
             {
-                if (i == j) continue; var bAt = j < 0 ? player : Walkers[j].local;   // -1: the player, kept clear of like anyone else
-                var d = bAt - a.local; d.y = 0; float dist = d.magnitude; if (dist > 2.4f || dist < 1e-4f) continue;
+                if (i == j) continue; var bAt = Walkers[j].local;   // the player is Think's business
+                var d = bAt - a.local; d.y = 0; float dist = d.magnitude; if (dist > (Mathf.Abs(a.avoidShown) > 0.05f ? 2.8f : 2.4f) || dist < 1e-4f) continue;
                 float ahead = Vector3.Dot(d, ta); if (ahead <= 0f) continue;
                 float lateral = Vector3.Dot(d, new Vector3(-ta.z, 0, ta.x));   // + : b is to a's left
-                if (Mathf.Abs(lateral) > 0.75f) continue;
+                if (Mathf.Abs(lateral) > 0.8f)
+                {   // already clear of them: it keeps this line while its own would take it back into their way (on and off every frame, two side by side shook)
+                    float back = a.keep - a.side * a.dir; if (Mathf.Abs(lateral) < 1f && a.avoidSide == 0f && Mathf.Abs(lateral - back) < Mathf.Abs(lateral)) a.avoidSide = a.side - a.keep * a.dir; continue;
+                }
                 Graph.Band(a.link, a.t, out float lo, out float hi);
-                float sideNow = a.side * a.dir, push = lateral >= 0f ? -0.8f : 0.8f;   // to the other side, in a's own frame
+                float sideNow = a.side * a.dir, push = lateral >= 0f ? lateral - 0.8f : lateral + 0.8f;   // to the other side, in a's own frame
                 float to = (sideNow + push) * a.dir; bool room = to >= lo - 0.01f && to <= hi + 0.01f;
-                if (!room) { push = -push; to = (sideNow + push) * a.dir; room = to >= lo - 0.01f && to <= hi + 0.01f; }
+                if (!room) { push = lateral >= 0f ? lateral + 0.8f : lateral - 0.8f; to = (sideNow + push) * a.dir; room = to >= lo - 0.01f && to <= hi + 0.01f; }
                 if (room) a.avoidSide = (sideNow + push) * a.dir - a.keep * a.dir;   // Move aims at keep * dir + avoidSide
                 else a.slow = Mathf.Min(a.slow, dist < 1.0f ? 0f : 0.6f);
             }

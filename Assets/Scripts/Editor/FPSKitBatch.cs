@@ -671,6 +671,12 @@ namespace FPSKit.EditorTools
         public static void VerifyKesarWalkers() => FPSKitKesarWalkersTest.Verify();
         /// <summary>Only the bazaar arrival, three rounds on every tier, each round its own seed (his bar, 2026-12-21). Report Build/Kesar/kesar-arrival.txt.</summary>
         public static void VerifyKesarArrival() => FPSKitKesarWalkersTest.VerifyArrival();
+        /// <summary>Where people can appear: every street, the bazaar's south, middle and north, its doors, the side streets. Report Build/Kesar/kesar-places.txt.</summary>
+        public static void VerifyKesarPlaces() => FPSKitKesarPlacesTest.Verify();
+        /// <summary>The passers-by's processor time with 4, 8, 16 and 24 on High. Report Build/Kesar/kesar-people-cost.txt.</summary>
+        public static void MeasureKesarPeopleCost() => FPSKitKesarPeopleCost.Measure();
+        /// <summary>FP1.4b: solid people. Every contact case at 15, 30 and 60 frames a second. Report Build/Kesar/kesar-contact.txt.</summary>
+        public static void VerifyKesarContact() => FPSKitKesarContactTest.Verify();
         public static void BuildKesarLinux() => Exit(FPSKitKesar.BuildLinux(ReadArg("-fpskitOut") ?? "Build/Kesar/Linux"));
 
         /// <summary>G4 (2026-12-14): world collision, per-tile navmeshes and seam links, entrances, pedestrian routes, basic

@@ -18,7 +18,8 @@ public static class WorldSettings
     [Serializable] public class KesarDoc { public bool unoptimised_on_pc, review_tools; public int full_low, full_medium, full_high; public float full_within_m, near_within_m, far_block_m, sign_within_m; public int pc_fps, pc_width, pc_height; public string status; }
     [Serializable] public class KesarNewDoc { public int[] full; public float[] full_within_m, street_within_m, near_within_m, beyond_within_m, fade_s; public bool[] full_shadow_near; public bool drop_exact_copies; public string[] walls, bands, roofs, roof_always; public string status; }
     [Serializable] public class BusyStreetDoc { public int[] min_on, min_each_side; public int spare; public float within_m, near_m, leave_m; public string[] also; }
-    [Serializable] public class PeopleDoc { public BusyStreetDoc busy_street; public float keep_within_m, keep_seen_s; public int[] count, full; public float[] full_within_m, merged_within_m, simple_within_m; public float gone_before_haze_m; public string[] shirts, trousers; public float[] walk_m_s, flee_m_s, pause_s, spawn_m, flee_s; public int[] shadow_levels; public float pause_chance, turn_chance, recycle_beyond_m, near_m, near_share, spawn_hidden_min_m, busy_bazaar, door_clear_m, kerb_m, fear_sight_m, fear_view_deg, calm_s; public string status; }
+    [Serializable] public class ContactDoc { public float[] notice_s, sway_deg; public float sooner_when_running, strong_s, berth_m, hear_run_m, sprint_m_s, pass_gap_m, back_up_m, hurry_m_s, apart_m, apart_s, look_s, bump_m_s, shoulder_m_s, stagger_m_s, stagger_s; }
+    [Serializable] public class PeopleDoc { public ContactDoc contact; public BusyStreetDoc busy_street; public float keep_within_m, keep_seen_s; public int[] count, full; public float[] full_within_m, merged_within_m, simple_within_m; public float gone_before_haze_m; public string[] shirts, trousers; public float[] walk_m_s, flee_m_s, pause_s, spawn_m, flee_s; public int[] shadow_levels; public float pause_chance, turn_chance, recycle_beyond_m, near_m, near_share, spawn_hidden_min_m, busy_bazaar, door_clear_m, kerb_m, fear_sight_m, fear_view_deg, calm_s; public string status; }
     [Serializable] public class Doc { public PedestrianDoc pedestrian; public VisibilityDoc visibility; public HeightHazeDoc height_haze; public KesarDoc kesar; public KesarNewDoc kesar_new; public PeopleDoc people; }
 
     static Doc _doc;
@@ -53,6 +54,8 @@ public static class WorldSettings
         if (p == null || new Array[] { p.count, p.full, p.full_within_m, p.merged_within_m, p.simple_within_m }.Any(x => x == null || x.Length != 3) || p.gone_before_haze_m < 0f || p.shirts == null || p.shirts.Length is < 2 or > 32 || p.trousers == null || p.trousers.Length is < 2 or > 32
             || Enumerable.Range(0, 3).Any(t => p.count[t] < 0 || p.full[t] < 0 || p.full[t] > p.count[t] || p.merged_within_m[t] < p.full_within_m[t] || p.simple_within_m[t] < p.merged_within_m[t]))
             throw new InvalidOperationException("WorldSettings: people needs three numbers (Low, Medium, High) in count, full and each distance, full <= count, full_within_m <= merged_within_m <= simple_within_m, and 2 to 32 shirt and trousers colours");
+        var ct = p.contact; if (ct == null || ct.notice_s == null || ct.notice_s.Length != 2 || ct.notice_s[0] <= 0f || ct.notice_s[1] < ct.notice_s[0] || ct.sway_deg == null || ct.sway_deg.Length != 3 || ct.sprint_m_s <= 0f || ct.pass_gap_m <= 0f || ct.hurry_m_s <= 0f || ct.apart_m <= 0f || ct.stagger_s <= 0f)
+            throw new InvalidOperationException("WorldSettings: people.contact needs notice_s (least, most), three sway_deg, and positive sprint_m_s, pass_gap_m, hurry_m_s, apart_m and stagger_s");
         return d;
     }
 

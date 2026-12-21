@@ -189,7 +189,7 @@ namespace FPSKit.EditorTools
         {
             string path = $"{Out}/KesarCitizen.controller"; AssetDatabase.DeleteAsset(path);
             var c = AnimatorController.CreateAnimatorControllerAtPath(path);
-            c.AddParameter("Speed", AnimatorControllerParameterType.Float); c.AddParameter("Fear", AnimatorControllerParameterType.Float);
+            c.AddParameter("Speed", AnimatorControllerParameterType.Float); c.AddParameter("Fear", AnimatorControllerParameterType.Float); c.AddParameter(new AnimatorControllerParameter { name = "Way", type = AnimatorControllerParameterType.Float, defaultFloat = 1f });
             var (idle, walk, run, cower) = Clips();
             var sm = c.layers[0].stateMachine; var loco = c.CreateBlendTreeInController("Locomotion", out var tree, 0);
             tree.blendType = BlendTreeType.Simple1D; tree.blendParameter = "Speed"; tree.useAutomaticThresholds = false;
@@ -198,7 +198,7 @@ namespace FPSKit.EditorTools
             sm.defaultState = loco;
             // Foot IK on: the clips are retargeted from another skeleton, and without it the MPFB bodies' soles drift 7 cm up and down over a
             // step (FP1.4 step 3: -65 to +4 mm from the root); with it each foot goes where the clip put it, planted at the root
-            loco.iKOnFeet = true;
+            loco.iKOnFeet = true; loco.speedParameter = "Way"; loco.speedParameterActive = true;   // -1: the same steps backwards (stepping back from someone, FP1.4b)
             if (cower)
             {
                 var st = sm.AddState("Cower"); st.motion = cower; st.iKOnFeet = true;

@@ -172,5 +172,32 @@
       "r1 2026-12-18 Ishaan 2026-12-18: add passers-by short memory as proposed; NPC-006 unchanged",
       "r2 2026-12-18 Ishaan 2026-12-18: 5 minutes; spreads to passers-by within 10 m; seen only, not heard"
     ]
+  },
+  {
+    "id": "NPC-008",
+    "title": "Bumps, shoves and falls are not injuries or crimes for now",
+    "revision": 1,
+    "approval": "proposed",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "first-playable",
+    "owner": "reputation",
+    "depends_on": [
+      "NPC-006",
+      "NPC-007",
+      "LAW-013"
+    ],
+    "source": "Ishaan 2026-12-21, after his FP1.4 step 3 play-test",
+    "when": "A person on foot bumps into, shoves or knocks over an ordinary NPC with their body, without a weapon, punch, kick or vehicle.",
+    "rule": "For now it is neither an injury nor a crime: it causes no wound, loss of health or death, makes no witness report or criminal record (LAW-013), brings no police, and does not make the NPC persistent (NPC-006). The NPC may react, stumble, fall and get up again, and may remember it for a short time (NPC-007). To be decided again when the law and injury systems are built.",
+    "parameters": {},
+    "example": "You sprint into a shopper in the bazaar. They fall, get up, glare at you and walk off; nothing is saved and no police come.",
+    "questions": [
+      "When the law and injury systems are built, does knocking someone over on purpose, or again and again, become an assault (LAW-013)?"
+    ],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-21 Ishaan 2026-12-21: add as proposed, for physical people (FP1.4b); NPC-006 and LAW-013 unchanged"
+    ]
   }
 ]

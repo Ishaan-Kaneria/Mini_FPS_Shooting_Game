@@ -1,5 +1,10 @@
 # Development status
 
+**FP1.4 step 3 (2026-12-21): walking citizens in Kesar, checks done, NOT complete** (`FP14_STEP3_REPORT.md`). His play-test: people can be walked
+through (this session had switched the collision off). **Now: FP1.4b stage 1, solid people**, approved with corrections (`DECISIONS.md`); then stop for
+his play-test. Open: nobody in view at one bazaar spot when standing still; High's bazaar 0.7 % over budget with all 24 placed in view. Speed proposal in
+the report waits for his decision. FP1.5 not started.
+
 **Kesar v2 (2026-12-18): roofs open, geometry pass, new streets.** All 186 shut stairs reach their roofs again (KW-11: 227 of 227 climbs);
 decals and stains no longer lie in or past their walls (6,334 and 1,178 to 0); one opaque street surface per tile with its paint, drains, damp,
 repairs and kerb stone drawn in it (KR-01..07). Checks: walk, data, world flow, replay, geometry gate pass. Tool: `Tools/geometry/check_buildings.py`.

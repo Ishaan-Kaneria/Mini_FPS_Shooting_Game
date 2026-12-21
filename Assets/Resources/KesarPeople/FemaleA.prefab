@@ -3461,7 +3461,7 @@ MonoBehaviour:
     draws: 3
   - renderers:
     - {fileID: 8184774217246109032}
-    triangles: 735
+    triangles: 736
     draws: 3
   faces:
   - {fileID: 5084881914188438092}

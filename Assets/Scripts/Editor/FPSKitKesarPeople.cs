@@ -469,6 +469,42 @@ namespace FPSKit.EditorTools
                 place[kv.Key] = kv.Key - n * by * unit; moved++; most = Mathf.Max(most, by);
             }
             foreach (int i in skin) if (place.TryGetValue(v[i], out var to)) v[i] = to;
+            // then in the poses themselves (the shirt slides over the shoulder as the arm drops): wherever a skin triangle still stands out of
+            // the cloth under it, its covered corners go in a centimetre at a time, 12 cm at most, until none does
+            var orig = source.vertices; var work = Object.Instantiate(source); temp.Add(work); work.vertices = v; var keepMesh = r.sharedMesh; r.sharedMesh = work;
+            var tri = source.GetTriangles(skinSub); var binds = source.bindposes; var clav = new[] { HumanBodyBones.LeftShoulder, HumanBodyBones.RightShoulder }.Select(an.GetBoneTransform).Where(x => x).ToArray();
+            float Clav(int i) { var w = bw[i]; float x = 0f; if (clav.Contains(bones[w.boneIndex0])) x += w.weight0; if (clav.Contains(bones[w.boneIndex1])) x += w.weight1; if (clav.Contains(bones[w.boneIndex2])) x += w.weight2; if (clav.Contains(bones[w.boneIndex3])) x += w.weight3; return x; }
+            var covered = new HashSet<Vector3>(); foreach (int i in skin) if (!bare.Contains(orig[i])) { var n = sum[orig[i]]; if (n.sqrMagnitude < 1e-8f) continue; n.Normalize(); if (Clav(i) > 0.2f || mc.Raycast(new Ray(orig[i] + n * 0.10f * unit, -n), out var h, 0.20f * unit) && Vector3.Dot(h.normal, n) > 0f) covered.Add(orig[i]); }
+            var all = Poses(); var poses = new[] { "idle", "walk", "run", "cower" }.SelectMany(name => { var of = all.Where(x => x.name == name).ToList(); return name == "idle" ? of.Take(1) : of.Where((x, k) => k % Mathf.Max(1, of.Count / 3) == 0); }).ToList();
+            int first = -1, left = 0, round = 0; float deepest = 0f;
+            // the men only: their long sleeves hide the arm; on the women, clean after the first pass, it bent the bare arm under the short sleeve
+            // (seen in a render of the mesh, 2026-12-21)
+            for (; b.StartsWith("Male") && round <= 12; round++)
+            {
+                var push = new Dictionary<Vector3, Vector3>(); left = 0;
+                foreach (var (name, clip, t) in poses)
+                {
+                    Pose(an, clip, t); var m = Baked(r); var wv = m.vertices; var cm = new Mesh { indexFormat = m.indexFormat }; cm.vertices = wv; cm.triangles = ct.ToArray(); cm.RecalculateBounds(); mc.sharedMesh = null; mc.sharedMesh = cm; Physics.SyncTransforms();
+                    for (int k = 0; k < tri.Length; k += 3)
+                    {
+                        Vector3 a = wv[tri[k]], bb = wv[tri[k + 1]], c = wv[tri[k + 2]], n = Vector3.Cross(bb - a, c - a); if (n.sqrMagnitude < 1e-12f) continue; n.Normalize(); bool any = false;
+                        for (int u = 0; u <= 5; u++) for (int q = 0; q <= 5 - u; q++)
+                        {
+                            float fa = u / 5f, fb = q / 5f, fc = 1f - fa - fb; var at = a * fa + bb * fb + c * fc;
+                            if (!mc.Raycast(new Ray(at + n * 0.002f, -n), out var h, 0.10f) || Vector3.Dot(h.normal, n) < 0.3f) continue;   // cloth right under the skin, facing the same way: the skin stands out of it
+                            any = true; for (int e = 0; e < 3; e++) { int i = tri[k + e]; if ((e == 0 ? fa : e == 1 ? fb : fc) < 0.15f || !covered.Contains(orig[i])) continue; push[orig[i]] = -n; }
+                            if (push.Count > 0) foreach (int e in new[] { 0, 1, 2 }) { int i = tri[k + e]; if (!push.TryGetValue(orig[i], out var by) || by != -n) continue; var w = bw[i]; var M = Matrix4x4.zero; void Add(int bi, float x) { if (x <= 0f) return; var bm = bones[bi].localToWorldMatrix * binds[bi]; for (int z = 0; z < 16; z++) M[z] += bm[z] * x; } Add(w.boneIndex0, w.weight0); Add(w.boneIndex1, w.weight1); Add(w.boneIndex2, w.weight2); Add(w.boneIndex3, w.weight3); push[orig[i]] = M.inverse.MultiplyVector(-n).normalized; }
+                        }
+                        if (any) left++;
+                    }
+                    Object.DestroyImmediate(cm); Object.DestroyImmediate(m);
+                }
+                if (first < 0) first = left; if (left == 0 || push.Count == 0 || round == 12) break;
+                foreach (int i in skin) if (push.TryGetValue(orig[i], out var d)) { v[i] += d * 0.01f * unit; deepest = Mathf.Max(deepest, (v[i] - orig[i]).magnitude / unit); }
+                work.vertices = v;
+            }
+            r.sharedMesh = keepMesh; an.Rebind();
+            log.AppendLine($"{b}: level 3 in {poses.Count} poses: skin triangles standing out of the clothes {first}, after {round} rounds of moving covered corners in {left} (deepest corner {deepest * 100f:0.0} cm)");
             int headMoved = 0; var was = source.vertices; for (int i = 0; i < v.Length; i++) if (v[i] != was[i] && Head(i)) headMoved++;
             var copy = Object.Instantiate(source); copy.name = source.name; copy.vertices = v; temp.Add(copy); source = copy; r.sharedMesh = copy;
             log.AppendLine($"{(headMoved == 0 ? "" : "FAIL ")}{b}: level 3: {moved} of {sum.Count} skin corners tucked 2 cm under the cloth over them (the most {most * 100f:0.0} cm); corners on the head moved: {headMoved} (must be 0)");

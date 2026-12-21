@@ -4900,15 +4900,15 @@ MonoBehaviour:
     draws: 8
   - renderers:
     - {fileID: 4439647050498460106}
-    triangles: 6250
+    triangles: 7019
     draws: 3
   - renderers:
     - {fileID: 8183380756245679595}
-    triangles: 2431
+    triangles: 2569
     draws: 3
   - renderers:
     - {fileID: 1494291900708743841}
-    triangles: 709
+    triangles: 724
     draws: 3
   faces:
   - {fileID: 1561018303073702234}

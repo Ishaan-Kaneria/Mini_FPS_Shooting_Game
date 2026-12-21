@@ -1615,15 +1615,15 @@ MonoBehaviour:
     draws: 8
   - renderers:
     - {fileID: 1256760404608606384}
-    triangles: 6397
+    triangles: 7101
     draws: 3
   - renderers:
     - {fileID: 8672013868156775547}
-    triangles: 2492
+    triangles: 2597
     draws: 3
   - renderers:
     - {fileID: 2355158996428342472}
-    triangles: 716
+    triangles: 730
     draws: 3
   faces:
   - {fileID: 220130767921086154}

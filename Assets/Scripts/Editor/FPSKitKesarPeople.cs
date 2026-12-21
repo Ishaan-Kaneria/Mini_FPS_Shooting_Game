@@ -347,6 +347,24 @@ namespace FPSKit.EditorTools
                 var skinSub = levels.Select(r => Array.FindIndex(r.sharedMaterials, m => m && m.name == $"{b}_Skin")).ToArray();
                 if (skinSub.Any(x => x < 0)) { log.AppendLine($"FAIL {b}: a merged level has no skin part"); return false; }
                 var hidden = levels.Select((r, i) => Enumerable.Repeat(true, (int)(source[i].GetIndexCount(skinSub[i]) / 3)).ToArray()).ToArray();
+                // what may cover skin: the shirt and trousers (the wear part) and the shoes (of the trim part, what hangs on the feet). Not the
+                // eyes, brows, teeth or hair, which share the trim part: counted as clothes, they took the eyelids, ears and nostrils away
+                // (found in the pose pictures, 2026-12-21). And skin that hangs on the head is never removed at all.
+                var headT = an.GetBoneTransform(HumanBodyBones.Head); var feet = new[] { HumanBodyBones.LeftFoot, HumanBodyBones.RightFoot }.Select(an.GetBoneTransform).ToArray();
+                var clothTris = new int[3][]; int headKept = 0, coverTris = 0, notClothes = 0;
+                for (int i = 0; i < 3; i++)
+                {
+                    var bones = levels[i].bones; var bw = source[i].boneWeights; bool On(int vert, Transform root) { var w = bw[vert]; float x = 0f; if (w.weight0 > 0 && bones[w.boneIndex0].IsChildOf(root)) x += w.weight0; if (w.weight1 > 0 && bones[w.boneIndex1].IsChildOf(root)) x += w.weight1; if (w.weight2 > 0 && bones[w.boneIndex2].IsChildOf(root)) x += w.weight2; if (w.weight3 > 0 && bones[w.boneIndex3].IsChildOf(root)) x += w.weight3; return x > 0.3f; }
+                    var sk = source[i].GetTriangles(skinSub[i]); for (int k = 0; k < hidden[i].Length; k++) if (On(sk[3 * k], headT) || On(sk[3 * k + 1], headT) || On(sk[3 * k + 2], headT)) { hidden[i][k] = false; headKept++; }
+                    var ct = new List<int>();
+                    for (int sm = 0; sm < source[i].subMeshCount; sm++)
+                    {
+                        if (sm == skinSub[i]) continue; var st = source[i].GetTriangles(sm); bool wear = levels[i].sharedMaterials[sm].name == $"{b}_Wear";
+                        for (int k = 0; k < st.Length; k += 3) if (wear || feet.Any(f => On(st[k], f) && On(st[k + 1], f) && On(st[k + 2], f))) { ct.Add(st[k]); ct.Add(st[k + 1]); ct.Add(st[k + 2]); coverTris++; } else notClothes++;
+                    }
+                    clothTris[i] = ct.ToArray();
+                }
+                log.AppendLine($"{b}: covers are {coverTris} clothes and shoe triangles over the three levels; {notClothes} eye, brow, teeth and hair triangles are no cover; {headKept} head skin triangles are never removed");
                 var holder = new GameObject("kesar trim covers"); temp.Add(holder); var cols = new HashSet<Collider>();
                 // a skin triangle goes only where this level's own clothes lie over it, seen straight from outside (from 30 cm out to 6 cm
                 // inside), at its middle and near each corner, in every pose: what the level draws, not the full-detail clothes (first Studio
@@ -357,7 +375,7 @@ namespace FPSKit.EditorTools
                     for (int i = 0; i < levels.Length; i++)
                     {
                         var m = Baked(levels[i]); temp.Add(m); var v = m.vertices; var tri = source[i].GetTriangles(skinSub[i]);
-                        var cloth = new Mesh { indexFormat = m.indexFormat }; temp.Add(cloth); cloth.vertices = v; var ct = new List<int>(); for (int sm = 0; sm < source[i].subMeshCount; sm++) if (sm != skinSub[i]) ct.AddRange(source[i].GetTriangles(sm)); cloth.triangles = ct.ToArray(); cloth.RecalculateBounds();
+                        var cloth = new Mesh { indexFormat = m.indexFormat }; temp.Add(cloth); cloth.vertices = v; cloth.triangles = clothTris[i]; cloth.RecalculateBounds();
                         foreach (Transform c in holder.transform) Object.DestroyImmediate(c.gameObject); var o = new GameObject("clothes"); o.transform.SetParent(holder.transform, false); var mc = o.AddComponent<MeshCollider>(); mc.sharedMesh = cloth; Physics.SyncTransforms();
                         for (int k = 0; k < hidden[i].Length; k++)
                         {
@@ -403,6 +421,14 @@ namespace FPSKit.EditorTools
                 if (open.All(x => x.Count == 0) || round == 6) break;
                 for (int i = 0; i < 3; i++) foreach (var k in open[i]) { hidden[i][k] = false; restored[i]++; }
                 round++;
+                }
+                {   // measured by height, not by bones: standing, no removed skin lies above the head's joint
+                    var idle = poses.First(x => x.name == "idle"); Pose(an, idle.clip, idle.t); float neckY = headT.position.y;
+                    for (int i = 0; i < 3; i++)
+                    {
+                        var m = Baked(levels[i]); temp.Add(m); var v = m.vertices; var tri = source[i].GetTriangles(skinSub[i]); int up = 0; for (int k = 0; k < hidden[i].Length; k++) if (hidden[i][k] && (v[tri[3 * k]].y + v[tri[3 * k + 1]].y + v[tri[3 * k + 2]].y) / 3f > neckY) up++;
+                        log.AppendLine($"{(up == 0 ? "" : "FAIL ")}{b}: level {i + 1}: skin removed above the head's joint: {up} (must be 0)"); if (up > 0) ok = false;
+                    }
                 }
                 for (int i = 0; i < 3; i++)
                 {

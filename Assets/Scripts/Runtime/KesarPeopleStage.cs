@@ -116,6 +116,8 @@ public static class KesarPeopleStage
         float t0 = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - t0 < 90f && WorldStreamer.Instance.Holding) yield return null; for (int f = 0; f < 40; f++) yield return null;
         var people = WorldSettings.People; KesarCitizen.SetPalettes(people.shirts, people.trousers);
         var fwd = Quaternion.Euler(0, spot.yaw, 0) * Vector3.forward; var at = Ground(WorldStreamer.ToLocal(spot.at) + fwd * 8f);
+        // -kesarPart few: every level standing from both sides (the faces), and level 1 from the front left in the other poses (the shoulders)
+        bool few = Array.IndexOf(Environment.GetCommandLineArgs(), "few") >= 0;
         foreach (var b in new[] { "MaleA", "MaleB", "FemaleA", "FemaleB" })
         {
             var c = UnityEngine.Object.Instantiate(Resources.Load<GameObject>("KesarPeople/" + b)).GetComponent<KesarCitizen>(); c.Dress(0, people.shirts.Length, people.trousers.Length);
@@ -129,6 +131,7 @@ public static class KesarPeopleStage
                     an.Play(pose == "cower" ? Cower : Loco, 0, phase); an.Update(0f); yield return null; an.Play(pose == "cower" ? Cower : Loco, 0, phase); an.Update(0f); an.speed = 0f;
                     foreach (var (view, turn) in new[] { ("front", 0f), ("left", 45f) })
                     {
+                        if (few && !(pose == "idle" || l == 1 && view == "left")) continue;
                         var d = Quaternion.Euler(0, turn, 0) * face; var from = at + d * 2.1f + Vector3.up * 1.45f;
                         tour.HoldEye(from, Quaternion.LookRotation(at + Vector3.up * 1.2f - from), 34f); for (int f = 0; f < 8; f++) yield return null;
                         ScreenCapture.CaptureScreenshot(Path.Combine(dir, $"{b}_L{l}_{pose}_{view}.png")); yield return null; yield return null; rep.pictures.Add(new Seen { picture = $"{b}_L{l}_{pose}_{view}.png", level = l, frameTriangles = tools.Triangles, frameDraws = tools.DrawCalls });

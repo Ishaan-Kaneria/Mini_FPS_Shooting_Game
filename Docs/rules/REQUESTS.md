@@ -6,6 +6,14 @@ The keeper moves handled entries to the bottom with the outcome.
 
 ## Open
 
+None.
+
+## Handled
+
+- 2026-12-21, keeper: the meaning of "out of view" is recorded in **PROTOTYPE-002** (revision 3), confirmed by Ishaan. Not put in the rule, because he has not decided them: the 30 m doorway distance (a provisional setting of the build) and the 1 m entrance clearance (not a catalogue rule).
+
+<details><summary>Original request</summary>
+
 - **2026-12-19, FP1.4 step 3 session, PROTOTYPE-002** (his words, this conversation): what "out of view" means when a
   temporary person appears. The player cannot see the spot: (1) behind an arrival cover - on arrival or a reload the
   streets are filled, ahead of the player too; (2) behind buildings - walls or corners block the line of sight, people
@@ -15,7 +23,7 @@ The keeper moves handled entries to the bottom with the outcome.
   1 m clearance from entrances does not apply while someone steps out of a door. Built in `KesarPeople` (FP1.4 step 3);
   asks the keeper to record this meaning in PROTOTYPE-002 (its text or a parameter), as Ishaan's decision.
 
-## Handled
+</details>
 
 - 2026-12-15, keeper: rooftop fixture request recorded in **WORLD-005** (revision 3): 2 m allowance, at most 25% of the **plot** area. Ishaan confirmed the plot basis on 2026-12-15; G3B-14 already measures it that way.
 

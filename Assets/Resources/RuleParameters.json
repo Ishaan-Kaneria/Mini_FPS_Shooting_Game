@@ -1,6 +1,6 @@
 {
  "generatedBy": "Tools/rules-params.py",
- "catalogHash": "10cc1157068e469c",
+ "catalogHash": "3b1b923fc03250e5",
  "rules": [
   {
    "id": "ARCH-001",
@@ -547,7 +547,7 @@
   },
   {
    "id": "PROTOTYPE-002",
-   "revision": 2,
+   "revision": 3,
    "parameters": [
     {
      "name": "replacement_policy",

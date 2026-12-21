@@ -143,7 +143,7 @@ edit the JSON and regenerate. Process: `CATALOG.md`.
 | ID | Rev | Title | Approval | Built | Tested | Milestone | Owner | Depends on |
 |---|---|---|---|---|---|---|---|---|
 | PROTOTYPE-001 | 1 | Simple NPCs first | approved | none | none | M7 | foundation | - |
-| PROTOTYPE-002 | 2 | Temporary population first | approved | none | none | M7 | foundation | - |
+| PROTOTYPE-002 | 3 | Temporary population first | approved | none | none | M7 | foundation | - |
 | PROTOTYPE-003 | 1 | Permanent residents later | approved | none | none | later | foundation | - |
 | PROTOTYPE-004 | 1 | First playable priorities | approved | none | none | M7 | foundation | - |
 | PROTOTYPE-005 | 1 | The rulebook must not delay the playable | approved | none | none | foundation | foundation | - |

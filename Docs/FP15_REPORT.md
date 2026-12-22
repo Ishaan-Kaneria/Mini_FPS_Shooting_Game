@@ -47,7 +47,7 @@ quitting (KS-ONCE), refused when short (KS-MONEY), and credits and the job come 
 - **Start from home** (pause menu) asks first, then keeps your current save in `save/backups/<date and time>/`.
   To go back to one: quit, move `save/worlds/W-kesar` aside, copy the backup folder in its place as `save/worlds/W-kesar`, start again.
 - If a save is damaged you are told in one line; the damaged files are kept in `save/worlds/W-kesar/damaged/`, never written over.
-- Windows (demo): no launcher needed; the save is in `AppData\LocalLow\DefaultCompany\FPS\Kesar`.
+- Windows (demo): no launcher needed; the save is in `AppData\LocalLow\DefaultCompany\Mini_FPS_Shooting_Game\Kesar`.
 
 ## What is not saved
 

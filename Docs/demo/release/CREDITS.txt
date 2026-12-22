@@ -1,0 +1,31 @@
+KESAR - A DELIVERY DEMO  [title: Ishaan's choice]
+Free early demo, December 2026
+
+Made by
+  Ishaan Kaneria  [confirm the name as it should appear]
+  Built with the help of AI coding and image tools (Claude, Codex, OpenAI image generation)
+
+Made with Unity (Unity Personal)
+
+Characters
+  Townspeople and player bodies made with MakeHuman assets through the MPFB add-on for Blender.
+  MakeHuman assets: CC0 1.0. https://www.makehumancommunity.org/
+
+Animation
+  Some animations from Mixamo (Adobe). https://www.mixamo.com/
+  Starter Assets (Unity Technologies), Unity Companion License.
+  Low Poly Shooter Pack - Free Sample (Infima Games), Unity Asset Store.  [only if it still ships; see LICENCE_AUDIT.md B5]
+
+Fonts (SIL Open Font License 1.1; full licence text in the "licenses" folder)
+  Barlow - Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)
+  Silkscreen - Copyright 2001 The Silkscreen Project Authors (https://github.com/googlefonts/silkscreen)
+  Pixelify Sans - Copyright 2021 The Pixelify Sans Project Authors (https://github.com/eifetx/Pixelify-Sans)
+  Liberation Sans - Copyright (c) 2012 Red Hat, Inc.
+
+Unity Asset Store packs (Standard Unity Asset Store EULA)  [list only those that still ship; see LICENCE_AUDIT.md B5]
+  Survivalist  [publisher to confirm]
+  Flooded Grounds
+
+Everything else (the town of Kesar, its 22 building designs, streets, terrain, shaders, sounds and code) was made for this game.
+
+Thank you for playing.

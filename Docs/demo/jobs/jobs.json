@@ -1,0 +1,114 @@
+{
+  "_about": "Kesar delivery demo: the five jobs as data (design 2026-12-22, DEMO_JOBS.md). Not built. Places are permanent placement ids (WORLD-006). door = the plot's street entrance from WorldPlan/export/m4_map.json 'entrances', true world x, z; y = the placement's ground height from Build/Kesar/kesar-placements.txt. route_m = walking metres along the named streets (Docs/demo/jobs/route_lengths.py; inner lanes not used). Money is demo credits, integers, kept in Kesar's own save; never the game's Wallet. Order is the play order; the next job opens when the previous one is delivered. essential = the demo ships with these three if time runs short.",
+  "version": 1,
+  "currency": "credits",
+  "start": { "slot": "SLT-000003", "name": "Family home, Desai ni Pol", "door": [-4285.0, 141.807, 1376.05] },
+  "arrive_rule": "Picked up / delivered when the player's feet are on the placement's plot (KesarBuilding.PlotDistance == 0) for 1 continuous second.",
+  "wrong_house_cooldown_s": 20,
+  "intro": {
+    "to": "SLT-000002",
+    "route_m": 388,
+    "text": "Ba: Beta, Patel-bhai at the kirana is short of a delivery boy today. Go and help him, na? Patel Kirana, Manek Bazaar, near Station Road."
+  },
+  "jobs": [
+    {
+      "id": "job.desai-groceries",
+      "order": 1,
+      "essential": true,
+      "title": "Monthly groceries",
+      "pickup": { "slot": "SLT-000002", "name": "Patel Kirana", "street": "Manek Bazaar", "door": [-4172.5, 140.644, 1115.75] },
+      "dropoff": { "slot": "SLT-000283", "name": "Desai house, Desai ni Pol", "type": "F_pol-house2", "street": "Desai ni Pol", "door": [-4291.0, 141.600, 1303.95] },
+      "route_m": 316,
+      "pay": 40,
+      "hint": "Back into your own pol. Through the pol gate, the fourth door on your left.",
+      "texts": {
+        "offer": "Patel-bhai: Arre, good you came! First one is easy. Desai aunty's monthly rashan, rice, toor dal, oil. Your own pol, fourth door on the left after the gate.",
+        "collected": "Parcel: Desai aunty's groceries. Fourth door on the left after the pol gate.",
+        "delivered": "Desai aunty: You are Ba's grandson, no? Good boy. Here, 40 credits. Tell Ba I said jai shri Krishna."
+      }
+    },
+    {
+      "id": "job.mehta-mithai",
+      "order": 2,
+      "essential": true,
+      "title": "Sweets for a new baby",
+      "pickup": { "slot": "SLT-000026", "name": "Sweet shop, Manek Bazaar", "street": "Manek Bazaar", "door": [-4172.5, 140.895, 1163.75] },
+      "dropoff": { "slot": "SLT-000315", "name": "Mehta row house, Kansara Pol lane", "type": "C_rowhouse-pair", "street": "Kansara Pol lane", "door": [-4339.95, 141.377, 1234.0] },
+      "route_m": 255,
+      "pay": 50,
+      "hint": "Kansara Pol lane, past the turn for Desai ni Pol, row houses on the south side.",
+      "texts": {
+        "offer": "Patel-bhai: The sweet shop four doors up has a box of kaju katli going out. The Mehtas had a baby girl! Row houses on Kansara Pol lane.",
+        "collected": "Parcel: kaju katli for the Mehtas. Row houses on Kansara Pol lane, south side.",
+        "delivered": "Mr Mehta: Perfect timing, the whole family is here! Take one piece also. 50 credits, and thank you."
+      }
+    },
+    {
+      "id": "job.joshi-medicine",
+      "order": 3,
+      "essential": true,
+      "title": "Uncle's tablets",
+      "pickup": { "slot": "SLT-000024", "name": "Pharmacy, Manek Bazaar", "street": "Manek Bazaar", "door": [-4172.5, 140.847, 1151.75] },
+      "dropoff": { "slot": "SLT-000255", "name": "Joshi bungalow, Ghat Road", "type": "bungalow_finish", "street": "Ghat Road", "door": [-4011.0, 140.686, 1153.75] },
+      "route_m": 285,
+      "pay": 60,
+      "hint": "Down to Station Road, east to Ghat Road by the river, then left. The bungalows face the road.",
+      "texts": {
+        "offer": "Patel-bhai: Joshi uncle on Ghat Road forgot his BP tablets again. The chemist has them packed. Bungalows by the river, go quickly.",
+        "collected": "Parcel: Joshi uncle's tablets. Ghat Road bungalows, by the river.",
+        "delivered": "Joshi uncle: Ah, my tablets! My memory is not what it was. 60 credits, and go see the ghats while you are here."
+      }
+    },
+    {
+      "id": "job.trivedi-notebooks",
+      "order": 4,
+      "essential": false,
+      "title": "Exam papers for Master-ji",
+      "pickup": { "slot": "SLT-000075", "name": "Stationery shop, Manek Bazaar (east side)", "street": "Manek Bazaar", "door": [-4163.5, 140.637, 1115.25] },
+      "dropoff": { "slot": "SLT-000505", "name": "Trivedi house, Mill Lane", "type": "B_teacher", "street": "Mill Lane", "door": [-4222.05, 140.164, 923.0] },
+      "route_m": 261,
+      "pay": 70,
+      "hint": "South through Kansara Bazaar to Mill Lane, then right. North side of the lane.",
+      "texts": {
+        "offer": "Patel-bhai: Trivedi-sir's exam papers are printed at the stationery shop opposite. Mill Lane, south end of the bazaar. Do not read the answers!",
+        "collected": "Parcel: Trivedi-sir's exam papers. Mill Lane, north side, just west of the bazaar.",
+        "delivered": "Trivedi-sir: Sealed, good. Seventy credits. And beta, you walked fast, but did you look both ways?"
+      }
+    },
+    {
+      "id": "job.shah-laptop",
+      "order": 5,
+      "essential": false,
+      "title": "A repaired laptop",
+      "pickup": { "slot": "SLT-000030", "name": "Vani Electronics, Manek Bazaar", "street": "Manek Bazaar", "door": [-4172.5, 140.991, 1187.75] },
+      "dropoff": { "slot": "SLT-000373", "name": "Shah house, Pol Road", "type": "B_it-couple", "street": "Pol Road", "door": [-4401.5, 141.864, 1309.05] },
+      "route_m": 372,
+      "pay": 90,
+      "hint": "Kansara Pol lane all the way west to Pol Road, then right. East side of Pol Road.",
+      "texts": {
+        "offer": "Patel-bhai: Last one, the big one. The Shahs work from home and their laptop is fixed at the electronics shop. Pol Road. Handle with care!",
+        "collected": "Parcel: the Shahs' laptop. Kansara Pol lane west, then right on Pol Road.",
+        "delivered": "Mrs Shah: Thank god, my call starts in ten minutes! 90 credits. You saved my job today."
+      }
+    }
+  ],
+  "shop_item": {
+    "id": "item.cutting-chai",
+    "name": "Cutting chai",
+    "slot": "SLT-000021",
+    "place": "Chai shop, Manek Bazaar, two doors north of Patel Kirana",
+    "door": [-4172.5, 140.733, 1133.75],
+    "price": 10,
+    "prompt": "Cutting chai, 10 credits",
+    "bought": "Garam garam. Kadak, just right.",
+    "refused": "Not enough credits. Finish a delivery first."
+  },
+  "ending": {
+    "after_job_order": 3,
+    "after_job_order_full": 5,
+    "go_to": "SLT-000003",
+    "text": "Ba: Patel-bhai called. He says you are the best delivery boy in Manek Bazaar. Come, eat something.",
+    "screen_title": "Demo complete",
+    "screen_body": "Thank you for playing Kesar. The full game grows from here: more of Kesar, its people's own lives, work, and the rest of the Vara Basin. You can keep walking around; your save is kept."
+  }
+}

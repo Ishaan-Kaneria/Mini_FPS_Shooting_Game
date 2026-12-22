@@ -1,0 +1,88 @@
+# Kesar PC demo: daily QA report
+
+The newest entry is on top. Each entry names the time the helpers' files were read, because they may still be changing.
+
+---
+
+## 2026-12-22 (day 1 of 10), 13:58 IST
+
+Read at 13:55 IST: `Docs/demo/jobs/*` (13:50), `Docs/demo/release/*` (13:54) and `Docs/demo/audio/make_demo_audio.py` (13:48, the only audio file). The code
+is at HEAD `05bef8ce`, plus an uncommitted change to `SaveV2.Durable.cs`. Builds: newest `Build/Kesar/Linux-fp14b1` (a Development build, FP1.4b code).
+
+### Completed work (proven)
+
+- FP1.4 and FP1.4b stage 1 accepted with known problems (`ea13a8ac`, `15f3014c`). The results are for the code before FP1.5.
+- FP1.5 save code written and compiling (`ae2d4c82`). **Not tested.**
+- Demo rules approved: PROTOTYPE-006, ECON-004 and LIFE-008 (`05bef8ce`). All three are at `implementation: none, testing: none`.
+- Helpers: the job design (`640669e1`), the licence audit, the publish checklist, the store page draft, the privacy draft and the credits draft (uncommitted, 13:54).
+- QA: dashboard, test plan and schedule (this folder).
+
+**Gameplay counts as done only once it has a check result. Today none of the demo gameplay exists.**
+
+### Remaining work
+
+FP1.5 Studio runs and fixes. The whole delivery system: credits, job state in the save, pickup and delivery by E at the entrance, the E priority,
+the HUD parcel, the marker, chai, ending, title and Continue. The job steps in `kesar-save.sh`. KC-15. Audio integration. A release build (non-development, the review tools
+off, diagnostics off, a Windows target). Traffic capture. Licence re-audit. A Windows play. A laptop frame rate check. Google Play research (parallel).
+
+### Critical blockers
+
+1. FP1.5 untested. Everything about continue and payment rests on it.
+2. Delivery jobs not built (8 dashboard rows).
+3. The job design and the store page still describe the **rejected plot rule** (below).
+4. No release build path: `FPSKitKesarMain.cs:240` is Linux-only with `BuildOptions.Development`, and `WorldSettings.json` has `review_tools: true`.
+5. KC-15 (must fix before public, or Ishaan accepts it).
+
+### Estimated hours remaining
+
+About **70 h of session work** (range 55-95 h), plus about **30-40 h of Studio wall time**, at one job at a time.
+
+How I estimated it: I took the size of comparable stages in git and added a margin for the re-runs. FP1.5 took about 1.1k lines in one commit, and its first Studio round has not run yet. FP1.4b stage 1 needed two fix rounds.
+
+- FP1.5 verify + fixes: 6-10 h.
+- Jobs, credits, HUD, marker, chai, ending, title: 20-30 h.
+- Job checks in the editor and the built game (Q, K, P, E, H, M): 10-15 h.
+- KC-15: 4-10 h. The uncertainty is high, because the contact work already used its two rounds.
+- Release builds, Windows, the log issue: 6-10 h.
+- Audio integration: 4-8 h.
+- Licence, traffic, clean install: 4-6 h.
+- RC regression and fixes: 6-10 h.
+
+The Studio's 4 h stop and the queueing are the real limit. About 2-3 Studio rounds fit in a day, and that leaves roughly 20 rounds before the 29th.
+
+### Decisions needed from Ishaan
+
+1. **KC-15:** fix it before the demo (which costs 1-2 days of the buffer), or accept it as a listed known problem for the demo.
+2. **Windows:** who runs the Windows build on a Windows PC by 29 December? If nobody can, does Windows ship marked "untested", or Linux only?
+3. **Window title and save folder** `Mini_FPS_Shooting_Game` / `DefaultCompany` (`LICENCE_AUDIT.md` B6): keep them, or a demo-only override through the rules keeper.
+4. **Licences:** confirm Survivalist and Low Poly Shooter Pack are in your Asset Store account, or let the build drop them. Tick the AI disclosure. Confirm Unity Personal.
+5. **Google Play Games on PC vs "No APK":** the Android route needs an APK or AAB. Is the Android route excluded outright? Then only the native-PC route is studied, and it probably needs Google's SDK and programme approval. Is "prepared in parallel" enough for 31 December, meaning a readiness checklist and no submission?
+6. **Audio:** confirm that the audio helper must build on Audio_v2 (218 WAV, Freesound-based) rather than the from-scratch synthesis script now in `Docs/demo/audio/`. Confirm too that Freesound CC0 sources are acceptable, once each ID is checked.
+7. Who plays the release candidate on the 29th-30th, and at what time: the laptop runs need your chosen time and mains power.
+
+### Confidence in meeting 31 December
+
+- **itch.io Linux release candidate: medium.** The plan fits with about a day of buffer. It holds only if FP1.5 passes in about two rounds, and only if KC-15 is accepted or fixed quickly.
+- **itch.io Windows, tested: low-medium.** There is no build path yet and no Windows machine has been named.
+- **Google Play Games on PC listed by 31 December: low.** Research is not done yet, and it conflicts with "No APK", the offline rule and the rule against new SDKs. Developer-account and review lead times are outside our control.
+
+### Consistency findings between the helpers' documents
+
+1. **The job design uses the rejected plot rule.** `jobs.json` `arrive_rule` says "feet on the plot (`PlotDistance == 0`) for 1 s". `DEMO_JOBS.md` says the same, and has the chai bought "on its plot".
+   Ishaan's instruction and LIFE-008 require E at the entrance, on the same floor, with no walls, and no conflict with doors. The design needs a revision before it is built.
+2. **The store page contradicts LIFE-008.** `STORE_PAGE.md` Controls says "Deliveries need no key: step through the shop's or house's door ... and wait a second".
+   It must say E. Its controls table also marks Space (jump) and Ctrl/C (crouch) "to confirm", and E as door-only.
+3. **The job design's text conflicts with E for doors.** `DEMO_JOBS.md` has chai bought "with no door in aim, E buys one". That is an ad hoc priority. The rule wants one documented priority for every E action (TEST_PLAN E-09).
+4. **Audio vs the licence audit.** `LICENCE_AUDIT.md` lists "Demo audio (new): generated, own work". `CREDITS.txt` says sounds were "made for this game". Ishaan has asked
+   for Audio_v2 to be reused, and Audio_v2 is built from 41 Freesound sources (`Audio_v2/Sources.md`, "listed as CC0", each ID still to verify) plus Audio v1 synthetic layers.
+   If Audio_v2 sounds ship, the audit and credits must change. Freesound CC0 needs no credit, but "made for this game" would then be wrong.
+5. **The audio helper's direction.** `make_demo_audio.py` synthesises the whole set from scratch ("No recordings, samples or downloads"). That goes against "Do not regenerate an
+   entire sound library from scratch; reuse and improve Audio_v2". It may have been written before that instruction. The inventory comes first.
+6. **A doubtful attribution.** `Audio_v3/LICENSES.md` credits `Assets/Audio/SFX/Voice/human_*` (voices) to a "Free Firearm Sound Library / OpenGameArt", which is implausible. Check it, and keep it out of the demo
+   (the demo has no combat, so it should not ship anyway).
+7. **The licence audit leaves things out.** It does not cover Google Play Games PC. Ishaan asked for platform-by-platform readiness. It also does not list the Audio_v2 or
+   `Assets/Audio/SFX/Recorded` sounds, even though `Resources` may pull them in. That is to be checked on the final build trace.
+8. **The design is consistent with the rules on money:** pays 40/50/60 = 150, chai 10, start credits 0 (ECON-004 `start_credits: 0`), never `Wallet`, no countdown or failure.
+   The optional jobs pay 70/90, which Ishaan did not set. Flag it for him or keep it as provisional data.
+9. **The design's own risk** (KW-02 refuses money systems) is real. KW-02 must be extended to allow the credit owner and to refuse `Wallet`, not loosened.
+10. **Privacy note vs build:** `PRIVACY.md` says nothing leaves the computer. It is correctly held back until the traffic capture, because the only build sends a UDP multicast (B1).

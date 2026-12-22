@@ -11,6 +11,13 @@ runs in parallel and never takes a Studio slot from the itch.io path. Only one S
 - The audio helper's set is done (37 WAVs). Day 6 is integration only.
 - **B9 is added to day 7:** exclude `com.unity.pipeline` and `MCPForUnity.Runtime` from the player, and prove it with D-04 and O-04.
 
+**Update 14:20 IST, 22 December (his third instructions). These override the table below wherever they differ:**
+- **Immediate priority: FP1.5 save verification.** Commit the save work, then run `VerifyKesarSave` and `kesar-save.sh all` on the Studio today.
+- **Delivery work does not wait** for the branding, audio or platform decisions. The 3 essential jobs come first. The optional jobs (70/90) are dropped as soon as the schedule slips.
+- **Windows preparation starts now and runs in parallel with the code, but never in parallel with another Studio job.** First install the Windows Build Support (Mono) module on the Studio (`windows-mono`, 377 MB; follow the pattern in `install-android.sh`). Second, add a Windows target and a release configuration (no Development) to `FPSKitKesarMain`. Third, make a first Windows build early (by day 4) so the problems surface early. IL2CPP for Windows is impossible from Linux, so use Mono.
+- **Dates fixed by him (subject to his availability):** Windows play-test 28-29 December; release-candidate test 30 December. RC1 must therefore exist by the **evening of 27 December** (it was day 8, the 29th). The traffic audit moves to the 27th.
+- Google Play PC: **DEFERRED**. Survivalist stays until its licence is confirmed or a replacement is verified.
+
 **Update 14:15 IST, 22 December (his decisions, `6ac204af`):**
 - **KC-15 gets one focused attempt**, at most one Studio round of fixes plus a re-run, on day 6. If it is still unresolved, run L-06 (routes avoid the lane) and report the risk to him. It never takes more days.
 - The LFS budget is **not** raised. Code and docs keep being pushed; binaries stay local in the backup until he picks independent storage.
@@ -50,7 +57,7 @@ Optional jobs 4 and 5 are built only if STOP 2 passes by day 5 **and** nothing i
 - The rule fields `implementation`/`testing` for ECON-004/LIFE-008 are updated by the keeper (requested, not done by QA).
 - Ishaan has played the three jobs.
 
-**STOP 3: release candidate (end of day 8).**
+**STOP 3: release candidate. Moved to the evening of 27 December by his dates, so that Windows testing can run 28-29 December and RC testing on 30 December.**
 - Non-development Windows and Linux builds. `review_tools:false`. Diagnostics off. D-01..D-03 pass.
 - O-01/O-02 pass (loopback only), so `PRIVACY.md` is true.
 - C-01..C-03, R-01..R-07 pass. R-08 is measured (P95 under 33.3 ms on Low/Medium, or reported to him).

@@ -4,6 +4,70 @@ The newest entry is on top. Each entry names the time the helpers' files were re
 
 ---
 
+## 2026-12-22, daily summary (14:20 IST; format set by Ishaan)
+
+Read at 14:17 IST. HEAD is `a9ca8911`. There are no FP1.5 results and no main-session code commits since `ae2d4c82`. The save and credit work is still uncommitted.
+
+### Features implemented
+- FP1.5 save code: place, facing, doors, damage handling, kill-safe writes (`ae2d4c82`, plus uncommitted changes).
+- The demo credit owner `KesarCredits`: a once-only ledger keyed by delivery id (uncommitted).
+- Not gameplay: job design (LIFE-008), release pack, 37 demo sounds plus listening page, verified backup and transfer copy, QA plan.
+
+### Features verified
+- None on the current code.
+- Last verified on older code (`ea13a8ac`): solid NPC contact (FP1.4b stage 1, accepted with known problems); doors and walk (KW-07).
+
+### Actual bugs (FAIL only)
+1. **KC-15 narrow-lane block:** 1 of 17 runs, held 35.6 s against a 3 s limit (`VerifyKesarContact`, `FP14B_STAGE1_REPORT.md`).
+2. **Performance budgets over:**
+   - 24 people cost +0.21 ms of processor time against a 0.15 ms limit.
+   - High's worst case is 1,507,968 triangles against 1,500,000 (`FP14B_STAGE1_REPORT.md`).
+3. **Stripped post-processing shaders:** Bloom (17x) and GaussianDepthOfField (2x) in the `Linux-fp14b1` player log (`STATUS.md` known issues).
+
+### Unimplemented features (NOT BUILT)
+- Delivery jobs, the E delivery point (walls, floor, entrance), E priority over doors, HUD parcel and marker, chai, the ending, the title and Continue.
+- Quit/continue at the job steps.
+- Release configuration: no Development build, review tools off, counters off, offline release build.
+- Windows build and Linux release build.
+- Demo branding.
+- Audio integration behind settings.
+
+### Release blockers
+1. FP1.5 is untested (everything depends on it).
+2. The delivery system is not built.
+3. The **Windows module is missing** on the laptop and almost certainly on the Studio. `FPSKitKesarMain` builds Linux Development only.
+4. KC-15: one fix attempt, then the route fallback (L-06) and his risk decision.
+5. Release-build safety: Development, review tools, diagnostics, the B9 DLLs, the multicast. Then the measured traffic audit.
+6. Licences: Survivalist confirmation, AI disclosure, the trace of the final build (BLOCKED on him).
+7. The backup is not independent: the Drive upload waits for his authorisation (BLOCKED).
+8. Stripped shaders in the log.
+
+### Remaining estimated hours
+About **75 h** of session work (range 58-98). That is the 72 h of 14:15 plus about 3 h for the Windows module, the release configuration and an earlier first Windows build. Studio wall time is about 35-45 h, at one job at a time.
+
+RC1 now has to exist by 27 December, two days earlier than planned. That leaves about **5.5 working days** (22-27 December) for about 60 of those hours. The schedule is **tight**, and the optional jobs are the first cut.
+
+### Critical work that cannot run in parallel
+One Studio job at a time, in this order:
+1. **FP1.5 verification** (today).
+2. **Essential jobs** (built and checked: Q, K, P, E, H, M).
+3. **Release build** (Windows and Linux, non-development; the Windows module installed in a free Studio slot before this).
+4. **Traffic audit** (laptop, his time, 27 December).
+5. **Windows test** (Ishaan, 28-29 December).
+6. **RC test** (Ishaan, 30 December).
+
+KC-15's one attempt and the audio and branding integration must fit into Studio gaps around steps 2 and 3. They never delay FP1.5 or the jobs.
+
+### Decisions requiring Ishaan's attention
+1. Authorise the upload of `~/Backups/kesar-transfer-2026-12-22` to his private Google Drive. The USB copy comes later.
+2. Confirm his availability on 28-29 December (Windows PC) and 30 December (RC).
+3. Confirm the title "KESAR — First Shift".
+4. Confirm the Survivalist licence (his Asset Store account), or approve looking for a replacement.
+5. The wording of the AI disclosure.
+6. After the one KC-15 attempt: accept the residual risk or not.
+
+---
+
 ## 2026-12-22, update at 14:15 IST (his second round of decisions)
 
 I read `6ac204af` (DECISIONS), `8fdacc14` (backup) and `Docs/demo/backup/UNTRACKED_INVENTORY.md`. The main session still has no commits and no FP1.5 results; its uncommitted work now also

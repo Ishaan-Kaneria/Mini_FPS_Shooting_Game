@@ -5,6 +5,7 @@ Graph = the centre lines of the 11 named streets (WorldPlan/export/g3a_streets.j
 centre lines. A placement's door (m4_map.json 'entrances') is joined to the nearest point of a centre line; that
 straight leg is added to the length. Inner lanes and passages are left out on purpose: every demo route keeps to
 named streets. Usage:  python3 Docs/demo/jobs/route_lengths.py [SLT-A SLT-B ...]   (pairs)
+        python3 Docs/demo/jobs/route_lengths.py --point SLT-ID lx ly lz   (a design-local point in the world)
 With no arguments it lists candidate homes and shops that face a named street."""
 import json, sys, heapq, math, os
 R = os.path.join(os.path.dirname(__file__), '..', '..', '..')
@@ -70,13 +71,36 @@ def route(a, b):
             if d + w < dist.get(v, 1e18): dist[v] = d + w; heapq.heappush(pq, (d + w, v))
     legs = math.dist(pa, sa[1]) + math.dist(pb, sb[1])
     return dist[nb] + legs, sa, sb
-if len(sys.argv) > 1:
+if len(sys.argv) > 1 and sys.argv[1] != '--point':
     a = sys.argv[1:]
     for x, y in zip(a[::2], a[1::2]):
         L, sa, sb = route(x, y)
         print(f"{x} ({place.get(x)}) door {door(x)} on {sa[2][4]}  ->  {y} ({place.get(y)}) door {door(y)} on {sb[2][4]}: {L:.0f} m")
-else:
+elif len(sys.argv) == 1:
     for sid, s in sorted(slots.items()):
         if not s['entrances']: continue
         d, p, st = snap(*door(sid))
         if d < 4: print(sid, place.get(sid), s['kind'], door(sid), st[4], f"{d:.1f} m from street edge")
+
+# --- Interaction points (added 2026-12-22 for LIFE-008) -------------------------------------------------------------
+# A design's rooms (Assets/FPSKit_Generated/Inspection/Source/manifest.json) are in plot-local metres: lx across the
+# front, ly depth from the plot's street edge (into the building), lz height above the site ground. In the world a
+# placement's origin is the middle of its plot front at site-ground height (Build/Kesar/kesar-placements.txt), and
+# (lx, ly) -> Unity local (X = -lx, Z = -ly), then turned by the placement's yaw. Checked against every chosen slot's
+# m4_map 'entrances' (the design's own route start points land on them to 0.01 m).
+def placement(sid):
+    for line in open(os.path.join(R, 'Build/Kesar/kesar-placements.txt')):
+        f = line.strip().split('|')
+        if f[0] == sid:
+            x, y, z = map(float, f[3].split()); return x, y, z, float(f[4])
+def to_world(sid, lx, ly, lz):
+    ox, oy, oz, yaw = placement(sid); t = math.radians(yaw); X, Z = -lx, -ly
+    return (round(ox + X*math.cos(t) + Z*math.sin(t), 2), round(oy + lz, 3), round(oz - X*math.sin(t) + Z*math.cos(t), 2))
+def facing(sid):
+    """World compass yaw (degrees, 0 = +z north, 90 = +x east) of 'into the building' (+ly)."""
+    _, _, _, yaw = placement(sid); t = math.radians(yaw)
+    dx, dz = -math.sin(t), -math.cos(t)
+    return round(math.degrees(math.atan2(dx, dz)) % 360, 1)
+if __name__ == '__main__' and len(sys.argv) > 1 and sys.argv[1] == '--point':
+    sid, lx, ly, lz = sys.argv[2], *map(float, sys.argv[3:6])
+    print(sid, to_world(sid, lx, ly, lz), 'facing', facing(sid))

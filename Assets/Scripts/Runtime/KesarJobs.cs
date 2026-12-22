@@ -77,7 +77,7 @@ public sealed class KesarJobs : MonoBehaviour
     IEnumerable<Job> Shipped() => D.jobs.Where(j => j.essential || D.optional_jobs);
     bool EssentialsDone => D.jobs.Where(j => j.essential).All(j => J.done.Contains(j.id));
 
-    void Changed() { Show(); if (KesarSave.Instance) KesarSave.Instance.Soon(); }
+    void Changed() { Show(); if (KesarSave.Instance) { KesarSave.Instance.MoneyChanged++; KesarSave.Instance.Soon(); } }
 
     void Update()
     {
@@ -101,18 +101,57 @@ public sealed class KesarJobs : MonoBehaviour
     void Offer(Point p, string prompt, Action use) { if (Prompt == "" && At(p)) { Prompt = prompt; _use = use; } }
 
     /// <summary>LIFE-008: at the point, on the same floor, facing in and with nothing solid between the eye and it.</summary>
-    public bool At(Point p)
+    public bool At(Point p) => Why(p) == "";
+
+    /// <summary>Why a point gives no prompt here ("" when it does): too far, another floor, facing away, or something in the way.</summary>
+    public string Why(Point p)
     {
-        if (p?.at == null || p.at.Length < 3 || !_cc) return false; var r = D.interaction;
+        if (p?.at == null || p.at.Length < 3 || !_cc) return "no point"; var r = D.interaction;
         Vector3 at = WorldStreamer.ToLocal(new Vector3((float)p.at[0], (float)p.at[1], (float)p.at[2])), feet = transform.position;
-        float floor = WorldStreamer.ToLocal(new Vector3(0f, p.floor_y, 0f)).y, flat = Vector2.Distance(new Vector2(feet.x, feet.z), new Vector2(at.x, at.z));
+        float floor = Floor(p, at), flat = Vector2.Distance(new Vector2(feet.x, feet.z), new Vector2(at.x, at.z));
         float bottom = _cc.bounds.min.y;
-        if (flat > r.radius_m || Mathf.Abs(bottom - floor) > r.floor_tolerance_m) return false;
-        if (Mathf.Abs(Mathf.DeltaAngle(transform.eulerAngles.y, p.facing_deg)) > r.facing_within_deg) return false;
+        if (flat > r.radius_m) return $"{flat:0.00} m from it";
+        // the same floor: any walkable surface within reach of the point (the street before it or the otla it stands on); storeys are 3 m apart
+        float near = Mathf.Abs(bottom - floor); for (int i = 0; i < 8 && near > r.floor_tolerance_m; i++) near = Mathf.Min(near, Mathf.Abs(bottom - Floor(p, at, i)));
+        if (near > r.floor_tolerance_m) return $"feet {bottom - floor:+0.00;-0.00} m from its floor (feet at {WorldStreamer.ToTrue(new Vector3(0, bottom, 0)).y:0.00}, under the point {WorldStreamer.ToTrue(new Vector3(0, floor, 0)).y:0.00}, around it {string.Join(" ", Enumerable.Range(0, 8).Select(k => { float f = Floor(p, at, k); return f > 1e6f ? "none" : WorldStreamer.ToTrue(new Vector3(0, f, 0)).y.ToString("0.00"); }))}, design {p.floor_y:0.00})";
+        float turn = Mathf.Abs(Mathf.DeltaAngle(transform.eulerAngles.y, p.facing_deg)); if (turn > r.facing_within_deg) return $"facing {turn:0} degrees away";
         Vector3 from = _eye ? _eye.transform.position : feet + Vector3.up * 1.6f, to = new Vector3(at.x, floor + r.clear_line_to_height_m, at.z);
         foreach (var h in Physics.RaycastAll(from, to - from, Vector3.Distance(from, to), ~0, QueryTriggerInteraction.Ignore))
-            if (!h.collider.transform.IsChildOf(transform) && !h.collider.GetComponentInParent<KesarCitizen>()) return false;
-        return true;
+            if (!h.collider.transform.IsChildOf(transform) && !h.collider.GetComponentInParent<KesarCitizen>()) return "in the way: " + h.collider.name;
+        return "";
+    }
+
+    readonly Dictionary<Point, float> _floor = new Dictionary<Point, float>();
+
+    /// <summary>The floor at a point as built: the walkable surface under it (the otla, the step, the room), found once the building is out.
+    /// The design's floor_y is only a fallback, so the "same floor" rule follows the real building, not a number typed from a drawing.</summary>
+    readonly Dictionary<(Point, int), float> _ring = new Dictionary<(Point, int), float>();
+
+    /// <summary>The floor at one of eight places on the edge of the point's reach.</summary>
+    float Floor(Point p, Vector3 at, int i)
+    {
+        if (_ring.TryGetValue((p, i), out var y)) return y;
+        var q = at + Quaternion.Euler(0, 45 * i, 0) * Vector3.forward * D.interaction.radius_m * 0.9f; y = Down(q, out bool found, WorldStreamer.ToLocal(new Vector3(0f, p.floor_y, 0f)).y);
+        if (found) _ring[(p, i)] = y; return found ? y : float.MaxValue;
+    }
+
+    float Down(Vector3 at, out bool found, float fallback)
+    {
+        var hits = Physics.RaycastAll(new Vector3(at.x, Mathf.Max(at.y, fallback) + 1.2f, at.z), Vector3.down, 3.5f, ~0, QueryTriggerInteraction.Ignore);
+        float best = float.MaxValue, y = fallback; found = false;
+        foreach (var h in hits) { if (h.collider.transform.IsChildOf(transform) || h.collider.GetComponentInParent<KesarCitizen>() || h.normal.y < 0.6f) continue; if (h.distance < best) { best = h.distance; y = h.point.y; found = true; } }
+        return y;
+    }
+
+    float Floor(Point p, Vector3 at)
+    {
+        if (_floor.TryGetValue(p, out var y)) return y;
+        float fallback = WorldStreamer.ToLocal(new Vector3(0f, p.floor_y, 0f)).y;
+        var hits = Physics.RaycastAll(new Vector3(at.x, Mathf.Max(at.y, fallback) + 1.2f, at.z), Vector3.down, 3.5f, ~0, QueryTriggerInteraction.Ignore);
+        float best = float.MaxValue; bool found = false;
+        foreach (var h in hits) { if (h.collider.transform.IsChildOf(transform) || h.collider.GetComponentInParent<KesarCitizen>() || h.normal.y < 0.6f) continue; if (h.distance < best) { best = h.distance; y = h.point.y; found = true; } }
+        if (!found) return fallback;   // not loaded yet: asked again next time
+        _floor[p] = y; return y;
     }
 
     void Collect(Job j) { J.stage = Carrying; Tell(j.texts.offer + "\n" + j.texts.collected, 9f); Changed(); }
@@ -133,7 +172,7 @@ public sealed class KesarJobs : MonoBehaviour
         var it = D.shop_item; int n = Count(it.id);
         if (KesarCredits.Balance < it.price) { Tell(it.refused, 4f); return; }
         // the count first, so the save that the charge starts carries both
-        SetCount(it.id, n + 1);
+        SetCount(it.id, n + 1); if (KesarSave.Instance) KesarSave.Instance.MoneyChanged++;
         if (!KesarCredits.TrySpend($"buy:{it.id}:{n + 1}", it.price, it.name)) { SetCount(it.id, n); Tell(it.refused, 4f); return; }
         Tell(it.bought, 4f); Show();
     }

@@ -48,5 +48,5 @@ public static class KesarCredits
         Done(); return true;
     }
 
-    static void Done() { if (KesarSave.Instance) KesarSave.Instance.Soon(); Changed?.Invoke(); }
+    static void Done() { if (KesarSave.Instance) { KesarSave.Instance.MoneyChanged++; KesarSave.Instance.Soon(); } Changed?.Invoke(); }
 }

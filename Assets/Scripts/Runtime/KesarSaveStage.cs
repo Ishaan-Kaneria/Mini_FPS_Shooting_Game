@@ -139,7 +139,7 @@ public sealed class KesarSaveStage : MonoBehaviour
         var p = _m.GetComponent<KesarPlayer>(); var doors = _kb.GetComponentsInScene().Where(d => !d.locked && (d.transform.position - _m.transform.position).magnitude > 2.5f).OrderBy(d => d.GetComponentInParent<KesarBuilding>().id + d.name, StringComparer.Ordinal).Take(10).ToList();
         for (int i = 0; i < doors.Count; i++) { bool open = ((k * 5 + 3) >> i % 6 & 1) > 0; p.Use(doors[i]); if (doors[i].IsOpen != open) p.Use(doors[i]); }
         // the money and the job: a payment of its own and a stage of its own each time
-        KesarCredits.Earn("kill-" + k, k + 1, "test"); _s.Jobs.current = "job.test-" + k; _s.Jobs.stage = (k % 2 == 0) ? "carrying" : "to-pickup";
+        KesarCredits.Earn("kill-" + k, k + 1, "test"); _s.Jobs.current = "job.test-" + k; _s.Jobs.stage = (k % 2 == 0) ? "carrying" : "to-pickup"; _s.MoneyChanged++;
         yield return null; yield return null;
     }
 
@@ -191,7 +191,7 @@ public sealed class KesarSaveStage : MonoBehaviour
     IEnumerator Money()
     {
         long was = KesarCredits.Balance; bool a = KesarCredits.Earn("pay:job.test", 40, "delivery"), b = KesarCredits.Earn("pay:job.test", 40, "delivery"), c = KesarCredits.TrySpend("buy:chai-1", 10, "chai"), d = KesarCredits.TrySpend("buy:big", 99999, "too much");
-        _s.Jobs.current = "job.test"; _s.Jobs.stage = "carrying"; yield return Wait(1.5f);
+        _s.Jobs.current = "job.test"; _s.Jobs.stage = "carrying"; _s.MoneyChanged++; yield return Wait(1.5f);
         Check("KS-MONEY", "credits: paid once per id, refused when short, never below zero, never the main game's coins", a && !b && c && !d && KesarCredits.Balance == was + 30 && KesarCredits.Balance >= 0, $"{was} -> {KesarCredits.Balance}; again {(b ? "PAID TWICE" : "refused")}; too much {(d ? "ALLOWED" : "refused")}");
     }
 
@@ -214,7 +214,7 @@ public sealed class KesarSaveStage : MonoBehaviour
         var j = KesarJobs.Instance; if (!j) { Check("KS-JOB-AT", "a job design is loaded", false, "no KesarJobs"); yield break; }
         var p = JobPoint(what); var e = _s.Place(V(p), p.facing_deg, false); while (e.MoveNext()) yield return e.Current; yield return Wait(1f);
         float off = Vector3.Distance(WorldStreamer.ToTrue(_m.transform.position), V(p));
-        Check("KS-JOB-AT", $"at the {what} point of {j.Current?.id ?? "the ending"} the job prompt shows", j.Prompt.Length > 0 && FindAnyObjectByType<KesarPlayer>().PromptText.Contains(j.Prompt), $"'{j.Prompt}', {off:0.00} m from the point, {p.where}");
+        Check("KS-JOB-AT", $"at the {what} point of {j.Current?.id ?? "the ending"} the job prompt shows", j.Prompt.Length > 0 && FindAnyObjectByType<KesarPlayer>().PromptText.Contains(j.Prompt), $"'{j.Prompt}', {off:0.00} m from the point, {p.where}{(j.Prompt.Length == 0 ? "; " + j.Why(p) : "")}");
     }
 
     IEnumerator JobUse() { KesarJobs.Instance.Press(); yield return Wait(1.5f); }
@@ -257,7 +257,7 @@ public sealed class KesarSaveStage : MonoBehaviour
         {
             var e = _s.Place(at, 10f, false); while (e.MoveNext()) yield return e.Current; if (_s.Moved) moved++; var a = _m.transform.position; yield return Wait(0.35f); var p = _m.transform.position; string why = null;
             if (Vector3.Distance(a, p) > 0.12f) why = $"moved {Vector3.Distance(a, p):0.00} m by itself after being placed"; else if (!_m.IsGrounded) why = "not on the ground";
-            foreach (var c in Physics.OverlapCapsule(p + Vector3.up * 0.75f, p + Vector3.up * 1.5f, 0.24f, ~0, QueryTriggerInteraction.Ignore)) if (!c.GetComponentInParent<PlayerMotor>()) why = "in " + c.name;
+            foreach (var c in Physics.OverlapCapsule(p + Vector3.up * 0.75f, p + Vector3.up * 1.5f, 0.24f, ~0, QueryTriggerInteraction.Ignore)) if (!c.GetComponentInParent<PlayerMotor>()) why = $"in {c.name} ({c.GetType().Name} of {c.transform.root.name}), ended at {WorldStreamer.ToTrue(p).ToString("F2")}{(_s.Moved ? " after a move" : " where asked")}";
             foreach (var w in KesarPeople.Instance.Walkers) closest = Mathf.Min(closest, Vector3.Distance(w.local, p));
             // not shut in: some way off is free for half a metre
             float free = 0f; for (int i = 0; i < 8 && free < 0.5f; i++) { _m.Teleport(p, 10f); for (int k = 0; k < 12; k++) cc.Move(Quaternion.Euler(0, 45 * i, 0) * Vector3.forward * 0.05f); free = Mathf.Max(free, Vector3.ProjectOnPlane(_m.transform.position - p, Vector3.up).magnitude); } _m.Teleport(p, 10f); if (free < 0.5f) why ??= $"shut in: only {free:0.00} m free";
@@ -272,13 +272,14 @@ public sealed class KesarSaveStage : MonoBehaviour
     IEnumerator Stutter(int pairs)
     {
         var kw = _s.GetComponent<KesarWorld>(); kw.GoTo(1); yield return Wait(6f); Application.targetFrameRate = -1; yield return Wait(2f); var with = new List<float>(); var without = new List<float>(); var extra = new List<float>(); var main = new List<float>(); var write = new List<float>(); var p = _m.GetComponent<KesarPlayer>(); var door = _kb.GetComponentsInScene().FirstOrDefault(d => !d.locked);
+        float worst = 0f; string worstParts = "";
         for (int i = 0; i < pairs * 2; i++)
         {
             bool save = (i + i / 2) % 2 == 0; yield return Wait(0.4f); int n = _s.Saves; if (door) p.Use(door); yield return null; float longest = 0f, t = Time.realtimeSinceStartup; if (save) _s.Save(); while (Time.realtimeSinceStartup - t < 1f) { yield return null; longest = Mathf.Max(longest, Time.unscaledDeltaTime * 1000f); }
-            (save ? with : without).Add(longest); if (save) { main.Add(_s.LastMainMs); write.Add(_s.LastWriteMs); if (_s.Saves == n) Check("KS-STUTTER", "the save was finished within its second", false, "not finished"); }
+            (save ? with : without).Add(longest); if (save) { if (_s.LastMainMs > worst) { worst = _s.LastMainMs; worstParts = _s.LastMainParts; } main.Add(_s.LastMainMs); write.Add(_s.LastWriteMs); if (_s.Saves == n) Check("KS-STUTTER", "the save was finished within its second", false, "not finished"); }
         }
         float Mid(List<float> l) { var s = l.OrderBy(x => x).ToList(); return s[s.Count / 2]; } for (int i = 0; i < Mathf.Min(with.Count, without.Count); i++) extra.Add(with[i] - without[i]);
-        Check("KS-MAIN", "the game's own thread, longest on one save, at most 2 ms", main.Max() <= 2f && _s.WorstMainMs <= 2f, $"longest {F(Mathf.Max(main.Max(), _s.WorstMainMs))} ms, middle {F(Mid(main))} ms, {main.Count} saves; the writing beside it {F(Mid(write), "0")} ms, longest {F(write.Max(), "0")} ms");
+        Check("KS-MAIN", "the game's own thread, longest on one save, at most 2 ms", main.Max() <= 2f && _s.WorstMainMs <= 2f, $"longest {F(Mathf.Max(main.Max(), _s.WorstMainMs))} ms, middle {F(Mid(main))} ms, {main.Count} saves; the writing beside it {F(Mid(write), "0")} ms, longest {F(write.Max(), "0")} ms; worst save: {worstParts}");
         Check("KS-FRAME", "the longest frame in a second with a save, against one without, at most 2 ms more", Mid(extra) <= 2f && extra.Count >= 40, $"{extra.Count} pairs: middle difference {F(Mid(extra), "0.00")} ms; longest frame with a save, middle {F(Mid(with), "0.0")} and worst {F(with.Max(), "0.0")} ms; without, middle {F(Mid(without), "0.0")} and worst {F(without.Max(), "0.0")} ms; {KesarPeople.Instance.Walkers.Count} people, no drawing");
     }
 

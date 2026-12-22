@@ -40,9 +40,13 @@ public sealed class KesarSave : MonoBehaviour
     public int Failures { get; private set; }
     /// <summary>Milliseconds the game's own thread spent on the last save and the longest so far; milliseconds the writing took.</summary>
     public float LastMainMs { get; private set; } public float WorstMainMs { get; private set; } public float LastWriteMs { get; private set; }
-    public bool Writing => _task != null;
+    public bool Writing => _writing;
     /// <summary>Tests only: the timed and door saves wait, so a test knows exactly which save it is stopping.</summary>
     public bool HoldAuto { get; set; }
+    /// <summary>Raised by the owners of the money and the jobs on every change, so a save copies them only when they changed.</summary>
+    public int MoneyChanged { get; set; }
+    /// <summary>The last save's main-thread time in parts, and whether the garbage collector ran inside it (for the stutter check).</summary>
+    public string LastMainParts { get; private set; } = "";
     /// <summary>Kesar's money (owned by <see cref="KesarCredits"/>) and job progress (owned by the job system, LIFE-008), on the main thread.
     /// They are copied into the save with the place and the doors, so one save holds all of them or none.</summary>
     public SaveV2.Ledger Ledger { get; private set; } = new SaveV2.Ledger();
@@ -51,8 +55,8 @@ public sealed class KesarSave : MonoBehaviour
     public string Status => _world.readOnly ? "This save is from a newer version. Nothing is saved now." : _error != null ? "Could not save: " + _error : Saves == 0 ? "Saves by itself every minute, on pause and on quit" : "Saved";
 
     KesarWorld _kesar; KesarPlayer _player; PlayerMotor _motor; CharacterController _cc;
-    SaveV2.World _world; Task _task; string _error, _root; bool _placing, _again, _stands, _quit, _authority; double _x, _y, _z; float _yaw, _nextTimed, _doorDue = -1f, _writeMs;
-    Snap _last; int _doorsSaved = -1; string _ledgerSaved, _jobsSaved; readonly System.Diagnostics.Stopwatch _clock = new System.Diagnostics.Stopwatch();
+    SaveV2.World _world; bool _writing; Writer _w; string _error, _root; bool _placing, _again, _stands, _quit, _authority; double _x, _y, _z; float _yaw, _nextTimed, _doorDue = -1f, _writeMs;
+    Snap _last; int _doorsSaved = -1, _moneySaved = -1; readonly System.Diagnostics.Stopwatch _clock = new System.Diagnostics.Stopwatch();
     readonly Collider[] _touch = new Collider[24]; readonly RaycastHit[] _hits = new RaycastHit[24];
 
     void Awake()
@@ -60,6 +64,8 @@ public sealed class KesarSave : MonoBehaviour
         Instance = this; _kesar = GetComponent<KesarWorld>(); _player = FindAnyObjectByType<KesarPlayer>(); _motor = _player.GetComponent<PlayerMotor>(); _cc = _player.GetComponent<CharacterController>(); _root = Root;
         var o = SaveV2.Open(_root, WorldId); Found = o.found; _world = o.world ?? NewWorld(); SaveV2.Character me = Me(_world);
         if (KesarBuildings.Instance) KesarBuildings.Instance.TakeDoors(Doors(_world)); TakeMoney();
+        // the first save starts the thread pool and compiles its own code: done here, while the player is held, not in play
+        W.Run(() => { }); W.Wait(); Take(true);
         Message = Found switch
         {
             SaveV2.Found.Repaired when o.lost.Count > 0 => "Part of your save was damaged and is lost. The rest is loaded, and the damaged file is kept.",
@@ -79,8 +85,23 @@ public sealed class KesarSave : MonoBehaviour
 
     void OnDestroy() { if (Instance == this) Instance = null; }
 
+    /// <summary>The save's own thread, started once: handing it a save is a signal, not a new task, so the frame never waits on a thread pool.</summary>
+    Writer W => _w ??= new Writer();
+
+    sealed class Writer
+    {
+        // the game's thread only sets two fields: no event, no system call, so it is never made to wait for the scheduler; the writer looks every 20 ms
+        volatile Action _work; volatile bool _busy; volatile Exception _error;
+        public Exception Error => _error;
+        public bool Busy => _busy;
+        public Writer() { new System.Threading.Thread(Loop) { IsBackground = true, Name = "Kesar save", Priority = System.Threading.ThreadPriority.BelowNormal }.Start(); }
+        void Loop() { while (true) { var w = _work; if (w == null) { System.Threading.Thread.Sleep(20); continue; } try { w(); _error = null; } catch (Exception e) { _error = e; } _work = null; _busy = false; } }
+        public void Run(Action a) { _error = null; _busy = true; _work = a; }
+        public void Wait() { while (_busy) System.Threading.Thread.Sleep(1); }
+    }
+
     /// <summary>The main thread's own copies of the money and the jobs (the save's second thread only ever reads copies).</summary>
-    void TakeMoney() { Ledger = JsonUtility.FromJson<SaveV2.Ledger>(JsonUtility.ToJson(_world.ledger)); Jobs = JsonUtility.FromJson<SaveV2.Jobs>(JsonUtility.ToJson(_world.jobs)); _ledgerSaved = JsonUtility.ToJson(Ledger); _jobsSaved = JsonUtility.ToJson(Jobs); }
+    void TakeMoney() { Ledger = JsonUtility.FromJson<SaveV2.Ledger>(JsonUtility.ToJson(_world.ledger)); Jobs = JsonUtility.FromJson<SaveV2.Jobs>(JsonUtility.ToJson(_world.jobs)); _moneySaved = MoneyChanged; }
 
     static SaveV2.World NewWorld() { var w = new SaveV2.World { worldId = WorldId }; w.meta.createdUtc = DateTime.UtcNow.ToString("o"); return w; }
 
@@ -98,10 +119,10 @@ public sealed class KesarSave : MonoBehaviour
 
     void Update()
     {
-        if (_task != null && _task.IsCompleted)
+        if (_writing && !W.Busy)
         {
-            var t = _task; _task = null; LastWriteMs = _writeMs;
-            if (t.IsFaulted) Failed(t.Exception.InnerException); else { Saves++; _error = null; }
+            _writing = false; LastWriteMs = _writeMs;
+            if (W.Error != null) Failed(W.Error); else { Saves++; _error = null; }
             if (_again) { _again = false; Save(); }
         }
         if (_placing) return;
@@ -117,7 +138,7 @@ public sealed class KesarSave : MonoBehaviour
     }
 
     /// <summary>Money moved or a job changed: saved now, without waiting.</summary>
-    public void Soon() => Save();
+    public void Soon() { if (!HoldAuto) Save(); }
 
     /// <summary>A door was used: saved shortly after, once, however many follow.</summary>
     public void DoorUsed() => _doorDue = Time.unscaledTime + WorldSettings.KesarSave.after_door_s;
@@ -133,30 +154,30 @@ public sealed class KesarSave : MonoBehaviour
     {
         var s = new Snap { stands = _stands, x = _x, y = _y, z = _z, yaw = _motor ? _motor.transform.eulerAngles.y : _yaw }; var kb = KesarBuildings.Instance;
         if (kb && (all || kb.DoorsChanged != _doorsSaved)) { s.doors = kb.UsedDoors(); _doorsSaved = all ? _doorsSaved : kb.DoorsChanged; }
-        string l = JsonUtility.ToJson(Ledger), j = JsonUtility.ToJson(Jobs); if (all || l != _ledgerSaved) { s.ledger = l; if (!all) _ledgerSaved = l; } if (all || j != _jobsSaved) { s.jobs = j; if (!all) _jobsSaved = j; }
+        if (all || MoneyChanged != _moneySaved) { s.ledger = JsonUtility.ToJson(Ledger); s.jobs = JsonUtility.ToJson(Jobs); if (!all) _moneySaved = MoneyChanged; }
         return s;
     }
 
     /// <summary>Saves without a frame waiting for the disk. timed: the minute's save, left out when nothing has changed.</summary>
     public void Save(bool timed = false)
     {
-        _nextTimed = Time.unscaledTime + WorldSettings.KesarSave.every_s; _doorDue = -1f; if (!May) return; if (_task != null) { _again = true; return; }
-        _clock.Restart(); var s = Take(false);
+        _nextTimed = Time.unscaledTime + WorldSettings.KesarSave.every_s; _doorDue = -1f; if (!May) return; if (_writing) { _again = true; return; }
+        int gc = GC.CollectionCount(0); _clock.Restart(); var s = Take(false); double took = _clock.Elapsed.TotalMilliseconds;
         bool same = Saves > 0 && s.doors == null && s.ledger == null && s.jobs == null && _error == null && s.stands == _last.stands && Math.Abs(s.x - _last.x) + Math.Abs(s.y - _last.y) + Math.Abs(s.z - _last.z) < 0.01 && Mathf.Abs(Mathf.DeltaAngle(s.yaw, _last.yaw)) < 0.25f;
-        if (!(timed && same)) { _last = s; _authority = NetSession.IsAuthority; _task = Task.Run(() => Write(s)); LastMainMs = (float)_clock.Elapsed.TotalMilliseconds; WorstMainMs = Mathf.Max(WorstMainMs, LastMainMs); }
+        if (!(timed && same)) { _last = s; _authority = NetSession.IsAuthority; W.Run(() => Write(s)); _writing = true; LastMainMs = (float)_clock.Elapsed.TotalMilliseconds; WorstMainMs = Mathf.Max(WorstMainMs, LastMainMs); LastMainParts = $"copy {took:0.000} ms, start {LastMainMs - took:0.000} ms{(GC.CollectionCount(0) != gc ? ", garbage collected" : "")}"; }
     }
 
     /// <summary>Saves and waits until it is on the disk (leaving the game).</summary>
     public bool SaveNow()
     {
-        if (_task != null) { try { _task.Wait(); } catch (AggregateException e) { Failed(e.InnerException); } _task = null; } _again = false; _doorDue = -1f;
+        if (_writing) { W.Wait(); if (W.Error != null) Failed(W.Error); _writing = false; } _again = false; _doorDue = -1f;
         if (!May) return false; _authority = NetSession.IsAuthority; var s = Take(false); _last = s;
         try { Write(s); Saves++; _error = null; LastWriteMs = _writeMs; return true; } catch (Exception e) { Failed(e); return false; }
     }
 
     void Failed(Exception e)
     {
-        Failures++; _doorsSaved = -1; _ledgerSaved = _jobsSaved = null; _error = e is IOException || e is UnauthorizedAccessException ? "the disk refused it" : e.GetType().Name; Debug.LogError("[Kesar] save failed: " + e);
+        Failures++; _doorsSaved = -1; _moneySaved = -1; _error = e is IOException || e is UnauthorizedAccessException ? "the disk refused it" : e.GetType().Name; Debug.LogError("[Kesar] save failed: " + e);
         if (!_quit && _player) _player.Toast("Could not save. The last good save is kept, and it is tried again in a minute.", 8f);
     }
 
@@ -195,15 +216,15 @@ public sealed class KesarSave : MonoBehaviour
         var spot = at; bool found = false;
         if (sane && Inside(at))
         {
-            yield return Bring(at, yaw); var l = WorldStreamer.ToLocal(at);
-            if (Good(l)) found = true;
+            yield return Bring(at, yaw); Physics.SyncTransforms(); var l = WorldStreamer.ToLocal(at);
+            if (Good(l)) { found = true; var g = l; Rest(ref g); if (Mathf.Abs(g.y - l.y) > 0.05f) { spot = WorldStreamer.ToTrue(g); Moved = true; } }
             else { found = Around(l, out var n); if (found) { spot = WorldStreamer.ToTrue(n); Moved = true; } }
         }
         if (!found)
         {
             Moved = true; foreach (var p in Pavement(sane ? at : _kesar.places[0].at))
             {
-                if (!Loaded(p, 1f)) yield return Bring(p, yaw); var l = WorldStreamer.ToLocal(p); if (Rest(ref l) && Good(l)) { spot = WorldStreamer.ToTrue(l); found = true; break; }
+                if (!Loaded(p, 1f)) { yield return Bring(p, yaw); Physics.SyncTransforms(); } var l = WorldStreamer.ToLocal(p); if (Rest(ref l) && Good(l, true)) { spot = WorldStreamer.ToTrue(l); found = true; break; }
             }
         }
         if (!found) { spot = _kesar.places[0].at + Vector3.up * 0.05f; yaw = _kesar.places[0].yaw; }
@@ -227,13 +248,25 @@ public sealed class KesarSave : MonoBehaviour
     static bool Solid(Collider c) => c && !c.GetComponentInParent<PlayerMotor>() && !c.GetComponentInParent<KesarCitizen>();
 
     /// <summary>Can the player stand with their feet here: ground under them, room for the whole body, and not shut in something solid.</summary>
-    public bool Good(Vector3 feet)
+    public bool Good(Vector3 feet, bool level = false)
     {
-        var g = feet; if (!Rest(ref g) || Mathf.Abs(g.y - feet.y) > 0.3f) return false;
-        float r = _cc.radius - 0.03f, h = _motor.standHeight > 1f ? _motor.standHeight : _cc.height; int n = Physics.OverlapCapsuleNonAlloc(feet + Vector3.up * (0.4f + r), feet + Vector3.up * (h - r), r, _touch, ~0, QueryTriggerInteraction.Ignore);
+        var g = feet; if (!Rest(ref g) || Mathf.Abs(g.y - feet.y) > 0.3f) return false; feet = g;
+        // level ground under the whole body: not a stair, a step's edge or a slope it would slide off after being put down
+        // (only for a spot chosen instead: the player's own saved place on a stair stays theirs)
+        if (level) for (int i = 0; i < 4; i++) { var q = feet + Quaternion.Euler(0, 90 * i + 45, 0) * Vector3.forward * _cc.radius; var qq = q; if (!Rest(ref qq) || Mathf.Abs(qq.y - feet.y) > 0.1f) return false; }
+        // the whole body as the controller sees it (its radius and skin), from just over a step to the head, where it will rest
+        float r = _cc.radius + _cc.skinWidth, h = Mathf.Max(_motor.standHeight, _cc.height) + 0.1f /* the tallest the body gets, and a hand above it */; Vector3 lo = feet + Vector3.up * (Mathf.Min(_cc.stepOffset, 0.3f) + r), hi = feet + Vector3.up * (h - r);
+        int n = Physics.OverlapCapsuleNonAlloc(lo, hi, r, _touch, ~0, QueryTriggerInteraction.Ignore);
         if (n >= _touch.Length) return false; for (int i = 0; i < n; i++) if (Solid(_touch[i])) return false;
+        // not shut in: half a metre free in at least one of eight ways
+        bool room = false; for (int i = 0; i < 8 && !room; i++) { var dir = Quaternion.Euler(0, 45 * i, 0) * Vector3.forward; room = !Blocked(lo, hi, r, dir, 0.5f); } if (!room) return false;
         // a body wholly within a wall or a block touches none of its faces: from in there the first thing seen is the back of a face
         int back = 0; var chest = feet + Vector3.up * 1.1f; for (int i = 0; i < 5; i++) if (BackFirst(chest, i == 4 ? Vector3.up : Quaternion.Euler(0, 90 * i + 11, 0) * Vector3.forward)) back++; return back < 3;
+    }
+
+    bool Blocked(Vector3 lo, Vector3 hi, float r, Vector3 dir, float dist)
+    {
+        int n = Physics.CapsuleCastNonAlloc(lo, hi, r * 0.95f, dir, _hits, dist, ~0, QueryTriggerInteraction.Ignore); for (int i = 0; i < n; i++) if (Solid(_hits[i].collider)) return true; return false;
     }
 
     bool BackFirst(Vector3 from, Vector3 dir)
@@ -257,7 +290,7 @@ public sealed class KesarSave : MonoBehaviour
         for (float d = 0f; d <= 6f; d += 0.2f)
         {
             int n = d <= 0f ? 1 : Mathf.Max(8, Mathf.CeilToInt(2f * Mathf.PI * d / 0.35f));
-            for (int i = 0; i < n; i++) { spot = feet + Quaternion.Euler(0, 360f * i / n, 0) * Vector3.forward * d; if (Inside(WorldStreamer.ToTrue(spot)) && Rest(ref spot) && Good(spot)) { spot.y += 0.02f; return true; } }
+            for (int i = 0; i < n; i++) { spot = feet + Quaternion.Euler(0, 360f * i / n, 0) * Vector3.forward * d; if (Inside(WorldStreamer.ToTrue(spot)) && Rest(ref spot) && Good(spot, true)) { spot.y += 0.02f; return true; } }
         }
         spot = feet; return false;
     }

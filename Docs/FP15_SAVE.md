@@ -54,4 +54,6 @@ stopping place is a real failure.
 | Crouching, walking on by itself | no | momentary |
 | Haze, outline and frame-rate tools (H, V, L, F3) | no | review tools, not the game |
 | Citizens: where they are, bumps, who they are | no | his instruction: no identities, households or memories; the street is filled anew |
-| Time of day, money, items, what is in cupboards, lights | no | they do not exist in the Kesar scene yet |
+| Demo credits and every payment (added 2026-12-22, his demo order) | yes | ECON-004: a ledger transaction per payment with its own id, so a delivery is paid once even across quitting or a crash |
+| Delivery job progress: current job, stage, done jobs, chai count, demo ending seen | yes | LIFE-008: `SaveV2.Jobs`, written in the same save as the credits and the place |
+| Time of day, items, what is in cupboards, lights | no | they do not exist in the Kesar scene yet |

@@ -26,6 +26,13 @@ Unity Asset Store packs (Standard Unity Asset Store EULA)  [list only those that
   Survivalist  [publisher to confirm]
   Flooded Grounds
 
-Everything else (the town of Kesar, its 22 building designs, streets, terrain, shaders, sounds and code) was made for this game.
+Sound
+  Some sounds are edited and layered from recordings on Freesound (https://freesound.org),
+  released under Creative Commons 0 (CC0). Credit is not required under CC0, but we list them with thanks:
+  [AUDIO HELPER: one line per Freesound ID actually shipped, as "Title" by author - https://freesound.org/s/<ID>/,
+   only IDs checked as CC0; candidates in VehicleApproval/KesarVehicles_v1/Audio_v2/Sources.md]
+  Other sounds were synthesised for this game.  [keep only if true for the final sound list]
+
+Everything else (the town of Kesar, its 22 building designs, streets, terrain, shaders and code) was made for this game.
 
 Thank you for playing.

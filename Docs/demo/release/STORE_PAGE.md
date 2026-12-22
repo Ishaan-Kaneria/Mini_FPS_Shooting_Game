@@ -25,8 +25,9 @@ homes and shops you can walk into.
 
 This is a **free, early demo** of a much larger life-simulation game. In it you are a delivery runner:
 
-- Collect parcels at shops and deliver them to houses across a 768 x 768 m part of town.
-- Get paid for each delivery. [Spend it on a cutting chai.]
+- Your first working day in Kesar: collect parcels at shops and deliver them to houses across a 768 x 768 m part of town.
+- Three deliveries, 150 credits, then home to tell Ba about your day. Treat yourself to a cutting chai if you like.
+  [Two optional extra jobs, if they make the build.] No timer, no failing.
 - Walk or run among townspeople who step aside, slow down or wait for you.
 - Open doors, gates and shutters. 825 buildings in 22 original designs, many with rooms you can enter.
 - Your game saves by itself. Quit any time and continue where you stood.
@@ -49,12 +50,17 @@ See the privacy note below.
 | Shift (hold) | run (runs forward even without W) | `ControlSettings.sprintKey = LeftShift`; `sprintDrivesForward = true` in `KesarPlayer.Awake` |
 | Mouse | look around | `PlayerMotor` |
 | Arrow keys | look around (keyboard only; handy on a touchpad) | `KesarPlayer.Awake` |
-| E | open or close a door, gate, shutter or cupboard | `ControlSettings.interact = E`; prompt `[E]` |
+| E | open or close a door, gate, shutter or cupboard; at a job point: collect, deliver, buy chai | `ControlSettings.interact = E`; prompt `[E]`; LIFE-008 in `DEMO_JOBS.md` |
 | Esc | pause menu (continue, settings, start from home, quit) | `KesarPlayer.cs` line 53 |
 | [Space] | [jump: the default key; to confirm it is active in Kesar] | `Controls.asset` `jump: 32` |
 | [Ctrl / C] | [crouch: default keys; to confirm in Kesar] | `ControlSettings.crouch`, `altCrouch` |
 
-Deliveries need no key: step through the shop's or house's door (onto its plot) and wait a second (`DEMO_JOBS.md`).
+**How to play (deliveries, rule LIFE-008, `Docs/demo/jobs/DEMO_JOBS.md`):** walk to the shop the job card names, go up the steps to its
+entrance, face it and press **E** to collect the parcel (it shows on the job card). Follow the marker to the house, stand at its entrance
+on the same floor with a clear view, and press **E** again to hand it over and get paid. At a delivery point the job prompt (for example
+"[E] Hand over the groceries") takes the place of the door prompt. Everywhere else E opens doors as usual. The cutting chai is bought the
+same way, with E at the chai stall. After three deliveries, press E at the family home to tell Ba about your day.
+[Wording to match the built prompts; nothing of this is built yet.]
 Gamepad: [Pause and D-pad up (use) are bound; full pad play is untested, so do not advertise it].
 The review keys (F1, F3, 1-4, H, V, L, P) are switched off in the demo build ([to confirm], `LICENCE_AUDIT.md` B2).
 

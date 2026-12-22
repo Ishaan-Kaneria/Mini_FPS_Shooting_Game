@@ -1,6 +1,9 @@
 # Development status
 
-**Now: FP1.5, save, load and continue in Kesar** (started 2026-12-21). Save v2 for Kesar only, in a folder of its own; then stop for his play-test.
+**Goal (his, 2026-12-22): a free PC delivery demo on itch.io by 31 December** (PROTOTYPE-006, ECON-004, LIFE-008 approved). Order: FP1.5 save
+(now, includes Kesar's own credits and job progress), then 3 essential jobs (stop for his play-test), menus and sounds, fixes and a Windows build,
+release candidate (stop for his play-test), he publishes. No combat, vehicles, police, Android or new tiles. The release roadmap is replaced by this.
+**Now: FP1.5, save, load and continue in Kesar** (started 2026-12-21). Save v2 for Kesar only, in a folder of its own; he plays it while jobs start.
 **FP1.4 and FP1.4b stage 1 accepted 2026-12-21 as the current prototype, with known problems** (`FP14B_STAGE1_REPORT.md`, build
 `Build/Kesar/Linux-fp14b1`). Must fix before a public release: the narrow-lane block (KC-15). Known: Kesar walk stops (KW-03), processor time with 24
 people, High's worst-case triangles, empty side streets on Low. Deferred: stage 2 and all animation polish. All in `RELEASE_CHECKLIST.md`.

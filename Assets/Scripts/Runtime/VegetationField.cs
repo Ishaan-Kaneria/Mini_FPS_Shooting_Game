@@ -82,7 +82,8 @@ public sealed class VegetationField : MonoBehaviour
     void Update()
     {
         var cam = Camera.main;
-        if (cam == null || mesh == null || materials.Length == 0) return;
+        // a device without instancing (a headless test, a very old GPU) draws no grass rather than throwing every frame
+        if (cam == null || mesh == null || materials.Length == 0 || !SystemInfo.supportsInstancing) return;
         if (Time.frameCount != _frame) { _frame = Time.frameCount; DrawnLastFrame = 0; }
         DrawnLastFrame += Select(cam.transform.position, _near, _far);
         if (_rp == null)

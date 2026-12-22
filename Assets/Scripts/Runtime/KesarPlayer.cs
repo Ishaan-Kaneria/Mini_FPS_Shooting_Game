@@ -60,7 +60,15 @@ public sealed class KesarPlayer : MonoBehaviour
 
         if (KesarSave.Placing) { PromptText = ""; _promptPlate.gameObject.SetActive(false); return; }
         var door = Aimed(); PromptText = "";
-        if (door)
+        var jobs = KesarJobs.Instance;
+        if (jobs && jobs.EndingShown) { _promptPlate.gameObject.SetActive(false); return; }
+        if (jobs && jobs.Prompt.Length > 0)
+        {
+            // LIFE-008: at a job's point its prompt takes the door's place and the press is used once
+            var k = InputPrompts.For(GameAction.Interact); PromptText = $"[{(string.IsNullOrEmpty(k) ? "E" : k)}]  {jobs.Prompt}";
+            if (GameInput.Pressed(GameAction.Interact)) jobs.Press();
+        }
+        else if (door)
         {
             var k = InputPrompts.For(GameAction.Interact);
             PromptText = door.locked ? door.Prompt : $"[{(string.IsNullOrEmpty(k) ? "E" : k)}]  {door.Prompt}";

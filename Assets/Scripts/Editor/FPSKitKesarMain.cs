@@ -232,14 +232,21 @@ namespace FPSKit.EditorTools
 
         /// <summary>The Linux player. A development build, because only that can show draw calls; collision shapes are prepared in the build
         /// so a tile arrives without a stall (the project setting is put back).</summary>
-        public static int BuildLinux(string outDir)
+        public static int BuildLinux(string outDir, bool release = false) => Build(outDir, BuildTarget.StandaloneLinux64, "Kesar.x86_64", release);
+
+        /// <summary>The demo's Windows build (2026-12-22), made on the Studio; needs Windows Build Support (Tools/Cloud/remote/install-windows.sh).
+        /// Without Play_Kesar.sh the save is in the player's own folder (persistentDataPath/Kesar), outside the build folder.</summary>
+        public static int BuildWindows(string outDir, bool release = false) => Build(outDir, BuildTarget.StandaloneWindows64, "Kesar.exe", release);
+
+        /// <summary>release: not a development build (the licence audit's demo rule): no development watermark, profiler or script debugging.</summary>
+        static int Build(string outDir, BuildTarget target, string exe, bool release)
         {
             var scenes = new[] { MainScene }.Concat(Directory.GetFiles(Path.Combine(Root, TileFolder), Name + "_T_*.unity").Select(f => TileFolder + "/" + Path.GetFileName(f)).OrderBy(f => f, StringComparer.Ordinal)).ToArray(); if (scenes.Length != 10) { Debug.LogError($"[Kesar] FAIL build: {scenes.Length - 1} tile scenes, expected 9"); return 1; }
             bool bake = PlayerSettings.bakeCollisionMeshes; try
             {
-                PlayerSettings.bakeCollisionMeshes = true; Directory.CreateDirectory(outDir); var r = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = scenes, locationPathName = Path.Combine(outDir, "Kesar.x86_64"), target = BuildTarget.StandaloneLinux64, targetGroup = BuildTargetGroup.Standalone, options = BuildOptions.Development });
-                bool ok = r.summary.result == BuildResult.Succeeded; if (ok) { File.Copy(Path.Combine(Root, "Tools/kesar-play.sh"), Path.Combine(outDir, "Play_Kesar.sh"), true); }
-                Debug.Log($"[Kesar] {(ok ? "PASS" : "FAIL")} build: {r.summary.totalSize / 1048576} MB, {r.summary.totalTime.TotalMinutes:F1} min, {r.summary.totalErrors} errors -> {outDir}"); return ok ? 0 : 1;
+                PlayerSettings.bakeCollisionMeshes = true; Directory.CreateDirectory(outDir); var r = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = scenes, locationPathName = Path.Combine(outDir, exe), target = target, targetGroup = BuildTargetGroup.Standalone, options = release ? BuildOptions.None : BuildOptions.Development });
+                bool ok = r.summary.result == BuildResult.Succeeded; if (ok && target == BuildTarget.StandaloneLinux64) { File.Copy(Path.Combine(Root, "Tools/kesar-play.sh"), Path.Combine(outDir, "Play_Kesar.sh"), true); }
+                Debug.Log($"[Kesar] {(ok ? "PASS" : "FAIL")} {target}{(release ? " release" : " development")} build: {r.summary.totalSize / 1048576} MB, {r.summary.totalTime.TotalMinutes:F1} min, {r.summary.totalErrors} errors -> {outDir}"); return ok ? 0 : 1;
             }
             finally { PlayerSettings.bakeCollisionMeshes = bake; }
         }

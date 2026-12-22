@@ -19,7 +19,7 @@ public sealed class KesarSave : MonoBehaviour
 
     /// <summary>A used door as it was left: the placement, the part of its design's contract, the storage region of the placement.</summary>
     public struct DoorState { public string slot, part, region; public bool open; }
-    struct Snap { public bool stands; public double x, y, z; public float yaw; public List<DoorState> doors; }
+    struct Snap { public bool stands; public double x, y, z; public float yaw; public List<DoorState> doors; public string ledger, jobs; }
 
     public static KesarSave Instance { get; private set; }
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() => Instance = null;
@@ -41,19 +41,25 @@ public sealed class KesarSave : MonoBehaviour
     /// <summary>Milliseconds the game's own thread spent on the last save and the longest so far; milliseconds the writing took.</summary>
     public float LastMainMs { get; private set; } public float WorstMainMs { get; private set; } public float LastWriteMs { get; private set; }
     public bool Writing => _task != null;
+    /// <summary>Tests only: the timed and door saves wait, so a test knows exactly which save it is stopping.</summary>
+    public bool HoldAuto { get; set; }
+    /// <summary>Kesar's money (owned by <see cref="KesarCredits"/>) and job progress (owned by the job system, LIFE-008), on the main thread.
+    /// They are copied into the save with the place and the doors, so one save holds all of them or none.</summary>
+    public SaveV2.Ledger Ledger { get; private set; } = new SaveV2.Ledger();
+    public SaveV2.Jobs Jobs { get; private set; } = new SaveV2.Jobs();
     /// <summary>One line for the pause menu.</summary>
     public string Status => _world.readOnly ? "This save is from a newer version. Nothing is saved now." : _error != null ? "Could not save: " + _error : Saves == 0 ? "Saves by itself every minute, on pause and on quit" : "Saved";
 
     KesarWorld _kesar; KesarPlayer _player; PlayerMotor _motor; CharacterController _cc;
     SaveV2.World _world; Task _task; string _error, _root; bool _placing, _again, _stands, _quit, _authority; double _x, _y, _z; float _yaw, _nextTimed, _doorDue = -1f, _writeMs;
-    Snap _last; int _doorsSaved = -1; readonly System.Diagnostics.Stopwatch _clock = new System.Diagnostics.Stopwatch();
+    Snap _last; int _doorsSaved = -1; string _ledgerSaved, _jobsSaved; readonly System.Diagnostics.Stopwatch _clock = new System.Diagnostics.Stopwatch();
     readonly Collider[] _touch = new Collider[24]; readonly RaycastHit[] _hits = new RaycastHit[24];
 
     void Awake()
     {
         Instance = this; _kesar = GetComponent<KesarWorld>(); _player = FindAnyObjectByType<KesarPlayer>(); _motor = _player.GetComponent<PlayerMotor>(); _cc = _player.GetComponent<CharacterController>(); _root = Root;
         var o = SaveV2.Open(_root, WorldId); Found = o.found; _world = o.world ?? NewWorld(); SaveV2.Character me = Me(_world);
-        if (KesarBuildings.Instance) KesarBuildings.Instance.TakeDoors(Doors(_world));
+        if (KesarBuildings.Instance) KesarBuildings.Instance.TakeDoors(Doors(_world)); TakeMoney();
         Message = Found switch
         {
             SaveV2.Found.Repaired when o.lost.Count > 0 => "Part of your save was damaged and is lost. The rest is loaded, and the damaged file is kept.",
@@ -72,6 +78,9 @@ public sealed class KesarSave : MonoBehaviour
     }
 
     void OnDestroy() { if (Instance == this) Instance = null; }
+
+    /// <summary>The main thread's own copies of the money and the jobs (the save's second thread only ever reads copies).</summary>
+    void TakeMoney() { Ledger = JsonUtility.FromJson<SaveV2.Ledger>(JsonUtility.ToJson(_world.ledger)); Jobs = JsonUtility.FromJson<SaveV2.Jobs>(JsonUtility.ToJson(_world.jobs)); _ledgerSaved = JsonUtility.ToJson(Ledger); _jobsSaved = JsonUtility.ToJson(Jobs); }
 
     static SaveV2.World NewWorld() { var w = new SaveV2.World { worldId = WorldId }; w.meta.createdUtc = DateTime.UtcNow.ToString("o"); return w; }
 
@@ -98,7 +107,7 @@ public sealed class KesarSave : MonoBehaviour
         if (_placing) return;
         // where they last stood on something: a save in the middle of a jump or a fall keeps that
         if (_motor.IsGrounded && !(WorldStreamer.Instance && WorldStreamer.Instance.Holding)) Stand();
-        float now = Time.unscaledTime; if (_doorDue >= 0f && now >= _doorDue) Save(); else if (now >= _nextTimed) Save(true);
+        float now = Time.unscaledTime; if (HoldAuto) return; if (_doorDue >= 0f && now >= _doorDue) Save(); else if (now >= _nextTimed) Save(true);
     }
 
     void Stand()
@@ -106,6 +115,9 @@ public sealed class KesarSave : MonoBehaviour
         var o = WorldStreamer.Instance ? WorldStreamer.Instance.Origin : Vector3.zero; var p = _motor.transform.position;
         _x = (double)p.x + o.x; _y = (double)p.y + o.y; _z = (double)p.z + o.z; _yaw = _motor.transform.eulerAngles.y; _stands = true;
     }
+
+    /// <summary>Money moved or a job changed: saved now, without waiting.</summary>
+    public void Soon() => Save();
 
     /// <summary>A door was used: saved shortly after, once, however many follow.</summary>
     public void DoorUsed() => _doorDue = Time.unscaledTime + WorldSettings.KesarSave.after_door_s;
@@ -121,6 +133,7 @@ public sealed class KesarSave : MonoBehaviour
     {
         var s = new Snap { stands = _stands, x = _x, y = _y, z = _z, yaw = _motor ? _motor.transform.eulerAngles.y : _yaw }; var kb = KesarBuildings.Instance;
         if (kb && (all || kb.DoorsChanged != _doorsSaved)) { s.doors = kb.UsedDoors(); _doorsSaved = all ? _doorsSaved : kb.DoorsChanged; }
+        string l = JsonUtility.ToJson(Ledger), j = JsonUtility.ToJson(Jobs); if (all || l != _ledgerSaved) { s.ledger = l; if (!all) _ledgerSaved = l; } if (all || j != _jobsSaved) { s.jobs = j; if (!all) _jobsSaved = j; }
         return s;
     }
 
@@ -129,7 +142,7 @@ public sealed class KesarSave : MonoBehaviour
     {
         _nextTimed = Time.unscaledTime + WorldSettings.KesarSave.every_s; _doorDue = -1f; if (!May) return; if (_task != null) { _again = true; return; }
         _clock.Restart(); var s = Take(false);
-        bool same = Saves > 0 && s.doors == null && _error == null && s.stands == _last.stands && Math.Abs(s.x - _last.x) + Math.Abs(s.y - _last.y) + Math.Abs(s.z - _last.z) < 0.01 && Mathf.Abs(Mathf.DeltaAngle(s.yaw, _last.yaw)) < 0.25f;
+        bool same = Saves > 0 && s.doors == null && s.ledger == null && s.jobs == null && _error == null && s.stands == _last.stands && Math.Abs(s.x - _last.x) + Math.Abs(s.y - _last.y) + Math.Abs(s.z - _last.z) < 0.01 && Mathf.Abs(Mathf.DeltaAngle(s.yaw, _last.yaw)) < 0.25f;
         if (!(timed && same)) { _last = s; _authority = NetSession.IsAuthority; _task = Task.Run(() => Write(s)); LastMainMs = (float)_clock.Elapsed.TotalMilliseconds; WorstMainMs = Mathf.Max(WorstMainMs, LastMainMs); }
     }
 
@@ -143,7 +156,7 @@ public sealed class KesarSave : MonoBehaviour
 
     void Failed(Exception e)
     {
-        Failures++; _doorsSaved = -1; _error = e is IOException || e is UnauthorizedAccessException ? "the disk refused it" : e.GetType().Name; Debug.LogError("[Kesar] save failed: " + e);
+        Failures++; _doorsSaved = -1; _ledgerSaved = _jobsSaved = null; _error = e is IOException || e is UnauthorizedAccessException ? "the disk refused it" : e.GetType().Name; Debug.LogError("[Kesar] save failed: " + e);
         if (!_quit && _player) _player.Toast("Could not save. The last good save is kept, and it is tried again in a minute.", 8f);
     }
 
@@ -156,6 +169,7 @@ public sealed class KesarSave : MonoBehaviour
             var at = new Dictionary<string, SaveV2.Door>(StringComparer.Ordinal); foreach (var r in _world.regions.Values) foreach (var d in r.doors) at[d.slot + "/" + d.part] = d;
             foreach (var d in s.doors) if (at.TryGetValue(d.slot + "/" + d.part, out var was)) was.open = d.open; else _world.RegionFor(d.region).doors.Add(new SaveV2.Door { slot = d.slot, part = d.part, open = d.open });
         }
+        if (s.ledger != null) _world.ledger = JsonUtility.FromJson<SaveV2.Ledger>(s.ledger); if (s.jobs != null) _world.jobs = JsonUtility.FromJson<SaveV2.Jobs>(s.jobs);
         SaveV2.WriteSafe(_root, _world, _authority); _writeMs = (float)w.Elapsed.TotalMilliseconds;
     }
 
@@ -165,7 +179,7 @@ public sealed class KesarSave : MonoBehaviour
         if (_placing) return false; SaveNow();
         try { string kept = SaveV2.SetAside(_root, WorldId, Backups); Debug.Log("[Kesar] started from home; the old save is in " + kept); }
         catch (Exception e) { Debug.LogError("[Kesar] the old save could not be set aside: " + e); _player.Toast("The old save could not be kept, so nothing was changed.", 8f); return false; }
-        _world = NewWorld(); Found = SaveV2.Found.None; Message = ""; _stands = false; _last = default; _doorsSaved = -1; if (KesarBuildings.Instance) KesarBuildings.Instance.TakeDoors(null);
+        _world = NewWorld(); Found = SaveV2.Found.None; Message = ""; _stands = false; _last = default; _doorsSaved = -1; TakeMoney(); if (KesarBuildings.Instance) KesarBuildings.Instance.TakeDoors(null);
         var home = _kesar.places[0]; StartCoroutine(Place(home.at, home.yaw, false)); return true;
     }
 

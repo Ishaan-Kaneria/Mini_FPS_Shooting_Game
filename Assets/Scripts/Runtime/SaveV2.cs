@@ -101,6 +101,17 @@ public static partial class SaveV2
         public List<DistrictState> districts = new List<DistrictState>();
     }
 
+    /// <summary>Jobs the player takes and finishes (LIFE-008, the Kesar demo). Saved only when used, so a world without jobs writes no such
+    /// file. The money a job pays is a ledger transaction with the job's own id, written in the same save as this.</summary>
+    [Serializable] public class Jobs
+    {
+        public string current = "", stage = "";
+        public List<string> done = new List<string>();
+        public List<KV> counts = new List<KV>();
+        public bool finished;
+        public bool Used => current.Length + stage.Length + done.Count + counts.Count > 0 || finished;
+    }
+
     [Serializable] public class Building { public string slot, owner = "", designVersionSeen = ""; public long rent; public bool locked; public float damage; }
     [Serializable] public class Household { public string id, homeSlot, moneyAccount = ""; public float standing; public List<string> members = new List<string>(); }
     [Serializable] public class Door { public string slot, part; public bool open, locked, broken; public List<string> keyHolders = new List<string>(); }
@@ -156,6 +167,7 @@ public static partial class SaveV2
         public Dictionary<string, Character> characters = new Dictionary<string, Character>(StringComparer.Ordinal);
         public Ledger ledger = new Ledger();
         public Story story = new Story();
+        public Jobs jobs = new Jobs();
         public Dictionary<string, Region> regions = new Dictionary<string, Region>(StringComparer.Ordinal);
         public Dictionary<string, NpcRegion> npcs = new Dictionary<string, NpcRegion>(StringComparer.Ordinal);
         /// <summary>Opened from a newer manifest: never written by this code.</summary>
@@ -201,6 +213,7 @@ public static partial class SaveV2
             ("ledger", JsonUtility.ToJson(w.ledger, true)),
             ("story", JsonUtility.ToJson(w.story, true)),
         };
+        if (w.jobs.Used) l.Add(("jobs", JsonUtility.ToJson(w.jobs, true)));
         foreach (var c in w.characters.Values.OrderBy(c => c.id, StringComparer.Ordinal)) l.Add(("characters/" + c.id, JsonUtility.ToJson(c, true)));
         foreach (var r in w.regions.Values.Where(r => !r.Empty).OrderBy(r => r.region, StringComparer.Ordinal)) l.Add(("buildings/" + r.region, JsonUtility.ToJson(r, true)));
         foreach (var r in w.npcs.Values.Where(r => r.npcs.Count > 0).OrderBy(r => r.region, StringComparer.Ordinal)) l.Add(("npcs/" + r.region, JsonUtility.ToJson(r, true)));
@@ -304,6 +317,7 @@ public static partial class SaveV2
         else if (section == "roster") w.roster = Parse<Roster>(json);
         else if (section == "ledger") w.ledger = Parse<Ledger>(json);
         else if (section == "story") w.story = Parse<Story>(json);
+        else if (section == "jobs") w.jobs = Parse<Jobs>(json);
         else if (section.StartsWith("characters/", StringComparison.Ordinal)) { var c = Parse<Character>(json); w.characters[c.id] = c; }
         else if (section.StartsWith("buildings/", StringComparison.Ordinal)) { var r = Parse<Region>(json); w.regions[r.region] = r; }
         else if (section.StartsWith("npcs/", StringComparison.Ordinal)) { var r = Parse<NpcRegion>(json); w.npcs[r.region] = r; }

@@ -683,7 +683,9 @@ namespace FPSKit.EditorTools
         public static void VerifyKesarSave() => Exit(FPSKitKesarSaveTest.Verify());
         /// <summary>FP1.5: the places Tools/Cloud/remote/kesar-save.sh stands at in the built game. Writes Build/Kesar/save-spots.json.</summary>
         public static void MakeKesarSaveSpots() => Exit(FPSKitKesarSaveTest.MakeSpots());
-        public static void BuildKesarLinux() => Exit(FPSKitKesar.BuildLinux(ReadArg("-fpskitOut") ?? "Build/Kesar/Linux"));
+        public static void BuildKesarLinux() => Exit(FPSKitKesar.BuildLinux(ReadArg("-fpskitOut") ?? "Build/Kesar/Linux", System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-fpskitRelease") >= 0));
+        /// <summary>The demo's Windows build, on the Studio (install-windows.sh first). -fpskitRelease: not a development build.</summary>
+        public static void BuildKesarWindows() => Exit(FPSKitKesar.BuildWindows(ReadArg("-fpskitOut") ?? "Build/Kesar/Windows", System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-fpskitRelease") >= 0));
 
         /// <summary>G4 (2026-12-14): world collision, per-tile navmeshes and seam links, entrances, pedestrian routes, basic
         /// vegetation, roads on terrain. Run VerifyWorldGenG2, VerifyWorldGenG3a and VerifyWorldGenG3b first in the same job.</summary>

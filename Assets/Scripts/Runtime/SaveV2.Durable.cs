@@ -167,9 +167,12 @@ public static partial class SaveV2
         man.self = Sha(JsonUtility.ToJson(man)); string text = JsonUtility.ToJson(man, true), mp = Path.Combine(dir, ManifestFile), pp = Path.Combine(dir, PreviousFile);
         Step("manifest-write"); ToDisk(mp + ".tmp", text, "manifest-half");
         // the save before: the newest one if it is good, else the one that is there already stays; the very first save is its own
-        if (now.Whole || !now.exists && !prev.exists) { Step("previous-write"); ToDisk(pp + ".tmp", now.Whole ? now.text : text, "previous-half"); Step("previous-swap"); Swap(pp + ".tmp", pp); FolderToDisk(dir); }
+        bool first = !now.exists && !prev.exists;
+        if (now.Whole) { Step("previous-write"); ToDisk(pp + ".tmp", now.text, "previous-half"); Step("previous-swap"); Swap(pp + ".tmp", pp); FolderToDisk(dir); }
         Step("manifest-swap"); Swap(mp + ".tmp", mp);
         Step("manifest-sync"); FolderToDisk(dir); w.seq = seq;
+        // the very first save has nothing older to keep: its own copy comes after it counts, so a stop before then is "no save yet", never "damaged"
+        if (first) { Step("previous-write"); ToDisk(pp + ".tmp", text, "previous-half"); Step("previous-swap"); Swap(pp + ".tmp", pp); FolderToDisk(dir); }
         Step("cleanup");
         var keep = new HashSet<string>(man.sections.Select(e => Path.Combine(dir, e.file)), StringComparer.Ordinal); var p2 = now.Whole ? now.man : prev.man; if (p2 != null) foreach (var e in p2.sections) keep.Add(Path.Combine(dir, e.file));
         int gone = 0; foreach (var g in Generations(dir).ToList()) if (!keep.Contains(g.file)) { File.Delete(g.file); if (gone++ == 0) Step("cleanup-half"); }

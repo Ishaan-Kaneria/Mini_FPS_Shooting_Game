@@ -59,6 +59,7 @@ public sealed class KesarWorld : MonoBehaviour
     {
         _player = FindAnyObjectByType<PlayerMotor>(); if (_player) _cc = _player.GetComponent<CharacterController>();
         if (_player && KesarSave.Wanted) gameObject.AddComponent<KesarSave>();   // continues where the player left off (FP1.5)
+        if (_player && KesarJobs.Load(out _) != null) _player.gameObject.AddComponent<KesarJobs>();   // the delivery jobs, only when a design is shipped (LIFE-008)
         if (Application.isEditor || Application.isMobilePlatform) return;
         // his laptop (integrated graphics): a 30 fps cap and a window; nothing is written to the settings
         var k = WorldSettings.Kesar;

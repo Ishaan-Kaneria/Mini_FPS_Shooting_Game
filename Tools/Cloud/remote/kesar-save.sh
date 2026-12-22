@@ -22,7 +22,7 @@ MAIN0="$(sums)"; N=0
 note() { echo "$1" >> "$R"; echo "[KesarSave] $1"; }
 # one process: play "steps" [quit|die]
 play() {
-  N=$((N + 1)); local want="${2:-quit}" t0 code; t0=$(date +%s); HOME="$MAIN" timeout 240 bash "$B/Play_Kesar.sh" -batchmode -nographics -kesarSaveTest "$OUT" "$1" > /dev/null 2>&1; code=$?
+  N=$((N + 1)); local want="${2:-quit}" t0 code; t0=$(date +%s); HOME="$MAIN" timeout 240 bash "$B/Play_Kesar.sh" -batchmode -nographics -kesarSaveTest "$OUT" "$1" "${EXTRA[@]}" > /dev/null 2>&1; code=$?
   if { [ "$want" = quit ] && [ $code -ne 0 ]; } || { [ "$want" = die ] && [ $code -ne 137 ]; }; then note "FAIL KS-RUN process $N ended with $code, expected $want ($1)"; tail -20 "$KG/player.log"; fi
   cp "$KG/player.log" "$OUT/last.log" 2>/dev/null; echo "process $N: $1 -> $code, $(( $(date +%s) - t0 )) s"
 }
@@ -30,11 +30,26 @@ nosave() { [ -d "$KG/save" ] && rm -rf "${KG:?}/save"; return 0; }
 fresh() { nosave; local f; for f in ref.json first.json pair.json k.txt; do [ -f "$OUT/$f" ] && rm "${OUT:?}/$f"; done; return 0; }
 has() { [[ " $PARTS " == *" $1 "* ]]; }
 
+EXTRA=()
+
+# Delivery jobs (LIFE-008, ECON-004), with the job design given as a test file (-kesarJobs), so no design ships before Ishaan approves one.
+# Each process is a full quit and continue: the job, its stage and the credits come back, and a payment is made once.
+if has jobs; then fresh
+  J="$PWD/Docs/demo/jobs/jobs.json"; [ -f "$J" ] || { note "FAIL KS-JOB no job design at $J"; }
+  EXTRA=(-kesarJobs "$J")
+  play "found None;wait 2;job-is to_pickup 0 0;job-not;job-at pickup;job-use;job-is carrying 0 0"
+  play "job-is carrying 0 0;job-at dropoff;job-use;job-is to_pickup 1 40;job-at pickup;job-use"
+  play "job-is carrying 1 40;job-at dropoff;job-use;job-is to_pickup 2 90;job-at pickup;job-use;job-at dropoff;job-use"
+  play "job-is to_home 3 150;job-at chai;job-use;job-is to_home 3 140;job-at home;job-use"
+  play "job-is to_pickup 3 140"
+  EXTRA=()
+fi
+
 if has places; then fresh
-  play "found None;at-home;go street;mark street"
+  play "found None;at-home;go street;money;mark street"
   prev=street; for s in upstairs roof stairs doorway lane edge; do play "check KS-$prev;go $s;mark $s"; prev=$s; done
   play "check KS-$prev;go street;shift;mark street, after the world was re-centred"
-  play "check KS-shifted;shift;mark street, re-centred again after continuing"; play "check KS-shifted-2"
+  play "check KS-shifted;shift;mark street, re-centred again after continuing"; play "check KS-shifted-2;once"
 fi
 if has doors; then fresh; play "go upstairs;doors 14;mark doors"; play "check KS-doors;far;doors 9;mark doors again"; play "check KS-doors-2"; fi
 if has auto; then fresh
@@ -66,7 +81,7 @@ if has damage; then
   k=$(find "$SAVE/damaged" -type f 2>/dev/null | wc -l); [ "$k" -ge 10 ] && note "PASS KS-KEPT the damaged save is kept ($k files)" || note "FAIL KS-KEPT the damaged save is not there ($k files)"
 fi
 if has safe; then fresh; play "go street;bad"; fi
-if has home; then fresh; play "go roof;doors 5;wait 3;mark roof"; play "home"; play "check KS-home;found Whole"; fi
+if has home; then fresh; play "go roof;doors 5;money;wait 3;mark roof"; play "home"; play "check KS-home;found Whole"; fi
 if has stutter; then fresh; play "go street;doors 12;stutter 45"; fi
 if has rebuild-before; then fresh; play "go upstairs;doors 14;mark before the rebuild"; play "check KS-before-rebuild"; fi
 if has after-rebuild; then play "check KS-REBUILT;found Whole"; fi

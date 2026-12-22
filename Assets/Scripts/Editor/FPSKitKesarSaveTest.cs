@@ -38,11 +38,12 @@ namespace FPSKit.EditorTools
             var w = new SaveV2.World { worldId = Id }; w.meta.createdUtc = "2026-12-21T00:00:00Z"; w.meta.gameDay = k; w.story.deaths = k; w.ledger.AccountFor("ACC", "x").balance = k;
             w.roster.players.Add(new SaveV2.RosterEntry { playerId = "local", characterId = "C-local" }); w.roster.players.Add(new SaveV2.RosterEntry { playerId = "k", characterId = k.ToString() });
             w.characters["C-local"] = new SaveV2.Character { id = "C-local", district = "kesar", hasPosition = true, x = -4168.25 + k, y = 140.5, z = 1022.125, yaw = k };
+            w.jobs.current = "job." + k; w.jobs.stage = "carrying"; w.jobs.done.Add("job.0");
             foreach (var r in new[] { "R_08_13", "R_08_14" }) for (int i = 0; i < 12; i++) w.RegionFor(r).doors.Add(new SaveV2.Door { slot = $"SLT-{i:000000}", part = "HINGE_" + r, open = (k >> i % 4 & 1) == 1 });
             return w;
         }
 
-        static readonly string[] Parts = { "meta", "roster", "ledger", "story", "characters/C-local", "buildings/R_08_13", "buildings/R_08_14" };
+        static readonly string[] Parts = { "meta", "roster", "ledger", "story", "characters/C-local", "jobs", "buildings/R_08_13", "buildings/R_08_14" };
 
         static int StampOf(SaveV2.World w, string part)
         {
@@ -50,6 +51,7 @@ namespace FPSKit.EditorTools
             {
                 case "meta": return (int)w.meta.gameDay;
                 case "story": return w.story.deaths;
+                case "jobs": return w.jobs.current.StartsWith("job.") ? int.Parse(w.jobs.current.Substring(4)) : 0;
                 case "ledger": return (int)(w.ledger.accounts.FirstOrDefault()?.balance ?? 0);
                 case "roster": return int.Parse(w.roster.players.FirstOrDefault(p => p.playerId == "k")?.characterId ?? "0");
                 case "characters/C-local": return w.characters.TryGetValue("C-local", out var c) ? (int)c.yaw : 0;
@@ -65,7 +67,7 @@ namespace FPSKit.EditorTools
             Check("KF-01", "No save and a good save are different results", a.found == SaveV2.Found.None && a.world == null && b.found == SaveV2.Found.Whole && All(b.world, 1), $"{a.found}, {b.found}, {Stamps(b.world)}");
             string dir = Path.Combine(r, Id); for (int i = 2; i <= 9; i++) SaveV2.WriteSafe(r, Sample(i), true);
             var after = Directory.GetFiles(dir, "*", SearchOption.AllDirectories); File.Delete(Path.Combine(dir, SaveV2.ManifestFile)); var prev = SaveV2.Open(r, Id);
-            Check("KF-02", "The save before the last is always kept whole, and nothing older piles up", prev.found == SaveV2.Found.Previous && All(prev.world, 8) && after.Length == 16, $"{prev.found}, {Stamps(prev.world)}; {after.Length} files after nine saves");
+            Check("KF-02", "The save before the last is always kept whole, and nothing older piles up", prev.found == SaveV2.Found.Previous && All(prev.world, 8) && after.Length == 18, $"{prev.found}, {Stamps(prev.world)}; {after.Length} files after nine saves");
         }
 
         /// <summary>Stopped at every step, as a crash would: the save before or the new one, never a mix; and the next save works.</summary>
@@ -117,7 +119,7 @@ namespace FPSKit.EditorTools
                 }
                 if (why != null) bad.Add($"{file} {way}: {why}; {o.found} {Stamps(o.world)}");
             }
-            Check("KF-04", "Every file damaged in turn, in six ways: the rest loads, the damaged one is kept, the next saves are good", bad.Count == 0 && files.Count == 16, $"{files.Count} files, {n} cases; {bad.Count} wrong: {string.Join("; ", bad.Take(6))}");
+            Check("KF-04", "Every file damaged in turn, in six ways: the rest loads, the damaged one is kept, the next saves are good", bad.Count == 0 && files.Count == 18, $"{files.Count} files, {n} cases; {bad.Count} wrong: {string.Join("; ", bad.Take(6))}");
         }
 
         static void Together()
@@ -126,7 +128,7 @@ namespace FPSKit.EditorTools
             Check("KF-05", "A part damaged in both saves is lost alone, and it is said", o.found == SaveV2.Found.Repaired && o.lost.SequenceEqual(new[] { "characters/C-local" }) && o.world.regions.Count == 2 && o.world.story.deaths == 2, $"{o.found}, lost {string.Join(",", o.lost)}, {Stamps(o.world)}");
             foreach (var f in new[] { SaveV2.ManifestFile, SaveV2.PreviousFile }) File.WriteAllText(Path.Combine(dir, f), "{");
             o = SaveV2.Open(r, Id); int Count() => o.keptIn == null ? 0 : Directory.GetFiles(o.keptIn, "*", SearchOption.AllDirectories).Length; int kept = Count(); SaveV2.WriteSafe(r, Sample(9), true); var again = SaveV2.Open(r, Id);
-            Check("KF-06", "Both index files damaged: said to be unreadable, everything kept, a new save starts", o.found == SaveV2.Found.Unreadable && o.world == null && kept == 16 && Count() == kept && All(again.world, 9) && again.found == SaveV2.Found.Whole, $"{o.found}, {kept} files kept, then {again.found}");
+            Check("KF-06", "Both index files damaged: said to be unreadable, everything kept, a new save starts", o.found == SaveV2.Found.Unreadable && o.world == null && kept == 18 && Count() == kept && All(again.world, 9) && again.found == SaveV2.Found.Whole, $"{o.found}, {kept} files kept, then {again.found}");
             // damaged while the game runs: the next save keeps it and does not make it the save before
             r = Case("while"); for (int k = 1; k <= 3; k++) SaveV2.WriteSafe(r, Sample(k), true); dir = Path.Combine(r, Id); File.WriteAllText(Path.Combine(dir, SaveV2.ManifestFile), "gone"); SaveV2.WriteSafe(r, Sample(4), true); var now = SaveV2.Open(r, Id);
             File.Delete(Path.Combine(dir, SaveV2.ManifestFile)); var before = SaveV2.Open(r, Id); string aside = Path.Combine(dir, SaveV2.DamagedFolder); bool has = Directory.Exists(aside) && Directory.GetFiles(aside, SaveV2.ManifestFile, SearchOption.AllDirectories).Any(f => File.ReadAllText(f) == "gone");
@@ -158,7 +160,7 @@ namespace FPSKit.EditorTools
         /// <summary>The main game's store writes the files it wrote before, and never sees this one's.</summary>
         static void MainStore()
         {
-            string r = Case("main"); SaveV2.RootOverride = r; var w = Sample(1); SaveV2.Write(w, true); w.story.deaths = 7; SaveV2.Write(w, true); string dir = Path.Combine(r, Id); var files = Directory.GetFiles(dir, "*", SearchOption.AllDirectories).Select(f => f.Substring(dir.Length + 1)).OrderBy(f => f, StringComparer.Ordinal).ToList();
+            string r = Case("main"); SaveV2.RootOverride = r; var w = Sample(1); w.jobs = new SaveV2.Jobs(); /* the main game has no jobs */ SaveV2.Write(w, true); w.story.deaths = 7; SaveV2.Write(w, true); string dir = Path.Combine(r, Id); var files = Directory.GetFiles(dir, "*", SearchOption.AllDirectories).Select(f => f.Substring(dir.Length + 1)).OrderBy(f => f, StringComparer.Ordinal).ToList();
             string man = File.ReadAllText(Path.Combine(dir, SaveV2.ManifestFile)); var got = SaveV2.Load(Id); SaveV2.RootOverride = null;
             Check("KF-12", "The main game's save store is as it was: its own files, no previous copy, no extra field", !man.Contains("self") && !files.Contains(SaveV2.PreviousFile) && files.Count == 8 && files.Count(f => f.Contains("000002")) == 2 && got.story.deaths == 7, $"{files.Count} files: {string.Join(" ", files)}");
         }

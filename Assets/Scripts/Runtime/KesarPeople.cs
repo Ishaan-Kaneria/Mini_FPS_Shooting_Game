@@ -319,7 +319,7 @@ public sealed partial class KesarPeople : MonoBehaviour
         int shadows = ShadowLevelsOverride >= 0 ? ShadowLevelsOverride : P.shadow_levels != null && P.shadow_levels.Length == 3 ? P.shadow_levels[Tier] : 4;
         if (shadows != _shadows) { _shadows = shadows; foreach (var pool in _pool) foreach (var c in pool) Shadows(c); }
         // arriving or moved far (the start, a map jump, a rescue): the street is filled while the cover is up, then the cover fades
-        if (_fillPending && (!WorldStreamer.Instance || !WorldStreamer.Instance.Holding)) { Fill(); _fillPending = false; _coverFade = true; }
+        if (_fillPending && !KesarSave.Placing && (!WorldStreamer.Instance || !WorldStreamer.Instance.Holding)) { Fill(); _fillPending = false; _coverFade = true; }
         // more wanted: one a frame, only where the player cannot see it
         else if (Walkers.Count < Target) { if (!BusyStreet()) TrySpawn(); }
 

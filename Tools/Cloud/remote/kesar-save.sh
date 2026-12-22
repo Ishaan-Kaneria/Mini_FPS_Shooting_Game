@@ -1,0 +1,77 @@
+#!/usr/bin/env bash
+# FP1.5: saving in the BUILT Kesar, on the Studio, without a screen. Every start is a process of its own: a quit is a real quit, a kill is SIGKILL.
+#   kesar-save.sh all|after-rebuild|"<parts>" [player folder]     parts: places doors auto kills row damage safe home stutter rebuild-before
+# "after-rebuild" continues the save the last run left, with a Kesar that has been rebuilt since. Works only inside Build/Kesar/save-test of
+# the project it lies in. Results: Build/Kesar/save-test/out/results.txt, copied to Build/Kesar/kesar-save-game.txt
+set -uo pipefail
+cd "$(dirname "${BASH_SOURCE[0]}")/../../.." || exit 1
+PARTS="${1:-all}"; B="${2:-Build/Kesar/Linux}"; W="$PWD/Build/Kesar/save-test"; SPOTS=Build/Kesar/save-spots.json
+[ "$PARTS" = all ] && PARTS="places doors auto kills row damage safe home stutter rebuild-before"
+[ -x "$B/Kesar.x86_64" ] && [ -f "$SPOTS" ] || { echo "[Kesar] FAIL save: no player at $B or no $SPOTS"; exit 1; }
+# a home with a main game in it, as his laptop has: it must come out byte-identical, and the launcher finds its own folder by itself
+MAIN="$W/home"; KG="$MAIN/.local/share/KesarGame"; SAVE="$KG/save/worlds/W-kesar"; OUT="$W/out"; M="$MAIN/.config/unity3d/DefaultCompany/FPS"
+if [ "$PARTS" != after-rebuild ]; then
+  [ -d "$W" ] && rm -rf "${W:?}"
+  mkdir -p "$OUT" "$M/worlds/W-main"
+  echo '{"version":1,"district":"desert","playSeconds":5123.5}' > "$M/world.json"; echo '{"main":1}' > "$M/worlds/W-main/manifest.json"
+  echo '<unity_prefs version_major="1"><pref name="Wallet.Balance" type="int">4321</pref></unity_prefs>' > "$M/prefs"
+fi
+mkdir -p "$OUT"; cp "$SPOTS" "$OUT/spots.json"; R="$OUT/results.txt"; touch "$R"
+sums() { (cd "$MAIN" && find . -path ./.local/share/KesarGame -prune -o -type f -print0 | sort -z | xargs -0 md5sum); }
+MAIN0="$(sums)"; N=0
+note() { echo "$1" >> "$R"; echo "[KesarSave] $1"; }
+# one process: play "steps" [quit|die]
+play() {
+  N=$((N + 1)); local want="${2:-quit}" t0 code; t0=$(date +%s); HOME="$MAIN" timeout 240 bash "$B/Play_Kesar.sh" -batchmode -nographics -kesarSaveTest "$OUT" "$1" > /dev/null 2>&1; code=$?
+  if { [ "$want" = quit ] && [ $code -ne 0 ]; } || { [ "$want" = die ] && [ $code -ne 137 ]; }; then note "FAIL KS-RUN process $N ended with $code, expected $want ($1)"; tail -20 "$KG/player.log"; fi
+  cp "$KG/player.log" "$OUT/last.log" 2>/dev/null; echo "process $N: $1 -> $code, $(( $(date +%s) - t0 )) s"
+}
+nosave() { [ -d "$KG/save" ] && rm -rf "${KG:?}/save"; return 0; }
+fresh() { nosave; local f; for f in ref.json first.json pair.json k.txt; do [ -f "$OUT/$f" ] && rm "${OUT:?}/$f"; done; return 0; }
+has() { [[ " $PARTS " == *" $1 "* ]]; }
+
+if has places; then fresh
+  play "found None;at-home;go street;mark street"
+  prev=street; for s in upstairs roof stairs doorway lane edge; do play "check KS-$prev;go $s;mark $s"; prev=$s; done
+  play "check KS-$prev;go street;shift;mark street, after the world was re-centred"
+  play "check KS-shifted;shift;mark street, re-centred again after continuing"; play "check KS-shifted-2"
+fi
+if has doors; then fresh; play "go upstairs;doors 14;mark doors"; play "check KS-doors;far;doors 9;mark doors again"; play "check KS-doors-2"; fi
+if has auto; then fresh
+  play "go street;doors 4;mark start"; play "pause" die; play "check KS-pause;door-die" die; play "check KS-door"; play "minute-die" die; play "check KS-minute"
+fi
+if has kills; then
+  # two extra: the very first save there ever was, killed. Then the twenty
+  fresh; play "killat first half:characters/C-local" die; play "whole"; fresh; play "killat first manifest-half" die; play "whole"
+  steps=("section:meta" "half:meta" "section:roster" "half:ledger" "section:story" "section:characters/C-local" "half:characters/C-local" "section:buildings/*" "half:buildings/*" "folders" "manifest-write" "manifest-half" "previous-write" "previous-half" "previous-swap" "manifest-swap" "manifest-sync" "cleanup" "cleanup-half" "done")
+  play "killat ${steps[0]}" die; for ((i = 1; i < ${#steps[@]}; i++)); do play "whole;killat ${steps[$i]}" die; done; play "whole"
+fi
+if has row; then fresh
+  play "go street;doors 6;go lane;mark first"; for i in $(seq 1 20); do play "check KS-20-$i;mark row $i"; done
+fi
+if has damage; then
+  fresh; play "go upstairs;doors 6;wait 1;mark damage"; play "check KS-base"; cp -r "$KG/save" "$W/good"
+  cur() { find "$SAVE" -path "$SAVE/$1.*.json" | sort | tail -1; }
+  again() { nosave; cp -r "$W/good" "$KG/save"; }
+  again; : > "$SAVE/manifest.json"; play "found Previous;check KS-index-empty"
+  again; rm "${SAVE:?}/manifest.json"; play "found Previous;check KS-index-missing"
+  again; head -c 300 "$W/good/worlds/W-kesar/manifest.json" > "$SAVE/manifest.json"; play "found Previous;check KS-index-cut"
+  again; echo '{"version":1,"worldId":"W-kesar","seq":3}' > "$SAVE/manifest.json"; play "found Previous;check KS-index-wrong"
+  again; : > "$(cur characters/C-local)"; play "found Repaired;check KS-place-empty"
+  again; echo '{"region":"R_08_13"}' > "$(cur 'buildings/*')"; play "found Repaired;check KS-doors-wrong"
+  again; f="$(cur meta)"; [ -n "$f" ] && rm "$f"; play "found Repaired;check KS-meta-missing"
+  again; rm "${SAVE:?}/manifest.prev.json"; play "found Whole;check KS-previous-missing"
+  again; for f in "$SAVE"/characters/*.json; do echo x > "$f"; done; play "found Repaired;at-home"
+  again; echo x > "$SAVE/manifest.json"; echo x > "$SAVE/manifest.prev.json"; play "found Unreadable;at-home"
+  k=$(find "$SAVE/damaged" -type f 2>/dev/null | wc -l); [ "$k" -ge 10 ] && note "PASS KS-KEPT the damaged save is kept ($k files)" || note "FAIL KS-KEPT the damaged save is not there ($k files)"
+fi
+if has safe; then fresh; play "go street;bad"; fi
+if has home; then fresh; play "go roof;doors 5;wait 3;mark roof"; play "home"; play "check KS-home;found Whole"; fi
+if has stutter; then fresh; play "go street;doors 12;stutter 45"; fi
+if has rebuild-before; then fresh; play "go upstairs;doors 14;mark before the rebuild"; play "check KS-before-rebuild"; fi
+if has after-rebuild; then play "check KS-REBUILT;found Whole"; fi
+
+if [ "$(sums)" == "$MAIN0" ]; then note "PASS KS-MAIN-GAME the main game's save, coins and settings are byte-identical, and nothing was added beside them ($(echo "$MAIN0" | wc -l) files)"
+else note "FAIL KS-MAIN-GAME the main game's folder changed"; diff <(echo "$MAIN0") <(sums); fi
+P=$(grep -c "^PASS" "$R"); F=$(grep -c "^FAIL" "$R"); grep "^FAIL" "$R"; cp "$R" Build/Kesar/kesar-save-game.txt
+echo "[Kesar] $([ "$F" = 0 ] && echo PASS || echo FAIL) save in the built game ($PARTS): $P passed, $F failed, $N processes"; [ "$F" = 0 ]

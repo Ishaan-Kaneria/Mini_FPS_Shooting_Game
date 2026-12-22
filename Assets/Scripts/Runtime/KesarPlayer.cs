@@ -21,7 +21,7 @@ public sealed class KesarPlayer : MonoBehaviour
     [System.Serializable] class Kept { public float look = 1f; }
 
     PlayerMotor _motor; float _look = 1f, _baseLook, _lastForward = -9f; bool _paused;
-    Canvas _canvas; RectTransform _menu, _promptPlate, _dot; TextMeshProUGUI _prompt, _toast; float _toastUntil;
+    Canvas _canvas; TextMeshProUGUI _saved; RectTransform _menu, _ask, _promptPlate, _dot; TextMeshProUGUI _prompt, _toast; float _toastUntil;
     readonly RaycastHit[] _hits = new RaycastHit[24];
     static string File_ => Path.Combine(KesarWorld.SaveFolder, "kesar_settings.json");
 
@@ -50,13 +50,15 @@ public sealed class KesarPlayer : MonoBehaviour
 
     void Update()
     {
-        if (GameInput.KeyPressed(KeyCode.Escape) || GameInput.PadPressed(GameAction.Pause)) Pause(!_paused);
+        if (GameInput.KeyPressed(KeyCode.Escape) || GameInput.PadPressed(GameAction.Pause)) { if (_ask && _ask.gameObject.activeSelf) Ask(false); else Pause(!_paused); }
+        if (_paused && _saved && KesarSave.Instance) _saved.text = KesarSave.Instance.Writing ? "Saving" : KesarSave.Instance.Status;
         if (_toast) _toast.gameObject.SetActive(Time.unscaledTime < _toastUntil && !_paused);
         if (_paused) { PromptText = ""; _promptPlate.gameObject.SetActive(false); return; }
 
         if (GameInput.KeyPressed(KeyCode.W)) { bool twice = Time.unscaledTime - _lastForward < 0.35f; _lastForward = Time.unscaledTime; _motor.AutoForward = twice && !_motor.AutoForward; }
         if (GameInput.KeyPressed(KeyCode.S)) _motor.AutoForward = false;
 
+        if (KesarSave.Placing) { PromptText = ""; _promptPlate.gameObject.SetActive(false); return; }
         var door = Aimed(); PromptText = "";
         if (door)
         {
@@ -67,7 +69,7 @@ public sealed class KesarPlayer : MonoBehaviour
         if (_promptPlate) { _promptPlate.gameObject.SetActive(PromptText.Length > 0); if (PromptText.Length > 0) _prompt.text = PromptText; }
     }
 
-    public void Use(InspectionDoor door) { door.Toggle(); if (KesarBuildings.Instance) KesarBuildings.Instance.Remember(door); }
+    public void Use(InspectionDoor door) { door.Toggle(); if (KesarBuildings.Instance) KesarBuildings.Instance.Remember(door); if (KesarSave.Instance) KesarSave.Instance.DoorUsed(); }
 
     /// <summary>The door, gate, shutter or cupboard in view and in reach; the first solid thing in the way blocks it.</summary>
     public InspectionDoor Aimed()
@@ -84,9 +86,14 @@ public sealed class KesarPlayer : MonoBehaviour
     public void Pause(bool on)
     {
         _paused = on; PlayerMotor.InputEnabled = !on; Time.timeScale = on ? 0f : 1f; _motor.AutoForward = false;
-        _motor.SetCursorLocked(!on); if (_menu) _menu.gameObject.SetActive(on);
+        _motor.SetCursorLocked(!on); if (_menu) _menu.gameObject.SetActive(on); if (_ask) _ask.gameObject.SetActive(false); if (on && KesarSave.Instance) KesarSave.Instance.Save();
         if (!on) try { File.WriteAllText(File_, JsonUtility.ToJson(new Kept { look = _look })); } catch (IOException e) { Debug.LogWarning("[Kesar] look speed not kept: " + e.Message); }
     }
+
+    /// <summary>The question before starting again from home; the pause menu waits behind it.</summary>
+    void Ask(bool on) { _ask.gameObject.SetActive(on); _menu.gameObject.SetActive(!on); }
+
+    void FromHome() { Pause(false); if (KesarSave.Instance.StartFromHome()) Toast("You are at home again. Your old save is kept in the backups folder.", 8f); }
 
     public void Quit()
     {
@@ -123,7 +130,7 @@ public sealed class KesarPlayer : MonoBehaviour
         UIKit.Anchor(_toast.rectTransform, 0.5f, 0.12f, 0.5f, 0.12f); _toast.alignment = TextAlignmentOptions.Center; _toast.rectTransform.sizeDelta = new Vector2(1500, 40);
 
         var m = UIKit.Panel(root, "Pause", UIKit.PanelTone.Panel); _menu = m.rectTransform;
-        UIKit.Anchor(_menu, 0.5f, 0.5f, 0.5f, 0.5f); _menu.sizeDelta = new Vector2(520, 400);
+        UIKit.Anchor(_menu, 0.5f, 0.5f, 0.5f, 0.5f); _menu.sizeDelta = new Vector2(520, KesarSave.Instance ? 500 : 400);
         var col = UIKit.Column(m, 18f, new RectOffset(40, 40, 34, 34)); col.childControlHeight = true; col.childForceExpandHeight = false;
         UIKit.Text(_menu, "Title", "Paused", UIKit.TextRole.Heading);
         UIKit.Button(_menu, "Resume", "Back to Kesar", FlatButton.Variant.Primary).onClick.AddListener(() => Pause(false));
@@ -131,7 +138,17 @@ public sealed class KesarPlayer : MonoBehaviour
         var row = UIKit.Rect(_menu, "Look"); UIKit.Size(row, height: 44f);
         var slider = UIKit.Slider(row, "LookSpeed", 0.2f, 4f, out var value); slider.value = _look; value.text = _look.ToString("0.0");
         slider.onValueChanged.AddListener(v => { _look = v; _motor.sensitivity = _baseLook * v; value.text = v.ToString("0.0"); });
-        UIKit.Button(_menu, "Quit", "Quit").onClick.AddListener(Quit);
+        if (KesarSave.Instance) UIKit.Button(_menu, "Home", "Start from home").onClick.AddListener(() => Ask(true));
+        UIKit.Button(_menu, "Quit", KesarSave.Instance ? "Save and quit" : "Quit").onClick.AddListener(Quit);
+        if (KesarSave.Instance) _saved = UIKit.Text(_menu, "Saved", "", UIKit.TextRole.Caption);
         _menu.gameObject.SetActive(false);
+
+        var q = UIKit.Panel(root, "Start from home", UIKit.PanelTone.Panel); _ask = q.rectTransform; UIKit.Anchor(_ask, 0.5f, 0.5f, 0.5f, 0.5f); _ask.sizeDelta = new Vector2(620, 330);
+        var qc = UIKit.Column(q, 18f, new RectOffset(40, 40, 34, 34)); qc.childControlHeight = true; qc.childForceExpandHeight = false;
+        UIKit.Text(_ask, "Title", "Start again from home?", UIKit.TextRole.Heading);
+        var why = UIKit.Text(_ask, "Why", "You go back to the family home, and every door is as it was at the beginning. Your save as it is now is kept as a backup.", UIKit.TextRole.Body); why.textWrappingMode = TextWrappingModes.Normal;
+        UIKit.Button(_ask, "Keep", "Keep playing", FlatButton.Variant.Primary).onClick.AddListener(() => Ask(false));
+        UIKit.Button(_ask, "Yes", "Start from home").onClick.AddListener(FromHome);
+        _ask.gameObject.SetActive(false);
     }
 }

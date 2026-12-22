@@ -34,7 +34,9 @@ public sealed class KesarBuildings : MonoBehaviour
     readonly Stack<MeshRenderer> _spare = new Stack<MeshRenderer>();
     readonly List<int> _indices = new List<int>();
     /// <summary>Doors the player has used, by placement id and part name (WORLD-007: state is the placement's, not the type's).</summary>
-    readonly Dictionary<string, bool> _doors = new Dictionary<string, bool>();
+    readonly Dictionary<string, KesarSave.DoorState> _doors = new Dictionary<string, KesarSave.DoorState>();
+    /// <summary>Goes up with every change to the used doors (the save copies them only then).</summary>
+    public int DoorsChanged { get; private set; }
     float _next;
 
     public static KesarBuildings Instance { get; private set; }
@@ -300,14 +302,38 @@ public sealed class KesarBuildings : MonoBehaviour
         }
         else if (b.tint != Color.white)
             foreach (var r in it.full.GetComponentsInChildren<Renderer>(true)) { var ms = r.sharedMaterials; for (int i = 0; i < ms.Length; i++) if (ms[i] == surface) ms[i] = b.Renderer.sharedMaterials[0]; r.sharedMaterials = ms; }
-        bool shut = b.closed || b.design.closed;
+        SetDoors(it, false);
+    }
+
+    /// <summary>Every door of a full building as the player left it, or as built.</summary>
+    void SetDoors(Item it, bool again)
+    {
+        var b = it.b; bool shut = b.closed || b.design.closed;
         foreach (var d in it.full.GetComponentsInChildren<InspectionDoor>(true))
         {
-            bool street = Street(b.design, d);
-            if (shut && street) { d.locked = true; d.lockedLabel = b.design.closed ? "Closed shop" : "Closed"; d.CloseNow(); }
-            else if (_doors.TryGetValue(b.id + "/" + d.name, out bool open)) { if (open) d.OpenNow(); else d.CloseNow(); }
-            else if (!finished && b.design.trades && d.kind == InspectionDoor.Kind.Roll) d.OpenNow();
+            if (shut && Street(b.design, d)) { d.locked = true; d.lockedLabel = b.design.closed ? "Closed shop" : "Closed"; d.CloseNow(); }
+            else if (_doors.TryGetValue(b.id + "/" + d.name, out var used)) { if (used.open) d.OpenNow(); else d.CloseNow(); }
+            else if (!b.design.street && b.design.trades && d.kind == InspectionDoor.Kind.Roll) d.OpenNow();
+            else if (again) { if (d.startsShut) d.CloseNow(); else d.OpenNow(); }
         }
+    }
+
+    /// <summary>The used doors from a save (null: none, every door as built).</summary>
+    public void TakeDoors(List<KesarSave.DoorState> used)
+    {
+        _doors.Clear(); if (used != null) foreach (var d in used) _doors[d.slot + "/" + d.part] = d; DoorsChanged++;
+        foreach (var t in _tiles.Values) foreach (var it in t.items) if (it.full) SetDoors(it, true);
+    }
+
+    /// <summary>A copy of the used doors, for the save.</summary>
+    public List<KesarSave.DoorState> UsedDoors() => new List<KesarSave.DoorState>(_doors.Values);
+
+    /// <summary>Is the building nearest to a point, if one is within 3 m, out in full with its doors?</summary>
+    public bool ReadyAt(Vector3 at)
+    {
+        var s = WorldStreamer.Instance; if (s) foreach (var name in s.LoadedTiles) if (!_tiles.ContainsKey(name)) return false;
+        Item best = null; float m = 3f; foreach (var t in _tiles.Values) foreach (var it in t.items) { if (!it.b || !it.b.design.full) continue; float d = it.b.PlotDistance(at); if (d < m) { m = d; best = it; } }
+        return best == null || best.full && best.level == VFull;
     }
 
     /// <summary>Whether a door is on the street front: within 2.5 m of the plot's street edge and on the ground floor. The homes above a closed shop are not shut with it.</summary>
@@ -317,7 +343,8 @@ public sealed class KesarBuildings : MonoBehaviour
     /// <summary>Remembers a door the player has used.</summary>
     public void Remember(InspectionDoor d)
     {
-        var b = d.GetComponentInParent<KesarBuilding>(); if (b) _doors[b.id + "/" + d.name] = d.IsOpen;
+        var b = d.GetComponentInParent<KesarBuilding>(); if (!b) return; var at = WorldStreamer.ToTrue(b.transform.position);
+        _doors[b.id + "/" + d.name] = new KesarSave.DoorState { slot = b.id, part = d.name, region = WorldGrid.RegionName(at.x, at.z), open = d.IsOpen }; DoorsChanged++;
     }
 
     /// <summary>The full version of a placement, if it is out now (checks).</summary>

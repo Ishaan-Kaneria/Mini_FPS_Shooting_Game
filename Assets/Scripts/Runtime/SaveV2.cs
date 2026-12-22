@@ -15,7 +15,7 @@ using UnityEngine;
 /// opens read-only. Only the authority writes (IDENTITY-004: the host's world save is the only authority in its world).
 /// Save v1 (world.json, PlayerPrefs) is never written or converted here; SaveMigration.Version is untouched.
 /// </summary>
-public static class SaveV2
+public static partial class SaveV2
 {
     public const int ManifestVersion = 1;
     public const string Folder = "worlds";

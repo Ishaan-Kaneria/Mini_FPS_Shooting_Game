@@ -58,6 +58,7 @@ public sealed class KesarWorld : MonoBehaviour
     void Start()
     {
         _player = FindAnyObjectByType<PlayerMotor>(); if (_player) _cc = _player.GetComponent<CharacterController>();
+        if (_player && KesarSave.Wanted) gameObject.AddComponent<KesarSave>();   // continues where the player left off (FP1.5)
         if (Application.isEditor || Application.isMobilePlatform) return;
         // his laptop (integrated graphics): a 30 fps cap and a window; nothing is written to the settings
         var k = WorldSettings.Kesar;
@@ -78,6 +79,12 @@ public sealed class KesarWorld : MonoBehaviour
         if (WorldStreamer.Instance) WorldStreamer.Instance.HoldHere();
     }
 
+    /// <summary>Stands the player at exactly this true place (their feet) and forgets where they stood before.</summary>
+    public void Stand(Vector3 at, float yaw)
+    {
+        _player.Teleport(WorldStreamer.ToLocal(at), yaw); _hasSafe = false; if (WorldStreamer.Instance) WorldStreamer.Instance.HoldHere();
+    }
+
     void Update()
     {
         _indoor = Mathf.MoveTowards(_indoor, _indoorGoal, Time.deltaTime / Mathf.Max(0.05f, indoorSeconds));
@@ -87,7 +94,7 @@ public sealed class KesarWorld : MonoBehaviour
         var s = WorldStreamer.Instance;
         // tiles must be there before the haze stops hiding them: nothing may pop in
         if (s) { var h = AtmosphericVisibility.Active; float r = h && h.hazeOn ? h.EffectiveRadius : 2000f; s.loadRadius = r + 24f; s.unloadRadius = r + 56f; }
-        if (s && s.Holding) return;
+        if (s && s.Holding || KesarSave.Placing) return;
         var at = _player.transform.position; var t = WorldStreamer.ToTrue(at);
         _indoorGoal = Physics.Raycast(at + Vector3.up * 1.9f, Vector3.up, 9f, ~0, QueryTriggerInteraction.Ignore) ? 1f : 0f;
         bool inside = t.x > areaMin.x + 0.5f && t.x < areaMax.x - 0.5f && t.z > areaMin.y + 0.5f && t.z < areaMax.y - 0.5f;

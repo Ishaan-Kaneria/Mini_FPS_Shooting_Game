@@ -17,10 +17,11 @@ public static class WorldSettings
     [Serializable] public class HeightHazeDoc { public float start_m, full_m; public bool landmark_outline; public string status; }
     [Serializable] public class KesarDoc { public bool unoptimised_on_pc, review_tools; public int full_low, full_medium, full_high; public float full_within_m, near_within_m, far_block_m, sign_within_m; public int pc_fps, pc_width, pc_height; public string status; }
     [Serializable] public class KesarNewDoc { public int[] full; public float[] full_within_m, street_within_m, near_within_m, beyond_within_m, fade_s; public bool[] full_shadow_near; public bool drop_exact_copies; public string[] walls, bands, roofs, roof_always; public string status; }
+    [Serializable] public class KesarSaveDoc { public float every_s, after_door_s; public string status; }
     [Serializable] public class BusyStreetDoc { public int[] min_on, min_each_side; public int spare; public float within_m, near_m, leave_m; public string[] also; }
     [Serializable] public class ContactDoc { public float[] notice_s, sway_deg; public float sooner_when_running, strong_s, berth_m, hear_run_m, sprint_m_s, pass_gap_m, back_up_m, hurry_m_s, apart_m, apart_s, look_s, bump_m_s, shoulder_m_s, stagger_m_s, stagger_s; }
     [Serializable] public class PeopleDoc { public ContactDoc contact; public BusyStreetDoc busy_street; public float keep_within_m, keep_seen_s; public int[] count, full; public float[] full_within_m, merged_within_m, simple_within_m; public float gone_before_haze_m; public string[] shirts, trousers; public float[] walk_m_s, flee_m_s, pause_s, spawn_m, flee_s; public int[] shadow_levels; public float pause_chance, turn_chance, recycle_beyond_m, near_m, near_share, spawn_hidden_min_m, busy_bazaar, door_clear_m, kerb_m, fear_sight_m, fear_view_deg, calm_s; public string status; }
-    [Serializable] public class Doc { public PedestrianDoc pedestrian; public VisibilityDoc visibility; public HeightHazeDoc height_haze; public KesarDoc kesar; public KesarNewDoc kesar_new; public PeopleDoc people; }
+    [Serializable] public class Doc { public PedestrianDoc pedestrian; public VisibilityDoc visibility; public HeightHazeDoc height_haze; public KesarDoc kesar; public KesarNewDoc kesar_new; public KesarSaveDoc kesar_save; public PeopleDoc people; }
 
     static Doc _doc;
 
@@ -50,6 +51,7 @@ public static class WorldSettings
         var n = d.kesar_new;
         if (n == null || new Array[] { n.full, n.full_within_m, n.street_within_m, n.near_within_m, n.beyond_within_m, n.fade_s, n.full_shadow_near }.Any(a => a == null || a.Length != 3) || n.walls == null || n.walls.Length < 8 || n.bands == null || n.bands.Length < 8 || n.roofs == null || n.roofs.Length < 2)
             throw new InvalidOperationException("WorldSettings: kesar_new needs three numbers (Low, Medium, High) in each distance list and its wall, band and roof colours");
+        if (d.kesar_save == null || d.kesar_save.every_s < 5f || d.kesar_save.after_door_s < 0f) throw new InvalidOperationException("WorldSettings: kesar_save needs every_s of at least 5 and after_door_s");
         var p = d.people;
         if (p == null || new Array[] { p.count, p.full, p.full_within_m, p.merged_within_m, p.simple_within_m }.Any(x => x == null || x.Length != 3) || p.gone_before_haze_m < 0f || p.shirts == null || p.shirts.Length is < 2 or > 32 || p.trousers == null || p.trousers.Length is < 2 or > 32
             || Enumerable.Range(0, 3).Any(t => p.count[t] < 0 || p.full[t] < 0 || p.full[t] > p.count[t] || p.merged_within_m[t] < p.full_within_m[t] || p.simple_within_m[t] < p.merged_within_m[t]))
@@ -71,6 +73,9 @@ public static class WorldSettings
     public static float HeightHazeFullM => Data.height_haze.full_m;
 
     public static KesarDoc Kesar => Data.kesar;
+
+    /// <summary>When Kesar saves by itself (FP1.5).</summary>
+    public static KesarSaveDoc KesarSave => Data.kesar_save;
 
     /// <summary>The 22 finished buildings in Kesar (trial): distances per quality tier and the copies' colours.</summary>
     public static KesarNewDoc KesarNew => Data.kesar_new;

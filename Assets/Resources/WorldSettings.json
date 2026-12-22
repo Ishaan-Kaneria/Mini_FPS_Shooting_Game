@@ -35,6 +35,12 @@
     "pc_height": 900,
     "status": "provisional"
   },
+  "kesar_save": {
+    "_about": "When Kesar saves by itself (Ishaan 2026-12-21, FP1.5): every_s, his number, and after_door_s after the last door used, this session's pick. Pausing and quitting save too.",
+    "every_s": 60,
+    "after_door_s": 2,
+    "status": "provisional"
+  },
   "people": {
     "_about": "Kesar's walkers (FP1.4). count: people at once per quality tier, Low, Medium, High (Ishaan 2026-12-18: 8, 16, 24). full: at most this many in full detail (eight pieces, faces move) at once, within full_within_m (his 2026-12-18 decision: 1 on Medium, 2 on High; Low 0 is this session's pick, Low is the phone tier). Beyond that a walker is one merged piece: merged_within_m the detailed merged one (7,200 triangles), simple_within_m the middle one (2,600), then the cheapest (740; Medium from about 15 m, his 2026-12-18 decision). gone_before_haze_m: walkers are removed this far inside the haze edge (visibility). shirts, trousers: the colours a walker's seed picks from (NPC-002), sRGB hex; first ones repeat more.",
     "count": [8, 16, 24],

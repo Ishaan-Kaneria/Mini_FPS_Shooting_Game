@@ -679,6 +679,10 @@ namespace FPSKit.EditorTools
         public static void MeasureKesarPeopleCost() => FPSKitKesarPeopleCost.Measure();
         /// <summary>FP1.4b: solid people. Every contact case at 15, 30 and 60 frames a second. Report Build/Kesar/kesar-contact.txt.</summary>
         public static void VerifyKesarContact() => FPSKitKesarContactTest.Verify();
+        /// <summary>FP1.5: the files of Kesar's save, stopped at every step and damaged in every way. Report Build/Kesar/kesar-save.txt.</summary>
+        public static void VerifyKesarSave() => Exit(FPSKitKesarSaveTest.Verify());
+        /// <summary>FP1.5: the places Tools/Cloud/remote/kesar-save.sh stands at in the built game. Writes Build/Kesar/save-spots.json.</summary>
+        public static void MakeKesarSaveSpots() => Exit(FPSKitKesarSaveTest.MakeSpots());
         public static void BuildKesarLinux() => Exit(FPSKitKesar.BuildLinux(ReadArg("-fpskitOut") ?? "Build/Kesar/Linux"));
 
         /// <summary>G4 (2026-12-14): world collision, per-tile navmeshes and seam links, entrances, pedestrian routes, basic

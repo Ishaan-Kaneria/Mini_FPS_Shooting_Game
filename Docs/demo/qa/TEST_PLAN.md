@@ -61,6 +61,47 @@ Run Q-01..Q-09 for jobs 1, 2 and 3. That is 27 cases, plus Q-10 once. **Pass: al
 | M-02 | Code reference check: no `Wallet.` call reachable from demo code (static grep plus KW-02 extended to the credit owner) | 0 references | KW-02 covers only Weapon/EnemyAI/LevelManager |
 | M-03 | PlayerPrefs before and after a first start of the demo on a machine with the main game | identical, or only keys the demo owns (listed) | no; `SaveMigration` writes PlayerPrefs on first start (`PRIVACY.md`) |
 
+| M-04 | (added 14:15, his decision 6) A main-game home with a world save, a wallet, settings and PlayerPrefs (Linux `~/.config/unity3d/DefaultCompany/Mini_FPS_Shooting_Game/prefs`; on Windows the registry key and LocalLow); install and play the **demo-branded** build, then quit | every main-game file and PlayerPrefs key byte-identical; nothing deleted or renamed; `SaveMigration` did not run `DeleteAll` |
+| M-05 | The same, then start the main game (or `VerifyWorldFlow`) | the main game loads its own save and wallet unchanged |
+
+## B: demo branding (added 14:15)
+
+| ID | Test | Limit |
+|---|---|---|
+| B-01 | `ProjectSettings.asset` companyName/productName after the demo build | unchanged in git (`git diff` empty for those lines) |
+| B-02 | The demo window title, title screen and zip/folder name | read "KESAR — First Shift" (provisional; his final confirmation) |
+| B-03 | The demo save folder | the documented Kesar folder; no existing main-game save moved, overwritten or orphaned |
+
+## L: narrow-lane block KC-15 recovery (added 14:15, his decision 3)
+
+The pass limits are fixed now. Collision stays on in every case, and no case may be removed, shortened or given a softer limit.
+
+| ID | Test | Limit |
+|---|---|---|
+| L-01 | KC-15 as it stands, all seeds and tiers as in `VerifyKesarContact` (17 runs or more) | never held longer than 3 s |
+| L-02 | Wedged (or at the closest contact), then **step backwards** (S held, and S tapped) | free within 1.0 s, and moving back at least 1 m within 2 s |
+| L-03 | Wedged, then **turn round** 180 degrees and walk | free within 1.5 s |
+| L-04 | Wedged, then **keep pushing forward** | the citizen gives way or steps round within 3 s; never held longer than 3 s |
+| L-05 | L-02..L-04 at a sprint and at walking speed, at 15, 30 and 60 fps | as above, 0 overlaps over 2 cm (FP1.4b limit) |
+| L-06 | If KC-15 is still unresolved after the one attempt: route check of jobs 1-5 and the walk home (`route_lengths.py` paths) | no essential route passes within 15 m of (-4391, 1177); the residual risk is written for Ishaan |
+
+## A: demo audio integration (added 14:15)
+
+| ID | Test | Limit |
+|---|---|---|
+| A-01 | An audio setting (or settings) switches the demo set on and off, and sets the volume | it persists across quit and continue |
+| A-02 | Every cue (door, steps per surface, parcel, payment, chai, menu, the 4 ambiences, music) plays at its event in the built game | 0 missing clips; 0 audio errors in the log |
+| A-03 | Each shipped WAV's SHA-256 matches `Docs/demo/audio/manifest.json` / the backup | all match (no silent regeneration) |
+| — | Quality | **Ishaan only**; never marked PASS by a check |
+
+## X: release asset safety (added 14:15, his decision 8)
+
+| ID | Test | Limit |
+|---|---|---|
+| X-01 | Before excluding any pack, `AssetDatabase.GetDependencies` over Kesar's scenes **and** every `Resources` asset that remains | no excluded file is a dependency; Survivalist's citizen clips are present |
+| X-02 | Citizens animate in the release build (walk, run, idle) | no T-pose; no "missing" lines in the log |
+| X-03 | Licence re-audit of the **actual final build** (`strings` over `resources.assets`/`sharedassets*`, the dependency trace) | every shipped asset has a confirmed licence, or an alternative is in its place |
+
 ## E: where E delivers (LIFE-008)
 
 Each case at real placements: the Desai pol house (narrow pol door), the Mehta row house (a pair, two doors side by side), the Joshi bungalow (gate and
@@ -139,7 +180,7 @@ Pass: all cases at all 4 placements. Cover: there is no coverage now.
 | F-02 | Ishaan plays it by hand on the laptop (Linux release candidate) | his verdict |
 | F-03 | A person plays it on Windows | completes |
 
-## Regression set (rerun on every release candidate)
+## Regression set (rerun on every release candidate; L-01..L-05, M-04, X-01..X-03 added 14:15)
 
 `VerifyKesarWalk` (KW-01..11), `VerifyKesarContact` (KC-* incl. KC-15), `VerifyKesarPlaces`, `VerifyKesarArrival`, `VerifyKesarSave`, `kesar-save.sh all`,
 `VerifySaveV2`, `VerifyWorldFlow` (main game untouched), `python3 Tools/check-game-rules.py`.

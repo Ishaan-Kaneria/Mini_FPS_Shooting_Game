@@ -11,7 +11,7 @@ In order. **[I]** = only Ishaan can do it (his account, his decision or his mach
 4. **[I]** "Made with Unity" splash: keep (always allowed) or turn off (allowed on Unity 6 Personal; to confirm).
 5. **[I]** AI disclosure wording on the page (B4). The disclosure box itself is not optional.
 6. **[I]** Free only, or "$0 or donate" (a donation turns on itch.io payouts and needs tax and payout details).
-7. **[I]** Confirm Survivalist and the Low Poly Shooter Pack are in your Asset Store account, or let the build drop them (B5).
+7. **[I]** Confirm Survivalist and the Low Poly Shooter Pack are in your Asset Store account (B5). Survivalist stays in the build (its animation clips drive the Kesar citizens); other packs are dropped only after a Resources dependency check.
 8. **[I]** Confirm you are under Unity Personal's limit (under $200K revenue and funds in the last 12 months).
 9. **[I]** Your name as it should appear in `CREDITS.txt`.
 

@@ -11,6 +11,13 @@ runs in parallel and never takes a Studio slot from the itch.io path. Only one S
 - The audio helper's set is done (37 WAVs). Day 6 is integration only.
 - **B9 is added to day 7:** exclude `com.unity.pipeline` and `MCPForUnity.Runtime` from the player, and prove it with D-04 and O-04.
 
+**Update 14:15 IST, 22 December (his decisions, `6ac204af`):**
+- **KC-15 gets one focused attempt**, at most one Studio round of fixes plus a re-run, on day 6. If it is still unresolved, run L-06 (routes avoid the lane) and report the risk to him. It never takes more days.
+- The LFS budget is **not** raised. Code and docs keep being pushed; binaries stay local in the backup until he picks independent storage.
+- Windows and Linux are both built on day 7. Windows stays "untested" until a person plays it on Windows; his availability is to be confirmed.
+- Day 6 also covers the audio behind settings (A-01..A-03) and the demo branding (B-01..B-03, M-04/M-05).
+- Optional jobs pay 70/90 (approved). They are still cut first.
+
 ## Day by day
 
 | Day | Date | Main session (Studio) | Helpers / Ishaan | Must be true by the end of the day |
@@ -48,7 +55,8 @@ Optional jobs 4 and 5 are built only if STOP 2 passes by day 5 **and** nothing i
 - O-01/O-02 pass (loopback only), so `PRIVACY.md` is true.
 - C-01..C-03, R-01..R-07 pass. R-08 is measured (P95 under 33.3 ms on Low/Medium, or reported to him).
 - The licence audit has been re-run on the final build. Every shipped sound and asset has a verified source and licence. `CREDITS.txt` matches.
-- KC-15 is fixed, or accepted by Ishaan in writing.
+- KC-15 is fixed (L-01..L-05), or after the one attempt L-06 passes and the residual risk has gone to Ishaan.
+- M-04/M-05 pass: the main game's saves and PlayerPrefs are untouched by the branded demo. X-01..X-03 pass.
 - A person has started the Windows build on Windows.
 - The dashboard shows every RC row PASS, or with a decision from Ishaan.
 

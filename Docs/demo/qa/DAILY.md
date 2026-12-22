@@ -4,6 +4,68 @@ The newest entry is on top. Each entry names the time the helpers' files were re
 
 ---
 
+## 2026-12-22, update at 14:15 IST (his second round of decisions)
+
+I read `6ac204af` (DECISIONS), `8fdacc14` (backup) and `Docs/demo/backup/UNTRACKED_INVENTORY.md`. The main session still has no commits and no FP1.5 results; its uncommitted work now also
+touches `KesarPlayer.cs` and `KesarWorld.cs`. From now on I report in these categories:
+
+- **Completed** (exists, no check needed):
+  - The job design (LIFE-008).
+  - The release pack, including platform readiness.
+  - 37 demo sounds plus the listening page.
+  - The inventory and backup of laptop-only files: 1,437 files, 1.1 GB, SHA-256 verified by a test restore.
+  - His decisions recorded.
+  - QA files.
+- **Tested (PASS on current code):** nothing.
+- **Untested:**
+  - The FP1.5 save (uncommitted changes).
+  - `KesarCredits` (once-only ledger, uncommitted).
+  - Money isolation.
+  - Doors, NPC contact and walk on the current code.
+  - Clean installation.
+- **Failed** (a check failed, or a required feature is not built):
+  - KC-15.
+  - Delivery jobs, the marker and HUD, the E priority, the ending.
+  - Release builds (Windows, Linux).
+  - Developer tools and counters.
+  - The offline measurement on the dev build.
+  - The log errors.
+  - Performance budgets.
+  - Demo branding.
+  - Audio integration.
+- **Blocked:**
+  - Licences: Survivalist confirmation, AI disclosure, final-build trace, B9.
+  - An independent copy of the laptop-only files: the backup is on the same disk.
+
+### Changes from his decisions
+
+1. **LFS:** no purchase. The backup exists but is not independent. Decision for him: which independent storage, for example an external drive or the Studio's disk (it is a free machine that stops; not a backup on its own). Any cloud drive needs his approval.
+2. **Audio:** quality approval is his alone. QA will never mark audio quality PASS. Tests A-01..A-03 were added, covering the setting, every cue playing, and checksums so nothing is silently regenerated.
+3. **KC-15:** one attempt, never weakened. Tests L-01..L-06 were added, covering step back, turn round, carry on forward, all speeds and frame rates, plus the route-avoidance fallback.
+4. **Windows:** never "tested" until played on Windows. Added to dashboard row 12.
+5. **Google Play PC:** deferred after 31 December; research only. Off the critical path.
+6. **Branding "KESAR — First Shift"** (provisional): tests B-01..B-03 and M-04/M-05 were added. The branded build must leave the main game's saves and PlayerPrefs byte-identical, and companyName/productName stay unchanged.
+7. **Optional jobs 70/90:** approved. Finding 8 of 13:58 is closed.
+8. **Release safety:** tests X-01..X-03 were added (the Resources dependency check before excluding packs, citizens animate, re-audit of the actual final build). **Correction needed:** Survivalist supplies the citizens' animation clips and must stay, but
+   `LICENCE_AUDIT.md` B5 and `PUBLISH_CHECKLIST.md` §1.7 and §2.3 still say the build may drop it. The release helper must correct them; QA does not edit their files.
+
+### Hours and confidence
+
+- About **72 h** of session work (55-95). KC-15 is now capped at about 4-6 h. Branding adds about 2-3 h and the audio setting about 1-2 h.
+- **Confidence:** itch.io Linux RC **medium**. Windows tested **low-medium**, depending on his availability. Google Play deferred, so not applicable.
+- Everything still hinges on FP1.5 passing soon. As of 14:15 it has not been committed or run.
+
+### Decisions still needed from Ishaan
+
+- Independent storage for the 1.1 GB backup.
+- His Windows testing availability.
+- Final confirmation of the title.
+- Survivalist licence confirmation (his Asset Store account).
+- The AI disclosure.
+- His release-candidate play time.
+
+---
+
 ## 2026-12-22, update at 14:10 IST
 
 Read at 14:06 IST.

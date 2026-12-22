@@ -19,7 +19,7 @@ In order. **[I]** = only Ishaan can do it (his account, his decision or his mach
 
 1. **[B]** Non-development build for Linux x86_64 and Windows x86_64: Development Build, Autoconnect Profiler and Script Debugging off (B1).
 2. **[B]** Review tools and the statistics plate off (`kesar.review_tools: false`) (B2).
-3. **[B]** Diagnostics off (Project Settings > Services > Diagnostics, or the build profile) (B3). Leave the combat `Resources` out if you can (B5).
+3. **[B]** Diagnostics off (Project Settings > Services > Diagnostics, or the build profile) (B3). Leave unused combat `Resources` out only after a dependency check; Survivalist stays (B5).
    Leave `com.unity.pipeline` (an HTTP command server) and `com.coplaydev.unity-mcp` out of the player, or prove no port opens (B9).
    Only Audio v2 sounds whose Freesound IDs were checked as CC0 go in (B10).
 4. **[B]** Run the licence trace and `strings` check of `LICENCE_AUDIT.md` again on the final build. Update the audit table.

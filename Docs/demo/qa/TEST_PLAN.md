@@ -98,6 +98,7 @@ Pass: all cases at all 4 placements. Cover: there is no coverage now.
 | D-01 | In the release build, press 1, 2, 3, 4, H, V, L, F3, F1, P | nothing changes; no toast; no file written |
 | D-02 | First frame screenshot, then one after 60 s | no stats plate, no "Development Build", no log text |
 | D-03 | `boot.config` of the release build | no `player-connection-*` lines; no `*_s.debug`, `.pdb` or `BackUpThisFolder` in the zip |
+| D-04 | `Kesar_Data/Managed` of the release build (added 14:10, B9) | no `Unity.Pipeline*.dll` and no `MCPForUnity*.dll` |
 
 ## O: offline
 
@@ -106,6 +107,7 @@ Pass: all cases at all 4 placements. Cover: there is no coverage now.
 | O-01 | Capture all traffic (`tcpdump -i any`) for a 10 min playthrough of the release build, Linux | only 127.0.0.1 packets; 0 DNS, 0 broadcast/multicast |
 | O-02 | Same with no network at all (cable out or `unshare -n`) | the full playthrough works |
 | O-03 | Windows, the same if possible (Resource Monitor or Wireshark) | as O-01; note any firewall prompt |
+| O-04 | Listening sockets during play (`ss -lntup` on Linux, `netstat -abno` on Windows), added 14:10 for B9 | none, or only the solo host bound to 127.0.0.1 and explained; nothing on 0.0.0.0, nothing on ports 7900-7999 |
 
 ## C: clean install
 

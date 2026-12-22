@@ -1,66 +1,78 @@
 # Kesar PC demo: release dashboard (independent QA)
 
-Written by the independent release QA helper. It checks the work and builds nothing. **State on 2026-12-22 at 13:58 IST.** Code at HEAD `05bef8ce`, with
-one uncommitted change in `Assets/Scripts/Runtime/SaveV2.Durable.cs`: the first save now writes its own previous copy *after* the manifest swap.
-Helper files were read at 13:55 IST. They were still being written: `Docs/demo/audio/` held only `make_demo_audio.py` (13:48). There was no
-inventory, no listening page and no Google Play document yet.
+Written by the independent release QA helper. It checks the work and builds nothing.
+
+**State on 2026-12-22 at 14:10 IST (refresh 1; the first version was at 13:58).**
+- **Code:** HEAD is `586b3b0b`. The main session has **uncommitted** FP1.5 and credit work: a new `Assets/Scripts/Runtime/KesarCredits.cs`, and changes in
+  `KesarSave.cs`, `KesarSaveStage.cs`, `SaveV2.cs`, `SaveV2.Durable.cs`, `FPSKitKesarSaveTest.cs` and `Tools/Cloud/remote/kesar-save.sh`. There are no new FP1.5 result files
+  (`Build/Kesar/kesar-save-game.txt` is missing, and so is `Docs/FP15_REPORT.md`).
+- **Helpers, read at 14:06 IST:**
+  - jobs: `b164fe56`, files from 13:57-13:58.
+  - release: `ebbbf7dd` + `2080e9d1`, files from 13:58-14:02.
+  - audio: `586b3b0b`, files from 14:02-14:04; the 37 WAVs are local only.
 
 ## How to read this
 
 - **PASS** means there is a recorded passing result, for the code it names. If the code has changed since, the item drops to UNTESTED.
 - **FAIL** means a check failed, or the feature is required and does not exist ("not built"). A design document is never a built feature.
-- **UNTESTED** means the code or setting exists, but no recorded result covers the current code.
-- **BLOCKED** means it cannot go forward until something else happens first: a decision, research, or another item.
-- **Stage** means the lowest stage this item has to reach. **WD** = working demo (Ishaan can play it). **RC** = release candidate (a non-development
-  build, every RC item PASS). **PUB** = publicly released. Only Ishaan publishes. Today there is **no working demo, no release candidate
-  and no public build.** The newest build is the FP1.4b prototype `Build/Kesar/Linux-fp14b1`. It is a Development build of `ea13a8ac`-era code.
-- **Regression note:** `ae2d4c82` (FP1.5) changed `KesarPlayer.cs`, `KesarBuildings.cs`, `KesarPeople.cs` and `KesarWorld.cs`. Every earlier
-  walk, door and contact result is for the code before that commit. They have to run again before they count for the demo.
+- **UNTESTED** means the code or setting exists (committed or not), but no recorded result covers it.
+- **BLOCKED** means it cannot go forward until something else happens first: a decision, an outside limit, or another item.
+- **Stage** means the lowest stage the item has to reach. **WD** = working demo. **RC** = release candidate (a non-development build, every RC item PASS). **PUB** = public.
+  Only Ishaan publishes. Today there is **no working demo, no release candidate and no public build.** The newest build is `Build/Kesar/Linux-fp14b1`
+  (Development, FP1.4b code).
+- **Regression note:** `ae2d4c82` and the uncommitted work change `KesarPlayer`, `KesarBuildings`, `KesarPeople`, `KesarWorld` and the save. Every earlier walk,
+  door or contact result is for older code.
 
 ## Dashboard
 
 | # | Item | Status | Stage | Evidence | What turns it PASS |
 |---|---|---|---|---|---|
-| 1 | Delivery job completeness (3 essential, 2 optional) | **FAIL** (not built) | WD | No runtime code: `grep -ril deliver Assets/Scripts/Runtime` finds only unrelated files. There is a design in `Docs/demo/jobs/DEMO_JOBS.md` + `jobs.json` (commit `640669e1`). LIFE-008 has `implementation: none, testing: none`. | The job system is built. TEST_PLAN J-01..J-08 pass on the Studio and in the built game, and the job is done once by hand in a working demo |
-| 2 | Save and continue (place, facing, doors) | **UNTESTED** | WD | The code is in `ae2d4c82`. Its own message says "NOT YET TESTED (compiles; the Studio was off)". Checks exist: `VerifyKesarSave` (`FPSKitKesarSaveTest.cs`) and `Tools/Cloud/remote/kesar-save.sh` (places, doors, kills, row of 20, damage, home, rebuild). No result file exists (`Build/Kesar/kesar-save-game.txt` is missing, and so is `Docs/FP15_REPORT.md`). The change to `SaveV2.Durable.cs` is uncommitted. | Both checks pass on the committed code, against the `FP15_SAVE.md` limits, followed by Ishaan's FP1.5 play-test |
-| 3 | Duplicate payment prevention | **FAIL** (not built) | WD | No credits or job state in the save. `FP15_SAVE.md` says "money ... not saved: they do not exist in the Kesar scene yet". ECON-004 requires "once per delivery, even across quitting, continuing or a crash". | TEST_PLAN P-01..P-05, including SIGKILL at every save step around a payment |
-| 4 | Money isolation (demo credits never touch `Wallet` or the main save) | **UNTESTED** (base) / **FAIL** (credits not built) | WD | A check exists: `kesar-save.sh` KS-MAIN-GAME writes a planted `Wallet.Balance=4321` and the main `world.json`, then compares checksums. Not run. `VerifyKesarWalk` KW-02 refuses `Weapon/LevelManager/EnemyAI` and passed before `ae2d4c82`. It does not look for `Wallet` calls. **Risk:** `PRIVACY.md` says `SaveMigration` writes PlayerPrefs on first start, and the main game shares the same PlayerPrefs store (same company/product). | KS-MAIN-GAME passes with credits built. Add TEST_PLAN M-01..M-03 (no `Wallet.*` reference from demo code, checksums of PlayerPrefs before and after a full playthrough) |
-| 5 | Door function | **UNTESTED** on current code | WD | Passed before FP1.5: `VerifyKesarWalk` KW-07 walked into 800 open buildings, and the northern bazaar's 229 doors work (`f3daa8e8`). `ae2d4c82` then changed `KesarPlayer.Use` (door → `KesarSave.DoorUsed`) and `KesarBuildings`. | `VerifyKesarWalk` and kesar-save.sh `doors` pass on current code |
-| 6 | Destination marker and HUD parcel | **FAIL** (not built) | WD | Only in the design (`DEMO_JOBS.md` "job card ... marker"). | TEST_PLAN H-01..H-04 |
-| 7 | Delivery not possible through walls, from another floor, or at the wrong entrance | **FAIL** (not built) | WD | The design still uses `KesarBuilding.PlotDistance == 0 for 1 s` (`jobs.json` `arrive_rule`). Ishaan rejected that: "PlotDistance alone is insufficient". LIFE-008 now requires the use key at the entrance, the same floor and a clear line. | TEST_PLAN E-01..E-08 with real placements (pol doorway, row house, bungalow, upper floor) |
-| 8 | E for delivery vs E for a door (conflict) | **FAIL** (not built) | WD | `KesarPlayer.cs:67`: `GameAction.Interact` always calls `Use(door)` on the aimed door. No priority rule exists for a delivery point. | TEST_PLAN E-09..E-11: one press does exactly one thing, the prompt names that thing, and both orders are tested |
-| 9 | NPC collision and navigation | **PASS with known problems** (old code) / **UNTESTED** (current) | WD | FP1.4b stage 1 was accepted on 2026-12-21: 0 cm overlap, nobody passed through in 493 runs (`ea13a8ac`, `FP14B_STAGE1_REPORT.md`). KW-03 walk stops still happen now and then. `ae2d4c82` changed `KesarPeople.cs` (one line). | `VerifyKesarContact` + `VerifyKesarWalk` rerun on current code. KW-03 stays listed |
-| 10 | Narrow-lane block KC-15 | **FAIL** | PUB (must fix: `RELEASE_CHECKLIST.md`) | `VerifyKesarContact` KC-15 failed: 1 of 17 runs, held 35.6 s against a 3 s limit (`FP14B_STAGE1_REPORT.md`). The job routes avoid the lane (`DEMO_JOBS.md`), but a player can still walk there. | KC-15 passes, or Ishaan accepts it in writing as a listed known problem (`LICENCE_AUDIT.md` B7) |
-| 11 | Audio and asset licences | **BLOCKED** | RC | `LICENCE_AUDIT.md` (13:54). Open items: Survivalist provenance unknown (B5), AI texture disclosure (B4), untracked `Assets/Art/Library/Roofing`, `Rust` and new decals not in `LICENSES.md`. The **audit does not cover Audio_v2** (218 WAV built from 41 Freesound sources, which `Sources.md` says are CC0, unverified one by one). It calls demo audio "own work", and `CREDITS.txt` says all sounds were "made for this game". `Assets/Audio/SFX/Voice/*` is attributed to a "Free Firearm Sound Library" (`Audio_v3/LICENSES.md`), which is implausible for voices. | Ishaan's B4/B5 answers. The audit re-run on the final build, with one row per shipped sound and a verified licence for each Freesound ID |
-| 12 | Windows readiness | **FAIL** | RC | No Windows Kesar build was ever made. `FPSKitKesarMain.cs:240` builds `StandaloneLinux64` only, with `BuildOptions.Development` hard-coded. It is not known whether the Windows module is installed on the Studio. | A non-development Windows x64 build. TEST_PLAN R-01..R-06 on a real Windows PC (Ishaan or a friend) |
-| 13 | Linux readiness | **FAIL** | RC | The only build is a Development build: `boot.config` has `player-connection-mode=Listen` and Studio IPs. It contains `*_s.debug` and `BackUpThisFolder`. The logs show stripped Bloom/DoF shaders (`STATUS.md` release item). `Tools/smoke-linux.sh` exists, with no result on a release build. | A non-development build. `smoke-linux.sh` passes. Clean unzip, run, quit |
-| 14 | Google Play Games on PC eligibility | **BLOCKED** | (parallel, not on the 31 Dec path) | No research document in `Docs/demo/release/` yet. Known conflicts to settle: (a) Ishaan's "No APK" against the Android route; (b) the native-PC route depends on Google's own programme and SDK, and Ishaan said "no additional SDKs without approval"; (c) the offline rule against any Play sign-in or entitlement check; (d) developer account, identity check and, for new personal accounts, any required closed-testing period (to be confirmed from official pages by the release helper). | The release helper's checklist, then Ishaan's decisions |
-| 15 | Performance (by tier) | **UNTESTED** (frame rate) / **FAIL** (budgets) | RC | No laptop frame-rate result for any Kesar build. Ishaan reported "smooth" on 2026-12-17, by eye (DECISIONS). Studio CPU-only: 24 people +0.21 ms against 0.15 ms (over). High worst case 1,507,968 / 1,500,000 triangles (over). Low over its phone budget (an estimate). Target `WorldSettings kesar.pc_fps: 30`. | One laptop run per tier on the release build (Ishaan picks the time, on mains): P95 frame < 33.3 ms on Low/Medium |
-| 16 | Missing references / errors in build logs | **FAIL** | RC | Prototype player log: `Hidden/Universal Render Pipeline/Bloom` (17x) and `GaussianDepthOfField` (2x) "not supported or has been stripped" (`STATUS.md` Known issues). TMP "spriteSheet doesn't exist" in batch runs. | 0 errors, 0 missing-reference lines in the release player log after a full playthrough (TEST_PLAN R-07) |
-| 17 | Developer tools and review keys disabled | **FAIL** | RC | `Assets/Resources/WorldSettings.json:32` has `"review_tools": true`. The gate itself exists: `KesarReviewTools.cs:33` destroys itself when false. The keys are 1-4, H, V, L, F3, P, F1. The build is Development (`FPSKitKesarMain.cs:240`). | The release build carries `review_tools:false` and Development off, and TEST_PLAN D-01 (press every review key, nothing happens) passes |
-| 18 | Developer counters off the player's screen | **FAIL** | RC | `LICENCE_AUDIT.md` B2: the F3 statistics plate is on by default. Every capture shows it, plus the "Development Build" watermark (`STORE_PAGE.md` shot-list). | Same as 17, plus a screenshot of the release build with no overlay |
-| 19 | Offline operation (no network requests) | **FAIL** (dev build) / **UNTESTED** (release) | RC | The Development player sends a UDP broadcast to `225.0.0.222:54997` (`LICENCE_AUDIT.md` B1). `UnityConnectSettings.asset:17` has `m_EngineDiagnosticsEnabled: 1`, and a `cloudProjectId` is set. Netcode and Transport are in the build. The solo host on the loopback was checked by `VerifyWorldFlow` (main game, earlier). No traffic capture of Kesar exists. | A traffic capture of the release build (Linux, and Windows if possible): loopback only, no DNS, no broadcast (TEST_PLAN O-01..O-03). Only then publish `PRIVACY.md` |
-| 20 | Clean installation on an empty save | **UNTESTED** | RC | `kesar-save.sh` `fresh` covers a new save folder on the Studio. No clean-machine test exists: a new user, no PlayerPrefs, a Windows LocalLow path with no launcher (`PRIVACY.md` notes). | TEST_PLAN C-01..C-04 |
-| 21 | Complete playthrough (title → 3 jobs → chai → home → Demo complete) | **FAIL** (not built) | WD | Title card, jobs, chai and ending exist only in the design. | TEST_PLAN F-01 (automated) and F-02 (Ishaan by hand) |
-| 22 | Quit and continue at every step of each essential job, no loss, no double pay | **FAIL** (not built) | WD | Depends on 1, 2 and 3. The harness pattern exists (`kesar-save.sh` `play "...;mark"` / `check`, SIGKILL). It has no job steps. | TEST_PLAN Q-01..Q-10 for each of the 3 jobs, plus K-01 |
-| 23 | Remaining release blockers | **FAIL**: 14 open | PUB | See the list below. | Every RC row PASS, or a decision from Ishaan recorded in `DECISIONS.md` |
+| 1 | Delivery job completeness (3 essential, 2 optional) | **FAIL** (not built) | WD | The design is now revised to LIFE-008 (`b164fe56`): E at an interaction point with `at`, `floor_y` and `facing_deg`, plus a saved once-only payment. There is no job runtime code. Only the credit owner exists, uncommitted (`KesarCredits.cs`). LIFE-008 is at `implementation: none`. | Job system built; TEST_PLAN J/Q/E pass in the built game; played once in a working demo |
+| 2 | Save and continue (place, facing, doors) | **UNTESTED** | WD | `ae2d4c82` ("NOT YET TESTED") plus uncommitted changes to the save and to its checks. No result from `VerifyKesarSave` or `kesar-save.sh`. | Both pass on **committed** code (the commit and job id named), then Ishaan's FP1.5 play-test |
+| 3 | Duplicate payment prevention | **UNTESTED** (owner) / FAIL (delivery) | WD | `KesarCredits.cs` (uncommitted) says every payment is a ledger transaction with the delivery's id, the ledger refuses an id it already has, and the ledger, job and place are written in one save. That is the right design for ECON-004. It has not run, and there is no delivery to pay yet. | TEST_PLAN P-01..P-05 and K-01 with SIGKILL around a payment |
+| 4 | Money isolation (credits never touch `Wallet` or the main save) | **UNTESTED** | WD | `KesarCredits` claims to keep credits in Kesar's save only. KS-MAIN-GAME in `kesar-save.sh` plants `Wallet.Balance=4321` and checksums it; not run. KW-02 does not look for `Wallet`. The shared PlayerPrefs risk is still open (`PRIVACY.md`). | KS-MAIN-GAME with credits; TEST_PLAN M-01..M-03 |
+| 5 | Door function | **UNTESTED** on current code | WD | Passed before FP1.5 (KW-07: 800 buildings; 229 bazaar doors, `f3daa8e8`). The door path has changed since (`KesarPlayer.Use` → `KesarSave.DoorUsed`). | `VerifyKesarWalk` + kesar-save.sh `doors` on current code |
+| 6 | Destination marker and HUD parcel | **FAIL** (not built) | WD | Design only. | TEST_PLAN H-01..H-04 |
+| 7 | No delivery through walls, from another floor, or at the wrong entrance | **FAIL** (not built) | WD | The design now meets the rule on paper: an interaction point per entrance, floor height, facing, clear line (`jobs.json`, `DEMO_JOBS.md` at 13:58). The plot rule is gone. Nothing is built. | TEST_PLAN E-01..E-08 at the 4 real placements |
+| 8 | E delivery vs E door | **FAIL** (not built) | WD | The design settles it: at a job point the job prompt replaces the door prompt (`STORE_PAGE.md` lines 59-61). `KesarPlayer.cs:67` still toggles the aimed door. | TEST_PLAN E-09..E-11 |
+| 9 | NPC collision and navigation | **UNTESTED** on current code (PASS with known problems on `ea13a8ac`) | WD | FP1.4b stage 1 accepted: 0 cm overlap, 493 runs. KW-03 still occurs now and then. | `VerifyKesarContact` + `VerifyKesarWalk` on current code |
+| 10 | Narrow-lane block KC-15 | **FAIL** | PUB | 1 of 17 runs, held 35.6 s against a 3 s limit (`FP14B_STAGE1_REPORT.md`). | KC-15 passes, or Ishaan accepts it in writing |
+| 11 | Audio and asset licences | **BLOCKED** | RC | Better than at 13:58: the voice clips are traced to OpenGameArt CC0. `CREDITS.txt` no longer claims every sound as own work. The audio helper checked the 13 Freesound IDs it uses as CC0 on 2026-12-22 (`Docs/demo/audio/AUDIO.md`, `manifest.json`); the release helper spot-checked 4 (B10). Still open: Survivalist provenance (B5), the AI disclosure (B4), the untracked `Art/Library/Roofing`/`Rust`/new decals, the **B9 remote-control server DLLs**, and the trace of the final build. | Ishaan's B4/B5 answers; B9 removed; audit re-run on the final build; `LICENSES.md` row for the demo audio |
+| 12 | Windows readiness | **FAIL** | RC | Never built. `FPSKitKesarMain.cs:240` builds Linux only, with `BuildOptions.Development`. | Non-development Windows build; TEST_PLAN R and C-03 on a real Windows PC |
+| 13 | Linux readiness | **FAIL** | RC | Development build only (`boot.config` Listen + Studio IPs; debug folders). Bloom/DoF shaders are stripped. | Non-development build; `smoke-linux.sh` PASS; clean unzip |
+| 14 | Google Play Games on PC by 31 December | **FAIL** (not possible) | not on the 31 Dec path | `PLATFORM_READINESS.md` (13:58): "cannot be done by 31 December 2026, by either route". The native-PC onboarding and certificate take longer than 9 days, and review takes up to 7 days. The Android route needs an APK/AAB ("No APK"). The checklist exists, so the item is *prepared* as asked. | Ishaan decides a later date and a route; tracked separately |
+| 15 | Performance (by tier) | **FAIL** (budgets) / UNTESTED (frame rate) | RC | No laptop frame-rate result. CPU with 24 people is +0.21 ms against a 0.15 ms limit. High's worst case is 1,507,968 of 1,500,000 triangles. | TEST_PLAN R-08 on the release build |
+| 16 | Missing references / errors in build logs | **FAIL** | RC | Bloom (17x) and GaussianDepthOfField (2x) are "stripped" in the player log (`STATUS.md`). | TEST_PLAN R-07: 0 errors |
+| 17 | Developer tools and review keys disabled | **FAIL** | RC | `WorldSettings.json:32` has `"review_tools": true`, and the build is Development. **B9:** `com.unity.pipeline` (an `HttpListener` server on ports 7900-7999 in a Player, when configured) and `MCPForUnity.Runtime.dll` ship in `Kesar_Data/Managed`. | `review_tools:false`, Development off, both packages excluded from the player; TEST_PLAN D-01..D-04 |
+| 18 | Developer counters off the player's screen | **FAIL** | RC | The F3 plate is on by default and the "Development Build" watermark shows (B2). | Same as 17, plus a clean screenshot |
+| 19 | Offline operation | **FAIL** (dev build) / UNTESTED (release) | RC | A UDP multicast to `225.0.0.222:54997` (B1). Engine diagnostics are on. A possible local HTTP listener (B9). No traffic capture yet. | TEST_PLAN O-01..O-04, including "no listening socket" |
+| 20 | Clean installation on an empty save | **UNTESTED** | RC | Only `kesar-save.sh` `fresh` on the Studio. | TEST_PLAN C-01..C-04 |
+| 21 | Complete playthrough | **FAIL** (not built) | WD | Title, jobs, chai and ending are design only. | TEST_PLAN F-01, F-02 |
+| 22 | Quit/continue at every step of each essential job | **FAIL** (not built) | WD | Depends on rows 1-3. The harness pattern exists, but there are no job steps yet. | TEST_PLAN Q-01..Q-10 ×3 jobs, K-01 |
+| 23 | Remaining release blockers | **FAIL**: 15 open | PUB | The list below. | Every RC row PASS or a recorded decision from Ishaan |
+| 24 | **Can the work be pushed? (Git LFS budget)** | **BLOCKED** | WD | GitHub refused a push: the repository's LFS budget is exceeded (coordinator, 2026-12-22). `.gitattributes` sends `*.wav`, `*.png` and `*.fbx` to LFS. The 37 demo WAVs are untracked; they are rebuilt from `VehicleApproval/KesarVehicles_v1/Audio_v2/`, which is **itself untracked** (0 files in git). So the sources and the results exist only on the laptop. Every later commit with a texture, screenshot, sound or model will fail to push. The Studio sync is separate and not affected, as far as the docs say. | Ishaan raises the LFS budget (or decides another home for the binaries); a backup of `Audio_v2/` and `Docs/demo/audio/*.wav` outside the laptop |
 
-**Counts: PASS 0 (1 more is PASS on the old code only, row 9). FAIL 17. UNTESTED 4. BLOCKED 2.** Rows with two states are counted by the worse one.
-Row 9 is counted as UNTESTED, since its PASS is not on the current code.
+**Counts: PASS 0, FAIL 16, UNTESTED 6, BLOCKED 2** (24 items). Rows with two states are counted by the worse one, except that an existing owner whose
+check has not run counts as UNTESTED (rows 3, 4).
+**Since 13:58:**
+- Duplicate payment and money isolation moved from FAIL to UNTESTED, because the credit owner now exists, uncommitted.
+- Google Play moved from BLOCKED to FAIL, because research shows it is not possible by 31 December.
+- The LFS row was added as BLOCKED.
 
 ## Release blockers (in priority order)
 
-1. **FP1.5 save untested** (row 2). Every job, payment and continue result depends on it.
-2. **Delivery jobs, credits, marker, HUD, chai, ending, title not built** (rows 1, 3, 6, 7, 8, 21, 22). This is the largest body of work.
-3. **The job design still uses the rejected plot rule.** `DEMO_JOBS.md`/`jobs.json` `arrive_rule` and `STORE_PAGE.md` ("Deliveries need no key") contradict LIFE-008 and his instruction.
-4. **KC-15 narrow-lane block** (row 10): fix it, or Ishaan accepts it.
-5. **No release build:** Development hard-coded, Linux only, review tools on, diagnostics on, UDP broadcast (rows 12, 13, 17, 18, 19).
-6. **Windows never built or run** (row 12). Someone with a Windows PC is needed before 31 December.
-7. **Stripped post-processing shaders** in the player log (row 16). Check the look.
-8. **Licences:** Survivalist provenance, untracked art, Audio_v2 Freesound sources not in the audit, an implausible attribution for the voice clips (row 11).
-9. **Traffic capture not done** (row 19), so `PRIVACY.md` cannot be published.
-10. **No laptop frame-rate measurement** of any Kesar build (row 15).
-11. **Window title and save folder `Mini_FPS_Shooting_Game` / `DefaultCompany`** (`LICENCE_AUDIT.md` B6): Ishaan's decision.
-12. **Current code not re-verified** for walk, contact and doors after `ae2d4c82` (rows 5, 9).
-13. **Google Play Games PC:** research missing, and conflicts with "No APK" and the offline rule (row 14). This does not block itch.io.
-14. **Audio:** the helper's script synthesises a new set, while Ishaan asked for Audio_v2 to be reused and improved. There is no inventory and no listening page yet.
+1. **FP1.5 save untested and uncommitted** (row 2). Payment and continue both rest on it.
+2. **Delivery jobs, marker, HUD, chai, ending and title not built** (rows 1, 6, 7, 8, 21, 22).
+3. **Git LFS budget exceeded** (row 24). New binaries cannot be pushed, and the demo audio and its Audio_v2 sources exist on the laptop only.
+4. **No release build path** (rows 12, 13, 17, 18, 19): Development hard-coded, Linux only, review tools on, diagnostics on, a UDP multicast, and the **B9 command-server DLLs in the player**.
+5. **KC-15** (row 10).
+6. **Windows never built or run**, and no Windows PC is named (row 12).
+7. Stripped post-processing shaders (row 16).
+8. Licences: Survivalist (B5), the AI disclosure (B4), untracked art, the final-build trace (row 11).
+9. No traffic capture, so `PRIVACY.md` cannot be published (row 19).
+10. No laptop frame-rate measurement (row 15).
+11. Window title and save folder `Mini_FPS_Shooting_Game` / `DefaultCompany` (B6): Ishaan's decision.
+12. Walk, contact and doors not re-verified on the current code (rows 5, 9).
+13. The demo audio is not in the game yet. It lives in `Docs/demo/audio/`, outside `Assets/`, and has no import settings or integration.
+14. The demo-audio entry is still missing from `LICENSES.md`, the line `AUDIO.md` suggests.
+15. Google Play Games PC is not possible by 31 December (row 14). It needs a new date from Ishaan; it does not block itch.io.

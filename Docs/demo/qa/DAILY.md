@@ -4,6 +4,57 @@ The newest entry is on top. Each entry names the time the helpers' files were re
 
 ---
 
+## 2026-12-22, update at 14:10 IST
+
+Read at 14:06 IST.
+- **Git:** HEAD is `586b3b0b`. The new commits since 13:58 are all helpers: `b164fe56` jobs, `ebbbf7dd` + `2080e9d1` release, `586b3b0b` audio.
+- **Main session:** no new commits, and no FP1.5 results (`Build/Kesar/kesar-save-game.txt` and `Docs/FP15_REPORT.md` are missing). Its work is **uncommitted**:
+  `KesarCredits.cs` (new), save and test changes, and a `STATUS.md` goal line.
+
+### Completed since 13:58 (documents, not gameplay)
+
+- **Job design brought to LIFE-008.** Each job now has an interaction point with a position, a floor height and the facing into the building. The design asks for a clear line, uses
+  E, and saves a once-only payment record. The plot rule is gone. Findings 1 and 3 of the first entry are **resolved on paper**.
+- **Store page follows LIFE-008.** E collects and delivers, and the job prompt replaces the door prompt at a job point. Finding 2 is resolved.
+- **Credits and the audit no longer claim every sound as own work**, and the voice clips are traced to OpenGameArt CC0. Findings 4 and 6 are resolved.
+- **`PLATFORM_READINESS.md`:** Google Play Games on PC is **not possible by 31 December** by either route. The itch.io path is clear. Finding 7 is resolved.
+- **Audio done as asked:** 37 WAVs (18.78 MB) built from Audio v2, with only the missing sounds new. They come with an inventory, a listening page and a per-file manifest. The 13 Freesound
+  IDs they use were checked CC0 on 2026-12-22. Finding 5 is resolved.
+- **Main session (uncommitted, untested):** `KesarCredits` is a single owner with a ledger keyed by the delivery id. The ledger, the job and the place are written in one save. That matches ECON-004
+  and TEST_PLAN P-04 by design.
+
+### New risks and blockers
+
+1. **Git LFS budget exceeded.** GitHub refuses pushes with LFS files (`*.wav`, `*.png`, `*.fbx` per `.gitattributes`). The 37 WAVs are local only. They rebuild from
+   `VehicleApproval/KesarVehicles_v1/Audio_v2/`, which is **not in git at all**, so the sources and results exist on one laptop only. Every coming stage with
+   a texture, screenshot, sound or model is affected, and that includes the store screenshots if they are ever committed. Proposed for Ishaan: raise the budget, or choose another home for binaries.
+   Until then, a copy of `Audio_v2/` and `Docs/demo/audio/*.wav` should go to the Studio or a drive (Ishaan's call, no external upload without him).
+2. **B9: a command server in the player.** `com.unity.pipeline` (experimental; an `HttpListener` on ports 7900-7999 when a config is baked) and `MCPForUnity.Runtime.dll`
+   ship in `Kesar_Data/Managed`. No config was found, so it is probably inactive. It still has to be excluded from the release build, and that has to be proven (new TEST_PLAN D-04, O-04).
+3. The demo audio is not in `Assets/` yet, so it has no import settings, no compression and no hookup. That is integration work for the main session, about 4-8 h, already counted.
+
+### Remaining work, blockers, hours
+
+Remaining work and the critical blockers are as at 13:58, plus the LFS budget and B9 above. The whole of Google Play now falls outside 31 December.
+The estimate is still about **70 h** (55-95) of session work. The audio helper's work is done, but B9 and the LFS workaround add about 2-4 h. Google Play work leaves the 31 December path, which saves about 0-2 h.
+
+### Decisions needed from Ishaan (new or changed)
+
+1. **Git LFS:** raise the GitHub LFS budget (it costs money: his account and his decision), or say where binaries go until then. This blocks pushing every reviewed stage
+   that contains art or sound.
+2. **Google Play Games on PC:** accept "not by 31 December" and pick a later target and route. Native Windows needs Google onboarding; the Android route conflicts with "No APK".
+3. Still open from 13:58: KC-15 fix or accept; who plays Windows; window title / save folder (B6); licence confirmations (B4, B5); his RC play time.
+   Decision 6 of 13:58 (audio direction) is **settled**: Audio v2 is reused.
+
+### Confidence in meeting 31 December
+
+- **itch.io Linux release candidate: medium** (unchanged). The helpers' paperwork is now in good shape. All the risk sits in the untested save and the unbuilt jobs.
+- **itch.io Windows, tested: low-medium** (unchanged).
+- **Google Play Games on PC by 31 December: none.** The research says it is not possible.
+- **Pushing reviewed stages as instructed: blocked** until the LFS decision. This does not stop building or testing, since the Studio is synced from the laptop.
+
+---
+
 ## 2026-12-22 (day 1 of 10), 13:58 IST
 
 Read at 13:55 IST: `Docs/demo/jobs/*` (13:50), `Docs/demo/release/*` (13:54) and `Docs/demo/audio/make_demo_audio.py` (13:48, the only audio file). The code

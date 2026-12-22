@@ -4,6 +4,13 @@ Written 2026-12-22, 13:58 IST. Target: a **release candidate** on itch.io on **3
 runs in parallel and never takes a Studio slot from the itch.io path. Only one Studio job runs at a time, and the free Studio stops after about 4 h
 (`STATUS.md`). That gives about 2 to 3 Studio sessions a day.
 
+**Update 14:10 IST, 22 December:**
+- **Google Play Games on PC is not possible by 31 December** (`PLATFORM_READINESS.md`). It is off this schedule entirely; Ishaan picks a later date.
+- **The Git LFS budget is exceeded.** Until Ishaan decides, commits with `*.wav`, `*.png` or `*.fbx` cannot be pushed. Day 6 (audio into the game) and day 9 (screenshots, zips)
+  depend on that decision, which is **due by day 5 (26 December)** along with the other decisions in `PUBLISH_CHECKLIST.md`.
+- The audio helper's set is done (37 WAVs). Day 6 is integration only.
+- **B9 is added to day 7:** exclude `com.unity.pipeline` and `MCPForUnity.Runtime` from the player, and prove it with D-04 and O-04.
+
 ## Day by day
 
 | Day | Date | Main session (Studio) | Helpers / Ishaan | Must be true by the end of the day |
@@ -51,7 +58,7 @@ Optional jobs 4 and 5 are built only if STOP 2 passes by day 5 **and** nothing i
 2. Extra audio polish beyond the priority list (keep what already works; ship fewer, cleaner sounds).
 3. The two extra hint texts (the wrong-house hint and the "collect first" hint become one generic line).
 4. Demo-complete screen extras (time played, chai count): keep the title and the Quit/Continue buttons.
-5. Google Play Games on PC preparation (it is parallel and never on the 31 December path).
+5. Google Play Games on PC preparation: already off the 31 December path (not possible by then, `PLATFORM_READINESS.md`).
 6. Windows as a *tested* platform: ship Linux first. Add Windows only once a person has run it, or mark it "untested" on the page (Ishaan's call).
 7. **Never cut:** the Q, K, P, E and M tests, the release-build settings (D), offline (O), the licence re-audit, or Ishaan's own play of the RC.
    If even these do not fit, the date moves. The checks are never skipped.

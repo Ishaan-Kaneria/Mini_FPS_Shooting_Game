@@ -152,5 +152,30 @@
     "changes": [
       "r1 2026-12-12 from Rulebook v1.0 §3"
     ]
+  },
+  {
+    "id": "LIFE-008",
+    "title": "Delivery jobs",
+    "revision": 2,
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "first-playable",
+    "owner": "missions",
+    "depends_on": [
+      "PROTOTYPE-006",
+      "ECON-004"
+    ],
+    "source": "Ishaan 2026-12-22, demo rules",
+    "when": "The player does a delivery job in the Kesar demo.",
+    "rule": "The player collects a parcel by pressing the use key at the pickup point and hands it over by pressing it at the delivery point. Both count only at that building's entrance, on the same floor, with a clear line to it: never through a wall, from another floor or at the wrong entrance, and never in conflict with opening a door. The parcel shows on the HUD and a marker shows the way. Nothing expires and nothing fails: no countdown, no penalty, no compulsory spending. Job progress is saved, and quitting at any point continues the same job without losing or repeating it.",
+    "parameters": {},
+    "example": "At the Kirana the player presses E to take the parcel, follows the marker to the pol house and presses E at its door to deliver and get paid.",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-22 Ishaan 2026-12-22: approved for the 31 December demo",
+      "r2 2026-12-22 approved: Ishaan 2026-12-22: approved for the 31 December demo"
+    ]
   }
 ]

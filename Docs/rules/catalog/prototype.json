@@ -107,5 +107,30 @@
     "changes": [
       "r1 2026-12-12 from Rulebook v1.0 §12"
     ]
+  },
+  {
+    "id": "PROTOTYPE-006",
+    "title": "The first public demo",
+    "revision": 2,
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "first-playable",
+    "owner": "foundation",
+    "depends_on": [
+      "PROTOTYPE-004",
+      "PROTOTYPE-005"
+    ],
+    "source": "Ishaan 2026-12-21/22, the 10-day demo plan",
+    "when": "Work is chosen for the free PC demo of 31 December 2026.",
+    "rule": "As an exception to PROTOTYPE-005, the demo may add delivery jobs (LIFE rule for deliveries), demo credits (ECON rule for demo credits) and buying one item, on top of the PROTOTYPE-004 list. Nothing else outside that list is built for it: no combat, vehicles, police, new districts or animation polish. If time runs short, optional jobs are dropped before quality checks.",
+    "parameters": {},
+    "example": "The demo has three deliveries and a cutting chai to buy; cars wait for a later version.",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-22 Ishaan 2026-12-22: approved for the 31 December demo",
+      "r2 2026-12-22 approved: Ishaan 2026-12-22: approved for the 31 December demo"
+    ]
   }
 ]

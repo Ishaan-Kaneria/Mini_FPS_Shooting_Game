@@ -64,5 +64,31 @@
     "changes": [
       "r1 2026-12-12 from Rulebook v1.0 §4"
     ]
+  },
+  {
+    "id": "ECON-004",
+    "title": "Demo credits",
+    "revision": 2,
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "first-playable",
+    "owner": "economy",
+    "depends_on": [
+      "PROTOTYPE-006"
+    ],
+    "source": "Ishaan 2026-12-22, demo rules",
+    "when": "Money is earned or spent in the Kesar demo.",
+    "rule": "Demo credits are whole numbers moved by one owner system only. A purchase is refused first if the credits are short, then charged, then granted; credits never go below zero. They live only in Kesar's own save and never touch the main game's coins (Wallet). A payment happens once per delivery, even across quitting, continuing or a crash.",
+    "parameters": {
+      "start_credits": 0
+    },
+    "example": "With 150 credits the player buys a cutting chai for 10 and has 140; quitting and continuing still shows 140.",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-22 Ishaan 2026-12-22: approved for the 31 December demo",
+      "r2 2026-12-22 approved: Ishaan 2026-12-22: approved for the 31 December demo"
+    ]
   }
 ]

@@ -1,6 +1,6 @@
 {
  "generatedBy": "Tools/rules-params.py",
- "catalogHash": "95684815653c6d41",
+ "catalogHash": "9571f1d7f14c9608",
  "rules": [
   {
    "id": "ARCH-001",
@@ -86,6 +86,17 @@
    "id": "ECON-003",
    "revision": 1,
    "parameters": []
+  },
+  {
+   "id": "ECON-004",
+   "revision": 2,
+   "parameters": [
+    {
+     "name": "start_credits",
+     "value": "0",
+     "kind": "number"
+    }
+   ]
   },
   {
    "id": "FAMILY-001",
@@ -432,6 +443,11 @@
    "parameters": []
   },
   {
+   "id": "LIFE-008",
+   "revision": 2,
+   "parameters": []
+  },
+  {
    "id": "NPC-001",
    "revision": 1,
    "parameters": [
@@ -574,6 +590,11 @@
   {
    "id": "PROTOTYPE-005",
    "revision": 1,
+   "parameters": []
+  },
+  {
+   "id": "PROTOTYPE-006",
+   "revision": 2,
    "parameters": []
   },
   {

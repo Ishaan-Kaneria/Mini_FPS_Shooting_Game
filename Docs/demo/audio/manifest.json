@@ -1,0 +1,261 @@
+[
+ {
+  "name": "amb_bazaar",
+  "kind": "loop",
+  "source": "Audio_v2 Ambience/city_traffic (Freesound 164213)",
+  "process": "6 s loop rebuilt as a 40 s random-window collage, 140 Hz high-pass (the v2 bed was 41 % below 150 Hz); added synthetic wordless crowd, far sung vendor-like calls, bicycle bells, steel-pot clatter, a far horn, sparrows; 1 s crossfade loop",
+  "licence": "CC0 (verified 2026-12-22) + own synthesis"
+ },
+ {
+  "name": "amb_street",
+  "kind": "loop",
+  "source": "Audio_v2 Ambience/city_traffic (164213) + Ambience/desert_wind (645305)",
+  "process": "both rebuilt as 40 s collages; city 140 Hz high-pass and low-passed to 2.5 kHz (distant), wind high-passed 120 Hz; added synthetic sparrows, mynas, a far dog, one far horn and bell; 1 s crossfade loop",
+  "licence": "CC0 (verified 2026-12-22) + own synthesis"
+ },
+ {
+  "name": "amb_indoor",
+  "kind": "loop",
+  "source": "Audio_v2 Ambience/interior (Freesound 164213)",
+  "process": "rebuilt as a 32 s collage, 70 Hz high-pass, 1.8 kHz low-pass (street through a wall); added a synthetic ceiling fan (blade swish 4.5/s, 100 Hz motor hum), muffled horn and birds; 1 s crossfade",
+  "licence": "CC0 (verified 2026-12-22) + own synthesis"
+ },
+ {
+  "name": "amb_ghat",
+  "kind": "loop",
+  "source": "Audio_v2 Ambience/desert_wind (Freesound 645305); water is new",
+  "process": "v2 has no river: lapping water synthesised in three bands with their own swells, small bubbles; v2 wind as a 32 s collage under it; a far temple bell twice, mynas; 1 s crossfade loop",
+  "licence": "CC0 (verified 2026-12-22) + own synthesis"
+ },
+ {
+  "name": "step_stone_01",
+  "kind": "step",
+  "source": "Audio_v2 Movement/footstep_01 (Freesound 459964)",
+  "process": "trimmed, DC removed, 90 Hz 12 dB/oct high-pass (was 25-47 % low-end boom), soft shelf above 6.5 kHz, fade-out, loudness matched",
+  "licence": "CC0 (verified 2026-12-22) (hybrid: v2 adds a synthetic layer)"
+ },
+ {
+  "name": "step_stone_02",
+  "kind": "step",
+  "source": "Audio_v2 Movement/footstep_02 (Freesound 459964)",
+  "process": "trimmed, DC removed, 90 Hz 12 dB/oct high-pass (was 25-47 % low-end boom), soft shelf above 6.5 kHz, fade-out, loudness matched",
+  "licence": "CC0 (verified 2026-12-22) (hybrid: v2 adds a synthetic layer)"
+ },
+ {
+  "name": "step_stone_03",
+  "kind": "step",
+  "source": "Audio_v2 Movement/footstep_03 (Freesound 459964)",
+  "process": "trimmed, DC removed, 90 Hz 12 dB/oct high-pass (was 25-47 % low-end boom), soft shelf above 6.5 kHz, fade-out, loudness matched",
+  "licence": "CC0 (verified 2026-12-22) (hybrid: v2 adds a synthetic layer)"
+ },
+ {
+  "name": "step_stone_04",
+  "kind": "step",
+  "source": "Audio_v2 Movement/footstep_04 (Freesound 459964)",
+  "process": "trimmed, DC removed, 90 Hz 12 dB/oct high-pass (was 25-47 % low-end boom), soft shelf above 6.5 kHz, fade-out, loudness matched",
+  "licence": "CC0 (verified 2026-12-22) (hybrid: v2 adds a synthetic layer)"
+ },
+ {
+  "name": "step_stone_05",
+  "kind": "step",
+  "source": "Audio_v2 Movement/footstep_02 (Freesound 459964)",
+  "process": "variant: cleaned as above, varispeed x0.95",
+  "licence": "CC0 (verified 2026-12-22)"
+ },
+ {
+  "name": "step_stone_06",
+  "kind": "step",
+  "source": "Audio_v2 Movement/footstep_03 (Freesound 459964)",
+  "process": "variant: cleaned as above, varispeed x1.05",
+  "licence": "CC0 (verified 2026-12-22)"
+ },
+ {
+  "name": "step_dirt_01",
+  "kind": "step",
+  "source": "Audio_v2 Movement/footstep_gravel_01 (Freesound 505831)",
+  "process": "trimmed, DC removed, 90 Hz 12 dB/oct high-pass (was 25-47 % low-end boom), soft shelf above 6.5 kHz, fade-out, loudness matched",
+  "licence": "CC0 (verified 2026-12-22) (hybrid: v2 adds a synthetic layer)"
+ },
+ {
+  "name": "step_dirt_02",
+  "kind": "step",
+  "source": "Audio_v2 Movement/footstep_gravel_02 (Freesound 505831)",
+  "process": "trimmed, DC removed, 90 Hz 12 dB/oct high-pass (was 25-47 % low-end boom), soft shelf above 6.5 kHz, fade-out, loudness matched",
+  "licence": "CC0 (verified 2026-12-22) (hybrid: v2 adds a synthetic layer)"
+ },
+ {
+  "name": "step_dirt_03",
+  "kind": "step",
+  "source": "Audio_v2 Movement/footstep_gravel_03 (Freesound 505831)",
+  "process": "trimmed, DC removed, 90 Hz 12 dB/oct high-pass (was 25-47 % low-end boom), soft shelf above 6.5 kHz, fade-out, loudness matched",
+  "licence": "CC0 (verified 2026-12-22) (hybrid: v2 adds a synthetic layer)"
+ },
+ {
+  "name": "step_dirt_04",
+  "kind": "step",
+  "source": "Audio_v2 Movement/footstep_gravel_04 (Freesound 505831)",
+  "process": "trimmed, DC removed, 90 Hz 12 dB/oct high-pass (was 25-47 % low-end boom), soft shelf above 6.5 kHz, fade-out, loudness matched",
+  "licence": "CC0 (verified 2026-12-22) (hybrid: v2 adds a synthetic layer)"
+ },
+ {
+  "name": "step_dirt_05",
+  "kind": "step",
+  "source": "Audio_v2 Movement/footstep_gravel_02 (Freesound 505831)",
+  "process": "variant: cleaned as above, varispeed x0.95",
+  "licence": "CC0 (verified 2026-12-22)"
+ },
+ {
+  "name": "step_dirt_06",
+  "kind": "step",
+  "source": "Audio_v2 Movement/footstep_gravel_03 (Freesound 505831)",
+  "process": "variant: cleaned as above, varispeed x1.05",
+  "licence": "CC0 (verified 2026-12-22)"
+ },
+ {
+  "name": "step_wood_01",
+  "kind": "step",
+  "source": "Audio_v2 Movement/footstep_wood_01 (Freesound 459970)",
+  "process": "trimmed, DC removed, 90 Hz 12 dB/oct high-pass (was 25-47 % low-end boom), soft shelf above 6.5 kHz, fade-out, loudness matched",
+  "licence": "CC0 (verified 2026-12-22) (hybrid: v2 adds a synthetic layer)"
+ },
+ {
+  "name": "step_wood_02",
+  "kind": "step",
+  "source": "Audio_v2 Movement/footstep_wood_02 (Freesound 459970)",
+  "process": "trimmed, DC removed, 90 Hz 12 dB/oct high-pass (was 25-47 % low-end boom), soft shelf above 6.5 kHz, fade-out, loudness matched",
+  "licence": "CC0 (verified 2026-12-22) (hybrid: v2 adds a synthetic layer)"
+ },
+ {
+  "name": "step_wood_03",
+  "kind": "step",
+  "source": "Audio_v2 Movement/footstep_wood_03 (Freesound 459970)",
+  "process": "trimmed, DC removed, 90 Hz 12 dB/oct high-pass (was 25-47 % low-end boom), soft shelf above 6.5 kHz, fade-out, loudness matched",
+  "licence": "CC0 (verified 2026-12-22) (hybrid: v2 adds a synthetic layer)"
+ },
+ {
+  "name": "step_wood_04",
+  "kind": "step",
+  "source": "Audio_v2 Movement/footstep_wood_04 (Freesound 459970)",
+  "process": "trimmed, DC removed, 90 Hz 12 dB/oct high-pass (was 25-47 % low-end boom), soft shelf above 6.5 kHz, fade-out, loudness matched",
+  "licence": "CC0 (verified 2026-12-22) (hybrid: v2 adds a synthetic layer)"
+ },
+ {
+  "name": "door_open",
+  "kind": "door",
+  "source": "Audio_v2 Surfaces/door_open (Freesound 406635)",
+  "process": "trimmed, 70 Hz high-pass, soft shelf above 6 kHz, 50 ms fade-out, loudness matched",
+  "licence": "CC0 (verified 2026-12-22)"
+ },
+ {
+  "name": "door_open_02",
+  "kind": "door",
+  "source": "Audio_v2 Surfaces/door_open (406635)",
+  "process": "variant: varispeed x0.93",
+  "licence": "CC0 (verified 2026-12-22)"
+ },
+ {
+  "name": "door_open_03",
+  "kind": "door",
+  "source": "Audio_v2 Surfaces/door_open (406635)",
+  "process": "variant: varispeed x1.06",
+  "licence": "CC0 (verified 2026-12-22)"
+ },
+ {
+  "name": "door_close",
+  "kind": "door",
+  "source": "Audio_v2 Surfaces/door_close (Freesound 406635)",
+  "process": "trimmed, 70 Hz high-pass, soft shelf above 6 kHz, 50 ms fade-out, loudness matched",
+  "licence": "CC0 (verified 2026-12-22)"
+ },
+ {
+  "name": "door_close_02",
+  "kind": "door",
+  "source": "Audio_v2 Surfaces/door_close (406635)",
+  "process": "variant: varispeed x0.93",
+  "licence": "CC0 (verified 2026-12-22)"
+ },
+ {
+  "name": "door_close_03",
+  "kind": "door",
+  "source": "Audio_v2 Surfaces/door_close (406635)",
+  "process": "variant: varispeed x1.06",
+  "licence": "CC0 (verified 2026-12-22)"
+ },
+ {
+  "name": "door_knock",
+  "kind": "door",
+  "source": "Audio_v2 Surfaces/impact_wood, _1, _2 (388395, 459970)",
+  "process": "three raps 0.19 s apart from the three wood impacts, 110 Hz high-pass, 3.2 kHz low-pass (knuckle on a wooden door, not a bat)",
+  "licence": "CC0 (verified 2026-12-22)"
+ },
+ {
+  "name": "parcel_pickup",
+  "kind": "parcel",
+  "source": "Audio_v2 Movement/crouch (320876), Surfaces/impact_plastic (388395, 260078) + new notes",
+  "process": "handling rustle (300 Hz high-pass, first 0.28 s) and a low-passed box thump, then a quiet rising two-note cue (synthesised)",
+  "licence": "CC0 (verified 2026-12-22) + own synthesis"
+ },
+ {
+  "name": "parcel_deliver",
+  "kind": "parcel",
+  "source": "Audio_v2 Surfaces/impact_wood_1 (388395, 459970), Movement/crouch (320876) + new notes",
+  "process": "box set down on a step (wood impact low-passed to 800 Hz) and a friendly rising three notes (synthesised)",
+  "licence": "CC0 (verified 2026-12-22) + own synthesis"
+ },
+ {
+  "name": "pay_coins",
+  "kind": "reward",
+  "source": "Audio_v2 Interface/coin (Freesound 492020, hybrid) + new coin clinks",
+  "process": "v2 coin cue cleaned (200 Hz high-pass, shelf above 8 kHz, clean tail) after six synthesised coins landing in a palm",
+  "licence": "CC0 (verified 2026-12-22) + own synthesis"
+ },
+ {
+  "name": "chai_buy",
+  "kind": "reward",
+  "source": "Audio_v2 Interface/purchase (Freesound 492020, hybrid) + new cup",
+  "process": "v2 purchase cleaned, then a small clay/glass cup set down on a counter (synthesised modal clink)",
+  "licence": "CC0 (verified 2026-12-22) + own synthesis"
+ },
+ {
+  "name": "job_new",
+  "kind": "reward",
+  "source": "Audio_v2 Interface/mission_start (492020, hybrid)",
+  "process": "150 Hz high-pass, shelf above 8 kHz, clean 80 ms tail, loudness matched",
+  "licence": "CC0 (verified 2026-12-22)"
+ },
+ {
+  "name": "job_complete",
+  "kind": "reward",
+  "source": "Audio_v2 Interface/achievement (492020, hybrid)",
+  "process": "120 Hz high-pass, shelf above 8 kHz, clean 150 ms tail, loudness matched",
+  "licence": "CC0 (verified 2026-12-22)"
+ },
+ {
+  "name": "menu_move",
+  "kind": "ui",
+  "source": "Audio_v2 Interface/ui_hover (Freesound 260078, hybrid)",
+  "process": "200 Hz high-pass, shelf above 8 kHz, clean tail (the v2 clip stopped at -57 dB, not silence), loudness matched",
+  "licence": "CC0 (verified 2026-12-22)"
+ },
+ {
+  "name": "menu_select",
+  "kind": "ui",
+  "source": "Audio_v2 Interface/ui_click (Freesound 260078, hybrid)",
+  "process": "200 Hz high-pass, shelf above 8 kHz, clean tail (the v2 clip stopped at -57 dB, not silence), loudness matched",
+  "licence": "CC0 (verified 2026-12-22)"
+ },
+ {
+  "name": "menu_back",
+  "kind": "ui",
+  "source": "Audio_v2 Interface/ui_back (Freesound 260078, hybrid)",
+  "process": "200 Hz high-pass, shelf above 8 kHz, clean tail (the v2 clip stopped at -57 dB, not silence), loudness matched",
+  "licence": "CC0 (verified 2026-12-22)"
+ },
+ {
+  "name": "music_demo",
+  "kind": "loop",
+  "source": "new (no v2 music exists; Assets/Audio/Music/menu_loop.wav is a Western minor sine pad)",
+  "process": "64 s loop: tanpura-like Karplus-Strong drone (Pa Sa Sa Sa) and a bowed synthetic voice playing a Raag Bhupali-flavoured melody with glides; events wrap so the end flows into the start",
+  "licence": "own synthesis"
+ }
+]

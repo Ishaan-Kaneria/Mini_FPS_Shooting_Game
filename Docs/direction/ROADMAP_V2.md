@@ -105,7 +105,7 @@ M0 Foundations: sound, post-effects check, Kesar keys, clock (60 min, stops when
  │   └─ (M1 needs none of: households, entertainment, the economy)
  ├─ M2 Look, time, way-finding: atmosphere, sky by hour, streetlights, HUD type, map
  │   └─ M3 Busier streets: benchmark 16-64, cost levels, density, KC-15 attempt
- ├─ M5 Shops, objects, deliveries, money service (needs LIFE-008 and ECON-004 decided)
+ ├─ M5 Shops, objects, deliveries, money service (needs LIFE-008 decided; the money rules are decided)
  │   └─ M7 Homes: residents, anchors, indoor life; recipients become residents
  ├─ M8 Activities: basketball (needs M5's throw); the club optional
  └─ M9 Release candidate
@@ -114,7 +114,7 @@ Art (his approval): police car comparison and livery, officer outfit, club build
 
 **Why M1 can come before households, entertainment and the economy:**
 - The car, combat and police need only M0: the keys, the streaming hold, Health and the clock.
-- Defeat costs nothing until ECON-004 is revised.
+- Defeat costs nothing until its cost is decided (still open).
 - Police use the approved citizen bodies as temporary officers (allowed by his decision 10).
 - Stars follow POLICE-008 with a minimal LAW-001 witness check.
 
@@ -132,7 +132,7 @@ one job at a time). The full line-item list is in section 8.
 | **M2** | Look, time, way-finding | haze, sky, dust; sun, moon and ambient from the clock; about 240 streetlights with an id ledger; HUD typography; the map (minimap, route line, full map). Optional: room lamps and lit windows per type | 85-136 | 10-15.5 | PT-2: morning, sunset, night |
 | **M3** | Busier streets | benchmark 16-64 first; cost levels; density by place and hour; the KC-15 attempt | 32-50 | 7-9.5 | PT-3: crowds and frame rate |
 | **M4** | Traffic and theft | parked cars; traffic on the lane graph with drivers, junctions and queues; theft (driver flees or resists, no duplicate owner) | 57-83 | 11-17 | PT-4 |
-| **M5** | Shops, objects, deliveries | money service with one currency; item ids with one location; Mehta Sweets end to end; home storage; G grab and place, F throw with impact events; physical parcel and recipients (temporary figures until M7) | 135-213 | 20-28 | PT-5 |
+| **M5** | Shops, objects, deliveries | money service with Kesar's currency (ECON-005..008; demo credits retired after a save backup, ECON-004 r3); item ids with one location; Mehta Sweets end to end; home storage; G grab and place, F throw with impact events; physical parcel and recipients (temporary figures until M7) | 135-213 | 20-28 | PT-5 |
 | **M6** | Full police and combat | police cars (after his comparison choice), pursuit to 5 stars, reinforcements never in view; guns, wounds, ragdolls | 58-90 | 9-14 | PT-6 |
 | **M7** | Homes | anchors, 12 homes and 4 shopkeepers, indoor activities, recipients as residents, clips, hour curves | 57-88 | 10-14 | PT-7 |
 | **M8** | Activities | mini-game framework and solo basketball; optional: the club and a 2D zombie game | 70-122 (31-51 without the club) | 8.5-11 | PT-8 |
@@ -200,7 +200,7 @@ Testing (group H) stays in each lane, through the stage tests and `Verify*` chec
 | Figure | What it was | Coding h | Studio h |
 |---|---|---|---|
 | First draft | written before any audit existed, from this session's guesses per milestone | about 410 | about 84 |
-| "450-750 / 75-115" (his comparison) | this session can't reproduce it from the audit files. The figures quoted in the rules keeper's summaries add up to about 517-810, because the summaries named only some of each audit's blocks: the UI audit's sound and map, not basketball, the framework, the club or typography; the shops audit's three blocks, not O1, O2, O4 or O5 | about 450-750 | about 75-115 |
+| "450-750 / 75-115" (his comparison) | an arithmetic error in the rules keeper's summary to him, not a figure from the audit files (the keeper confirmed this). The figures in the keeper's summaries add up to about 568-896 and 89-131; they are lower than the audits' tables because the summaries named only some of each audit's blocks | ~~450-750~~ | ~~75-115~~ |
 | The five audits' own step tables, added up | atmosphere 58-90, shops and money 146-232, UI, audio and venues 118-199, population and homes 105-170, vehicles, combat and police 200-305 | **627-996** | **99-145** |
 | This roadmap | the audits' steps, with overlaps removed, deferred items taken out, and the work no audit covered added | **651-1,020** | **113-160** |
 
@@ -308,14 +308,17 @@ expected column is the one to plan by. A licence problem (for example Survivalis
 
 ## 11. Rules and decisions
 
-**Decided by him (in the catalogue, b0d07b54):**
+**Decided by him (in the catalogue, b0d07b54 and 6697b257):**
 - PROTOTYPE-006 r3 (the demo scope);
 - NPC-008 r3: contact stays harmless; walking gives a reaction only, a sprint a stagger or fall;
 - NPC-009 (combat, weapons, forceful objects and vehicles can injure; the three kinds kept apart);
 - TIME-001 r3 (60 min, presets 30/45/60/120, one clock for all);
 - TIME-004 (the clock stops while closed; `lastSeenUtc` kept);
 - LAW-001..009 and POLICE-001..004 into the demo unchanged;
-- POLICE-008 (stars only from recorded incidents; escape clears stars, never history; reinforcements never in view).
+- POLICE-008 (stars only from recorded incidents; escape clears stars, never history; reinforcements never in view);
+- ECON-004 r3 (demo credits retired, with no conversion value, when the regional economy arrives; Kesar saves backed up first) and
+  ECON-005..008 (regional currencies in data, several balances at once, offline rates on the clock, a start at zero). This is a
+  design decision only: nothing is reset now.
 
 **Still open, and what each blocks:**
 
@@ -323,7 +326,8 @@ expected column is the one to plan by. A licence problem (for example Survivalis
 |---|---|---|
 | How far police see beyond 10 m (POLICE-002) | M1 basic police | a placeholder value in data, changed when he decides |
 | LIFE-008 revision (recipient inside, doorstep fallback) | M5 delivery hand-over | the doorstep hand-over stays as it is |
-| ECON-004 revision (the new money owner, the defeat cost, rewards) | M5 money service, the M1 defeat cost | credits stay as the only currency; the defeat cost is 0 |
+| The defeat cost, and rewards for the arcade and the court (ECON-004 r3 and ECON-005..008 settle the money itself) | the M1 defeat cost, M8 rewards | the defeat cost is 0; no rewards |
+| Currency names, symbols, rates and bounds (ECON-005, ECON-007) | M5 display only | placeholder names in data, marked provisional |
 | REQUESTS 1: NPC-006 persistence cap | M1 / M6 save size | no cap, measured |
 | REQUESTS 2: stars on quitting | M1 | cleared on quitting (a switch) |
 | WORLD-009 bands | M2 | the mock-ups decide it |
@@ -378,7 +382,13 @@ From the shops audit, section 5. Built in M5 with one currency; more currencies 
 - **Rates** follow a bounded, seeded walk once per game day, from the one clock (TIME-001). Nothing moves while the game is closed
   (TIME-004).
 - **Exchange** always rounds in the counter's favour, with a spread; a property test proves no round trip gains.
-- **Today's credits** move by one transaction (`migrate:econ004:v1`) into the first currency. Nothing earned is lost.
+- **Today's demo credits are retired** when the regional economy arrives in M5 (ECON-004 r3, retired in the same change). They have
+  no conversion value, and every balance starts at zero (ECON-008: the first paid work needs no money upfront). Kesar saves are
+  backed up before that migration. The main game's saves, its coins (Wallet) and unrelated progress are untouched.
+- **ECON-005 to ECON-007:** currencies are defined in data, and the local currency is the one where the player stands (only Kesar's
+  at first). Several balances are kept at once: travel never converts or deletes one. Wages, fines, shops and missions pay in the
+  local currency. Rates move offline on the world clock at simulation intervals, stay in bounds, are saved, and stay frozen while the
+  demo is closed (TIME-004).
 - **Save:** the ledger section's version is raised; the ledger, jobs and shops sections form one repair group.
   `SaveMigration.Version` is untouched.
 
@@ -479,7 +489,9 @@ Streaming, save, kill and origin-shift tests come with each step.
   (identity and home; activity from the schedule) and persistent NPCs (cap open).
 - **What isn't:** traffic, filler parked cars, passers-by. Stars on quitting are open (REQUESTS 2); criminal history follows the LAW
   rules (POLICE-008: escape never clears it).
-- **Unchanged:** `SaveMigration.Version`, the FP1.5 save folder, his saves and his credits.
+- **Unchanged:** `SaveMigration.Version`, the FP1.5 save folder and his saves. His demo credits stay until M5. There, by ECON-004 r3,
+  they are retired and every balance starts at zero, after a backup of the Kesar saves. The main game's saves and coins are never
+  touched.
 
 ## 20. Performance: measure first, budgets as settings (his decision 11)
 

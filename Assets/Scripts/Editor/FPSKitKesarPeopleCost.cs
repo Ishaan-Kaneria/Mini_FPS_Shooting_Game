@@ -25,12 +25,29 @@ namespace FPSKit.EditorTools
         static IEnumerator _run; static readonly List<string> _lines = new List<string>(); static double _t0, _limitS = 1200; static bool _failed; static Action _finish;
         public static void Measure()
         {
-            _lines.Clear(); _failed = false; _rep = null; _limitS = 1200; _finish = () => File.WriteAllLines(Path.Combine(FPSKitKesar.ReportDir, "kesar-people-cost.txt"), _lines);
+            _lines.Clear(); _stack.Clear(); _failed = false; _rep = null; _limitS = 1200; _finish = () => File.WriteAllLines(Path.Combine(FPSKitKesar.ReportDir, "kesar-people-cost.txt"), _lines);
             EditorSceneManager.OpenScene(FPSKitKesar.MainScene, OpenSceneMode.Single); FPSKitPlayMode.SuspendStartScene(); _run = Run(); _t0 = EditorApplication.timeSinceStartup; EditorApplication.update += Tick;
         }
+        // the editor drives the run frame by frame: a step that yields another IEnumerator runs that one to its end first, as Unity's own
+        // coroutines do (FPSKitKesarWalkersTest.Step). Without it a nested wait or walk was one frame: Studio job 20261223-090700 checked the
+        // bazaar's navmesh before its tiles had loaded, skipped it, and the quick run ended in 51 s with nothing measured.
+        static readonly Stack<IEnumerator> _stack = new Stack<IEnumerator>();
+        static bool Step()
+        {
+            if (_stack.Count == 0 && _run != null) { _stack.Push(_run); _run = null; }
+            while (_stack.Count > 0)
+            {
+                var top = _stack.Peek();
+                if (!top.MoveNext()) { _stack.Pop(); continue; }
+                if (top.Current is IEnumerator inner) { _stack.Push(inner); continue; }
+                return true;
+            }
+            return false;
+        }
+
         static void Tick()
         {
-            try { if (EditorApplication.timeSinceStartup - _t0 > _limitS) throw new Exception($"longer than {_limitS / 60:0} minutes"); if (_run.MoveNext()) return; } catch (Exception e) { _failed = true; _lines.Add("FAIL " + e); Debug.LogError("[Kesar] " + e); if (_rep != null) _rep.error = e.Message; }
+            try { if (EditorApplication.timeSinceStartup - _t0 > _limitS) throw new Exception($"longer than {_limitS / 60:0} minutes"); if (Step()) return; } catch (Exception e) { _failed = true; _lines.Add("FAIL " + e); Debug.LogError("[Kesar] " + e); if (_rep != null) _rep.error = e.Message; }
             EditorApplication.update -= Tick; Time.captureDeltaTime = 0f; KesarPeople.CountOverride = -1; KesarPeople.DensityOverride = null; DisposeRecorders();
             Directory.CreateDirectory(FPSKitKesar.ReportDir); _finish?.Invoke(); EditorApplication.Exit(_failed ? 1 : 0);
         }
@@ -93,11 +110,11 @@ namespace FPSKit.EditorTools
             [Tooltip("During the measured frames: PROTOTYPE-002's two counts (must be 0), off the navmesh, turned back by a wall, contacts, new walkers in a narrow lane near the player, spawned, recycled, made way.")]
             public int spawnedInView, recycledInView, offNavmesh, blocked, contacts, narrowNew, spawned, recycled, madeWay;
         }
-        [Serializable] public class PlaceInfo { public string name, how; public float x, z, routeM30, routeM55, bazaarM55, commercialM55, residentialM55, quietM55, narrowM55; }
+        [Serializable] public class PlaceInfo { public string name, how, arrival = ""; public int shopsFound, commercialLinks; public float x, z, routeM30, routeM55, bazaarM55, commercialM55, residentialM55, quietM55, narrowM55; }
         [Serializable] public class CountsReport
         {
             public string started, tier, note = ""; public bool complete, pass; public string error = "", verdict = "";
-            public List<string> markersFound = new List<string>(); public int linksBazaar, linksCommercial, linksResidential, linksQuiet, narrowLinks; public float narrowMetres; public string kc15Lane = "";
+            public List<string> markersFound = new List<string>(); public int linksBazaar, linksCommercial, linksResidential, linksQuiet, narrowLinks; public float narrowMetres; public string kc15Lane = "", classesAt = ""; public List<string> skipped = new List<string>();
             public List<PlaceInfo> places = new List<PlaceInfo>(); public List<CountRun> runs = new List<CountRun>();
         }
 
@@ -118,7 +135,7 @@ namespace FPSKit.EditorTools
         /// </summary>
         public static void MeasureCounts()
         {
-            _lines.Clear(); _failed = false; _rep = new CountsReport { started = DateTime.UtcNow.ToString("u") };
+            _lines.Clear(); _stack.Clear(); _failed = false; _rep = new CountsReport { started = DateTime.UtcNow.ToString("u") };
             _expected = 0; var a = Environment.GetCommandLineArgs(); int ai = Array.IndexOf(a, "-kesarCountsMinutes"); _limitS = (ai >= 0 && ai + 1 < a.Length && float.TryParse(a[ai + 1], out var mins) ? mins : 110f) * 60.0;
             _finish = () => { _rep.complete = !_failed && _rep.error == "" && _expected > 0 && _rep.runs.Count == _expected; Judge(); Write(); };
             EditorSceneManager.OpenScene(FPSKitKesar.MainScene, OpenSceneMode.Single); FPSKitPlayMode.SuspendStartScene(); _run = Counts(); _t0 = EditorApplication.timeSinceStartup; EditorApplication.update += Tick;
@@ -128,7 +145,8 @@ namespace FPSKit.EditorTools
         {
             var bad = new List<string>();
             foreach (var r in _rep.runs) { if (r.spawnedInView > 0 || r.recycledInView > 0) bad.Add($"{r.place} {r.density} {r.target}: {r.spawnedInView} appeared and {r.recycledInView} recycled in view"); if (r.density == "on" && r.narrowNew > 0) bad.Add($"{r.place} on {r.target}: {r.narrowNew} new in a narrow lane near the player"); }
-            if (!_rep.complete) bad.Add("not complete: " + (_rep.error == "" ? "stopped" : _rep.error));
+            foreach (var k in _rep.skipped) bad.Add("place skipped: " + k);
+            if (!_rep.complete) bad.Add($"not complete: {_rep.runs.Count} of {_expected} runs" + (_rep.error == "" ? "" : ", " + _rep.error));
             _rep.pass = bad.Count == 0; _rep.verdict = _rep.pass ? "PASS (the numbers are for his decision; no cost limit is judged here)" : "FAIL: " + string.Join("; ", bad);
             if (!_rep.pass) _failed = true;
         }
@@ -143,12 +161,22 @@ namespace FPSKit.EditorTools
             GameSettings.QualityTier = tier; if (atm) { atm.enabled = false; atm.enabled = true; }
             _rep.tier = ((GameSettings.Quality)tier).ToString();
             _rep.note = "Studio processor, editor play mode, headless (-nographics): nothing is drawn or skinned on a GPU, so GPU time is NOT MEASURED and the skinning markers read the CPU side only (likely near 0); triangles come from each body's level data. Animators outside the foot-IK radius cull their transforms when not drawn, and headless nothing is drawn, so the engine's animation time is a floor for play, not the full cost. Engine marker groups: anim = the DirectorUpdateAnimation markers summed when present, else the largest Animators.* marker; skin, physics, nav = the largest marker of the group (the outermost, never double-counted); every marker is listed per run. One seed per run (77), one repeat; baselines control for Studio load, not for noise. Time.captureDeltaTime 1/30 (the earlier cost runs' setting).";
-            IEnumerator Settle(double w0) { for (int i = 0; i < 40 || (s.Holding || s.tiles.Any(t => t.DistanceTo(WorldStreamer.ToTrue(m.transform.position)) <= s.loadRadius && !s.IsLoaded(t.scene))) && EditorApplication.timeSinceStartup - w0 < 240; i++) yield return null; }
+            // after a teleport: held until the ground under the player is loaded (WorldStreamer.HoldHere, as the walkers test and KesarTour do),
+            // then until every tile within the load radius is loaded and seated (navmesh reseated on load) and no save is placing the player;
+            // at most 240 s, then 20 frames more. settled says whether it got there in time.
+            bool settled = false;
+            bool Ready() => !s.Holding && !KesarSave.Placing && s.tiles.All(t => t.DistanceTo(WorldStreamer.ToTrue(m.transform.position)) > s.loadRadius || s.IsLoaded(t.scene));
+            IEnumerator Settle() { s.HoldHere(); double w0 = EditorApplication.timeSinceStartup; for (int i = 0; i < 5; i++) yield return null; while (!Ready() && EditorApplication.timeSinceStartup - w0 < 240) yield return null; settled = Ready(); for (int i = 0; i < 20; i++) yield return null; }
 
-            // ---- the street classes as data says (before any place: the residential and narrow ones need no tiles)
-            var g = kp.Graph; float narrowM = 0f; int[] cls = new int[4];
-            for (int l = 0; l < g.links.Length; l++) { cls[(int)kp.ClassOf(l)]++; if (kp.IsNarrow(l)) { _rep.narrowLinks++; narrowM += g.links[l].length; } }
-            _rep.linksBazaar = cls[3]; _rep.linksCommercial = cls[2]; _rep.linksResidential = cls[1]; _rep.linksQuiet = cls[0]; _rep.narrowMetres = narrowM;
+            var g = kp.Graph;
+            // the street classes, counted once the first place's tiles are in (commercial needs loaded buildings; job 20261223-090700 counted
+            // before any tile and found 0); commercial is for the links within the cut-off and 50 m of that place only
+            void Tally(string at)
+            {
+                float narrowM = 0f; int[] cls = new int[4]; _rep.narrowLinks = 0;
+                for (int l = 0; l < g.links.Length; l++) { cls[(int)kp.ClassOf(l)]++; if (kp.IsNarrow(l)) { _rep.narrowLinks++; narrowM += g.links[l].length; } }
+                _rep.linksBazaar = cls[3]; _rep.linksCommercial = cls[2]; _rep.linksResidential = cls[1]; _rep.linksQuiet = cls[0]; _rep.narrowMetres = narrowM; _rep.classesAt = at;
+            }
             {   // the KC-15 lane (FP14B_STAGE1_REPORT.md known problem 1): (-4391, 1177), 1.00 m at its narrowest
                 var kc = new Vector3(-4391f, 0f, 1177f); int best = -1; float bd = float.MaxValue;
                 for (int l = 0; l < g.links.Length; l++) { var q = g.Point(l, g.links[l].length / 2f, 0f) - kc; q.y = 0f; float d = q.magnitude - g.links[l].length / 2f; if (d < bd) { bd = d; best = l; } }
@@ -177,16 +205,34 @@ namespace FPSKit.EditorTools
             foreach (var (name, how, go) in places)
             {
                 // to the place, its tiles loaded and the player on the navmesh (the quiet edge tries its next point if not)
-                bool there = false;
-                for (int attempt = 0; attempt < 5 && !there; attempt++)
+                bool there = false; string why = "", arrival = ""; int tries = name == "quiet edge" ? 5 : 1;
+                for (int attempt = 0; attempt < tries && !there; attempt++)
                 {
-                    KesarPeople.CountOverride = 0; kp.Clear(); if (!go()) break; yield return Settle(EditorApplication.timeSinceStartup);
-                    there = UnityEngine.AI.NavMesh.SamplePosition(m.transform.position, out var hit, 1.5f, UnityEngine.AI.NavMesh.AllAreas);
-                    if (there && (hit.position - m.transform.position).sqrMagnitude > 0.04f) { m.Teleport(hit.position + Vector3.up * 0.05f, m.transform.eulerAngles.y); for (int i = 0; i < 10; i++) yield return null; }
+                    KesarPeople.CountOverride = 0; kp.Clear(); if (!go()) { why += "no more points to try; "; break; }
+                    double a0 = EditorApplication.timeSinceStartup; yield return Settle();
+                    var at = WorldStreamer.ToTrue(m.transform.position); int missing = s.tiles.Count(t => t.DistanceTo(at) <= s.loadRadius && !s.IsLoaded(t.scene));
+                    if (!settled) { why += $"try {attempt + 1} at ({at.x:0}, {at.z:0}): tiles not ready after {EditorApplication.timeSinceStartup - a0:0} s (holding {s.Holding}, placing {KesarSave.Placing}, {missing} tiles within {s.loadRadius:0} m not loaded); "; continue; }
+                    there = UnityEngine.AI.NavMesh.SamplePosition(m.transform.position, out var hit, 2f, UnityEngine.AI.NavMesh.AllAreas);
+                    if (!there)
+                    {   // the place itself may stand off the navmesh (a plinth, a step): the nearest walking-graph place within 15 m (on the navmesh by construction)
+                        int bl = -1; float bt = 0f, bd = 15f * 15f;
+                        foreach (var (link, t) in kp.AllPlaces) { var q = g.Point(link, t, 0f) - at; q.y = 0f; if (q.sqrMagnitude < bd) { bd = q.sqrMagnitude; bl = link; bt = t; } }
+                        if (bl >= 0)
+                        {
+                            g.Band(bl, bt, out float lo, out float hi); var p = g.Point(bl, bt, hi >= lo ? (lo + hi) / 2f : 0f); m.Teleport(WorldStreamer.ToLocal(p) + Vector3.up * 0.1f, m.transform.eulerAngles.y); yield return Settle();
+                            there = settled && UnityEngine.AI.NavMesh.SamplePosition(m.transform.position, out hit, 2f, UnityEngine.AI.NavMesh.AllAreas);
+                            if (there) arrival = $"moved {Mathf.Sqrt(bd):0.0} m to the nearest route place (no navmesh within 2 m of the place); ";
+                        }
+                        if (!there) { why += $"try {attempt + 1} at ({at.x:0}, {at.z:0}): tiles ready, no navmesh within 2 m{(bl < 0 ? ", no route place within 15 m" : " there or at the nearest route place")}; "; continue; }
+                    }
+                    if ((hit.position - m.transform.position).sqrMagnitude > 0.04f) { m.Teleport(hit.position + Vector3.up * 0.05f, m.transform.eulerAngles.y); for (int i = 0; i < 10; i++) yield return null; }
+                    arrival += $"ready {EditorApplication.timeSinceStartup - a0:0} s after the teleport, {s.LoadedTiles.Count()} tiles loaded";
                 }
-                if (!there) { _rep.note += $" Place {name}: no navmesh under the player, skipped."; Write(); continue; }
+                if (!there) { _rep.skipped.Add($"{name}: {why}"); Debug.LogError($"[Kesar] counts: place {name} skipped: {why}"); Write(); continue; }   // the run FAILs (Judge); the other places are still measured
+                if (_rep.classesAt == "") Tally(name);
                 var start = m.transform.position; var startYaw = m.transform.eulerAngles.y; var eyeTrue = WorldStreamer.ToTrue(start);
-                var info = new PlaceInfo { name = name, how = how, x = eyeTrue.x, z = eyeTrue.z }; KesarPeople.DensityOverride = true; kp.ClassOf(0);   // the commercial streets of the loaded tiles
+                var info = new PlaceInfo { name = name, how = how, arrival = arrival, x = eyeTrue.x, z = eyeTrue.z }; KesarPeople.DensityOverride = true; kp.ClassOf(0);   // the commercial streets of the loaded tiles
+                info.shopsFound = kp.ShopsFound; for (int l = 0; l < g.links.Length; l++) if (kp.ClassOf(l) == KesarPeople.StreetClass.Commercial) info.commercialLinks++;
                 foreach (var (link, t) in kp.AllPlaces)
                 {
                     var q = g.Point(link, t, 0f) - eyeTrue; q.y = 0f; float d = q.magnitude; if (d > 55f) continue; const float every = 4f;   // a place about every 4 m of route (KesarPeople.PlaceEvery)
@@ -358,9 +404,10 @@ namespace FPSKit.EditorTools
             var sb = new StringBuilder(); var ic = System.Globalization.CultureInfo.InvariantCulture;
             sb.AppendLine($"# Kesar people benchmark, 16-64 (M3, workstream C)\n\nStarted {_rep.started}; tier {_rep.tier}; complete {_rep.complete}; {(_rep.verdict == "" ? "running" : _rep.verdict)}{(_rep.error != "" ? "; error: " + _rep.error : "")}\n");
             sb.AppendLine("**GPU cost: not measured** (the Studio has no GPU; the job runs headless). " + _rep.note + "\n");
-            sb.AppendLine($"Street classes (links): bazaar {_rep.linksBazaar}, commercial {_rep.linksCommercial} (loaded tiles only), residential {_rep.linksResidential}, quiet {_rep.linksQuiet}; narrow lanes {_rep.narrowLinks} links, {_rep.narrowMetres:0} m. KC-15 lane: {_rep.kc15Lane}.\n");
-            sb.AppendLine("| Place | How chosen | Route within 30 / 55 m | Within 55 m: bazaar / commercial / residential / quiet / narrow (m) |\n|---|---|---:|---|");
-            foreach (var p in _rep.places) sb.AppendLine($"| {p.name} ({p.x:0}, {p.z:0}) | {p.how} | {p.routeM30:0} / {p.routeM55:0} m | {p.bazaarM55:0} / {p.commercialM55:0} / {p.residentialM55:0} / {p.quietM55:0} / {p.narrowM55:0} |");
+            sb.AppendLine($"Street classes (links, counted at {(_rep.classesAt == "" ? "no place reached" : "the " + _rep.classesAt)}): bazaar {_rep.linksBazaar}, commercial {_rep.linksCommercial} (near that place, from its loaded tiles), residential {_rep.linksResidential}, quiet {_rep.linksQuiet}; narrow lanes {_rep.narrowLinks} links, {_rep.narrowMetres:0} m. KC-15 lane: {_rep.kc15Lane}.\n");
+            foreach (var k in _rep.skipped) sb.AppendLine($"**Skipped:** {k}\n");
+            sb.AppendLine("| Place | How chosen | Arrival | Trading shops loaded / commercial links | Route within 30 / 55 m | Within 55 m: bazaar / commercial / residential / quiet / narrow (m) |\n|---|---|---|---:|---:|---|");
+            foreach (var p in _rep.places) sb.AppendLine($"| {p.name} ({p.x:0}, {p.z:0}) | {p.how} | {p.arrival} | {p.shopsFound} / {p.commercialLinks} | {p.routeM30:0} / {p.routeM55:0} m | {p.bazaarM55:0} / {p.commercialM55:0} / {p.residentialM55:0} / {p.quietM55:0} / {p.narrowM55:0} |");
             sb.AppendLine("\n| Place | Density | Wanted | There | Seen <=30 m | Seen <=55 m | Within 55 m | People ms (95th) | walk / contact / avoid / detail / spawn / sync | IK ms | Anim ms (base) | Skin ms | Physics ms | Main ms (base, +) | GC B/frame (base) | Tris shown / in cone / shadow | Skinned | IK animators | In-view appear / recycle | Narrow new | Load | Wall s |");
             sb.AppendLine("|---|---|---:|---:|---:|---:|---:|---:|---|---:|---:|---:|---:|---:|---:|---|---:|---:|---|---:|---:|---:|");
             foreach (var r in _rep.runs)

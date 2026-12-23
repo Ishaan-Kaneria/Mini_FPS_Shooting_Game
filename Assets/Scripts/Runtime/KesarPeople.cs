@@ -892,6 +892,8 @@ public sealed partial class KesarPeople : MonoBehaviour
     public static bool DensityOn => DensityOverride ?? Density.on;
 
     public enum StreetClass : byte { Quiet, Residential, Commercial, Bazaar }
+    /// <summary>Open trading shops found in the loaded tiles at the last commercial pass (the benchmark reports it).</summary>
+    public int ShopsFound { get; private set; }
     byte[] _class, _baseClass; bool[] _narrow; float[] _width; bool _shopsDirty = true; Vector3 _trueEye, _shopsAt;
 
     /// <summary>A link's class of street (made when first asked; commercial follows the loaded tiles).</summary>
@@ -931,13 +933,13 @@ public sealed partial class KesarPeople : MonoBehaviour
     void Shops()
     {
         _shopsDirty = false; _shopsAt = _trueEye; if (_class == null) return; Array.Copy(_baseClass, _class, _class.Length);
-        var kb = KesarBuildings.Instance; if (!kb) return; var d = Density; var shops = new Dictionary<long, List<Vector3>>(); int found = 0;
+        ShopsFound = 0; var kb = KesarBuildings.Instance; if (!kb) return; var d = Density; var shops = new Dictionary<long, List<Vector3>>(); int found = 0;
         foreach (var tile in kb.Tiles) foreach (var b in tile.buildings)
         {
             if (!b || b.closed || !b.design || !b.design.trades || b.design.closed) continue;
             var at = WorldStreamer.ToTrue(b.transform.position); long k = Cell(at); if (!shops.TryGetValue(k, out var li)) shops[k] = li = new List<Vector3>(); li.Add(at); found++;
         }
-        if (found == 0) return; float within = Cutoff + 50f;
+        ShopsFound = found; if (found == 0) return; float within = Cutoff + 50f;
         for (int l = 0; l < _class.Length; l++)
         {
             if (_baseClass[l] == (byte)StreetClass.Bazaar) continue; var L = Graph.links[l]; var mid = Graph.Point(l, L.length / 2f, 0f); var off = mid - _trueEye; off.y = 0f; if (off.sqrMagnitude > within * within) continue;

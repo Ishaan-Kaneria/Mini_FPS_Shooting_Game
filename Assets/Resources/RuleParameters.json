@@ -1,6 +1,6 @@
 {
  "generatedBy": "Tools/rules-params.py",
- "catalogHash": "87b7e9406fb558aa",
+ "catalogHash": "9d3988efcaf6e852",
  "rules": [
   {
    "id": "ARCH-001",
@@ -667,7 +667,7 @@
   },
   {
    "id": "TIME-004",
-   "revision": 2,
+   "revision": 3,
    "parameters": []
   },
   {

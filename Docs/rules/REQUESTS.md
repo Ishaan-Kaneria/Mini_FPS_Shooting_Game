@@ -23,6 +23,12 @@ The keeper moves handled entries to the bottom with the outcome.
      record, when the LAW rules come, is kept)?
   3. **TIME-001 / TIME-002 with the world clock**: the save will hold the game day, the real time of the save and the
      world's day length. Does the demo catch up the time it was closed (TIME-002), or is it a recorded exception?
+- 2026-12-23, M0 session (`KesarClock.cs`). Built as the rules say; waits for Ishaan only if he wants it otherwise.
+  1. **TIME-003 / TIME-004 and the pause menu**: TIME-003 says game time "never stops", so the clock keeps running while the
+     Esc menu is open in single player (only closing the game stops it, TIME-004). Should the single-player pause also stop
+     the clock (a second demo exception), or stay as it is? Changing it is one line in `KesarClock.Update`.
+  2. **new, the first morning**: a new world starts at 08:00 on day 1 (`KesarClock.startHour`, a placeholder tunable). Is
+     there a rule hour for it? An old save made before the clock existed also starts at 08:00 (it never had a time).
 
 ## Handled
 

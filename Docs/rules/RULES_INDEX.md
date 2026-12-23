@@ -165,7 +165,7 @@ edit the JSON and regenerate. Process: `CATALOG.md`.
 | TIME-001 | 3 | Length of a game day | approved | none | none | M3 | time | - |
 | TIME-002 | 2 | The world keeps running while the game is closed | approved | none | none | M3 | time | TIME-001, ARCH-012 |
 | TIME-003 | 3 | The clock never runs backwards | approved | none | none | M3 | time | TIME-002 |
-| TIME-004 | 2 | The single-player demo pauses while closed | approved | none | none | first-playable | time | - |
+| TIME-004 | 3 | The single-player demo pauses while closed | approved | none | none | first-playable | time | - |
 
 ## VILLAIN (`catalog/villain.json`)
 

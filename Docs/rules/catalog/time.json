@@ -85,7 +85,7 @@
   {
     "id": "TIME-004",
     "title": "The single-player demo pauses while closed",
-    "revision": 2,
+    "revision": 3,
     "approval": "approved",
     "implementation": "none",
     "testing": "none",
@@ -94,14 +94,15 @@
     "depends_on": [],
     "source": "Ishaan 2026-12-23, decision 4 on the roadmap",
     "when": "The single-player demo is closed and later reopened.",
-    "rule": "As a demo exception to TIME-002, the world clock stops while the game is closed and resumes from the saved date and time. NPC schedules, economic activity, exchange rates and missions do not advance while it is closed. The save keeps what TIME-002 needs later (the real time of the save), so persistent worlds and offline catch-up can be switched on without a new save format.",
+    "rule": "As a demo exception to TIME-002 (and to TIME-003's 'never stops' for the closed period only), the world clock stops while the game is closed and resumes from the saved date and time. It still never skips or runs backwards. NPC schedules, economic activity, exchange rates and missions do not advance while it is closed. The save keeps what TIME-002 needs later (the real time of the save), so persistent worlds and offline catch-up can be switched on without a new save format.",
     "parameters": {},
     "example": "Closed at 18:00 on day 12, reopened 4 real hours later: it is still 18:00 on day 12.",
     "questions": [],
     "evidence": [],
     "changes": [
       "r1 2026-12-23 Ishaan 2026-12-23, after the audits and ROADMAP_V2 draft: demo-specific exception to TIME-002.",
-      "r2 2026-12-23 approved: Ishaan 2026-12-23: approved in his roadmap decisions 2, 4 and 5."
+      "r2 2026-12-23 approved: Ishaan 2026-12-23: approved in his roadmap decisions 2, 4 and 5.",
+      "r3 2026-12-23 Keeper 2026-12-23: wording only, no change of meaning: his decision 4 (pause while closed) also excepts TIME-003's 'never stops' for the closed period, found by the M0 session. Whether Esc pause stops the clock stays a separate question."
     ]
   }
 ]

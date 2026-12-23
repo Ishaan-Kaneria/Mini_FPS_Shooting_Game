@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # FP1.5: saving in the BUILT Kesar, on the Studio, without a screen. Every start is a process of its own: a quit is a real quit, a kill is SIGKILL.
-#   kesar-save.sh all|after-rebuild|"<parts>" [player folder]     parts: cars drive places doors auto kills row damage safe home stutter rebuild-before jobs jobs-fp15 jobs-kills audio clock drive
+#   kesar-save.sh all|after-rebuild|"<parts>" [player folder]     parts: rhd cars drive places doors auto kills row damage safe home stutter rebuild-before jobs jobs-fp15 jobs-kills audio clock drive
 # "after-rebuild" continues the save the last run left, with a Kesar that has been rebuilt since. Works only inside Build/Kesar/save-test of
 # the project it lies in. Results: Build/Kesar/save-test/out/results.txt, copied to Build/Kesar/kesar-save-game.txt
 set -uo pipefail
@@ -60,6 +60,9 @@ fi
 # forced origin shift mid-run, each run ending with a stop and a reverse; then out of the car, quit, and continue at the same place.
 # M1 car cases (NPC-010/011, Ishaan 2026-12-23): an AI car keeping to the road's limit meets people, one case per process. The limits are
 # TEST ONLY while WORLD-010 is proposed (his initial values, the keeper's allowance); the game itself never reads this line.
+# M1's controllable car: right-hand drive (mirrored model, eye and way out on the right), camera, engine, steering, brakes, exit
+if has rhd; then fresh; play "found None;wait 2;rhd"; fi
+
 if has cars; then fresh
   EXTRA=(-kesarTestLimits "bazaar=15,residential=25,old_city_lane=15,main_road=50,industrial=40,highway=100")
   play "found None;wait 2;car still"

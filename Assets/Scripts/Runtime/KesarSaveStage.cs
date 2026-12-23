@@ -53,7 +53,7 @@ public sealed class KesarSaveStage : MonoBehaviour
         {
             var w = step.Trim().Split(' '); if (w[0] == "") continue; IEnumerator e = w[0] switch
             {
-                "check" => CheckRef(w[1]), "go" => Go(w[1]), "doors" => UseDoors(int.Parse(w[1])), "shift" => Shift(), "far" => Far(), "bad" => Bad(), "stutter" => Stutter(int.Parse(w[1])), "killat" => KillAt(string.Join(" ", w.Skip(1))), "whole" => WholeCheck(), "home" => Home(), "wait" => Wait(float.Parse(w[1], CultureInfo.InvariantCulture)), "pause" => PauseThenDie(), "door-die" => DoorThenDie(), "minute-die" => MinuteThenDie(), "at-home" => AtHome(), "job-at" => JobAt(w[1]), "job-use" => JobUse(), "job-is" => JobIs(w[1] == "-" ? "" : w[1], int.Parse(w[2]), long.Parse(w[3])), "job-not" => JobNot(), "job-wall" => JobWall(), "job-door" => JobDoor(), "job-hammer" => JobHammer(int.Parse(w[1])), "job-pay-again" => JobPayAgain(), "chai-poor" => ChaiPoor(), "job-confirm" => Confirmed(long.Parse(w[1])), "no-confirm" => NoConfirm(), "job-hint" => JobHint(w[1], string.Join(" ", w.Skip(2))), "credits" => Credits(long.Parse(w[1])), "job-end" => Ending(long.Parse(w[1])), "after-end" => AfterEnd(), "fp15-save" => Fp15Save(), "job-fresh" => Fresh(), "job-ready" => Ready(), "pay-kill" => PayKill(string.Join(" ", w.Skip(1))), "money" => Money(), "once" => Once(), "audio" => AudioAt(w[1], w[2]), "audio-door" => AudioDoor(), "keys" => Keys(), "clock-rate" => ClockRate(float.Parse(w[1], CultureInfo.InvariantCulture)), "clock-keep" => ClockKeep(), "clock-resumed" => ClockResumed(), "clock-is" => ClockIs(w[1]), "drive" => Drive(w[1], int.Parse(w[2]), w.Length > 3 ? w[3] : ""), "drive-out" => DriveOut(), "car" => CarCase(w[1]), "bench" => Bench(w[1], w[2], float.Parse(w[3], CultureInfo.InvariantCulture)), "sky-pause" => SkyPause(), _ => null
+                "check" => CheckRef(w[1]), "go" => Go(w[1]), "doors" => UseDoors(int.Parse(w[1])), "shift" => Shift(), "far" => Far(), "bad" => Bad(), "stutter" => Stutter(int.Parse(w[1])), "killat" => KillAt(string.Join(" ", w.Skip(1))), "whole" => WholeCheck(), "home" => Home(), "wait" => Wait(float.Parse(w[1], CultureInfo.InvariantCulture)), "pause" => PauseThenDie(), "door-die" => DoorThenDie(), "minute-die" => MinuteThenDie(), "at-home" => AtHome(), "job-at" => JobAt(w[1]), "job-use" => JobUse(), "job-is" => JobIs(w[1] == "-" ? "" : w[1], int.Parse(w[2]), long.Parse(w[3])), "job-not" => JobNot(), "job-wall" => JobWall(), "job-door" => JobDoor(), "job-hammer" => JobHammer(int.Parse(w[1])), "job-pay-again" => JobPayAgain(), "chai-poor" => ChaiPoor(), "job-confirm" => Confirmed(long.Parse(w[1])), "no-confirm" => NoConfirm(), "job-hint" => JobHint(w[1], string.Join(" ", w.Skip(2))), "credits" => Credits(long.Parse(w[1])), "job-end" => Ending(long.Parse(w[1])), "after-end" => AfterEnd(), "fp15-save" => Fp15Save(), "job-fresh" => Fresh(), "job-ready" => Ready(), "pay-kill" => PayKill(string.Join(" ", w.Skip(1))), "money" => Money(), "once" => Once(), "audio" => AudioAt(w[1], w[2]), "audio-door" => AudioDoor(), "keys" => Keys(), "clock-rate" => ClockRate(float.Parse(w[1], CultureInfo.InvariantCulture)), "clock-keep" => ClockKeep(), "clock-resumed" => ClockResumed(), "clock-is" => ClockIs(w[1]), "drive" => Drive(w[1], int.Parse(w[2]), w.Length > 3 ? w[3] : ""), "drive-out" => DriveOut(), "car" => CarCase(w[1]), "rhd" => RightHandDrive(), "bench" => Bench(w[1], w[2], float.Parse(w[3], CultureInfo.InvariantCulture)), "sky-pause" => SkyPause(), _ => null
             };
             if (w[0] == "mark") Mark(string.Join(" ", w.Skip(1))); else if (w[0] == "found") Check("KS-FOUND", step, _s.Found.ToString() == w[1], $"found {_s.Found}; the player is told: \"{_s.Message}\"; {_kb.UsedDoors().Count} doors");
             else if (e != null) while (e.MoveNext()) yield return e.Current; else Check("KS-STEP", "a known step", false, step);
@@ -592,6 +592,48 @@ public sealed class KesarSaveStage : MonoBehaviour
             $"\"animMs\":{J(samples > 0 ? (float)(animSum / samples) : float.NaN)},\"navMs\":{J(samples > 0 ? (float)(navSum / samples) : float.NaN)},\"visiblePeople\":{J(visible.Count > 0 ? (float)visible.Average() : float.NaN)}," +
             $"\"hitches50ms\":{hitches},\"tileLoads\":{(WorldStreamer.Instance ? WorldStreamer.Instance.LoadsCompleted - loads0 : 0)},\"gpuTimingAvailable\":{(gpu.Count > 0 ? "true" : "false")}" + "}";
         File.AppendAllText(Path.Combine(_dir, "bench.jsonl"), line + "\n"); Say("INFO KS-BENCH " + line);
+    }
+
+    /// <summary>
+    /// M1's one controllable car (Ishaan's brief: right-hand drive, left-hand traffic): the driver sits on the right and looks out from
+    /// there, the model is the mirrored one, its wheel and dials turn the right way, the engine sounds, it steers both ways and brakes to
+    /// a stop under the player's own keys (the Autopilot stands in for them, the same path as the keyboard), and the way out is on the
+    /// right, onto clear ground. Every part a plain measurement; nothing here judges the look (that is his PT-1a drive).
+    /// </summary>
+    IEnumerator RightHandDrive()
+    {
+        var car = FindAnyObjectByType<DrivableCar>(); var look = car ? car.GetComponent<CarLook>() : null;
+        if (!car || !look) { Check("KS-RHD", "a Kesar car", false, "no car"); yield break; }
+        var pts = Route("station-e"); Vector3 T(Vector2 p) => new Vector3(p.x, 0, p.y);
+        var e = _s.Place(T(pts[0] + new Vector2(0, -3f)) + Vector3.up * 200f, 90f, false); while (e.MoveNext()) yield return e.Current; yield return Wait(1f);
+        var startLocal = WorldStreamer.ToLocal(T(pts[0])); float gy = GroundBelow(startLocal + Vector3.up * 400f, car.Body, 800f);
+        car.Body.isKinematic = true; car.transform.SetPositionAndRotation(new Vector3(startLocal.x, gy + 0.5f, startLocal.z), Quaternion.Euler(0, 90f, 0)); Physics.SyncTransforms();
+        Check("KS-RHD-MODEL", "the right-hand-drive model: mirrored, the eye on the right", look.mirrored && look.model.localScale.x < 0f && look.seatEye.x > 0f && car.exitOffset.x > 0f,
+            $"mirrored {look.mirrored}, model scale x {look.model.localScale.x:0.00}, seat eye x {look.seatEye.x:0.00} (+ = right), way out x {car.exitOffset.x:0.00}");
+        car.Enter(); float t0 = Time.realtimeSinceStartup; while (!car.Seated && Time.realtimeSinceStartup - t0 < 6f) yield return null;
+        yield return Wait(1f);
+        var cam = Camera.main ? Camera.main.transform : null; float camX = cam ? car.transform.InverseTransformPoint(cam.position).x : float.NaN;
+        var audio = car.GetComponentsInChildren<AudioSource>(); int sounding = audio.Count(a => a.isPlaying && a.loop);
+        Check("KS-RHD-SEAT", "seated on the right, the driving camera there, the engine running", car.Seated && camX > 0.15f && sounding > 0,
+            $"seated {car.Seated}, camera {camX:0.00} m right of the centre line, engine loops playing {sounding}, rpm {car.Rpm:0}");
+        // the player's keys: throttle, left, right, brake (the Autopilot is read exactly where the keyboard is)
+        float yawA = car.transform.eulerAngles.y, wheelL = 0f, wheelR = 0f, top = 0f; float phase0 = Time.time; float stopIn = float.NaN;
+        DrivableCar.Autopilot = () =>
+        {
+            float t = Time.time - phase0;
+            if (t < 4f) return new Vector2(0f, 1f);
+            if (t < 6f) { wheelL = Mathf.Min(wheelL, car.Steer); return new Vector2(-1f, 0.5f); }
+            if (t < 8f) { wheelR = Mathf.Max(wheelR, car.Steer); return new Vector2(1f, 0.5f); }
+            return new Vector2(0f, car.ForwardSpeed > 0.3f ? -1f : 0f);
+        };
+        float braking = -1f;
+        while (Time.time - phase0 < 14f) { top = Mathf.Max(top, car.ForwardSpeed); if (Time.time - phase0 > 8f && braking < 0f) braking = Time.time; if (braking > 0f && float.IsNaN(stopIn) && Mathf.Abs(car.ForwardSpeed) < 0.3f) stopIn = Time.time - braking; yield return null; }
+        DrivableCar.Autopilot = null;
+        Check("KS-RHD-DRIVE", "it goes, steers left and right, and brakes to a stop", top > 6f && wheelL < -5f && wheelR > 5f && !float.IsNaN(stopIn),
+            $"top {top:0.0} m/s in 4 s, wheels left {wheelL:0} deg / right {wheelR:0} deg, stopped {(float.IsNaN(stopIn) ? "never" : stopIn.ToString("0.0") + " s")} after the brake");
+        car.Leave(); t0 = Time.realtimeSinceStartup; while (DrivableCar.Driving != null && Time.realtimeSinceStartup - t0 < 8f) yield return null; yield return Wait(1f);
+        var side = car.transform.InverseTransformPoint(_m.transform.position).x; bool grounded = _m.GetComponent<CharacterController>() is var cc && cc && cc.isGrounded;
+        Check("KS-RHD-OUT", "out on the right side (the driver's door), standing", DrivableCar.Driving == null && side > 0.8f && grounded, $"driving {DrivableCar.Driving != null}, {side:0.0} m right of the car's centre line, grounded {grounded}");
     }
 
     readonly RaycastHit[] _ahead = new RaycastHit[16];

@@ -540,6 +540,14 @@ public class DrivableCar : MonoBehaviour
     public static bool ExternalInteract;
     /// <summary>Tests only (the streaming proof): when set, the pedals and steering come from here instead of the keys.</summary>
     public static System.Func<Vector2> Autopilot;
+    /// <summary>A driver of the world's own on this car while nobody sits in it (M1, Ishaan 2026-12-23, Option A): steer and pedals as
+    /// <see cref="ReadMove"/> gives them, through the same physics as the player's car. Null: the car stands parked. See KesarCarBrain.</summary>
+    [System.NonSerialized] public System.Func<Vector2> aiDriver;
+    /// <summary>Every car in the scene that is enabled, driven or parked (read by KesarVehicles).</summary>
+    public static System.Collections.Generic.IReadOnlyList<DrivableCar> All => _all;
+    /// <summary>Its speed along its own nose, m/s (negative backing up).</summary>
+    public float ForwardSpeed => _rb != null ? Vector3.Dot(_rb.linearVelocity, transform.forward) : 0f;
+    public Rigidbody Body => _rb;
     /// <summary>Get in, as the interact key does next to the car.</summary>
     public void Enter() { if (Driving == null && PlayerMotor.InputEnabled) GetIn(); }
     /// <summary>Ask to get out (the car brakes first), as the interact key does in the seat.</summary>
@@ -765,7 +773,9 @@ public class DrivableCar : MonoBehaviour
 
     void FixedUpdate()
     {
-        if (Driving != this)
+        bool ai = Driving != this && aiDriver != null;
+        if (ai && _rb.isKinematic) _rb.isKinematic = false;
+        if (Driving != this && !ai)
         {
             // Left while it was being put back on its wheels, it hung half-turned in the air until someone got in again: nothing ran
             // here for a car with nobody in it. It is finished off, and a car left on its side is righted as a driven one is.
@@ -775,8 +785,10 @@ public class DrivableCar : MonoBehaviour
             return;
         }
         float dt = Time.fixedDeltaTime;
-        Vector2 move = _phase == Phase.Seated && !_wantOut ? _move : Vector2.zero;      // read in Update, where the player's own movement reads it
-        bool handbrake = (_phase == Phase.Seated && (GameInput.Held(GameAction.Jump) || MobileInput.Handbrake)) || _phase != Phase.Seated;
+        if (ai) _move = aiDriver();       // a driver of the world's own (KesarCarBrain): the same pedals and wheel, no player and no camera
+        bool atWheel = ai || _phase == Phase.Seated;
+        Vector2 move = atWheel && !_wantOut ? _move : Vector2.zero;      // read in Update, where the player's own movement reads it
+        bool handbrake = !ai && ((_phase == Phase.Seated && (GameInput.Held(GameAction.Jump) || MobileInput.Handbrake)) || _phase != Phase.Seated);
         _speed = Vector3.Dot(_rb.linearVelocity, transform.forward);
         float planar = Mathf.Abs(_speed);
         StayOnWheels(dt);
@@ -786,7 +798,7 @@ public class DrivableCar : MonoBehaviour
         // A drift: the handbrake at speed. It starts quickly and lets go slowly, so a slide runs out rather than snapping straight.
         float pace = Vector3.ProjectOnPlane(_rb.linearVelocity, transform.up).magnitude;
         // It starts on the speed along the car, and goes on as long as the car is moving at all: sideways is most of a drift.
-        bool wantDrift = handbrake && _phase == Phase.Seated && (_drift > 0.2f ? pace > 3f : _speed > driftFrom);
+        bool wantDrift = handbrake && atWheel && (_drift > 0.2f ? pace > 3f : _speed > driftFrom);
         if (wantDrift && _drift <= 0.001f) _driftSpeed = pace;
         _drift = Mathf.MoveTowards(_drift, wantDrift ? 1f : 0f, dt / (wantDrift ? 0.12f : 0.65f));
         SetGrip(Mathf.Lerp(1.9f, driftRearGrip, _drift), Mathf.Lerp(1.7f, driftFrontGrip, _drift));
@@ -875,7 +887,7 @@ public class DrivableCar : MonoBehaviour
 
         // Held still: wheel friction alone lets a stopped car creep.
         bool holdStill = (idleBrake >= 1f || (_gunWanted && _cruise < 0.2f)) && planar < 0.35f;
-        if (holdStill && _phase == Phase.Seated) { _rb.linearVelocity = Vector3.zero; _rb.angularVelocity = Vector3.zero; }
+        if (holdStill && atWheel) { _rb.linearVelocity = Vector3.zero; _rb.angularVelocity = Vector3.zero; }
 
         AntiRoll(frontLeft, frontRight);
         AntiRoll(rearLeft, rearRight);

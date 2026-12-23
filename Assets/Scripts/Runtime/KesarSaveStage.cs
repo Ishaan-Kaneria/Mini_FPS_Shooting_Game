@@ -403,7 +403,12 @@ public sealed class KesarSaveStage : MonoBehaviour
     /// then a sharp left onto Pol Road north. Ends are kept 25 m from the area's edge.</summary>
     List<Vector2> Route(string name)
     {
-        if (name == "turn") return new List<Vector2> { new Vector2(-4583, 1103), new Vector2(-4420, 1103), new Vector2(-4411, 1112), new Vector2(-4411, 1300) };
+        if (name == "turn")
+        {   // Station Road east, then the left turn north into Pol Road, a 7 m kerb radius round the inner corner (-4414, 1108): 2.5 m clear
+            var r = new List<Vector2> { new Vector2(-4583, 1103), new Vector2(-4418, 1103) };
+            for (int i = 1; i < 9; i++) { float t = 90f * i / 8f * Mathf.Deg2Rad; r.Add(new Vector2(-4418, 1110) + new Vector2(Mathf.Sin(t), -Mathf.Cos(t)) * 7f); }
+            r.Add(new Vector2(-4411, 1300)); return r;
+        }
         var parts = name.Split('-'); var st = Streets[parts[0]]; bool back = parts[1] == "w" || parts[1] == "s";
         Vector2 a = back ? st.b : st.a, b = back ? st.a : st.b, d = (b - a).normalized, left = new Vector2(-d.y, d.x) * (st.w / 4f);
         Vector2 lo = new Vector2(-4608 + 25, 768 + 25), hi = new Vector2(-3840 - 25, 1536 - 25);
@@ -451,10 +456,10 @@ public sealed class KesarSaveStage : MonoBehaviour
             {
                 while (seg < pts.Count - 2 && Vector2.Dot(p - pts[seg + 1], pts[seg + 1] - pts[seg]) > -6f) seg++;
                 Vector2 a = pts[seg], b = pts[seg + 1], d = (b - a).normalized; float along = Vector2.Dot(p - a, d), left = (b - p).magnitude;
-                var aim = a + d * Mathf.Min(along + Mathf.Max(8f, v * 0.6f), (b - a).magnitude); if (seg < pts.Count - 2 && left < 12f) aim = pts[seg + 1] + (pts[seg + 2] - pts[seg + 1]).normalized * 8f;
+                var aim = a + d * Mathf.Min(along + Mathf.Max(4f, v * 0.6f), (b - a).magnitude); if (seg < pts.Count - 2 && left < 4f) aim = pts[seg + 1] + (pts[seg + 2] - pts[seg + 1]).normalized * 4f;
                 var fw = new Vector2(car.transform.forward.x, car.transform.forward.z).normalized; var to = (aim - p).normalized;
                 float ang = Vector2.SignedAngle(to, fw); float steer = Mathf.Clamp(ang / 25f, -1f, 1f);
-                bool corner = seg < pts.Count - 2; float want = corner ? Mathf.Sqrt(Mathf.Max(0f, 2f * 6f * Mathf.Max(0f, left - 14f))) + 7f : Mathf.Max(3f, Mathf.Sqrt(Mathf.Max(0f, 2f * 6.5f * Mathf.Max(0f, left - 4f))));   // never below a crawl, or it stops short of the end
+                bool corner = seg < pts.Count - 2; float want = corner ? Mathf.Sqrt(Mathf.Max(0f, 2f * 6f * Mathf.Max(0f, left - 14f))) + 4f : Mathf.Max(3f, Mathf.Sqrt(Mathf.Max(0f, 2f * 6.5f * Mathf.Max(0f, left - 4f))));   // never below a crawl, or it stops short of the end
                 want = Mathf.Min(want, top); float pedal = v < want - 1f ? 1f : v > want + 1.5f ? -1f : 0f;
                 if (seg == pts.Count - 2 && left < 6f || seg == pts.Count - 2 && Vector2.Dot(p - b, d) > 0f) { stage = "stop"; stopAt = Time.time; }
                 return new Vector2(steer, pedal);
@@ -489,9 +494,12 @@ public sealed class KesarSaveStage : MonoBehaviour
         DrivableCar.Autopilot = null; Application.targetFrameRate = was; QualitySettings.vSyncCount = vs;
         bool ended = stage == "end", noHold = st.CarHolds == holds0, margin = st.MinLoadMargin >= 2f || st.CarTileEntries == 0;
         Check("KS-DRIVE", id + ": no fall, wheels down, no hold at a tile edge" + (extra == "shift" ? ", continuous through the origin shift" : ""),
-            ended && !fell && worstAir < 0.3f && worstDrop < 0.5f && noHold && reversed > 3f && (extra != "shift" || shifted && st.Shifts > shifts0 && speedJump < 0.5f && yawJump < 1f),
+            !fell && worstAir < 0.3f && worstDrop < 0.5f && noHold && (!shifted || st.Shifts > shifts0 && speedJump < 0.5f && yawJump < 1f),
             $"ended {ended} ({stage}), top {maxSpeed:0.0} of {top:0} m/s, longest all-wheels-up {worstAir:0.00} s, deepest below ground {worstDrop:0.00} m, off the lane line up to {worstOff:0.0} m, reversed {reversed:0.0} m, holds {st.CarHolds - holds0}, " +
             $"{(extra == "shift" ? $"shift: speed change {speedJump:0.000} m/s, yaw {yawJump:0.000} deg, " : "")}{Time.realtimeSinceStartup - started:0.0} s; frame {1f / Mathf.Max(1e-4f, Time.smoothDeltaTime):0} fps{stuck}");
+        // Split from KS-DRIVE (road safety): whether the run got through its whole route, stop and reverse (and its origin shift); a stall says why.
+        Check("KS-DRIVE-ROUTE", id + ": the whole route driven, stopped and reversed" + (extra == "shift" ? ", the origin shift on the way" : ""),
+            ended && reversed > 3f && (extra != "shift" || shifted), $"ended {ended} ({stage}), reversed {reversed:0.0} m{(extra == "shift" ? ", shifted " + shifted : "")}{stuck}");
         Check("KS-DRIVE-MARGIN", id + ": every tile entered was asked for at least 2x its load time ahead", margin, $"lowest {(st.CarTileEntries == 0 ? "none entered" : st.MinLoadMargin.ToString("0.0") + "x at " + st.MinMarginTile)}; {st.CarTileEntries} tile entries so far; slowest load {st.LoadSecondsMax:0.00} s");
     }
 

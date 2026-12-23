@@ -681,6 +681,8 @@ namespace FPSKit.EditorTools
         public static void MeasureKesarPeopleCounts() => FPSKitKesarPeopleCost.MeasureCounts();
         /// <summary>Lane B: the sky, sun, haze and weather numbers, headless (prints [KesarSky] ALL PASS).</summary>
         public static void VerifyKesarSky() => FPSKitKesar.VerifySky();
+        /// <summary>Workstream C3 (NPC-011 proposed): people and cars, KV-00..12 (writes Build/Kesar/kesar-cars.txt).</summary>
+        public static void VerifyKesarCars() => FPSKitKesarWalkersCars.Verify();
         /// <summary>FP1.4b: solid people. Every contact case at 15, 30 and 60 frames a second. Report Build/Kesar/kesar-contact.txt.</summary>
         public static void VerifyKesarContact() => FPSKitKesarContactTest.Verify();
         /// <summary>FP1.5: the files of Kesar's save, stopped at every step and damaged in every way. Report Build/Kesar/kesar-save.txt.</summary>

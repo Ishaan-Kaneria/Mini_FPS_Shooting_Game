@@ -31,6 +31,7 @@ public sealed class KesarPlayer : MonoBehaviour, KesarInteract.ISource
 
     void Awake()
     {
+        DrivableCar.ExternalInteract = true;   // one resolver owns E in Kesar
         _motor = GetComponent<PlayerMotor>(); _baseLook = _motor.sensitivity;
         // its own copy of the keys: the arrows look (W A S D walk), so the keyboard alone can do both
         var c = Instantiate(_motor.controls ? _motor.controls : ControlSettings.CreateDefault());
@@ -49,7 +50,7 @@ public sealed class KesarPlayer : MonoBehaviour, KesarInteract.ISource
         BuildScreen(); Toast("W A S D walk    Shift run    E use    Esc pause    F1 help", 8f);
     }
 
-    void OnDestroy() { Time.timeScale = 1f; PlayerMotor.InputEnabled = true; }
+    void OnDestroy() { Time.timeScale = 1f; PlayerMotor.InputEnabled = true; DrivableCar.ExternalInteract = false; }
 
     void Update()
     {
@@ -79,6 +80,15 @@ public sealed class KesarPlayer : MonoBehaviour, KesarInteract.ISource
     /// <summary>The door, gate, shutter or cupboard in aim, as a candidate: a locked one says so and cannot be used.</summary>
     public void Gather(KesarInteract who, List<KesarInteract.Candidate> into)
     {
+        // the car beside you, or the one you sit in (M1): E gets in, E gets out; the car itself leaves E to this resolver
+        var car = DrivableCar.Driving ?? DrivableCar.Offered;
+        if (car)
+        {
+            bool inIt = DrivableCar.Driving == car;
+            if (!inIt || car.Seated) into.Add(new KesarInteract.Candidate { kind = KesarInteract.Kind.Car, target = "car/" + car.name, prompt = inIt ? "Get out" : "Drive", distance = Vector3.Distance(eye.transform.position, car.transform.position),
+                visible = true, inReach = true, priority = inIt ? KesarInteract.JobPriority + 10 : KesarInteract.CarPriority, act = () => { if (inIt) car.Leave(); else car.Enter(); } });
+            if (inIt) return;   // in the seat nothing else is in reach
+        }
         var door = Aimed(); if (!door) return; var b = door.GetComponentInParent<KesarBuilding>();
         into.Add(new KesarInteract.Candidate { kind = KesarInteract.Kind.Door, target = (b ? b.id : "") + "/" + door.name, prompt = door.Prompt, distance = Vector3.Distance(eye.transform.position, door.transform.position),
             visible = true, inReach = true, priority = KesarInteract.DoorPriority, reason = door.locked ? "locked" : "", showWhenUnavailable = true, act = () => Use(door) });

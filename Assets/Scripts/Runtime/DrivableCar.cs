@@ -276,6 +276,7 @@ public class DrivableCar : MonoBehaviour
     {
         Driving = null;
         Offered = null;
+        Autopilot = null; ExternalInteract = false;
         Changed = null;
         Hands = default;
         _all.Clear();
@@ -534,8 +535,21 @@ public class DrivableCar : MonoBehaviour
         if (_figure != null) _figure.gameObject.SetActive(shown);
     }
 
+    /// <summary>Kesar (M1): its one interaction resolver owns E, so the car does not read the key itself; the resolver calls
+    /// <see cref="Enter"/> and <see cref="Leave"/>.</summary>
+    public static bool ExternalInteract;
+    /// <summary>Tests only (the streaming proof): when set, the pedals and steering come from here instead of the keys.</summary>
+    public static System.Func<Vector2> Autopilot;
+    /// <summary>Get in, as the interact key does next to the car.</summary>
+    public void Enter() { if (Driving == null && PlayerMotor.InputEnabled) GetIn(); }
+    /// <summary>Ask to get out (the car brakes first), as the interact key does in the seat.</summary>
+    public void Leave() { if (Driving == this && _phase == Phase.Seated) AskOut(); }
+    /// <summary>Sitting in the seat (not getting in or out).</summary>
+    public bool Seated => Driving == this && _phase == Phase.Seated;
+
     bool InteractPressed()
     {
+        if (ExternalInteract) return false;
         // Not behind a menu, and one press does one thing: with a gun to pick up in reach (disarmed), the press is the pickup's.
         if (Time.timeScale == 0f || OverlayPanel.AnyOpenThisFrame) return false;
         if (MobileInput.PickUpReady && Driving == null) return false;
@@ -1046,6 +1060,7 @@ public class DrivableCar : MonoBehaviour
     /// </summary>
     Vector2 ReadMove()
     {
+        if (Autopilot != null) return Autopilot();
         if (_motor != null) return _motor.ReadMoveInput();
         return MobileInput.Active ? MobileInput.Move : GameInput.PadMove;
     }

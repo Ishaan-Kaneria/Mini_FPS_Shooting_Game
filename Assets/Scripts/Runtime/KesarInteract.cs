@@ -17,13 +17,13 @@ using UnityEngine;
 public sealed class KesarInteract : MonoBehaviour
 {
     /// <summary>What a candidate does.</summary>
-    public enum Kind { Door, Collect, Deliver, Buy, Finish, Hint }
+    public enum Kind { Door, Collect, Deliver, Buy, Finish, Hint, Car }
 
     /// <summary>The verbs. Only Use is bound now; Grab and Throw are names kept for the carrying work.</summary>
     public enum Verb { Use, Grab, Throw }
 
     /// <summary>Priorities: a job point that holds outranks a door; a hint (wrong house, nothing collected yet) only when nothing else is there.</summary>
-    public const int JobPriority = 30, DoorPriority = 20, HintPriority = 5;
+    public const int JobPriority = 30, CarPriority = 25, DoorPriority = 20, HintPriority = 5;
 
     public struct Candidate
     {

@@ -98,6 +98,7 @@ public sealed class KesarWorld : MonoBehaviour
         // tiles must be there before the haze stops hiding them: nothing may pop in
         if (s) { var h = AtmosphericVisibility.Active; float r = h && h.hazeOn ? h.EffectiveRadius : 2000f; s.loadRadius = r + 24f; s.unloadRadius = r + 56f; }
         if (s && s.Holding || KesarSave.Placing) return;
+        if (DrivableCar.Driving != null) return;   // in a car: the streamer holds the car at unloaded ground (M1); a seated player is never teleported
         var at = _player.transform.position; var t = WorldStreamer.ToTrue(at);
         _indoorGoal = Physics.Raycast(at + Vector3.up * 1.9f, Vector3.up, 9f, ~0, QueryTriggerInteraction.Ignore) ? 1f : 0f;
         bool inside = t.x > areaMin.x + 0.5f && t.x < areaMax.x - 0.5f && t.z > areaMin.y + 0.5f && t.z < areaMax.y - 0.5f;

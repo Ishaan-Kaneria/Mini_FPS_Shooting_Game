@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # FP1.5: saving in the BUILT Kesar, on the Studio, without a screen. Every start is a process of its own: a quit is a real quit, a kill is SIGKILL.
-#   kesar-save.sh all|after-rebuild|"<parts>" [player folder]     parts: places doors auto kills row damage safe home stutter rebuild-before jobs jobs-fp15 jobs-kills audio clock
+#   kesar-save.sh all|after-rebuild|"<parts>" [player folder]     parts: places doors auto kills row damage safe home stutter rebuild-before jobs jobs-fp15 jobs-kills audio clock drive
 # "after-rebuild" continues the save the last run left, with a Kesar that has been rebuilt since. Works only inside Build/Kesar/save-test of
 # the project it lies in. Results: Build/Kesar/save-test/out/results.txt, copied to Build/Kesar/kesar-save-game.txt
 set -uo pipefail
@@ -55,6 +55,17 @@ fi
 # sounds. The Studio has no sound card, so this cannot prove a speaker hears it: that is his listening check (Docs/direction/m0/AUDIO.md).
 if has audio; then fresh
   play "found None;wait 2;keys;audio here street|bazaar|indoor;audio street street|bazaar/stone;audio-door;audio upstairs indoor/wood;audio street street|bazaar/stone"
+fi
+# The car streaming proof (M1, ROADMAP_V2 section 16): every internal tile edge both ways at 60 fps, then 30 and 15 fps with a sharp turn and a
+# forced origin shift mid-run, each run ending with a stop and a reverse; then out of the car, quit, and continue at the same place.
+if has drive; then fresh
+  play "found None;wait 2;drive station-e 60;drive station-w 60;drive mill-e 60"
+  play "found Whole;drive mill-w 60;drive vav-e 60;drive vav-w 60"
+  play "found Whole;drive pol-n 60;drive pol-s 60;drive bazaar-n 60"
+  play "found Whole;drive bazaar-s 60;drive ghat-n 60;drive ghat-s 60"
+  play "found Whole;drive station-e 30;drive turn 30;drive station-w 30 shift"
+  play "found Whole;drive pol-s 15;drive turn 15;drive mill-e 15 shift;drive-out;mark after driving"
+  play "check KS-after-driving"
 fi
 # The world clock (TIME-001 rate from the rule, TIME-003 runs through the pause, TIME-004 stands still while closed and resumes exactly).
 if has clock; then fresh

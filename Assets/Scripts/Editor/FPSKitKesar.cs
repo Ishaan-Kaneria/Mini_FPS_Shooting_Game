@@ -41,6 +41,8 @@ namespace FPSKit.EditorTools
         public static string MaterialFolder => Folder + "/Materials";
         public const string ChangesFile = "WorldPlan/kesar_changes.json";
         const float AreaM = 768f, RingM = 320f;
+        /// <summary>Where the M1 car is parked: Station Road (RD-000042, z 1098, 20 m wide), 5 m north of its centre line = the eastbound left lane.</summary>
+        const float KesarCarX = -4560f, KesarCarZ = 1103f;
         const double ShiftStep = 16;
         static string Root => WorldGenMap.ProjectRoot;
         internal static string ReportDir => Path.Combine(Root, "Build", Name);

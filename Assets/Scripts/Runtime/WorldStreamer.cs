@@ -98,6 +98,25 @@ public class WorldStreamer : MonoBehaviour
     /// <summary>Tiles that have arrived since the district loaded.</summary>
     public int LoadsCompleted { get; private set; }
 
+    // ---- vehicles (M1 streaming proof, ROADMAP_V2 section 16)
+    [Tooltip("A car is held this many seconds before it would reach ground that is not loaded (its speed times this, at least 2 m).")]
+    public float carHoldAheadSeconds = 0.6f;
+    /// <summary>The longest tile load seen (seconds): what the look-ahead in a car is scaled from.</summary>
+    public float LoadSecondsMax { get; private set; }
+    /// <summary>Times a car had to be held at a tile edge because its ground was not ready: a rescue. The proof passes only with 0.</summary>
+    public int CarHolds { get; private set; }
+    /// <summary>True while a car is held at a tile edge.</summary>
+    public bool HoldingCar { get; private set; }
+    /// <summary>Per tile entered in a car: seconds from asking for it to entering it, over the seconds its load took (2 or more is the pass).</summary>
+    public float MinLoadMargin { get; private set; } = float.MaxValue;
+    public string MinMarginTile { get; private set; } = "";
+    public int CarTileEntries { get; private set; }
+    readonly Dictionary<string, float> _askedAt = new Dictionary<string, float>(), _tookSeconds = new Dictionary<string, float>();
+    string _carTile; Rigidbody _heldBody;
+
+    /// <summary>In a car the look-ahead covers the slowest load seen three times over, and a second: a 2x margin with one tile queued.</summary>
+    float LookAhead => DrivableCar.Driving != null ? Mathf.Max(lookAheadSeconds, 3f * LoadSecondsMax + 1f) : lookAheadSeconds;
+
     /// <summary>
     /// More places, true coordinates, whose tiles load and stay as the player's own do (M1.5: a co-op host keeps the
     /// world real round every remote player, <see cref="CoopSession"/>). Empty in single player, so nothing changes there.
@@ -108,7 +127,7 @@ public class WorldStreamer : MonoBehaviour
     /// <summary>Ground distance from the nearest place whose tiles are wanted: the player, or any extra anchor.</summary>
     float WantedDistance(Tile t, Vector3 playerTrue)
     {
-        float d = Mathf.Min(t.DistanceTo(playerTrue), t.DistanceTo(playerTrue + _going * lookAheadSeconds));
+        float d = Mathf.Min(t.DistanceTo(playerTrue), t.DistanceTo(playerTrue + _going * LookAhead));
         foreach (var a in ExtraAnchors) d = Mathf.Min(d, t.DistanceTo(a));
         return d;
     }
@@ -233,6 +252,7 @@ public class WorldStreamer : MonoBehaviour
     void UpdateHold(Vector3 truePos)
     {
         bool inCar = DrivableCar.Driving != null;
+        if (inCar) CarStreaming(truePos); else if (HoldingCar) ReleaseCar();
         var under = TileAt(truePos);
         bool need = !inCar && under != null && !_loaded.ContainsKey(under.scene);
 
@@ -250,6 +270,49 @@ public class WorldStreamer : MonoBehaviour
 
         if (Holding && _motor != null) _motor.Teleport(_holdAt, _player.eulerAngles.y);
     }
+
+    /// <summary>Distance along the car's way to a tile's square (within the look-ahead), or infinity if the way does not cross it.</summary>
+    float AlongPath(Tile t, Vector3 truePos)
+    {
+        var v = new Vector2(_going.x, _going.z); float speed = v.magnitude; if (speed < 1f) return float.PositiveInfinity;
+        var dir = v / speed; float reach = speed * LookAhead, near = 0f, far = reach;
+        var o = new Vector2(truePos.x, truePos.z);
+        for (int k = 0; k < 2; k++)
+        {
+            float lo = k == 0 ? t.min.x : t.min.y, hi = lo + t.size, oo = o[k], dd = dir[k];
+            if (Mathf.Abs(dd) < 1e-5f) { if (oo < lo || oo > hi) return float.PositiveInfinity; continue; }
+            float a = (lo - oo) / dd, b = (hi - oo) / dd; if (a > b) (a, b) = (b, a);
+            near = Mathf.Max(near, a); far = Mathf.Min(far, b); if (near > far) return float.PositiveInfinity;
+        }
+        return near;
+    }
+
+    /// <summary>A car never drives onto ground that is not loaded: it is held at the edge (a rescue, counted), and let go when the ground is
+    /// there. Each tile entered records how early it was asked for against how long it took (the loading margin).</summary>
+    void CarStreaming(Vector3 truePos)
+    {
+        var car = DrivableCar.Driving; var rb = car.GetComponent<Rigidbody>(); if (rb == null) return;
+        var v = rb.linearVelocity; v.y = 0f; var probe = truePos + v * carHoldAheadSeconds + (v.sqrMagnitude > 0.01f ? v.normalized * 2f : Vector3.zero);
+        var ahead = TileAt(probe); bool missing = ahead != null && !_loaded.ContainsKey(ahead.scene);
+        if (missing && !HoldingCar && !rb.isKinematic)
+        {
+            HoldingCar = true; CarHolds++; _heldBody = rb; rb.linearVelocity = Vector3.zero; rb.angularVelocity = Vector3.zero; rb.isKinematic = true;
+            Debug.LogWarning($"[WorldStreamer] car held at the edge of {ahead.scene}: its ground is not loaded yet (rescue {CarHolds})", this);
+        }
+        else if (!missing && HoldingCar) ReleaseCar();
+        var under = TileAt(truePos);
+        if (under != null && under.scene != _carTile)
+        {
+            if (_carTile != null && _askedAt.TryGetValue(under.scene, out float asked))
+            {
+                float took = _tookSeconds.TryGetValue(under.scene, out var tk) ? Mathf.Max(0.05f, tk) : 0.05f, margin = (Time.realtimeSinceStartup - asked) / took;
+                CarTileEntries++; if (margin < MinLoadMargin) { MinLoadMargin = margin; MinMarginTile = under.scene; }
+            }
+            _carTile = under.scene;
+        }
+    }
+
+    void ReleaseCar() { HoldingCar = false; if (_heldBody != null) _heldBody.isKinematic = false; _heldBody = null; }
 
     /// <summary>A teleport (respawn, continue): hold here until the ground under it is loaded.</summary>
     public void HoldHere()
@@ -272,7 +335,10 @@ public class WorldStreamer : MonoBehaviour
         {
             if (t == null || string.IsNullOrEmpty(t.scene) || _loaded.ContainsKey(t.scene) || _busy.Contains(t.scene)) continue;
             float d = WantedDistance(t, truePos);
-            if (d <= loadRadius && d < bestDistance) { best = t; bestDistance = d; }
+            if (d > loadRadius) continue;
+            // in a car, a tile on the road ahead comes before a nearer one to the side: ranked by how soon the car reaches it
+            float rank = DrivableCar.Driving != null ? Mathf.Min(t.DistanceTo(truePos), AlongPath(t, truePos)) : d;
+            if (rank < bestDistance) { best = t; bestDistance = rank; }
         }
         if (best != null)
         {
@@ -281,7 +347,7 @@ public class WorldStreamer : MonoBehaviour
             if (!listed && !string.IsNullOrEmpty(best.path))
             {
                 _op = UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(best.path, new LoadSceneParameters(LoadSceneMode.Additive));
-                _opStartedAt = Time.realtimeSinceStartup; _opScene = best.scene; _opLoading = true; _busy.Add(best.scene);
+                _opStartedAt = Time.realtimeSinceStartup; _askedAt[best.scene] = _opStartedAt; _opScene = best.scene; _opLoading = true; _busy.Add(best.scene);
                 return;
             }
 #endif
@@ -292,7 +358,7 @@ public class WorldStreamer : MonoBehaviour
                 return;
             }
             _op = SceneManager.LoadSceneAsync(best.scene, LoadSceneMode.Additive);
-            _opStartedAt = Time.realtimeSinceStartup;
+            _opStartedAt = Time.realtimeSinceStartup; _askedAt[best.scene] = _opStartedAt;
             _opScene = best.scene;
             _opLoading = true;
             _busy.Add(best.scene);
@@ -340,7 +406,7 @@ public class WorldStreamer : MonoBehaviour
         Reseat(scene);
 
         _loaded[scene.name] = scene;
-        LastLoadSeconds = Time.realtimeSinceStartup - _opStartedAt;
+        LastLoadSeconds = Time.realtimeSinceStartup - _opStartedAt; LoadSecondsMax = Mathf.Max(LoadSecondsMax, LastLoadSeconds); _tookSeconds[scene.name] = LastLoadSeconds;
         LoadsCompleted++;
         Physics.SyncTransforms();
         ConnectTerrains();

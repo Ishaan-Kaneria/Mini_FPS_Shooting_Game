@@ -25,6 +25,18 @@ public class CarLook : MonoBehaviour
     public Vector3 exhaust;
     public Renderer glowBrake, glowReverse, glowHead;
     public Transform model;
+    [Tooltip("Right-hand drive made by mirroring a left-hand-drive model (Kesar, left-hand traffic): turning parts turn the other way in the mirror, so their angles are flipped back.")]
+    public bool mirrored;
+
+    /// <summary>Kesar's right-hand drive (M1): the model mirrored across the car's centre line, the driver's eye and the way out on the right.
+    /// The physics body and wheels are symmetric, so they need nothing. Used only where a builder asks for it; the desert's cars stay as they are.</summary>
+    public static void MakeRightHandDrive(GameObject car)
+    {
+        var look = car.GetComponent<CarLook>(); if (look == null || look.model == null || look.mirrored) return;
+        var sc = look.model.localScale; look.model.localScale = new Vector3(-sc.x, sc.y, sc.z); look.model.localPosition = Vector3.Scale(look.model.localPosition, new Vector3(-1f, 1f, 1f));
+        look.seatEye = new Vector3(-look.seatEye.x, look.seatEye.y, look.seatEye.z); look.mirrored = true;
+        var drive = car.GetComponent<DrivableCar>(); if (drive != null) drive.exitOffset = new Vector3(-drive.exitOffset.x, drive.exitOffset.y, drive.exitOffset.z);
+    }
     [Tooltip("This car keeps its own paint (a taxi is a taxi).")]
     public bool fixedPaint;
     public float wheelRadius = 0.33f;
@@ -75,11 +87,12 @@ public class CarLook : MonoBehaviour
         if (steerWheel != null && wheelTurn != _lastSteer)
         {
             _lastSteer = wheelTurn;
-            steerWheel.localRotation = Quaternion.AngleAxis(wheelTurn, steerAxis) * _steerRest;
+            steerWheel.localRotation = Quaternion.AngleAxis(mirrored ? -wheelTurn : wheelTurn, steerAxis) * _steerRest;
         }
         // Round the dial's own face: from lower left (zero) clockwise, as printed.
-        if (needleSpeed != null) needleSpeed.localRotation = Quaternion.AngleAxis(-135f + Mathf.Clamp(kmh / 160f, 0f, 1f) * 270f, steerAxisOfDials) * _needleSpeedRest;
-        if (needleRpm != null) needleRpm.localRotation = Quaternion.AngleAxis(-135f + Mathf.Clamp(rpm / 8000f, 0f, 1f) * 270f, steerAxisOfDials) * _needleRpmRest;
+        float dial = mirrored ? -1f : 1f;
+        if (needleSpeed != null) needleSpeed.localRotation = Quaternion.AngleAxis(dial * (-135f + Mathf.Clamp(kmh / 160f, 0f, 1f) * 270f), steerAxisOfDials) * _needleSpeedRest;
+        if (needleRpm != null) needleRpm.localRotation = Quaternion.AngleAxis(dial * (-135f + Mathf.Clamp(rpm / 8000f, 0f, 1f) * 270f), steerAxisOfDials) * _needleRpmRest;
     }
 
     static readonly Vector3 steerAxisOfDials = Vector3.back;       // the dials face the driver, down the car
@@ -89,7 +102,7 @@ public class CarLook : MonoBehaviour
     {
         Rest();
         if (doors == null || which >= doors.Length || doors[which] == null) return;
-        doors[which].localRotation = Quaternion.Euler(0f, doorOpen[which] * Mathf.SmoothStep(0f, 1f, open), 0f) * _doorRest[which];
+        doors[which].localRotation = Quaternion.Euler(0f, (mirrored ? -1f : 1f) * doorOpen[which] * Mathf.SmoothStep(0f, 1f, open), 0f) * _doorRest[which];
     }
 
     /// <summary>A car that moves itself along a route (no wheel colliders): the wheels roll and the front ones turn. All four, every frame: only while near.</summary>

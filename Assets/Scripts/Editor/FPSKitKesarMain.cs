@@ -139,6 +139,12 @@ namespace FPSKit.EditorTools
             var pm = pl.AddComponent<PlayerMotor>(); pm.walkOnly = true; pm.cameraHolder = holder; pm.footstepSource = au; pm.footstepClips = Enumerable.Range(1, 4).Select(i => AssetDatabase.LoadAssetAtPath<AudioClip>($"Assets/Audio/SFX/footstep_0{i}.wav")).Where(c => c).ToArray(); pm.landClip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/SFX/land.wav"); pm.controls = AssetDatabase.LoadAssetAtPath<ControlSettings>("Assets/FPSKit_Generated/Controls.asset");
             var kp = pl.AddComponent<KesarPlayer>(); kp.eye = cam;
 
+            // ---- one car to drive (M1, PT-1a): the town's Saloon, parked on Station Road in its left lane (left-hand traffic) facing east.
+            // It is parked (kinematic) until someone gets in, so it never falls through a tile that is not loaded yet.
+            var carAt = new Vector3(KesarCarX, (float)src.HeightAt(KesarCarX, KesarCarZ) + 0.4f, KesarCarZ);
+            var cars = new GameObject("Cars").transform; var kind = FPSKitCars.Kinds.First(k => k.name == "Saloon");
+            var drv = FPSKitCars.MakeDrivable(cars, kind, FPSKitCars.Paint("Sand"), carAt, 90f); if (!drv) Problem("the Kesar car could not be made (no Saloon model)"); else { CarLook.MakeRightHandDrive(drv); } if (drv) Say($"car: {drv.name} at {carAt.ToString("F1")}");
+
             // ---- haze, and the horizon
             var hz = new GameObject("Haze"); var atm = hz.AddComponent<AtmosphericVisibility>(); atm.presets = AtmosphericVisibility.DefaultPresets(); atm.preset = 1; atm.radiusFromTier = true; atm.hazeMaterial = Mat("Haze", "Hidden/FPSKit/RadialAtmosphere", _ => { }); atm.groundHeights = GroundHeights(src, ax, az, out var rect); atm.groundRect = rect;
             var lg = Group("Landmarks on the horizon", Vector3.zero); var kl = lg.gameObject.AddComponent<KesarLandmarks>(); var sil = new List<Renderer>(); var marks = new List<KesarLandmarks.Landmark>();

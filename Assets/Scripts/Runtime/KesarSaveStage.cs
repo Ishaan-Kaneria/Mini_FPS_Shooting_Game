@@ -53,7 +53,7 @@ public sealed class KesarSaveStage : MonoBehaviour
         {
             var w = step.Trim().Split(' '); if (w[0] == "") continue; IEnumerator e = w[0] switch
             {
-                "check" => CheckRef(w[1]), "go" => Go(w[1]), "doors" => UseDoors(int.Parse(w[1])), "shift" => Shift(), "far" => Far(), "bad" => Bad(), "stutter" => Stutter(int.Parse(w[1])), "killat" => KillAt(string.Join(" ", w.Skip(1))), "whole" => WholeCheck(), "home" => Home(), "wait" => Wait(float.Parse(w[1], CultureInfo.InvariantCulture)), "pause" => PauseThenDie(), "door-die" => DoorThenDie(), "minute-die" => MinuteThenDie(), "at-home" => AtHome(), "job-at" => JobAt(w[1]), "job-use" => JobUse(), "job-is" => JobIs(w[1] == "-" ? "" : w[1], int.Parse(w[2]), long.Parse(w[3])), "job-not" => JobNot(), "job-wall" => JobWall(), "job-door" => JobDoor(), "job-hammer" => JobHammer(int.Parse(w[1])), "job-pay-again" => JobPayAgain(), "chai-poor" => ChaiPoor(), "job-confirm" => Confirmed(long.Parse(w[1])), "no-confirm" => NoConfirm(), "job-hint" => JobHint(w[1], string.Join(" ", w.Skip(2))), "credits" => Credits(long.Parse(w[1])), "job-end" => Ending(long.Parse(w[1])), "after-end" => AfterEnd(), "fp15-save" => Fp15Save(), "job-fresh" => Fresh(), "job-ready" => Ready(), "pay-kill" => PayKill(string.Join(" ", w.Skip(1))), "money" => Money(), "once" => Once(), "audio" => AudioAt(w[1], w[2]), "audio-door" => AudioDoor(), "keys" => Keys(), "clock-rate" => ClockRate(float.Parse(w[1], CultureInfo.InvariantCulture)), "clock-keep" => ClockKeep(), "clock-resumed" => ClockResumed(), "clock-is" => ClockIs(w[1]), "drive" => Drive(w[1], int.Parse(w[2]), w.Length > 3 ? w[3] : ""), "drive-out" => DriveOut(), "car" => CarCase(w[1]), "sky-pause" => SkyPause(), _ => null
+                "check" => CheckRef(w[1]), "go" => Go(w[1]), "doors" => UseDoors(int.Parse(w[1])), "shift" => Shift(), "far" => Far(), "bad" => Bad(), "stutter" => Stutter(int.Parse(w[1])), "killat" => KillAt(string.Join(" ", w.Skip(1))), "whole" => WholeCheck(), "home" => Home(), "wait" => Wait(float.Parse(w[1], CultureInfo.InvariantCulture)), "pause" => PauseThenDie(), "door-die" => DoorThenDie(), "minute-die" => MinuteThenDie(), "at-home" => AtHome(), "job-at" => JobAt(w[1]), "job-use" => JobUse(), "job-is" => JobIs(w[1] == "-" ? "" : w[1], int.Parse(w[2]), long.Parse(w[3])), "job-not" => JobNot(), "job-wall" => JobWall(), "job-door" => JobDoor(), "job-hammer" => JobHammer(int.Parse(w[1])), "job-pay-again" => JobPayAgain(), "chai-poor" => ChaiPoor(), "job-confirm" => Confirmed(long.Parse(w[1])), "no-confirm" => NoConfirm(), "job-hint" => JobHint(w[1], string.Join(" ", w.Skip(2))), "credits" => Credits(long.Parse(w[1])), "job-end" => Ending(long.Parse(w[1])), "after-end" => AfterEnd(), "fp15-save" => Fp15Save(), "job-fresh" => Fresh(), "job-ready" => Ready(), "pay-kill" => PayKill(string.Join(" ", w.Skip(1))), "money" => Money(), "once" => Once(), "audio" => AudioAt(w[1], w[2]), "audio-door" => AudioDoor(), "keys" => Keys(), "clock-rate" => ClockRate(float.Parse(w[1], CultureInfo.InvariantCulture)), "clock-keep" => ClockKeep(), "clock-resumed" => ClockResumed(), "clock-is" => ClockIs(w[1]), "drive" => Drive(w[1], int.Parse(w[2]), w.Length > 3 ? w[3] : ""), "drive-out" => DriveOut(), "car" => CarCase(w[1]), "bench" => Bench(w[1], w[2], float.Parse(w[3], CultureInfo.InvariantCulture)), "sky-pause" => SkyPause(), _ => null
             };
             if (w[0] == "mark") Mark(string.Join(" ", w.Skip(1))); else if (w[0] == "found") Check("KS-FOUND", step, _s.Found.ToString() == w[1], $"found {_s.Found}; the player is told: \"{_s.Message}\"; {_kb.UsedDoors().Count} doors");
             else if (e != null) while (e.MoveNext()) yield return e.Current; else Check("KS-STEP", "a known step", false, step);
@@ -528,6 +528,64 @@ public sealed class KesarSaveStage : MonoBehaviour
             $"{(got ? "through" : brain.Blocked ? "BLOCKED (" + brain.Why + ")" : "not through (" + brain.Now + ", " + brain.Why + ")")}; nearest person {(float.IsInfinity(brain.NearestPerson) ? "none near" : brain.NearestPerson.ToString("0.00") + " m")}; " +
             $"safe stops {brain.Stops} ({brain.StoppedSeconds:0} s), horns {brain.Honks}{(hornAt > 0f ? $" (first {hornAt - caseT0:0} s into the case, the car waits {brain.hornAfter:0} s before one)" : "")}, passed round {brain.Passes}, backed off {brain.BackOffs}; " +
             $"people placed {placed.Count} of {people.Count}{(hornWant > 0 ? $", the person moved {moveAfterHorn:0.0} m after the horn" : "")}{(other ? $", cars nearest {carsNearest:0.0} m, oncoming {(otherBrain.Arrived ? "through" : otherBrain.Now.ToString())}" : "")}{(name == "reverse" ? $", reverse waited for the person behind {reverseWaited}" : "")}; {limits}; {Time.realtimeSinceStartup - started:0} s");
+    }
+
+    /// <summary>
+    /// The rendered people benchmark (M1/M3, Ishaan 2026-12-23), one place and one count per call, for Tools/kesar-people-bench.sh: PREPARED,
+    /// run only on a machine that draws (his laptop needs his scheduling approval). Places and facings are fixed (C2's three, plus a
+    /// drive along Station Road through a populated street), so every count sees the same view. Count "approved" = the tier's own
+    /// count (8/16/24, the fallback); a number is the experimental CountOverride (NPC-013 proposed). 10 s to spread, then measured.
+    /// Writes one JSON line to bench.jsonl: average fps, 1% low, CPU main ms, GPU ms (FrameTimingManager, where the driver has it),
+    /// memory, draws, triangles, animation and navigation ms, visible people, streaming hitches.
+    /// </summary>
+    IEnumerator Bench(string place, string count, float seconds)
+    {
+        int n = count == "approved" ? -1 : int.Parse(count, CultureInfo.InvariantCulture); KesarPeople.CountOverride = n;
+        var args = Environment.GetCommandLineArgs(); int ci = Array.IndexOf(args, "-kesarBenchCap");   // the frame cap the bench script hands in (his heat rule: capped)
+        if (ci >= 0 && ci + 1 < args.Length) { QualitySettings.vSyncCount = 0; Application.targetFrameRate = int.Parse(args[ci + 1], CultureInfo.InvariantCulture); }
+        (Vector2 at, float yaw) spot = place switch { "bazaar" => (new Vector2(-4168, 1116), 0f), "residential" => (new Vector2(-4289, 1376), 180f), "quiet" => (new Vector2(-3994, 1368), 0f), _ => (new Vector2(-4583, 1103), 90f) };
+        var e = _s.Place(new Vector3(spot.at.x, 200f, spot.at.y), spot.yaw, false); while (e.MoveNext()) yield return e.Current;
+        KesarCarBrain brain = null; DrivableCar car = null;
+        if (place == "drive")
+        {
+            car = FindAnyObjectByType<DrivableCar>(); var startLocal = WorldStreamer.ToLocal(new Vector3(-4583, 0, 1103)); float gy = GroundBelow(startLocal + Vector3.up * 400f, car.Body, 800f);
+            car.Body.isKinematic = true; car.transform.SetPositionAndRotation(new Vector3(startLocal.x, gy + 0.5f, startLocal.z), Quaternion.Euler(0, 90f, 0)); Physics.SyncTransforms();
+            car.Enter(); float t0 = Time.realtimeSinceStartup; while (!car.Seated && Time.realtimeSinceStartup - t0 < 6f) yield return null;
+            brain = new KesarCarBrain(car, new List<Vector2> { new Vector2(-4583, 1103), new Vector2(-3943, 1103) }) { keepToLimits = true };
+        }
+        yield return Wait(10f);
+        if (brain != null) DrivableCar.Autopilot = brain.Move;
+        var main = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Internal, "Main Thread", 1);
+        var draws = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "Draw Calls Count");
+        var tris = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "Triangles Count");
+        var mem = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Memory, "System Used Memory");
+        var anim = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Animation, "Animators.Update");
+        var nav = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Ai, "NavMeshManager");
+        var ft = new FrameTiming[1]; var frames = new List<float>(); var cpu = new List<float>(); var gpu = new List<float>(); var visible = new List<int>();
+        long drawSum = 0, triSum = 0, memMax = 0; double animSum = 0, navSum = 0; int samples = 0, hitches = 0, loads0 = WorldStreamer.Instance ? WorldStreamer.Instance.LoadsCompleted : 0;
+        var people = FindObjectsByType<KesarCitizen>(FindObjectsSortMode.None);
+        float started = Time.realtimeSinceStartup;
+        while (Time.realtimeSinceStartup - started < seconds)
+        {
+            yield return null;
+            float dt = Time.unscaledDeltaTime * 1000f; frames.Add(dt); if (dt > 50f) hitches++;
+            FrameTimingManager.CaptureFrameTimings(); if (FrameTimingManager.GetLatestTimings(1, ft) > 0) { cpu.Add((float)ft[0].cpuMainThreadFrameTime); if (ft[0].gpuFrameTime > 0) gpu.Add((float)ft[0].gpuFrameTime); }
+            else if (main.Valid) cpu.Add(main.LastValue * 1e-6f);
+            if (draws.Valid) drawSum += draws.LastValue; if (tris.Valid) triSum += tris.LastValue; if (mem.Valid) memMax = Math.Max(memMax, mem.LastValue);
+            if (anim.Valid) animSum += anim.LastValue * 1e-6; if (nav.Valid) navSum += nav.LastValue * 1e-6; samples++;
+            if (samples % 10 == 0) { int v = 0; foreach (var c in people) if (c && c.Shown >= 0 && c.levels != null) foreach (var l in c.levels) if (l?.renderers != null && l.renderers.Length > 0 && l.renderers[0] && l.renderers[0].isVisible) { v++; break; } visible.Add(v); }
+        }
+        if (brain != null) { DrivableCar.Autopilot = null; car.Leave(); }
+        main.Dispose(); draws.Dispose(); tris.Dispose(); mem.Dispose(); anim.Dispose(); nav.Dispose(); KesarPeople.CountOverride = -1;
+        var sorted = new List<float>(frames); sorted.Sort(); float avg = frames.Count > 0 ? frames.Average() : 0f;
+        float low1 = sorted.Count > 0 ? sorted.Skip((int)(sorted.Count * 0.99f)).Average() : 0f;
+        string J(float f) => float.IsNaN(f) ? "null" : f.ToString("0.###", CultureInfo.InvariantCulture);
+        string line = "{" + $"\"place\":\"{place}\",\"count\":\"{count}\",\"people\":{(KesarPeople.Instance ? KesarPeople.Instance.Target : -1)},\"frames\":{frames.Count},\"seconds\":{J(seconds)}," +
+            $"\"fpsAvg\":{J(avg > 0 ? 1000f / avg : 0f)},\"fps1Low\":{J(low1 > 0 ? 1000f / low1 : 0f)},\"cpuMs\":{J(cpu.Count > 0 ? cpu.Average() : float.NaN)},\"gpuMs\":{J(gpu.Count > 0 ? gpu.Average() : float.NaN)}," +
+            $"\"memMB\":{J(memMax / 1048576f)},\"draws\":{J(samples > 0 && draws.Valid ? drawSum / (float)samples : float.NaN)},\"tris\":{J(samples > 0 && tris.Valid ? triSum / (float)samples : float.NaN)}," +
+            $"\"animMs\":{J(samples > 0 ? (float)(animSum / samples) : float.NaN)},\"navMs\":{J(samples > 0 ? (float)(navSum / samples) : float.NaN)},\"visiblePeople\":{J(visible.Count > 0 ? (float)visible.Average() : float.NaN)}," +
+            $"\"hitches50ms\":{hitches},\"tileLoads\":{(WorldStreamer.Instance ? WorldStreamer.Instance.LoadsCompleted - loads0 : 0)},\"gpuTimingAvailable\":{(gpu.Count > 0 ? "true" : "false")}" + "}";
+        File.AppendAllText(Path.Combine(_dir, "bench.jsonl"), line + "\n"); Say("INFO KS-BENCH " + line);
     }
 
     readonly RaycastHit[] _ahead = new RaycastHit[16];

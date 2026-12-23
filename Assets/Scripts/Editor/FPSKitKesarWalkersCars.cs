@@ -1,0 +1,191 @@
+#if UNITY_EDITOR
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+
+namespace FPSKit.EditorTools
+{
+    /// <summary>
+    /// NPC-011 (proposed) played: pedestrians keep out of the way of cars (M3 workstream C, C3; <c>FPSKitBatch.VerifyKesarCars</c>, on the
+    /// Studio). Test cars reach the walkers through <see cref="KesarPeople.CarsOverride"/> (the same <see cref="KesarVehicles.Vehicle"/> lane
+    /// A's registry gives; nothing is driven, so the check needs no traffic). A car from behind and from ahead in a shared lane, a car coming
+    /// over a zebra crossing, a horn behind someone facing away (and the same car silent), several reaction times; then the placing hook
+    /// (<see cref="KesarPeople.PlaceAt"/>, four modes at once). Every frame: nobody inside a car's body, no jump, nobody off the navmesh.
+    /// Report Build/Kesar/kesar-cars.txt; exit 0 only when every check passes.
+    /// </summary>
+    public static class FPSKitKesarWalkersCars
+    {
+        static readonly List<string> _lines = new List<string>(); static int _failed; static readonly List<string> _errors = new List<string>();
+        static void Check(string id, string what, bool ok, string detail) { if (!ok) _failed++; string s = $"{(ok ? "PASS" : "FAIL")} {id} {what} ({detail})"; _lines.Add(s); if (ok) Debug.Log("[Kesar] " + s); else Debug.LogError("[Kesar] " + s); }
+        static void Note(string s) { _lines.Add("     " + s); Debug.Log("[Kesar] " + s); }
+        static IEnumerator _run; static double _t0; static float _capture = -1f;
+        static readonly Stack<IEnumerator> _stack = new Stack<IEnumerator>();
+        static readonly List<KesarVehicles.Vehicle> _cars = new List<KesarVehicles.Vehicle>();
+
+        public static void Verify()
+        {
+            _lines.Clear(); _failed = 0; _errors.Clear(); _stack.Clear(); _cars.Clear();
+            try
+            {
+                EditorSceneManager.OpenScene(FPSKitKesar.MainScene, OpenSceneMode.Single); FPSKitPlayMode.SuspendStartScene(); Application.logMessageReceived += OnLog;
+                _run = Run(); _t0 = EditorApplication.timeSinceStartup; EditorApplication.update += Tick;
+            }
+            catch (Exception e) { Debug.LogError("[Kesar] FAIL cars check could not start: " + e); EditorApplication.Exit(1); }
+        }
+
+        static void OnLog(string m, string s, LogType t) { if ((t == LogType.Error || t == LogType.Exception || t == LogType.Assert) && !m.StartsWith("[Kesar]") && !FPSKitPlayMode.IsEditorNoise(m)) _errors.Add(m); }
+
+        static bool Step()
+        {
+            if (_stack.Count == 0 && _run != null) { _stack.Push(_run); _run = null; }
+            while (_stack.Count > 0) { var top = _stack.Peek(); if (!top.MoveNext()) { _stack.Pop(); continue; } if (top.Current is IEnumerator inner) { _stack.Push(inner); continue; } return true; }
+            return false;
+        }
+
+        static void Tick()
+        {
+            try { if (EditorApplication.timeSinceStartup - _t0 > 1800) throw new Exception("longer than 30 minutes"); if (Step()) return; }
+            catch (Exception e) { Check("KV-RUN", "ran to the end", false, e.ToString()); }
+            EditorApplication.update -= Tick; Application.logMessageReceived -= OnLog; if (_capture >= 0f) Time.captureDeltaTime = _capture;
+            KesarPeople.CountOverride = -1; KesarPeople.CarsOverride = null; KesarPeople.CarsOn = null;
+            Check("KV-ERR", "No errors in the console while playing", _errors.Count == 0, $"{_errors.Count}: {string.Join(" / ", _errors.Distinct().Take(6))}");
+            Directory.CreateDirectory(FPSKitKesar.ReportDir); File.WriteAllLines(Path.Combine(FPSKitKesar.ReportDir, "kesar-cars.txt"), _lines);
+            Debug.Log($"[Kesar] cars: {_lines.Count(l => l.StartsWith("PASS"))} passed, {_failed} failed"); EditorApplication.Exit(_failed == 0 ? 0 : 1);
+        }
+
+        /// <summary>What one scene saw of one walker, frame by frame.</summary>
+        sealed class Seen { public float minGap = 99f, maxStep, firstMove = -1f, maxLat, maxProgress; public int inside, frames; public readonly HashSet<KesarPeople.CarMove> moves = new HashSet<KesarPeople.CarMove>(); public bool atEdge; }
+
+        static KesarVehicles.Vehicle Car(Vector3 local, Vector3 forward, float speed) => new KesarVehicles.Vehicle { position = local, forward = forward.normalized, velocity = forward.normalized * speed, speed = speed, halfLength = 2.3f, halfWidth = 0.9f, driver = KesarVehicles.Driver.World };
+
+        static IEnumerator Run()
+        {
+            while (!EditorApplication.isPlaying) { EditorApplication.EnterPlaymode(); yield return null; }
+            _capture = Time.captureDeltaTime; Time.captureDeltaTime = 1f / 30f; for (int i = 0; i < 10; i++) yield return null;
+            var m = UnityEngine.Object.FindAnyObjectByType<PlayerMotor>(); var s = WorldStreamer.Instance; var kw = KesarWorld.Instance; var kp = KesarPeople.Instance; PlayerMotor.InputEnabled = false;
+            if (!kp || kp.Graph == null || !kw || !s) { Check("KV-00", "Kesar scene with walkers", false, "no KesarPeople, routes, world or streamer"); yield break; }
+            var g = kp.Graph; var r = KesarPeople.CarRules; float body = WorldSettings.PedestrianRadiusM, inBody = 0.9f + body;
+            Check("KV-00", "NPC-011's settings are read from data (WorldSettings people.cars) and on", r.on && r.react_s.Length == 2 && r.danger_s > 0f, $"on {r.on}, react {string.Join("-", r.react_s)} s, danger {r.danger_s} s, clear {r.clear_m} m");
+            bool Ready() => !s.Holding && !KesarSave.Placing && s.tiles.All(t => t.DistanceTo(WorldStreamer.ToTrue(m.transform.position)) > s.loadRadius || s.IsLoaded(t.scene));
+            IEnumerator Settle() { s.HoldHere(); double w0 = EditorApplication.timeSinceStartup; for (int i = 0; i < 5; i++) yield return null; while (!Ready() && EditorApplication.timeSinceStartup - w0 < 240) yield return null; for (int i = 0; i < 20; i++) yield return null; }
+            KesarPeople.CountOverride = 0; kp.Clear(); KesarPeople.CarsOverride = _cars; KesarPeople.CarsOn = true;
+            kw.GoTo(kw.places.Length > 1 ? 1 : 0); yield return Settle();
+            var me = WorldStreamer.ToTrue(m.transform.position);
+
+            // a lane (no pavement: people and cars share it), wide enough to stand clear in, and a zebra crossing, near the bazaar place
+            int lane = -1, zebra = -1; float laneD = 150f, zebraD = 150f;
+            for (int l = 0; l < g.links.Length; l++)
+            {
+                var L = g.links[l]; var mid = g.Point(l, L.length / 2f, 0f) - me; mid.y = 0f; float d = mid.magnitude;
+                if (L.kind == KesarWalkGraph.Lane && L.length >= 30f && !kp.IsNarrow(l) && d < laneD) { g.Band(l, L.length * 0.6f, out float lo, out float hi); if (hi - lo >= 2.4f) { lane = l; laneD = d; } }
+                if (L.kind == KesarWalkGraph.Zebra && L.length >= 5f && d < zebraD) { zebra = l; zebraD = d; }
+            }
+            Check("KV-01", "A shared lane 2.4 m wide or more, 30 m long, and a zebra crossing near the bazaar place", lane >= 0 && zebra >= 0, $"lane {lane} ({laneD:0} m away), zebra {zebra} ({zebraD:0} m away)");
+            if (lane < 0 || zebra < 0) yield break;
+            int offNav0 = kp.OffNavmesh;
+
+            // the player 26-40 m off, out of the walker's way (Think gives way to a player within 24 m)
+            IEnumerator Away(Vector3 truePoint)
+            {
+                Vector3 best = truePoint; float bd = float.MaxValue;
+                foreach (var (link, t) in kp.AllPlaces) { var p = g.Point(link, t, 0f); var q = p - truePoint; q.y = 0f; float d = q.magnitude; if (d < 26f || d > 40f || link == lane || link == zebra) continue; if (Mathf.Abs(d - 30f) < bd) { bd = Mathf.Abs(d - 30f); best = p; } }
+                m.Teleport(WorldStreamer.ToLocal(best) + Vector3.up * 0.1f, m.transform.eulerAngles.y); yield return Settle();
+            }
+
+            // one scene: the walker and the car each frame until the car is 12 m past (or the limit); the test car moves itself
+            IEnumerator Watch(KesarPeople.Walker w, float limit, Seen seen, Func<float> progress = null)
+            {
+                float t0 = Time.time; var was = w.local; float side0 = w.side;
+                while (Time.time - t0 < limit && w.body)
+                {
+                    yield return null; float dt = Time.deltaTime;
+                    for (int i = 0; i < _cars.Count; i++) { var c = _cars[i]; c.position += c.velocity * dt; _cars[i] = c; }
+                    seen.frames++; var step = w.local - was; step.y = 0f; seen.maxStep = Mathf.Max(seen.maxStep, step.magnitude); was = w.local; seen.moves.Add(w.carMove);
+                    if (seen.firstMove < 0f && Mathf.Abs(w.side - side0) > 0.05f) seen.firstMove = Time.time - t0;
+                    if (progress != null) seen.maxProgress = Mathf.Max(seen.maxProgress, progress());
+                    g.Band(w.link, w.t, out float lo, out float hi); if (w.side <= lo + 0.15f || w.side >= hi - 0.15f) seen.atEdge = true;
+                    if (_cars.Count == 0) continue; var v = _cars[0]; KesarVehicles.TimeToReach(v, w.local, out float lat); seen.maxLat = Mathf.Max(seen.maxLat, Mathf.Abs(lat));
+                    var off = w.local - v.position; off.y = 0f; float along = Vector3.Dot(off, v.forward);
+                    if (Mathf.Abs(along) <= v.halfLength + body) { seen.minGap = Mathf.Min(seen.minGap, Mathf.Abs(lat) - v.halfWidth - body); if (Mathf.Abs(lat) < v.halfWidth + body) seen.inside++; }   // beside the car's body: the gap to its side
+                    if (along < -v.halfLength - 12f) break;
+                }
+            }
+            string Moves(Seen x) => string.Join(",", x.moves.Where(k => k != KesarPeople.CarMove.None));
+
+            // ---- in the lane: a car from behind (heard), three walkers' own reaction times, then from ahead (seen)
+            var laneL = g.links[lane]; var ld = g.Dir(lane); var reactions = new List<float>();
+            foreach (bool behind in new[] { true, false })
+                for (int round = 0; round < (behind ? 3 : 1); round++)
+                {
+                    string id = behind ? $"KV-0{2 + round}" : "KV-05";
+                    float t0 = laneL.length * 0.6f; var at = g.Point(lane, t0, 0f); yield return Away(at); kp.Clear(); _cars.Clear(); kp.Reseed(4100u + (uint)round * 17u + (behind ? 0u : 999u));
+                    var w = kp.PlaceAt(at, Quaternion.LookRotation(ld).eulerAngles.y, KesarPeople.PlaceMode.WalkingAlong); if (w == null) { Check(id, "a walker placed in the lane", false, "PlaceAt gave null"); continue; }
+                    for (int i = 0; i < 10; i++) yield return null;
+                    var line = WorldStreamer.ToLocal(g.Point(lane, w.t, w.side)); var f = behind ? ld : -ld; _cars.Add(Car(line - f * 26f, f, 6f));
+                    int room0 = kp.CarNoRoom; var seen = new Seen(); yield return Watch(w, 12f, seen); reactions.Add(seen.firstMove);
+                    Check(id, $"A car {(behind ? "from behind (heard)" : "from ahead (seen)")} in a shared lane at 6 m/s: the walker steps clear of its body (NPC-011), by walking",
+                          seen.moves.Contains(KesarPeople.CarMove.Aside) && seen.inside == 0 && seen.maxStep < 0.3f && (seen.minGap >= 0f || seen.atEdge && kp.CarNoRoom > room0),
+                          $"moves {Moves(seen)}, first side step after {seen.firstMove:0.00} s, gap to the car's side while beside it {seen.minGap:0.00} m, frames inside its body {seen.inside}, at the band's edge {seen.atEdge}, no room {kp.CarNoRoom - room0}, biggest step {seen.maxStep:0.000} m, {seen.frames} frames");
+                }
+            var rs = reactions.Where(x => x >= 0f).ToList();
+            Check("KV-06", "Reaction times are a person's, and not all the same (each walker its own, from its seed)", rs.Count >= 3 && rs.All(x => x >= r.react_s[0] * 0.5f) && rs.Max() - rs.Min() >= 0.05f, $"first side step after {string.Join(", ", rs.Select(x => x.ToString("0.00")))} s");
+
+            // ---- a zebra crossing: a car coming over it, the walker just off the kerb
+            {
+                var zl = g.links[zebra]; var zd = g.Dir(zebra); var at = g.Point(zebra, 0.4f, 0f); yield return Away(at); kp.Clear(); _cars.Clear(); kp.Reseed(5150u);
+                var w = kp.PlaceAt(at, Quaternion.LookRotation(zd).eulerAngles.y, KesarPeople.PlaceMode.Crossing);
+                if (w == null) Check("KV-07", "a walker placed on the crossing", false, "PlaceAt gave null");
+                else
+                {
+                    int dir0 = w.dir; float start = w.t; Func<float> prog = () => w.dir == dir0 ? Mathf.Abs(w.t - start) : 0f;
+                    var road = new Vector3(-zd.z, 0f, zd.x); var mid = WorldStreamer.ToLocal(g.Point(zebra, zl.length / 2f, 0f)); _cars.Add(Car(mid - road * 30f, road, 8f));
+                    var seen = new Seen(); yield return Watch(w, 12f, seen, prog);
+                    Check("KV-07", "A car coming over a zebra crossing at 8 m/s: the walker off the kerb waits there, goes back or hurries on, and is never in its path (NPC-011)",
+                          seen.inside == 0 && seen.maxStep < 0.3f && seen.moves.Any(k => k == KesarPeople.CarMove.Wait || k == KesarPeople.CarMove.Back || k == KesarPeople.CarMove.Hurry),
+                          $"moves {Moves(seen)}, furthest onto the crossing while the car came {seen.maxProgress:0.00} of {zl.length:0.0} m, frames inside its body {seen.inside}, gap to its side while beside it {seen.minGap:0.00} m, biggest step {seen.maxStep:0.000} m");
+                }
+            }
+
+            // ---- a horn behind someone standing with their back to it (first the same car silent: nothing happens)
+            foreach (bool honk in new[] { false, true })
+            {
+                float t0 = laneL.length * 0.5f; var at = g.Point(lane, t0, 0f); yield return Away(at); kp.Clear(); _cars.Clear(); kp.Reseed(6200u);
+                var w = kp.PlaceAt(at, Quaternion.LookRotation(ld).eulerAngles.y, KesarPeople.PlaceMode.FacingAway);   // the car's travel heading: it stands 6 m behind, facing the same way
+                string id = honk ? "KV-09" : "KV-08";
+                if (w == null) { Check(id, "a walker placed in the lane", false, "PlaceAt gave null"); continue; }
+                for (int i = 0; i < 10; i++) yield return null;
+                var line = WorldStreamer.ToLocal(g.Point(lane, w.t, w.side)); _cars.Add(Car(line - ld * 6f, ld, 0f)); var c0 = _cars[0];
+                int horns0 = kp.CarHorns; if (honk) kp.Heard(new KesarVehicles.Horn { car = null, position = c0.position, forward = c0.forward, reach = 30f, time = Time.time, driver = KesarVehicles.Driver.World });
+                var seen = new Seen(); yield return Watch(w, 4f, seen);
+                if (!honk) Check(id, "A car standing silent behind someone facing away: they do not react (a parked or waiting car is no danger)", seen.firstMove < 0f && !seen.moves.Contains(KesarPeople.CarMove.Aside), $"moves {Moves(seen)}, side moved {(seen.firstMove < 0f ? "never" : "after " + seen.firstMove.ToString("0.00") + " s")}");
+                else Check(id, "The same car honks: they react after a moment (react_horn_s) and step clear of its line, by walking (NPC-011)",
+                           kp.CarHorns > horns0 && seen.firstMove >= r.react_horn_s[0] * 0.5f && seen.firstMove <= r.react_horn_s[1] + 1f && (seen.maxLat >= inBody || seen.atEdge) && seen.maxStep < 0.3f,
+                           $"meant for them {kp.CarHorns - horns0}, first side step after {seen.firstMove:0.00} s, furthest from its line {seen.maxLat:0.00} m (its body's side {inBody:0.00} m), at the band's edge {seen.atEdge}, biggest step {seen.maxStep:0.000} m");
+            }
+
+            // ---- the placing hook: several citizens at once, each mode (cars ignored here, so they keep their pose)
+            {
+                KesarPeople.CarsOn = false; _cars.Clear(); var a = g.Point(lane, laneL.length * 0.3f, 0f); yield return Away(a); kp.Clear();
+                float yaw = Quaternion.LookRotation(ld).eulerAngles.y;
+                var list = new List<(Vector3, float, KesarPeople.PlaceMode)> { (a, yaw, KesarPeople.PlaceMode.Standing), (g.Point(lane, laneL.length * 0.3f + 6f, 0f), yaw, KesarPeople.PlaceMode.WalkingAlong), (g.Point(lane, laneL.length * 0.3f + 12f, 0f), yaw, KesarPeople.PlaceMode.FacingAway), (g.Point(zebra, 0.4f, 0f), Quaternion.LookRotation(g.Dir(zebra)).eulerAngles.y, KesarPeople.PlaceMode.Crossing) };
+                var ws = kp.PlaceAll(list); bool all = ws.All(x => x != null); var at0 = ws.Select(x => x != null ? x.local : Vector3.zero).ToList(); float yawAway = all ? ws[2].yaw : 0f;
+                for (int i = 0; i < 90; i++) yield return null;
+                float Moved(int i) { var d = ws[i].local - at0[i]; d.y = 0f; return d.magnitude; }
+                Check("KV-10", "PlaceAt / PlaceAll: standing stays and faces the heading, walking along walks, facing away faces the coming car's travel heading (its back to it) and stays, crossing is on a zebra crossing; all held",
+                      all && Moved(0) < 0.3f && Mathf.Abs(Mathf.DeltaAngle(ws[0].yaw, yaw)) < 10f && Moved(1) > 2f && Mathf.Abs(Mathf.DeltaAngle(yawAway, yaw)) < 10f && Moved(2) < 0.3f && g.links[ws[3].link].kind == KesarWalkGraph.Zebra && ws.All(x => x.hold && kp.Walkers.Contains(x)),
+                      !all ? "a placement gave null" : $"standing moved {Moved(0):0.00} m, yaw off {Mathf.DeltaAngle(ws[0].yaw, yaw):0}; walking moved {Moved(1):0.0} m; facing away yaw off {Mathf.DeltaAngle(yawAway, yaw):0}, moved {Moved(2):0.00} m; crossing on link kind {g.links[ws[3].link].kind}");
+                kp.ClearPlaced(); Check("KV-11", "ClearPlaced removes the placed citizens only", kp.Walkers.All(x => !x.hold), $"{kp.Walkers.Count} walkers left, held {kp.Walkers.Count(x => x.hold)}");
+                KesarPeople.CarsOn = true;
+            }
+            Check("KV-12", "Nobody left the navmesh during the car scenes", kp.OffNavmesh == offNav0, $"{kp.OffNavmesh - offNav0} off-navmesh readings");
+            Note($"counts: noticed {kp.CarNoticed}, horns meant {kp.CarHorns}, aside {kp.CarAside}, waited {kp.CarWaited}, hurried or went back {kp.CarHurried}, no room {kp.CarNoRoom}");
+            _cars.Clear(); kp.Clear(); KesarPeople.CountOverride = -1;
+        }
+    }
+}
+#endif

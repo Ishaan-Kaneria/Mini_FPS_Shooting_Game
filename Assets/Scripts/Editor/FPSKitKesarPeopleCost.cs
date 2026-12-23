@@ -113,13 +113,21 @@ namespace FPSKit.EditorTools
             public float[] binsPresent = new float[8], binsSeen = new float[8];
             [Tooltip("Within 55 m and seen within 55 m at every count (a third of a second apart): while spreading (settle), then while measured.")]
             public List<float> settleWithin55 = new List<float>(), settleSeen55 = new List<float>(), seriesWithin55 = new List<float>(), seriesSeen55 = new List<float>();
+            [Tooltip("C3: within 55 m per 100 m of route there (the place's line metres), seen within 55 m per 100 m of the route visible from the start, and within 55 m by class (index: quiet, residential, commercial, bazaar) and per 100 m of that class's route.")]
+            public float per100Route55, seenPer100Visible; public float[] within55ByClass = new float[4], per100ByClass = new float[4];
+            [Tooltip("C3, density on: the share of the count the place wanted within near_m (mean), how open the view was (0-1, mean), and how many near beyond that share made way to farther out.")]
+            public float nearShare = -1f, openness = -1f; public int madeRoom;
         }
-        [Serializable] public class PlaceInfo { public string name, how, arrival = "", facing = ""; public int shopsFound, commercialLinks; public float placeYaw, yaw, sightM, placeSightM; public float x, z, routeM30, routeM55, bazaarM55, commercialM55, residentialM55, quietM55, narrowM55; }
+        [Serializable] public class PlaceInfo { public string name, how, arrival = "", facing = ""; public int shopsFound, commercialLinks; public float placeYaw, yaw, sightM, placeSightM; public float x, z, routeM30, routeM55, bazaarM55, commercialM55, residentialM55, quietM55, narrowM55;
+            [Tooltip("C3: route within 55 m by class measured along the links (KesarPeople.RouteNear; index quiet, residential, commercial, bazaar), its mean width (walking band plus margins, by length), how open the view is all round (0-1), and of the route places within 55 m, the metres inside the camera's view at the start and those with a clear line from the eye (visible), with the hidden share of the view.")]
+            public float[] lineM55 = new float[4]; public float lineTotalM55, widthM55, openness, coneRouteM55, visibleRouteM55, hiddenShare; public string classNote = ""; }
         [Serializable] public class CountsReport
         {
             public string started, tier, note = ""; public bool complete, pass; public string error = "", verdict = "";
             public List<string> markersFound = new List<string>(); public int linksBazaar, linksCommercial, linksResidential, linksQuiet, narrowLinks; public float narrowMetres; public string kc15Lane = "", classesAt = ""; public List<string> skipped = new List<string>();
             public List<PlaceInfo> places = new List<PlaceInfo>(); public List<CountRun> runs = new List<CountRun>();
+            [Tooltip("C3: the target order (bazaar busiest, residential moderate, quiet edge quietest) per count with density on, judged on seen within 55 m, within 55 m and within 55 m per 100 m of route; for his decision, not part of PASS.")]
+            public List<string> order = new List<string>(); public bool orderSeen, orderPresent; public string countConfig = "", experimental = "";
         }
 
         static CountsReport _rep; static int _expected;
@@ -151,8 +159,25 @@ namespace FPSKit.EditorTools
             foreach (var r in _rep.runs) { if (r.spawnedInView > 0 || r.recycledInView > 0) bad.Add($"{r.place} {r.density} {r.target}: {r.spawnedInView} appeared and {r.recycledInView} recycled in view"); if (r.density == "on" && r.narrowNew > 0) bad.Add($"{r.place} on {r.target}: {r.narrowNew} new in a narrow lane near the player"); }
             foreach (var k in _rep.skipped) bad.Add("place skipped: " + k);
             if (!_rep.complete) bad.Add($"not complete: {_rep.runs.Count} of {_expected} runs" + (_rep.error == "" ? "" : ", " + _rep.error));
+            Order();
             _rep.pass = bad.Count == 0; _rep.verdict = _rep.pass ? "PASS (the numbers are for his decision; no cost limit is judged here)" : "FAIL: " + string.Join("; ", bad);
             if (!_rep.pass) _failed = true;
+        }
+
+        /// <summary>C3: is the order right with density on? Bazaar above residential above the quiet edge, by count.</summary>
+        static void Order()
+        {
+            _rep.order.Clear(); bool seenAll = true, presentAll = true; int judged = 0;
+            foreach (int count in _rep.runs.Where(r => r.density == "on").Select(r => r.target).Distinct().OrderBy(c => c))
+            {
+                CountRun R(string place) => _rep.runs.FirstOrDefault(r => r.density == "on" && r.target == count && r.place == place);
+                var b = R("bazaar"); var h = R("residential"); var q = R("quiet edge"); if (b == null || h == null || q == null) continue; judged++;
+                bool seen = b.seen55 > h.seen55 && h.seen55 > q.seen55, present = b.within55 > h.within55 && h.within55 > q.within55, perM = b.per100Route55 > h.per100Route55 && h.per100Route55 > q.per100Route55;
+                seenAll &= seen; presentAll &= present;
+                _rep.order.Add(string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0}: seen within 55 m {1:0.0} / {2:0.0} / {3:0.0} {4}; within 55 m {5:0.0} / {6:0.0} / {7:0.0} {8}; per 100 m of route {9:0.0} / {10:0.0} / {11:0.0} {12}; wanted near share {13:0.00} / {14:0.00} / {15:0.00}",
+                    count, b.seen55, h.seen55, q.seen55, seen ? "in order" : "OUT OF ORDER", b.within55, h.within55, q.within55, present ? "in order" : "OUT OF ORDER", b.per100Route55, h.per100Route55, q.per100Route55, perM ? "in order" : "OUT OF ORDER", b.nearShare, h.nearShare, q.nearShare));
+            }
+            _rep.orderSeen = judged > 0 && seenAll; _rep.orderPresent = judged > 0 && presentAll;
         }
 
         static IEnumerator Counts()
@@ -163,7 +188,7 @@ namespace FPSKit.EditorTools
             var m = UnityEngine.Object.FindAnyObjectByType<PlayerMotor>(); var cc = m.GetComponent<CharacterController>(); var s = WorldStreamer.Instance; var kw = KesarWorld.Instance; var kp = KesarPeople.Instance; var atm = AtmosphericVisibility.Active; PlayerMotor.InputEnabled = false;
             if (!kp || kp.Graph == null) throw new Exception("no walkers in the Kesar scene");
             GameSettings.QualityTier = tier; if (atm) { atm.enabled = false; atm.enabled = true; }
-            _rep.tier = ((GameSettings.Quality)tier).ToString();
+            _rep.tier = ((GameSettings.Quality)tier).ToString(); _rep.countConfig = KesarPeople.CountConfig; _rep.experimental = string.Join(", ", KesarPeople.ExperimentalCounts.Select(e => $"{e.name} {e.count}"));
             _rep.note = "Studio processor, editor play mode, headless (-nographics): nothing is drawn or skinned on a GPU, so GPU time is NOT MEASURED and the skinning markers read the CPU side only (likely near 0); triangles come from each body's level data. Animators outside the foot-IK radius cull their transforms when not drawn, and headless nothing is drawn, so the engine's animation time is a floor for play, not the full cost. Engine marker groups: anim = the DirectorUpdateAnimation markers summed when present, else the largest Animators.* marker; skin, physics, nav = the largest marker of the group (the outermost, never double-counted); every marker is listed per run. One seed per run (77), one repeat; baselines control for Studio load, not for noise. Time.captureDeltaTime 1/30 (the earlier cost runs' setting).";
             // after a teleport: held until the ground under the player is loaded (WorldStreamer.HoldHere, as the walkers test and KesarTour do),
             // then until every tile within the load radius is loaded and seated (navmesh reseated on load) and no save is placing the player;
@@ -196,7 +221,7 @@ namespace FPSKit.EditorTools
             {
                 places.Add(("residential", $"KesarWorld place {home} ({kw.places[home].name})", () => { kw.GoTo(home); return true; }));
                 var quiet = QuietSpots(kp, kw); int qi = 0;
-                places.Add(("quiet edge", $"the quietest of {quiet.Count} street points by entrances within 50 m (160 m or more from a bazaar street, 40 m inside the area, 120 m of route within 55 m)", () =>
+                places.Add(("quiet edge", $"the quietest of {quiet.Count} street points by entrances within 50 m (160 m or more from a bazaar street, 40 m inside the area, 120 m of route within 55 m) whose route within 55 m is not mostly bazaar or commercial by the walkers' own classes (C3)", () =>
                 {
                     if (qi >= quiet.Count) return false; var (at, yaw) = quiet[qi++]; m.Teleport(WorldStreamer.ToLocal(at) + Vector3.up * 0.1f, yaw); return true;
                 }));
@@ -230,6 +255,13 @@ namespace FPSKit.EditorTools
                         if (!there) { why += $"try {attempt + 1} at ({at.x:0}, {at.z:0}): tiles ready, no navmesh within 2 m{(bl < 0 ? ", no route place within 15 m" : " there or at the nearest route place")}; "; continue; }
                     }
                     if ((hit.position - m.transform.position).sqrMagnitude > 0.04f) { m.Teleport(hit.position + Vector3.up * 0.05f, m.transform.eulerAngles.y); for (int i = 0; i < 10; i++) yield return null; }
+                    if (name == "quiet edge")
+                    {   // C2's quiet edge was 292 of 444 m commercial by the one-shop rule: a quiet place is one the walkers class as quiet or homes
+                        KesarPeople.DensityOverride = true; for (int i = 0; i < 3; i++) yield return null; var mix = new float[4]; kp.RouteNear(WorldStreamer.ToTrue(m.transform.position), 55f, mix); float all = mix.Sum(), busy = all > 0f ? (mix[2] + mix[3]) / all : 1f;
+                        string note = string.Format(System.Globalization.CultureInfo.InvariantCulture, "try {0}: {1:0} of {2:0} m bazaar or commercial", attempt + 1, mix[2] + mix[3], all);
+                        if (busy > 0.5f && attempt < tries - 1) { why += note + ", busier than a quiet edge; "; there = false; continue; }
+                        arrival += note + (busy > 0.5f ? " (the last point tried, kept: no quieter one)" : "") + "; ";
+                    }
                     arrival += $"ready {EditorApplication.timeSinceStartup - a0:0} s after the teleport, {s.LoadedTiles.Count()} tiles loaded";
                 }
                 if (!there) { _rep.skipped.Add($"{name}: {why}"); Debug.LogError($"[Kesar] counts: place {name} skipped: {why}"); Write(); continue; }   // the run FAILs (Judge); the other places are still measured
@@ -245,6 +277,18 @@ namespace FPSKit.EditorTools
                     var q = g.Point(link, t, 0f) - eyeTrue; q.y = 0f; float d = q.magnitude; if (d > 55f) continue; const float every = 4f;   // a place about every 4 m of route (KesarPeople.PlaceEvery)
                     info.routeM55 += every; if (d <= 30f) info.routeM30 += every; if (kp.IsNarrow(link)) info.narrowM55 += every;
                     switch (kp.ClassOf(link)) { case KesarPeople.StreetClass.Bazaar: info.bazaarM55 += every; break; case KesarPeople.StreetClass.Commercial: info.commercialM55 += every; break; case KesarPeople.StreetClass.Residential: info.residentialM55 += every; break; default: info.quietM55 += every; break; }
+                }
+                {   // C3: the place's streets measured apart (route, width, view, occlusion), with the classes the walkers use
+                    KesarPeople.DensityOverride = true; kp.ClassOf(0); kp.RouteNear(eyeTrue, 55f, info.lineM55); info.lineTotalM55 = info.lineM55.Sum(); info.openness = kp.Openness(eyeAt, WorldSettings.People.near_m);
+                    var cam = m.GetComponentInChildren<Camera>(); var planes = cam ? GeometryUtility.CalculateFrustumPlanes(cam) : null; float wsum = 0f, wlen = 0f;
+                    foreach (var (link, t) in kp.AllPlaces)
+                    {
+                        var pt = g.Point(link, t, 0f); var q = pt - eyeTrue; q.y = 0f; if (q.magnitude > 55f) continue; wsum += kp.WidthM(link) * 4f; wlen += 4f;
+                        var lp = WorldStreamer.ToLocal(pt) + Vector3.up * 1.0f; if (planes == null || !GeometryUtility.TestPlanesAABB(planes, new Bounds(lp, Vector3.one * 0.5f))) continue; info.coneRouteM55 += 4f;
+                        if (!Physics.Linecast(eyeAt, lp, out _, ~0, QueryTriggerInteraction.Ignore)) info.visibleRouteM55 += 4f;
+                    }
+                    info.widthM55 = wlen > 0f ? wsum / wlen : 0f; info.hiddenShare = info.coneRouteM55 > 0f ? 1f - info.visibleRouteM55 / info.coneRouteM55 : 0f;
+                    info.classNote = $"shop_count {KesarPeople.Density.shop_count}, shop_m {KesarPeople.Density.shop_m:0}";
                 }
                 _rep.places.Add(info);
                 if (!recordersMade)
@@ -268,9 +312,9 @@ namespace FPSKit.EditorTools
                         KesarPeople.CountOverride = count; UnityEngine.Random.InitState(77 + count); kp.Reseed(77u); kp.Clear(); kp.Fill();
                         var ss = new Sample(); yield return Walk(m, cc, kp, settleF, ss, true, false);
                         run.settleWithin55 = ss.within55Series; run.settleSeen55 = ss.seen55Series;
-                        int sv = kp.SpawnedInView, rv = kp.RecycledInView, on0 = kp.OffNavmesh, bl = kp.Blocked, ct = kp.Contacts, nn = kp.NarrowNew, sp = kp.Spawned, rc = kp.Recycled, mw = kp.MadeWay;
+                        int sv = kp.SpawnedInView, rv = kp.RecycledInView, on0 = kp.OffNavmesh, bl = kp.Blocked, ct = kp.Contacts, nn = kp.NarrowNew, sp = kp.Spawned, rc = kp.Recycled, mw = kp.MadeWay, mr = kp.MadeRoom;
                         var ms = new Sample(); yield return Walk(m, cc, kp, measureF, ms, true);
-                        run.spawnedInView = kp.SpawnedInView - sv; run.recycledInView = kp.RecycledInView - rv; run.offNavmesh = kp.OffNavmesh - on0; run.blocked = kp.Blocked - bl; run.contacts = kp.Contacts - ct; run.narrowNew = kp.NarrowNew - nn; run.spawned = kp.Spawned - sp; run.recycled = kp.Recycled - rc; run.madeWay = kp.MadeWay - mw;
+                        run.spawnedInView = kp.SpawnedInView - sv; run.recycledInView = kp.RecycledInView - rv; run.offNavmesh = kp.OffNavmesh - on0; run.blocked = kp.Blocked - bl; run.contacts = kp.Contacts - ct; run.narrowNew = kp.NarrowNew - nn; run.spawned = kp.Spawned - sp; run.recycled = kp.Recycled - rc; run.madeWay = kp.MadeWay - mw; run.madeRoom = kp.MadeRoom - mr;
                         run.frames = ms.main.Count; run.people = Mathf.RoundToInt(ms.present / Mathf.Max(1, ms.samples));
                         run.mainMs = Mean(ms.main); run.mainP95 = Pct(ms.main, 0.95f); run.mainP99 = Pct(ms.main, 0.99f); run.mainMax = ms.main.Count > 0 ? ms.main.Max() : 0f; run.mainDeltaMs = run.mainMs - run.baseMainMs;
                         run.peopleMs = Mean(ms.people); run.peopleP95 = Pct(ms.people, 0.95f); run.ikMs = Mean(ms.ik); run.gcBytes = Mean(ms.gc); run.gcCount = Mean(ms.gcN);
@@ -279,6 +323,9 @@ namespace FPSKit.EditorTools
                         for (int b = 0; b < 8; b++) { run.binsPresent[b] = ms.binsPresent[b] * k; run.binsSeen[b] = ms.binsSeen[b] * k; }
                         run.seriesWithin55 = ms.within55Series; run.seriesSeen55 = ms.seen55Series;
                         run.within30 = ms.within30 * k; run.within55 = ms.within55 * k; run.seen30 = ms.seen30 * k; run.seen55 = ms.seen55 * k; run.cone55 = ms.cone55 * k;
+                        for (int c = 0; c < 4; c++) { run.within55ByClass[c] = ms.cls55[c] * k; run.per100ByClass[c] = info.lineM55[c] > 1f ? run.within55ByClass[c] * 100f / info.lineM55[c] : 0f; }
+                        run.per100Route55 = info.lineTotalM55 > 1f ? run.within55 * 100f / info.lineTotalM55 : 0f; run.seenPer100Visible = info.visibleRouteM55 > 1f ? run.seen55 * 100f / info.visibleRouteM55 : 0f;
+                        if (on) { run.nearShare = ms.share * k; run.openness = ms.open * k; }
                         run.onBazaar = ms.cls[3] * k; run.onCommercial = ms.cls[2] * k; run.onResidential = ms.cls[1] * k; run.onQuiet = ms.cls[0] * k; run.inNarrow = ms.narrow * k;
                         run.trianglesShown = (long)(ms.tri * k); run.trianglesInCone = (long)(ms.triCone * k); run.shadowTriangles = (long)(ms.triShadow * k); run.skinnedShown = (float)(ms.skinned * k); run.ikAnimators = (float)(ms.ikAnim * k); run.animatorsShown = (float)(ms.anims * k);
                         Groups(run);
@@ -296,7 +343,7 @@ namespace FPSKit.EditorTools
         sealed class Sample
         {
             public readonly List<float> main = new List<float>(512), people = new List<float>(512), ik = new List<float>(512), gc = new List<float>(512), gcN = new List<float>(512);
-            public readonly double[] parts = new double[6]; public readonly int[] cls = new int[4];
+            public readonly double[] parts = new double[6]; public readonly int[] cls = new int[4], cls55 = new int[4]; public float share, open;
             public int samples, present, within30, within55, seen30, seen55, cone55, narrow; public double tri, triCone, triShadow, skinned, ikAnim, anims;
             public readonly int[] binsPresent = new int[8], binsSeen = new int[8]; public readonly List<float> within55Series = new List<float>(), seen55Series = new List<float>();
         }
@@ -326,12 +373,12 @@ namespace FPSKit.EditorTools
                 }
                 if (counting)
                 {
-                    into.samples++; into.present += kp.Walkers.Count; int w55 = into.within55, s55 = into.seen55;
+                    into.samples++; into.present += kp.Walkers.Count; int w55 = into.within55, s55 = into.seen55; into.share += kp.NearShareNow; into.open += kp.OpennessNow;
                     foreach (var w in kp.Walkers)
                     {
                         float d = w.distance; bool seen = kp.InView(w); int bin = Bin(d); into.binsPresent[bin]++; if (seen) into.binsSeen[bin]++;
                         if (d <= 30f) { into.within30++; if (seen) into.seen30++; }
-                        if (d <= 55f) { into.within55++; if (seen) into.seen55++; if (kp.InFrustum(w)) into.cone55++; }
+                        if (d <= 55f) { into.within55++; if (seen) into.seen55++; if (kp.InFrustum(w)) into.cone55++; into.cls55[(int)kp.ClassOf(w.link)]++; }
                         into.cls[(int)kp.ClassOf(w.link)]++; if (kp.IsNarrow(w.link)) into.narrow++;
                         int lv = w.body.Shown; if (lv < 0) continue; var level = w.body.levels[lv];
                         into.tri += level.triangles; into.skinned += level.renderers.Length; into.anims++; if (kp.InFrustum(w)) into.triCone += level.triangles; if (lv < shadows) into.triShadow += level.triangles;
@@ -452,6 +499,14 @@ namespace FPSKit.EditorTools
             sb.AppendLine("| Place | Density | Wanted | 0-10 | 10-20 | 20-30 | 30-40 | 40-55 | 55-80 | 80-120 | >120 | Seen <=55 m while spreading (thirds) | measured (thirds) |\n|---|---|---:|---|---|---|---|---|---|---|---|---|---|");
             string Thirds(List<float> v) { if (v == null || v.Count < 3) return "-"; int n = v.Count / 3; return string.Format(ic, "{0:0.0} / {1:0.0} / {2:0.0}", v.Take(n).Average(), v.Skip(n).Take(n).Average(), v.Skip(2 * n).Average()); }
             foreach (var r in _rep.runs) sb.AppendLine($"| {r.place} | {r.density} | {r.target} | " + string.Join(" | ", Enumerable.Range(0, 8).Select(b => string.Format(ic, "{0:0.0} ({1:0.0})", r.binsPresent[b], r.binsSeen[b]))) + $" | {Thirds(r.settleSeen55)} | {Thirds(r.seriesSeen55)} |");
+            sb.AppendLine($"\n## C3: what makes a place look busy\n\nCount configuration in the game: {_rep.countConfig} (experimental, for comparison only: {_rep.experimental}); the benchmark sets each count itself.\n");
+            sb.AppendLine("| Place | Route within 55 m (along the links): quiet / residential / commercial / bazaar = all | Mean width | Open all round | Route in the view at the start / visible / hidden share | Classes |\n|---|---|---:|---:|---|---|");
+            foreach (var p in _rep.places) sb.AppendLine(string.Format(ic, "| {0} | {1:0} / {2:0} / {3:0} / {4:0} = {5:0} m | {6:0.0} m | {7:0.00} | {8:0} / {9:0} m / {10:0%} | {11} |", p.name, p.lineM55[0], p.lineM55[1], p.lineM55[2], p.lineM55[3], p.lineTotalM55, p.widthM55, p.openness, p.coneRouteM55, p.visibleRouteM55, p.hiddenShare, p.classNote));
+            sb.AppendLine("\n| Place | Density | Wanted | Within 55 m | per 100 m of route | Seen 55 m | per 100 m visible | Within 55 m by class: quiet / residential / commercial / bazaar (per 100 m of each) | Wanted near share | Open | Made way / made room |\n|---|---|---:|---:|---:|---:|---:|---|---:|---:|---|");
+            foreach (var r in _rep.runs) sb.AppendLine(string.Format(ic, "| {0} | {1} | {2} | {3:0.0} | {4:0.0} | {5:0.0} | {6:0.0} | {7} | {8} | {9} | {10} / {11} |", r.place, r.density, r.target, r.within55, r.per100Route55, r.seen55, r.seenPer100Visible,
+                string.Join(" / ", Enumerable.Range(0, 4).Select(c => string.Format(ic, "{0:0.0} ({1:0.0})", r.within55ByClass[c], r.per100ByClass[c]))), r.nearShare < 0f ? "-" : r.nearShare.ToString("0.00", ic), r.openness < 0f ? "-" : r.openness.ToString("0.00", ic), r.madeWay, r.madeRoom));
+            sb.AppendLine($"\nOrder with density on (bazaar / residential / quiet edge; not part of PASS): seen {(_rep.orderSeen ? "in order at every count" : "NOT in order at every count")}, present {(_rep.orderPresent ? "in order at every count" : "NOT in order at every count")}.\n");
+            foreach (var o in _rep.order) sb.AppendLine("- " + o);
             sb.AppendLine("\nMarkers recorded: " + string.Join("; ", _rep.markersFound));
             File.WriteAllText(Path.Combine(FPSKitKesar.ReportDir, "kesar-people-counts.md"), sb.ToString());
         }

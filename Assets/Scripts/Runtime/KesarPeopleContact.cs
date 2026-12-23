@@ -30,6 +30,9 @@ public sealed partial class KesarPeople
         public bool pinned; public float? line;
         /// <summary>One line on what it is doing, for a check's trace.</summary>
         public string Trace => $"{give} plan {planAlong:0.0}/{planSide:0.0} style {style} hor {horizon:0.0} v {speed:0.00} side {side:0.00} dir {dir} link {link} t {t:0.0} pass {(passable ? 1 : 0)} sees {(seesPlayer ? 1 : 0)} pause {Mathf.Max(0, pause):0.0} slow {slow:0.0} avoid {avoidSide:0.00} touch {(touching ? 1 : 0)}";
+        /// <summary>NPC-011: what it is doing about a car now (None, Aside, Wait, Hurry, Back), and how many times it has noticed one.</summary>
+        public CarMove carMove; public int carsNoticed;
+        internal float carNext, carReactAt = -1f, carCalmAt, carLookUntil = -99f, carHornUntil = -99f, carSign, carCaution; internal Vector3 carLook, carHornAt; internal DrivableCar carOf; internal bool carAware;
         internal byte style; internal float horizon, awareUntil = -99f, nextLookRay, giveUntil = -99f, apart, planAlong = 1f, planSide, sideRate, lookUntil = -99f, leadSpeed, nextPass, nextPlan, held; internal bool seesPlayer, passable = true, backing; internal Vector3 shove, before; internal float touchSince, avoidShown, stepped, steppedAt = -99f; internal bool loEdge = true, hiEdge = true, holdLine;
     }
 
@@ -275,6 +278,139 @@ public sealed partial class KesarPeople
         w.nextPlan = w.nextPass = 0f; OnContact?.Invoke(w, hit);
     }
     bool _touched;
+
+    // ------------------------------------------------------------------ cars (NPC-011, proposed: pedestrians keep out of the way of vehicles)
+
+    public enum CarMove : byte { None, Aside, Wait, Hurry, Back }
+
+    /// <summary>WorldSettings people.cars (read with the density block; WorldSettings.cs is not changed). Neutral defaults: off.</summary>
+    [Serializable] public sealed class CarsDoc
+    {
+        [Tooltip("Off: walkers pay cars no attention (as before C3).")] public bool on;
+        [Tooltip("A car is seen within this, inside view_deg and with a clear line.")] public float notice_m = 40f; public float view_deg = 200f;
+        [Tooltip("A moving car outside the view is heard within this.")] public float hear_m = 25f;
+        [Tooltip("Seconds from noticing to moving: a car seen, a car only heard, a horn meant for them (each walker's own, between the two).")] public float[] react_s = { 0.35f, 1f }, react_heard_s = { 0.8f, 1.6f }, react_horn_s = { 0.25f, 0.7f };
+        [Tooltip("A car whose front reaches the walker (or the crossing ahead of them) within this many seconds is a danger, times the walker's own caution (caution_range).")] public float danger_s = 3.5f; public float[] caution_range = { 0.8f, 1.3f };
+        [Tooltip("The gap, beyond the car's half width and the body's radius, felt safe beside a passing car.")] public float clear_m = 0.6f;
+        [Tooltip("On a zebra crossing, this near the kerb it came from it waits there for the car.")] public float kerb_wait_m = 1.5f;
+        [Tooltip("The crossing is checked at these distances ahead along it, metres.")] public float[] ahead_m = { 2f, 4f };
+        [Tooltip("Pace on a crossing while a car comes (times the walk), and beside a car passing close.")] public float hurry = 1.5f, slow_beside = 0.25f;
+        [Tooltip("Seconds with no danger before walking on as before.")] public float calm_s = 0.8f;
+        [Tooltip("A horn meant for them (KesarVehicles.Meant) makes the car a danger for this long, wherever it points, if they stand within its half width plus clear_m plus this.")] public float horn_s = 2.5f, horn_side_m = 1f;
+        [Tooltip("Each walker looks at the cars this often, seconds (staggered); a car slower than min_m_s is no danger unless it honks.")] public float every_s = 0.15f, min_m_s = 0.5f;
+        [Tooltip("Seconds it looks at the car once noticed.")] public float look_s = 1.5f;
+        public string status = "";
+    }
+    [Serializable] sealed class CarsFile { public CarsPeople people; }
+    [Serializable] sealed class CarsPeople { public CarsDoc cars; }
+    static CarsDoc _cars;
+    public static CarsDoc CarRules => _cars ??= ReadCars();
+    static CarsDoc ReadCars() { var f = Resources.Load<TextAsset>("WorldSettings"); return (f ? JsonUtility.FromJson<CarsFile>(f.text)?.people?.cars : null) ?? new CarsDoc(); }
+    /// <summary>Tests: the cars the walkers see instead of <see cref="KesarVehicles"/> (null = the real ones); and the NPC-011 switch (null = the setting's).</summary>
+    public static List<KesarVehicles.Vehicle> CarsOverride; public static bool? CarsOn;
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetCarStatics() { _cars = null; CarsOverride = null; CarsOn = null; }
+
+    /// <summary>What the checks count: cars noticed, horns heard as meant, and the moves made (aside, waiting at the kerb, hurrying or going
+    /// back over a crossing), and times there was no room in the band to stand clear (the car then has to give way, NPC-010).</summary>
+    public int CarNoticed, CarHorns, CarAside, CarWaited, CarHurried, CarNoRoom;
+    readonly List<KesarVehicles.Vehicle> _carNow = new List<KesarVehicles.Vehicle>(16);
+    KesarVehicles.HornHandler _onHorn; bool _hornOn;
+
+    void OnEnable() { _onHorn ??= Heard; if (!_hornOn) { KesarVehicles.Honked += _onHorn; _hornOn = true; } }
+    void OnDisable() { if (_hornOn) { KesarVehicles.Honked -= _onHorn; _hornOn = false; } }
+
+    /// <summary>A horn: everyone it is meant for (KesarVehicles.Meant) reacts after their own short moment. Public for the checks.</summary>
+    public void Heard(in KesarVehicles.Horn h)
+    {
+        var r = CarRules; if (!(CarsOn ?? r.on)) return;
+        foreach (var w in Walkers)
+        {
+            if (!KesarVehicles.Meant(h, w.local)) continue; CarHorns++;
+            float at = Time.time + w.Range(r.react_horn_s); w.carReactAt = w.carAware && w.carReactAt >= 0f ? Mathf.Min(w.carReactAt, at) : at; w.carAware = true;
+            w.carHornUntil = Time.time + r.horn_s; w.carOf = h.car; w.carHornAt = h.position; w.carLook = h.position + Vector3.up; w.carNext = 0f;
+        }
+    }
+
+    /// <summary>
+    /// NPC-011 (proposed): every walker watches the cars (<see cref="KesarVehicles"/>: where, how fast, which way, how big) a few times a
+    /// second. A car seen, heard close behind, or a horn meant for them is noticed after a natural moment (react_s); a car that will reach
+    /// them, or the crossing just ahead of them, within danger_s is a danger. Then: beside the road they step to the side of the band away
+    /// from the car's line and slow while it passes; on a zebra crossing they wait at the kerb, or hurry to whichever end is out of its path.
+    /// Only through the walking itself (the band, the room check, the sweep): never a jump, never through a wall or a car. Runs after Avoid
+    /// (which clears the side step and pace every frame), so the move holds until the danger is past and calm_s more.
+    /// </summary>
+    void Cars()
+    {
+        var r = CarRules; if (!(CarsOn ?? r.on)) return;
+        _carNow.Clear(); if (CarsOverride != null) _carNow.AddRange(CarsOverride); else for (int i = 0; i < KesarVehicles.Count; i++) _carNow.Add(KesarVehicles.Get(i));
+        float now = Time.time, body = WorldSettings.PedestrianRadiusM;
+        foreach (var w in Walkers)
+        {
+            if (w.pinned || w.entering) continue;
+            if (now >= w.carNext) { w.carNext = now + r.every_s * (0.75f + 0.5f * w.Next()); Watch(w, r, now, body); }
+            if (w.carMove == CarMove.None || now < w.carReactAt) continue;
+            if (now < w.carLookUntil) w.lookUntil = Mathf.Max(w.lookUntil, now + 0.1f);
+            switch (w.carMove)
+            {
+                case CarMove.Aside: w.avoidSide = w.carSign * 9f; w.slow = Mathf.Min(w.slow, r.slow_beside); break;   // to the band's edge (Move keeps it inside the band)
+                case CarMove.Wait: w.slow = 0f; break;
+                case CarMove.Hurry: case CarMove.Back: if (w.slow >= 1f) w.slow = r.hurry; break;
+            }
+        }
+    }
+
+    void Watch(Walker w, CarsDoc r, float now, float body)
+    {
+        var g = Graph; var link = g.links[w.link]; bool zebra = link.kind == KesarWalkGraph.Zebra; var travel = g.Dir(w.link) * w.dir;
+        if (w.carCaution == 0f) w.carCaution = Mathf.Lerp(r.caution_range[0], r.caution_range[1], w.Next());
+        float best = float.PositiveInfinity, bestLat = 0f; int pick = -1;
+        for (int i = 0; i < _carNow.Count; i++)
+        {
+            var v = _carNow[i]; var off = w.local - v.position; off.y = 0f; float dist = off.magnitude; if (dist > r.notice_m + 10f) continue;
+            bool horn = now < w.carHornUntil && (v.car != null ? v.car == w.carOf : (v.position - w.carHornAt).sqrMagnitude < 9f);   // the car that honked (a test's car has no DrivableCar: by where it stood) if (Mathf.Abs(v.speed) < r.min_m_s && !horn) continue;
+            float reach = v.halfWidth + body + r.clear_m + (horn ? r.horn_side_m : 0f), tt = KesarVehicles.TimeToReach(v, w.local, out float lat);
+            if (horn && Mathf.Abs(lat) < reach && float.IsInfinity(tt)) tt = 0.5f;   // a car standing behind them, honking: it means them
+            if (zebra) foreach (float a in r.ahead_m)
+            {   // the crossing just ahead: a walker at the kerb is clear of the car's line, the next steps are not
+                float left = w.dir > 0 ? link.length - w.t : w.t; if (a > left) break; var q = w.local + travel * a; float t2 = KesarVehicles.TimeToReach(v, q, out float l2);
+                if (Mathf.Abs(l2) < reach && t2 < tt) { tt = t2; lat = l2; }
+            }
+            if (Mathf.Abs(lat) >= reach || tt > r.danger_s * w.carCaution) continue;
+            if (tt < best) { best = tt; bestLat = lat; pick = i; }
+        }
+        if (pick < 0)
+        {   // nothing coming: calm again after a moment
+            if (w.carMove != CarMove.None && now >= w.carCalmAt) { w.carMove = CarMove.None; w.carAware = false; w.carReactAt = -1f; }
+            return;
+        }
+        var car = _carNow[pick]; w.carCalmAt = now + r.calm_s; w.carLook = car.position + Vector3.up; w.carOf = car.car;
+        if (!w.carAware)
+        {   // noticing: seen ahead or to the side with a clear line, or heard close
+            var to = car.position - w.local; to.y = 0f; float dist = to.magnitude; var fwd = Quaternion.Euler(0, w.yaw, 0) * Vector3.forward;
+            bool seen = dist <= r.notice_m && Vector3.Angle(fwd, to) <= r.view_deg / 2f && Clear(w.local + Vector3.up * 1.6f, car.position + Vector3.up * 0.8f, car.car ? car.car.gameObject : null);
+            bool heard = dist <= r.hear_m; if (!seen && !heard) return;
+            w.carAware = true; w.carReactAt = now + w.Range(seen ? r.react_s : r.react_heard_s); w.carsNoticed++; CarNoticed++;
+        }
+        if (w.carReactAt < 0f) w.carReactAt = now; w.carLookUntil = now + r.look_s;
+        var f = car.speed < -0.2f ? -car.forward : car.forward; f.y = 0f; f.Normalize(); var right = Vector3.Cross(Vector3.up, f);
+        var away = (bestLat >= 0f ? right : -right);   // away from the car's line, on the side the walker already is
+        var was = w.carMove;
+        if (zebra)
+        {
+            float done = w.dir > 0 ? w.t : link.length - w.t;
+            if (done < r.kerb_wait_m && Vector3.Dot(travel, away) <= 0f) w.carMove = CarMove.Wait;   // at the kerb, the car's line ahead: it waits
+            else if (Vector3.Dot(travel, away) > 0f || done >= link.length / 2f && Mathf.Abs(bestLat) < 0.3f) w.carMove = CarMove.Hurry;   // on, out of its path
+            else { if (was != CarMove.Back) w.dir = -w.dir; w.carMove = CarMove.Back; }   // back to the kerb it came from
+        }
+        else
+        {
+            var perp = new Vector3(-g.Dir(w.link).z, 0, g.Dir(w.link).x); float sgn = Vector3.Dot(away, perp) >= 0f ? 1f : -1f; w.carSign = sgn; w.carMove = CarMove.Aside;
+            g.Band(w.link, w.t, out float lo, out float hi); float edge = sgn > 0f ? hi : lo, room = Mathf.Abs(bestLat) + Mathf.Abs(edge - w.side) * Mathf.Abs(Vector3.Dot(perp, right));
+            if (room < car.halfWidth + body + r.clear_m && was != CarMove.Aside) CarNoRoom++;   // the band ends too near its line: it stands at the edge, the driver gives way (NPC-010)
+        }
+        if (w.carMove != was) { if (w.carMove == CarMove.Aside) CarAside++; else if (w.carMove == CarMove.Wait) CarWaited++; else CarHurried++; }
+    }
 
     /// <summary>A new passer-by's own way of giving way, from its seed.</summary>
     void Manners(Walker w) { uint h = Hash(w.seed ^ 0x3C6EF372u); w.style = (byte)(h % 3); float k = (h >> 8 & 255) / 255f; w.horizon = Mathf.Lerp(C.notice_s[0], C.notice_s[1], w.style == 0 ? 0.6f + 0.4f * k : w.style == 1 ? 0.3f + 0.3f * k : 0.2f * k); }

@@ -68,7 +68,7 @@
   {
     "id": "ECON-004",
     "title": "Demo credits",
-    "revision": 2,
+    "revision": 3,
     "approval": "approved",
     "implementation": "none",
     "testing": "none",
@@ -79,7 +79,7 @@
     ],
     "source": "Ishaan 2026-12-22, demo rules",
     "when": "Money is earned or spent in the Kesar demo.",
-    "rule": "Demo credits are whole numbers moved by one owner system only. A purchase is refused first if the credits are short, then charged, then granted; credits never go below zero. They live only in Kesar's own save and never touch the main game's coins (Wallet). A payment happens once per delivery, even across quitting, continuing or a crash.",
+    "rule": "Demo credits are temporary. Until the regional economy (ECON-005..008) replaces them: whole numbers moved by one owner system only; a purchase is refused first if the credits are short, then charged, then granted; credits never go below zero; they live only in Kesar's own save and never touch the main game's coins (Wallet); a payment happens once per delivery, even across quitting, continuing or a crash. When the regional economy is introduced, demo credits are retired with no conversion value: every balance starts at zero in the new currency. Existing Kesar saves are backed up before that migration; the main game's saves and coins and any unrelated progress are untouched. This rule is retired in the same change.",
     "parameters": {
       "start_credits": 0
     },
@@ -88,7 +88,111 @@
     "evidence": [],
     "changes": [
       "r1 2026-12-22 Ishaan 2026-12-22: approved for the 31 December demo",
-      "r2 2026-12-22 approved: Ishaan 2026-12-22: approved for the 31 December demo"
+      "r2 2026-12-22 approved: Ishaan 2026-12-22: approved for the 31 December demo",
+      "r3 2026-12-23 Ishaan 2026-12-23, economic migration decision: credits retired at the new economy with no conversion; Kesar saves backed up first; main-game saves and coins untouched. Not implemented yet; his current saves are not reset now."
+    ]
+  },
+  {
+    "id": "ECON-005",
+    "title": "Regional currencies",
+    "revision": 3,
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "first-playable",
+    "owner": "economy",
+    "depends_on": [],
+    "source": "Ishaan 2026-12-23, economic migration decision",
+    "when": "Money is shown, earned or spent anywhere in the world.",
+    "rule": "Each economic region can have its own currency. The active local currency is the one of the region the player is standing in. Currencies are defined in data (stable id, display name, symbol, decimal precision, region), so a new region adds a currency without changing existing systems. Amounts are whole minor units, never floating point. At first only Kesar has an active currency; others stay configured for later regions. Names, symbols and rates are not chosen until Ishaan approves them.",
+    "parameters": {
+      "active_currencies": [
+        "kesar"
+      ]
+    },
+    "example": "In Kesar the shops price in Kesar's currency; a later region brings its own, defined only in data.",
+    "questions": [
+      "Currency names and symbols (his approval).",
+      "Which regions get their own currency, and their decimal precision."
+    ],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-23 Ishaan 2026-12-23, economic migration decision.",
+      "r2 2026-12-23 Ishaan 2026-12-23: Kesar only active at first; id is a placeholder until he names it.",
+      "r3 2026-12-23 approved: Ishaan 2026-12-23: economic migration decision."
+    ]
+  },
+  {
+    "id": "ECON-006",
+    "title": "Several currencies held at once",
+    "revision": 2,
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "first-playable",
+    "owner": "economy",
+    "depends_on": [],
+    "source": "Ishaan 2026-12-23, economic migration decision",
+    "when": "A character holds money or travels between regions.",
+    "rule": "A character can hold balances in several currencies at the same time. Travelling between regions never converts or deletes a balance; only an explicit exchange does. Local shops, wages, purchases, fines and mission payments use the currency of the region where they happen.",
+    "parameters": {},
+    "example": "You arrive in another region with Kesar money: it is still in your pocket, and the local shop asks for its own currency.",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-23 Ishaan 2026-12-23, economic migration decision.",
+      "r2 2026-12-23 approved: Ishaan 2026-12-23: economic migration decision."
+    ]
+  },
+  {
+    "id": "ECON-007",
+    "title": "Exchange rates fluctuate offline, within bounds",
+    "revision": 3,
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "first-playable",
+    "owner": "economy",
+    "depends_on": [
+      "TIME-001",
+      "TIME-004"
+    ],
+    "source": "Ishaan 2026-12-23, economic migration decision",
+    "when": "Exchange rates are updated.",
+    "rule": "Exchange rates change through the offline simulation, on the authoritative world clock (TIME-001) at simulation intervals, never per frame; they stay inside configurable bounds, are reproducible, and are saved and restored with the world. While the demo is closed they do not move (TIME-004). Rounding never lets an exchange round trip gain money. Later influences may include regional conditions, supply, demand, production and events.",
+    "parameters": {},
+    "example": "Over a game week the rate drifts within its bounds; save, quit and reload, and the same rate is back.",
+    "questions": [
+      "Starting rates, bounds and volatility per currency (his approval).",
+      "The simulation interval for rate updates."
+    ],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-23 Ishaan 2026-12-23, economic migration decision.",
+      "r2 2026-12-23 Ishaan 2026-12-23: rates not chosen without his approval.",
+      "r3 2026-12-23 approved: Ishaan 2026-12-23: economic migration decision."
+    ]
+  },
+  {
+    "id": "ECON-008",
+    "title": "Starting with no money",
+    "revision": 2,
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "first-playable",
+    "owner": "economy",
+    "depends_on": [],
+    "source": "Ishaan 2026-12-23, economic migration decision",
+    "when": "A new player or a new economy starts.",
+    "rule": "The player starts with zero money in every currency; earlier demo credits are worth nothing. The first paid work is always available without paying anything upfront.",
+    "parameters": {},
+    "example": "Day one: an empty wallet, and the sweet shop still offers you a delivery.",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-23 Ishaan 2026-12-23, economic migration decision.",
+      "r2 2026-12-23 approved: Ishaan 2026-12-23: economic migration decision."
     ]
   }
 ]

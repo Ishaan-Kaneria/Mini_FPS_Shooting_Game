@@ -2,7 +2,7 @@
 
 **Resolved 2026-12-23 by Ishaan (recorded in the catalogue):** 1 -> PROTOTYPE-006 r3; 2 -> PROTOTYPE-006 r3 names the
 demo features; 3 -> NPC-008 r3 + NPC-009; 4 -> TIME-001 r3 (60 min default); 5 -> option A (LAW-001..009 unchanged,
-POLICE-008); 6 -> TIME-004 demo exception. **Still open:** 7 ECON-004, 8 LIFE-008, police sight beyond 10 m
+POLICE-008); 6 -> TIME-004 demo exception. 7 -> ECON-004 r3 (credits retired at zero, no conversion) + ECON-005..008. **Still open:** 8 LIFE-008, police sight beyond 10 m
 (POLICE-008 question), WORLD-009 bands.
 
 Written by the rules keeper, 2026-12-23. Nothing in the catalogue has been changed: each row needs Ishaan's decision

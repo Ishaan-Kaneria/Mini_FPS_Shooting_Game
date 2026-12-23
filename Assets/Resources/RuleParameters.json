@@ -1,6 +1,6 @@
 {
  "generatedBy": "Tools/rules-params.py",
- "catalogHash": "0d7d6b1c55fd5103",
+ "catalogHash": "87b7e9406fb558aa",
  "rules": [
   {
    "id": "ARCH-001",
@@ -89,7 +89,7 @@
   },
   {
    "id": "ECON-004",
-   "revision": 2,
+   "revision": 3,
    "parameters": [
     {
      "name": "start_credits",
@@ -97,6 +97,32 @@
      "kind": "number"
     }
    ]
+  },
+  {
+   "id": "ECON-005",
+   "revision": 3,
+   "parameters": [
+    {
+     "name": "active_currencies",
+     "value": "[\"kesar\"]",
+     "kind": "json"
+    }
+   ]
+  },
+  {
+   "id": "ECON-006",
+   "revision": 2,
+   "parameters": []
+  },
+  {
+   "id": "ECON-007",
+   "revision": 3,
+   "parameters": []
+  },
+  {
+   "id": "ECON-008",
+   "revision": 2,
+   "parameters": []
   },
   {
    "id": "FAMILY-001",

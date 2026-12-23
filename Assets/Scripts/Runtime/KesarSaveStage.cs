@@ -411,9 +411,9 @@ public sealed class KesarSaveStage : MonoBehaviour
         return new List<Vector2> { Clamp(a + left), Clamp(b + left) };
     }
 
-    float GroundBelow(Vector3 at, Rigidbody self)
+    float GroundBelow(Vector3 at, Rigidbody self, float range = 40f)
     {
-        int n = Physics.RaycastNonAlloc(at + Vector3.up * 3f, Vector3.down, _down, 40f, ~0, QueryTriggerInteraction.Ignore); float best = float.NegativeInfinity;
+        int n = Physics.RaycastNonAlloc(at + Vector3.up * 3f, Vector3.down, _down, range, ~0, QueryTriggerInteraction.Ignore); float best = float.NegativeInfinity;
         for (int i = 0; i < n; i++) if (_down[i].collider.attachedRigidbody != self && _down[i].point.y > best && _down[i].point.y < at.y + 1.5f) best = _down[i].point.y;
         return best;
     }
@@ -432,7 +432,7 @@ public sealed class KesarSaveStage : MonoBehaviour
         // stand beside the start (the save's own placing loads the ground), then the car is put on the lane and the player gets in
         float yaw0 = Mathf.Atan2(pts[1].x - pts[0].x, pts[1].y - pts[0].y) * Mathf.Rad2Deg; var side = new Vector2(Mathf.Cos(yaw0 * Mathf.Deg2Rad), -Mathf.Sin(yaw0 * Mathf.Deg2Rad));
         var e = _s.Place(T(pts[0] - side * 3f) + Vector3.up * 200f, yaw0, false); while (e.MoveNext()) yield return e.Current; yield return Wait(1f);
-        var startLocal = WorldStreamer.ToLocal(T(pts[0])); float gy = GroundBelow(startLocal + Vector3.up * 200f, rb); if (float.IsNegativeInfinity(gy)) { Check("KS-DRIVE", id, false, "no ground at the start"); yield break; }
+        var startLocal = WorldStreamer.ToLocal(T(pts[0])); float gy = GroundBelow(startLocal + Vector3.up * 400f, rb, 800f); if (float.IsNegativeInfinity(gy)) { Check("KS-DRIVE", id, false, "no ground at the start"); yield break; }
         if (car.Seated) { car.Leave(); yield return Wait(3f); }
         rb.isKinematic = true; car.transform.SetPositionAndRotation(new Vector3(startLocal.x, gy + 0.5f, startLocal.z), Quaternion.Euler(0, yaw0, 0)); Physics.SyncTransforms();
         car.Enter(); float t0 = Time.realtimeSinceStartup; while (!car.Seated && Time.realtimeSinceStartup - t0 < 6f) yield return null;

@@ -32,6 +32,8 @@ The keeper moves handled entries to the bottom with the outcome.
 
 ## Handled
 
+- 2026-12-23, keeper: the M0 session's two clock questions answered by Ishaan after PT-0: **TIME-005** (new game at 08:00 on day 1; the Esc pause stops the clock in single player; closing stops it; host decides in multiplayer).
+
 - 2026-12-23, keeper: request 3 (TIME-002 in the demo) answered by Ishaan: the demo pauses while closed, **TIME-004**. Requests 1 (NPC-006 cap) and 2 (stars on quitting) stay open for him; POLICE-008 already keeps history apart from stars.
 
 - 2026-12-21, keeper: the meaning of "out of view" is recorded in **PROTOTYPE-002** (revision 3), confirmed by Ishaan. Not put in the rule, because he has not decided them: the 30 m doorway distance (a provisional setting of the build) and the 1 m entrance clearance (not a catalogue rule).

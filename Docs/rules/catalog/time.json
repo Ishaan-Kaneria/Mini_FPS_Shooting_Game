@@ -104,5 +104,27 @@
       "r2 2026-12-23 approved: Ishaan 2026-12-23: approved in his roadmap decisions 2, 4 and 5.",
       "r3 2026-12-23 Keeper 2026-12-23: wording only, no change of meaning: his decision 4 (pause while closed) also excepts TIME-003's 'never stops' for the closed period, found by the M0 session. Whether Esc pause stops the clock stays a separate question."
     ]
+  },
+  {
+    "id": "TIME-005",
+    "title": "The prototype clock in single player",
+    "revision": 2,
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "first-playable",
+    "owner": "time",
+    "depends_on": [],
+    "source": "Ishaan 2026-12-23, after the PT-0 play of the M0 build, decision 8",
+    "when": "The single-player prototype starts a new game, pauses or is closed.",
+    "rule": "A new game starts at 08:00 on day 1. In single player the Esc pause stops the world clock, and closing the game stops it too (TIME-004); both are exceptions to TIME-003's 'never stops' for the prototype. Saved time resumes exactly. In multiplayer the host's clock decides and a client's pause stops nothing.",
+    "parameters": {},
+    "example": "You open the pause menu at 14:10 for five minutes; when you return it is still 14:10.",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-23 Ishaan 2026-12-23, after the PT-0 play of the M0 build: his clock decisions for the prototype (start hour, Esc pause, closing, resume, host authority).",
+      "r2 2026-12-23 approved: Ishaan 2026-12-23, after the PT-0 play of the M0 build: his decision 8."
+    ]
   }
 ]

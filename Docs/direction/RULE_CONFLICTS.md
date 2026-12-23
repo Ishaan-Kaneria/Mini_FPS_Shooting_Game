@@ -43,6 +43,15 @@ before any session builds the feature. Rule text is quoted from `Docs/rules/cata
 - **Grab and throw keys.** Not a rule, but a conflict: G and F are the main game's bomb and use-item keys
   (`ControlSettings.cs:49,53`). Kesar needs its own action map or other keys.
 
+- **Found by the audits (2026-12-23), in the old desert code that would be reused:** police cars may appear in view
+  between 60 m and the haze edge (`TrafficDirector.cs:199`), against PROTOTYPE-002 r3; wanted stars come from the crime
+  itself with no witness, against LAW-001/LAW-008. Both must be fixed when the code is moved to Kesar, or recorded as
+  demo exceptions.
+- **WORLD-008 (approved): left-hand traffic.** The desert car and traffic code hard-codes right-hand traffic and a
+  left-hand-drive seat in about eight places (`VEHICLES_COMBAT_POLICE.md`). No rule change: the code must follow the rule.
+- **Kesar walkers cannot be hurt** (`KesarCitizen.cs:8`, his 2026-12-18 decision, matching NPC-008). Combat needs the
+  NPC-008 revision above before they get health.
+
 ## New rules the direction will need (to be proposed after the roadmap)
 
 World clock owner and day length; streetlight schedule; population density by place and hour; household occupancy for

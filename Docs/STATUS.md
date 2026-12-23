@@ -4,7 +4,7 @@
 (now, includes Kesar's own credits and job progress), then 3 essential jobs (stop for his play-test), menus and sounds, fixes and a Windows build,
 release candidate (stop for his play-test), he publishes. No combat, vehicles, police, Android or new tiles. The release roadmap is replaced by this.
 **FP1.5 done 2026-12-22** (`FP15_REPORT.md`, build `Build/Kesar/Linux-fp15`): every limit passes; full checks pass except the known KC-15. He plays it while jobs start.
-**Now: demo jobs.** The job system is built and passes the 3 essential jobs with the draft design as a test file; it ships once he approves the design.
+**Demo jobs done 2026-12-23, waiting for his play-test** (`JOBS_REPORT.md`, build `Build/Kesar/Linux-jobs`): the 3 essential jobs through one interaction resolver (E), credits in the job section, 150 exactly; all job, quit, kill and FP1.5 checks pass; full checks pass except the known KC-15. HUD never seen on a screen yet. Next: RC1 (menus, sounds, branding, release settings, KC-15 attempt, traffic, Windows) by 27 Dec evening.
 **FP1.4 and FP1.4b stage 1 accepted 2026-12-21 as the current prototype, with known problems** (`FP14B_STAGE1_REPORT.md`, build
 `Build/Kesar/Linux-fp14b1`). Must fix before a public release: the narrow-lane block (KC-15). Known: Kesar walk stops (KW-03), processor time with 24
 people, High's worst-case triangles, empty side streets on Low. Deferred: stage 2 and all animation polish. All in `RELEASE_CHECKLIST.md`.

@@ -45,7 +45,7 @@ public sealed class KesarSaveStage : MonoBehaviour
         {
             var w = step.Trim().Split(' '); if (w[0] == "") continue; IEnumerator e = w[0] switch
             {
-                "check" => CheckRef(w[1]), "go" => Go(w[1]), "doors" => UseDoors(int.Parse(w[1])), "shift" => Shift(), "far" => Far(), "bad" => Bad(), "stutter" => Stutter(int.Parse(w[1])), "killat" => KillAt(string.Join(" ", w.Skip(1))), "whole" => WholeCheck(), "home" => Home(), "wait" => Wait(float.Parse(w[1], CultureInfo.InvariantCulture)), "pause" => PauseThenDie(), "door-die" => DoorThenDie(), "minute-die" => MinuteThenDie(), "at-home" => AtHome(), "job-at" => JobAt(w[1]), "job-use" => JobUse(), "job-is" => JobIs(w[1] == "-" ? "" : w[1], int.Parse(w[2]), long.Parse(w[3])), "job-not" => JobNot(), "job-wall" => JobWall(), "job-door" => JobDoor(), "job-hammer" => JobHammer(int.Parse(w[1])), "job-pay-again" => JobPayAgain(), "chai-poor" => ChaiPoor(), "job-confirm" => Confirmed(long.Parse(w[1])), "no-confirm" => NoConfirm(), "job-end" => Ending(long.Parse(w[1])), "after-end" => AfterEnd(), "fp15-save" => Fp15Save(), "job-fresh" => Fresh(), "job-ready" => Ready(), "pay-kill" => PayKill(string.Join(" ", w.Skip(1))), "money" => Money(), "once" => Once(), _ => null
+                "check" => CheckRef(w[1]), "go" => Go(w[1]), "doors" => UseDoors(int.Parse(w[1])), "shift" => Shift(), "far" => Far(), "bad" => Bad(), "stutter" => Stutter(int.Parse(w[1])), "killat" => KillAt(string.Join(" ", w.Skip(1))), "whole" => WholeCheck(), "home" => Home(), "wait" => Wait(float.Parse(w[1], CultureInfo.InvariantCulture)), "pause" => PauseThenDie(), "door-die" => DoorThenDie(), "minute-die" => MinuteThenDie(), "at-home" => AtHome(), "job-at" => JobAt(w[1]), "job-use" => JobUse(), "job-is" => JobIs(w[1] == "-" ? "" : w[1], int.Parse(w[2]), long.Parse(w[3])), "job-not" => JobNot(), "job-wall" => JobWall(), "job-door" => JobDoor(), "job-hammer" => JobHammer(int.Parse(w[1])), "job-pay-again" => JobPayAgain(), "chai-poor" => ChaiPoor(), "job-confirm" => Confirmed(long.Parse(w[1])), "no-confirm" => NoConfirm(), "job-hint" => JobHint(w[1], string.Join(" ", w.Skip(2))), "credits" => Credits(long.Parse(w[1])), "job-end" => Ending(long.Parse(w[1])), "after-end" => AfterEnd(), "fp15-save" => Fp15Save(), "job-fresh" => Fresh(), "job-ready" => Ready(), "pay-kill" => PayKill(string.Join(" ", w.Skip(1))), "money" => Money(), "once" => Once(), _ => null
             };
             if (w[0] == "mark") Mark(string.Join(" ", w.Skip(1))); else if (w[0] == "found") Check("KS-FOUND", step, _s.Found.ToString() == w[1], $"found {_s.Found}; the player is told: \"{_s.Message}\"; {_kb.UsedDoors().Count} doors");
             else if (e != null) while (e.MoveNext()) yield return e.Current; else Check("KS-STEP", "a known step", false, step);
@@ -306,6 +306,23 @@ public sealed class KesarSaveStage : MonoBehaviour
         float t = Time.realtimeSinceStartup; var j = KesarJobs.Instance; while (!j.LastConfirmation.Contains($"+{pay} ") && Time.realtimeSinceStartup - t < 5f) yield return null;
         Check("KS-JOB-CONFIRM", $"the payment of {pay} is confirmed with the new balance, after its save is on the disk", j.LastConfirmation.Contains($"+{pay}") && j.LastConfirmation.Contains("Balance " + KesarCredits.Balance) && _s.SavedChange >= _s.MoneyChanged - 1, $"'{j.LastConfirmation}'");
     }
+
+    /// <summary>E-05 / E-08: at another job's house while carrying, or at this job's house before collecting: a hint, nothing delivered,
+    /// and the same hint not again within 20 s.</summary>
+    IEnumerator JobHint(string which, string says)
+    {
+        var k = KesarJobs.Instance; var job = k.Current; var other = k.D.jobs.FirstOrDefault(x => x.id != job.id && x.essential);
+        var p = which == "other" ? other.dropoff.point : job.dropoff.point; string Key() => $"{_s.Jobs.current}/{_s.Jobs.stage}/{_s.Jobs.parcel}/{_s.Jobs.done.Count}/{_s.Jobs.money.transactions.Count}"; var st = Key(); long was = KesarCredits.Balance;
+        yield return Stand(p, V(p), p.facing_deg); yield return null; var b = R.Best; var pl = FindAnyObjectByType<KesarPlayer>(); string before = pl.LastToast;
+        R.Press(); yield return null; string first = pl.LastToast; yield return Wait(0.7f); pl.Toast(""); R.Resolve(); R.Press(); yield return null; string second = pl.LastToast;
+        bool same = Key() == st &&  // the job, stage, parcel, deliveries and payments; the play time grows by itself
+            KesarCredits.Balance == was;
+        Check("KS-JOB-HINT", $"at {(which == "other" ? "another job's house" : "this job's house before collecting")}: a hint once, nothing delivered", b != null && b.Value.kind == KesarInteract.Kind.Hint && first.Contains(says) && second == "" && same,
+            $"best {b?.kind}; said '{first}', again within 20 s '{second}'; job and credits {(same ? "unchanged" : "CHANGED")}");
+    }
+
+    /// <summary>Not enough credits by one (P-05 with 9): the chai is refused, nothing charged.</summary>
+    IEnumerator Credits(long n) { long b = KesarCredits.Balance; if (n > b) KesarCredits.Earn("test-top-up", n - b, "test"); else if (n < b) KesarCredits.TrySpend("test-spend", b - n, "test"); _s.MoneyChanged++; yield return null; Say($"INFO credits set to {KesarCredits.Balance} for the test"); }
 
     IEnumerator NoConfirm() { yield return Wait(3f); Check("KS-JOB-NO-REPEAT", "no payment confirmation on continuing", KesarJobs.Instance.Confirmations == 0, $"{KesarJobs.Instance.Confirmations} shown"); }
 

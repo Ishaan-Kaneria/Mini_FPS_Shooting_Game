@@ -44,7 +44,7 @@ public sealed class KesarPlayer : MonoBehaviour, KesarInteract.ISource
     {
         try { if (File.Exists(File_)) _look = Mathf.Clamp(JsonUtility.FromJson<Kept>(File.ReadAllText(File_)).look, 0.2f, 4f); } catch { _look = 1f; }
         _motor.sensitivity = _baseLook * _look;
-        BuildScreen(); Toast("W A S D walk    Shift run    E doors    Esc pause    F1 help", 8f);
+        BuildScreen(); Toast("W A S D walk    Shift run    E use    Esc pause    F1 help", 8f);
     }
 
     void OnDestroy() { Time.timeScale = 1f; PlayerMotor.InputEnabled = true; }
@@ -117,7 +117,9 @@ public sealed class KesarPlayer : MonoBehaviour, KesarInteract.ISource
 #endif
     }
 
-    public void Toast(string s, float seconds = 2.5f) { if (!_toast) return; _toast.text = s; _toastUntil = Time.unscaledTime + seconds; }
+    /// <summary>The last line shown (tests).</summary>
+    public string LastToast { get; private set; } = "";
+    public void Toast(string s, float seconds = 2.5f) { LastToast = s; if (!_toast) return; _toast.text = s; _toastUntil = Time.unscaledTime + seconds; }
     public bool ScreenShown { get => _canvas && _canvas.enabled; set { if (_canvas) _canvas.enabled = value; } }
 
     void BuildScreen()

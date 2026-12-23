@@ -80,7 +80,7 @@ public sealed class KesarJobs : MonoBehaviour, KesarInteract.ISource
     public long Earned => J.money.transactions.Where(t => t.id.StartsWith("pay:")).Sum(t => t.amount);
 
     /// <summary>A new game (the first start, an FP1.5 save without jobs, or Start from home): the first job, waiting at its shop, and Ba's line.</summary>
-    void Begin() { J.current = Shipped().First().id; J.stage = ToPickup; J.parcel = ""; J.destination = Current.pickup.slot; Changed(); if (D.intro != null && _player) _player.Toast(D.intro.text, 10f); }
+    void Begin() { J.current = Shipped().First().id; J.stage = ToPickup; J.parcel = ""; J.destination = Current.pickup.slot; Show(); if (KesarSave.Instance) KesarSave.Instance.MoneyChanged++; /* no write of its own: a first day is always this, so a quit before any save begins it again; the next save carries it */ if (D.intro != null && _player) _player.Toast(D.intro.text, 10f); }
 
     void Changed() { Show(); if (KesarSave.Instance) { KesarSave.Instance.MoneyChanged++; KesarSave.Instance.Soon(); } }
 

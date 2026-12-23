@@ -42,6 +42,15 @@ if has jobs; then fresh
   play "check KS-three-delivered;job-at chai;job-hammer 20;job-is to_home 3 140;job-at home;job-use;job-end 150;after-end;mark after the ending"
   play "check KS-after-the-ending;after-end;job-is - 3 140;go street;doors 3;home;job-fresh"
 fi
+# Hints at the wrong house and before collecting (E-05, E-08), 20 quits in a row while carrying (Q-10), chai one credit short (P-05),
+# and the job section damaged (K-03): it comes from the previous save, never with more credits than its stage.
+if has jobs-more; then fresh
+  play "found None;wait 2;job-hint own Collect the parcel;job-at pickup;job-use;job-hint other This is not;mark first"
+  for i in $(seq 1 20); do play "check KS-20-$i;mark row $i"; done
+  cp -r "$KG/save" "$W/jobs-good"; jcur() { find "$SAVE" -path "$SAVE/jobs.*.json" | sort | tail -1; }
+  f="$(jcur)"; if [ -n "$f" ]; then : > "$f"; play "found Repaired;job-is carrying 0 0"; else note "FAIL KS-JOB-DAMAGE no jobs section in the save"; fi
+  nosave; cp -r "$W/jobs-good" "$KG/save"; play "found Whole;credits 9;chai-poor"
+fi
 # An FP1.5 save (made by the FP1.5 build itself, which has no jobs), continued by this one: a fresh first day at the same place.
 if has jobs-fp15; then fresh; F15="${FP15_BUILD:-Build/Kesar/Linux-fp15}"
   if [ -x "$F15/Kesar.x86_64" ]; then B0="$B"; B="$F15"; play "found None;go street;doors 4;wait 2"; B="$B0"; play "found Whole;job-fresh"; else note "FAIL KS-FP15-JOURNEY no FP1.5 build at $F15"; fi

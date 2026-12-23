@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 900" width="1000" height="900">
+<title>Livery B: Indigo upper, sound-wave stripe</title>
+<defs>
+<symbol id="emblem" viewBox="-20 -20 40 40">
+  <circle r="18" fill="#1A213E" stroke="#DE8C30" stroke-width="2.6"/>
+  <path fill-rule="evenodd" fill="#F4EFE4" d="M -12 11 L -12 -1 L -8.5 -1 L -8.5 -6 L -4.5 -6 L -4.5 -10 L 4.5 -10 L 4.5 -6 L 8.5 -6 L 8.5 -1 L 12 -1 L 12 11 Z
+     M -5 11 L -5 1 Q 0 -6 5 1 L 5 11 Z"/>
+  <path d="M -15 5 q 2.5 -5 5 0 t 5 0 t 5 0 t 5 0 t 5 0 t 5 0" fill="none" stroke="#A4D0CE" stroke-width="1.6" stroke-linecap="round"/>
+</symbol>
+<clipPath id="side"><path d="M 80 348 L 78 272 Q 82 258 100 255 L 205 250 L 330 150 Q 340 143 355 143 L 552 141 Q 566 141 576 150 L 690 238 L 885 254 Q 918 262 925 292 L 922 348 L 826.7 350 A 70 70 0 1 0 699.3 350 L 344.7 350 A 70 70 0 1 0 217.3 350 Z"/></clipPath>
+<clipPath id="top"><path d="M 80 469 Q 82 439 130 439 L 860 443 Q 925 459 925 540 L 925 660 Q 925 741 860 757 L 130 761 Q 82 761 80 731 Z"/></clipPath>
+</defs>
+<rect width="1000" height="900" fill="#FBFAF7"/>
+<text x="40" y="44" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-weight="bold" font-size="26" fill="#1A213E">Livery B: Indigo upper, sound-wave stripe</text>
+<text x="40" y="72" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="15" fill="#444">Indigo roof, pillars, bonnet and boot over a warm white lower body; a saffron and teal sound-wave line along the doors.</text>
+<text x="40" y="112" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="13" fill="#666">SIDE (driver's side, right-hand drive, nose right)</text>
+<text x="40" y="420" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="13" fill="#666">TOP (nose right; driver's seat on the lower side; roof number for drones and cameras)</text>
+<text x="40" y="800" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="13" fill="#333">Ties the car to the station's hearing-first idea: the stripe is the emblem's wave, stretched along the car.</text>
+<text x="40" y="820" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="13" fill="#333">The dark top hides roof wear and reads clearly from above (the roof number is warm white on indigo).</text>
+<text x="40" y="840" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="13" fill="#333">Costs more atlas: the wave must be drawn per door so it lines up when doors are shut; check every LOD keeps it.</text>
+<text x="40" y="874" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="12" fill="#A33">CONCEPT ONLY, NOT APPROVED. Fictional force; original emblem; no brand marks; no real insignia.</text>
+<line x1="40" y1="380" x2="960" y2="380" stroke="#BBB" stroke-width="2"/>
+<path d="M 80 348 L 78 272 Q 82 258 100 255 L 205 250 L 330 150 Q 340 143 355 143 L 552 141 Q 566 141 576 150 L 690 238 L 885 254 Q 918 262 925 292 L 922 348 L 826.7 350 A 70 70 0 1 0 699.3 350 L 344.7 350 A 70 70 0 1 0 217.3 350 Z" fill="#F4EFE4"/>
+<g clip-path="url(#side)">
+<rect x="0" y="100" width="1000" height="150" fill="#28345C"/>
+<rect x="690" y="100" width="300" height="160" fill="#28345C"/>
+<path d="M 690 238 L 885 254 L 925 260 L 925 100 L 690 100 Z" fill="#28345C"/>
+<rect x="0" y="246" width="1000" height="5" fill="#DE8C30"/>
+<path d="M 60 300 q 25 -14 50 0 t 50 0 q 25 -14 50 0 t 50 0 q 25 -14 50 0 t 50 0 q 25 -14 50 0 t 50 0 q 25 -14 50 0 t 50 0 q 25 -14 50 0 t 50 0 q 25 -14 50 0 t 50 0 q 25 -14 50 0 t 50 0 q 25 -14 50 0 t 50 0 q 25 -14 50 0 t 50 0" fill="none" stroke="#DE8C30" stroke-width="7"/>
+<path d="M 60 300 q 25 -14 50 0 t 50 0 q 25 -14 50 0 t 50 0 q 25 -14 50 0 t 50 0 q 25 -14 50 0 t 50 0 q 25 -14 50 0 t 50 0 q 25 -14 50 0 t 50 0 q 25 -14 50 0 t 50 0 q 25 -14 50 0 t 50 0 q 25 -14 50 0 t 50 0 q 25 -14 50 0 t 50 0" fill="none" stroke="#2E8084" stroke-width="2.5" transform="translate(0 12)"/>
+<text x="380" y="288" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-weight="bold" font-size="22" fill="#1A213E" text-anchor="middle" letter-spacing="2">KESAR</text>
+<text x="580" y="288" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-weight="bold" font-size="22" fill="#1A213E" text-anchor="middle" letter-spacing="2">POLICE</text>
+<use href="#emblem" x="735" y="282" width="46" height="46"/>
+<text x="150" y="330" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-weight="bold" font-size="22" fill="#28345C" text-anchor="middle">KP 12</text>
+</g>
+<path d="M 80 348 L 78 272 Q 82 258 100 255 L 205 250 L 330 150 Q 340 143 355 143 L 552 141 Q 566 141 576 150 L 690 238 L 885 254 Q 918 262 925 292 L 922 348 L 826.7 350 A 70 70 0 1 0 699.3 350 L 344.7 350 A 70 70 0 1 0 217.3 350 Z" fill="none" stroke="#3A3D42" stroke-width="2.5"/>
+<path d="M 268 243 L 340 162 L 463 158 L 463 243 Z" fill="#2B3640"/><path d="M 477 243 L 477 157 L 552 155 Q 560 155 566 161 L 662 243 Z" fill="#2B3640"/><rect x="463" y="150" width="14" height="196" fill="#3A3D42"/><path d="M 470 246 L 470 346 M 680 246 L 684 346 M 282 250 L 286 346" stroke="#00000055" stroke-width="2" fill="none"/><path d="M 664 236 l 18 -2 l 4 14 l -20 2 z" fill="#3A3D42"/><path d="M 890 262 L 918 268 L 920 282 L 895 279 Z" fill="#DDE6EE" stroke="#3A3D42" stroke-width="2"/><path d="M 79 262 L 100 258 L 100 280 L 79 282 Z" fill="#B3221A"/><rect x="590" y="300" width="22" height="5" rx="2" fill="#3A3D42"/><rect x="380" y="300" width="22" height="5" rx="2" fill="#3A3D42"/><rect x="896" y="320" width="26" height="18" fill="#F4EFE4" stroke="#3A3D42" stroke-width="1.5"/>
+<rect x="418" y="128" width="96" height="14" rx="4" fill="#3A3D42"/><rect x="422" y="130" width="42" height="9" rx="2" fill="#E0261C"/><rect x="468" y="130" width="42" height="9" rx="2" fill="#1F5BFF"/><rect x="440" y="141" width="52" height="3" fill="#3A3D42"/>
+<circle cx="281" cy="321" r="59" fill="#1C1C1E"/><circle cx="281" cy="321" r="36" fill="#9A9EA3"/><circle cx="281" cy="321" r="9" fill="#3A3D42"/>
+<line x1="281" y1="321" x2="281" y2="289" stroke="#3A3D42" stroke-width="5" transform="rotate(0 281 321)"/>
+<line x1="281" y1="321" x2="281" y2="289" stroke="#3A3D42" stroke-width="5" transform="rotate(72 281 321)"/>
+<line x1="281" y1="321" x2="281" y2="289" stroke="#3A3D42" stroke-width="5" transform="rotate(144 281 321)"/>
+<line x1="281" y1="321" x2="281" y2="289" stroke="#3A3D42" stroke-width="5" transform="rotate(216 281 321)"/>
+<line x1="281" y1="321" x2="281" y2="289" stroke="#3A3D42" stroke-width="5" transform="rotate(288 281 321)"/>
+<circle cx="763" cy="321" r="59" fill="#1C1C1E"/><circle cx="763" cy="321" r="36" fill="#9A9EA3"/><circle cx="763" cy="321" r="9" fill="#3A3D42"/>
+<line x1="763" y1="321" x2="763" y2="289" stroke="#3A3D42" stroke-width="5" transform="rotate(0 763 321)"/>
+<line x1="763" y1="321" x2="763" y2="289" stroke="#3A3D42" stroke-width="5" transform="rotate(72 763 321)"/>
+<line x1="763" y1="321" x2="763" y2="289" stroke="#3A3D42" stroke-width="5" transform="rotate(144 763 321)"/>
+<line x1="763" y1="321" x2="763" y2="289" stroke="#3A3D42" stroke-width="5" transform="rotate(216 763 321)"/>
+<line x1="763" y1="321" x2="763" y2="289" stroke="#3A3D42" stroke-width="5" transform="rotate(288 763 321)"/>
+<path d="M 80 469 Q 82 439 130 439 L 860 443 Q 925 459 925 540 L 925 660 Q 925 741 860 757 L 130 761 Q 82 761 80 731 Z" fill="#F4EFE4"/>
+<g clip-path="url(#top)">
+<rect x="190" y="0" width="520" height="1200" fill="#28345C"/>
+<rect x="690" y="0" width="300" height="1200" fill="#28345C"/>
+<rect x="0" y="0" width="200" height="1200" fill="#28345C"/>
+<rect x="184" y="0" width="6" height="1200" fill="#DE8C30"/><rect x="690" y="0" width="6" height="1200" fill="#DE8C30"/>
+<use href="#emblem" x="770" y="555" width="90" height="90"/>
+</g>
+<path d="M 80 469 Q 82 439 130 439 L 860 443 Q 925 459 925 540 L 925 660 Q 925 741 860 757 L 130 761 Q 82 761 80 731 Z" fill="none" stroke="#3A3D42" stroke-width="2.5"/>
+<path d="M 560 472 L 690 460 L 690 740 L 560 728 Z" fill="#2B3640"/>
+<path d="M 205 460 L 330 472 L 330 728 L 205 740 Z" fill="#2B3640"/>
+<text x="395" y="638" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-weight="bold" font-size="110" fill="#F4EFE4" text-anchor="middle" transform="rotate(-90 395 600)">12</text>
+<rect x="452" y="482" width="30" height="236" rx="6" fill="#3A3D42"/>
+<rect x="456" y="488" width="22" height="108" rx="3" fill="#E0261C"/>
+<rect x="456" y="604" width="22" height="108" rx="3" fill="#1F5BFF"/>
+<rect x="672" y="425" width="16" height="16" fill="#3A3D42"/><rect x="672" y="759" width="16" height="16" fill="#3A3D42"/>
+<circle cx="610" cy="672" r="22" fill="none" stroke="#F0C68C" stroke-width="4"/><text x="640" y="678" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-weight="bold" font-size="14" fill="#F0C68C">RHD</text>
+<rect x="40" y="760" width="18" height="18" fill="#F4EFE4" stroke="#888"/><text x="64" y="774" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="13" fill="#333">Warm white</text>
+<rect x="190" y="760" width="18" height="18" fill="#28345C" stroke="#888"/><text x="214" y="774" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="13" fill="#333">Police indigo</text>
+<rect x="340" y="760" width="18" height="18" fill="#DE8C30" stroke="#888"/><text x="364" y="774" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="13" fill="#333">Saffron</text>
+<rect x="490" y="760" width="18" height="18" fill="#2E8084" stroke="#888"/><text x="514" y="774" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="13" fill="#333">Teal</text>
+<rect x="640" y="760" width="18" height="18" fill="#E0261C" stroke="#888"/><text x="664" y="774" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="13" fill="#333">Lamp red</text>
+<rect x="790" y="760" width="18" height="18" fill="#1F5BFF" stroke="#888"/><text x="814" y="774" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="13" fill="#333">Lamp blue</text>
+</svg>

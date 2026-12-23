@@ -19,7 +19,7 @@ public sealed class KesarSave : MonoBehaviour
 
     /// <summary>A used door as it was left: the placement, the part of its design's contract, the storage region of the placement.</summary>
     public struct DoorState { public string slot, part, region; public bool open; }
-    struct Snap { public bool stands; public double x, y, z; public float yaw; public List<DoorState> doors; public string ledger, jobs; }
+    struct Snap { public bool stands; public double x, y, z; public float yaw; public List<DoorState> doors; public string jobs; public int change; }
 
     public static KesarSave Instance { get; private set; }
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() => Instance = null;
@@ -45,18 +45,19 @@ public sealed class KesarSave : MonoBehaviour
     public bool HoldAuto { get; set; }
     /// <summary>Raised by the owners of the money and the jobs on every change, so a save copies them only when they changed.</summary>
     public int MoneyChanged { get; set; }
+    /// <summary>The last <see cref="MoneyChanged"/> that is on the disk: a payment is confirmed on screen only once it is (his order 2026-12-23).</summary>
+    public int SavedChange { get; private set; }
     /// <summary>The last save's main-thread time in parts, and whether the garbage collector ran inside it (for the stutter check).</summary>
     public string LastMainParts { get; private set; } = "";
     /// <summary>Kesar's money (owned by <see cref="KesarCredits"/>) and job progress (owned by the job system, LIFE-008), on the main thread.
     /// They are copied into the save with the place and the doors, so one save holds all of them or none.</summary>
-    public SaveV2.Ledger Ledger { get; private set; } = new SaveV2.Ledger();
     public SaveV2.Jobs Jobs { get; private set; } = new SaveV2.Jobs();
     /// <summary>One line for the pause menu.</summary>
     public string Status => _world.readOnly ? "This save is from a newer version. Nothing is saved now." : _error != null ? "Could not save: " + _error : Saves == 0 ? "Saves by itself every minute, on pause and on quit" : "Saved";
 
     KesarWorld _kesar; KesarPlayer _player; PlayerMotor _motor; CharacterController _cc;
     SaveV2.World _world; bool _writing; Writer _w; string _error, _root; bool _placing, _again, _stands, _quit, _authority; double _x, _y, _z; float _yaw, _nextTimed, _doorDue = -1f, _writeMs;
-    Snap _last; int _doorsSaved = -1, _moneySaved = -1; readonly System.Diagnostics.Stopwatch _clock = new System.Diagnostics.Stopwatch();
+    Snap _last; int _doorsSaved = -1, _moneySaved = -1, _flight = -1; double _playedSaved; readonly System.Diagnostics.Stopwatch _clock = new System.Diagnostics.Stopwatch();
     readonly Collider[] _touch = new Collider[24]; readonly RaycastHit[] _hits = new RaycastHit[24];
 
     void Awake()
@@ -101,7 +102,7 @@ public sealed class KesarSave : MonoBehaviour
     }
 
     /// <summary>The main thread's own copies of the money and the jobs (the save's second thread only ever reads copies).</summary>
-    void TakeMoney() { Ledger = JsonUtility.FromJson<SaveV2.Ledger>(JsonUtility.ToJson(_world.ledger)); Jobs = JsonUtility.FromJson<SaveV2.Jobs>(JsonUtility.ToJson(_world.jobs)); _moneySaved = MoneyChanged; }
+    void TakeMoney() { Jobs = JsonUtility.FromJson<SaveV2.Jobs>(JsonUtility.ToJson(_world.jobs)); _moneySaved = MoneyChanged; SavedChange = MoneyChanged; _playedSaved = Jobs.playedSeconds; }
 
     static SaveV2.World NewWorld() { var w = new SaveV2.World { worldId = WorldId }; w.meta.createdUtc = DateTime.UtcNow.ToString("o"); return w; }
 
@@ -122,7 +123,7 @@ public sealed class KesarSave : MonoBehaviour
         if (_writing && !W.Busy)
         {
             _writing = false; LastWriteMs = _writeMs;
-            if (W.Error != null) Failed(W.Error); else { Saves++; _error = null; }
+            if (W.Error != null) Failed(W.Error); else { Saves++; _error = null; if (_flight > SavedChange) SavedChange = _flight; }
             if (_again) { _again = false; Save(); }
         }
         if (_placing) return;
@@ -154,7 +155,8 @@ public sealed class KesarSave : MonoBehaviour
     {
         var s = new Snap { stands = _stands, x = _x, y = _y, z = _z, yaw = _motor ? _motor.transform.eulerAngles.y : _yaw }; var kb = KesarBuildings.Instance;
         if (kb && (all || kb.DoorsChanged != _doorsSaved)) { s.doors = kb.UsedDoors(); _doorsSaved = all ? _doorsSaved : kb.DoorsChanged; }
-        if (all || MoneyChanged != _moneySaved) { s.ledger = JsonUtility.ToJson(Ledger); s.jobs = JsonUtility.ToJson(Jobs); if (!all) _moneySaved = MoneyChanged; }
+        // the jobs and the credits (one section): copied when they changed, and every few seconds for the time played
+        if (all || MoneyChanged != _moneySaved || Math.Abs(Jobs.playedSeconds - _playedSaved) >= 5.0) { s.jobs = JsonUtility.ToJson(Jobs); s.change = MoneyChanged; if (!all) { _moneySaved = MoneyChanged; _playedSaved = Jobs.playedSeconds; } }
         return s;
     }
 
@@ -163,8 +165,8 @@ public sealed class KesarSave : MonoBehaviour
     {
         _nextTimed = Time.unscaledTime + WorldSettings.KesarSave.every_s; _doorDue = -1f; if (!May) return; if (_writing) { _again = true; return; }
         int gc = GC.CollectionCount(0); _clock.Restart(); var s = Take(false); double took = _clock.Elapsed.TotalMilliseconds;
-        bool same = Saves > 0 && s.doors == null && s.ledger == null && s.jobs == null && _error == null && s.stands == _last.stands && Math.Abs(s.x - _last.x) + Math.Abs(s.y - _last.y) + Math.Abs(s.z - _last.z) < 0.01 && Mathf.Abs(Mathf.DeltaAngle(s.yaw, _last.yaw)) < 0.25f;
-        if (!(timed && same)) { _last = s; _authority = NetSession.IsAuthority; W.Run(() => Write(s)); _writing = true; LastMainMs = (float)_clock.Elapsed.TotalMilliseconds; WorstMainMs = Mathf.Max(WorstMainMs, LastMainMs); LastMainParts = $"copy {took:0.000} ms, start {LastMainMs - took:0.000} ms{(GC.CollectionCount(0) != gc ? ", garbage collected" : "")}"; }
+        bool same = Saves > 0 && s.doors == null && s.jobs == null && _error == null && s.stands == _last.stands && Math.Abs(s.x - _last.x) + Math.Abs(s.y - _last.y) + Math.Abs(s.z - _last.z) < 0.01 && Mathf.Abs(Mathf.DeltaAngle(s.yaw, _last.yaw)) < 0.25f;
+        if (!(timed && same)) { _last = s; _authority = NetSession.IsAuthority; _flight = s.jobs != null ? s.change : -1; W.Run(() => Write(s)); _writing = true; LastMainMs = (float)_clock.Elapsed.TotalMilliseconds; WorstMainMs = Mathf.Max(WorstMainMs, LastMainMs); LastMainParts = $"copy {took:0.000} ms, start {LastMainMs - took:0.000} ms{(GC.CollectionCount(0) != gc ? ", garbage collected" : "")}"; }
     }
 
     /// <summary>Saves and waits until it is on the disk (leaving the game).</summary>
@@ -172,7 +174,7 @@ public sealed class KesarSave : MonoBehaviour
     {
         if (_writing) { W.Wait(); if (W.Error != null) Failed(W.Error); _writing = false; } _again = false; _doorDue = -1f;
         if (!May) return false; _authority = NetSession.IsAuthority; var s = Take(false); _last = s;
-        try { Write(s); Saves++; _error = null; LastWriteMs = _writeMs; return true; } catch (Exception e) { Failed(e); return false; }
+        try { Write(s); Saves++; _error = null; LastWriteMs = _writeMs; if (s.jobs != null && s.change > SavedChange) SavedChange = s.change; return true; } catch (Exception e) { Failed(e); return false; }
     }
 
     void Failed(Exception e)
@@ -190,7 +192,7 @@ public sealed class KesarSave : MonoBehaviour
             var at = new Dictionary<string, SaveV2.Door>(StringComparer.Ordinal); foreach (var r in _world.regions.Values) foreach (var d in r.doors) at[d.slot + "/" + d.part] = d;
             foreach (var d in s.doors) if (at.TryGetValue(d.slot + "/" + d.part, out var was)) was.open = d.open; else _world.RegionFor(d.region).doors.Add(new SaveV2.Door { slot = d.slot, part = d.part, open = d.open });
         }
-        if (s.ledger != null) _world.ledger = JsonUtility.FromJson<SaveV2.Ledger>(s.ledger); if (s.jobs != null) _world.jobs = JsonUtility.FromJson<SaveV2.Jobs>(s.jobs);
+        if (s.jobs != null) _world.jobs = JsonUtility.FromJson<SaveV2.Jobs>(s.jobs);
         SaveV2.WriteSafe(_root, _world, _authority); _writeMs = (float)w.Elapsed.TotalMilliseconds;
     }
 

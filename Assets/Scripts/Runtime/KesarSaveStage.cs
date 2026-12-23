@@ -16,7 +16,7 @@ public sealed class KesarSaveStage : MonoBehaviour
 {
     [Serializable] public class DoorRef { public string id, part; public bool open; }
     /// <summary>Where the player was and how every door near them and every used one stood.</summary>
-    [Serializable] public class Ref { public string name = ""; public double x, y, z; public float yaw; public long credits; public string job = ""; public List<DoorRef> near = new List<DoorRef>(), used = new List<DoorRef>(); }
+    [Serializable] public class Ref { public string name = ""; public double x, y, z; public float yaw; public long credits; public string job = "", parcel = ""; public int done, chai; public List<DoorRef> near = new List<DoorRef>(), used = new List<DoorRef>(); }
     [Serializable] public class Pair { public Ref before = new Ref(), after = new Ref(); public bool killed, expectNew, none; public string at = ""; }
     [Serializable] public class Spot { public string name = ""; public Vector3 at; public float yaw; [Tooltip("Open the doors this near first.")] public float open; }
     [Serializable] public class Spots { public Spot[] spots = new Spot[0]; }
@@ -45,7 +45,7 @@ public sealed class KesarSaveStage : MonoBehaviour
         {
             var w = step.Trim().Split(' '); if (w[0] == "") continue; IEnumerator e = w[0] switch
             {
-                "check" => CheckRef(w[1]), "go" => Go(w[1]), "doors" => UseDoors(int.Parse(w[1])), "shift" => Shift(), "far" => Far(), "bad" => Bad(), "stutter" => Stutter(int.Parse(w[1])), "killat" => KillAt(string.Join(" ", w.Skip(1))), "whole" => WholeCheck(), "home" => Home(), "wait" => Wait(float.Parse(w[1], CultureInfo.InvariantCulture)), "pause" => PauseThenDie(), "door-die" => DoorThenDie(), "minute-die" => MinuteThenDie(), "at-home" => AtHome(), "job-at" => JobAt(w[1]), "job-use" => JobUse(), "job-is" => JobIs(w[1], int.Parse(w[2]), long.Parse(w[3])), "job-not" => JobNot(), "money" => Money(), "once" => Once(), _ => null
+                "check" => CheckRef(w[1]), "go" => Go(w[1]), "doors" => UseDoors(int.Parse(w[1])), "shift" => Shift(), "far" => Far(), "bad" => Bad(), "stutter" => Stutter(int.Parse(w[1])), "killat" => KillAt(string.Join(" ", w.Skip(1))), "whole" => WholeCheck(), "home" => Home(), "wait" => Wait(float.Parse(w[1], CultureInfo.InvariantCulture)), "pause" => PauseThenDie(), "door-die" => DoorThenDie(), "minute-die" => MinuteThenDie(), "at-home" => AtHome(), "job-at" => JobAt(w[1]), "job-use" => JobUse(), "job-is" => JobIs(w[1] == "-" ? "" : w[1], int.Parse(w[2]), long.Parse(w[3])), "job-not" => JobNot(), "job-wall" => JobWall(), "job-door" => JobDoor(), "job-hammer" => JobHammer(int.Parse(w[1])), "job-pay-again" => JobPayAgain(), "chai-poor" => ChaiPoor(), "job-confirm" => Confirmed(long.Parse(w[1])), "no-confirm" => NoConfirm(), "job-end" => Ending(long.Parse(w[1])), "after-end" => AfterEnd(), "fp15-save" => Fp15Save(), "job-fresh" => Fresh(), "job-ready" => Ready(), "pay-kill" => PayKill(string.Join(" ", w.Skip(1))), "money" => Money(), "once" => Once(), _ => null
             };
             if (w[0] == "mark") Mark(string.Join(" ", w.Skip(1))); else if (w[0] == "found") Check("KS-FOUND", step, _s.Found.ToString() == w[1], $"found {_s.Found}; the player is told: \"{_s.Message}\"; {_kb.UsedDoors().Count} doors");
             else if (e != null) while (e.MoveNext()) yield return e.Current; else Check("KS-STEP", "a known step", false, step);
@@ -59,7 +59,7 @@ public sealed class KesarSaveStage : MonoBehaviour
 
     Ref Now(string name)
     {
-        var o = WorldStreamer.Instance.Origin; var p = _m.transform.position; var r = new Ref { name = name, x = (double)p.x + o.x, y = (double)p.y + o.y, z = (double)p.z + o.z, yaw = _m.transform.eulerAngles.y, credits = KesarCredits.Balance, job = _s.Jobs.current + "/" + _s.Jobs.stage };
+        var o = WorldStreamer.Instance.Origin; var p = _m.transform.position; var r = new Ref { name = name, x = (double)p.x + o.x, y = (double)p.y + o.y, z = (double)p.z + o.z, yaw = _m.transform.eulerAngles.y, credits = KesarCredits.Balance, job = _s.Jobs.current + "/" + _s.Jobs.stage, parcel = _s.Jobs.parcel, done = _s.Jobs.done.Count, chai = KesarJobs.Instance ? KesarJobs.Instance.Bought : 0 };
         foreach (var t in _kb.Tiles) foreach (var b in t.buildings) if (b && b.design && b.design.full && b.PlotDistance(p) < 1f) { var f = _kb.FullOf(b.id); if (f) foreach (var d in f.GetComponentsInChildren<InspectionDoor>(true)) r.near.Add(new DoorRef { id = b.id, part = d.name, open = d.IsOpen }); }
         foreach (var d in _kb.UsedDoors()) r.used.Add(new DoorRef { id = d.slot, part = d.part, open = d.open }); return r;
     }
@@ -83,7 +83,7 @@ public sealed class KesarSaveStage : MonoBehaviour
     {
         var n = Now(""); double d = Math.Sqrt((n.x - r.x) * (n.x - r.x) + (n.y - r.y) * (n.y - r.y) + (n.z - r.z) * (n.z - r.z)); float turn = Mathf.Abs(Mathf.DeltaAngle(n.yaw, r.yaw)); string near = DoorsDiffer(r.near, n.near, false), used = DoorsDiffer(r.used, n.used, true);
         int same = r.near.Count(x => n.near.Exists(y => y.id == x.id && y.part == x.part));
-        bool money = n.credits == r.credits && n.job == r.job;
+        bool money = n.credits == r.credits && n.job == r.job && n.parcel == r.parcel && n.done == r.done && n.chai == r.chai;
         Check(id, $"{r.name}: place, facing, doors, credits and job {what}", money && d <= 0.05 && turn <= 1f && near == "" && used == "" && !_s.Moved && (r.near.Count == 0 || same > 0), $"{F(d * 100, "0.00")} cm, {F(turn)} degrees, {r.used.Count} used doors {(used == "" ? "right" : used)}, {same} of {r.near.Count} doors nearby compared {(near == "" ? "right" : near)}{(_s.Moved ? "; PUT ELSEWHERE" : "")}; {n.credits} credits (was {r.credits}), job {n.job} (was {r.job})");
     }
 
@@ -156,13 +156,13 @@ public sealed class KesarSaveStage : MonoBehaviour
     }
 
     /// <summary>What the file held when this process started.</summary>
-    Ref Loaded() { var c = SaveV2.Open(KesarSave.Root, KesarSave.WorldId); var r = new Ref(); if (c.world == null) return r; var me = c.world.characters.Values.First(); r.x = me.x; r.y = me.y; r.z = me.z; r.yaw = me.yaw; r.credits = c.world.ledger.AccountFor(KesarCredits.Account, "").balance; r.job = c.world.jobs.current + "/" + c.world.jobs.stage; foreach (var g in c.world.regions.Values) foreach (var d in g.doors) r.used.Add(new DoorRef { id = d.slot, part = d.part, open = d.open }); return r; }
+    Ref Loaded() { var c = SaveV2.Open(KesarSave.Root, KesarSave.WorldId); var r = new Ref(); if (c.world == null) return r; var me = c.world.characters.Values.First(); r.x = me.x; r.y = me.y; r.z = me.z; r.yaw = me.yaw; r.credits = c.world.jobs.money.AccountFor(KesarCredits.Account, "").balance; r.job = c.world.jobs.current + "/" + c.world.jobs.stage; r.parcel = c.world.jobs.parcel; r.done = c.world.jobs.done.Count; r.chai = c.world.jobs.counts.Where(x => x.key.StartsWith("item.")).Sum(x => Mathf.RoundToInt(x.value)); foreach (var g in c.world.regions.Values) foreach (var d in g.doors) r.used.Add(new DoorRef { id = d.slot, part = d.part, open = d.open }); return r; }
 
     /// <summary>After a kill: the save is the one before or the new one, whole, and the one that the killed step should have left.</summary>
     IEnumerator WholeCheck()
     {
         var pair = JsonUtility.FromJson<Pair>(File.ReadAllText(Path.Combine(_dir, "pair.json"))); var l = Loaded();
-        bool Is(Ref r) => Math.Abs(l.x - r.x) + Math.Abs(l.z - r.z) < 0.02 && Math.Abs(l.y - r.y) < 0.05 && Mathf.Abs(Mathf.DeltaAngle(l.yaw, r.yaw)) < 0.1f && l.credits == r.credits && l.job == r.job && l.used.Count == r.used.Count && DoorsDiffer(r.used, l.used, true) == "";
+        bool Is(Ref r) => Math.Abs(l.x - r.x) + Math.Abs(l.z - r.z) < 0.02 && Math.Abs(l.y - r.y) < 0.05 && Mathf.Abs(Mathf.DeltaAngle(l.yaw, r.yaw)) < 0.1f && l.credits == r.credits && l.job == r.job && l.parcel == r.parcel && l.done == r.done && l.used.Count == r.used.Count && DoorsDiffer(r.used, l.used, true) == "";
         if (pair.none) { Check("KS-KILLED", "killed at " + pair.at, _s.Found == SaveV2.Found.None && _s.Message == "", $"opened as {_s.Found}: no save yet, a clean start"); yield break; }
         bool old = Is(pair.before), now = Is(pair.after); bool right = old != now && now == pair.expectNew && _s.Found == SaveV2.Found.Whole && _s.Message == "" && !_s.Moved;
         Check("KS-KILLED", "killed at " + pair.at, right, $"{(old && now ? "OLD AND NEW THE SAME" : old ? "the old save, whole" : now ? "the new save, whole" : $"NEITHER: {F(l.x)} {F(l.z)} {F(l.yaw)} against {F(pair.before.x)} {F(pair.before.z)} {F(pair.before.yaw)} and {F(pair.after.x)} {F(pair.after.z)} {F(pair.after.yaw)}; doors {DoorsDiffer(pair.before.used, l.used, true)} / {DoorsDiffer(pair.after.used, l.used, true)}")}; opened as {_s.Found}"); yield break;
@@ -184,7 +184,7 @@ public sealed class KesarSaveStage : MonoBehaviour
     {
         int used = _kb.UsedDoors().Count; bool ok = _s.StartFromHome(); while (KesarSave.Placing) yield return null; yield return Wait(4f); var h = _s.GetComponent<KesarWorld>().places[0].at; var n = Now(""); var kept = Directory.Exists(KesarSave.Backups) ? Directory.GetDirectories(KesarSave.Backups) : new string[0];
         var b = kept.Length > 0 ? SaveV2.Open(KesarSave.Backups, Path.GetFileName(kept.OrderBy(x => x).Last())) : null; int inBackup = b?.world?.regions.Values.Sum(r => r.doors.Count) ?? -1;
-        Check("KS-HOME", "Start from home: at home, doors as built, the old save kept whole", ok && Vector3.Distance(new Vector3((float)n.x, (float)n.y, (float)n.z), h) < 0.3f && n.used.Count == 0 && b?.found == SaveV2.Found.Whole && inBackup == used && used > 0 && _s.Saves > 0 && KesarCredits.Balance == (long)RuleParams.Number("ECON-004", "start_credits") && _s.Jobs.current == "", $"{KesarCredits.Balance} credits and job '{_s.Jobs.current}' now; {used} used doors before, {n.used.Count} now, {inBackup} in the backup ({b?.found})"); Mark("home");
+        Check("KS-HOME", "Start from home: at home, doors as built, the old save kept whole", ok && Vector3.Distance(new Vector3((float)n.x, (float)n.y, (float)n.z), h) < 0.3f && n.used.Count == 0 && b?.found == SaveV2.Found.Whole && inBackup == used && used > 0 && _s.Saves > 0 && KesarCredits.Balance == (long)RuleParams.Number("ECON-004", "start_credits") && _s.Jobs.current == (KesarJobs.Instance ? KesarJobs.Instance.D.jobs[0].id : "") && _s.Jobs.done.Count == 0, $"{KesarCredits.Balance} credits and job '{_s.Jobs.current}' now; {used} used doors before, {n.used.Count} now, {inBackup} in the backup ({b?.found})"); Mark("home");
     }
 
     /// <summary>Credits paid in, one spent, and a job half done, saved with everything else.</summary>
@@ -198,7 +198,7 @@ public sealed class KesarSaveStage : MonoBehaviour
     /// <summary>After quitting: the same payment is still refused, and the balance did not change.</summary>
     IEnumerator Once() { long was = KesarCredits.Balance; bool again = KesarCredits.Earn("pay:job.test", 40, "delivery"); yield return null; Check("KS-ONCE", "a payment made before quitting is not made again after continuing", !again && KesarCredits.Balance == was && KesarCredits.Has("pay:job.test"), $"{KesarCredits.Balance} credits"); }
 
-    // ---------------------------------------------------------------- delivery jobs (LIFE-008, ECON-004)
+    // ---------------------------------------------------------------- delivery jobs (LIFE-008, ECON-004), through the player's resolver
 
     KesarJobs.Point JobPoint(string what)
     {
@@ -207,32 +207,151 @@ public sealed class KesarSaveStage : MonoBehaviour
     }
 
     static Vector3 V(KesarJobs.Point p) => new Vector3((float)p.at[0], p.floor_y, (float)p.at[2]);
+    KesarInteract R => KesarInteract.Instance;
+    static KesarInteract.Kind KindFor(string what) => what switch { "pickup" => KesarInteract.Kind.Collect, "dropoff" => KesarInteract.Kind.Deliver, "home" => KesarInteract.Kind.Finish, "chai" => KesarInteract.Kind.Buy, _ => KesarInteract.Kind.Hint };
+    string Cands() => string.Join("; ", R.All.Select(c => c.ToString()));
 
-    /// <summary>Stand at a job point facing in, as a player does: its prompt shows in place of a door's.</summary>
+    IEnumerator Stand(KesarJobs.Point p, Vector3 at, float yaw) { var e = _s.Place(at, yaw, false); while (e.MoveNext()) yield return e.Current; yield return Wait(1f); R.Resolve(); }
+
+    /// <summary>Stand at a job point facing in, as a player does: the resolver offers that action, and the prompt names it.</summary>
     IEnumerator JobAt(string what)
     {
         var j = KesarJobs.Instance; if (!j) { Check("KS-JOB-AT", "a job design is loaded", false, "no KesarJobs"); yield break; }
-        var p = JobPoint(what); var e = _s.Place(V(p), p.facing_deg, false); while (e.MoveNext()) yield return e.Current; yield return Wait(1f);
-        float off = Vector3.Distance(WorldStreamer.ToTrue(_m.transform.position), V(p));
-        Check("KS-JOB-AT", $"at the {what} point of {j.Current?.id ?? "the ending"} the job prompt shows", j.Prompt.Length > 0 && FindAnyObjectByType<KesarPlayer>().PromptText.Contains(j.Prompt), $"'{j.Prompt}', {off:0.00} m from the point, {p.where}{(j.Prompt.Length == 0 ? "; " + j.Why(p) : "")}");
+        var p = JobPoint(what); yield return Stand(p, V(p), p.facing_deg); yield return null; yield return null;
+        var b = R.Best; float off = Vector3.Distance(WorldStreamer.ToTrue(_m.transform.position), V(p)); string shown = FindAnyObjectByType<KesarPlayer>().PromptText;
+        Check("KS-JOB-AT", $"at the {what} point of {j.Current?.id ?? "the ending"} the resolver offers it and the prompt names it", b != null && b.Value.kind == KindFor(what) && shown.Contains(b.Value.prompt), $"'{shown}', {off:0.00} m from the point, {p.where}; {Cands()}");
     }
 
-    IEnumerator JobUse() { KesarJobs.Instance.Press(); yield return Wait(1.5f); }
+    IEnumerator JobUse() { R.Resolve(); R.Press(); yield return Wait(1.5f); }
+
+    /// <summary>Many presses in a row, one a frame: exactly one job action, then nothing (P-02, Q-04).</summary>
+    IEnumerator JobHammer(int n)
+    {
+        // n presses spread over 0.4 s, as a player hammering the key (one a frame at most)
+        int before = R.Done; var kinds = new List<string>(); float t0 = Time.realtimeSinceStartup;
+        for (int i = 0; i < n; i++) { R.Resolve(); var did = R.Press(); if (did != null) kinds.Add(did.Value.kind.ToString()); float until = t0 + 0.4f * (i + 1) / n; do yield return null; while (Time.realtimeSinceStartup < until); }
+        int jobs = kinds.Count(k => k != "Door" && k != "Hint"); yield return Wait(1.5f);
+        Check("KS-JOB-ONCE", $"{n} presses at the point do one job action", jobs == 1, $"{string.Join(", ", kinds)}; {R.Done - before} actions in all");
+    }
 
     IEnumerator JobIs(string stage, int done, long credits)
     {
-        yield return null; var j = _s.Jobs;
-        Check("KS-JOB-IS", $"job stage {stage}, {done} delivered, {credits} credits", j.stage == stage && j.done.Count == done && KesarCredits.Balance == credits, $"{j.current}/{j.stage}, {j.done.Count} delivered, {KesarCredits.Balance} credits");
+        yield return null; var j = _s.Jobs; bool parcel = (j.stage == KesarJobs.Carrying) == (j.parcel != "");
+        Check("KS-JOB-IS", $"job stage {stage}, {done} delivered, {credits} credits, the parcel held only while carrying", j.stage == stage && j.done.Count == done && KesarCredits.Balance == credits && parcel, $"{j.current}/{j.stage}, parcel '{j.parcel}' to '{j.destination}', {j.done.Count} delivered, {KesarCredits.Balance} credits");
     }
 
-    /// <summary>LIFE-008's limits: facing away, or 2 m off the point, gives no job prompt.</summary>
+    /// <summary>LIFE-008's limits at the active point: facing away, 2.2 m out, and from a floor 3 m up or down (when the building has one) give no job action.</summary>
     IEnumerator JobNot()
     {
-        var j = KesarJobs.Instance; var p = j.Target(); var at = V(p);
-        var e = _s.Place(at, p.facing_deg + 180f, false); while (e.MoveNext()) yield return e.Current; yield return Wait(1f); bool away = j.Prompt.Length == 0;
-        var back = Quaternion.Euler(0, p.facing_deg, 0) * Vector3.back * 2.2f;
-        e = _s.Place(at + back, p.facing_deg, false); while (e.MoveNext()) yield return e.Current; yield return Wait(1f); bool far = j.Prompt.Length == 0;
-        Check("KS-JOB-NOT", "no job prompt facing away from the point or 2 m outside it", away && far, $"facing away {(away ? "none" : "SHOWN")}, 2.2 m out {(far ? "none" : "SHOWN")}");
+        var p = KesarJobs.Instance.Target(); var at = V(p); var bad = new List<string>(); var kind = KesarJobs.Instance.State.stage == KesarJobs.Carrying ? KesarInteract.Kind.Deliver : KesarInteract.Kind.Collect;
+        bool Offered() => R.All.Any(c => c.kind == kind && c.Available);
+        yield return Stand(p, at, p.facing_deg + 180f); if (Offered()) bad.Add("facing away");
+        yield return Stand(p, at + Quaternion.Euler(0, p.facing_deg, 0) * Vector3.back * 2.2f, p.facing_deg); if (Offered()) bad.Add("2.2 m out");
+        string floors = "";
+        foreach (float up in new[] { 3.1f, -3.1f })
+        {
+            yield return Stand(p, at + Vector3.up * up, p.facing_deg); float dy = WorldStreamer.ToTrue(_m.transform.position).y - at.y;
+            if (Mathf.Abs(dy) > 2f) { floors += $" {dy:+0.0;-0.0} m: {(Offered() ? "OFFERED" : "none")}"; if (Offered()) bad.Add("another floor"); } else floors += $" {up:+0;-0} m: no floor there";
+        }
+        Check("KS-JOB-NOT", "no job action facing away, 2.2 m out, or from another floor", bad.Count == 0, $"{(bad.Count == 0 ? "none offered" : string.Join(", ", bad))};{floors}");
+    }
+
+    /// <summary>Around the active point, every spot with something solid between the eye and the point gives no job action (E-02: never through a wall).</summary>
+    IEnumerator JobWall()
+    {
+        var p = KesarJobs.Instance.Target(); var at = V(p); int blocked = 0, wrong = 0; var kind = KesarJobs.Instance.State.stage == KesarJobs.Carrying ? KesarInteract.Kind.Deliver : KesarInteract.Kind.Collect;
+        for (int i = 0; i < 12; i++)
+        {
+            var q = at + Quaternion.Euler(0, 30 * i, 0) * Vector3.forward * 0.95f; yield return Stand(p, q, p.facing_deg);
+            var c = R.All.FirstOrDefault(x => x.kind == kind); if (c.reason != null && c.reason.StartsWith("in the way")) blocked++;
+            if (c.Available && Physics.Linecast(KesarJobs.Instance.GetComponent<KesarPlayer>().eye.transform.position, WorldStreamer.ToLocal(at) + Vector3.up, out var h) && !h.collider.transform.IsChildOf(_m.transform) && !h.collider.GetComponentInParent<KesarCitizen>()) wrong++;
+        }
+        Check("KS-JOB-WALL", "never offered through something solid", wrong == 0, $"{blocked} of 12 spots around the point blocked by a solid and refused; {wrong} offered through one");
+    }
+
+    /// <summary>A door in aim at the job point (E-09/E-10): the job action outranks it, one press does only that, and the next press opens the door as before.</summary>
+    IEnumerator JobDoor()
+    {
+        var p = KesarJobs.Instance.Target(); var at = WorldStreamer.ToLocal(V(p)); var pl = KesarJobs.Instance.GetComponent<KesarPlayer>();
+        var door = _kb.GetComponentsInScene().Where(d => !d.locked && Vector3.Distance(d.transform.position, at) < 3.5f).OrderBy(d => Vector3.Distance(d.transform.position, at)).FirstOrDefault();
+        if (!door) { Say("UNTESTED KS-JOB-DOOR no door within 3.5 m of this point"); yield return JobAt(_s.Jobs.stage == KesarJobs.Carrying ? "dropoff" : "pickup"); R.Press(); yield return Wait(1.5f); yield break; }
+        // turned toward the door, but no further than the point allows (60 of its 75 degrees), so the job still holds there
+        float toDoor = Quaternion.LookRotation(Vector3.ProjectOnPlane(door.transform.position - at, Vector3.up)).eulerAngles.y, yaw = p.facing_deg + Mathf.Clamp(Mathf.DeltaAngle(p.facing_deg, toDoor), -60f, 60f);
+        yield return Stand(p, V(p), yaw);
+        bool aimed = R.All.Any(c => c.kind == KesarInteract.Kind.Door) && R.All.Any(c => c.kind != KesarInteract.Kind.Door && c.kind != KesarInteract.Kind.Hint && c.Available), was = door.IsOpen;
+        if (!aimed) { Say($"UNTESTED KS-JOB-DOOR from the point no door is in aim while the job holds: {Cands()}"); yield return JobAt(_s.Jobs.stage == KesarJobs.Carrying ? "dropoff" : "pickup"); R.Press(); yield return Wait(1.5f); yield break; } var first = R.Best; R.Press(); yield return Wait(1f);
+        bool doorStill = door.IsOpen == was; R.Resolve(); var second = R.Best; if (second != null) R.Press(); yield return Wait(1f);
+        bool jobFirst = first != null && first.Value.kind != KesarInteract.Kind.Door;
+        Check("KS-JOB-DOOR", "door in aim at the job point: the job first, one action, then the door works", jobFirst && doorStill && second != null && second.Value.kind == KesarInteract.Kind.Door && door.IsOpen != was,
+            $"first press {first?.kind}, door {(doorStill ? "unchanged" : "TOGGLED")}; second press {second?.kind}, door {(door.IsOpen != was ? "toggled" : "UNCHANGED")} ({door.name})");
+    }
+
+    /// <summary>Paying again: the same delivery is refused by id, and no job action is offered at that door (P-01).</summary>
+    IEnumerator JobPayAgain()
+    {
+        var j = _s.Jobs; string last = j.done.LastOrDefault() ?? ""; long was = KesarCredits.Balance; if (last == "") { Check("KS-JOB-PAID-ONCE", "a delivered job is not paid again", false, "nothing delivered yet"); yield break; }
+        bool again = KesarCredits.Earn("pay:" + last, 999, "again"); yield return null;
+        Check("KS-JOB-PAID-ONCE", "a delivered job is not paid again", !again && KesarCredits.Balance == was && last != "", $"{last}: {(again ? "PAID AGAIN" : "refused")}, {KesarCredits.Balance} credits");
+    }
+
+    /// <summary>The chai with too few credits: refused, nothing charged (P-05).</summary>
+    IEnumerator ChaiPoor()
+    {
+        long was = KesarCredits.Balance; int chai = KesarJobs.Instance.Bought; yield return JobAt("chai"); R.Resolve(); R.Press(); yield return Wait(1f);
+        Check("KS-CHAI-POOR", "the chai with too few credits is refused and nothing is charged", KesarCredits.Balance == was && KesarJobs.Instance.Bought == chai && was < KesarJobs.Instance.D.shop_item.price, $"{was} credits, {KesarJobs.Instance.Bought} chai");
+    }
+
+    IEnumerator Confirmed(long pay)
+    {
+        float t = Time.realtimeSinceStartup; var j = KesarJobs.Instance; while (!j.LastConfirmation.Contains($"+{pay} ") && Time.realtimeSinceStartup - t < 5f) yield return null;
+        Check("KS-JOB-CONFIRM", $"the payment of {pay} is confirmed with the new balance, after its save is on the disk", j.LastConfirmation.Contains($"+{pay}") && j.LastConfirmation.Contains("Balance " + KesarCredits.Balance) && _s.SavedChange >= _s.MoneyChanged - 1, $"'{j.LastConfirmation}'");
+    }
+
+    IEnumerator NoConfirm() { yield return Wait(3f); Check("KS-JOB-NO-REPEAT", "no payment confirmation on continuing", KesarJobs.Instance.Confirmations == 0, $"{KesarJobs.Instance.Confirmations} shown"); }
+
+    /// <summary>The ending: the demo-complete screen with the deliveries, 150 earned, the balance, the chai and the time played.</summary>
+    IEnumerator Ending(long earned)
+    {
+        var j = KesarJobs.Instance; yield return Wait(0.5f);
+        Check("KS-JOB-END", $"the demo-complete screen, {earned} credits earned", j.EndingShown && j.Earned == earned && j.State.finished && j.State.playedSeconds > 0, $"shown {j.EndingShown}, earned {j.Earned}, balance {KesarCredits.Balance}, chai {j.Bought}, played {j.State.playedSeconds:0} s");
+        j.CloseEnding(); yield return Wait(0.5f);
+    }
+
+    IEnumerator AfterEnd() { yield return Wait(2f); var j = KesarJobs.Instance; Check("KS-JOB-AFTER-END", "after the ending: not shown again, still finished, free to walk", !j.EndingShown && j.State.finished && PlayerMotor.InputEnabled, $"finished {j.State.finished}, shown {j.EndingShown}"); }
+
+    /// <summary>An FP1.5 save: no job progress (and a credit of the old kind outside the job section). It must load as a fresh first day.</summary>
+    IEnumerator Fp15Save()
+    {
+        _s.HoldAuto = true; while (_s.Writing) yield return null; var w = SaveV2.Open(KesarSave.Root, KesarSave.WorldId).world;
+        _s.Jobs.current = _s.Jobs.stage = _s.Jobs.parcel = _s.Jobs.destination = ""; _s.Jobs.done.Clear(); _s.Jobs.counts.Clear(); _s.Jobs.money = new SaveV2.Ledger(); _s.Jobs.finished = false; _s.Jobs.playedSeconds = 0; _s.MoneyChanged++;
+        _s.SaveNow(); var again = SaveV2.Open(KesarSave.Root, KesarSave.WorldId).world;
+        Check("KS-FP15-SAVE", "an FP1.5-style save without job progress written", again != null && !again.jobs.Used, $"jobs section {(again != null && again.jobs.Used ? "STILL USED" : "empty")}");
+    }
+
+    IEnumerator Fresh()
+    {
+        yield return Wait(2f); var j = _s.Jobs; var k = KesarJobs.Instance;
+        Check("KS-JOB-FRESH", "a fresh first day: the first job at its shop, 0 credits, nothing done, the intro card", j.current == k.D.jobs[0].id && j.stage == KesarJobs.ToPickup && j.done.Count == 0 && KesarCredits.Balance == 0 && !j.finished, $"{j.current}/{j.stage}, {KesarCredits.Balance} credits");
+    }
+
+    /// <summary>For the payment kills: a parcel in hand again (from the start when the jobs ran out), at its delivery point.</summary>
+    IEnumerator Ready()
+    {
+        var j = _s.Jobs; if (j.stage != KesarJobs.Carrying && (j.finished || j.stage == KesarJobs.ToHome || j.current == "")) { if (!_s.StartFromHome()) Say("FAIL KS-JOB-READY start from home refused"); yield return Wait(2f); }
+        if (_s.Jobs.stage != KesarJobs.Carrying) { yield return JobAt("pickup"); R.Press(); yield return Wait(1.5f); }
+        yield return JobAt("dropoff");
+    }
+
+    /// <summary>A delivery whose save is killed at one step: before = on the disk now (carrying), after = paid and delivered; the next process must find one of them whole.</summary>
+    IEnumerator PayKill(string label)
+    {
+        _s.HoldAuto = true; while (_s.Writing) yield return null; _s.SaveNow(); var before = Loaded();
+        R.Resolve(); var did = R.Press(); while (_s.Writing) yield return null;
+        var pair = new Pair { before = before, after = Now("after"), at = "a payment, " + label, killed = true, expectNew = label == "manifest-sync" || label.StartsWith("cleanup") || label == "done" };
+        File.WriteAllText(Path.Combine(_dir, "pair.json"), JsonUtility.ToJson(pair, true)); bool hit = false;
+        if (did == null || did.Value.kind != KesarInteract.Kind.Deliver) { Check("KS-PAY-KILL", "the press delivered", false, Cands()); yield break; }
+        SaveV2.BeforeStep = l => { if (hit || !(l == label || label.EndsWith("*") && l.StartsWith(label.TrimEnd('*')))) return; hit = true; Die(); };
+        _s.Save(); yield return Wait(20f); SaveV2.BeforeStep = null; Check("KS-KILL", "the process was killed at " + label, false, "it lived: that step never came");
     }
 
     IEnumerator AtHome() { yield return Wait(0.5f); var h = _s.GetComponent<KesarWorld>().places[0].at; float d = Vector3.Distance(WorldStreamer.ToTrue(_m.transform.position), h); Check("KS-START", "starts at home", d < 0.3f, $"{d * 100:0} cm from the home's start"); }

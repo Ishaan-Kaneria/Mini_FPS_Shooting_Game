@@ -6,7 +6,15 @@ The keeper moves handled entries to the bottom with the outcome.
 
 ## Open
 
-None.
+- 2026-12-23, demo jobs session (design only, `Docs/OBJECT_INTERACTION_AND_STORAGE.md` section 10): five questions for
+  object interaction and storage after the demo. Nothing is built on them; each waits for Ishaan.
+  1. **WORLD-007**: which storage is the owner's "spare storage" when a design drops a storage part that holds items?
+  2. **ITEM-004**: does a dropped mission parcel (a later physical parcel of LIFE-008) count as valuable and stay
+     forever, or expire like other dropped items?
+  3. **new**: ownership and theft of stored items: who may open whose storage, and what taking from it counts as.
+  4. **new**: what happens to stored items when their container is broken (PhysicsProp spills exist; what survives
+     is not ruled).
+  5. **new**: capacity: how much a storage part holds, and what the hand and the inventory carry (count, size or mass).
 
 ## Handled
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # FP1.5: saving in the BUILT Kesar, on the Studio, without a screen. Every start is a process of its own: a quit is a real quit, a kill is SIGKILL.
-#   kesar-save.sh all|after-rebuild|"<parts>" [player folder]     parts: places doors auto kills row damage safe home stutter rebuild-before
+#   kesar-save.sh all|after-rebuild|"<parts>" [player folder]     parts: places doors auto kills row damage safe home stutter rebuild-before jobs jobs-fp15 jobs-kills
 # "after-rebuild" continues the save the last run left, with a Kesar that has been rebuilt since. Works only inside Build/Kesar/save-test of
 # the project it lies in. Results: Build/Kesar/save-test/out/results.txt, copied to Build/Kesar/kesar-save-game.txt
 set -uo pipefail
@@ -32,17 +32,24 @@ has() { [[ " $PARTS " == *" $1 "* ]]; }
 
 EXTRA=()
 
-# Delivery jobs (LIFE-008, ECON-004), with the job design given as a test file (-kesarJobs), so no design ships before Ishaan approves one.
-# Each process is a full quit and continue: the job, its stage and the credits come back, and a payment is made once.
+# Delivery jobs (LIFE-008, ECON-004), the shipped design (Resources/KesarJobs.json), every press through the player's resolver. Each process is a
+# full quit and continue: before collecting, while carrying, straight after a delivery, after the ending.
 if has jobs; then fresh
-  J="$PWD/Docs/demo/jobs/jobs.json"; [ -f "$J" ] || { note "FAIL KS-JOB no job design at $J"; }
-  EXTRA=(-kesarJobs "$J")
-  play "found None;wait 2;job-is to_pickup 0 0;job-not;job-at pickup;job-use;job-is carrying 0 0"
-  play "job-is carrying 0 0;job-at dropoff;job-use;job-is to_pickup 1 40;job-at pickup;job-use"
-  play "job-is carrying 1 40;job-at dropoff;job-use;job-is to_pickup 2 90;job-at pickup;job-use;job-at dropoff;job-use"
-  play "job-is to_home 3 150;job-at chai;job-use;job-is to_home 3 140;job-at home;job-use"
-  play "job-is to_pickup 3 140"
-  EXTRA=()
+  play "found None;wait 2;job-fresh;job-is to_pickup 0 0;job-not;job-wall;chai-poor;mark before collecting"
+  play "check KS-before-collecting;job-at pickup;job-hammer 30;job-is carrying 0 0;mark carrying"
+  play "check KS-carrying;job-not;job-wall;job-door;job-confirm 40;job-is to_pickup 1 40;job-pay-again;mark paid"
+  play "check KS-paid;no-confirm;job-pay-again;job-at pickup;job-use;job-at dropoff;job-hammer 30;job-confirm 50;job-is to_pickup 2 90;job-at pickup;job-use;shift;far;job-at dropoff;job-use;job-confirm 60;job-is to_home 3 150;mark three delivered"
+  play "check KS-three-delivered;job-at chai;job-hammer 20;job-is to_home 3 140;job-at home;job-use;job-end 150;after-end;mark after the ending"
+  play "check KS-after-the-ending;after-end;job-is - 3 140;go street;doors 3;home;job-fresh"
+fi
+# An FP1.5 save (made by the FP1.5 build itself, which has no jobs), continued by this one: a fresh first day at the same place.
+if has jobs-fp15; then fresh; F15="${FP15_BUILD:-Build/Kesar/Linux-fp15}"
+  if [ -x "$F15/Kesar.x86_64" ]; then B0="$B"; B="$F15"; play "found None;go street;doors 4;wait 2"; B="$B0"; play "found Whole;job-fresh"; else note "FAIL KS-FP15-JOURNEY no FP1.5 build at $F15"; fi
+fi
+# A payment killed at every step of its save: the next start finds it either not paid and still carrying, or paid, delivered and the next stage.
+if has jobs-kills; then fresh
+  steps=("section:meta" "section:jobs" "half:jobs" "section:characters/C-local" "folders" "manifest-write" "manifest-half" "previous-write" "previous-half" "previous-swap" "manifest-swap" "manifest-sync" "cleanup" "done")
+  play "found None;wait 2;job-ready;pay-kill ${steps[0]}" die; for ((i = 1; i < ${#steps[@]}; i++)); do play "whole;job-ready;pay-kill ${steps[$i]}" die; done; play "whole"
 fi
 
 if has places; then fresh

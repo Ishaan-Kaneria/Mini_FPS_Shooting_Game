@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.IO;
 using TMPro;
 using UnityEngine;
@@ -12,7 +13,7 @@ using UnityEngine.UI;
 /// </summary>
 [RequireComponent(typeof(PlayerMotor))]
 [DefaultExecutionOrder(20)]
-public sealed class KesarPlayer : MonoBehaviour
+public sealed class KesarPlayer : MonoBehaviour, KesarInteract.ISource
 {
     public Camera eye;
     [Tooltip("Arm's length for a door, metres from the eye.")] public float doorReach = 2.2f;
@@ -59,22 +60,25 @@ public sealed class KesarPlayer : MonoBehaviour
         if (GameInput.KeyPressed(KeyCode.S)) _motor.AutoForward = false;
 
         if (KesarSave.Placing) { PromptText = ""; _promptPlate.gameObject.SetActive(false); return; }
-        var door = Aimed(); PromptText = "";
+        PromptText = "";
         var jobs = KesarJobs.Instance;
         if (jobs && jobs.EndingShown) { _promptPlate.gameObject.SetActive(false); return; }
-        if (jobs && jobs.Prompt.Length > 0)
-        {
-            // LIFE-008: at a job's point its prompt takes the door's place and the press is used once
-            var k = InputPrompts.For(GameAction.Interact); PromptText = $"[{(string.IsNullOrEmpty(k) ? "E" : k)}]  {jobs.Prompt}";
-            if (GameInput.Pressed(GameAction.Interact)) jobs.Press();
-        }
-        else if (door)
-        {
-            var k = InputPrompts.For(GameAction.Interact);
-            PromptText = door.locked ? door.Prompt : $"[{(string.IsNullOrEmpty(k) ? "E" : k)}]  {door.Prompt}";
-            if (GameInput.Pressed(GameAction.Interact) && !door.locked) Use(door);
-        }
+        // one resolver for every use (doors, deliveries, the chai, the ending): it shows the best one and one press does that one
+        var r = Interact; r.Resolve(); var key = InputPrompts.For(GameAction.Interact); PromptText = r.PromptLine(string.IsNullOrEmpty(key) ? "E" : key);
+        if (GameInput.Pressed(GameAction.Interact)) r.Press();
         if (_promptPlate) { _promptPlate.gameObject.SetActive(PromptText.Length > 0); if (PromptText.Length > 0) _prompt.text = PromptText; }
+    }
+
+    KesarInteract _interact;
+    /// <summary>The player's resolver (added with the player; the doors are this component's own candidates).</summary>
+    public KesarInteract Interact { get { if (!_interact) { _interact = GetComponent<KesarInteract>() ?? gameObject.AddComponent<KesarInteract>(); _interact.Add(this); } return _interact; } }
+
+    /// <summary>The door, gate, shutter or cupboard in aim, as a candidate: a locked one says so and cannot be used.</summary>
+    public void Gather(KesarInteract who, List<KesarInteract.Candidate> into)
+    {
+        var door = Aimed(); if (!door) return; var b = door.GetComponentInParent<KesarBuilding>();
+        into.Add(new KesarInteract.Candidate { kind = KesarInteract.Kind.Door, target = (b ? b.id : "") + "/" + door.name, prompt = door.Prompt, distance = Vector3.Distance(eye.transform.position, door.transform.position),
+            visible = true, inReach = true, priority = KesarInteract.DoorPriority, reason = door.locked ? "locked" : "", showWhenUnavailable = true, act = () => Use(door) });
     }
 
     public void Use(InspectionDoor door) { door.Toggle(); if (KesarBuildings.Instance) KesarBuildings.Instance.Remember(door); if (KesarSave.Instance) KesarSave.Instance.DoorUsed(); }

@@ -21,7 +21,7 @@ public static class KesarCredits
     {
         get
         {
-            var s = KesarSave.Instance; var l = s ? s.Ledger : _spare ??= new SaveV2.Ledger();
+            var s = KesarSave.Instance; var l = s ? s.Jobs.money ??= new SaveV2.Ledger() : _spare ??= new SaveV2.Ledger();
             // ECON-004 start_credits, once, as a transaction of its own
             if (!l.transactions.Exists(t => t.id == "start")) l.Apply(new SaveV2.Transaction { id = "start", to = Account, amount = Math.Max(0, (long)RuleParams.Number("ECON-004", "start_credits")), reason = "start" });
             return l;

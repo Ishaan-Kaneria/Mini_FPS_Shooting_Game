@@ -106,10 +106,15 @@ public static partial class SaveV2
     [Serializable] public class Jobs
     {
         public string current = "", stage = "";
+        [Tooltip("The parcel held (a job id), or empty; and where it goes (a placement id).")] public string parcel = "", destination = "";
         public List<string> done = new List<string>();
         public List<KV> counts = new List<KV>();
         public bool finished;
-        public bool Used => current.Length + stage.Length + done.Count + counts.Count > 0 || finished;
+        [Tooltip("Seconds played in this game (not paused).")] public double playedSeconds;
+        /// <summary>The demo credits and every payment (ECON-004), in this same section: a delivery's payment, the job done and the next stage are
+        /// one write, so no damaged or older part can ever hold one without the other.</summary>
+        public Ledger money = new Ledger();
+        public bool Used => current.Length + stage.Length + done.Count + counts.Count > 0 || finished || money.transactions.Count > 0;
     }
 
     [Serializable] public class Building { public string slot, owner = "", designVersionSeen = ""; public long rent; public bool locked; public float damage; }

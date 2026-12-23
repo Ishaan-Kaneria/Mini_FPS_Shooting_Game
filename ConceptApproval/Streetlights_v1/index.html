@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Kesar streetlights concept v1</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#1b1a18;color:#e8e2d6}
+main{max-width:1800px;margin:0 auto;padding:24px}
+h1{font-size:24px;margin:0 0 4px} h2{font-size:18px;margin:30px 0 10px;color:#f0b040} h3{font-size:16px;margin:4px 0}
+.warn{background:#3a2a12;border-left:4px solid #f0b040;padding:10px 14px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:16px}
+.card{background:#24231f;border-radius:4px;padding:10px}
+.card img{width:100%;display:block;border-radius:3px}
+.card p{font-size:13.5px;color:#cfc7b8;margin:6px 0}
+table{border-collapse:collapse;margin:8px 0 16px;font-size:14px}
+td,th{border:1px solid #444038;padding:4px 9px;text-align:left;vertical-align:top} th{background:#2a2824}
+td.n{text-align:right}
+.sw{display:inline-block;width:14px;height:14px;border:1px solid #0006;vertical-align:-2px;margin-right:6px}
+code{background:#2a2824;padding:1px 4px;border-radius:3px}
+</style></head><body><main>
+<h1>Kesar streetlights, concept v1: one family, seven street classes</h1>
+<div class="warn"><b>Concept only, NOT approved, not integrated.</b> Drawings and numbers for Ishaan to judge. There
+is no generator, placement or runtime code here, and nothing in the game reads this folder. Counts and costs are
+<b>estimates</b> built on <code>Docs/direction/audit/ATMOSPHERE_CLOCK_LIGHTS.md</code> section 8-9 and the G3a street
+data (<code>Docs/G3A_REPORT.md</code>); no night has been measured. The night pictures in
+<code>../Atmosphere_v1</code> use these heights, spacings and colours.</div>
+
+<p><b>Style idea.</b> Original, not copied from any real product: a dark graphite pole with a bronze accent band,
+sandstone feet in stepped bands (the stepwell profile of Vav Chowk), jaali-cut metal where a part is decorative, and
+heads that borrow Indian forms (chhatri cap, jharokha arch, kalash, toran hook) drawn as clean 2300s industrial shapes.
+Every head is <b>shielded</b>: light goes down only, never into upper windows or the sky, so the dust glows around the
+lamp and not above it. One family, so the town reads as one place; the shape changes with the street's scale.</p>
+
+<h2>Elevations (1 m = 40 px; person 1.75 m for scale)</h2>
+<div class="grid">
+<div class="card"><img src="svg/01_main_road_setu_arc.svg" alt="Main road Setu Arc"><h3>1. Main road: Setu Arc</h3>
+<p>Tapered pole 9 m (arterial) or 8 m (collector), sandstone breakaway plinth 0.9 m, a single curved arm (paisley line)
+1.9 m over the kerb, a leaf-blade head with a flat diffuser, a small chhatri cap. Bronze jaali band at 3 m; the lamp's
+id plate (<code>LMP-000001</code> style) at 2.4 m.</p></div>
+<div class="card"><img src="svg/02_residential_aangan.svg" alt="Residential Aangan"><h3>2. Residential street: Aangan</h3>
+<p>Straight 7 m pole, three bronze rings at head height of a passer-by, a 1.0 m arm, a diya-profile shade with a warm
+ring diffuser. Quieter and warmer than the main road.</p></div>
+<div class="card"><img src="svg/03_bazaar_toran_bracket.svg" alt="Bazaar Toran bracket"><h3>3. Bazaar: Toran bracket</h3>
+<p>A wall bracket on the slot edge (party-wall line), lantern at 4.75 m, above the shutter, awning and sign zone (to
+4.2 m), reach 0.9 m. Hexagonal lantern with a small dome and three glowing slits. A hook for festival torans and
+strings (later content).</p></div>
+<div class="card"><img src="svg/04_gali_jharokha.svg" alt="Gali Jharokha"><h3>4. Old-city gali, chowk, pol gate: Jharokha</h3>
+<p>A compact wall lamp shaped as a cusped jharokha arch, 3.5 m up (above door heads at 2.4 m, out of reach), 0.3 m off
+the wall. Amber. A pair on every pol gate, one or two per chowk.</p></div>
+<div class="card"><img src="svg/05_bridge_parapet_fin.svg" alt="Bridge Parapet fin"><h3>5. Bridge: Parapet fin</h3>
+<p>A slim pole with a bronze fin rising from the 1.1 m parapet on the pier lines, head 6 m above the deck, 1.2 m arm over
+the footway; a continuous cove strip on the parapet's inner face lights the footway. Nothing stands on the footway or
+the deck.</p></div>
+<div class="card"><img src="svg/06_park_kalash_post.svg" alt="Park Kalash post"><h3>6. Public space and park: Kalash post</h3>
+<p>4.5 m post on a lotus-petal stone foot, an opal kalash lantern under a pointed cap. With a 0.9 m bollard for the ghat
+steps and promenade edges (emissive only, no real light).</p></div>
+<div class="card"><img src="svg/07_industrial_yard_mast.svg" alt="Industrial Yard mast"><h3>7. Future industrial: Yard mast</h3>
+<p>12 m mast, twin flat floods on a crossbar, a hazard-striped collar. For yards and service roads of a future
+industrial district (none in Kesar now).</p></div>
+</div>
+
+<h2>Spacing and count per street class</h2>
+<table>
+<tr><th>Class (G3a)</th><th>Design</th><th>Mount</th><th>Head height</th><th>Arm / reach</th><th>Spacing</th>
+<th>Arrangement</th><th>Pool radius</th><th>Count in Kesar [estimate]</th><th>Source of the count</th></tr>
+<tr><td>Arterial (Station Road, 20 m)</td><td>Setu Arc</td><td>pole</td><td>9 m</td><td>1.9 m</td><td>30 m a side</td><td>both sides, staggered</td><td>14 m</td><td class="n">51</td><td>audit s8: 768 m</td></tr>
+<tr><td>Collector (Ghat Road, 14 m)</td><td>Setu Arc (8 m)</td><td>pole</td><td>8 m</td><td>1.9 m</td><td>30 m</td><td>one side, alternating</td><td>12 m</td><td class="n">26</td><td>audit s8: 768 m</td></tr>
+<tr><td>Street, residential (10-12 m)</td><td>Aangan</td><td>pole</td><td>7 m</td><td>1.0 m</td><td>35 m</td><td>one side</td><td>10 m</td><td class="n">56</td><td>audit s8: 1,976 m</td></tr>
+<tr><td>Lane, bazaar (6-9 m, shared)</td><td>Toran bracket</td><td>wall, slot edge</td><td>4.75 m</td><td>0.9 m</td><td>25 m</td><td>alternating sides</td><td>7 m</td><td class="n">62</td><td>audit s8: 1,540 m</td></tr>
+<tr><td>Chowk, pol gate</td><td>Jharokha</td><td>wall</td><td>3.5 m</td><td>0.3 m</td><td>1-2 per chowk, 2 per gate</td><td>corners, gate piers</td><td>5 m</td><td class="n">47</td><td>audit s8: 30 chowks + 17 pol gates</td></tr>
+<tr><td colspan="8"><b>Subtotal, the audit's classes</b></td><td class="n"><b>about 240</b></td><td>audit: "about 240 + galis"</td></tr>
+<tr><td>Gali (2-4 m, pedestrian)</td><td>Jharokha</td><td>wall</td><td>3.5 m</td><td>0.3 m</td><td>40 m</td><td>one side, at bends and mouths first</td><td>5 m</td><td class="n">about 145</td><td>G3a: 5.8 km of gali walk / 40 m</td></tr>
+<tr><td>Bridge (Station Road deck)</td><td>Parapet fin</td><td>parapet, pier lines</td><td>6 m over deck</td><td>1.2 m</td><td>about 24 m</td><td>both parapets, staggered</td><td>11 m</td><td class="n">about 12</td><td>G3a: 143.5 m of deck in the tiles</td></tr>
+<tr><td>Public space (plaza, Vav Chowk, ghat promenade)</td><td>Kalash post (+ bollards)</td><td>post at path edge</td><td>4.5 m</td><td>none</td><td>20-25 m</td><td>along paths</td><td>9 m</td><td class="n">about 45</td><td>G3a: 868 m promenade + plaza</td></tr>
+<tr><td>Industrial (future district)</td><td>Yard mast</td><td>mast</td><td>12 m</td><td>none</td><td>40 m</td><td>yard corners, service roads</td><td>22 m</td><td class="n">0 now</td><td>none in Kesar</td></tr>
+<tr><td colspan="8"><b>Total, all classes</b></td><td class="n"><b>about 440</b></td><td>heads and poles only; real lights stay pooled (below)</td></tr>
+</table>
+<p>The count drives only instanced meshes, emissive heads and glow cards. The number of real lights is fixed by the tier,
+whatever the count. Pool radius = the real light's range; the light ends there (no light beyond it).</p>
+
+<h2>Where a lamp may stand (mounting side)</h2>
+<ul>
+<li><b>Kerbed streets (arterial, collector, residential):</b> on the footway, in a furniture strip with the pole centre
+0.6 m from the kerb face, so the walking width behind it stays clear (at least 1.5 m; G3a footway widths decide). The arm
+faces the carriageway. Never on a slot's land (WORLD-004).</li>
+<li><b>Shared lanes and the bazaar:</b> no poles at all (they would block the lane). Wall brackets on the slot edge (party
+wall), attached through the design's contract, never into a building's insides (WORLD-001, WORLD-005). Above the
+shutter, awning and sign zone.</li>
+<li><b>Galis, chowks, pol gates:</b> wall lamps only, 3.5 m up, nothing at ground level in a 2-4 m gali.</li>
+<li><b>Bridge:</b> on the parapet line only; nothing on the footway or the deck.</li>
+<li><b>Public space:</b> at path edges (0.6 m off the path), never in the middle of the plaza, the stepwell or a play or
+seating area; bollards on step edges only where they cannot be tripped over.</li>
+<li><b>Never</b> in a doorway's clear zone (<code>door_clear_m</code>), a crossing, a kerb ramp, a driveway or lane mouth,
+a bus or auto stop, or a vehicle's swept path at a turn; a check refuses any clash before a rebuild (audit s8).</li>
+<li><b>Ids:</b> each lamp keeps a stable id (<code>LMP-000001</code>...) through a small ledger matched within 2 m on
+regeneration (WORLD-006); its state (on, broken, knocked down) lives on the id (WORLD-007).</li>
+</ul>
+
+<h2>Colour temperature per area</h2>
+<table>
+<tr><th>Area</th><th>Kelvin</th><th>sRGB (approximate)</th><th>Why</th></tr>
+<tr><td>Main roads (arterial, collector)</td><td>4,000 K neutral LED</td><td><span class="sw" style="background:#FFD1A3"></span>#FFD1A3</td><td>Section 18: cooler main roads; reads as the modern spine, good colour on cars</td></tr>
+<tr><td>Bridge</td><td>3,500 K</td><td><span class="sw" style="background:#FFC489"></span>#FFC489</td><td>A step between the main road and the warm old town</td></tr>
+<tr><td>Residential streets</td><td>3,000 K warm white</td><td><span class="sw" style="background:#FFB46B"></span>#FFB46B</td><td>Calm, homely, faces still read</td></tr>
+<tr><td>Public space, park, ghats</td><td>2,700 K warm</td><td><span class="sw" style="background:#FFA957"></span>#FFA957</td><td>Evening gathering places; kind on skin and stone</td></tr>
+<tr><td>Bazaar, shared lanes</td><td>2,200 K sodium-warm LED</td><td><span class="sw" style="background:#FF932C"></span>#FF932C</td><td>Section 18: sodium-warm lanes and bazaar; shop signs and interiors stand out cooler against it</td></tr>
+<tr><td>Old-city galis, chowks, pol gates</td><td>2,000 K amber</td><td><span class="sw" style="background:#FF8912"></span>#FF8912</td><td>The oldest, darkest part of town; lantern feel</td></tr>
+<tr><td>Future industrial</td><td>4,500 K</td><td><span class="sw" style="background:#FFDBBA"></span>#FFDBBA</td><td>Work light; still not blue (nothing above 5,000 K: blue fights the dust palette)</td></tr>
+</table>
+
+<h2>How a lamp is drawn (notes for the later engine work, from the audit)</h2>
+<ul>
+<li><b>Pole and bracket:</b> combined or instanced per tile, as the desert's shared pole mesh (2-4 draws a tile). Beyond
+about 60 m the pole is lost in the haze anyway; the head and glow carry the lamp to the visibility edge, and the tile's
+cull removes it beyond.</li>
+<li><b>Emissive head:</b> a small separate material (one per colour temperature, or one with per-instance colour). Its
+brightness follows the world clock through one shader global (lamps on 18:30 to 06:00, each lamp with a random delay of a
+few seconds so they do not all switch at once). No per-lamp script.</li>
+<li><b>Glow card:</b> one camera-facing soft additive quad per head, sized in metres (core about 0.7 m, dust halo about
+3 m), dimmed by the haze amount at its distance, faded out under about 3 m so it never fills the screen under the lamp.
+Gives "light in dusty air" without bloom, and works on Low (audit s3: no bloom in the first demo).</li>
+<li><b>Light pool:</b> real lights are a <b>pool</b> of Light objects moved to the nearest and most important lamps a few
+times a second (the existing <code>LampSet</code> / <code>LightBudget</code> rule, extended with priority so street and
+room lamps share one budget), with a short cross-fade when a light moves so pools do not pop. Lamps without a real light
+get a cheap additive ground-pool quad. No Light component is stored per lamp.</li>
+<li><b>Shader work needed first:</b> <code>KesarRoad.shader</code> and <code>KesarGround.shader</code> must take additional
+lights, or a streetlight lights people and walls but not the street under it.</li>
+<li><b>Later:</b> lamps a car knocks down (<code>FPSKitPoles</code>, LooseProp; the breakaway plinth is drawn for it);
+broken lamps go dark by id.</li>
+</ul>
+
+<h2>Low / Medium / High</h2>
+<table>
+<tr><th></th><th>Low (156 m)</th><th>Medium (200 m)</th><th>High (250 m)</th></tr>
+<tr><td>Real lights</td><td>0</td><td>12 nearest within 45 m</td><td>24 nearest within 70 m</td></tr>
+<tr><td>Shadowed lamps</td><td>none</td><td>none</td><td>0-2 nearest as shadowed spots, only if measured affordable</td></tr>
+<tr><td>Emissive heads</td><td>yes</td><td>yes</td><td>yes</td></tr>
+<tr><td>Glow cards</td><td>yes (the main effect)</td><td>yes</td><td>yes (bloom optional later)</td></tr>
+<tr><td>Ground pool quads</td><td>every lit lamp in range (Forward, 4 lights per object cannot light tile-sized streets)</td><td>lamps without a pooled real light</td><td>lamps without a pooled real light</td></tr>
+<tr><td>Walls and people lit by lamps</td><td>no (emissive and quads only)</td><td>yes, Forward+</td><td>yes, Forward+</td></tr>
+<tr><td>Bollards, cove strips</td><td>emissive only</td><td>emissive only</td><td>emissive only</td></tr>
+<tr><td>Extra GPU at night [estimate, audit s9]</td><td>+0.3-0.8 ms</td><td>+1-2.5 ms</td><td>+2-4 ms, +1-2 ms per shadowed spot</td></tr>
+<tr><td>Extra draws [estimate, audit s9]</td><td>+10-20</td><td>+15-30</td><td>+20-40, plus casters per shadowed spot</td></tr>
+</table>
+<p>No night has been measured. The real numbers come from one laptop day-and-night walk per tier, on mains, at a time
+Ishaan picks (audit step M).</p>
+
+<h2>Decisions this asks for (audit decisions 8-10)</h2>
+<ol>
+<li>The family's look (seven designs above): keep, change, or replace any of them.</li>
+<li>The colour plan by area (4,000 K main roads down to 2,000 K galis), or one colour everywhere.</li>
+<li>The spacing table, and whether galis get lamps every 40 m or only at bends, mouths and chowks (halves the count).</li>
+<li>The real-light budget 0 / 12 / 24 and shadowed lamps on High or none.</li>
+<li>Streetlights as a new layer of the frozen M4 map, or a generated layer with its own id ledger (audit recommends the
+second).</li>
+</ol>
+</main></body></html>

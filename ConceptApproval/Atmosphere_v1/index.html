@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Kesar atmosphere concept v1 (paint-over)</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#1b1a18;color:#e8e2d6}
+main{max-width:1900px;margin:0 auto;padding:24px}
+h1{font-size:24px;margin:0 0 4px} h2{font-size:18px;margin:28px 0 10px;color:#f0b040}
+.warn{background:#3a2a12;border-left:4px solid #f0b040;padding:10px 14px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+figure{margin:0} img{width:100%;display:block;border-radius:3px}
+figcaption{font-size:13px;color:#b8b0a2;padding:4px 0}
+table{border-collapse:collapse;margin:8px 0 16px;font-size:14px}
+td,th{border:1px solid #444038;padding:4px 10px;text-align:left} th{background:#2a2824}
+.sw{display:inline-block;width:14px;height:14px;border:1px solid #0006;vertical-align:-2px;margin-right:6px}
+code{background:#2a2824;padding:1px 4px;border-radius:3px}
+</style></head><body><main>
+<h1>Kesar atmosphere, concept v1: four looks from three spots</h1>
+<div class="warn"><b>Concept only, NOT approved, not integrated.</b> These are <b>paint-overs</b> of existing game
+captures (<code>Build/Kesar/tour-2</code>, 2026-12-17), made with a small Python script
+(<code>paint_over.py</code>, Pillow + numpy). They are <b>not engine output</b>. The tour saved no depth buffer, so
+distance is a hand-fitted model of each shot (camera 1.65 m, 68 deg lens, facade planes, sky and silhouettes found by
+colour; see the "assumed distance" picture per spot). Lighting is not recomputed by day; the night relights the
+capture as if it were albedo. Treat colours and band shapes as the proposal, not the exact pixels.<br>
+Known limits of the paint-over: the daytime sun shadows of the capture stay in every look (the night and sunset keep
+the afternoon shadow shapes); facades are flat planes, so balconies get one distance per column; the stepwell town edge
+is assumed at 130 m (on Low/Medium the real game culls ordinary buildings past the radius); no dust puffs, no lit
+windows, no people or cars. Rerun: <code>python3 paint_over.py</code> (about 5 s a picture).</div>
+
+<h2>Haze bands used (fixed near band; only the far end moves with the look)</h2>
+<p>Clear 0-30 m on every look. Warm haze from 30 m, rising smoothly (no kink, no circular edge); desaturation grows
+from 30 m to the visibility edge (65 % at the edge); a little extra ground dust in the lowest metres beyond 30 m;
+far silhouettes (hills, Vara Spire tower) are capped so they always read. Values below are the curve itself;
+the pictures add a slow +/-15 % dust variation and the ground dust on top.</p>
+<table><tr><th>Look</th><th>Visibility edge</th><th>Haze at 30 m</th><th>50 m</th><th>80 m</th><th>120 m</th>
+<th>156 m</th><th>Silhouette cap</th></tr><tr><td>Morning (08:30)</td><td>220 m</td><td>0 %</td><td>7 %</td><td>17 %</td><td>33 %</td><td>51 %</td><td>55 %</td></tr><tr><td>Dusty afternoon (15:30)</td><td>156 m</td><td>0 %</td><td>10 %</td><td>27 %</td><td>56 %</td><td>88 %</td><td>70 %</td></tr><tr><td>Sunset (18:10)</td><td>150 m</td><td>0 %</td><td>10 %</td><td>29 %</td><td>60 %</td><td>89 %</td><td>66 %</td></tr><tr><td>Night (22:00)</td><td>120 m</td><td>0 %</td><td>14 %</td><td>40 %</td><td>88 %</td><td>96 %</td><td>62 %</td></tr></table>
+<p>Shared curve (dusty afternoon, edge 156 m = WORLD-009 r3 radius): 0 m 0 %, 30 m 0 %, 40 m 5 %, 55 m 12 %, 80 m 27 %, 100 m 40 %, 120 m 56 %, 140 m 74 %, 156 m 88 %, 200 m 96 %, 400 m 98 %, 2000 m 99 %.
+For another edge the part beyond 30 m is stretched by (156 - 30) / (edge - 30).</p>
+
+<h2>Colours used</h2>
+<table><tr><th>Look</th><th>Haze (horizon)</th><th>Sun / scatter tint</th><th>Sky zenith</th><th>Cloud lit</th>
+<th>Cloud shade</th><th>Sun az / el (deg)</th></tr><tr><td>Morning (08:30)</td><td><span class="sw" style="background:#D6C8B2"></span>#D6C8B2</td><td><span class="sw" style="background:#FFE2B4"></span>#FFE2B4</td><td><span class="sw" style="background:#B0B2AC"></span>#B0B2AC</td><td><span class="sw" style="background:#FAF4E8"></span>#FAF4E8</td><td><span class="sw" style="background:#B2ACA4"></span>#B2ACA4</td><td>110 / 18</td></tr><tr><td>Dusty afternoon (15:30)</td><td><span class="sw" style="background:#CEB692"></span>#CEB692</td><td><span class="sw" style="background:#FFD696"></span>#FFD696</td><td><span class="sw" style="background:#AAA08C"></span>#AAA08C</td><td><span class="sw" style="background:#F2E4CC"></span>#F2E4CC</td><td><span class="sw" style="background:#AA9880"></span>#AA9880</td><td>248 / 37</td></tr><tr><td>Sunset (18:10)</td><td><span class="sw" style="background:#D69460"></span>#D69460</td><td><span class="sw" style="background:#FFAA5A"></span>#FFAA5A</td><td><span class="sw" style="background:#625C70"></span>#625C70</td><td><span class="sw" style="background:#F29660"></span>#F29660</td><td><span class="sw" style="background:#705868"></span>#705868</td><td>290 / 3</td></tr><tr><td>Night (22:00)</td><td><span class="sw" style="background:#22242E"></span>#22242E</td><td><span class="sw" style="background:#966034"></span>#966034</td><td><span class="sw" style="background:#101420"></span>#101420</td><td><span class="sw" style="background:#3A3234"></span>#3A3234</td><td><span class="sw" style="background:#1A1C26"></span>#1A1C26</td><td>0 / -30</td></tr></table>
+<p>The sky horizon colour is the haze colour along the same ray (with the sun lobe), so the ground meets the sky with no
+line. Zenith is ochre-grey by day, never the current clear blue (0.56, 0.70, 0.86) = #8FB3DB. Sky haze reaches about
+45 deg up (the current pass stops at 14.5 deg). The cameras face north, so the morning and sunset suns are just off the
+frame (east and west); their glow shows as warm in-scatter on that side.</p>
+<table><tr><th>Night lamp colour</th><th>sRGB</th></tr><tr><td>sodium</td><td><span class="sw" style="background:#FF932C"></span>#FF932C</td></tr><tr><td>warm</td><td><span class="sw" style="background:#FFA957"></span>#FFA957</td></tr><tr><td>neutral</td><td><span class="sw" style="background:#FFD1A3"></span>#FFD1A3</td></tr></table>
+<p>Night lamps follow <code>../Streetlights_v1</code>: main road 9 m poles, both sides staggered, 30 m a side, neutral LED;
+bazaar 4.75 m wall brackets on the slot edge, about 25 m a side, alternating, sodium-warm; park 4.5 m posts, warm. Each lamp
+= emissive head + glow card (core and dust halo, drawn after the haze, dimmed by it) + a light pool that ends at its
+radius (no light beyond). Shop interiors and windows stay dark here: lit windows are step C3 and need a per-type proposal.</p>
+
+<section><h2>Long street (arterial, Kesar_T_033_053)</h2><div class="grid"><figure><img src="images/long_street_original.png" alt="long_street original"><figcaption>Original capture (tour-2, High, 2026-12-17)</figcaption></figure><figure><img src="images/long_street_morning.png" alt="long_street morning"><figcaption>Morning (08:30)</figcaption></figure><figure><img src="images/long_street_afternoon.png" alt="long_street afternoon"><figcaption>Dusty afternoon (15:30)</figcaption></figure><figure><img src="images/long_street_sunset.png" alt="long_street sunset"><figcaption>Sunset (18:10)</figcaption></figure><figure><img src="images/long_street_night.png" alt="long_street night"><figcaption>Night (22:00)</figcaption></figure><figure><img src="images/long_street_depth.png" alt="long_street distance model"><figcaption>Assumed distance (white lines: 30, 80, 156 m; purple: silhouettes; black: sky)</figcaption></figure></div></section><section><h2>Bazaar (Patel Kirana row, Kesar_T_032_053)</h2><div class="grid"><figure><img src="images/bazaar_original.png" alt="bazaar original"><figcaption>Original capture (tour-2, High, 2026-12-17)</figcaption></figure><figure><img src="images/bazaar_morning.png" alt="bazaar morning"><figcaption>Morning (08:30)</figcaption></figure><figure><img src="images/bazaar_afternoon.png" alt="bazaar afternoon"><figcaption>Dusty afternoon (15:30)</figcaption></figure><figure><img src="images/bazaar_sunset.png" alt="bazaar sunset"><figcaption>Sunset (18:10)</figcaption></figure><figure><img src="images/bazaar_night.png" alt="bazaar night"><figcaption>Night (22:00)</figcaption></figure><figure><img src="images/bazaar_depth.png" alt="bazaar distance model"><figcaption>Assumed distance (white lines: 30, 80, 156 m; purple: silhouettes; black: sky)</figcaption></figure></div></section><section><h2>Old stepwell plot (public space, edge of town)</h2><div class="grid"><figure><img src="images/old_stepwell_plot_original.png" alt="old_stepwell_plot original"><figcaption>Original capture (tour-2, High, 2026-12-17)</figcaption></figure><figure><img src="images/old_stepwell_plot_morning.png" alt="old_stepwell_plot morning"><figcaption>Morning (08:30)</figcaption></figure><figure><img src="images/old_stepwell_plot_afternoon.png" alt="old_stepwell_plot afternoon"><figcaption>Dusty afternoon (15:30)</figcaption></figure><figure><img src="images/old_stepwell_plot_sunset.png" alt="old_stepwell_plot sunset"><figcaption>Sunset (18:10)</figcaption></figure><figure><img src="images/old_stepwell_plot_night.png" alt="old_stepwell_plot night"><figcaption>Night (22:00)</figcaption></figure><figure><img src="images/old_stepwell_plot_depth.png" alt="old_stepwell_plot distance model"><figcaption>Assumed distance (white lines: 30, 80, 156 m; purple: silhouettes; black: sky)</figcaption></figure></div></section>
+
+<h2>What the engine pass would need to change (from Docs/direction/audit/ATMOSPHERE_CLOCK_LIGHTS.md)</h2>
+<ol>
+<li><b>Fixed near bands in metres.</b> Today the bands scale with the tier radius (<code>AtmosphericVisibility.cs:44,
+176-178</code>), so haze starts at 40 / 51 / 64 m on Low / Medium / High and Medium shows 0 % at 50 m. Start at 30 m on
+every tier; only the complete-haze end follows the radius; values from <code>WorldSettings.json</code>.</li>
+<li><b>Sun in-scatter.</b> One <code>dot(view, sun)</code> lobe in the same pass, so dust brightens and warms toward the
+sun and greys away from it (today one flat colour that matches sunlit plaster).</li>
+<li><b>Sky from the same palette.</b> Remove the blue zenith in <code>DustySky</code>; let sky haze reach about 45 deg
+(today zero from 14.5 deg, <code>RadialAtmosphere.shader:48-49</code>); horizon = haze colour at every hour. Add a soft
+cloud layer (not in the game today).</li>
+<li><b>Height density and ground dust</b> that are visible inside 60 m (today ground dust is about zero there), keeping
+the 20 m building height haze as a separate term.</li>
+<li><b>Desaturation with distance</b> and a check that the Neutral tonemap and colour adjustments really run in the
+player (audit step A0: post passes may be stripped); saturation +4 / contrast +6 work against the haze.</li>
+<li><b>Silhouette cap.</b> Landmarks and mountains drawn after the haze already; give them a haze amount capped per
+look instead of none, so they sit in the dust but stay readable.</li>
+<li><b>Palette keyframes</b> per hour and weather (haze, zenith, horizon, sun, ambient, density) read from the world
+clock (audit section 6, step B2).</li>
+<li><b>Night:</b> streetlights (Streetlights_v1), emissive heads with a shader global for on/off, glow cards (no bloom),
+pooled real lights 0 / 12 / 24 by tier, and road and ground shaders that accept additional lights
+(<code>KesarRoad.shader</code>, <code>KesarGround.shader</code>).</li>
+<li><b>Local dust puffs</b> (0.3-1.5 m, pooled, wind) instead of the 1 cm specks, and less near haze indoors
+(<code>KesarWorld.Indoor</code>). Not shown in these stills.</li>
+</ol>
+<p>Then one laptop capture of the real pass, at a time Ishaan picks (audit way C).</p>
+</main></body></html>

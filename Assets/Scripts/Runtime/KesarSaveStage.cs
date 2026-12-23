@@ -453,9 +453,9 @@ public sealed class KesarSaveStage : MonoBehaviour
                 var aim = a + d * Mathf.Min(along + Mathf.Max(8f, v * 0.6f), (b - a).magnitude); if (seg < pts.Count - 2 && left < 12f) aim = pts[seg + 1] + (pts[seg + 2] - pts[seg + 1]).normalized * 8f;
                 var fw = new Vector2(car.transform.forward.x, car.transform.forward.z).normalized; var to = (aim - p).normalized;
                 float ang = Vector2.SignedAngle(to, fw); float steer = Mathf.Clamp(ang / 25f, -1f, 1f);
-                bool corner = seg < pts.Count - 2; float want = corner ? Mathf.Sqrt(Mathf.Max(0f, 2f * 6f * Mathf.Max(0f, left - 14f))) + 7f : Mathf.Sqrt(Mathf.Max(0f, 2f * 6.5f * Mathf.Max(0f, left - 4f)));
+                bool corner = seg < pts.Count - 2; float want = corner ? Mathf.Sqrt(Mathf.Max(0f, 2f * 6f * Mathf.Max(0f, left - 14f))) + 7f : Mathf.Max(3f, Mathf.Sqrt(Mathf.Max(0f, 2f * 6.5f * Mathf.Max(0f, left - 4f))));   // never below a crawl, or it stops short of the end
                 want = Mathf.Min(want, top); float pedal = v < want - 1f ? 1f : v > want + 1.5f ? -1f : 0f;
-                if (seg == pts.Count - 2 && left < 3f || seg == pts.Count - 2 && Vector2.Dot(p - b, d) > 0f) { stage = "stop"; stopAt = Time.time; }
+                if (seg == pts.Count - 2 && left < 6f || seg == pts.Count - 2 && Vector2.Dot(p - b, d) > 0f) { stage = "stop"; stopAt = Time.time; }
                 return new Vector2(steer, pedal);
             }
             if (stage == "stop") { if (Mathf.Abs(v) < 0.3f && Time.time - stopAt > 0.5f) { stage = "reverse"; reverseFrom = Time.time; reverseStart = car.transform.position; } return new Vector2(0, v > 0.3f ? -1f : 0f); }

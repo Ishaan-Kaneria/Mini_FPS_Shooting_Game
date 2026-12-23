@@ -466,7 +466,7 @@ public sealed class KesarSaveStage : MonoBehaviour
             case "wall": pts = Stretch("mochi", false, 1120, 1300, out d, out left); people.Add((T(pts[0] + d * 80f + left * 1.4f), Yaw(-d), "stand", 0)); break;
             case "narrow": pts = Stretch("kansara", false, -4390, -4190, out d, out left); people.Add((T(pts[0] + d * 90f - left * 1.75f), Yaw(-d), "stand", 0)); break;
             case "junction": pts = Stretch("station", false, -4520, -4300, out d, out left); for (int k = 0; k < 8; k++) people.Add((new Vector3(-4408f + (k % 2 == 0 ? -8f : 8f), 0f, 1092f + k * 1.6f), k % 2 == 0 ? 90f : 270f, "cross", 30f)); break;
-            case "horn": pts = Stretch("pol", true, 1300, 1120, out d, out left); people.Add((T(pts[0] + d * 80f), Yaw(d), "face-away", 0)); hornWant = 1f; break;
+            case "horn": pts = Stretch("pol", true, 1300, 1120, out d, out left); people.Add((T(pts[0] + d * 80f), Yaw(d), "face-away-deaf", 0)); hornWant = 1f; break;   // hears horns only (C3b test mode), so the horn is what moves them
             case "reverse": pts = Stretch("pol", false, 1000, 1080, out d, out left); people.Add((T(pts[1] - d * 9f), Yaw(left), "stand", -1f)); break;
             case "deadlock": pts = Stretch("kansara", false, -4390, -4190, out d, out left); for (int k = 0; k < 3; k++) people.Add((T(pts[0] + d * 90f + left * (-2.5f + k * 2.5f)), Yaw(-d), "stand", 0)); break;
             case "two-cars": pts = Stretch("mill", false, -4540, -4380, out d, out left); break;

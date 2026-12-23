@@ -53,10 +53,11 @@ public static class KesarVehicles
     const float DefaultReach = 30f;
     static readonly List<Horn> _recent = new List<Horn>();
     static readonly Dictionary<DrivableCar, Vector2> _size = new Dictionary<DrivableCar, Vector2>();
+    static readonly Dictionary<DrivableCar, Vector3> _centre = new Dictionary<DrivableCar, Vector3>();
     static AudioClip _hornA, _hornB;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    static void ResetStatics() { Honked = null; _recent.Clear(); _size.Clear(); _hornA = _hornB = null; }
+    static void ResetStatics() { Honked = null; _recent.Clear(); _size.Clear(); _centre.Clear(); _hornA = _hornB = null; }
 
     public static int Count => DrivableCar.All.Count;
 
@@ -66,10 +67,18 @@ public static class KesarVehicles
         var size = SizeOf(c);
         return new Vehicle
         {
-            car = c, position = t.position, forward = t.forward, velocity = rb != null && !rb.isKinematic ? rb.linearVelocity : Vector3.zero,
+            car = c, position = CentreOf(c), forward = t.forward, velocity = rb != null && !rb.isKinematic ? rb.linearVelocity : Vector3.zero,
             halfLength = size.y, halfWidth = size.x, speed = c.ForwardSpeed,
             driver = DrivableCar.Driving == c ? Driver.Player : c.aiDriver != null ? Driver.World : Driver.Parked,
         };
+    }
+
+    /// <summary>The middle of the car's body in the scene: its body box's centre (the model's pivot is not the middle of the body:
+    /// the box sits forward or back of it, and the bumper is measured from here).</summary>
+    public static Vector3 CentreOf(DrivableCar c)
+    {
+        if (!_centre.TryGetValue(c, out var local)) { var box = c.GetComponent<BoxCollider>(); local = box != null ? new Vector3(0f, 0f, box.center.z) : Vector3.zero; _centre[c] = local; }
+        return c.transform.TransformPoint(local);
     }
 
     /// <summary>Half width (x) and half length (y) of a car's body, measured once from its colliders.</summary>

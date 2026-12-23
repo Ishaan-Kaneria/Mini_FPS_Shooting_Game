@@ -491,7 +491,7 @@ public sealed class KesarSaveStage : MonoBehaviour
         KesarVehicles.HornHandler onHorn = (in KesarVehicles.Horn h) => { if (h.car == car && hornAt < 0f) { hornAt = Time.time; if (placed.Count > 0 && placed[0]) hornPersonAt = placed[0].transform.position; } };
         KesarVehicles.Honked += onHorn;
         Vector2 Pos() { var q = WorldStreamer.ToTrue(car.transform.position); return new Vector2(q.x, q.z); }
-        float timeLimit = name == "deadlock" ? 110f : 120f;
+        float timeLimit = name == "deadlock" ? 110f : 180f;
         while (Time.realtimeSinceStartup - started < timeLimit)
         {
             // people placed now, or when the car comes within their trigger distance (a sudden crossing)
@@ -526,7 +526,7 @@ public sealed class KesarSaveStage : MonoBehaviour
         {
             "deadlock" => noContact && brain.BackOffs <= 3 && (got || brain.Stops <= 6),          // a person who never moves: a safe wait, no dance, through when they go
             "reverse" => noContact && got && (reverseWaited || !brain.BackClear()),
-            "horn" => noContact && got && brain.Honks > 0,
+            "horn" => noContact && got && brain.Honks > 0,   // stepped aside before any horn was needed: the horn response is not tested, so not a pass
             _ => noContact && got && !brain.Blocked,
         };
         string limits = brain.LimitsKnown ? "WORLD-010 limits" : KesarRoads.TestOnlyLimitsKmh != null ? "TEST-ONLY limits (WORLD-010 not approved)" : "WORLD-010 not approved: limits not read (crawl)";
@@ -644,7 +644,7 @@ public sealed class KesarSaveStage : MonoBehaviour
             return Vector2.zero;
         };
         float started = Time.realtimeSinceStartup, lastTrail = -99f; var trail = new List<string>();
-        while (stage != "end" && !brain.Blocked && Time.realtimeSinceStartup - started < 150f)
+        while (stage != "end" && !brain.Blocked && Time.realtimeSinceStartup - started < 210f)
         {
             float v0 = Speed(), y0 = car.transform.eulerAngles.y;
             if (extra == "shift" && !shifted && (Pos() - pts[0]).magnitude > total * 0.5f) { st.ShiftOrigin(car.transform.position); shifted = true; yield return new WaitForFixedUpdate(); speedJump = Mathf.Abs(Speed() - v0); yawJump = Mathf.Abs(Mathf.DeltaAngle(car.transform.eulerAngles.y, y0)); }

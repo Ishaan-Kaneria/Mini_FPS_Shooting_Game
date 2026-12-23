@@ -30,6 +30,7 @@ public sealed class KesarCarBrain
     [Tooltip("Clear width either side of the car's body that a person must be outside of, m, for the car to pass at speed.")] public float sideClear = 0.8f;
     [Tooltip("Passing someone who stays put: the clear width kept from them, m, at walking pace.")] public float passClear = 1.2f;
     [Tooltip("Passing speed, m/s.")] public float passSpeed = 2.2f;
+    [Tooltip("Speed past someone within half a metre of the body, m/s (a narrow lane, a wall).")] public float besideSpeed = 1.2f;
     [Tooltip("Seconds stopped behind someone before the first horn.")] public float hornAfter = 3f;
     [Tooltip("Seconds between horns while still held up; at most three.")] public float hornEvery = 5f;
     [Tooltip("Seconds stopped behind someone who does not move before it tries to edge round.")] public float passAfter = 6f;
@@ -57,7 +58,7 @@ public sealed class KesarCarBrain
     float _heldSince = -1f, _lastHorn = -99f, _backFrom = -1f; Vector3 _backStart, _heldAt; int _hornsThisHold;
     readonly Dictionary<Collider, (Vector3 p, float t, Vector3 v)> _track = new Dictionary<Collider, (Vector3, float, Vector3)>();
     readonly Collider[] _near = new Collider[48];
-    bool _wasStopped;
+    bool _wasStopped, _closeBeside;
 
     public KesarCarBrain(DrivableCar car, List<Vector2> route) { _car = car; _pts = route; }
 
@@ -92,6 +93,7 @@ public sealed class KesarCarBrain
 
         // ---- people and cars ahead: the speed that stops short of the first one in the way
         float hazard = Hazard(v, out float followPace, out bool personStill, out string what);
+        if (_closeBeside) want = Mathf.Min(want, besideSpeed);      // someone close beside the body: a walking pace past them
         if (!float.IsInfinity(hazard)) want = Mathf.Min(want, Mathf.Max(0f, Mathf.Min(Mathf.Sqrt(2f * decel * Mathf.Max(0f, hazard - stopGap)), followPace + Mathf.Max(0f, hazard - stopGap) * 0.5f)));
         if (_offsetGoal != 0f) want = Mathf.Min(want, passSpeed);
 
@@ -113,6 +115,7 @@ public sealed class KesarCarBrain
         if (_offsetGoal != 0f && PassedBlocker(p, d)) _offsetGoal = 0f;
         Now = _offsetGoal != 0f ? State.Passing : hazard < 30f ? State.Following : State.Driving;
         float pedal = v < want - 0.6f ? 1f : v > want + 0.8f ? -1f : 0f;
+        if (hazard < stopGap + 0.5f && v > 0.2f) pedal = -1f;     // inside the gap: the full brake, whatever the speed band says
         return new Vector2(steer, pedal);
     }
 
@@ -123,7 +126,7 @@ public sealed class KesarCarBrain
     /// </summary>
     float Hazard(float v, out float followPace, out bool still, out string what)
     {
-        followPace = 0f; still = false; what = "";
+        followPace = 0f; still = false; what = ""; _closeBeside = false;
         var t = _car.transform; var size = KesarVehicles.SizeOf(_car); float halfW = size.x, halfL = size.y;
         Vector3 fwd = t.forward; fwd.y = 0f; fwd.Normalize(); var side = Vector3.Cross(Vector3.up, fwd);
         float look = Mathf.Max(14f, v * v / (2f * decel) + stopGap + 8f), best = float.PositiveInfinity, now = Time.time;
@@ -135,7 +138,7 @@ public sealed class KesarCarBrain
             Vector3 vel = Vector3.zero;
             if (_track.TryGetValue(c, out var tr) && now - tr.t > 0.05f) { vel = Vector3.Lerp(tr.v, (cp - tr.p) / (now - tr.t), 0.5f); _track[c] = (cp, now, vel); }
             else if (!_track.ContainsKey(c)) _track[c] = (cp, now, Vector3.zero); else vel = tr.v;
-            var o = cp - t.position; float ahead = Vector3.Dot(o, fwd) - halfL, lat = Vector3.Dot(o, side);
+            var o = cp - KesarVehicles.CentreOf(_car); float ahead = Vector3.Dot(o, fwd) - halfL, lat = Vector3.Dot(o, side);
             // the clearance from the car's body to the person's (0.3 m their half width): counted only while the car itself moves, so a
             // person walking into the side of a car standing still is not the car driving into them
             if (Mathf.Abs(v) > 0.5f && ahead < 0.6f && ahead > -2f * halfL - 0.3f)
@@ -143,6 +146,7 @@ public sealed class KesarCarBrain
                 float body = Mathf.Max(0f, Mathf.Abs(lat) - halfW - 0.3f);
                 if (body < NearestPerson) { NearestPerson = body; NearestWhat = $"{c.transform.root.name} at {WorldStreamer.ToTrue(cp).x:0},{WorldStreamer.ToTrue(cp).z:0}, car {v:0.0} m/s, {(ahead > 0f ? $"{ahead:0.0} m ahead of the bumper" : "beside the body")}, {Mathf.Abs(lat):0.0} m from the centre line, them moving {vel.magnitude:0.0} m/s"; }
             }
+            if (ahead < 2f && ahead > -2f * halfL - 0.3f && Mathf.Abs(lat) - halfW - 0.3f < 0.5f) _closeBeside = true;
             if (ahead < -0.5f) continue;
             float vAlong = Vector3.Dot(vel, fwd), vLat = Vector3.Dot(vel, side);
             float arrive = ahead / Mathf.Max(1f, v);                                   // when the car's front would be there
@@ -157,7 +161,7 @@ public sealed class KesarCarBrain
         for (int i = 0; i < KesarVehicles.Count; i++)
         {
             var o = KesarVehicles.Get(i); if (o.car == _car) continue;
-            var rel = o.position - t.position; float ahead = Vector3.Dot(rel, fwd) - halfL - o.halfLength, lat = Vector3.Dot(rel, side);
+            var rel = o.position - KesarVehicles.CentreOf(_car); float ahead = Vector3.Dot(rel, fwd) - halfL - o.halfLength, lat = Vector3.Dot(rel, side);
             if (ahead < -0.5f || ahead > look) continue;
             float latThen = lat + Vector3.Dot(o.velocity, side) * Mathf.Min(ahead / Mathf.Max(1f, v), 3f);
             float corridor = halfW + o.halfWidth + 0.4f;

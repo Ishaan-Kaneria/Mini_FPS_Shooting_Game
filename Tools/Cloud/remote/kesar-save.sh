@@ -22,7 +22,7 @@ MAIN0="$(sums)"; N=0
 note() { echo "$1" >> "$R"; echo "[KesarSave] $1"; }
 # one process: play "steps" [quit|die]
 play() {
-  N=$((N + 1)); local want="${2:-quit}" t0 code; t0=$(date +%s); HOME="$MAIN" timeout 240 bash "$B/Play_Kesar.sh" -batchmode -nographics -kesarSaveTest "$OUT" "$1" "${EXTRA[@]}" > /dev/null 2>&1; code=$?
+  N=$((N + 1)); local want="${2:-quit}" t0 code; t0=$(date +%s); HOME="$MAIN" timeout "${PLAY_TIMEOUT:-240}" bash "$B/Play_Kesar.sh" -batchmode -nographics -kesarSaveTest "$OUT" "$1" "${EXTRA[@]}" > /dev/null 2>&1; code=$?
   if { [ "$want" = quit ] && [ $code -ne 0 ]; } || { [ "$want" = die ] && [ $code -ne 137 ]; }; then note "FAIL KS-RUN process $N ended with $code, expected $want ($1)"; tail -20 "$KG/player.log"; fi
   cp "$KG/player.log" "$OUT/last.log" 2>/dev/null; echo "process $N: $1 -> $code, $(( $(date +%s) - t0 )) s"
 }
@@ -67,7 +67,7 @@ if has cars; then fresh
   EXTRA=()
 fi
 
-if has drive; then fresh
+if has drive; then fresh; PLAY_TIMEOUT=300   # a drive gives way to people: up to 210 s of driving each
   play "found None;wait 2;drive station-e 60"
   play "found Whole;drive station-w 60"
   play "found Whole;drive mill-e 60"
@@ -87,6 +87,7 @@ if has drive; then fresh
   play "found Whole;drive turn 15"
   play "found Whole;drive mill-e 15 shift;drive-out;mark after driving"
   play "check KS-after-driving"
+  PLAY_TIMEOUT=240
 fi
 # The world clock (TIME-001 rate from the rule, TIME-003 runs through the pause, TIME-004 stands still while closed and resumes exactly).
 if has clock; then fresh

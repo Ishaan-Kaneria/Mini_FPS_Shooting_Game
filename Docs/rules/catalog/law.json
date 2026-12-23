@@ -2,11 +2,11 @@
   {
     "id": "LAW-001",
     "title": "Witness radius",
-    "revision": 3,
+    "revision": 4,
     "approval": "approved",
     "implementation": "none",
     "testing": "none",
-    "milestone": "later",
+    "milestone": "first-playable",
     "owner": "crime",
     "depends_on": [],
     "source": "Rulebook v1.0 §6",
@@ -22,17 +22,18 @@
     "changes": [
       "r1 2026-12-12 from rulebook v1.0 (renumbered: the morning draft's LAW-001 had the same meaning)",
       "r2 2026-12-12 Question on scope",
-      "r3 2026-12-12 Answered by the new LAW-013"
+      "r3 2026-12-12 Answered by the new LAW-013",
+      "r4 2026-12-23 Ishaan 2026-12-23, after the audits and ROADMAP_V2 draft: option A keeps the existing law rules in the demo."
     ]
   },
   {
     "id": "LAW-002",
     "title": "Who is considered a witness",
-    "revision": 1,
+    "revision": 2,
     "approval": "approved",
     "implementation": "none",
     "testing": "none",
-    "milestone": "later",
+    "milestone": "first-playable",
     "owner": "crime",
     "depends_on": [
       "LAW-001"
@@ -45,17 +46,18 @@
     "questions": [],
     "evidence": [],
     "changes": [
-      "r1 2026-12-12 from Rulebook v1.0 §6"
+      "r1 2026-12-12 from Rulebook v1.0 §6",
+      "r2 2026-12-23 Ishaan 2026-12-23, after the audits and ROADMAP_V2 draft: option A keeps the existing law rules in the demo."
     ]
   },
   {
     "id": "LAW-003",
     "title": "Automatic wireless report",
-    "revision": 2,
+    "revision": 3,
     "approval": "approved",
     "implementation": "none",
     "testing": "none",
-    "milestone": "later",
+    "milestone": "first-playable",
     "owner": "crime",
     "depends_on": [
       "LAW-002"
@@ -69,17 +71,18 @@
     "evidence": [],
     "changes": [
       "r1 2026-12-12 from Rulebook v1.0 §6",
-      "r2 2026-12-12 Ishaan: the report gives the criminal's name and location automatically"
+      "r2 2026-12-12 Ishaan: the report gives the criminal's name and location automatically",
+      "r3 2026-12-23 Ishaan 2026-12-23, after the audits and ROADMAP_V2 draft: option A keeps the existing law rules in the demo."
     ]
   },
   {
     "id": "LAW-004",
     "title": "Police record contents",
-    "revision": 1,
+    "revision": 2,
     "approval": "approved",
     "implementation": "none",
     "testing": "none",
-    "milestone": "later",
+    "milestone": "first-playable",
     "owner": "crime",
     "depends_on": [],
     "source": "Rulebook v1.0 §6",
@@ -90,17 +93,18 @@
     "questions": [],
     "evidence": [],
     "changes": [
-      "r1 2026-12-12 from Rulebook v1.0 §6"
+      "r1 2026-12-12 from Rulebook v1.0 §6",
+      "r2 2026-12-23 Ishaan 2026-12-23, after the audits and ROADMAP_V2 draft: option A keeps the existing law rules in the demo."
     ]
   },
   {
     "id": "LAW-005",
     "title": "Many witnesses, one record",
-    "revision": 1,
+    "revision": 2,
     "approval": "approved",
     "implementation": "none",
     "testing": "none",
-    "milestone": "later",
+    "milestone": "first-playable",
     "owner": "crime",
     "depends_on": [
       "LAW-004"
@@ -113,17 +117,18 @@
     "questions": [],
     "evidence": [],
     "changes": [
-      "r1 2026-12-12 from Rulebook v1.0 §6"
+      "r1 2026-12-12 from Rulebook v1.0 §6",
+      "r2 2026-12-23 Ishaan 2026-12-23, after the audits and ROADMAP_V2 draft: option A keeps the existing law rules in the demo."
     ]
   },
   {
     "id": "LAW-006",
     "title": "Random witness selection, one charge",
-    "revision": 1,
+    "revision": 2,
     "approval": "approved",
     "implementation": "none",
     "testing": "none",
-    "milestone": "later",
+    "milestone": "first-playable",
     "owner": "crime",
     "depends_on": [
       "LAW-005"
@@ -136,17 +141,18 @@
     "questions": [],
     "evidence": [],
     "changes": [
-      "r1 2026-12-12 from Rulebook v1.0 §6"
+      "r1 2026-12-12 from Rulebook v1.0 §6",
+      "r2 2026-12-23 Ishaan 2026-12-23, after the audits and ROADMAP_V2 draft: option A keeps the existing law rules in the demo."
     ]
   },
   {
     "id": "LAW-007",
     "title": "Witness confidentiality",
-    "revision": 1,
+    "revision": 2,
     "approval": "approved",
     "implementation": "none",
     "testing": "none",
-    "milestone": "later",
+    "milestone": "first-playable",
     "owner": "crime",
     "depends_on": [
       "LAW-006"
@@ -159,17 +165,18 @@
     "questions": [],
     "evidence": [],
     "changes": [
-      "r1 2026-12-12 from Rulebook v1.0 §6"
+      "r1 2026-12-12 from Rulebook v1.0 §6",
+      "r2 2026-12-23 Ishaan 2026-12-23, after the audits and ROADMAP_V2 draft: option A keeps the existing law rules in the demo."
     ]
   },
   {
     "id": "LAW-008",
     "title": "Unwitnessed killing",
-    "revision": 1,
+    "revision": 2,
     "approval": "approved",
     "implementation": "none",
     "testing": "none",
-    "milestone": "later",
+    "milestone": "first-playable",
     "owner": "crime",
     "depends_on": [],
     "source": "Rulebook v1.0 §6",
@@ -180,17 +187,18 @@
     "questions": [],
     "evidence": [],
     "changes": [
-      "r1 2026-12-12 from Rulebook v1.0 §6"
+      "r1 2026-12-12 from Rulebook v1.0 §6",
+      "r2 2026-12-23 Ishaan 2026-12-23, after the audits and ROADMAP_V2 draft: option A keeps the existing law rules in the demo."
     ]
   },
   {
     "id": "LAW-009",
     "title": "A heard killing reports name and location",
-    "revision": 3,
+    "revision": 4,
     "approval": "approved",
     "implementation": "none",
     "testing": "none",
-    "milestone": "later",
+    "milestone": "first-playable",
     "owner": "crime",
     "depends_on": [
       "LAW-002",
@@ -206,7 +214,8 @@
     "changes": [
       "r1 2026-12-12 from DECISIONS.md 2026-12-10 (approved, Crime-Data Station)",
       "r2 2026-12-12 Asked again: his answer may reverse the 2026-12-10 decision",
-      "r3 2026-12-12 Ishaan: a heard killing sends the name too; replaces the 2026-12-10 decision (sound = location only)"
+      "r3 2026-12-12 Ishaan: a heard killing sends the name too; replaces the 2026-12-10 decision (sound = location only)",
+      "r4 2026-12-23 Ishaan 2026-12-23, after the audits and ROADMAP_V2 draft: option A keeps the existing law rules in the demo."
     ]
   },
   {

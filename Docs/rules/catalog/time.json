@@ -2,7 +2,7 @@
   {
     "id": "TIME-001",
     "title": "Length of a game day",
-    "revision": 2,
+    "revision": 3,
     "approval": "approved",
     "implementation": "none",
     "testing": "none",
@@ -11,16 +11,23 @@
     "depends_on": [],
     "source": "Handwritten notes 2026-12-12, page 'Sound-based robots / zombies' (game time)",
     "when": "The world clock runs.",
-    "rule": "One game day lasts 2 real hours. The value is a setting, decided by the host.",
+    "rule": "One game day lasts 1 real hour by default (the demo default, to be confirmed after play). The value is a setting decided by the host, with presets of 30, 45, 60 and 120 minutes for testing. Every schedule, light and economic system takes its time from this one world clock.",
     "parameters": {
-      "real_minutes_per_game_day": 120
+      "real_minutes_per_game_day": 60,
+      "presets_minutes": [
+        30,
+        45,
+        60,
+        120
+      ]
     },
-    "example": "A game hour lasts 5 real minutes.",
+    "example": "A game hour lasts 2.5 real minutes.",
     "questions": [],
     "evidence": [],
     "changes": [
       "r1 2026-12-12 from Handwritten notes 2026-12-12, page 'Sound-based robots / zombies' (game time)",
-      "r2 2026-12-12 Ishaan: 120 real minutes per game day confirmed; replaces the 60 of DECISIONS 2026-12-06"
+      "r2 2026-12-12 Ishaan: 120 real minutes per game day confirmed; replaces the 60 of DECISIONS 2026-12-06",
+      "r3 2026-12-23 Ishaan 2026-12-23, after the audits and ROADMAP_V2 draft: demo default 60 real minutes per game day (was 120), configurable, presets 30/45/60/120, one clock for everything."
     ]
   },
   {
@@ -73,6 +80,28 @@
       "r1 2026-12-12 Suggested 2026-12-12 after TIME-002 (clock runs while closed)",
       "r2 2026-12-12 approved: Ishaan approved",
       "r3 2026-12-12 Ishaan: time is continuous, never stops, skips or runs backwards; no cap"
+    ]
+  },
+  {
+    "id": "TIME-004",
+    "title": "The single-player demo pauses while closed",
+    "revision": 2,
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "first-playable",
+    "owner": "time",
+    "depends_on": [],
+    "source": "Ishaan 2026-12-23, decision 4 on the roadmap",
+    "when": "The single-player demo is closed and later reopened.",
+    "rule": "As a demo exception to TIME-002, the world clock stops while the game is closed and resumes from the saved date and time. NPC schedules, economic activity, exchange rates and missions do not advance while it is closed. The save keeps what TIME-002 needs later (the real time of the save), so persistent worlds and offline catch-up can be switched on without a new save format.",
+    "parameters": {},
+    "example": "Closed at 18:00 on day 12, reopened 4 real hours later: it is still 18:00 on day 12.",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-23 Ishaan 2026-12-23, after the audits and ROADMAP_V2 draft: demo-specific exception to TIME-002.",
+      "r2 2026-12-23 approved: Ishaan 2026-12-23: approved in his roadmap decisions 2, 4 and 5."
     ]
   }
 ]

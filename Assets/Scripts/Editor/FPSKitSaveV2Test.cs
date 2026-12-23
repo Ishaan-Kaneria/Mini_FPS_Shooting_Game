@@ -224,8 +224,8 @@ namespace FPSKit.EditorTools
             var c = w?.characters[SaveV2Migration.LocalCharacter];
             bool same = w != null && c != null && c.district == v1.district && Math.Abs(c.x - v1.position.x) < 1e-4 && Math.Abs(c.z - v1.position.z) < 1e-4 && c.yaw == v1.yaw
                         && w.story.deaths == v1.deaths && w.story.flags.SequenceEqual(v1.flags) && w.story.districts.Count == 1 && w.story.districts[0].kills == 12
-                        && w.ledger.accounts.Single().balance == 1234 && Math.Abs(w.meta.gameDay - 3.0) < 1e-9;
-            Check("SV2-07", "migration copies v1 (world.json + wallet) into a new world, verified by reading it back; TIME-001 clock (6 real hours = 3 game days)",
+                        && w.ledger.accounts.Single().balance == 1234 && Math.Abs(w.meta.gameDay - 6 * 60 / GameClock.RealMinutesPerGameDay) < 1e-9;   // TIME-001 from the rule data
+            Check("SV2-07", "migration copies v1 (world.json + wallet) into a new world, verified by reading it back; TIME-001 clock (6 real hours = 360 / real_minutes_per_game_day game days)",
                   migrated && same && SaveV2Migration.ReadMarker()?.worldId == id, $"world {id}; game day {w?.meta.gameDay:F3}; ledger {w?.ledger.accounts.Single().balance}");
             Check("SV2-08", "v1 stays intact: world.json byte-identical after migration and still reads the same (v1 read again)",
                   Sha(src.worldJsonPath) == sha0 && WorldSave.Parse(File.ReadAllText(src.worldJsonPath)).deaths == 3, "sha256 unchanged");
@@ -342,7 +342,7 @@ namespace FPSKit.EditorTools
             RuleParams.Use((string)null);
             double sixHours = GameClock.GameDaysFromSeconds(6 * 3600);
             Check("SV2-ITEM-004", "ITEM-004: valuables (flag, weapon, money, phone) stay forever; other dropped items go after dropped_item_days game days (rule data); food keeps its drop day; storage untouched",
-                  days == 3 && beforeOk && atOk && foreverOk && dataDriven && Math.Abs(sixHours - 3) < 1e-9,
+                  days == 3 && beforeOk && atOk && foreverOk && dataDriven && Math.Abs(sixHours - 6 * 60 / GameClock.RealMinutesPerGameDay) < 1e-9,
                   $"dropped_item_days {days}; before {beforeOk}, at {atOk}, day 10000 {foreverOk}; parameter 5 changes it {dataDriven}; TIME-001: 6 real hours = {sixHours:F2} game days");
         }
 

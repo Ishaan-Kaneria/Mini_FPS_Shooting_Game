@@ -2,11 +2,11 @@
   {
     "id": "POLICE-001",
     "title": "Police presence",
-    "revision": 1,
+    "revision": 2,
     "approval": "approved",
     "implementation": "none",
     "testing": "none",
-    "milestone": "later",
+    "milestone": "first-playable",
     "owner": "police",
     "depends_on": [],
     "source": "Rulebook v1.0 §7",
@@ -17,17 +17,18 @@
     "questions": [],
     "evidence": [],
     "changes": [
-      "r1 2026-12-12 from Rulebook v1.0 §7"
+      "r1 2026-12-12 from Rulebook v1.0 §7",
+      "r2 2026-12-23 Ishaan 2026-12-23, after the audits and ROADMAP_V2 draft: police patrol and pursuit are in the demo; option A."
     ]
   },
   {
     "id": "POLICE-002",
     "title": "Police witness a crime",
-    "revision": 1,
+    "revision": 2,
     "approval": "approved",
     "implementation": "none",
     "testing": "none",
-    "milestone": "later",
+    "milestone": "first-playable",
     "owner": "police",
     "depends_on": [
       "LAW-002"
@@ -40,17 +41,18 @@
     "questions": [],
     "evidence": [],
     "changes": [
-      "r1 2026-12-12 from Rulebook v1.0 §7"
+      "r1 2026-12-12 from Rulebook v1.0 §7",
+      "r2 2026-12-23 Ishaan 2026-12-23, after the audits and ROADMAP_V2 draft: police patrol and pursuit are in the demo; option A."
     ]
   },
   {
     "id": "POLICE-003",
     "title": "Police response",
-    "revision": 2,
+    "revision": 3,
     "approval": "approved",
     "implementation": "none",
     "testing": "none",
-    "milestone": "later",
+    "milestone": "first-playable",
     "owner": "police",
     "depends_on": [],
     "source": "Rulebook v1.0 §7",
@@ -62,17 +64,18 @@
     "evidence": [],
     "changes": [
       "r1 2026-12-12 from Rulebook v1.0 §7",
-      "r2 2026-12-12 Ishaan: grow out of the existing wanted level and police"
+      "r2 2026-12-12 Ishaan: grow out of the existing wanted level and police",
+      "r3 2026-12-23 Ishaan 2026-12-23, after the audits and ROADMAP_V2 draft: police patrol and pursuit are in the demo; option A."
     ]
   },
   {
     "id": "POLICE-004",
     "title": "Severity of offences",
-    "revision": 1,
+    "revision": 2,
     "approval": "approved",
     "implementation": "none",
     "testing": "none",
-    "milestone": "later",
+    "milestone": "first-playable",
     "owner": "justice",
     "depends_on": [],
     "source": "Rulebook v1.0 §7",
@@ -85,7 +88,8 @@
     "questions": [],
     "evidence": [],
     "changes": [
-      "r1 2026-12-12 from Rulebook v1.0 §7"
+      "r1 2026-12-12 from Rulebook v1.0 §7",
+      "r2 2026-12-23 Ishaan 2026-12-23, after the audits and ROADMAP_V2 draft: police patrol and pursuit are in the demo; option A."
     ]
   },
   {
@@ -166,6 +170,30 @@
       "r1 2026-12-12 Ishaan 2026-12-12",
       "r2 2026-12-12 approved: Ishaan 2026-12-12",
       "r3 2026-12-12 Ishaan: the whole sentence doubles"
+    ]
+  },
+  {
+    "id": "POLICE-008",
+    "title": "Wanted stars are temporary; criminal history is not",
+    "revision": 2,
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "first-playable",
+    "owner": "police",
+    "depends_on": [],
+    "source": "Ishaan 2026-12-23, decision 5 (option A)",
+    "when": "A crime is recorded, or police pursue the player.",
+    "rule": "Wanted stars measure only the current pursuit. They start only from an incident the LAW rules record (a witness inside the LAW-001 radius, a heard incident under LAW-009, or a police officer under POLICE-002), never automatically from an unwitnessed incident (LAW-008). Many witnesses make one incident and one charge (LAW-005, LAW-006); attacking police is more severe (POLICE-004). Escaping a pursuit clears the stars, never the recorded history (POLICE-006). Police reinforcements, on foot or in vehicles, never appear in the player's view (PROTOTYPE-002).",
+    "parameters": {},
+    "example": "You hit a man with no one within 10 m and no police watching: no stars. You do it again beside a fruit seller: one report, one charge, stars; you lose the police, the stars go, the record stays.",
+    "questions": [
+      "Can a police officer see an offence from beyond the 10 m witness radius, and how far (to be decided before implementation)?"
+    ],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-23 Ishaan 2026-12-23, after the audits and ROADMAP_V2 draft: option A, the full law rules with temporary stars separate from permanent history.",
+      "r2 2026-12-23 approved: Ishaan 2026-12-23: approved in his roadmap decisions 2, 4 and 5."
     ]
   }
 ]

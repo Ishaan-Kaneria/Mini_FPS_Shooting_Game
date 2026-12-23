@@ -175,8 +175,8 @@
   },
   {
     "id": "NPC-008",
-    "title": "Bumps, shoves and falls are not injuries or crimes for now",
-    "revision": 2,
+    "title": "Ordinary body contact is not an injury or a crime",
+    "revision": 3,
     "approval": "approved",
     "implementation": "none",
     "testing": "none",
@@ -188,17 +188,43 @@
       "LAW-013"
     ],
     "source": "Ishaan 2026-12-21, after his FP1.4 step 3 play-test",
-    "when": "A person on foot bumps into, shoves or knocks over an ordinary NPC with their body, without a weapon, punch, kick or vehicle.",
-    "rule": "For now it is neither an injury nor a crime: it causes no wound, loss of health or death, makes no witness report or criminal record (LAW-013), brings no police, and does not make the NPC persistent (NPC-006). The NPC may react, stumble, fall and get up again, and may remember it for a short time (NPC-007). To be decided again when the law and injury systems are built.",
+    "when": "A person on foot bumps into, shoves or knocks over an ordinary NPC with their body while walking or sprinting, without a weapon, punch, kick, thrown object or vehicle.",
+    "rule": "It is neither an injury nor a crime: it causes no wound, loss of health or death, makes no witness report or criminal record (LAW-013), brings no police, and does not make the NPC persistent (NPC-006). A walking bump only makes the NPC react. A sprint collision may make the NPC stagger or fall and get up again, without becoming a damaging attack. The NPC may remember it for a short time (NPC-007). Deliberate combat, thrown objects and vehicles are not ordinary contact: NPC-009 covers them.",
     "parameters": {},
     "example": "You sprint into a shopper in the bazaar. They fall, get up, glare at you and walk off; nothing is saved and no police come.",
     "questions": [
-      "When the law and injury systems are built, does knocking someone over on purpose, or again and again, become an assault (LAW-013)?"
+      "Does knocking someone over on purpose, or again and again, become an assault (LAW-013)?"
     ],
     "evidence": [],
     "changes": [
       "r1 2026-12-21 Ishaan 2026-12-21: add as proposed, for physical people (FP1.4b); NPC-006 and LAW-013 unchanged",
-      "r2 2026-12-21 approved: Ishaan 2026-12-21: approved; matches the accepted FP1.4b Stage 1"
+      "r2 2026-12-21 approved: Ishaan 2026-12-21: approved; matches the accepted FP1.4b Stage 1",
+      "r3 2026-12-23 Ishaan 2026-12-23, after the audits and ROADMAP_V2 draft: keeps ordinary contact harmless (walking = reaction only; sprint = stagger or fall, not an attack) and hands deliberate combat, objects and vehicles to NPC-009."
+    ]
+  },
+  {
+    "id": "NPC-009",
+    "title": "Combat, thrown objects and vehicles can injure civilians",
+    "revision": 2,
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "first-playable",
+    "owner": "health",
+    "depends_on": [],
+    "source": "Ishaan 2026-12-23, decision 2 on the roadmap",
+    "when": "An ordinary NPC is hit by deliberate combat (punch, kick, melee weapon, firearm), by a physical object thrown or swung with enough force, or by a vehicle.",
+    "rule": "It can injure, defeat or kill the NPC through the health system, with the reaction, fear and animation handled separately. Three kinds of contact are kept apart: ordinary body contact (NPC-008, never damage), deliberate combat (damage and possibly a crime under the LAW rules), and vehicle impacts (damage scaled by impact speed). An injury makes the NPC persistent (NPC-006).",
+    "parameters": {},
+    "example": "Punching a shopper hurts them and their neighbour 6 m away reports it; sprinting into them only knocks them over.",
+    "questions": [
+      "The force threshold for a thrown object to cause damage.",
+      "How vehicle impact speed maps to damage, and whether a slow nudge is ordinary contact."
+    ],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-23 Ishaan 2026-12-23, after the audits and ROADMAP_V2 draft: civilian damage approved from combat, weapons, appropriate object impacts and vehicles.",
+      "r2 2026-12-23 approved: Ishaan 2026-12-23: approved in his roadmap decisions 2, 4 and 5."
     ]
   }
 ]

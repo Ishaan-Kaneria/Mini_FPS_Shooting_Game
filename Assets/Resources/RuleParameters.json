@@ -1,6 +1,6 @@
 {
  "generatedBy": "Tools/rules-params.py",
- "catalogHash": "9571f1d7f14c9608",
+ "catalogHash": "0d7d6b1c55fd5103",
  "rules": [
   {
    "id": "ARCH-001",
@@ -315,7 +315,7 @@
   },
   {
    "id": "LAW-001",
-   "revision": 3,
+   "revision": 4,
    "parameters": [
     {
      "name": "radius_centre",
@@ -331,42 +331,42 @@
   },
   {
    "id": "LAW-002",
-   "revision": 1,
-   "parameters": []
-  },
-  {
-   "id": "LAW-003",
    "revision": 2,
    "parameters": []
   },
   {
+   "id": "LAW-003",
+   "revision": 3,
+   "parameters": []
+  },
+  {
    "id": "LAW-004",
-   "revision": 1,
+   "revision": 2,
    "parameters": []
   },
   {
    "id": "LAW-005",
-   "revision": 1,
+   "revision": 2,
    "parameters": []
   },
   {
    "id": "LAW-006",
-   "revision": 1,
+   "revision": 2,
    "parameters": []
   },
   {
    "id": "LAW-007",
-   "revision": 1,
+   "revision": 2,
    "parameters": []
   },
   {
    "id": "LAW-008",
-   "revision": 1,
+   "revision": 2,
    "parameters": []
   },
   {
    "id": "LAW-009",
-   "revision": 3,
+   "revision": 4,
    "parameters": []
   },
   {
@@ -490,27 +490,32 @@
   },
   {
    "id": "NPC-008",
+   "revision": 3,
+   "parameters": []
+  },
+  {
+   "id": "NPC-009",
    "revision": 2,
    "parameters": []
   },
   {
    "id": "POLICE-001",
-   "revision": 1,
-   "parameters": []
-  },
-  {
-   "id": "POLICE-002",
-   "revision": 1,
-   "parameters": []
-  },
-  {
-   "id": "POLICE-003",
    "revision": 2,
    "parameters": []
   },
   {
+   "id": "POLICE-002",
+   "revision": 2,
+   "parameters": []
+  },
+  {
+   "id": "POLICE-003",
+   "revision": 3,
+   "parameters": []
+  },
+  {
    "id": "POLICE-004",
-   "revision": 1,
+   "revision": 2,
    "parameters": [
     {
      "name": "severity_table",
@@ -562,6 +567,11 @@
    ]
   },
   {
+   "id": "POLICE-008",
+   "revision": 2,
+   "parameters": []
+  },
+  {
    "id": "PROTOTYPE-001",
    "revision": 1,
    "parameters": []
@@ -594,16 +604,21 @@
   },
   {
    "id": "PROTOTYPE-006",
-   "revision": 2,
+   "revision": 3,
    "parameters": []
   },
   {
    "id": "TIME-001",
-   "revision": 2,
+   "revision": 3,
    "parameters": [
     {
+     "name": "presets_minutes",
+     "value": "[30, 45, 60, 120]",
+     "kind": "json"
+    },
+    {
      "name": "real_minutes_per_game_day",
-     "value": "120",
+     "value": "60",
      "kind": "number"
     }
    ]
@@ -623,6 +638,11 @@
      "kind": "text"
     }
    ]
+  },
+  {
+   "id": "TIME-004",
+   "revision": 2,
+   "parameters": []
   },
   {
    "id": "VILLAIN-001",

@@ -110,8 +110,8 @@
   },
   {
     "id": "PROTOTYPE-006",
-    "title": "The first public demo",
-    "revision": 2,
+    "title": "The first public demo (revised direction)",
+    "revision": 3,
     "approval": "approved",
     "implementation": "none",
     "testing": "none",
@@ -122,15 +122,16 @@
       "PROTOTYPE-005"
     ],
     "source": "Ishaan 2026-12-21/22, the 10-day demo plan",
-    "when": "Work is chosen for the free PC demo of 31 December 2026.",
-    "rule": "As an exception to PROTOTYPE-005, the demo may add delivery jobs (LIFE rule for deliveries), demo credits (ECON rule for demo credits) and buying one item, on top of the PROTOTYPE-004 list. Nothing else outside that list is built for it: no combat, vehicles, police, new districts or animation polish. If time runs short, optional jobs are dropped before quality checks.",
+    "when": "Work is chosen for the first public demo (no fixed date).",
+    "rule": "As an exception to PROTOTYPE-005, the demo may include, inside the existing nine Kesar tiles: free exploration; combat and civilian reactions; vehicles, traffic and vehicle theft; police patrol and pursuit; physical object interactions; storage; functional shops; optional delivery jobs (LIFE-008); day and night; streetlights; occupied buildings; HUD and navigation; entertainment activities. Not in the demo: new districts, advanced multiplayer, LLM features or Android deployment. There is no fixed release date; existing work is preserved. Each feature is built only after the roadmap that schedules it is approved.",
     "parameters": {},
-    "example": "The demo has three deliveries and a cutting chai to buy; cars wait for a later version.",
+    "example": "The demo lets you drive a car, start a fight, be chased by police, buy sweets from a real fridge and shoot hoops; you still cannot leave the nine tiles.",
     "questions": [],
     "evidence": [],
     "changes": [
       "r1 2026-12-22 Ishaan 2026-12-22: approved for the 31 December demo",
-      "r2 2026-12-22 approved: Ishaan 2026-12-22: approved for the 31 December demo"
+      "r2 2026-12-22 approved: Ishaan 2026-12-22: approved for the 31 December demo",
+      "r3 2026-12-23 Ishaan 2026-12-23, after the audits and ROADMAP_V2 draft: replaces the December delivery-only scope with the new demo list (no deadline, nine tiles, no new districts, advanced multiplayer, LLM or Android)."
     ]
   }
 ]

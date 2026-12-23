@@ -98,6 +98,20 @@ namespace FPSKit.EditorTools
             ("SpikeMarkers", "Idle",
              "a readonly table of profiler marker names that mean waiting, declared once and only read"),
 
+            // Kesar (M1 integration, 2026-12-23): constant lookup tables, filled where declared and only read or iterated after.
+            ("DroppedItems", "ValuableCategories",
+             "a readonly set of the item categories that never expire (ITEM-004), declared once and only asked Contains"),
+            ("InspectionMetrics", "Memory",
+             "a readonly table of profiler memory counter names, declared once and only iterated to start recorders"),
+            ("InspectionMetrics", "Render",
+             "a readonly table of profiler render counter names, declared once and only iterated to start recorders"),
+            ("KesarDashboard", "Names",
+             "a readonly table of the dashboard tab titles, declared once and only read"),
+            ("KesarDashboard", "Icons",
+             "a readonly table of the dashboard tab icon names, declared once and only read"),
+            ("KesarReviewTools", "Keys",
+             "a readonly table of the review keys' help lines, declared once and only joined for display"),
+
             ("UIFocusRing", "Corners",
              "a four-slot scratch buffer: GetWorldCorners overwrites all four entries immediately before the only " +
              "read, on the main thread, so nothing in it outlives the frame (kept to avoid a per-frame allocation)"),

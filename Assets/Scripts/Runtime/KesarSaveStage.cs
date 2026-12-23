@@ -392,7 +392,7 @@ public sealed class KesarSaveStage : MonoBehaviour
     // ---------------------------------------------------------------- the car streaming proof (M1, ROADMAP_V2 section 16)
 
     /// <summary>The streets of the approved map (WorldPlan/export/g3a_streets.json), true coordinates: a centre line and its width.</summary>
-    static readonly Dictionary<string, (Vector2 a, Vector2 b, float w)> Streets = new Dictionary<string, (Vector2, Vector2, float)>
+    readonly Dictionary<string, (Vector2 a, Vector2 b, float w)> Streets = new Dictionary<string, (Vector2, Vector2, float)>
     {
         ["mill"] = (new Vector2(-4608, 918), new Vector2(-4004, 918), 10), ["station"] = (new Vector2(-4608, 1098), new Vector2(-3918, 1098), 20),
         ["vav"] = (new Vector2(-4608, 1468), new Vector2(-4004, 1468), 12), ["pol"] = (new Vector2(-4408, 768), new Vector2(-4408, 1536), 12),
@@ -401,7 +401,7 @@ public sealed class KesarSaveStage : MonoBehaviour
 
     /// <summary>A route of true points in the left-hand lane: "station-e" east along Station Road, "pol-s" south; "turn" is Station Road east,
     /// then a sharp left onto Pol Road north. Ends are kept 25 m from the area's edge.</summary>
-    static List<Vector2> Route(string name)
+    List<Vector2> Route(string name)
     {
         if (name == "turn") return new List<Vector2> { new Vector2(-4583, 1103), new Vector2(-4420, 1103), new Vector2(-4411, 1112), new Vector2(-4411, 1300) };
         var parts = name.Split('-'); var st = Streets[parts[0]]; bool back = parts[1] == "w" || parts[1] == "s";

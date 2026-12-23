@@ -411,6 +411,7 @@ public sealed class KesarSaveStage : MonoBehaviour
         return new List<Vector2> { Clamp(a + left), Clamp(b + left) };
     }
 
+    readonly RaycastHit[] _ahead = new RaycastHit[16];
     float GroundBelow(Vector3 at, Rigidbody self, float range = 40f)
     {
         int n = Physics.RaycastNonAlloc(at + Vector3.up * 3f, Vector3.down, _down, range, ~0, QueryTriggerInteraction.Ignore); float best = float.NegativeInfinity;
@@ -463,8 +464,8 @@ public sealed class KesarSaveStage : MonoBehaviour
             if (stage == "brake") { if (Mathf.Abs(v) < 0.3f) stage = "end"; return new Vector2(0, v < -0.3f ? 1f : 0f); }
             return Vector2.zero;
         };
-        float started = Time.realtimeSinceStartup;
-        while (stage != "end" && Time.realtimeSinceStartup - started < 120f)
+        float started = Time.realtimeSinceStartup, lastTrail = -99f; var trail = new List<string>();
+        while (stage != "end" && Time.realtimeSinceStartup - started < 90f)
         {
             float v0 = Speed(), y0 = car.transform.eulerAngles.y;
             if (extra == "shift" && !shifted && (Pos() - pts[0]).magnitude > total * 0.5f) { st.ShiftOrigin(car.transform.position); shifted = true; yield return new WaitForFixedUpdate(); speedJump = Mathf.Abs(Speed() - v0); yawJump = Mathf.Abs(Mathf.DeltaAngle(car.transform.eulerAngles.y, y0)); }
@@ -475,13 +476,22 @@ public sealed class KesarSaveStage : MonoBehaviour
             float g = GroundBelow(car.transform.position, rb); if (float.IsNegativeInfinity(g)) fell = true; else worstDrop = Mathf.Max(worstDrop, g - car.transform.position.y);
             if (stage == "drive" && seg < pts.Count - 1) { var a = pts[seg]; var d = (pts[seg + 1] - a).normalized; var o = Pos() - a; worstOff = Mathf.Max(worstOff, Mathf.Abs(o.x * d.y - o.y * d.x)); }
             if (car.transform.position.y < -500f) { fell = true; break; }
+            if (Time.realtimeSinceStartup - lastTrail > 5f) { lastTrail = Time.realtimeSinceStartup; var q = Pos(); trail.Add($"{q.x:0},{q.y:0} {Speed():0.0} m/s seg {seg}"); if (trail.Count > 4) trail.RemoveAt(0); }
+        }
+        string stuck = "";
+        if (stage != "end")
+        {   // what stopped it: where, how fast, and what stands in front of the bonnet (never a pass, only the reason for a fail)
+            var cp = car.transform.position; var fwd = car.transform.forward; string ahead = "nothing within 8 m";
+            int nh = Physics.SphereCastNonAlloc(cp + Vector3.up * 0.8f - fwd * 1f, 0.9f, fwd, _ahead, 9f, ~0, QueryTriggerInteraction.Ignore); float best = 99f;
+            for (int i = 0; i < nh; i++) { var h = _ahead[i]; if (h.rigidbody == rb || h.collider.transform.IsChildOf(car.transform) || h.distance <= 0f) continue; if (h.distance < best) { best = h.distance; var t = h.collider.transform; ahead = $"{t.root.name}/{t.name} ({h.collider.GetType().Name}, layer {LayerMask.LayerToName(t.gameObject.layer)}) {h.distance - 1f:0.0} m ahead"; } }
+            stuck = $"; stopped at {cp.x:0.0},{cp.z:0.0} (true {Pos().x:0.0},{Pos().y:0.0}), segment {seg + 1} of {pts.Count - 1}, {Speed():0.0} m/s, facing {car.transform.eulerAngles.y:0} deg, ahead: {ahead}; last positions: {string.Join(" | ", trail)}";
         }
         DrivableCar.Autopilot = null; Application.targetFrameRate = was; QualitySettings.vSyncCount = vs;
         bool ended = stage == "end", noHold = st.CarHolds == holds0, margin = st.MinLoadMargin >= 2f || st.CarTileEntries == 0;
         Check("KS-DRIVE", id + ": no fall, wheels down, no hold at a tile edge" + (extra == "shift" ? ", continuous through the origin shift" : ""),
             ended && !fell && worstAir < 0.3f && worstDrop < 0.5f && noHold && reversed > 3f && (extra != "shift" || shifted && st.Shifts > shifts0 && speedJump < 0.5f && yawJump < 1f),
             $"ended {ended} ({stage}), top {maxSpeed:0.0} of {top:0} m/s, longest all-wheels-up {worstAir:0.00} s, deepest below ground {worstDrop:0.00} m, off the lane line up to {worstOff:0.0} m, reversed {reversed:0.0} m, holds {st.CarHolds - holds0}, " +
-            $"{(extra == "shift" ? $"shift: speed change {speedJump:0.000} m/s, yaw {yawJump:0.000} deg, " : "")}{Time.realtimeSinceStartup - started:0.0} s; frame {1f / Mathf.Max(1e-4f, Time.smoothDeltaTime):0} fps");
+            $"{(extra == "shift" ? $"shift: speed change {speedJump:0.000} m/s, yaw {yawJump:0.000} deg, " : "")}{Time.realtimeSinceStartup - started:0.0} s; frame {1f / Mathf.Max(1e-4f, Time.smoothDeltaTime):0} fps{stuck}");
         Check("KS-DRIVE-MARGIN", id + ": every tile entered was asked for at least 2x its load time ahead", margin, $"lowest {(st.CarTileEntries == 0 ? "none entered" : st.MinLoadMargin.ToString("0.0") + "x at " + st.MinMarginTile)}; {st.CarTileEntries} tile entries so far; slowest load {st.LoadSecondsMax:0.00} s");
     }
 

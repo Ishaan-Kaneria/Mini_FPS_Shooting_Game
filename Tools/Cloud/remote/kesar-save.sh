@@ -59,12 +59,24 @@ fi
 # The car streaming proof (M1, ROADMAP_V2 section 16): every internal tile edge both ways at 60 fps, then 30 and 15 fps with a sharp turn and a
 # forced origin shift mid-run, each run ending with a stop and a reverse; then out of the car, quit, and continue at the same place.
 if has drive; then fresh
-  play "found None;wait 2;drive station-e 60;drive station-w 60;drive mill-e 60"
-  play "found Whole;drive mill-w 60;drive vav-e 60;drive vav-w 60"
-  play "found Whole;drive pol-n 60;drive pol-s 60;drive bazaar-n 60"
-  play "found Whole;drive bazaar-s 60;drive ghat-n 60;drive ghat-s 60"
-  play "found Whole;drive station-e 30;drive turn 30;drive station-w 30 shift"
-  play "found Whole;drive pol-s 15;drive turn 15;drive mill-e 15 shift;drive-out;mark after driving"
+  play "found None;wait 2;drive station-e 60"
+  play "found Whole;drive station-w 60"
+  play "found Whole;drive mill-e 60"
+  play "found Whole;drive mill-w 60"
+  play "found Whole;drive vav-e 60"
+  play "found Whole;drive vav-w 60"
+  play "found Whole;drive pol-n 60"
+  play "found Whole;drive pol-s 60"
+  play "found Whole;drive bazaar-n 60"
+  play "found Whole;drive bazaar-s 60"
+  play "found Whole;drive ghat-n 60"
+  play "found Whole;drive ghat-s 60"
+  play "found Whole;drive station-e 30"
+  play "found Whole;drive turn 30"
+  play "found Whole;drive station-w 30 shift"
+  play "found Whole;drive pol-s 15"
+  play "found Whole;drive turn 15"
+  play "found Whole;drive mill-e 15 shift;drive-out;mark after driving"
   play "check KS-after-driving"
 fi
 # The world clock (TIME-001 rate from the rule, TIME-003 runs through the pause, TIME-004 stands still while closed and resumes exactly).

@@ -226,5 +226,113 @@
       "r1 2026-12-23 Ishaan 2026-12-23, after the audits and ROADMAP_V2 draft: civilian damage approved from combat, weapons, appropriate object impacts and vehicles.",
       "r2 2026-12-23 approved: Ishaan 2026-12-23: approved in his roadmap decisions 2, 4 and 5."
     ]
+  },
+  {
+    "id": "NPC-010",
+    "title": "AI drivers give way to pedestrians",
+    "revision": 1,
+    "approval": "proposed",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "first-playable",
+    "owner": "navigation",
+    "depends_on": [
+      "WORLD-010",
+      "NPC-009"
+    ],
+    "source": "Ishaan 2026-12-23 after the C2 benchmark and the car proof, as relayed by the M1 session; to be confirmed by him to the keeper",
+    "when": "An AI-driven car meets a pedestrian in or near its lane.",
+    "rule": "It predicts pedestrians from their position and movement, slows when someone is in its lane, stops for people crossing, sounds the horn only after a delay, gives people time to move, tries a safe alternative (wait, pass with room, another route), never deadlocks permanently and never passes through people. A safe temporary stop is not a blocked route.",
+    "parameters": {},
+    "example": "A man stands in Mill Lane; the car slows, stops, waits, honks once, and drives on when he steps aside.",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-23 Relayed by the M1 session 2026-12-23; proposed until Ishaan confirms to the keeper."
+    ]
+  },
+  {
+    "id": "NPC-011",
+    "title": "Pedestrians keep out of the way of vehicles",
+    "revision": 1,
+    "approval": "proposed",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "first-playable",
+    "owner": "navigation",
+    "depends_on": [
+      "NPC-010"
+    ],
+    "source": "Ishaan 2026-12-23 after the C2 benchmark and the car proof, as relayed by the M1 session; to be confirmed by him to the keeper",
+    "when": "A pedestrian notices an approaching vehicle or a horn.",
+    "rule": "They notice cars from their direction and speed, step to a safe pavement or escape spot, react to horns, and do not walk into a car's path, with natural reaction times and variation. They never teleport and never pass through buildings or cars.",
+    "parameters": {},
+    "example": "Someone facing away hears the horn, looks round and steps onto the pavement a moment later.",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-23 Relayed by the M1 session 2026-12-23; proposed until Ishaan confirms to the keeper."
+    ]
+  },
+  {
+    "id": "NPC-012",
+    "title": "The player drives freely",
+    "revision": 1,
+    "approval": "proposed",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "first-playable",
+    "owner": "navigation",
+    "depends_on": [
+      "NPC-009",
+      "NPC-011"
+    ],
+    "source": "Ishaan 2026-12-23 after the C2 benchmark and the car proof, as relayed by the M1 session; to be confirmed by him to the keeper",
+    "when": "The player drives a car near people.",
+    "rule": "The player keeps direct control; collisions are not all forcibly prevented. The player has a horn; pedestrians try to avoid danger (NPC-011); physical impacts follow NPC-009; crime consequences follow the LAW and POLICE rules once those are built.",
+    "parameters": {},
+    "example": "You sound the horn in the bazaar and people move aside; if you drive into someone anyway, they are hurt.",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-23 Relayed by the M1 session 2026-12-23; proposed until Ishaan confirms to the keeper."
+    ]
+  },
+  {
+    "id": "NPC-013",
+    "title": "Street population is placed by place",
+    "revision": 2,
+    "approval": "proposed",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "first-playable",
+    "owner": "navigation",
+    "depends_on": [
+      "PROTOTYPE-002"
+    ],
+    "source": "Ishaan 2026-12-23 after the C2 benchmark and the car proof, as relayed by the M1 session; to be confirmed by him to the keeper",
+    "when": "Temporary walkers are placed and kept near the player.",
+    "rule": "Density by place is on: the same number of walkers is kept nearer the player and weighted by street class, so the bazaar is busiest, residential streets moderate and the outskirts quieter, with natural randomness. Nobody appears in view or in front of the player (PROTOTYPE-002). The approved counts stay the fallback; experimental counts are for comparison only and are not adopted permanently without his approval.",
+    "parameters": {
+      "approved_counts": [
+        8,
+        16,
+        24
+      ],
+      "experimental_counts": {
+        "low": 16,
+        "medium": 32,
+        "high": 48,
+        "experimental": 64
+      },
+      "density_on": true
+    },
+    "example": "Walking home from the bazaar, the crowd thins gradually; nobody pops into view.",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-23 Relayed by the M1 session 2026-12-23; proposed until Ishaan confirms to the keeper.",
+      "r2 2026-12-23 Relayed by the M1 session 2026-12-23; proposed until Ishaan confirms to the keeper."
+    ]
   }
 ]

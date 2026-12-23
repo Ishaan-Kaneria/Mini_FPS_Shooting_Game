@@ -237,5 +237,39 @@
       "r3 2026-12-15 Ishaan 2026-12-15: landmarks keep a faint outline above the height haze; still proposed",
       "r4 2026-12-23 Ishaan 2026-12-23, after the PT-0 play of the M0 build: his provisional visual targets and weather visibility ranges, all experimental until he approves actual Unity player comparisons; rule stays proposed. NPC, police and player sight still share the radius."
     ]
+  },
+  {
+    "id": "WORLD-010",
+    "title": "Road classes and speed limits",
+    "revision": 2,
+    "approval": "proposed",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "first-playable",
+    "owner": "navigation",
+    "depends_on": [],
+    "source": "Ishaan 2026-12-23 after the C2 benchmark and the car proof, as relayed by the M1 session; to be confirmed by him to the keeper",
+    "when": "A vehicle uses a road or lane.",
+    "rule": "Every drivable road has a class with a speed limit (data, configurable). AI drivers keep to the limit; the player may exceed it, with no speeding penalty until a rule for one is approved. Pedestrian-only lanes stay closed to normal traffic. Slow vehicles may use the bazaar.",
+    "parameters": {
+      "bazaar_kmh": 15,
+      "residential_kmh": 25,
+      "old_city_lane_kmh": 15,
+      "main_road_kmh": 50,
+      "industrial_kmh": 40,
+      "highway_kmh": [
+        100,
+        120
+      ]
+    },
+    "example": "A car in the bazaar crawls at 15 km/h; the player can drive faster and nothing happens yet.",
+    "questions": [
+      "Initial values for review: bazaar 15, residential 25, old-city drivable lanes 15, main roads 50, industrial 40, future highways 100-120 km/h."
+    ],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-23 Relayed by the M1 session 2026-12-23; proposed until Ishaan confirms to the keeper.",
+      "r2 2026-12-23 Relayed by the M1 session 2026-12-23; proposed until Ishaan confirms to the keeper."
+    ]
   }
 ]

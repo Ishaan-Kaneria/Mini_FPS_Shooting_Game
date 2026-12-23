@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>HUD v1 concept - components</title>
+<link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="hud.css"></head>
+<body class="page">
+<div class="bar"><a href="index.html">Index</a> <b>HUD v1: components and states</b> <span class="tag">Concept only, NOT approved</span></div>
+<div class="doc" style="max-width:1700px">
+<h1>Components, <em>one by one</em></h1>
+<p>Each component is drawn at its 1600 x 900 size (his window) over a stand-in backdrop. View at zoom 100 %. The job text comes from
+<code>Assets/Resources/KesarJobs.json</code>, job 1. The currency sign &curren; is a placeholder: currency names are decided at M5
+(ECON-005), and today's code says "credits".</p>
+<div id="comps"></div>
+<h2>Minimap, <em>two orientations</em></h2>
+<p>The minimap is drawn from the real Kesar data (see <a href="map/kesar_map.svg">map/kesar_map.svg</a>). It shows about 170 m
+across, the route in mint, the target diamond, a rim pip when the target is off the minimap, Home as a ringed square and, from M1,
+police in alarm red. Street names are left off the minimap; the strip under it names the street you are on.</p>
+<div class="comp-grid" id="minis"></div>
+</div>
+<script src="map/kesar_map.js"></script><script src="hud.js"></script><script>KH.mountComponents();</script>
+</body></html>

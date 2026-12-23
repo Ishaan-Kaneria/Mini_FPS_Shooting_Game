@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>HUD v1 concept - typography</title>
+<link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="hud.css"></head>
+<body class="page">
+<div class="bar"><a href="index.html">Index</a> <b>HUD v1: typography</b> <span class="tag">Concept only, NOT approved</span></div>
+<div class="doc">
+<h1>Two type <em>options</em></h1>
+<p>Both options keep the approved heading face, <b>Silkscreen Bold</b>, for short capital labels and names. They differ in the
+body face, used for sentences and every number:</p>
+<ul>
+  <li><b>Option A, all pixel:</b> Pixelify Sans for the body (what <code>KesarUI</code> uses today). Crisp-looking, but coarse: it has
+    only two usable sizes (22 and 33 px), so small text and values cannot be smaller than the body.</li>
+  <li><b>Option B, pixel headings + clean sans body:</b> Noto Sans (Regular and Bold) for the body. Small, body and value sizes can
+    differ by a few px, numbers get tabular figures, and the same family has Gujarati and Devanagari for later bilingual signs.</li>
+</ul>
+<p class="warn">View this page at browser zoom 100 % (Ctrl+0). The sizes are drawn in real screen px.</p>
+
+<h2>Sizes in px per <em>resolution</em></h2>
+<table id="sizes"></table>
+<p><b>How the sizes were chosen.</b> I read Silkscreen Bold's outlines from the TTF: 98.6 % of its points fall on 125-unit steps of a
+1000-unit em, so it is an 8 px per em font. It is crisp only at <b>8, 16, 24, 32, 40, 48 px</b>, and only when placed on whole pixels.
+Today the HUD scales a 1920 x 1080 canvas, which puts it at a factor of 0.833 in his 1600 x 900 window: Title 46 becomes 38.3 px and
+Head 28 becomes 23.3 px. Neither is a multiple of 8, so strokes fall between pixels and look soft. That is the "unsatisfactory type" in
+the audit. The proposal sets text sizes from this table for each resolution, in whole px. Boxes are still laid out in fractions of
+the screen, as <code>UI.md</code> requires. Pixelify Sans has no exact grid: its steps are 90 to 101 units, about 11 px per em. It never
+renders perfectly crisp, and 22 and 33 px are its cleanest sizes. Noto Sans is an outline face and works at any size.</p>
+
+<div id="spec"></div>
+
+<h2>Hierarchy <em>note</em></h2>
+<ol>
+  <li><b>Where to go (level 1):</b> the job's place name, in the heading face. It is the largest text on the HUD, and only one is shown.
+    Mint is used only for the things that say where to go: the JOB tag, the route, the target marker and its pip. (Option A breaks this rule at 1600 x 900 and 1920 x 1080: its 33 px values and body are as large as the place name, or larger. That is one reason B is proposed.)</li>
+  <li><b>What to do (level 2):</b> the interaction prompt: the key chip plus the verb, in Prompt size. It is centred just under the
+    view centre and appears only when an action is possible. The job card's verb line comes second inside the card.</li>
+  <li><b>What I have (level 3):</b> money and other values, in the Value size, with a pixel label (WALLET, PAY). From M1, health and
+    wanted get the same Value and label pattern.</li>
+  <li><b>Context (level 4):</b> street, district, time label, "1 of 3", in Small and Muted. The place toast on entering a named street
+    is the exception: it fades out after about 3 s.</li>
+</ol>
+<p>Rules that keep it readable. The pixel face is used only in capitals, for at most three words; sentences and numbers never use it.
+Each resolution has three text sizes plus the pixel sizes. Colour always comes with words: amber only beside "Unpaid", alarm only
+beside "Wanted", "Health low" or a refusal. No developer text ever appears. The ROADMAP_V2 section 18 order is kept: objective,
+then prompt, then money.</p>
+
+<h2>Licences <em>(all free to embed and ship)</em></h2>
+<table>
+<tr><th>Face</th><th>Role</th><th>Licence</th><th>Where it comes from in this mock-up</th></tr>
+<tr><td>Silkscreen Bold (Jason Kottke)</td><td>headings, labels, key chips (both options)</td><td>SIL OFL 1.1</td><td>Embedded in <code>fonts.css</code> from <code>Assets/Resources/KesarUI/Fonts</code> (already in the project, licence file beside it)</td></tr>
+<tr><td>Pixelify Sans (The Pixelify Sans Project Authors)</td><td>body in Option A</td><td>SIL OFL 1.1</td><td>Same: embedded from the project</td></tr>
+<tr><td>Noto Sans Regular and Bold (Google)</td><td>body in Option B</td><td>SIL OFL 1.1</td><td>The system copy (Ubuntu fonts-noto-core, "License: OFL-1.1"). Nothing is fetched. If the browser falls back to DejaVu Sans, Noto is missing on that machine</td></tr>
+<tr><td>Noto Sans Gujarati and Devanagari</td><td>later bilingual signs and map labels (sample below)</td><td>SIL OFL 1.1</td><td>System copies</td></tr>
+</table>
+<p>If Option B is chosen, the game would ship <code>NotoSans-Regular.ttf</code> and <code>NotoSans-Bold.ttf</code> (about 0.5 MB each,
+LFS like the current TTFs) with their OFL text. A LICENSES.md row would be added when it is built, not now.</p>
+<div class="spec" style="display:inline-block">
+  <div style="font:24px/1.4 'Noto Sans Gujarati','Noto Sans',sans-serif">માણેક બજાર &nbsp; <span style="font-family:'Noto Sans Devanagari','Noto Sans',sans-serif">माणेक बाज़ार</span> &nbsp; <span style="font-family:var(--sans)">Manek Bazaar</span></div>
+  <div class="cap">Option B's family covers the scripts of Kesar's signs (sample only; spelling not checked by a native reader)</div>
+</div>
+</div>
+<script src="map/kesar_map.js"></script><script src="hud.js"></script><script>KH.mountTypography();</script>
+</body></html>

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>HUD v1 concept - index</title>
+<link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="hud.css"></head>
+<body class="page">
+<div class="bar"><b>HUD v1</b> <span class="tag">Concept only, NOT approved</span> <span style="color:var(--muted)">No change to KesarUI or any game file. Made 2026-12-23 for the PT-0 review (ROADMAP_V2 M0, visual direction section 18).</span></div>
+<div class="doc">
+<h1>Kesar HUD and <em>map</em>: a concept</h1>
+<p>His notes: navigation is confusing and unattractive; there is no proper minimap or full-screen city map; the type,
+fonts and visual hierarchy are not good enough. These pages show one proposal, with the choices left for him to make.
+Everything here is HTML and SVG drawn from the real data. Open the pages in a browser at zoom 100 %. Nothing is fetched
+from the web.</p>
+
+<h2>The <em>pages</em></h2>
+<table>
+<tr><th>Page</th><th>What it shows</th></tr>
+<tr><td><a href="hud_1600x900.html">hud_1600x900.html</a> <b>(his window)</b></td><td rowspan="3">The whole HUD at exactly that size, with switches for the type option (A or B), the minimap orientation
+(north-up or heading-up), the moment (at the kirana with the E prompt, or on the way with the route), the M1 parts (health,
+wanted stars, police), panel opacity, and a noon or dusk stand-in backdrop. <b>Press M</b> to open the full-screen city map. In the map,
+W A S D or the arrows pan; + and - zoom (a two-finger scroll does too); C centres on you; Enter sets a waypoint at the crosshair; X clears it;
+L hides the labels. A single click centres the map where you clicked, and the on-screen buttons do the same jobs, so nothing needs a
+hold or a drag. The crosshair names what is under it ("Pol house, Desai ni Pol", or "Gathering space - coming soon").</td></tr>
+<tr><td><a href="hud_1280x720.html">hud_1280x720.html</a></td></tr>
+<tr><td><a href="hud_1920x1080.html">hud_1920x1080.html</a></td></tr>
+<tr><td><a href="hud_1600x900.html?mapOpen=true">hud_1600x900.html?mapOpen=true</a></td><td>The same page with the map already open.</td></tr>
+<tr><td><a href="typography.html">typography.html</a></td><td>The two type options, every role at its px size for each resolution, the hierarchy note, and the licences.</td></tr>
+<tr><td><a href="components.html">components.html</a></td><td>Each component on its own and in each state: the job card, the prompt (PC, touch, refused), money (with
+the amber "Unpaid" state), time, wanted, health and low health, the place toast, and the minimap in both orientations.</td></tr>
+<tr><td><a href="map/kesar_map.svg">map/kesar_map.svg</a></td><td>The full 768 x 768 m Kesar map as one standalone SVG.</td></tr>
+</table>
+
+<h2>Where the map <em>comes from</em></h2>
+<p><code>build.py</code> (Python, standard library only) draws the map from the frozen data. It only reads those files, never changes
+them: <code>WorldPlan/export/g3a_streets.json</code> (the 11 named streets, 149 lanes, 30 chowks, 17 pol gates, the promenade, Vav Chowk and the
+water edge) and <code>WorldPlan/export/m4_map.json</code> (all 1,042 slot footprints with their kind and design). The 217 slots with no
+design are the G3b "coming soon" placeholders: they are hatched, and their sign text follows the WORLD-004 template. The
+scenario is the real job 1 from <code>Assets/Resources/KesarJobs.json</code>: Patel Kirana to the Desai house. Its route is a shortest
+path over the street and lane centrelines and measures 321 m; the job data gives 316 m over the walk graph. That is close enough
+for a mock-up, but it is not the game's walk graph. Run <code>python3 ConceptApproval/HUD_v1/build.py</code> to redraw everything.</p>
+
+<h2>Decisions for <em>him</em></h2>
+<ol>
+  <li><b>Body face:</b> Option A (all pixel, Pixelify Sans) or Option B (Noto Sans body with pixel headings). <i>Proposed: B</i>. It allows a
+    real small size, bold numbers and Gujarati and Devanagari later. It is also a departure from the approved style (D1 below).</li>
+  <li><b>Minimap:</b> north-up (<i>proposed default</i>, matching the full map) or heading-up. Either way the other one is a Settings option.</li>
+  <li><b>Map key:</b> M (<i>proposed</i>; Tab stays the dashboard).</li>
+  <li><b>Coming-soon plots on the map:</b> show them hatched with their sign text (<i>proposed</i>), or hide them. There is a switch on the HUD pages.</li>
+  <li><b>HUD panels:</b> ink at 86 % opacity over the world (<i>proposed</i>), or fully opaque as on the full screens.</li>
+  <li><b>Fixed text sizes per resolution</b> (the table on the typography page) instead of scaling the whole canvas.</li>
+</ol>
+
+<h2>Where this departs from <em>UI.md</em></h2>
+<p>The open world follows the approved Kesar style (UI.md, "Kesar UI style", 2026-12-11): ink panels, square pixel borders, ivory
+text, mint for the selected control, amber only for an amount owed (always with a label), and colour never carrying meaning alone.
+The older flat rules (one amber accent, slightly rounded corners) were replaced by it for Kesar, so the corners here are square.
+Amber is not used as an accent. The departures he would need to approve:</p>
+<table>
+<tr><th>#</th><th>Departure</th><th>Why</th></tr>
+<tr><td>D1</td><td>Option B uses a non-pixel body face (Noto Sans). The approved reference uses pixel fonts throughout. Option A keeps it.</td><td>Legible sentences and numbers at small sizes. His complaint was about type and hierarchy.</td></tr>
+<tr><td>D2</td><td>Text sizes come from a whole-px table per resolution, not from the 1920 x 1080 scaled canvas (<code>KesarUI</code> CanvasScaler). Boxes still use fractions of the screen.</td><td>The pixel face is crisp only at multiples of 8 px on whole pixels. In his window the scale is 0.833.</td></tr>
+<tr><td>D3</td><td>HUD panels over the 3D view are ink at 86 % opacity. An "Opaque" switch is provided.</td><td>Small panels block less of the street. The full screens stay opaque.</td></tr>
+<tr><td>D4</td><td>The map uses about ten tones, each a mix of two palette colours (no new hue): roads are lighter with width, shops warmer, civic plots outlined in ivory, water a dark Line tint with ripples, gardens a faint mint.</td><td>A map needs more than eight flat colours to be read at a glance.</td></tr>
+<tr><td>D5</td><td>Mint is extended from "selected control and heading accent" to "where to go": the JOB tag, the route, the target diamond and the rim pip.</td><td>It gives the objective one colour across the card, the minimap, the map and the 3D marker. Amber stays reserved for amounts owed.</td></tr>
+<tr><td>D6</td><td>The opening scramble runs only on the map's title, which is a screen heading. HUD text never scrambles.</td><td>This keeps the approved rule: balances, names, quantities and controls never scramble.</td></tr>
+</table>
+
+<h2>What this is <em>not</em></h2>
+<ul>
+  <li>Not a look proposal for the world. The street behind the HUD is a flat stand-in, so the HUD can be judged against a bright and a dark background.</li>
+  <li>Not a touch layout. PC comes first. The components page shows only the touch prompt, to show that the same parts carry over.</li>
+  <li>Not built. A build would follow the audit's plan (<code>Docs/direction/audit/UI_AUDIO_VENUES.md</code> 2.3, M1 to M5: a map
+    bake, then the minimap, the route line, the full map and the aids), after he chooses.</li>
+</ul>
+</div>
+</body></html>

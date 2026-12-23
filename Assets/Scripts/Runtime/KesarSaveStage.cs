@@ -392,14 +392,15 @@ public sealed class KesarSaveStage : MonoBehaviour
     // ---------------------------------------------------------------- the world clock (M0: TIME-001, TIME-003, TIME-004)
 
     /// <summary>Over some real seconds, with the game paused half the time: the clock moves by exactly real time / day length, and never stops.</summary>
+    float _pausedFor;
     IEnumerator ClockRate(float seconds)
     {
         var c = KesarClock.Instance; if (!c) { Check("KS-CLOCK-RATE", "a clock", false, "no KesarClock"); yield break; }
         double d0 = c.GameDay, r0 = c.RanSeconds; float t0 = Time.realtimeSinceStartup; var p = _m.GetComponent<KesarPlayer>();
-        yield return Wait(seconds / 2f); p.Pause(true); double paused0 = c.GameDay; yield return Wait(seconds / 2f); double paused1 = c.GameDay; p.Pause(false);
-        double real = Time.realtimeSinceStartup - t0, ran = c.RanSeconds - r0, want = real / 60.0 / c.DayMinutes, got = c.GameDay - d0;
-        Check("KS-CLOCK-RATE", $"a day of {c.DayMinutes:0} real minutes: {real:0.0} s moves the clock {want * 1440:0.00} game minutes", Math.Abs(got - want) <= 0.05 * want + 1e-6 && Math.Abs(ran - real) < 0.3, $"moved {got * 1440:0.000} game minutes in {real:0.00} s real ({ran:0.00} s run); {c.Line}");
-        Check("KS-CLOCK-PAUSE", "the pause menu does not stop the clock (TIME-003)", paused1 > paused0, $"{(paused1 - paused0) * 86400:0.0} game seconds while paused");
+        yield return Wait(seconds / 2f); p.Pause(true); double paused0 = c.GameDay; float ps = Time.realtimeSinceStartup; yield return Wait(seconds / 2f); double paused1 = c.GameDay; p.Pause(false); _pausedFor = Time.realtimeSinceStartup - ps;
+        double real = Time.realtimeSinceStartup - t0 - _pausedFor, ran = c.RanSeconds - r0, want = real / 60.0 / c.DayMinutes, got = c.GameDay - d0;
+        Check("KS-CLOCK-RATE", $"a day of {c.DayMinutes:0} real minutes: {real:0.0} s unpaused moves the clock {want * 1440:0.00} game minutes", Math.Abs(got - want) <= 0.05 * want + 1e-6 && Math.Abs(ran - real) < 0.3, $"moved {got * 1440:0.000} game minutes in {real:0.00} s real ({ran:0.00} s run); {c.Line}");
+        Check("KS-CLOCK-PAUSE", "in single player the Esc pause stops the clock (TIME-005)", Math.Abs(paused1 - paused0) < 1e-12 && got > 0, $"{(paused1 - paused0) * 86400:0.000} game seconds while paused; {NetSession.PlayerCount} player(s)");
         bool rule = Math.Abs(KesarClock.DefaultMinutes - RuleParams.Number("TIME-001", "real_minutes_per_game_day")) < 1e-9 && KesarClock.Presets.Length >= 1;
         Check("KS-CLOCK-RULE", "the day length and presets come from TIME-001's parameters", rule, $"default {KesarClock.DefaultMinutes}, presets {string.Join("/", KesarClock.Presets)}");
     }

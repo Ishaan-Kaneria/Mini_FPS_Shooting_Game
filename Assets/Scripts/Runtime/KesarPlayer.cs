@@ -100,7 +100,8 @@ public sealed class KesarPlayer : MonoBehaviour, KesarInteract.ISource
 
     public void Pause(bool on)
     {
-        _paused = on; PlayerMotor.InputEnabled = !on; Time.timeScale = on ? 0f : 1f; _motor.AutoForward = false;
+        _paused = on; if (KesarClock.Instance) KesarClock.Instance.Paused = on;   // TIME-005
+        PlayerMotor.InputEnabled = !on; Time.timeScale = on ? 0f : 1f; _motor.AutoForward = false;
         _motor.SetCursorLocked(!on); if (_menu) _menu.gameObject.SetActive(on); if (_ask) _ask.gameObject.SetActive(false); if (on && KesarSave.Instance) KesarSave.Instance.Save();
         if (!on && KesarAudio.Instance) KesarAudio.Instance.Keep();
         if (!on) try { File.WriteAllText(File_, JsonUtility.ToJson(new Kept { look = _look })); } catch (IOException e) { Debug.LogWarning("[Kesar] look speed not kept: " + e.Message); }

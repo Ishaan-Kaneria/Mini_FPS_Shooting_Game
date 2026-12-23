@@ -4,7 +4,8 @@ using UnityEngine;
 /// <summary>
 /// Kesar's world clock (M0), the one time every later schedule, light and price reads.
 /// TIME-001: one game day lasts the host's chosen length (the rule's default and presets come from the rule's parameters).
-/// TIME-003: it runs on real time and never stops, skips or runs backwards while the game is open, the pause menu included.
+/// TIME-003: it runs on real time and never skips or runs backwards. TIME-005 (prototype): a new game starts at 08:00 on day 1, and in single
+/// player the Esc pause stops it, as closing the game does (TIME-004); in co-op a client's pause stops nothing.
 /// TIME-004: the demo's exception to TIME-002: while the game is closed it stands still, and it resumes from the saved date and time.
 /// The save keeps the real time of the save (lastSeenUtc) so a later catch-up (TIME-002) needs no new format.
 /// Only the authority advances it; in co-op the host's world decides (TIME-003).
@@ -12,7 +13,7 @@ using UnityEngine;
 [DefaultExecutionOrder(-700)]
 public sealed class KesarClock : MonoBehaviour
 {
-    [Tooltip("A new world starts at this hour. A placeholder until a rule gives the first morning.")] [Range(0f, 23.99f)] public float startHour = 8f;
+    [Tooltip("A new world starts at this hour (TIME-005: 08:00 on day 1).")] [Range(0f, 23.99f)] public float startHour = 8f;
 
     public static KesarClock Instance { get; private set; }
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { Instance = null; }
@@ -26,6 +27,10 @@ public sealed class KesarClock : MonoBehaviour
     /// <summary>What the clock did at the start: "new", "resumed", "old save" (tests and the log).</summary>
     public string Start { get; private set; } = "new";
     public bool Running { get; set; } = true;
+    /// <summary>The player's Esc pause is open (set by KesarPlayer).</summary>
+    public bool Paused { get; set; }
+    /// <summary>TIME-005: the pause stops the clock only with one player in the world.</summary>
+    public bool StoppedByPause => Paused && NetSession.PlayerCount <= 1;
     /// <summary>The game day the clock took from the save (tests).</summary>
     public double ResumedAt { get; private set; } = -1;
 
@@ -57,11 +62,11 @@ public sealed class KesarClock : MonoBehaviour
 
     void Update()
     {
-        // real time, not game frames: Time.timeScale (the pause) does not stop it (TIME-003); a backwards step adds nothing
+        // real time, not game frames; a backwards step adds nothing (TIME-003); the single-player pause stops it (TIME-005)
         double now = Time.realtimeSinceStartupAsDouble;
         if (_lastReal < 0) { _lastReal = now; return; }
         double dt = now - _lastReal; _lastReal = now;
-        if (!Running || dt <= 0 || !NetSession.IsAuthority) return;
+        if (!Running || StoppedByPause || dt <= 0 || !NetSession.IsAuthority) return;
         dt = Math.Min(dt, 5.0);   // a stalled frame (a loading hitch) is not a jump forward of hours on the short presets
         RanSeconds += dt; GameDay += dt / 60.0 / DayMinutes;
     }

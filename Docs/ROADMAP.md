@@ -1,5 +1,8 @@
 # Roadmap
 
+**Superseded 2026-12-23 for current work by `Docs/direction/ROADMAP_V2.md` (approved by him at a6c05859).** Kept for the
+history of M0-M4 and G1-G5; the world architecture they built stays in force.
+
 Dependency-ordered; every milestone leaves the game playable and ends with a check that passes. Revised 2026-12-06 for
 multiplayer-as-core (M1.5) and incremental generation (G1-G5). Current state: `STATUS.md`.
 

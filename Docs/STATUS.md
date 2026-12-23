@@ -1,5 +1,9 @@
 # Development status
 
+**ROADMAP_V2 APPROVED 2026-12-23 (his, at a6c05859): `Docs/direction/ROADMAP_V2.md` is the development direction; M0 starts now.**
+Order M0-M9 with the early action checkpoints PT-1a and PT-1b; nine Kesar tiles; release window provisional. M0 ends at PT-0 for his
+review; no M1 gameplay before he approves PT-0. Demo credits stay through M0 (retired only in M5, ECON-004 r3). The 31 December
+delivery-only goal below is superseded (kept for history).
 **Goal (his, 2026-12-22): a free PC delivery demo on itch.io by 31 December** (PROTOTYPE-006, ECON-004, LIFE-008 approved). Order: FP1.5 save
 (now, includes Kesar's own credits and job progress), then 3 essential jobs (stop for his play-test), menus and sounds, fixes and a Windows build,
 release candidate (stop for his play-test), he publishes. No combat, vehicles, police, Android or new tiles. The release roadmap is replaced by this.

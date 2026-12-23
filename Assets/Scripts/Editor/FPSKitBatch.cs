@@ -677,6 +677,8 @@ namespace FPSKit.EditorTools
         public static void VerifyKesarPlaces() => FPSKitKesarPlacesTest.Verify();
         /// <summary>The passers-by's processor time with 4, 8, 16 and 24 on High. Report Build/Kesar/kesar-people-cost.txt.</summary>
         public static void MeasureKesarPeopleCost() => FPSKitKesarPeopleCost.Measure();
+        /// <summary>M3 workstream C: 16-64 people at the bazaar, a residential street and a quiet edge, density by place off and on, each count after a zero-people baseline. Report Build/Kesar/kesar-people-counts.json and .md.</summary>
+        public static void MeasureKesarPeopleCounts() => FPSKitKesarPeopleCost.MeasureCounts();
         /// <summary>FP1.4b: solid people. Every contact case at 15, 30 and 60 frames a second. Report Build/Kesar/kesar-contact.txt.</summary>
         public static void VerifyKesarContact() => FPSKitKesarContactTest.Verify();
         /// <summary>FP1.5: the files of Kesar's save, stopped at every step and damaged in every way. Report Build/Kesar/kesar-save.txt.</summary>

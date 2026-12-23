@@ -6,8 +6,8 @@ using UnityEngine.InputSystem.DualShock;
 using UnityEngine.InputSystem.LowLevel;
 
 /// <summary>The things a player does in a level, independent of what they do them with.</summary>
-/// <remarks>New actions go at the END, so stored numbers keep their meaning. Grab, Throw, PutBack: Kesar's profile only (M0); no key in the main game.</remarks>
-public enum GameAction { Move, Look, Fire, Aim, Jump, Crouch, Sprint, Reload, Bomb, UseItem, Pause, Melee, Kick, Interact, Grab, Throw, PutBack }
+/// <remarks>New actions go at the END, so stored numbers keep their meaning. Grab, Throw, PutBack: Kesar's profile only (M0); no key in the main game. Horn: Kesar only (M1, NPC-012), H in a car.</remarks>
+public enum GameAction { Move, Look, Fire, Aim, Jump, Crouch, Sprint, Reload, Bomb, UseItem, Pause, Melee, Kick, Interact, Grab, Throw, PutBack, Horn }
 
 /// <summary>What the player is holding.</summary>
 public enum InputScheme { KeyboardMouse, Gamepad, Touch }
@@ -246,6 +246,7 @@ public static class GameInput
         Key(GameAction.Grab, c.grab);
         Key(GameAction.Throw, c.throwKey);
         Key(GameAction.PutBack, c.putBack);
+        Key(GameAction.Horn, c.horn);
         Key(GameAction.Pause, KeyCode.Escape);
         Key(GameAction.Pause, KeyCode.P);
         _play.Enable();

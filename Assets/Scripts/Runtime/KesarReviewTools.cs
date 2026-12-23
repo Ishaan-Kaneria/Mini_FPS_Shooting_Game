@@ -43,7 +43,8 @@ public sealed class KesarReviewTools : MonoBehaviour
         _ms += Time.unscaledDeltaTime * 1000f; _worst = Mathf.Max(_worst, Time.unscaledDeltaTime * 1000f); _frames++;
         if (player && player.Paused) return;
         for (int i = 0; i < Mathf.Min(4, world.places.Length); i++) if (GameInput.KeyPressed(KeyCode.Alpha1 + i)) { world.GoTo(i); player.Toast(world.places[i].name); }
-        if (GameInput.KeyPressed(KeyCode.H)) { haze.hazeOn = !haze.hazeOn; haze.cullOn = haze.hazeOn; haze.Apply(); player.Toast(haze.hazeOn ? "Haze on" : "Haze off (everything drawn)"); }
+        if (DrivableCar.Driving == null && GameInput.KeyPressed(KeyCode.H)) {   // in a car H is the horn (NPC-012); the review key never takes it
+             haze.hazeOn = !haze.hazeOn; haze.cullOn = haze.hazeOn; haze.Apply(); player.Toast(haze.hazeOn ? "Haze on" : "Haze off (everything drawn)"); }
         if (GameInput.KeyPressed(KeyCode.V)) { int i = 0; for (int k = 0; k < radii.Length; k++) if (Mathf.Abs(radii[k] - haze.radiusM) < 1f) i = k + 1; haze.radiusM = radii[i % radii.Length]; haze.Apply(); player.Toast($"Haze radius {haze.radiusM:0} m"); }
         if (GameInput.KeyPressed(KeyCode.L)) { haze.landmarkOutline = !haze.landmarkOutline; haze.Apply(); player.Toast(haze.landmarkOutline ? "Landmark outline on" : "Landmark outline off"); }
         if (GameInput.KeyPressed(KeyCode.F3)) _stats = !_stats;

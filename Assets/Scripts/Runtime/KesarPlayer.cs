@@ -38,7 +38,7 @@ public sealed class KesarPlayer : MonoBehaviour, KesarInteract.ISource
         c.moveForward = c.moveBack = c.moveLeft = c.moveRight = KeyCode.None;
         c.lookLeft = KeyCode.LeftArrow; c.lookRight = KeyCode.RightArrow; c.lookUp = KeyCode.UpArrow; c.lookDown = KeyCode.DownArrow;
         // Kesar's action profile (M0): G grab, F throw, R put back, only here; the main game keeps G bomb, F item, and its keys are never changed
-        c.bomb = c.useItem = c.reload = KeyCode.None; c.grab = KeyCode.G; c.throwKey = KeyCode.F; c.putBack = KeyCode.R;
+        c.bomb = c.useItem = c.reload = KeyCode.None; c.grab = KeyCode.G; c.throwKey = KeyCode.F; c.putBack = KeyCode.R; c.horn = KeyCode.H;
         c.sprintDrivesForward = true; c.sprintByDoubleTap = false; _motor.controls = c;
         _motor.keyboardYawSpeed = 110f; _motor.keyboardPitchSpeed = 70f;
     }
@@ -59,6 +59,8 @@ public sealed class KesarPlayer : MonoBehaviour, KesarInteract.ISource
         if (_paused && _time && KesarClock.Instance) _time.text = $"{KesarClock.Instance.Line}    a day is {KesarClock.Instance.DayMinutes:0} min";
         if (_toast) _toast.gameObject.SetActive(Time.unscaledTime < _toastUntil && !_paused);
         if (_paused) { PromptText = ""; _promptPlate.gameObject.SetActive(false); return; }
+        // NPC-012 (proposed): the player's horn, H in a car; people ahead hear it through KesarVehicles.Honked (NPC-011)
+        if (DrivableCar.Driving != null && DrivableCar.Driving.Seated && GameInput.Pressed(GameAction.Horn, _motor ? _motor.controls : null)) KesarVehicles.Honk(DrivableCar.Driving);
 
         if (GameInput.KeyPressed(KeyCode.W)) { bool twice = Time.unscaledTime - _lastForward < 0.35f; _lastForward = Time.unscaledTime; _motor.AutoForward = twice && !_motor.AutoForward; }
         if (GameInput.KeyPressed(KeyCode.S)) _motor.AutoForward = false;

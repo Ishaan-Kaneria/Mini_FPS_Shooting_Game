@@ -61,6 +61,8 @@ public class ControlSettings : ScriptableObject
     public KeyCode throwKey = KeyCode.None;
     [Tooltip("Kesar only: put a thing back where it came from (a shop shelf). None in the main game; Kesar's own copy sets R.")]
     public KeyCode putBack = KeyCode.None;
+    [Tooltip("Kesar only, in a car: the horn (NPC-012, proposed). None in the main game; Kesar's own copy sets H.")]
+    public KeyCode horn = KeyCode.None;
     [Tooltip("In a car: brings the gun up (the car holds its speed by itself) and puts it down again. Firing brings it up as well.")]
     public KeyCode carGun = KeyCode.Q;
     [Tooltip("In a car: the seat or the view from behind.")]

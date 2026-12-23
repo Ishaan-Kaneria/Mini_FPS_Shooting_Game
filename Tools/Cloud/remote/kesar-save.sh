@@ -70,7 +70,7 @@ fi
 # The world clock (TIME-001 rate from the rule, TIME-003 runs through the pause, TIME-004 stands still while closed and resumes exactly).
 if has clock; then fresh
   play "found None;wait 1;clock-is new;clock-rate 8;clock-keep"
-  sleep 8; play "found Whole;clock-resumed;clock-rate 4"
+  sleep 8; play "found Whole;clock-resumed;clock-rate 4;sky-pause"
 fi
 # An FP1.5 save (made by the FP1.5 build itself, which has no jobs), continued by this one: a fresh first day at the same place.
 if has jobs-fp15; then fresh; F15="${FP15_BUILD:-Build/Kesar/Linux-fp15}"

@@ -1,5 +1,10 @@
 # Development status
 
+**M0 DONE 2026-12-23, stopped at PT-0** (`Docs/direction/m0/M0_REPORT.md`, build `Build/Kesar/Linux-m0`, start `./Play_Kesar.sh`): 37 demo
+sounds in the game with sliders (his speaker was muted in Ubuntu; listening checklist in `m0/AUDIO.md`); post effects never ran in any
+player (URP stripping) and the strip setting is now off project-wide; Kesar keys G/F/R only in Kesar's copy; world clock TIME-001/003/004;
+save reader guard; all Studio checks pass. **No M1 gameplay until he approves PT-0.**
+
 **ROADMAP_V2 APPROVED 2026-12-23 (his, at a6c05859): `Docs/direction/ROADMAP_V2.md` is the development direction; M0 starts now.**
 Order M0-M9 with the early action checkpoints PT-1a and PT-1b; nine Kesar tiles; release window provisional. M0 ends at PT-0 for his
 review; no M1 gameplay before he approves PT-0. Demo credits stay through M0 (retired only in M5, ECON-004 r3). The 31 December

@@ -500,7 +500,13 @@ public sealed class KesarSaveStage : MonoBehaviour
                 var pp = pending[k]; float dist = (Pos() - new Vector2(pp.at.x, pp.at.z)).magnitude;
                 if (pp.when == 0f || (pp.when > 0f && dist < pp.when)) { var c = PlacePerson(pp.at, pp.yaw, pp.mode); if (c) placed.Add(c); pending.RemoveAt(k); }
             }
-            if (other) carsNearest = Mathf.Min(carsNearest, Vector3.Distance(car.transform.position, other.transform.position) - KesarVehicles.SizeOf(car).y - KesarVehicles.SizeOf(other).y);
+            if (other)
+            {   // the gap between the two bodies in the first car's frame: the larger of the length-wise and the side-wise separation (a box lower bound)
+                var rel = other.transform.position - car.transform.position; var f = car.transform.forward; f.y = 0f; f.Normalize(); var sd = Vector3.Cross(Vector3.up, f);
+                var s1 = KesarVehicles.SizeOf(car); var s2 = KesarVehicles.SizeOf(other); float cosA = Mathf.Abs(Vector3.Dot(other.transform.forward, f)), sinA = Mathf.Sqrt(Mathf.Max(0f, 1f - cosA * cosA));
+                float hl2 = s2.y * cosA + s2.x * sinA, hw2 = s2.x * cosA + s2.y * sinA;
+                carsNearest = Mathf.Min(carsNearest, Mathf.Max(Mathf.Abs(Vector3.Dot(rel, f)) - s1.y - hl2, Mathf.Abs(Vector3.Dot(rel, sd)) - s1.x - hw2));
+            }
             if (hornAt > 0f && placed.Count > 0 && placed[0]) moveAfterHorn = Mathf.Max(moveAfterHorn, Vector3.Distance(placed[0].transform.position, hornPersonAt));
             if (brain.Arrived && name == "reverse")
             {   // backing up with someone placed close behind: it waits for them rather than reversing into them
@@ -525,7 +531,7 @@ public sealed class KesarSaveStage : MonoBehaviour
         };
         string limits = brain.LimitsKnown ? "WORLD-010 limits" : KesarRoads.TestOnlyLimitsKmh != null ? "TEST-ONLY limits (WORLD-010 not approved)" : "WORLD-010 not approved: limits not read (crawl)";
         Check(id, $"{name}: nobody driven into, stops short, through or a safe wait", ok,
-            $"{(got ? "through" : brain.Blocked ? "BLOCKED (" + brain.Why + ")" : "not through (" + brain.Now + ", " + brain.Why + ")")}; nearest person {(float.IsInfinity(brain.NearestPerson) ? "none near" : brain.NearestPerson.ToString("0.00") + " m")}; " +
+            $"{(got ? "through" : brain.Blocked ? "BLOCKED (" + brain.Why + ")" : "not through (" + brain.Now + ", " + brain.Why + ")")}; nearest person while moving {(float.IsInfinity(brain.NearestPerson) ? "none near" : brain.NearestPerson.ToString("0.00") + " m (" + brain.NearestWhat + ")")}; " +
             $"safe stops {brain.Stops} ({brain.StoppedSeconds:0} s), horns {brain.Honks}{(hornAt > 0f ? $" (first {hornAt - caseT0:0} s into the case, the car waits {brain.hornAfter:0} s before one)" : "")}, passed round {brain.Passes}, backed off {brain.BackOffs}; " +
             $"people placed {placed.Count} of {people.Count}{(hornWant > 0 ? $", the person moved {moveAfterHorn:0.0} m after the horn" : "")}{(other ? $", cars nearest {carsNearest:0.0} m, oncoming {(otherBrain.Arrived ? "through" : otherBrain.Now.ToString())}" : "")}{(name == "reverse" ? $", reverse waited for the person behind {reverseWaited}" : "")}; {limits}; {Time.realtimeSinceStartup - started:0} s");
     }
@@ -670,7 +676,7 @@ public sealed class KesarSaveStage : MonoBehaviour
             ended && reversed > 3f && (extra != "shift" || shifted), $"ended {ended} ({stage}{(brain.Blocked ? ", BLOCKED: held " + brain.blockedAfter + " s at one place, " + brain.Why : "")}), reversed {reversed:0.0} m{(reverseHeld ? " (waited for someone behind)" : "")}{(extra == "shift" ? ", shifted " + shifted : "")}; " +
             $"safe stops {brain.Stops} ({brain.StoppedSeconds:0} s stopped), horns {brain.Honks}, passed round {brain.Passes}, backed off {brain.BackOffs}{stuck}");
         // NPC-010/012: the car gave way; never drove into anyone (the nearest anyone came to its body while it moved)
-        Check("KS-DRIVE-PEOPLE", id + ": nobody was driven into", brain.NearestPerson > 0.15f, $"nearest person to the body while moving {(float.IsInfinity(brain.NearestPerson) ? "none near" : brain.NearestPerson.ToString("0.00") + " m")}");
+        Check("KS-DRIVE-PEOPLE", id + ": nobody was driven into", brain.NearestPerson > 0.15f, $"nearest person to the body while moving {(float.IsInfinity(brain.NearestPerson) ? "none near" : brain.NearestPerson.ToString("0.00") + " m (" + brain.NearestWhat + ")")}");
         Check("KS-DRIVE-MARGIN", id + ": every tile entered was asked for at least 2x its load time ahead", margin, $"lowest {(st.CarTileEntries == 0 ? "none entered" : st.MinLoadMargin.ToString("0.0") + "x at " + st.MinMarginTile)}; {st.CarTileEntries} tile entries so far; slowest load {st.LoadSecondsMax:0.00} s");
     }
 

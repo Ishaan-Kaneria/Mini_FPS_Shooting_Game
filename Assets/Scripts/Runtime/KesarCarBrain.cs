@@ -49,6 +49,8 @@ public sealed class KesarCarBrain
     /// <summary>The nearest any person came to the car's body while it moved, m.</summary>
     public float NearestPerson { get; private set; } = float.PositiveInfinity;
     public string Why { get; private set; } = "";
+    /// <summary>Who came nearest while the car moved, where and how (for a failed check).</summary>
+    public string NearestWhat { get; private set; } = "";
     public bool LimitsKnown { get; private set; }
 
     DrivableCar _car; List<Vector2> _pts; int _seg; float _offset, _offsetGoal;
@@ -82,7 +84,7 @@ public sealed class KesarCarBrain
         if (last && (left < 6f || Vector2.Dot(p - b, d) > 0f)) { Now = State.Arrived; return new Vector2(0f, -1f); }
 
         // ---- how fast: the road's limit (WORLD-010), the bend, the end of the route
-        float limit = KesarRoads.LimitAt(p, Fwd()); LimitsKnown = !float.IsNaN(limit); if (!LimitsKnown) limit = unknownLimit;
+        float limit = KesarRoads.LimitAt(p, Fwd()); LimitsKnown = KesarRoads.LimitsKnown; if (float.IsNaN(limit)) limit = unknownLimit;
         if (!keepToLimits) limit = _car.topSpeed;
         float want = limit;
         if (!last) want = Mathf.Min(want, Mathf.Sqrt(2f * decel * Mathf.Max(0f, left - 10f)) + cornerSpeed);
@@ -134,7 +136,13 @@ public sealed class KesarCarBrain
             if (_track.TryGetValue(c, out var tr) && now - tr.t > 0.05f) { vel = Vector3.Lerp(tr.v, (cp - tr.p) / (now - tr.t), 0.5f); _track[c] = (cp, now, vel); }
             else if (!_track.ContainsKey(c)) _track[c] = (cp, now, Vector3.zero); else vel = tr.v;
             var o = cp - t.position; float ahead = Vector3.Dot(o, fwd) - halfL, lat = Vector3.Dot(o, side);
-            float body = Mathf.Max(0f, Mathf.Abs(lat) - halfW - 0.3f); if (ahead < 1f && ahead > -2f * halfL) NearestPerson = Mathf.Min(NearestPerson, body);
+            // the clearance from the car's body to the person's (0.3 m their half width): counted only while the car itself moves, so a
+            // person walking into the side of a car standing still is not the car driving into them
+            if (Mathf.Abs(v) > 0.5f && ahead < 0.6f && ahead > -2f * halfL - 0.3f)
+            {
+                float body = Mathf.Max(0f, Mathf.Abs(lat) - halfW - 0.3f);
+                if (body < NearestPerson) { NearestPerson = body; NearestWhat = $"{c.transform.root.name} at {WorldStreamer.ToTrue(cp).x:0},{WorldStreamer.ToTrue(cp).z:0}, car {v:0.0} m/s, {(ahead > 0f ? $"{ahead:0.0} m ahead of the bumper" : "beside the body")}, {Mathf.Abs(lat):0.0} m from the centre line, them moving {vel.magnitude:0.0} m/s"; }
+            }
             if (ahead < -0.5f) continue;
             float vAlong = Vector3.Dot(vel, fwd), vLat = Vector3.Dot(vel, side);
             float arrive = ahead / Mathf.Max(1f, v);                                   // when the car's front would be there

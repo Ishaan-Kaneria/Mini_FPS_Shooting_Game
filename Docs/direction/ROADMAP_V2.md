@@ -300,6 +300,14 @@ LAW-001..003, TIME-002, ECON-004, LIFE-008, and the ones that don't block). This
 6. **Venue plots:** any reserved plot shown to him with its purpose before it's used (WORLD-004).
 7. **Day length:** compare 30, 45, 60 and 120 minutes in the proposals; TIME-001 stays at 120 until he changes it.
 
+**Built so that both answers work** (the three requests stay open until he decides):
+- **Persistent-NPC cap (NPC-006).** The `npcs/<region>` records carry their reasons already. The cap is a setting that defaults to
+  none, so "no cap" and "a cap with who is let go first" are both one data change.
+- **Wanted stars on quitting.** The stars live in one owner with a save hook that is off by default. Turning it on writes a small
+  `wanted` field in `story` and needs no new section.
+- **Catch-up while closed (TIME-002).** The clock saves the game day and the real time of the save either way. The catch-up on
+  opening is a step that is skipped when the demo exception is chosen, so either answer is a switch, not a rebuild.
+
 ## 12. Agents
 
 Three lanes plus a fourth for art from M1 (section 21). More agents would wait on the one Studio.

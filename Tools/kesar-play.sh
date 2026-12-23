@@ -12,5 +12,9 @@ mkdir -p "$KEEP/save" "$KEEP/home" || { echo "Kesar: cannot use the folder $KEEP
 # two games at once would write the same save
 exec 9> "$KEEP/lock"
 if ! flock -n 9; then echo "Kesar is already open."; command -v notify-send > /dev/null && notify-send "Kesar" "Kesar is already open."; exit 1; fi
+# the sound server is found by its socket and cookie under the REAL home and runtime folder: keep them before HOME is moved (M0 sound check)
+REAL="$HOME"; RUN="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+[ -z "${PULSE_SERVER:-}" ] && [ -S "$RUN/pulse/native" ] && export PULSE_SERVER="unix:$RUN/pulse/native"
+[ -z "${PULSE_COOKIE:-}" ] && [ -f "$REAL/.config/pulse/cookie" ] && export PULSE_COOKIE="$REAL/.config/pulse/cookie"
 export HOME="$KEEP/home" XDG_CONFIG_HOME="$KEEP/home/.config" XDG_DATA_HOME="$KEEP/home/.local/share"
 exec "$DIR/Kesar.x86_64" -screen-fullscreen 0 -screen-width 1600 -screen-height 900 -kesarSave "$KEEP/save" -logFile "$KEEP/player.log" "$@"

@@ -19,7 +19,7 @@ public sealed class KesarSave : MonoBehaviour
 
     /// <summary>A used door as it was left: the placement, the part of its design's contract, the storage region of the placement.</summary>
     public struct DoorState { public string slot, part, region; public bool open; }
-    struct Snap { public bool stands; public double x, y, z; public float yaw; public List<DoorState> doors; public string jobs; public int change; }
+    struct Snap { public bool stands; public double x, y, z, day, dayMinutes; public float yaw; public List<DoorState> doors; public string jobs; public int change; }
 
     public static KesarSave Instance { get; private set; }
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() => Instance = null;
@@ -64,7 +64,7 @@ public sealed class KesarSave : MonoBehaviour
     {
         Instance = this; _kesar = GetComponent<KesarWorld>(); _player = FindAnyObjectByType<KesarPlayer>(); _motor = _player.GetComponent<PlayerMotor>(); _cc = _player.GetComponent<CharacterController>(); _root = Root;
         var o = SaveV2.Open(_root, WorldId); Found = o.found; _world = o.world ?? NewWorld(); SaveV2.Character me = Me(_world);
-        if (KesarBuildings.Instance) KesarBuildings.Instance.TakeDoors(Doors(_world)); TakeMoney();
+        if (KesarBuildings.Instance) KesarBuildings.Instance.TakeDoors(Doors(_world)); TakeMoney(); if (KesarClock.Instance) KesarClock.Instance.Resume(_world.meta);   // TIME-004: the saved date and time
         // the first save starts the thread pool and compiles its own code: done here, while the player is held, not in play
         W.Run(() => { }); W.Wait(); Take(true);
         Message = Found switch
@@ -153,7 +153,7 @@ public sealed class KesarSave : MonoBehaviour
 
     Snap Take(bool all)
     {
-        var s = new Snap { stands = _stands, x = _x, y = _y, z = _z, yaw = _motor ? _motor.transform.eulerAngles.y : _yaw }; var kb = KesarBuildings.Instance;
+        var s = new Snap { stands = _stands, x = _x, y = _y, z = _z, yaw = _motor ? _motor.transform.eulerAngles.y : _yaw, day = KesarClock.Instance ? KesarClock.Instance.GameDay : -1, dayMinutes = KesarClock.Instance ? KesarClock.Instance.DayMinutes : 0 }; var kb = KesarBuildings.Instance;
         if (kb && (all || kb.DoorsChanged != _doorsSaved)) { s.doors = kb.UsedDoors(); _doorsSaved = all ? _doorsSaved : kb.DoorsChanged; }
         // the jobs and the credits (one section): copied when they changed, and every few seconds for the time played
         if (all || MoneyChanged != _moneySaved || Math.Abs(Jobs.playedSeconds - _playedSaved) >= 5.0) { s.jobs = JsonUtility.ToJson(Jobs); s.change = MoneyChanged; if (!all) { _moneySaved = MoneyChanged; _playedSaved = Jobs.playedSeconds; } }
@@ -165,7 +165,7 @@ public sealed class KesarSave : MonoBehaviour
     {
         _nextTimed = Time.unscaledTime + WorldSettings.KesarSave.every_s; _doorDue = -1f; if (!May) return; if (_writing) { _again = true; return; }
         int gc = GC.CollectionCount(0); _clock.Restart(); var s = Take(false); double took = _clock.Elapsed.TotalMilliseconds;
-        bool same = Saves > 0 && s.doors == null && s.jobs == null && _error == null && s.stands == _last.stands && Math.Abs(s.x - _last.x) + Math.Abs(s.y - _last.y) + Math.Abs(s.z - _last.z) < 0.01 && Mathf.Abs(Mathf.DeltaAngle(s.yaw, _last.yaw)) < 0.25f;
+        bool same = Saves > 0 && s.doors == null && s.jobs == null && _error == null && s.stands == _last.stands && Math.Abs(s.x - _last.x) + Math.Abs(s.y - _last.y) + Math.Abs(s.z - _last.z) < 0.01 && Mathf.Abs(Mathf.DeltaAngle(s.yaw, _last.yaw)) < 0.25f && Math.Abs(s.day - _last.day) < 1.0 / 1440;   // a game minute passed: the clock is a change too
         if (!(timed && same)) { _last = s; _authority = NetSession.IsAuthority; _flight = s.jobs != null ? s.change : -1; W.Run(() => Write(s)); _writing = true; LastMainMs = (float)_clock.Elapsed.TotalMilliseconds; WorstMainMs = Mathf.Max(WorstMainMs, LastMainMs); LastMainParts = $"copy {took:0.000} ms, start {LastMainMs - took:0.000} ms{(GC.CollectionCount(0) != gc ? ", garbage collected" : "")}"; }
     }
 
@@ -193,6 +193,7 @@ public sealed class KesarSave : MonoBehaviour
             foreach (var d in s.doors) if (at.TryGetValue(d.slot + "/" + d.part, out var was)) was.open = d.open; else _world.RegionFor(d.region).doors.Add(new SaveV2.Door { slot = d.slot, part = d.part, open = d.open });
         }
         if (s.jobs != null) _world.jobs = JsonUtility.FromJson<SaveV2.Jobs>(s.jobs);
+        if (s.day >= 0) { _world.meta.gameDay = s.day; _world.meta.clockSet = true; _world.meta.dayMinutes = s.dayMinutes; _world.meta.lastSeenUtc = DateTime.UtcNow.ToString("o"); }   // TIME-001, TIME-004
         SaveV2.WriteSafe(_root, _world, _authority); _writeMs = (float)w.Elapsed.TotalMilliseconds;
     }
 

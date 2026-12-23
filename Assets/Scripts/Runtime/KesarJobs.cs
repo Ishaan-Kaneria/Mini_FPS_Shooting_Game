@@ -80,7 +80,7 @@ public sealed class KesarJobs : MonoBehaviour, KesarInteract.ISource
     public long Earned => J.money.transactions.Where(t => t.id.StartsWith("pay:")).Sum(t => t.amount);
 
     /// <summary>A new game (the first start, an FP1.5 save without jobs, or Start from home): the first job, waiting at its shop, and Ba's line.</summary>
-    void Begin() { J.current = Shipped().First().id; J.stage = ToPickup; J.parcel = ""; J.destination = Current.pickup.slot; Show(); if (KesarSave.Instance) KesarSave.Instance.MoneyChanged++; /* no write of its own: a first day is always this, so a quit before any save begins it again; the next save carries it */ if (D.intro != null && _player) _player.Toast(D.intro.text, 10f); }
+    void Begin() { J.current = Shipped().First().id; J.stage = ToPickup; J.parcel = ""; J.destination = Current.pickup.slot; Show(); if (KesarSave.Instance) KesarSave.Instance.MoneyChanged++; /* no write of its own: a first day is always this, so a quit before any save begins it again; the next save carries it */ if (D.intro != null && _player) _player.Toast(D.intro.text, 10f); Snd("job_new"); }
 
     void Changed() { Show(); if (KesarSave.Instance) { KesarSave.Instance.MoneyChanged++; KesarSave.Instance.Soon(); } }
 
@@ -131,7 +131,7 @@ public sealed class KesarJobs : MonoBehaviour, KesarInteract.ISource
     void Hint(List<KesarInteract.Candidate> into, string target, string line)
     {
         into.Add(new KesarInteract.Candidate { kind = KesarInteract.Kind.Hint, target = target, prompt = "Knock", distance = 0f, visible = true, inReach = true, priority = KesarInteract.HintPriority,
-            act = () => { if (_toldAt.TryGetValue(target, out var t) && Time.unscaledTime - t < HintEvery) return; _toldAt[target] = Time.unscaledTime; Tell(line, 4f); } });
+            act = () => { if (_toldAt.TryGetValue(target, out var t) && Time.unscaledTime - t < HintEvery) return; _toldAt[target] = Time.unscaledTime; Snd("door_knock"); Tell(line, 4f); } });
     }
 
     bool Near(Point p, float within = 2.5f) => p?.at != null && Vector3.Distance(transform.position, Local(p)) <= within;
@@ -188,7 +188,7 @@ public sealed class KesarJobs : MonoBehaviour, KesarInteract.ISource
     void Collect(Job j)
     {
         if (J.current != j.id || J.stage == Carrying) return;   // a second press, or a stale one: nothing
-        J.stage = Carrying; J.parcel = j.id; J.destination = j.dropoff.slot; Changed(); Tell(j.texts.offer + "\n" + j.texts.collected, 9f);
+        J.stage = Carrying; J.parcel = j.id; J.destination = j.dropoff.slot; Changed(); Snd("parcel_pickup"); Tell(j.texts.offer + "\n" + j.texts.collected, 9f);
     }
 
     void Deliver(Job j)
@@ -200,7 +200,7 @@ public sealed class KesarJobs : MonoBehaviour, KesarInteract.ISource
         else if (next != null) { J.current = next.id; J.stage = ToPickup; J.destination = next.pickup.slot; }
         else { J.current = ""; J.stage = ""; J.destination = ""; }
         bool paid = KesarCredits.Earn("pay:" + j.id, j.pay, "delivery " + j.id);
-        Changed();
+        Changed(); Snd("parcel_deliver");
         string after = next != null && !EssentialsDone ? "\n" + next.texts.offer : EssentialsDone && !J.finished ? "\nGo home to Ba." : "";
         Await($"{j.texts.delivered}{after}", paid ? $"Delivered  +{j.pay} credits  Balance {KesarCredits.Balance}" : "Delivered");
     }
@@ -211,13 +211,13 @@ public sealed class KesarJobs : MonoBehaviour, KesarInteract.ISource
         if (KesarCredits.Balance < it.price) { Tell(it.refused, 4f); return; }   // ECON-004: refused first when short
         SetCount(it.id, n + 1);
         if (!KesarCredits.TrySpend($"buy:{it.id}:{n + 1}", it.price, it.name)) { SetCount(it.id, n); Tell(it.refused, 4f); return; }
-        Changed(); Await(it.bought, $"{it.name}  -{it.price} credits  Balance {KesarCredits.Balance}");
+        Changed(); Snd("chai_buy"); Await(it.bought, $"{it.name}  -{it.price} credits  Balance {KesarCredits.Balance}");
     }
 
     void Finish()
     {
         if (J.finished) return; J.finished = true; if (J.stage == ToHome) { J.stage = J.current != "" ? ToPickup : ""; J.destination = Current?.pickup.slot ?? ""; }
-        Changed(); Tell(D.ending.text, 8f); OpenEnding();
+        Changed(); Snd("job_complete"); Tell(D.ending.text, 8f); OpenEnding();
     }
 
     /// <summary>The story line now, the money line once the write holding it is on the disk.</summary>
@@ -314,7 +314,10 @@ public sealed class KesarJobs : MonoBehaviour, KesarInteract.ISource
         KesarCredits.Changed += Show;
     }
 
-    void Confirm(string line) { LastConfirmation = line; Confirmations++; if (!_confirmText) return; _confirmText.text = line; _confirmUntil = Time.unscaledTime + 5f; }
+    /// <summary>A sound cue (KesarAudio), if there is sound.</summary>
+    static void Snd(string name) { var a = KesarAudio.Instance; if (a) a.Cue(name); }
+
+    void Confirm(string line) { LastConfirmation = line; Confirmations++; if (line.StartsWith("Delivered  +")) Snd("pay_coins"); if (!_confirmText) return; _confirmText.text = line; _confirmUntil = Time.unscaledTime + 5f; }
 
     void OpenEnding()
     {

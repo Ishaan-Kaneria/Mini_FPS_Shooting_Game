@@ -242,6 +242,9 @@ namespace FPSKit.EditorTools
         static int Build(string outDir, BuildTarget target, string exe, bool release)
         {
             var scenes = new[] { MainScene }.Concat(Directory.GetFiles(Path.Combine(Root, TileFolder), Name + "_T_*.unity").Select(f => TileFolder + "/" + Path.GetFileName(f)).OrderBy(f => f, StringComparer.Ordinal)).ToArray(); if (scenes.Length != 10) { Debug.LogError($"[Kesar] FAIL build: {scenes.Length - 1} tile scenes, expected 9"); return 1; }
+            // the demo sounds are local only (LFS is full): a build without all of them would be silent where he expects sound (M0)
+            var missing = KesarAudio.Required.Where(n => !File.Exists(Path.Combine(Root, "Assets/Resources", KesarAudio.Folder, n + ".wav"))).ToArray();
+            if (missing.Length > 0) { Debug.LogError($"[Kesar] FAIL build: {missing.Length} of {KesarAudio.Required.Length} demo sounds missing from Assets/Resources/{KesarAudio.Folder} ({string.Join(", ", missing.Take(6))}); copy Docs/demo/audio/*.wav there"); return 1; }
             bool bake = PlayerSettings.bakeCollisionMeshes; try
             {
                 PlayerSettings.bakeCollisionMeshes = true; Directory.CreateDirectory(outDir); var r = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = scenes, locationPathName = Path.Combine(outDir, exe), target = target, targetGroup = BuildTargetGroup.Standalone, options = release ? BuildOptions.None : BuildOptions.Development });

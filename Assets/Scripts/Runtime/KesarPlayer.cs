@@ -22,7 +22,7 @@ public sealed class KesarPlayer : MonoBehaviour, KesarInteract.ISource
     [System.Serializable] class Kept { public float look = 1f; }
 
     PlayerMotor _motor; float _look = 1f, _baseLook, _lastForward = -9f; bool _paused;
-    Canvas _canvas; TextMeshProUGUI _saved; RectTransform _menu, _ask, _promptPlate, _dot; TextMeshProUGUI _prompt, _toast; float _toastUntil;
+    Canvas _canvas; TextMeshProUGUI _saved, _time; RectTransform _menu, _ask, _promptPlate, _dot; TextMeshProUGUI _prompt, _toast; float _toastUntil;
     readonly RaycastHit[] _hits = new RaycastHit[24];
     static string File_ => Path.Combine(KesarWorld.SaveFolder, "kesar_settings.json");
 
@@ -36,6 +36,8 @@ public sealed class KesarPlayer : MonoBehaviour, KesarInteract.ISource
         var c = Instantiate(_motor.controls ? _motor.controls : ControlSettings.CreateDefault());
         c.moveForward = c.moveBack = c.moveLeft = c.moveRight = KeyCode.None;
         c.lookLeft = KeyCode.LeftArrow; c.lookRight = KeyCode.RightArrow; c.lookUp = KeyCode.UpArrow; c.lookDown = KeyCode.DownArrow;
+        // Kesar's action profile (M0): G grab, F throw, R put back, only here; the main game keeps G bomb, F item, and its keys are never changed
+        c.bomb = c.useItem = c.reload = KeyCode.None; c.grab = KeyCode.G; c.throwKey = KeyCode.F; c.putBack = KeyCode.R;
         c.sprintDrivesForward = true; c.sprintByDoubleTap = false; _motor.controls = c;
         _motor.keyboardYawSpeed = 110f; _motor.keyboardPitchSpeed = 70f;
     }
@@ -53,6 +55,7 @@ public sealed class KesarPlayer : MonoBehaviour, KesarInteract.ISource
     {
         if (GameInput.KeyPressed(KeyCode.Escape) || GameInput.PadPressed(GameAction.Pause)) { if (_ask && _ask.gameObject.activeSelf) Ask(false); else Pause(!_paused); }
         if (_paused && _saved && KesarSave.Instance) _saved.text = KesarSave.Instance.Writing ? "Saving" : KesarSave.Instance.Status;
+        if (_paused && _time && KesarClock.Instance) _time.text = $"{KesarClock.Instance.Line}    a day is {KesarClock.Instance.DayMinutes:0} min";
         if (_toast) _toast.gameObject.SetActive(Time.unscaledTime < _toastUntil && !_paused);
         if (_paused) { PromptText = ""; _promptPlate.gameObject.SetActive(false); return; }
 
@@ -81,7 +84,7 @@ public sealed class KesarPlayer : MonoBehaviour, KesarInteract.ISource
             visible = true, inReach = true, priority = KesarInteract.DoorPriority, reason = door.locked ? "locked" : "", showWhenUnavailable = true, act = () => Use(door) });
     }
 
-    public void Use(InspectionDoor door) { door.Toggle(); if (KesarBuildings.Instance) KesarBuildings.Instance.Remember(door); if (KesarSave.Instance) KesarSave.Instance.DoorUsed(); }
+    public void Use(InspectionDoor door) { door.Toggle(); var au = KesarAudio.Instance; if (au) au.Door(door, door.IsOpen); if (KesarBuildings.Instance) KesarBuildings.Instance.Remember(door); if (KesarSave.Instance) KesarSave.Instance.DoorUsed(); }
 
     /// <summary>The door, gate, shutter or cupboard in view and in reach; the first solid thing in the way blocks it.</summary>
     public InspectionDoor Aimed()
@@ -99,6 +102,7 @@ public sealed class KesarPlayer : MonoBehaviour, KesarInteract.ISource
     {
         _paused = on; PlayerMotor.InputEnabled = !on; Time.timeScale = on ? 0f : 1f; _motor.AutoForward = false;
         _motor.SetCursorLocked(!on); if (_menu) _menu.gameObject.SetActive(on); if (_ask) _ask.gameObject.SetActive(false); if (on && KesarSave.Instance) KesarSave.Instance.Save();
+        if (!on && KesarAudio.Instance) KesarAudio.Instance.Keep();
         if (!on) try { File.WriteAllText(File_, JsonUtility.ToJson(new Kept { look = _look })); } catch (IOException e) { Debug.LogWarning("[Kesar] look speed not kept: " + e.Message); }
     }
 
@@ -144,14 +148,40 @@ public sealed class KesarPlayer : MonoBehaviour, KesarInteract.ISource
         UIKit.Anchor(_toast.rectTransform, 0.5f, 0.12f, 0.5f, 0.12f); _toast.alignment = TextAlignmentOptions.Center; _toast.rectTransform.sizeDelta = new Vector2(1500, 40);
 
         var m = UIKit.Panel(root, "Pause", UIKit.PanelTone.Panel); _menu = m.rectTransform;
-        UIKit.Anchor(_menu, 0.5f, 0.5f, 0.5f, 0.5f); _menu.sizeDelta = new Vector2(520, KesarSave.Instance ? 500 : 400);
+        UIKit.Anchor(_menu, 0.5f, 0.5f, 0.5f, 0.5f); _menu.sizeDelta = new Vector2(560, (KesarSave.Instance ? 500 : 400) + (KesarAudio.Instance ? 390 : 0) + (KesarClock.Instance ? 110 : 0));
         var col = UIKit.Column(m, 18f, new RectOffset(40, 40, 34, 34)); col.childControlHeight = true; col.childForceExpandHeight = false;
         UIKit.Text(_menu, "Title", "Paused", UIKit.TextRole.Heading);
         UIKit.Button(_menu, "Resume", "Back to Kesar", FlatButton.Variant.Primary).onClick.AddListener(() => Pause(false));
+        var clock = KesarClock.Instance;
+        if (clock)
+        {
+            // the world clock (TIME-001): the time, and the host's day length from the rule's presets
+            _time = UIKit.Text(_menu, "Time", clock.Line, UIKit.TextRole.Caption);
+            if (NetSession.IsAuthority)
+            {
+                var b = UIKit.Button(_menu, "DayLength", "Day length"); var label = b.GetComponentInChildren<TextMeshProUGUI>();
+                void Show() { if (label) label.text = $"Day length: {clock.DayMinutes:0} min"; }
+                Show(); b.onClick.AddListener(() => { var p = KesarClock.Presets; int i = System.Array.FindIndex(p, x => System.Math.Abs(x - clock.DayMinutes) < 0.01); clock.SetDayMinutes(p[(i + 1) % p.Length]); Show(); });
+            }
+        }
         UIKit.Text(_menu, "LookLabel", "Look speed", UIKit.TextRole.Caption);
         var row = UIKit.Rect(_menu, "Look"); UIKit.Size(row, height: 44f);
         var slider = UIKit.Slider(row, "LookSpeed", 0.2f, 4f, out var value); slider.value = _look; value.text = _look.ToString("0.0");
         slider.onValueChanged.AddListener(v => { _look = v; _motor.sensitivity = _baseLook * v; value.text = v.ToString("0.0"); });
+        var au = KesarAudio.Instance;
+        if (au)
+        {
+            // the player's sound levels (M0): kept in the Kesar save folder when the menu closes
+            void Level(string label, System.Func<float> get, System.Action<float> set)
+            {
+                UIKit.Text(_menu, label + "Label", label, UIKit.TextRole.Caption); var r = UIKit.Rect(_menu, label); UIKit.Size(r, height: 36f);
+                var sl = UIKit.Slider(r, label + "Level", 0f, 1f, out var shown); sl.value = get(); shown.text = Mathf.RoundToInt(get() * 100) + "%";
+                sl.onValueChanged.AddListener(v => { set(v); au.Set(au.L); shown.text = Mathf.RoundToInt(v * 100) + "%"; });
+            }
+            Level("Sound", () => au.L.master, v => au.L.master = v); Level("Effects", () => au.L.effects, v => au.L.effects = v);
+            Level("Ambience", () => au.L.ambience, v => au.L.ambience = v); Level("Music", () => au.L.music, v => au.L.music = v);
+            UIKit.Button(_menu, "TestSound", "Test sound").onClick.AddListener(() => au.Cue("pay_coins"));
+        }
         if (KesarSave.Instance) UIKit.Button(_menu, "Home", "Start from home").onClick.AddListener(() => Ask(true));
         UIKit.Button(_menu, "Quit", KesarSave.Instance ? "Save and quit" : "Quit").onClick.AddListener(Quit);
         if (KesarSave.Instance) _saved = UIKit.Text(_menu, "Saved", "", UIKit.TextRole.Caption);

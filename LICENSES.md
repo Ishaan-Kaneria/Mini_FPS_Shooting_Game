@@ -50,3 +50,9 @@ The interior lighting pilot (Part B) compares two old-house rooms and a lit shop
 | shop_03.jpg | Fez, Marruecos - panoramio (42).jpg | Pilar Romero Meza | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) | https://commons.wikimedia.org/wiki/File:Fez,_Marruecos_-_panoramio_(42).jpg |
 | shop_04.jpg | 7anot.jpg | Digoure | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) | https://commons.wikimedia.org/wiki/File:7anot.jpg |
 - DejaVu Sans fonts (system package fonts-dejavu; Bitstream Vera licence, free to use and redistribute in rendered images): lettering drawn into the Crime-Data Station's sign, terminal and listening-wall textures (Tools/blender/crime_station_textures.py). No font file is shipped.
+
+## Kesar demo audio (in the game from M0, 2026-12-23)
+
+- Kesar demo audio, `Docs/demo/audio/` (37 files, copied to `Assets/Resources/KesarAudio/` for the build): Freesound **CC0** sources
+  (IDs and licence check of 2026-12-22 in `Docs/demo/audio/AUDIO.md`) + own processing (`make_demo_audio.py`). No attribution needed,
+  nothing paid. Gunfire and voices from the Audio v2 set are not used.

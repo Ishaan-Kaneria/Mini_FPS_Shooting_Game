@@ -45,7 +45,7 @@ public sealed class KesarSaveStage : MonoBehaviour
         {
             var w = step.Trim().Split(' '); if (w[0] == "") continue; IEnumerator e = w[0] switch
             {
-                "check" => CheckRef(w[1]), "go" => Go(w[1]), "doors" => UseDoors(int.Parse(w[1])), "shift" => Shift(), "far" => Far(), "bad" => Bad(), "stutter" => Stutter(int.Parse(w[1])), "killat" => KillAt(string.Join(" ", w.Skip(1))), "whole" => WholeCheck(), "home" => Home(), "wait" => Wait(float.Parse(w[1], CultureInfo.InvariantCulture)), "pause" => PauseThenDie(), "door-die" => DoorThenDie(), "minute-die" => MinuteThenDie(), "at-home" => AtHome(), "job-at" => JobAt(w[1]), "job-use" => JobUse(), "job-is" => JobIs(w[1] == "-" ? "" : w[1], int.Parse(w[2]), long.Parse(w[3])), "job-not" => JobNot(), "job-wall" => JobWall(), "job-door" => JobDoor(), "job-hammer" => JobHammer(int.Parse(w[1])), "job-pay-again" => JobPayAgain(), "chai-poor" => ChaiPoor(), "job-confirm" => Confirmed(long.Parse(w[1])), "no-confirm" => NoConfirm(), "job-hint" => JobHint(w[1], string.Join(" ", w.Skip(2))), "credits" => Credits(long.Parse(w[1])), "job-end" => Ending(long.Parse(w[1])), "after-end" => AfterEnd(), "fp15-save" => Fp15Save(), "job-fresh" => Fresh(), "job-ready" => Ready(), "pay-kill" => PayKill(string.Join(" ", w.Skip(1))), "money" => Money(), "once" => Once(), _ => null
+                "check" => CheckRef(w[1]), "go" => Go(w[1]), "doors" => UseDoors(int.Parse(w[1])), "shift" => Shift(), "far" => Far(), "bad" => Bad(), "stutter" => Stutter(int.Parse(w[1])), "killat" => KillAt(string.Join(" ", w.Skip(1))), "whole" => WholeCheck(), "home" => Home(), "wait" => Wait(float.Parse(w[1], CultureInfo.InvariantCulture)), "pause" => PauseThenDie(), "door-die" => DoorThenDie(), "minute-die" => MinuteThenDie(), "at-home" => AtHome(), "job-at" => JobAt(w[1]), "job-use" => JobUse(), "job-is" => JobIs(w[1] == "-" ? "" : w[1], int.Parse(w[2]), long.Parse(w[3])), "job-not" => JobNot(), "job-wall" => JobWall(), "job-door" => JobDoor(), "job-hammer" => JobHammer(int.Parse(w[1])), "job-pay-again" => JobPayAgain(), "chai-poor" => ChaiPoor(), "job-confirm" => Confirmed(long.Parse(w[1])), "no-confirm" => NoConfirm(), "job-hint" => JobHint(w[1], string.Join(" ", w.Skip(2))), "credits" => Credits(long.Parse(w[1])), "job-end" => Ending(long.Parse(w[1])), "after-end" => AfterEnd(), "fp15-save" => Fp15Save(), "job-fresh" => Fresh(), "job-ready" => Ready(), "pay-kill" => PayKill(string.Join(" ", w.Skip(1))), "money" => Money(), "once" => Once(), "audio" => AudioAt(w[1], w[2]), "audio-door" => AudioDoor(), "keys" => Keys(), "clock-rate" => ClockRate(float.Parse(w[1], CultureInfo.InvariantCulture)), "clock-keep" => ClockKeep(), "clock-resumed" => ClockResumed(), "clock-is" => ClockIs(w[1]), _ => null
             };
             if (w[0] == "mark") Mark(string.Join(" ", w.Skip(1))); else if (w[0] == "found") Check("KS-FOUND", step, _s.Found.ToString() == w[1], $"found {_s.Found}; the player is told: \"{_s.Message}\"; {_kb.UsedDoors().Count} doors");
             else if (e != null) while (e.MoveNext()) yield return e.Current; else Check("KS-STEP", "a known step", false, step);
@@ -369,6 +369,81 @@ public sealed class KesarSaveStage : MonoBehaviour
         if (did == null || did.Value.kind != KesarInteract.Kind.Deliver) { Check("KS-PAY-KILL", "the press delivered", false, Cands()); yield break; }
         SaveV2.BeforeStep = l => { if (hit || !(l == label || label.EndsWith("*") && l.StartsWith(label.TrimEnd('*')))) return; hit = true; Die(); };
         _s.Save(); yield return Wait(20f); SaveV2.BeforeStep = null; Check("KS-KILL", "the process was killed at " + label, false, "it lived: that step never came");
+    }
+
+    // ---------------------------------------------------------------- sound (M0). The Studio has no sound card: these prove the clips are in the
+    // build and follow the player; only his listening check proves they reach a speaker.
+
+    /// <summary>At a spot ("here" = where the player is), after the beds settle: every clip loaded, the named bed leads, the footsteps are that surface.</summary>
+    IEnumerator AudioAt(string spot, string want)
+    {
+        if (spot != "here") { var g = Go(spot); while (g.MoveNext()) yield return g.Current; }
+        yield return Wait(4f); var a = KesarAudio.Instance;
+        if (!a) { Check("KS-AUDIO", $"sound at {spot}", false, "no KesarAudio"); yield break; }
+        Check("KS-AUDIO-CLIPS", "every demo sound is in the build", a.Missing.Count == 0, $"{KesarAudio.Required.Length - a.Missing.Count}/{KesarAudio.Required.Length}{(a.Missing.Count > 0 ? " missing " + string.Join(",", a.Missing) : "")}");
+        var parts = want.Split('/'); int lead = 0; for (int i = 1; i < 4; i++) if (a.Weight[i] > a.Weight[lead]) lead = i;
+        string beds = string.Join(" ", KesarAudio.Beds.Select((n, i) => $"{n} {a.Weight[i]:0.00}"));
+        Check("KS-AUDIO-BED", $"at {spot} the {parts[0].Replace("|", " or ")} bed leads", parts[0].Split('|').Any(x => KesarAudio.Beds[lead] == "amb_" + x), beds);
+        if (parts.Length > 1) Check("KS-AUDIO-STEP", $"at {spot} footsteps are {parts[1]}", a.Surface == parts[1], $"surface {a.Surface}, {_m.footstepClips?.Length ?? 0} clips, first {(_m.footstepClips?.Length > 0 ? _m.footstepClips[0].name : "-")}");
+        var src = a.GetComponentsInChildren<AudioSource>(); int looping = src.Count(x => x.loop && x.clip), playing = src.Count(x => x.loop && x.isPlaying);
+        Say($"INFO KS-AUDIO-OUT {AudioSettings.driverCapabilities}, {AudioSettings.outputSampleRate} Hz; loops with a clip {looping}, playing {playing}; listener volume {AudioListener.volume:0.00}");
+    }
+
+    // ---------------------------------------------------------------- the world clock (M0: TIME-001, TIME-003, TIME-004)
+
+    /// <summary>Over some real seconds, with the game paused half the time: the clock moves by exactly real time / day length, and never stops.</summary>
+    IEnumerator ClockRate(float seconds)
+    {
+        var c = KesarClock.Instance; if (!c) { Check("KS-CLOCK-RATE", "a clock", false, "no KesarClock"); yield break; }
+        double d0 = c.GameDay, r0 = c.RanSeconds; float t0 = Time.realtimeSinceStartup; var p = _m.GetComponent<KesarPlayer>();
+        yield return Wait(seconds / 2f); p.Pause(true); double paused0 = c.GameDay; yield return Wait(seconds / 2f); double paused1 = c.GameDay; p.Pause(false);
+        double real = Time.realtimeSinceStartup - t0, ran = c.RanSeconds - r0, want = real / 60.0 / c.DayMinutes, got = c.GameDay - d0;
+        Check("KS-CLOCK-RATE", $"a day of {c.DayMinutes:0} real minutes: {real:0.0} s moves the clock {want * 1440:0.00} game minutes", Math.Abs(got - want) <= 0.05 * want + 1e-6 && Math.Abs(ran - real) < 0.3, $"moved {got * 1440:0.000} game minutes in {real:0.00} s real ({ran:0.00} s run); {c.Line}");
+        Check("KS-CLOCK-PAUSE", "the pause menu does not stop the clock (TIME-003)", paused1 > paused0, $"{(paused1 - paused0) * 86400:0.0} game seconds while paused");
+        bool rule = Math.Abs(KesarClock.DefaultMinutes - RuleParams.Number("TIME-001", "real_minutes_per_game_day")) < 1e-9 && KesarClock.Presets.Length >= 1;
+        Check("KS-CLOCK-RULE", "the day length and presets come from TIME-001's parameters", rule, $"default {KesarClock.DefaultMinutes}, presets {string.Join("/", KesarClock.Presets)}");
+    }
+
+    /// <summary>Saved now, the value kept, and the clock held so the quit's own save writes the same moment.</summary>
+    IEnumerator ClockKeep()
+    {
+        var c = KesarClock.Instance; c.Running = false; yield return null; _s.SaveNow();
+        File.WriteAllText(Path.Combine(_dir, "clock.txt"), c.GameDay.ToString("R", CultureInfo.InvariantCulture) + " " + DateTime.UtcNow.ToString("o"));
+        Say($"INFO KS-CLOCK kept {c.Line} (day {c.GameDay:0.000000})");
+    }
+
+    /// <summary>The next start: the same date and time exactly, however long the game was closed (TIME-004).</summary>
+    IEnumerator ClockResumed()
+    {
+        yield return null; var c = KesarClock.Instance; var f = Path.Combine(_dir, "clock.txt");
+        if (!File.Exists(f)) { Check("KS-CLOCK-RESUME", "a kept clock", false, "no clock.txt"); yield break; }
+        var parts = File.ReadAllText(f).Split(' '); double kept = double.Parse(parts[0], CultureInfo.InvariantCulture); var closed = DateTime.UtcNow - DateTime.Parse(parts[1], null, DateTimeStyles.RoundtripKind);
+        Check("KS-CLOCK-RESUME", $"closed {closed.TotalSeconds:0} s: resumes at the saved time exactly, no time passed while closed", c.Start == "resumed" && Math.Abs(c.ResumedAt - kept) < 1e-9, $"{c.Start} at day {c.ResumedAt:0.000000}, kept {kept:0.000000}");
+    }
+
+    /// <summary>How the clock started: new, resumed or old save (an old save starts at the first morning, never at midnight).</summary>
+    IEnumerator ClockIs(string start)
+    {
+        yield return null; var c = KesarClock.Instance; start = start.Replace('-', ' ');
+        Check("KS-CLOCK-START", $"the clock starts as {start}", c && c.Start == start && (start == "resumed" || Math.Abs(c.ResumedAt < 0 ? c.HourOfDay - c.startHour : c.ResumedAt * 24 % 24 - c.startHour) < 0.1), c ? $"{c.Start}, {c.Line}" : "no clock");
+    }
+
+    /// <summary>Kesar's action profile (M0): G grab, F throw, R put back here; bomb, item and reload unbound; the main game's keys untouched.</summary>
+    IEnumerator Keys()
+    {
+        yield return null; var c = _m.controls; var main = Resources.FindObjectsOfTypeAll<ControlSettings>().FirstOrDefault(x => x != c && x.name == "Controls");
+        Check("KS-KEYS", "Kesar binds G grab, F throw, R put back, and not the bomb, item or reload", c.grab == KeyCode.G && c.throwKey == KeyCode.F && c.putBack == KeyCode.R && c.bomb == KeyCode.None && c.useItem == KeyCode.None && c.reload == KeyCode.None,
+            $"grab {c.grab}, throw {c.throwKey}, put back {c.putBack}, bomb {c.bomb}, item {c.useItem}, reload {c.reload}");
+        if (main) Check("KS-KEYS-MAIN", "the main game's controls keep G bomb, F item, no Kesar keys", main.bomb == KeyCode.G && main.useItem == KeyCode.F && main.grab == KeyCode.None && main.throwKey == KeyCode.None && main.putBack == KeyCode.None, $"bomb {main.bomb}, item {main.useItem}, grab {main.grab}");
+        else Say("INFO KS-KEYS-MAIN the main game's Controls asset is not loaded in Kesar (checked by VerifyControls)");
+    }
+
+    /// <summary>A door used through the player's resolver plays a door sound at that door.</summary>
+    IEnumerator AudioDoor()
+    {
+        var a = KesarAudio.Instance; int before = a ? a.Played : 0;
+        var e = UseDoors(1); while (e.MoveNext()) yield return e.Current;
+        Check("KS-AUDIO-DOOR", "a door used sounds", a && a.Played > before && a.LastCue.StartsWith("door_"), a ? $"cues {before} -> {a.Played}, last {a.LastCue}" : "no KesarAudio");
     }
 
     IEnumerator AtHome() { yield return Wait(0.5f); var h = _s.GetComponent<KesarWorld>().places[0].at; float d = Vector3.Distance(WorldStreamer.ToTrue(_m.transform.position), h); Check("KS-START", "starts at home", d < 0.3f, $"{d * 100:0} cm from the home's start"); }

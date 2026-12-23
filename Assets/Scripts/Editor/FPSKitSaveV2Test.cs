@@ -46,7 +46,7 @@ namespace FPSKit.EditorTools
             try
             {
                 RoundTrip(); Incremental(); Interrupted(); Corrupt(); Newer(); Authority(); Migration(); LiveSafePoint(); Rollback();
-                Occupied(); Npc006(); Item004(); Identity004(); LedgerReplay(); LiveNumbers();
+                Occupied(); Npc006(); Item004(); Identity004(); LedgerReplay(); LiveNumbers(); Readers(); ClockFields();
             }
             catch (Exception e) { Check("SV2-CRASH", "the checks ran to the end", false, e.ToString()); }
             finally { SaveV2.RootOverride = null; SaveV2.BeforeStep = null; RuleParams.Use((string)null); }
@@ -316,6 +316,28 @@ namespace FPSKit.EditorTools
             Check("SV2-NPC-006", "NPC-006: persistent for property, job, mission or a meaningful interaction (crime, injury, relationship); trade is not; never ambient again",
                   cases && meaningful && !shopper.persistent && victim.persistent && back.persistent && back.reasons.SequenceEqual(new[] { "crime" }) && !NpcPersistence.Saved(shopper),
                   $"trade -> persistent {shopper.persistent}; crime -> {victim.persistent}, after reload {back.persistent} ({string.Join(",", back.reasons)})");
+        }
+
+        /// <summary>M0 save guard: every section a full world writes has a reader (else it is dropped on load), and a name with none is refused.</summary>
+        static void Readers()
+        {
+            // regions and NPC regions are written only when they hold something, so each gets one thing
+            var w = new SaveV2.World { worldId = "W-readers" }; w.RegionFor("R_07_13").doors.Add(new SaveV2.Door { slot = "SLT-000001", part = "door.1", open = true });
+            w.characters["C-x"] = new SaveV2.Character { id = "C-x" }; w.jobs.current = "job.x";
+            w.NpcsFor("R_07_13").npcs.Add(new SaveV2.Npc());
+            var names = SaveV2.Sections(w).Select(x => x.name).ToList();
+            var none = names.Where(n => !SaveV2.Reads(n)).ToList();
+            Check("SV2-READERS", "every section written has a reader; an unknown name has none", names.Count >= 8 && names.Any(n => n.StartsWith("buildings/")) && names.Any(n => n.StartsWith("npcs/")) && none.Count == 0 && !SaveV2.Reads("weather") && !SaveV2.Reads(""), $"{names.Count} sections ({string.Join(" ", names)}); without a reader: {string.Join(" ", none)}");
+        }
+
+        /// <summary>M0 clock fields in meta (TIME-001, TIME-004): round trip, and a save without them (older builds) reads as "clock never set".</summary>
+        static void ClockFields()
+        {
+            var m = new SaveV2.Meta { gameDay = 3.3375, clockSet = true, dayMinutes = 45, lastSeenUtc = "2026-12-23T10:00:00.0000000Z" };
+            var back = JsonUtility.FromJson<SaveV2.Meta>(JsonUtility.ToJson(m));
+            var old = JsonUtility.FromJson<SaveV2.Meta>("{\"worldId\":\"W-kesar\",\"gameDay\":0.0,\"saves\":12}");
+            Check("SV2-CLOCK", "the clock's meta fields round-trip, and an older save reads as never set (no version raised)", back.gameDay == m.gameDay && back.clockSet && back.dayMinutes == 45 && back.lastSeenUtc == m.lastSeenUtc && !old.clockSet && old.dayMinutes == 0 && old.saves == 12 && SaveV2.SectionVersion == 1,
+                $"back {back.gameDay}/{back.clockSet}/{back.dayMinutes}; old {old.clockSet}/{old.dayMinutes}; section version {SaveV2.SectionVersion}");
         }
 
         static void Item004()

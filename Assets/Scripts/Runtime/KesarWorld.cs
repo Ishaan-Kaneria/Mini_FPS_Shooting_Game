@@ -58,6 +58,8 @@ public sealed class KesarWorld : MonoBehaviour
     void Start()
     {
         _player = FindAnyObjectByType<PlayerMotor>(); if (_player) _cc = _player.GetComponent<CharacterController>();
+        if (_player) gameObject.AddComponent<KesarClock>();   // the world clock (M0; TIME-001, TIME-004): before the save, which resumes it
+        if (_player) gameObject.AddComponent<KesarAudio>();   // the sound (M0): beds, footsteps, doors, cues; clips from Resources/KesarAudio
         if (_player && KesarSave.Wanted) gameObject.AddComponent<KesarSave>();   // continues where the player left off (FP1.5)
         if (_player && KesarJobs.Load(out _) != null) _player.gameObject.AddComponent<KesarJobs>();   // the delivery jobs, only when a design is shipped (LIFE-008)
         if (Application.isEditor || Application.isMobilePlatform) return;

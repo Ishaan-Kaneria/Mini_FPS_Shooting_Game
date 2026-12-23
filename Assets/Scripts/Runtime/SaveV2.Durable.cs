@@ -159,9 +159,12 @@ public static partial class SaveV2
         var man = new SafeManifest { worldId = w.worldId, seq = seq, writtenUtc = DateTime.UtcNow.ToString("o") }; var dirs = new HashSet<string>(StringComparer.Ordinal) { dir };
         foreach (var (name, json) in Canonical(w))
         {
+            // Every section is written again on purpose (M0 review, 2026-12-23): reusing an unchanged file would leave the save and the save before
+            // sharing ONE copy, so damage to it would lose the section with nothing to repair it from (K-03). Measured cost: 0.378 ms main thread.
+            string sha = Sha(json);
             string file = $"{name}.{seq:D6}.json", full = Path.Combine(dir, file); Directory.CreateDirectory(Path.GetDirectoryName(full)); dirs.Add(Path.GetDirectoryName(full));
             Step("section:" + name); ToDisk(full, json, "half:" + name);
-            man.sections.Add(new Entry { section = name, file = file, sha256 = Sha(json), version = SectionVersion, bytes = Encoding.UTF8.GetByteCount(json) });
+            man.sections.Add(new Entry { section = name, file = file, sha256 = sha, version = SectionVersion, bytes = Encoding.UTF8.GetByteCount(json) });
         }
         Step("folders"); foreach (var d in dirs) FolderToDisk(d); FolderToDisk(root);
         man.self = Sha(JsonUtility.ToJson(man)); string text = JsonUtility.ToJson(man, true), mp = Path.Combine(dir, ManifestFile), pp = Path.Combine(dir, PreviousFile);

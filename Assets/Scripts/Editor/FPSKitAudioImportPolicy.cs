@@ -138,7 +138,7 @@ namespace FPSKit.EditorTools
             // instead of silently defaulting.
             string name = Path.GetFileNameWithoutExtension(lower);
             if (name.Contains("music") || name.Contains("theme") || name.Contains("track")) return Category.Music;
-            if (name.Contains("ambien") || name.Contains("wind") || name.Contains("room")) return Category.Ambience;
+            if (name.Contains("ambien") || name.StartsWith("amb_") || name.Contains("wind") || name.Contains("room")) return Category.Ambience;   // amb_: the Kesar demo beds
             if (name.Contains("voice") || name.Contains("bark") || name.Contains("dialog")) return Category.Voice;
             if (name.Contains("ui_") || name.Contains("click") || name.Contains("hover") || name.Contains("menu")) return Category.UI;
 

@@ -25,11 +25,16 @@ public static class UISfx
     {
         _source = _pitched = null;
         _nextHover = 0f;
+        Override = null;
     }
+
+    /// <summary>A scene that brings its own interface sounds (Kesar's demo set) answers here first; null or a null clip falls back to the theme.</summary>
+    public static System.Func<Sound, AudioClip> Override;
 
     /// <summary>The clip the theme gives a sound, or null.</summary>
     public static AudioClip ClipFor(Sound s, UITheme t = null)
     {
+        var own = Override?.Invoke(s); if (own != null) return own;
         t = t != null ? t : UITheme.Active;
         if (t == null) return null;
         return s switch

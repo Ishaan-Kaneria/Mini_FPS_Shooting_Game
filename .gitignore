@@ -281,3 +281,8 @@ Tools/Cloud/sync-protection.off
 # Its trial copy with the 22 finished buildings (FPSKitBatch.RebuildKesarTrial)
 /Assets/FPSKit_Generated/KesarTrial/
 /Assets/FPSKit_Generated/KesarTrial.meta
+
+# Kesar's demo sounds (M0, 2026-12-23): copied from Docs/demo/audio, local only because the LFS budget is full. Backed up by
+# Tools/backup-untracked.sh and copied to the Studio by the sync; VerifyKesarAudio refuses a build without all 37.
+/Assets/Resources/KesarAudio/*.wav
+/Assets/Resources/KesarAudio/*.wav.meta

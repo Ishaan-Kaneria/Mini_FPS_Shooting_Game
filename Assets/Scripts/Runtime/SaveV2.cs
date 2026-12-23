@@ -42,6 +42,12 @@ public static partial class SaveV2
         public int seed = 230012;
         /// <summary>The world clock in game days (TIME-001 gives the length of one).</summary>
         public double gameDay;
+        /// <summary>gameDay has been written by a clock (older saves have 0 there, which is not midnight of day 1 but "never set").</summary>
+        public bool clockSet;
+        /// <summary>The host's day length in real minutes (TIME-001); 0 = the rule's default.</summary>
+        public double dayMinutes;
+        /// <summary>The real time of the save (TIME-004 keeps it for TIME-002's later catch-up; nothing reads it for time yet).</summary>
+        public string lastSeenUtc = "";
         public long saves;
         public List<KV> generatorVersions = new List<KV>();
     }
@@ -316,6 +322,10 @@ public static partial class SaveV2
         return w;
     }
 
+    /// <summary>Whether a section name has a reader (M0 save guard): a section written with no reader would be dropped on the next load.</summary>
+    public static bool Reads(string section) => section is "meta" or "roster" or "ledger" or "story" or "jobs"
+        || section.StartsWith("characters/", StringComparison.Ordinal) || section.StartsWith("buildings/", StringComparison.Ordinal) || section.StartsWith("npcs/", StringComparison.Ordinal);
+
     static void Apply(World w, string section, string json)
     {
         if (section == "meta") w.meta = Parse<Meta>(json);
@@ -335,6 +345,7 @@ public static partial class SaveV2
     static List<(string name, string json)> Canonical(World w)
     {
         var s = Sections(w);
+        foreach (var (name, _) in s) if (!Reads(name)) throw new InvalidDataException($"SaveV2: section '{name}' has no reader; nothing written");
         for (int pass = 0; pass < 4; pass++)
         {
             foreach (var (name, json) in s) Apply(w, name, json);

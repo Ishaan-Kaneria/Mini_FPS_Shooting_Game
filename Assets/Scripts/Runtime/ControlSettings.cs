@@ -55,6 +55,12 @@ public class ControlSettings : ScriptableObject
     [Tooltip("Picks up the gun on the ground in front of you (out of ammo, the gun is dropped and the fists come up). " +
              "E, beside the movement keys, where shooters put it.")]
     public KeyCode interact = KeyCode.E;
+    [Tooltip("Kesar only: grab, carry and place a thing. None in the main game (G is the bomb there); Kesar's own copy sets G.")]
+    public KeyCode grab = KeyCode.None;
+    [Tooltip("Kesar only: throw what is carried. None in the main game (F is the item there); Kesar's own copy sets F.")]
+    public KeyCode throwKey = KeyCode.None;
+    [Tooltip("Kesar only: put a thing back where it came from (a shop shelf). None in the main game; Kesar's own copy sets R.")]
+    public KeyCode putBack = KeyCode.None;
     [Tooltip("In a car: brings the gun up (the car holds its speed by itself) and puts it down again. Firing brings it up as well.")]
     public KeyCode carGun = KeyCode.Q;
     [Tooltip("In a car: the seat or the view from behind.")]

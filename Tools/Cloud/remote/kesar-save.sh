@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # FP1.5: saving in the BUILT Kesar, on the Studio, without a screen. Every start is a process of its own: a quit is a real quit, a kill is SIGKILL.
-#   kesar-save.sh all|after-rebuild|"<parts>" [player folder]     parts: places doors auto kills row damage safe home stutter rebuild-before jobs jobs-fp15 jobs-kills
+#   kesar-save.sh all|after-rebuild|"<parts>" [player folder]     parts: places doors auto kills row damage safe home stutter rebuild-before jobs jobs-fp15 jobs-kills audio clock
 # "after-rebuild" continues the save the last run left, with a Kesar that has been rebuilt since. Works only inside Build/Kesar/save-test of
 # the project it lies in. Results: Build/Kesar/save-test/out/results.txt, copied to Build/Kesar/kesar-save-game.txt
 set -uo pipefail
@@ -51,9 +51,19 @@ if has jobs-more; then fresh
   f="$(jcur)"; if [ -n "$f" ]; then : > "$f"; play "found Repaired;job-is carrying 0 0"; else note "FAIL KS-JOB-DAMAGE no jobs section in the save"; fi
   nosave; cp -r "$W/jobs-good" "$KG/save"; play "found Whole;credits 9;chai-poor"
 fi
+# Sound (M0): every demo clip in the build, the beds follow the player (street or bazaar outside, indoor upstairs), footsteps by surface, a door
+# sounds. The Studio has no sound card, so this cannot prove a speaker hears it: that is his listening check (Docs/direction/m0/AUDIO.md).
+if has audio; then fresh
+  play "found None;wait 2;keys;audio here street|bazaar|indoor;audio street street|bazaar/stone;audio-door;audio upstairs indoor/wood;audio street street|bazaar/stone"
+fi
+# The world clock (TIME-001 rate from the rule, TIME-003 runs through the pause, TIME-004 stands still while closed and resumes exactly).
+if has clock; then fresh
+  play "found None;wait 1;clock-is new;clock-rate 8;clock-keep"
+  sleep 8; play "found Whole;clock-resumed;clock-rate 4"
+fi
 # An FP1.5 save (made by the FP1.5 build itself, which has no jobs), continued by this one: a fresh first day at the same place.
 if has jobs-fp15; then fresh; F15="${FP15_BUILD:-Build/Kesar/Linux-fp15}"
-  if [ -x "$F15/Kesar.x86_64" ]; then B0="$B"; B="$F15"; play "found None;go street;doors 4;wait 2"; B="$B0"; play "found Whole;job-fresh"; else note "FAIL KS-FP15-JOURNEY no FP1.5 build at $F15"; fi
+  if [ -x "$F15/Kesar.x86_64" ]; then B0="$B"; B="$F15"; play "found None;go street;doors 4;wait 2"; B="$B0"; play "found Whole;job-fresh;clock-is old-save"; else note "FAIL KS-FP15-JOURNEY no FP1.5 build at $F15"; fi
 fi
 # A payment killed at every step of its save: the next start finds it either not paid and still carrying, or paid, delivered and the next stage.
 if has jobs-kills; then fresh

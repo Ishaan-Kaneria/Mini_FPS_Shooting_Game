@@ -53,6 +53,17 @@ public static class RuleParams
 
     public static bool Flag(string ruleId, string name) => Get(ruleId, name, "bool").value == "true";
 
+    /// <summary>A list of numbers (a json parameter such as "[30, 45, 60, 120]").</summary>
+    public static double[] Numbers(string ruleId, string name)
+    {
+        var v = Get(ruleId, name, "json").value.Trim();
+        if (!v.StartsWith("[") || !v.EndsWith("]")) throw new InvalidOperationException($"RuleParams: {ruleId}.{name} is not a list of numbers");
+        var parts = v.Substring(1, v.Length - 2).Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
+        var r = new double[parts.Length];
+        for (int i = 0; i < parts.Length; i++) r[i] = double.Parse(parts[i].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture);
+        return r;
+    }
+
     static Param Get(string ruleId, string name, string kind)
     {
         Ensure();

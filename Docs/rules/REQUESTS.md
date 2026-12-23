@@ -15,6 +15,14 @@ The keeper moves handled entries to the bottom with the outcome.
   4. **new**: what happens to stored items when their container is broken (PhysicsProp spills exist; what survives
      is not ruled).
   5. **new**: capacity: how much a storage part holds, and what the hand and the inventory carry (count, size or mass).
+- 2026-12-23, roadmap v2 session (`Docs/direction/ROADMAP_V2.md` sections 11 and 19), in addition to
+  `Docs/direction/RULE_CONFLICTS.md`. Nothing is built on them; each waits for Ishaan.
+  1. **NPC-006**: combat will make many NPCs persistent (hurt, robbed). Is there a cap per region, and who is let go first
+     (proposed: the oldest with no property, job, mission or relationship)? It bounds the save size.
+  2. **new, with the arcade stars**: are wanted stars kept across a quit, or cleared (proposed: cleared on quitting; a
+     record, when the LAW rules come, is kept)?
+  3. **TIME-001 / TIME-002 with the world clock**: the save will hold the game day, the real time of the save and the
+     world's day length. Does the demo catch up the time it was closed (TIME-002), or is it a recorded exception?
 
 ## Handled
 

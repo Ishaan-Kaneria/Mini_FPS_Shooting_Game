@@ -59,7 +59,7 @@ namespace FPSKit.EditorTools
         }
 
         /// <summary>What one scene saw of one walker, frame by frame.</summary>
-        sealed class Seen { public float minGap = 99f, maxStep, firstMove = -1f, maxLat, maxProgress; public int inside, frames; public readonly HashSet<KesarPeople.CarMove> moves = new HashSet<KesarPeople.CarMove>(); public bool atEdge; }
+        sealed class Seen { public float minGap = 99f, maxStep, firstMove = -1f, firstMode = -1f, maxLat, maxProgress, stillInside; public int inside, frames; public readonly HashSet<KesarPeople.CarMove> moves = new HashSet<KesarPeople.CarMove>(); public bool atEdge; }
 
         static KesarVehicles.Vehicle Car(Vector3 local, Vector3 forward, float speed) => new KesarVehicles.Vehicle { position = local, forward = forward.normalized, velocity = forward.normalized * speed, speed = speed, halfLength = 2.3f, halfWidth = 0.9f, driver = KesarVehicles.Driver.World };
 
@@ -98,12 +98,13 @@ namespace FPSKit.EditorTools
             }
 
             // one scene: the walker and the car each frame until the car is 12 m past (or the limit); the test car moves itself
-            IEnumerator Watch(KesarPeople.Walker w, float limit, Seen seen, Func<float> progress = null)
+            IEnumerator Watch(KesarPeople.Walker w, float limit, Seen seen, Func<float> progress = null, Action<float> each = null)
             {
-                float t0 = Time.time; var was = w.local; float side0 = w.side;
+                float t0 = Time.time; var was = w.local; float side0 = w.side; float stillFor = 0f;
                 while (Time.time - t0 < limit && w.body)
                 {
-                    yield return null; float dt = Time.deltaTime;
+                    yield return null; float dt = Time.deltaTime; each?.Invoke(Time.time - t0);
+                    if (seen.firstMode < 0f && w.carMove != KesarPeople.CarMove.None) seen.firstMode = Time.time - t0;
                     for (int i = 0; i < _cars.Count; i++) { var c = _cars[i]; c.position += c.velocity * dt; _cars[i] = c; }
                     seen.frames++; var step = w.local - was; step.y = 0f; seen.maxStep = Mathf.Max(seen.maxStep, step.magnitude); was = w.local; seen.moves.Add(w.carMove);
                     if (seen.firstMove < 0f && Mathf.Abs(w.side - side0) > 0.05f) seen.firstMove = Time.time - t0;
@@ -111,6 +112,10 @@ namespace FPSKit.EditorTools
                     g.Band(w.link, w.t, out float lo, out float hi); if (w.side <= lo + 0.15f || w.side >= hi - 0.15f) seen.atEdge = true;
                     if (_cars.Count == 0) continue; var v = _cars[0]; KesarVehicles.TimeToReach(v, w.local, out float lat); seen.maxLat = Mathf.Max(seen.maxLat, Mathf.Abs(lat));
                     var off = w.local - v.position; off.y = 0f; float along = Vector3.Dot(off, v.forward);
+                    {   // standing still inside the car's path (its line within its half width plus the body) while it comes within 3 m
+                        float ahead = along - v.halfLength; bool inPath = Mathf.Abs(lat) < v.halfWidth + body && ahead > 0f && ahead < 3f && Mathf.Abs(v.speed) > 0.2f;
+                        stillFor = inPath && step.magnitude < 0.01f ? stillFor + dt : 0f; seen.stillInside = Mathf.Max(seen.stillInside, stillFor);
+                    }
                     if (Mathf.Abs(along) <= v.halfLength + body) { seen.minGap = Mathf.Min(seen.minGap, Mathf.Abs(lat) - v.halfWidth - body); if (Mathf.Abs(lat) < v.halfWidth + body) seen.inside++; }   // beside the car's body: the gap to its side
                     if (along < -v.halfLength - 12f) break;
                 }
@@ -125,15 +130,16 @@ namespace FPSKit.EditorTools
                     string id = behind ? $"KV-0{2 + round}" : "KV-05";
                     float t0 = laneL.length * 0.6f; var at = g.Point(lane, t0, 0f); yield return Away(at); kp.Clear(); _cars.Clear(); kp.Reseed(4100u + (uint)round * 17u + (behind ? 0u : 999u));
                     var w = kp.PlaceAt(at, Quaternion.LookRotation(ld).eulerAngles.y, KesarPeople.PlaceMode.WalkingAlong); if (w == null) { Check(id, "a walker placed in the lane", false, "PlaceAt gave null"); continue; }
-                    for (int i = 0; i < 10; i++) yield return null;
+                    w.line = w.side * w.dir; for (int i = 0; i < 10; i++) yield return null;   // held on its line: the side moves only for the car (KV-06 read the drift to its own line, 0.17 s every time)
                     var line = WorldStreamer.ToLocal(g.Point(lane, w.t, w.side)); var f = behind ? ld : -ld; _cars.Add(Car(line - f * 26f, f, 6f));
-                    int room0 = kp.CarNoRoom; var seen = new Seen(); yield return Watch(w, 12f, seen); reactions.Add(seen.firstMove);
+                    int room0 = kp.CarNoRoom; var seen = new Seen(); yield return Watch(w, 12f, seen); reactions.Add(w.carNoticedAt >= 0f ? w.carDelay : -1f);
+                    Note($"{id}: noticed, own delay {w.carDelay:0.00} s, moving for the car after {seen.firstMode:0.00} s, side step after {seen.firstMove:0.00} s");
                     Check(id, $"A car {(behind ? "from behind (heard)" : "from ahead (seen)")} in a shared lane at 6 m/s: the walker steps clear of its body (NPC-011), by walking",
                           seen.moves.Contains(KesarPeople.CarMove.Aside) && seen.inside == 0 && seen.maxStep < 0.3f && (seen.minGap >= 0f || seen.atEdge && kp.CarNoRoom > room0),
                           $"moves {Moves(seen)}, first side step after {seen.firstMove:0.00} s, gap to the car's side while beside it {seen.minGap:0.00} m, frames inside its body {seen.inside}, at the band's edge {seen.atEdge}, no room {kp.CarNoRoom - room0}, biggest step {seen.maxStep:0.000} m, {seen.frames} frames");
                 }
             var rs = reactions.Where(x => x >= 0f).ToList();
-            Check("KV-06", "Reaction times are a person's, and not all the same (each walker its own, from its seed)", rs.Count >= 3 && rs.All(x => x >= r.react_s[0] * 0.5f) && rs.Max() - rs.Min() >= 0.05f, $"first side step after {string.Join(", ", rs.Select(x => x.ToString("0.00")))} s");
+            Check("KV-06", "Reaction times are a person's, and not all the same (each walker its own delay from its seed, within react_s or react_heard_s; 0 only when startled by a car within close_m or guard_s)", rs.Count >= 3 && rs.All(x => x == 0f || x >= r.react_s[0] && x <= r.react_heard_s[1]) && rs.Max() - rs.Min() >= 0.05f, $"own delays {string.Join(", ", rs.Select(x => x.ToString("0.00")))} s");
 
             // ---- a zebra crossing: a car coming over it, the walker just off the kerb
             {
@@ -152,6 +158,7 @@ namespace FPSKit.EditorTools
             }
 
             // ---- a horn behind someone standing with their back to it (first the same car silent: nothing happens)
+            // (the car stands 6 m behind; at a standstill an engine is no danger, so even a hearing person waits for the horn)
             foreach (bool honk in new[] { false, true })
             {
                 float t0 = laneL.length * 0.5f; var at = g.Point(lane, t0, 0f); yield return Away(at); kp.Clear(); _cars.Clear(); kp.Reseed(6200u);
@@ -166,6 +173,58 @@ namespace FPSKit.EditorTools
                 else Check(id, "The same car honks: they react after a moment (react_horn_s) and step clear of its line, by walking (NPC-011)",
                            kp.CarHorns > horns0 && seen.firstMove >= r.react_horn_s[0] * 0.5f && seen.firstMove <= r.react_horn_s[1] + 1f && (seen.maxLat >= inBody || seen.atEdge) && seen.maxStep < 0.3f,
                            $"meant for them {kp.CarHorns - horns0}, first side step after {seen.firstMove:0.00} s, furthest from its line {seen.maxLat:0.00} m (its body's side {inBody:0.00} m), at the band's edge {seen.atEdge}, biggest step {seen.maxStep:0.000} m");
+            }
+
+            // ---- the close-contact patterns from job 20261223-155326 (lane A's drives): nobody stands, slows or walks into a close car's path
+            IEnumerator Close(string id, string what, KesarPeople.PlaceMode mode, float headingSign, Func<KesarPeople.Walker, KesarVehicles.Vehicle> car, bool wantStill, Action<float> each = null, bool deafCheck = false)
+            {
+                float t0 = laneL.length * 0.5f; var at = g.Point(lane, t0, 0f); yield return Away(at); kp.Clear(); _cars.Clear(); kp.Reseed(7300u + (uint)id.GetHashCode());
+                var w = kp.PlaceAt(at, Quaternion.LookRotation(ld * headingSign).eulerAngles.y, mode); if (w == null) { Check(id, what, false, "PlaceAt gave null"); yield break; }
+                w.line = w.side * w.dir; for (int i = 0; i < 10; i++) yield return null;
+                _cars.Add(car(w)); var seen = new Seen(); yield return Watch(w, 10f, seen, null, each);
+                Check(id, what, seen.inside == 0 && seen.stillInside < 0.25f && seen.maxStep < 0.3f && (seen.maxLat >= inBody || seen.atEdge),
+                      $"moves {Moves(seen)}, moving for the car after {seen.firstMode:0.00} s, frames inside its body {seen.inside}, longest still in its path within 3 m {seen.stillInside:0.00} s, gap beside it {seen.minGap:0.00} m, furthest from its line {seen.maxLat:0.00} m, at the edge {seen.atEdge}, biggest step {seen.maxStep:0.000} m");
+            }
+            Vector3 OnLine(KesarPeople.Walker w) => WorldStreamer.ToLocal(g.Point(lane, w.t, w.side));
+            yield return Close("KV-13", "Standing in a shared lane, a car already 4 m off at 2.4 m/s on its line: they move out at once and never stand in its path", KesarPeople.PlaceMode.Standing, 1f, w => Car(OnLine(w) - ld * (4f + 2.3f), ld, 2.4f), true);
+            yield return Close("KV-14", "Walking towards a slow car (0.6 m/s) 0.6 m off its line, head on: they step out, never beside its body inside it", KesarPeople.PlaceMode.WalkingAlong, 1f, w => Car(OnLine(w) + ld * 9f + Vector3.Cross(Vector3.up, -ld) * 0.6f, -ld, 0.6f), false);
+            yield return Close("KV-15", "A car coming on a slant (30 degrees) at 3 m/s, aimed at someone standing: they go to the side away from where it will pass, never into it", KesarPeople.PlaceMode.Standing, 1f, w => { var dd = Quaternion.Euler(0f, 30f, 0f) * ld; return Car(OnLine(w) - dd * 10f, dd, 3f); }, true);
+            {   // stepping onto a crossing in front of a close car: they wait at the kerb, outside its path
+                var zl = g.links[zebra]; var zd = g.Dir(zebra); var at = g.Point(zebra, 0.4f, 0f); yield return Away(at); kp.Clear(); _cars.Clear(); kp.Reseed(7700u);
+                var w = kp.PlaceAt(at, Quaternion.LookRotation(zd).eulerAngles.y, KesarPeople.PlaceMode.Crossing);
+                if (w == null) Check("KV-16", "a walker placed on the crossing", false, "PlaceAt gave null");
+                else
+                {
+                    int dir0 = w.dir; float start = w.t; Func<float> prog = () => w.dir == dir0 ? Mathf.Abs(w.t - start) : 0f;
+                    var road = new Vector3(-zd.z, 0f, zd.x); var kerbLine = WorldStreamer.ToLocal(g.Point(zebra, Mathf.Min(zl.length / 2f, 2.5f), 0f));   // its line 2 m into the crossing
+                    _cars.Add(Car(kerbLine - road * (6f + 2.3f), road, 2.4f)); var seen = new Seen(); yield return Watch(w, 10f, seen, prog);
+                    Check("KV-16", "Just off the kerb with a car 6 m from the crossing at 2.4 m/s, its line 2 m ahead: they do not step into its path (wait, or go back)",
+                          seen.inside == 0 && seen.stillInside < 0.25f && seen.moves.Any(k => k == KesarPeople.CarMove.Wait || k == KesarPeople.CarMove.Back) && seen.maxStep < 0.3f,
+                          $"moves {Moves(seen)}, furthest onto the crossing {seen.maxProgress:0.00} m, frames inside its body {seen.inside}, still in its path {seen.stillInside:0.00} s, biggest step {seen.maxStep:0.000} m");
+                }
+            }
+            {   // facing away: a slow engine is heard close (realism); the deaf test mode hears the horn only (lane A's horn case)
+                foreach (bool deafOne in new[] { false, true })
+                {
+                    string id = deafOne ? "KV-18" : "KV-17"; float t0 = laneL.length * 0.5f; var at = g.Point(lane, t0, 0f); yield return Away(at); kp.Clear(); _cars.Clear(); kp.Reseed(7900u);
+                    var w = kp.PlaceAt(at, Quaternion.LookRotation(ld).eulerAngles.y, deafOne ? KesarPeople.PlaceMode.FacingAwayDeaf : KesarPeople.PlaceMode.FacingAway);
+                    if (w == null) { Check(id, "a walker placed in the lane", false, "PlaceAt gave null"); continue; }
+                    w.line = w.side * w.dir; for (int i = 0; i < 10; i++) yield return null;
+                    var line = WorldStreamer.ToLocal(g.Point(lane, w.t, w.side)); _cars.Add(Car(line - ld * (12f + 2.3f), ld, 1.5f)); bool honked = false; int horns0 = kp.CarHorns; float hornAt = -1f; float noticedGap = -1f;
+                    var seen = new Seen();
+                    yield return Watch(w, 9f, seen, null, el =>
+                    {
+                        var c = _cars[0]; var off = w.local - c.position; off.y = 0f; float gap = Vector3.Dot(off, c.forward) - c.halfLength;
+                        if (noticedGap < 0f && w.carNoticedAt >= 0f) noticedGap = gap;
+                        if (deafOne && gap < 3f && c.speed > 0f) { c.speed = 0f; c.velocity = Vector3.zero; _cars[0] = c; }   // the driver stops 3 m short of them
+                        if (deafOne && !honked && c.speed == 0f && el > 6f) { honked = true; hornAt = el; kp.Heard(new KesarVehicles.Horn { car = null, position = c.position, forward = c.forward, reach = 30f, time = Time.time, driver = KesarVehicles.Driver.World }); }
+                    });
+                    if (!deafOne) Check(id, $"Facing away, a car coming up behind at walking pace (1.5 m/s): the engine is heard close (within hear_slow_m..hear_m by speed) and they step out of its path",
+                                        noticedGap >= 0f && noticedGap <= r.hear_m && seen.inside == 0 && (seen.maxLat >= inBody || seen.atEdge), $"noticed with the car's front {noticedGap:0.0} m off, moves {Moves(seen)}, frames inside its body {seen.inside}, furthest from its line {seen.maxLat:0.00} m");
+                    else Check(id, "Test mode face-away-deaf: the same car comes up and stops 3 m behind unheard (no reaction); its horn then moves them out of its line",
+                               honked && kp.CarHorns > horns0 && seen.firstMode >= hornAt && seen.firstMode <= hornAt + r.react_horn_s[1] + 0.3f && (seen.maxLat >= inBody || seen.atEdge),
+                               $"horn at {hornAt:0.0} s, first move for the car at {seen.firstMode:0.00} s, furthest from its line {seen.maxLat:0.00} m, horns meant {kp.CarHorns - horns0}");
+                }
             }
 
             // ---- the placing hook: several citizens at once, each mode (cars ignored here, so they keep their pose)

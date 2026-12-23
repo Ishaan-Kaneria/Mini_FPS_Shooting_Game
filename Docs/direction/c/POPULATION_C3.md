@@ -128,3 +128,82 @@ New benchmark measures (JSON and the MD section "C3: what makes a place look bus
 5. `FPSKitBatch.MeasureKesarPeopleCounts` (full, about 90 min). PASS is as before: complete, 0 appeared or recycled in view, density-on
    narrow new 0, no skipped place. The order lines and the C3 table are the decision material.
 6. Lane A's KS-CAR cases (`-kesarSaveTest`) now find `PlacePerson` set.
+
+## C3b: fixes after job 20261223-155326
+
+The line numbers refer to 02e6ad44.
+
+### Street order (C3 numbers, 64 people, density on)
+
+| Count | Seen within 55 m: bazaar / residential / quiet edge | Present within 55 m | Per 100 m of route |
+|---|---|---|---|
+| 16 | 3.0 / 1.4 / 4.0 | 12.2 / 7.4 / 7.2 | 3.3 / 2.5 / 1.6 |
+| 24 | 4.3 / 3.0 / 3.9 | 17.1 / 10.7 / 10.6 | 4.6 / 3.6 / 2.4 |
+| 32 | 6.8 / 5.4 / 5.8 | 22.8 / 13.8 / 13.5 | 6.1 / 4.7 / 3.0 |
+| 48 | 10.0 / 9.8 / 5.3 | 34.4 / 21.7 / 20.5 | 9.2 / 7.4 / 4.6 |
+| 64 | 9.9 / 5.9 / 11.6 | 46.2 / 27.8 / 27.4 | 12.4 / 9.5 / 6.2 |
+
+- Present and per metre were in order at every count. Seen was in order only at 48.
+- The quiet edge is fully open: openness 1.00 against 0.38 / 0.40, and 148 m of route in view against 56 / 52 m. Its route is 155 m quiet
+  and 261 m residential, so its wanted share (0.34) came out close to residential's (0.37).
+- Seen per 100 m of visible route, at 64: 19.0 / 11.4 / 8.1. That is in order.
+- Fix:
+  - The open-view cut now applies only above an ordinary street's openness: `open_ref` 0.45, `open_view_cut` 0.75. Bazaar and homes are
+    not cut; the open edge is cut to about a quarter.
+  - `near_min_share` lowered to 0.12.
+  - Residential raised to 0.18 per 100 m.
+- Predicted at 64: quiet edge about 8-11 near and about 4-5 seen; residential about 34 near and about 7 seen; bazaar unchanged
+  (about 10 seen). Not measured yet.
+
+### Close contacts and KV-07: causes
+
+- **Contacts.ts:397: the side to go to came from the crossing point ahead, not from where the walker stood.** When the point 2-4 m ahead
+  was past the car's line, "away" pointed into the road: the walker hurried into the path in front of the car.
+- **Contacts.ts:377: a point ahead replaced the walker's own reading only when it was reached strictly sooner.** On a crossing square to
+  the road every point is reached at the same moment, so the 16.5 m zebra in KV-07 was never judged a danger (moves empty, walked 7.3 m out).
+- **Contacts.ts:356: Aside slowed the walker to 0.25 of its pace at once, even while still inside the path.** Three of the contacts had
+  the walker at 0.0 m/s in front of the bumper.
+- **Contacts.ts:392: a car close by still waited for the full reaction delay (0.8-1.6 s when only heard)**, so the walker kept walking
+  in the path meanwhile.
+- **Contacts.ts:371: the min-speed skip had been swallowed into the end of a comment**, so parked cars beside a walker were judged as dangers.
+- **KesarPeople.cs:633: the side step did not happen while the player's hold-line was on.**
+- **Contacts.ts:402: Wait at the kerb was allowed even when the walker already stood inside the path.**
+
+"Contacts.ts" means `KesarPeopleContact.cs`.
+
+### What changed
+
+- `Watch` judges from the walker's own position.
+  - A walker outside the path never walks on towards it while a car comes: it waits.
+  - A walker inside the path takes the quickest way out, across the band at `aside_m_s` 1.5 m/s or along its route (hurry or back). It
+    never stands or slows inside the path; a standing person walks out.
+  - A car within `close_m` 3 m, or reaching the walker within `guard_s` 2 s, is noticed and acted on at once.
+  - Half a metre of hysteresis keeps them clear until the car has passed.
+- `min_m_s` is restored and lowered to 0.2 m/s.
+- Hearing depends on speed: `hear_slow_m` 5 m at walking pace, rising to `hear_m` 25 m at `hear_full_m_s` 10 m/s.
+
+### KV-06 cause
+
+The checks read the side moving more than 0.05 m. A walker placed at the band's middle drifts to its own line at 0.35 m/s, which takes
+0.15 s plus one 1/30 frame, so it read 0.17 s every time. The per-walker delay was applied (KV-09 read 0.67 s). The check now holds the
+walker's line, reports its own drawn delay (`Walker.carDelay`) and the time it started moving for the car, and checks that the delays
+differ.
+
+### Horn design
+
+- Real people hear a slow engine close: `face-away` notices a car at 1.5 m/s within about 8 m.
+- For lane A's horn case there is a test-only mode `face-away-deaf` (`PlaceMode.FacingAwayDeaf`): the person hears horns only, never an
+  engine. A should switch KS-CAR-horn to "face-away-deaf". Release clears it.
+
+### New checks (VerifyKesarCars)
+
+| Check | Case |
+|---|---|
+| KV-13 | Standing in the lane, car 4 m off at 2.4 m/s |
+| KV-14 | Walking head-on into a 0.6 m/s car 0.6 m off its line |
+| KV-15 | A car on a 30° slant |
+| KV-16 | Just off the kerb with a car 6 m from the crossing |
+| KV-17 | Face-away hears a slow engine |
+| KV-18 | Face-away-deaf: no reaction to the engine, reacts to the horn |
+
+Every check also requires: never inside the car's body, never still inside its path within 3 m for 0.25 s or more, no jump.

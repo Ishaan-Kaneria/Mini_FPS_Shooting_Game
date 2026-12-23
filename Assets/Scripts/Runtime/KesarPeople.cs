@@ -630,7 +630,7 @@ public sealed partial class KesarPeople : MonoBehaviour
         float want = Mathf.Clamp(w.keep * w.dir + w.avoidShown, lo, hi);
         w.sideRate = Mathf.MoveTowards(w.sideRate, giving ? w.planSide : 0f, 8f * dt);
         if (giving) { if (w.sideRate != 0f) { w.side = w.sideRate > 0f ? Mathf.Max(w.side, Mathf.Min(hi, w.side + w.sideRate * dt)) : Mathf.Min(w.side, Mathf.Max(lo, w.side + w.sideRate * dt)); moved = true; } }   // aside, and holds that line until the player is past
-        else if (!staggering && !w.holdLine && (w.speed > 0.1f || Mathf.Abs(w.avoidShown) > 0.05f)) w.side = Mathf.MoveTowards(w.side, want, (Mathf.Abs(w.avoidShown) > 0.05f ? 0.9f : 0.35f) * dt);
+        else if (!staggering && (!w.holdLine || w.carMove == CarMove.Aside) && (w.speed > 0.1f || Mathf.Abs(w.avoidShown) > 0.05f)) w.side = Mathf.MoveTowards(w.side, want, (w.carMove == CarMove.Aside && w.carInside ? CarRules.aside_m_s : Mathf.Abs(w.avoidShown) > 0.05f ? 0.9f : 0.35f) * dt);   // out of a car's path quicker (NPC-011)
         if (w.side < lo || w.side > hi) if (!(giving && w.side > lo - 0.11f && w.side < hi + 0.11f)) w.side = Mathf.MoveTowards(w.side, Mathf.Clamp(w.side, lo, hi), 1.5f * dt);
         if (w.speed > 0.3f) w.carry = Vector3.MoveTowards(w.carry, Vector3.zero, 0.8f * dt);
         var tp = g.Point(w.link, w.t, w.side) + w.carry; var lp = WorldStreamer.ToLocal(tp);
@@ -842,14 +842,15 @@ public sealed partial class KesarPeople : MonoBehaviour
     }
 
     /// <summary>How a test's citizen is placed (<see cref="PlaceAt"/>).</summary>
-    public enum PlaceMode : byte { Standing, WalkingAlong, Crossing, FacingAway }
+    public enum PlaceMode : byte { Standing, WalkingAlong, Crossing, FacingAway, FacingAwayDeaf }
 
     /// <summary>
     /// A test's citizen (lane A's drive proof, NPC-010/011): on the route point nearest a true point (flat, within 15 m; for Crossing the
     /// nearest zebra crossing within 15 m, else the nearest route), heading in degrees (0 = +z). Standing: stands still, facing the heading.
     /// WalkingAlong: walks along the route the way nearer the heading. Crossing: walks over the crossing the way nearer the heading.
     /// FacingAway: stands with its back to whatever comes, given that one's travel heading (lane A's contract: it faces the way the car
-    /// travels, the car behind it). Held: never recycled, never pauses or turns of its own accord, still solid; it still
+    /// travels, the car behind it). FacingAwayDeaf: the same, but it hears horns only, never an engine (a test's horn case; real people
+    /// hear a slow engine within people.cars.hear_slow_m). Held: never recycled, never pauses or turns of its own accord, still solid; it still
     /// keeps out of a car's way (NPC-011), so a proof that wants a person who does not move sets <see cref="CarsOn"/> false. Null with no
     /// route there. The side across the route is the point's own, kept inside the walking band. Not used in play.
     /// </summary>
@@ -868,7 +869,8 @@ public sealed partial class KesarPeople : MonoBehaviour
         g.Band(best, bestT, out float lo, out float hi); float side = hi >= lo ? Mathf.Clamp(Vector3.Dot(off, perp), lo, hi) : (lo + hi) / 2f;
         var hd = Quaternion.Euler(0f, heading, 0f) * Vector3.forward; int way = Vector3.Dot(dir, hd) >= 0f ? 1 : -1;
         var w = Place(body, best, bestT, way, side, true); w.line = null;
-        if (mode == PlaceMode.Standing || mode == PlaceMode.FacingAway) { w.pause = float.PositiveInfinity; w.speed = 0f; w.yaw = heading; Put(w); }
+        if (mode == PlaceMode.Standing || mode == PlaceMode.FacingAway || mode == PlaceMode.FacingAwayDeaf) { w.pause = float.PositiveInfinity; w.speed = 0f; w.yaw = heading; Put(w); }
+        w.deaf = mode == PlaceMode.FacingAwayDeaf;   // test only: hears a horn, never an engine (lane A's horn case)
         return w;
     }
 
@@ -883,13 +885,13 @@ public sealed partial class KesarPeople : MonoBehaviour
         if (!KesarSaveStage.Asked) return;
         KesarSaveStage.PlacePerson = (at, heading, mode) =>
         {
-            PlaceMode pm; switch (mode) { case "stand": pm = PlaceMode.Standing; break; case "walk-along": pm = PlaceMode.WalkingAlong; break; case "cross": pm = PlaceMode.Crossing; break; case "face-away": pm = PlaceMode.FacingAway; break; default: Debug.LogWarning($"[Kesar] PlacePerson: no mode '{mode}'"); return null; }
+            PlaceMode pm; switch (mode) { case "stand": pm = PlaceMode.Standing; break; case "walk-along": pm = PlaceMode.WalkingAlong; break; case "cross": pm = PlaceMode.Crossing; break; case "face-away": pm = PlaceMode.FacingAway; break; case "face-away-deaf": pm = PlaceMode.FacingAwayDeaf; break; default: Debug.LogWarning($"[Kesar] PlacePerson: no mode '{mode}'"); return null; }
             int take = -1; float far = -1f;
             for (int pass = 0; pass < 2 && take < 0; pass++) for (int i = 0; i < Walkers.Count; i++) { var o = Walkers[i]; if (o.hold || Engaged(o) || InView(o) || pass == 0 && Kept(o)) continue; if (o.distance > far) { far = o.distance; take = i; } }
             if (take >= 0) Recycle(take, false);   // the person goes from where nobody sees them; the count is the same
             var w = PlaceAt(at, heading, pm); return w != null ? w.body : null;
         };
-        KesarSaveStage.ReleasePerson = body => { foreach (var w in Walkers) if (w.body == body) { w.hold = false; if (float.IsInfinity(w.pause)) w.pause = 0f; w.line = null; break; } };   // back to the town's life: free to pause, turn and be recycled
+        KesarSaveStage.ReleasePerson = body => { foreach (var w in Walkers) if (w.body == body) { w.hold = false; w.deaf = false; if (float.IsInfinity(w.pause)) w.pause = 0f; w.line = null; break; } };   // back to the town's life: free to pause, turn and be recycled
     }
 
     /// <summary>Several test citizens at once (<see cref="PlaceAt"/> each); a point with no route gives null in its place.</summary>
@@ -952,6 +954,7 @@ public sealed partial class KesarPeople : MonoBehaviour
         [Tooltip("The per-100 m share is kept between these (the count never changes: the rest walk farther out).")] public float near_min_share = 0.2f, near_max_share = 0.8f;
         [Tooltip("With more near than the wanted share by this fraction (and one more), the outermost one near, out of view and not kept, makes way to farther out.")] public float near_over = 0.25f;
         [Tooltip("Where the eye sees far all round (8 level rays to near_m: 1 = open on every side), the wanted share is cut by up to this fraction: an open street shows more of the same people.")] public float open_view_cut;
+        [Tooltip("Openness up to this is an ordinary street (no cut); the cut grows from here to fully open.")] public float open_ref;
         [Tooltip("Open trading shops within shop_m that make a street commercial (1 = a single shop-house was enough, the first benchmark's rule).")] public int shop_count = 1;
         [Tooltip("The share of tries to place a new walker drawn from the places within people.near_m.")] public float near_pick;
         [Tooltip("At the arrival fill, places within people.near_m count this many times more.")] public float fill_near = 1f;
@@ -1073,7 +1076,8 @@ public sealed partial class KesarPeople : MonoBehaviour
         _nextShare = Time.time + 1f; RouteNear(_trueEye, P.near_m, NearRouteM);
         float share = (NearRouteM[(int)StreetClass.Bazaar] * d.near_per_100m_bazaar + NearRouteM[(int)StreetClass.Commercial] * d.near_per_100m_commercial
                      + NearRouteM[(int)StreetClass.Residential] * d.near_per_100m_residential + NearRouteM[(int)StreetClass.Quiet] * d.near_per_100m_quiet) / 100f;
-        OpennessNow = _eye ? Openness(_eye.transform.position, P.near_m) : 0f; share *= 1f - Mathf.Clamp01(d.open_view_cut) * OpennessNow;
+        OpennessNow = _eye ? Openness(_eye.transform.position, P.near_m) : 0f;
+        share *= 1f - Mathf.Clamp01(d.open_view_cut) * Mathf.Clamp01((OpennessNow - d.open_ref) / Mathf.Max(0.01f, 1f - d.open_ref));   // only views more open than a town street (job 20261223-155326: bazaar 0.38, homes 0.40, edge 1.00)
         return _nearShare = Mathf.Clamp(share, d.near_min_share, Mathf.Max(d.near_min_share, d.near_max_share));
     }
 

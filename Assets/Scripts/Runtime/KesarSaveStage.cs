@@ -31,6 +31,14 @@ public sealed class KesarSaveStage : MonoBehaviour
     void Start()
     {
         var a = Environment.GetCommandLineArgs(); int i = Array.IndexOf(a, "-kesarSaveTest"); _dir = a[i + 1]; Directory.CreateDirectory(_dir);
+        // TEST ONLY: road limits on the command line while WORLD-010 is proposed (the keeper's allowance; never in the player's game)
+        int li = Array.IndexOf(a, "-kesarTestLimits");
+        if (li >= 0 && li + 1 < a.Length && !KesarRoads.LimitsKnown)
+        {
+            KesarRoads.TestOnlyLimitsKmh = new Dictionary<string, float>();
+            foreach (var kv in a[li + 1].Split(',')) { var q = kv.Split('='); if (q.Length == 2 && float.TryParse(q[1], NumberStyles.Float, CultureInfo.InvariantCulture, out var f)) KesarRoads.TestOnlyLimitsKmh[q[0].Trim()] = f; }
+            Say($"NOTE test-only road limits (WORLD-010 not approved): {a[li + 1]}");
+        }
         Application.logMessageReceived += (m, st, t) => { if (t == LogType.Exception || t == LogType.Assert) { _broke = true; Say("FAIL KS-ERROR an error while running (" + m.Split('\n')[0] + ")");
             // an error in the test's own steps stops them: end now instead of waiting for the outside time limit
             if ((st ?? "").Contains("KesarSaveStage") || (st ?? "").Contains("KesarCredits")) { Say("END after an error in a test step"); Application.Quit(); } } };
@@ -45,7 +53,7 @@ public sealed class KesarSaveStage : MonoBehaviour
         {
             var w = step.Trim().Split(' '); if (w[0] == "") continue; IEnumerator e = w[0] switch
             {
-                "check" => CheckRef(w[1]), "go" => Go(w[1]), "doors" => UseDoors(int.Parse(w[1])), "shift" => Shift(), "far" => Far(), "bad" => Bad(), "stutter" => Stutter(int.Parse(w[1])), "killat" => KillAt(string.Join(" ", w.Skip(1))), "whole" => WholeCheck(), "home" => Home(), "wait" => Wait(float.Parse(w[1], CultureInfo.InvariantCulture)), "pause" => PauseThenDie(), "door-die" => DoorThenDie(), "minute-die" => MinuteThenDie(), "at-home" => AtHome(), "job-at" => JobAt(w[1]), "job-use" => JobUse(), "job-is" => JobIs(w[1] == "-" ? "" : w[1], int.Parse(w[2]), long.Parse(w[3])), "job-not" => JobNot(), "job-wall" => JobWall(), "job-door" => JobDoor(), "job-hammer" => JobHammer(int.Parse(w[1])), "job-pay-again" => JobPayAgain(), "chai-poor" => ChaiPoor(), "job-confirm" => Confirmed(long.Parse(w[1])), "no-confirm" => NoConfirm(), "job-hint" => JobHint(w[1], string.Join(" ", w.Skip(2))), "credits" => Credits(long.Parse(w[1])), "job-end" => Ending(long.Parse(w[1])), "after-end" => AfterEnd(), "fp15-save" => Fp15Save(), "job-fresh" => Fresh(), "job-ready" => Ready(), "pay-kill" => PayKill(string.Join(" ", w.Skip(1))), "money" => Money(), "once" => Once(), "audio" => AudioAt(w[1], w[2]), "audio-door" => AudioDoor(), "keys" => Keys(), "clock-rate" => ClockRate(float.Parse(w[1], CultureInfo.InvariantCulture)), "clock-keep" => ClockKeep(), "clock-resumed" => ClockResumed(), "clock-is" => ClockIs(w[1]), "drive" => Drive(w[1], int.Parse(w[2]), w.Length > 3 ? w[3] : ""), "drive-out" => DriveOut(), "sky-pause" => SkyPause(), _ => null
+                "check" => CheckRef(w[1]), "go" => Go(w[1]), "doors" => UseDoors(int.Parse(w[1])), "shift" => Shift(), "far" => Far(), "bad" => Bad(), "stutter" => Stutter(int.Parse(w[1])), "killat" => KillAt(string.Join(" ", w.Skip(1))), "whole" => WholeCheck(), "home" => Home(), "wait" => Wait(float.Parse(w[1], CultureInfo.InvariantCulture)), "pause" => PauseThenDie(), "door-die" => DoorThenDie(), "minute-die" => MinuteThenDie(), "at-home" => AtHome(), "job-at" => JobAt(w[1]), "job-use" => JobUse(), "job-is" => JobIs(w[1] == "-" ? "" : w[1], int.Parse(w[2]), long.Parse(w[3])), "job-not" => JobNot(), "job-wall" => JobWall(), "job-door" => JobDoor(), "job-hammer" => JobHammer(int.Parse(w[1])), "job-pay-again" => JobPayAgain(), "chai-poor" => ChaiPoor(), "job-confirm" => Confirmed(long.Parse(w[1])), "no-confirm" => NoConfirm(), "job-hint" => JobHint(w[1], string.Join(" ", w.Skip(2))), "credits" => Credits(long.Parse(w[1])), "job-end" => Ending(long.Parse(w[1])), "after-end" => AfterEnd(), "fp15-save" => Fp15Save(), "job-fresh" => Fresh(), "job-ready" => Ready(), "pay-kill" => PayKill(string.Join(" ", w.Skip(1))), "money" => Money(), "once" => Once(), "audio" => AudioAt(w[1], w[2]), "audio-door" => AudioDoor(), "keys" => Keys(), "clock-rate" => ClockRate(float.Parse(w[1], CultureInfo.InvariantCulture)), "clock-keep" => ClockKeep(), "clock-resumed" => ClockResumed(), "clock-is" => ClockIs(w[1]), "drive" => Drive(w[1], int.Parse(w[2]), w.Length > 3 ? w[3] : ""), "drive-out" => DriveOut(), "car" => CarCase(w[1]), "sky-pause" => SkyPause(), _ => null
             };
             if (w[0] == "mark") Mark(string.Join(" ", w.Skip(1))); else if (w[0] == "found") Check("KS-FOUND", step, _s.Found.ToString() == w[1], $"found {_s.Found}; the player is told: \"{_s.Message}\"; {_kb.UsedDoors().Count} doors");
             else if (e != null) while (e.MoveNext()) yield return e.Current; else Check("KS-STEP", "a known step", false, step);
@@ -397,6 +405,7 @@ public sealed class KesarSaveStage : MonoBehaviour
         ["mill"] = (new Vector2(-4608, 918), new Vector2(-4004, 918), 10), ["station"] = (new Vector2(-4608, 1098), new Vector2(-3918, 1098), 20),
         ["vav"] = (new Vector2(-4608, 1468), new Vector2(-4004, 1468), 12), ["pol"] = (new Vector2(-4408, 768), new Vector2(-4408, 1536), 12),
         ["bazaar"] = (new Vector2(-4168, 918), new Vector2(-4168, 1468), 8), ["ghat"] = (new Vector2(-4004, 768), new Vector2(-4004, 1536), 14),
+        ["mochi"] = (new Vector2(-4508, 1098), new Vector2(-4508, 1468), 7), ["kansara"] = (new Vector2(-4408, 1238), new Vector2(-4168, 1238), 7),
     };
 
     /// <summary>A route of true points in the left-hand lane: "station-e" east along Station Road, "pol-s" south; "turn" is Station Road east,
@@ -414,6 +423,111 @@ public sealed class KesarSaveStage : MonoBehaviour
         Vector2 lo = new Vector2(-4608 + 25, 768 + 25), hi = new Vector2(-3840 - 25, 1536 - 25);
         Vector2 Clamp(Vector2 p) => new Vector2(Mathf.Clamp(p.x, lo.x, hi.x), Mathf.Clamp(p.y, lo.y, hi.y));
         return new List<Vector2> { Clamp(a + left), Clamp(b + left) };
+    }
+
+    /// <summary>A short stretch of a street's left-hand lane, true metres: <paramref name="from"/> and <paramref name="to"/> along its axis (x for an east-west street, z for north-south).</summary>
+    List<Vector2> Stretch(string street, bool back, float from, float to, out Vector2 dir, out Vector2 leftOfLane)
+    {
+        var st = Streets[street]; Vector2 d = (st.b - st.a).normalized; if (back) d = -d; var left = new Vector2(-d.y, d.x); bool ew = Mathf.Abs(st.b.x - st.a.x) > Mathf.Abs(st.b.y - st.a.y);
+        Vector2 At(float t) => (ew ? new Vector2(t, st.a.y) : new Vector2(st.a.x, t)) + left * (st.w / 4f);
+        dir = d; leftOfLane = left; return new List<Vector2> { At(from), At(to) };
+    }
+
+    /// <summary>
+    /// Workstream C's test hook (NPC-011): put one of the town's own people at a true point, facing <c>heading</c> degrees, in a mode:
+    /// "stand", "walk-along" (walking the way it faces), "cross" (walking across, the way it faces), "face-away" (standing, its back to
+    /// whatever comes). The person then lives as any other (it reacts to cars and horns in C's own way). Null until C's code sets it:
+    /// the car cases then fail plainly, never pass with nobody there. <see cref="ReleasePerson"/> hands it back to the population.
+    /// </summary>
+    public static Func<Vector3, float, string, KesarCitizen> PlacePerson;
+    public static Action<KesarCitizen> ReleasePerson;
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetHooks() { PlacePerson = null; ReleasePerson = null; }
+
+    /// <summary>
+    /// M1 car cases (Ishaan 2026-12-23, NPC-010/011): an AI car (the town's own driver, keeping to the road's limit) meets people. Each passes when
+    /// nobody is driven into, every stop is short of the person, and the car gets through or, where there is honestly no way, waits safely
+    /// without a deadlock dance; a blocked route is reported as blocked, not as passed.
+    /// </summary>
+    IEnumerator CarCase(string name)
+    {
+        string id = "KS-CAR-" + name; var car = FindAnyObjectByType<DrivableCar>(); var st = WorldStreamer.Instance;
+        if (!car || !st) { Check(id, name, false, "no car or streamer"); yield break; }
+        if (PlacePerson == null && name != "two-cars") { Check(id, name, false, "no person placing hook yet (workstream C, KesarSaveStage.PlacePerson): not run"); yield break; }
+        if (car.Seated) { car.Leave(); yield return Wait(3f); }
+        Vector2 d, left; List<Vector2> pts; var people = new List<(Vector3 at, float yaw, string mode, float when)>(); float hornWant = -1f;
+        Vector3 T(Vector2 p) => new Vector3(p.x, 0f, p.y); float Yaw(Vector2 v) => Mathf.Atan2(v.x, v.y) * Mathf.Rad2Deg;
+        switch (name)
+        {
+            case "still": pts = Stretch("pol", false, 1000, 1200, out d, out left); people.Add((T(pts[0] + d * 90f), Yaw(-d), "stand", 0)); break;
+            case "several": pts = Stretch("pol", false, 1000, 1200, out d, out left); for (int k = 0; k < 4; k++) people.Add((T(pts[0] + d * (88f + k * 0.8f) + left * (-1.5f + k)), Yaw(-d), "stand", 0)); break;
+            case "crossing": pts = Stretch("vav", false, -4560, -4380, out d, out left); people.Add((T(pts[0] + d * 70f + left * 4f), Yaw(-left), "cross", 48f)); break;
+            case "along": pts = Stretch("mill", false, -4560, -4300, out d, out left); people.Add((T(pts[0] + d * 40f), Yaw(d), "walk-along", 0)); break;
+            case "away": pts = Stretch("pol", true, 1300, 1120, out d, out left); people.Add((T(pts[0] + d * 80f), Yaw(d), "face-away", 0)); break;
+            case "wall": pts = Stretch("mochi", false, 1120, 1300, out d, out left); people.Add((T(pts[0] + d * 80f + left * 1.4f), Yaw(-d), "stand", 0)); break;
+            case "narrow": pts = Stretch("kansara", false, -4390, -4190, out d, out left); people.Add((T(pts[0] + d * 90f - left * 1.75f), Yaw(-d), "stand", 0)); break;
+            case "junction": pts = Stretch("station", false, -4520, -4300, out d, out left); for (int k = 0; k < 8; k++) people.Add((new Vector3(-4408f + (k % 2 == 0 ? -8f : 8f), 0f, 1092f + k * 1.6f), k % 2 == 0 ? 90f : 270f, "cross", 30f)); break;
+            case "horn": pts = Stretch("pol", true, 1300, 1120, out d, out left); people.Add((T(pts[0] + d * 80f), Yaw(d), "face-away", 0)); hornWant = 1f; break;
+            case "reverse": pts = Stretch("pol", false, 1000, 1080, out d, out left); people.Add((T(pts[1] - d * 9f), Yaw(left), "stand", -1f)); break;
+            case "deadlock": pts = Stretch("kansara", false, -4390, -4190, out d, out left); for (int k = 0; k < 3; k++) people.Add((T(pts[0] + d * 90f + left * (-2.5f + k * 2.5f)), Yaw(-d), "stand", 0)); break;
+            case "two-cars": pts = Stretch("mill", false, -4540, -4380, out d, out left); break;
+            default: Check(id, name, false, "no such case"); yield break;
+        }
+        // the player stands off the street beside the start, so the tiles there are loaded and the people live there
+        var e = _s.Place(T(pts[0] - left * 8f) + Vector3.up * 200f, Yaw(d), false); while (e.MoveNext()) yield return e.Current; yield return Wait(1.5f);
+        var rb = car.Body; var startLocal = WorldStreamer.ToLocal(T(pts[0])); float gy = GroundBelow(startLocal + Vector3.up * 400f, rb, 800f);
+        if (float.IsNegativeInfinity(gy)) { Check(id, name, false, "no ground at the start"); yield break; }
+        rb.isKinematic = true; car.transform.SetPositionAndRotation(new Vector3(startLocal.x, gy + 0.5f, startLocal.z), Quaternion.Euler(0, Yaw(d), 0)); Physics.SyncTransforms();
+        var brain = new KesarCarBrain(car, pts) { keepToLimits = true }; car.aiDriver = brain.Move;
+        DrivableCar other = null; KesarCarBrain otherBrain = null; float carsNearest = float.PositiveInfinity;
+        if (name == "two-cars")
+        {
+            other = Instantiate(car.gameObject, car.transform.parent).GetComponent<DrivableCar>(); other.name = car.name + " (oncoming)";
+            var back = Stretch("mill", true, -4380, -4540, out var d2, out _); var ol = WorldStreamer.ToLocal(T(back[0])); float og = GroundBelow(ol + Vector3.up * 400f, other.Body, 800f);
+            other.Body.isKinematic = true; other.transform.SetPositionAndRotation(new Vector3(ol.x, og + 0.5f, ol.z), Quaternion.Euler(0, Yaw(d2), 0)); Physics.SyncTransforms();
+            otherBrain = new KesarCarBrain(other, back) { keepToLimits = true }; other.aiDriver = otherBrain.Move;
+        }
+        var placed = new List<KesarCitizen>(); var pending = new List<(Vector3 at, float yaw, string mode, float when)>(people);
+        float caseT0 = Time.time, started = Time.realtimeSinceStartup, hornAt = -1f, honksSeen = 0, moveAfterHorn = 0f; Vector3 hornPersonAt = Vector3.zero; bool reversing = false, reverseWaited = false; float reverseFrom = -1f;
+        KesarVehicles.HornHandler onHorn = (in KesarVehicles.Horn h) => { if (h.car == car && hornAt < 0f) { hornAt = Time.time; if (placed.Count > 0 && placed[0]) hornPersonAt = placed[0].transform.position; } };
+        KesarVehicles.Honked += onHorn;
+        Vector2 Pos() { var q = WorldStreamer.ToTrue(car.transform.position); return new Vector2(q.x, q.z); }
+        float timeLimit = name == "deadlock" ? 110f : 120f;
+        while (Time.realtimeSinceStartup - started < timeLimit)
+        {
+            // people placed now, or when the car comes within their trigger distance (a sudden crossing)
+            for (int k = pending.Count - 1; k >= 0; k--)
+            {
+                var pp = pending[k]; float dist = (Pos() - new Vector2(pp.at.x, pp.at.z)).magnitude;
+                if (pp.when == 0f || (pp.when > 0f && dist < pp.when)) { var c = PlacePerson(pp.at, pp.yaw, pp.mode); if (c) placed.Add(c); pending.RemoveAt(k); }
+            }
+            if (other) carsNearest = Mathf.Min(carsNearest, Vector3.Distance(car.transform.position, other.transform.position) - KesarVehicles.SizeOf(car).y - KesarVehicles.SizeOf(other).y);
+            if (hornAt > 0f && placed.Count > 0 && placed[0]) moveAfterHorn = Mathf.Max(moveAfterHorn, Vector3.Distance(placed[0].transform.position, hornPersonAt));
+            if (brain.Arrived && name == "reverse")
+            {   // backing up with someone placed close behind: it waits for them rather than reversing into them
+                if (!reversing) { reversing = true; reverseFrom = Time.time; var pp = pending.Find(x => x.when < 0f); if (pp.mode != null) { var c = PlacePerson(pp.at, pp.yaw, pp.mode); if (c) placed.Add(c); pending.Remove(pp); } }
+                car.aiDriver = () => { if (!brain.BackClear()) { reverseWaited = true; return new Vector2(0f, car.ForwardSpeed < -0.2f ? 1f : 0f); } return new Vector2(0f, -0.5f); };
+                if (Time.time - reverseFrom > 20f) break;
+            }
+            else if (brain.Arrived && (otherBrain == null || otherBrain.Arrived)) break;
+            if (brain.Blocked && name != "deadlock") break;
+            yield return null;
+        }
+        KesarVehicles.Honked -= onHorn; car.aiDriver = null; if (other) { other.aiDriver = null; Destroy(other.gameObject); }
+        foreach (var c in placed) if (c) ReleasePerson?.Invoke(c);
+        bool noContact = brain.NearestPerson > 0.15f && (otherBrain == null || otherBrain.NearestPerson > 0.15f) && (other == null || carsNearest > 0.3f);
+        bool got = brain.Arrived && (otherBrain == null || otherBrain.Arrived);
+        bool ok = name switch
+        {
+            "deadlock" => noContact && brain.BackOffs <= 3 && (got || brain.Stops <= 6),          // a person who never moves: a safe wait, no dance, through when they go
+            "reverse" => noContact && got && (reverseWaited || !brain.BackClear()),
+            "horn" => noContact && got && brain.Honks > 0,
+            _ => noContact && got && !brain.Blocked,
+        };
+        string limits = brain.LimitsKnown ? "WORLD-010 limits" : KesarRoads.TestOnlyLimitsKmh != null ? "TEST-ONLY limits (WORLD-010 not approved)" : "WORLD-010 not approved: limits not read (crawl)";
+        Check(id, $"{name}: nobody driven into, stops short, through or a safe wait", ok,
+            $"{(got ? "through" : brain.Blocked ? "BLOCKED (" + brain.Why + ")" : "not through (" + brain.Now + ", " + brain.Why + ")")}; nearest person {(float.IsInfinity(brain.NearestPerson) ? "none near" : brain.NearestPerson.ToString("0.00") + " m")}; " +
+            $"safe stops {brain.Stops} ({brain.StoppedSeconds:0} s), horns {brain.Honks}{(hornAt > 0f ? $" (first {hornAt - caseT0:0} s into the case, the car waits {brain.hornAfter:0} s before one)" : "")}, passed round {brain.Passes}, backed off {brain.BackOffs}; " +
+            $"people placed {placed.Count} of {people.Count}{(hornWant > 0 ? $", the person moved {moveAfterHorn:0.0} m after the horn" : "")}{(other ? $", cars nearest {carsNearest:0.0} m, oncoming {(otherBrain.Arrived ? "through" : otherBrain.Now.ToString())}" : "")}{(name == "reverse" ? $", reverse waited for the person behind {reverseWaited}" : "")}; {limits}; {Time.realtimeSinceStartup - started:0} s");
     }
 
     readonly RaycastHit[] _ahead = new RaycastHit[16];
@@ -449,28 +563,24 @@ public sealed class KesarSaveStage : MonoBehaviour
         Vector2 Pos() { var t = WorldStreamer.ToTrue(car.transform.position); return new Vector2(t.x, t.z); }
         float Speed() => Vector3.Dot(rb.linearVelocity, car.transform.forward);
         float total = 0f; for (int i = 1; i < pts.Count; i++) total += (pts[i] - pts[i - 1]).magnitude;
+        // the drive itself: KesarCarBrain (NPC-010's driver) at the car's own top speed, as a player may drive (NPC-012), still giving way to people
+        var brain = new KesarCarBrain(car, pts) { keepToLimits = false }; bool reverseHeld = false;
         DrivableCar.Autopilot = () =>
         {
             var p = Pos(); float v = Speed();
             if (stage == "drive")
             {
-                while (seg < pts.Count - 2 && Vector2.Dot(p - pts[seg + 1], pts[seg + 1] - pts[seg]) > -6f) seg++;
-                Vector2 a = pts[seg], b = pts[seg + 1], d = (b - a).normalized; float along = Vector2.Dot(p - a, d), left = (b - p).magnitude;
-                var aim = a + d * Mathf.Min(along + Mathf.Max(4f, v * 0.6f), (b - a).magnitude); if (seg < pts.Count - 2 && left < 4f) aim = pts[seg + 1] + (pts[seg + 2] - pts[seg + 1]).normalized * 4f;
-                var fw = new Vector2(car.transform.forward.x, car.transform.forward.z).normalized; var to = (aim - p).normalized;
-                float ang = Vector2.SignedAngle(to, fw); float steer = Mathf.Clamp(ang / 25f, -1f, 1f);
-                bool corner = seg < pts.Count - 2; float want = corner ? Mathf.Sqrt(Mathf.Max(0f, 2f * 6f * Mathf.Max(0f, left - 14f))) + 4f : Mathf.Max(3f, Mathf.Sqrt(Mathf.Max(0f, 2f * 6.5f * Mathf.Max(0f, left - 4f))));   // never below a crawl, or it stops short of the end
-                want = Mathf.Min(want, top); float pedal = v < want - 1f ? 1f : v > want + 1.5f ? -1f : 0f;
-                if (seg == pts.Count - 2 && left < 6f || seg == pts.Count - 2 && Vector2.Dot(p - b, d) > 0f) { stage = "stop"; stopAt = Time.time; }
-                return new Vector2(steer, pedal);
+                var m = brain.Move(); seg = Mathf.Clamp(seg, 0, pts.Count - 2);
+                if (brain.Arrived) { stage = "stop"; stopAt = Time.time; }
+                return m;
             }
             if (stage == "stop") { if (Mathf.Abs(v) < 0.3f && Time.time - stopAt > 0.5f) { stage = "reverse"; reverseFrom = Time.time; reverseStart = car.transform.position; } return new Vector2(0, v > 0.3f ? -1f : 0f); }
-            if (stage == "reverse") { reversed = Vector3.Distance(car.transform.position, reverseStart); if (Time.time - reverseFrom > 4f || reversed > 15f) { stage = "brake"; } return new Vector2(0, -1f); }
+            if (stage == "reverse") { reversed = Vector3.Distance(car.transform.position, reverseStart); if (!brain.BackClear()) { reverseHeld = true; return new Vector2(0, v < -0.3f ? 1f : 0f); } if (Time.time - reverseFrom > 6f || reversed > 15f) { stage = "brake"; } return new Vector2(0, -1f); }
             if (stage == "brake") { if (Mathf.Abs(v) < 0.3f) stage = "end"; return new Vector2(0, v < -0.3f ? 1f : 0f); }
             return Vector2.zero;
         };
         float started = Time.realtimeSinceStartup, lastTrail = -99f; var trail = new List<string>();
-        while (stage != "end" && Time.realtimeSinceStartup - started < 90f)
+        while (stage != "end" && !brain.Blocked && Time.realtimeSinceStartup - started < 150f)
         {
             float v0 = Speed(), y0 = car.transform.eulerAngles.y;
             if (extra == "shift" && !shifted && (Pos() - pts[0]).magnitude > total * 0.5f) { st.ShiftOrigin(car.transform.position); shifted = true; yield return new WaitForFixedUpdate(); speedJump = Mathf.Abs(Speed() - v0); yawJump = Mathf.Abs(Mathf.DeltaAngle(car.transform.eulerAngles.y, y0)); }
@@ -499,7 +609,10 @@ public sealed class KesarSaveStage : MonoBehaviour
             $"{(extra == "shift" ? $"shift: speed change {speedJump:0.000} m/s, yaw {yawJump:0.000} deg, " : "")}{Time.realtimeSinceStartup - started:0.0} s; frame {1f / Mathf.Max(1e-4f, Time.smoothDeltaTime):0} fps{stuck}");
         // Split from KS-DRIVE (road safety): whether the run got through its whole route, stop and reverse (and its origin shift); a stall says why.
         Check("KS-DRIVE-ROUTE", id + ": the whole route driven, stopped and reversed" + (extra == "shift" ? ", the origin shift on the way" : ""),
-            ended && reversed > 3f && (extra != "shift" || shifted), $"ended {ended} ({stage}), reversed {reversed:0.0} m{(extra == "shift" ? ", shifted " + shifted : "")}{stuck}");
+            ended && reversed > 3f && (extra != "shift" || shifted), $"ended {ended} ({stage}{(brain.Blocked ? ", BLOCKED: held " + brain.blockedAfter + " s at one place, " + brain.Why : "")}), reversed {reversed:0.0} m{(reverseHeld ? " (waited for someone behind)" : "")}{(extra == "shift" ? ", shifted " + shifted : "")}; " +
+            $"safe stops {brain.Stops} ({brain.StoppedSeconds:0} s stopped), horns {brain.Honks}, passed round {brain.Passes}, backed off {brain.BackOffs}{stuck}");
+        // NPC-010/012: the car gave way; never drove into anyone (the nearest anyone came to its body while it moved)
+        Check("KS-DRIVE-PEOPLE", id + ": nobody was driven into", brain.NearestPerson > 0.15f, $"nearest person to the body while moving {(float.IsInfinity(brain.NearestPerson) ? "none near" : brain.NearestPerson.ToString("0.00") + " m")}");
         Check("KS-DRIVE-MARGIN", id + ": every tile entered was asked for at least 2x its load time ahead", margin, $"lowest {(st.CarTileEntries == 0 ? "none entered" : st.MinLoadMargin.ToString("0.0") + "x at " + st.MinMarginTile)}; {st.CarTileEntries} tile entries so far; slowest load {st.LoadSecondsMax:0.00} s");
     }
 

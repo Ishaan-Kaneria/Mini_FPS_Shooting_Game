@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # FP1.5: saving in the BUILT Kesar, on the Studio, without a screen. Every start is a process of its own: a quit is a real quit, a kill is SIGKILL.
-#   kesar-save.sh all|after-rebuild|"<parts>" [player folder]     parts: places doors auto kills row damage safe home stutter rebuild-before jobs jobs-fp15 jobs-kills audio clock drive
+#   kesar-save.sh all|after-rebuild|"<parts>" [player folder]     parts: cars drive places doors auto kills row damage safe home stutter rebuild-before jobs jobs-fp15 jobs-kills audio clock drive
 # "after-rebuild" continues the save the last run left, with a Kesar that has been rebuilt since. Works only inside Build/Kesar/save-test of
 # the project it lies in. Results: Build/Kesar/save-test/out/results.txt, copied to Build/Kesar/kesar-save-game.txt
 set -uo pipefail
@@ -58,6 +58,15 @@ if has audio; then fresh
 fi
 # The car streaming proof (M1, ROADMAP_V2 section 16): every internal tile edge both ways at 60 fps, then 30 and 15 fps with a sharp turn and a
 # forced origin shift mid-run, each run ending with a stop and a reverse; then out of the car, quit, and continue at the same place.
+# M1 car cases (NPC-010/011, Ishaan 2026-12-23): an AI car keeping to the road's limit meets people, one case per process. The limits are
+# TEST ONLY while WORLD-010 is proposed (his initial values, the keeper's allowance); the game itself never reads this line.
+if has cars; then fresh
+  EXTRA=(-kesarTestLimits "bazaar=15,residential=25,old_city_lane=15,main_road=50,industrial=40,highway=100")
+  play "found None;wait 2;car still"
+  for c in several crossing along away wall narrow two-cars junction horn reverse deadlock; do play "found Whole;car $c"; done
+  EXTRA=()
+fi
+
 if has drive; then fresh
   play "found None;wait 2;drive station-e 60"
   play "found Whole;drive station-w 60"

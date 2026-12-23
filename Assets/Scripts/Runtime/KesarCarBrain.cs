@@ -1,0 +1,204 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+/// <summary>
+/// An AI driver for one Kesar car (NPC-010, proposed 2026-12-23, Ishaan's Option A): it follows a route in its lane, keeps to the road's
+/// limit (WORLD-010), and gives way to people. It predicts where each person ahead will be when the car gets there; slows behind someone
+/// in the lane and follows at their pace; stops for a crossing; honks only after a wait and gives time to move; edges round a person who
+/// stays put when the road has the room and nothing comes the other way; otherwise backs off a little and waits again. It never drives
+/// into anyone: the brake is always earlier than the gap, and a stop is a safe temporary stop, not a failure. Only a wait past
+/// <see cref="blockedAfter"/> at one place is a blocked route, and it says so (<see cref="Blocked"/>).
+/// </summary>
+/// <remarks>
+/// It gives the car's pedals and wheel as <see cref="DrivableCar.aiDriver"/> (a car nobody sits in) or the test's
+/// <see cref="DrivableCar.Autopilot"/> (the player's car driven for him). People are found by their KesarCitizen capsule and tracked
+/// here (their velocity from their last positions), so nothing in workstream C has to change for the car to see them; cars by
+/// <see cref="KesarVehicles"/>. Route points are true (basin) metres in the left-hand lane (WORLD-008).
+/// </remarks>
+[System.Serializable]
+public sealed class KesarCarBrain
+{
+    public enum State { Driving, Following, Stopped, Honking, Passing, Reversing, Arrived, Blocked }
+
+    [Header("Speed")]
+    [Tooltip("Comfortable braking, m/s2: how early it starts slowing for someone ahead.")] public float decel = 3.5f;
+    [Tooltip("Corner speed at a bend, m/s, before the road's limit.")] public float cornerSpeed = 4f;
+    [Tooltip("Keep to the road's limit (an AI car, NPC-010). Off: drive as a player may (NPC-012), up to the car's own top speed, still giving way to people.")] public bool keepToLimits = true;
+    [Tooltip("Speed when WORLD-010's limits are not in the game's data (the rule not yet approved): a careful crawl, m/s, never a limit.")] public float unknownLimit = 4f;
+    [Header("People")]
+    [Tooltip("Metres to stop short of a person ahead, bumper to body.")] public float stopGap = 3.5f;
+    [Tooltip("Clear width either side of the car's body that a person must be outside of, m, for the car to pass at speed.")] public float sideClear = 0.8f;
+    [Tooltip("Passing someone who stays put: the clear width kept from them, m, at walking pace.")] public float passClear = 1.2f;
+    [Tooltip("Passing speed, m/s.")] public float passSpeed = 2.2f;
+    [Tooltip("Seconds stopped behind someone before the first horn.")] public float hornAfter = 3f;
+    [Tooltip("Seconds between horns while still held up; at most three.")] public float hornEvery = 5f;
+    [Tooltip("Seconds stopped behind someone who does not move before it tries to edge round.")] public float passAfter = 6f;
+    [Tooltip("Seconds stopped with no way round before it backs off a little to give room.")] public float backOffAfter = 18f;
+    [Tooltip("Metres it backs off, at most.")] public float backOffMetres = 4f;
+    [Tooltip("Seconds held at one place (within 3 m) after which the route counts as blocked (it still waits safely).")] public float blockedAfter = 75f;
+
+    public State Now { get; private set; } = State.Driving;
+    public bool Arrived => Now == State.Arrived;
+    public bool Blocked { get; private set; }
+    // what happened, for the proof
+    public int Stops { get; private set; }
+    public float StoppedSeconds { get; private set; }
+    public int Honks { get; private set; }
+    public int Passes { get; private set; }
+    public int BackOffs { get; private set; }
+    /// <summary>The nearest any person came to the car's body while it moved, m.</summary>
+    public float NearestPerson { get; private set; } = float.PositiveInfinity;
+    public string Why { get; private set; } = "";
+    public bool LimitsKnown { get; private set; }
+
+    DrivableCar _car; List<Vector2> _pts; int _seg; float _offset, _offsetGoal;
+    float _heldSince = -1f, _lastHorn = -99f, _backFrom = -1f; Vector3 _backStart, _heldAt; int _hornsThisHold;
+    readonly Dictionary<Collider, (Vector3 p, float t, Vector3 v)> _track = new Dictionary<Collider, (Vector3, float, Vector3)>();
+    readonly Collider[] _near = new Collider[48];
+    bool _wasStopped;
+
+    public KesarCarBrain(DrivableCar car, List<Vector2> route) { _car = car; _pts = route; }
+
+    Vector2 Pos() { var t = WorldStreamer.ToTrue(_car.transform.position); return new Vector2(t.x, t.z); }
+    Vector2 Fwd() { var f = _car.transform.forward; return new Vector2(f.x, f.z).normalized; }
+
+    /// <summary>The wheel and pedals for this frame: x steer -1..1, y throttle (+) or brake/reverse (-).</summary>
+    public Vector2 Move()
+    {
+        if (_car == null || _pts == null || _pts.Count < 2) return Vector2.zero;
+        var p = Pos(); float v = _car.ForwardSpeed;
+        if (Now == State.Arrived) return new Vector2(0f, Mathf.Abs(v) > 0.3f ? -Mathf.Sign(v) : 0f);
+        if (Now == State.Reversing) return BackOff(v);
+
+        // ---- the route: pure pursuit on the lane line, shifted by the passing offset
+        while (_seg < _pts.Count - 2 && Vector2.Dot(p - _pts[_seg + 1], _pts[_seg + 1] - _pts[_seg]) > -4f) _seg++;
+        Vector2 a = _pts[_seg], b = _pts[_seg + 1], d = (b - a).normalized, right = new Vector2(d.y, -d.x);
+        float along = Vector2.Dot(p - a, d), left = (b - p).magnitude;
+        _offset = Mathf.MoveTowards(_offset, _offsetGoal, 0.8f * Time.deltaTime);
+        var aim = a + d * Mathf.Min(along + Mathf.Max(4f, v * 0.6f), (b - a).magnitude) + right * _offset;
+        if (_seg < _pts.Count - 2 && left < 4f) aim = _pts[_seg + 1] + (_pts[_seg + 2] - _pts[_seg + 1]).normalized * 4f;
+        float steer = Mathf.Clamp(Vector2.SignedAngle((aim - p).normalized, Fwd()) / 25f, -1f, 1f);
+        bool last = _seg == _pts.Count - 2;
+        if (last && (left < 6f || Vector2.Dot(p - b, d) > 0f)) { Now = State.Arrived; return new Vector2(0f, -1f); }
+
+        // ---- how fast: the road's limit (WORLD-010), the bend, the end of the route
+        float limit = KesarRoads.LimitAt(p, Fwd()); LimitsKnown = !float.IsNaN(limit); if (!LimitsKnown) limit = unknownLimit;
+        if (!keepToLimits) limit = _car.topSpeed;
+        float want = limit;
+        if (!last) want = Mathf.Min(want, Mathf.Sqrt(2f * decel * Mathf.Max(0f, left - 10f)) + cornerSpeed);
+        else want = Mathf.Min(want, Mathf.Max(2f, Mathf.Sqrt(2f * decel * Mathf.Max(0f, left - 4f))));
+
+        // ---- people and cars ahead: the speed that stops short of the first one in the way
+        float hazard = Hazard(v, out float followPace, out bool personStill, out string what);
+        if (!float.IsInfinity(hazard)) want = Mathf.Min(want, Mathf.Max(0f, Mathf.Min(Mathf.Sqrt(2f * decel * Mathf.Max(0f, hazard - stopGap)), followPace + Mathf.Max(0f, hazard - stopGap) * 0.5f)));
+        if (_offsetGoal != 0f) want = Mathf.Min(want, passSpeed);
+
+        // ---- stopped behind someone: wait, honk after a while, edge round, back off; never through
+        bool stopped = Mathf.Abs(v) < 0.4f && want < 0.5f;
+        if (stopped && !_wasStopped) { Stops++; if (_heldSince < 0f || (_car.transform.position - _heldAt).sqrMagnitude > 9f) { _heldSince = Time.time; _heldAt = _car.transform.position; _hornsThisHold = 0; } }
+        if (!stopped && Mathf.Abs(v) > 1.5f && (_car.transform.position - _heldAt).sqrMagnitude > 9f) _heldSince = -1f;
+        _wasStopped = stopped;
+        if (stopped)
+        {
+            StoppedSeconds += Time.deltaTime; float held = Time.time - _heldSince; Why = what;
+            Now = State.Stopped;
+            if (held > hornAfter && _hornsThisHold < 3 && Time.time - _lastHorn > hornEvery && what.StartsWith("person")) { KesarVehicles.Honk(_car); Honks++; _hornsThisHold++; _lastHorn = Time.time; Now = State.Honking; }
+            if (held > passAfter && personStill && _offsetGoal == 0f && TryPass(p, d, right)) { Passes++; Now = State.Passing; }
+            else if (held > backOffAfter && _backFrom < 0f && BackClear()) { _backFrom = Time.time; _backStart = _car.transform.position; BackOffs++; Now = State.Reversing; }
+            if (held > blockedAfter) { Blocked = true; Now = State.Blocked; }
+            return new Vector2(steer, Mathf.Abs(v) > 0.2f ? -1f : 0f);
+        }
+        if (_offsetGoal != 0f && PassedBlocker(p, d)) _offsetGoal = 0f;
+        Now = _offsetGoal != 0f ? State.Passing : hazard < 30f ? State.Following : State.Driving;
+        float pedal = v < want - 0.6f ? 1f : v > want + 0.8f ? -1f : 0f;
+        return new Vector2(steer, pedal);
+    }
+
+    /// <summary>
+    /// Metres from the front bumper to the first person or car that is, or will be when the car gets there, inside its corridor;
+    /// infinity when the way is clear. <paramref name="followPace"/>: that one's own speed along the car's way (0 for a crossing or
+    /// someone standing), so the car can follow a walker at their pace.
+    /// </summary>
+    float Hazard(float v, out float followPace, out bool still, out string what)
+    {
+        followPace = 0f; still = false; what = "";
+        var t = _car.transform; var size = KesarVehicles.SizeOf(_car); float halfW = size.x, halfL = size.y;
+        Vector3 fwd = t.forward; fwd.y = 0f; fwd.Normalize(); var side = Vector3.Cross(Vector3.up, fwd);
+        float look = Mathf.Max(14f, v * v / (2f * decel) + stopGap + 8f), best = float.PositiveInfinity, now = Time.time;
+        int n = Physics.OverlapSphereNonAlloc(t.position + fwd * (look * 0.5f), look * 0.5f + 3f, _near, ~0, QueryTriggerInteraction.Ignore);
+        for (int i = 0; i < n; i++)
+        {
+            var c = _near[i]; if (c == null || c.GetComponentInParent<KesarCitizen>() == null) continue;
+            var cp = c.bounds.center;
+            Vector3 vel = Vector3.zero;
+            if (_track.TryGetValue(c, out var tr) && now - tr.t > 0.05f) { vel = Vector3.Lerp(tr.v, (cp - tr.p) / (now - tr.t), 0.5f); _track[c] = (cp, now, vel); }
+            else if (!_track.ContainsKey(c)) _track[c] = (cp, now, Vector3.zero); else vel = tr.v;
+            var o = cp - t.position; float ahead = Vector3.Dot(o, fwd) - halfL, lat = Vector3.Dot(o, side);
+            float body = Mathf.Max(0f, Mathf.Abs(lat) - halfW - 0.3f); if (ahead < 1f && ahead > -2f * halfL) NearestPerson = Mathf.Min(NearestPerson, body);
+            if (ahead < -0.5f) continue;
+            float vAlong = Vector3.Dot(vel, fwd), vLat = Vector3.Dot(vel, side);
+            float arrive = ahead / Mathf.Max(1f, v);                                   // when the car's front would be there
+            float latThen = lat + vLat * Mathf.Min(arrive, 3f);
+            float corridor = halfW + sideClear + Mathf.Abs(_offset) * 0f;
+            bool inNow = Mathf.Abs(lat - _offset) < corridor, inThen = Mathf.Abs(latThen - _offset) < corridor;
+            // someone crossing who will be in the way, or is now; someone walking out of the way is let go once clear at arrival
+            if (!(inNow || inThen)) continue;
+            if (inNow && !inThen && Mathf.Abs(vLat) > 0.4f && arrive > 1.5f) continue;     // stepping aside in time
+            if (ahead < best) { best = ahead; followPace = inNow && vAlong > 0.2f && Mathf.Abs(vLat) < 0.5f ? vAlong : 0f; still = vel.magnitude < 0.3f; what = $"person {c.transform.root.name} {ahead:0.0} m ahead"; }
+        }
+        for (int i = 0; i < KesarVehicles.Count; i++)
+        {
+            var o = KesarVehicles.Get(i); if (o.car == _car) continue;
+            var rel = o.position - t.position; float ahead = Vector3.Dot(rel, fwd) - halfL - o.halfLength, lat = Vector3.Dot(rel, side);
+            if (ahead < -0.5f || ahead > look) continue;
+            float latThen = lat + Vector3.Dot(o.velocity, side) * Mathf.Min(ahead / Mathf.Max(1f, v), 3f);
+            float corridor = halfW + o.halfWidth + 0.4f;
+            if (Mathf.Abs(lat - _offset) > corridor && Mathf.Abs(latThen - _offset) > corridor) continue;
+            if (ahead < best) { best = ahead; float va = Vector3.Dot(o.velocity, fwd); followPace = va > 0.3f ? va : 0f; still = false; what = $"car {o.car.name} {ahead:0.0} m ahead"; }
+        }
+        return best;
+    }
+
+    /// <summary>Whether there is room to edge round someone who stays put: the road's width, nobody in the pass line, nothing oncoming for 40 m.</summary>
+    bool TryPass(Vector2 p, Vector2 d, Vector2 right)
+    {
+        var road = KesarRoads.At(p, d); if (road == null) return false;
+        var size = KesarVehicles.SizeOf(_car);
+        // the lane line is a quarter of the width in from the left kerb; the far kerb is three quarters away
+        float room = road.width * 0.75f - size.x - 0.4f;           // the most it can move right before its body meets the far kerb
+        float need = size.x * 2f + passClear;                       // its body clear of someone on the lane line
+        if (room < need) return false;
+        var t = _car.transform; Vector3 fwd = t.forward; fwd.y = 0f; fwd.Normalize(); var side = Vector3.Cross(Vector3.up, fwd);
+        int n = Physics.OverlapSphereNonAlloc(t.position + fwd * 12f, 14f, _near, ~0, QueryTriggerInteraction.Ignore);
+        for (int i = 0; i < n; i++)
+        {
+            var c = _near[i]; if (c == null || c.GetComponentInParent<KesarCitizen>() == null) continue;
+            var o = c.bounds.center - t.position; float ahead = Vector3.Dot(o, fwd), lat = Vector3.Dot(o, side);
+            if (ahead > 0f && Mathf.Abs(lat - need) < size.x + passClear) return false;        // someone in the pass line itself
+        }
+        for (int i = 0; i < KesarVehicles.Count; i++)
+        {
+            var o = KesarVehicles.Get(i); if (o.car == _car) continue;
+            var rel = o.position - t.position; if (Vector3.Dot(rel, fwd) > -5f && rel.magnitude < 40f && Vector3.Dot(o.velocity, fwd) < 0.5f && Mathf.Abs(Vector3.Dot(rel, side)) < road.width) return false;
+        }
+        _offsetGoal = need; return true;
+    }
+
+    bool PassedBlocker(Vector2 p, Vector2 d) => float.IsInfinity(Hazard(_car.ForwardSpeed, out _, out _, out _)) && _offset >= _offsetGoal - 0.05f && Time.time - _heldSince > passAfter + 6f;
+
+    /// <summary>Whether nobody (and no other car) is in the few metres behind the car: it backs up only into a clear space.</summary>
+    public bool BackClear()
+    {
+        var t = _car.transform; var size = KesarVehicles.SizeOf(_car);
+        int n = Physics.OverlapBoxNonAlloc(t.position - t.forward * (size.y + backOffMetres * 0.5f + 0.5f), new Vector3(size.x + 0.5f, 1f, backOffMetres * 0.5f + 0.5f), _near, t.rotation, ~0, QueryTriggerInteraction.Ignore);
+        for (int i = 0; i < n; i++) { var c = _near[i]; if (c != null && (c.GetComponentInParent<KesarCitizen>() != null || (c.attachedRigidbody != null && c.attachedRigidbody != _car.Body && c.GetComponentInParent<DrivableCar>() != null))) return false; }
+        return true;
+    }
+
+    Vector2 BackOff(float v)
+    {
+        float moved = Vector3.Distance(_car.transform.position, _backStart);
+        if (moved > backOffMetres || Time.time - _backFrom > 6f || !BackClear()) { _backFrom = -1f; _heldSince = Time.time - passAfter; Now = State.Stopped; return new Vector2(0f, v < -0.2f ? 1f : 0f); }
+        return new Vector2(0f, v < -1.2f ? 0f : -0.5f);
+    }
+}

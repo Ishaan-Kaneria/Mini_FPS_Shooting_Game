@@ -4,6 +4,9 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text;
+using Unity.Profiling;
+using Unity.Profiling.LowLevel.Unsafe;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -15,18 +18,21 @@ namespace FPSKit.EditorTools
     /// seeds, the player walking up and down the street among them; the walkers' own time a frame, mean and 95th of 100. It uses only what the
     /// walkers had before they became solid (FP1.4b), so the same measurement runs on the code before and after. Report
     /// Build/Kesar/kesar-people-cost.txt.
+    /// <para>And the M3 benchmark (<see cref="MeasureCounts"/>): 16, 24, 32, 48 and 64 people at three places, density by place off and on.</para>
     /// </summary>
     public static class FPSKitKesarPeopleCost
     {
-        static IEnumerator _run; static readonly List<string> _lines = new List<string>(); static double _t0; static bool _failed;
+        static IEnumerator _run; static readonly List<string> _lines = new List<string>(); static double _t0, _limitS = 1200; static bool _failed; static Action _finish;
         public static void Measure()
         {
-            _lines.Clear(); _failed = false; EditorSceneManager.OpenScene(FPSKitKesar.MainScene, OpenSceneMode.Single); FPSKitPlayMode.SuspendStartScene(); _run = Run(); _t0 = EditorApplication.timeSinceStartup; EditorApplication.update += Tick;
+            _lines.Clear(); _failed = false; _rep = null; _limitS = 1200; _finish = () => File.WriteAllLines(Path.Combine(FPSKitKesar.ReportDir, "kesar-people-cost.txt"), _lines);
+            EditorSceneManager.OpenScene(FPSKitKesar.MainScene, OpenSceneMode.Single); FPSKitPlayMode.SuspendStartScene(); _run = Run(); _t0 = EditorApplication.timeSinceStartup; EditorApplication.update += Tick;
         }
         static void Tick()
         {
-            try { if (EditorApplication.timeSinceStartup - _t0 > 1200) throw new Exception("longer than 20 minutes"); if (_run.MoveNext()) return; } catch (Exception e) { _failed = true; _lines.Add("FAIL " + e); Debug.LogError("[Kesar] " + e); }
-            EditorApplication.update -= Tick; Time.captureDeltaTime = 0f; KesarPeople.CountOverride = -1; Directory.CreateDirectory(FPSKitKesar.ReportDir); File.WriteAllLines(Path.Combine(FPSKitKesar.ReportDir, "kesar-people-cost.txt"), _lines); EditorApplication.Exit(_failed ? 1 : 0);
+            try { if (EditorApplication.timeSinceStartup - _t0 > _limitS) throw new Exception($"longer than {_limitS / 60:0} minutes"); if (_run.MoveNext()) return; } catch (Exception e) { _failed = true; _lines.Add("FAIL " + e); Debug.LogError("[Kesar] " + e); if (_rep != null) _rep.error = e.Message; }
+            EditorApplication.update -= Tick; Time.captureDeltaTime = 0f; KesarPeople.CountOverride = -1; KesarPeople.DensityOverride = null; DisposeRecorders();
+            Directory.CreateDirectory(FPSKitKesar.ReportDir); _finish?.Invoke(); EditorApplication.Exit(_failed ? 1 : 0);
         }
         static IEnumerator Run()
         {
@@ -62,6 +68,306 @@ namespace FPSKit.EditorTools
                 }
                 ms.Sort(); string c = $"High, crowd of 24 on 6 m of street ({hi - lo:0.0} m wide), the player pushing through: {ms.Average():0.000} ms a frame on average, 95 of 100 frames within {ms[(int)(ms.Count * 0.95f)]:0.000} ms, middle {ms[ms.Count / 2]:0.000} ms (up to {most} in contact at once, {touching / (float)ms.Count:0.0} on average, {kp.Contacts - contacts0} contacts; {ms.Count} frames)"; _lines.Add(c); Debug.Log("[Kesar] " + c);
             }
+        }
+
+        // ================================================================== M3 benchmark (workstream C, 2026-12-23)
+
+        [Serializable] public class Marker { public string name; public float ms; }
+        /// <summary>One measured run: a place, density off or on, a count, with its zero-people baseline just before it (the Studio is shared).</summary>
+        [Serializable] public class CountRun
+        {
+            public string place, density; public int target, people, tier, frames, baseFrames; public float loadAvg, wallS;
+            [Tooltip("Mean walkers present / seen (InView: in the camera's view, not hidden, nearer than the haze) within 30 and 55 m, and in the view cone within 55 m.")]
+            public float within30, within55, seen30, seen55, cone55;
+            [Tooltip("Mean walkers on each class of street (anywhere), and in a narrow lane.")] public float onBazaar, onCommercial, onResidential, onQuiet, inNarrow;
+            [Tooltip("KesarPeople.Update a frame (mean, 95th) and its parts; the citizens' foot IK and sole checks (script).")]
+            public float peopleMs, peopleP95, walkMs, contactMs, avoidMs, detailMs, spawnMs, syncMs, ikMs, basePeopleMs;
+            [Tooltip("The engine's main thread a frame (mean, 95th, 99th, worst), the same in the zero-people baseline, and the mean's difference.")]
+            public float mainMs, mainP95, mainP99, mainMax, baseMainMs, baseMainP95, mainDeltaMs;
+            [Tooltip("Engine markers by group (see the report's note), this run and its baseline.")] public float animMs, skinMs, physicsMs, navMs, baseAnimMs, baseSkinMs, basePhysicsMs, baseNavMs;
+            public List<Marker> markers = new List<Marker>();
+            [Tooltip("GC allocated a frame (bytes, mean) and allocations a frame; baseline bytes.")] public float gcBytes, gcCount, baseGcBytes;
+            [Tooltip("At the end: used memory and managed heap (MB), citizen bodies made (the pool).")] public long totalMB, monoMB; public int bodies;
+            [Tooltip("From the bodies' level data (nothing is drawn headless): triangles shown, shown in the view cone, casting a shadow (one pass each); skinned renderers enabled; animators always evaluated (foot IK) of those shown.")]
+            public long trianglesShown, trianglesInCone, shadowTriangles; public float skinnedShown, ikAnimators, animatorsShown;
+            [Tooltip("During the measured frames: PROTOTYPE-002's two counts (must be 0), off the navmesh, turned back by a wall, contacts, new walkers in a narrow lane near the player, spawned, recycled, made way.")]
+            public int spawnedInView, recycledInView, offNavmesh, blocked, contacts, narrowNew, spawned, recycled, madeWay;
+        }
+        [Serializable] public class PlaceInfo { public string name, how; public float x, z, routeM30, routeM55, bazaarM55, commercialM55, residentialM55, quietM55, narrowM55; }
+        [Serializable] public class CountsReport
+        {
+            public string started, tier, note = ""; public bool complete, pass; public string error = "", verdict = "";
+            public List<string> markersFound = new List<string>(); public int linksBazaar, linksCommercial, linksResidential, linksQuiet, narrowLinks; public float narrowMetres; public string kc15Lane = "";
+            public List<PlaceInfo> places = new List<PlaceInfo>(); public List<CountRun> runs = new List<CountRun>();
+        }
+
+        static CountsReport _rep; static int _expected;
+        sealed class Rec { public string name, group; public ProfilerRecorder r; public bool ns; public double sum, baseSum; public int n, baseN; }
+        static List<Rec> _recs = new List<Rec>();
+        static void DisposeRecorders() { foreach (var x in _recs) x.r.Dispose(); _recs.Clear(); }
+
+        /// <summary>
+        /// The M3 population benchmark (Ishaan 2026-12-23: "benchmark 16, 24, 32, 48 and 64 citizens"): one Studio job, the editor in play mode,
+        /// headless. Three places (the bazaar, the family home's residential street, the quietest street of the area by entrances), density by
+        /// place off then on, counts 16, 64, 24, 48, 32 (shuffled) through <see cref="KesarPeople.CountOverride"/> only (the approved 8/16/24 are
+        /// not touched), each after a zero-people baseline at the same place so the shared Studio's load shows. The street is filled as on
+        /// arrival, given 10 s to spread as play spreads it, then measured for 15 s while the player walks up and down. Medium unless
+        /// <c>-kesarTier 0|1|2</c>; <c>-kesarCountsQuick</c>: the bazaar, 16 and 64 only, short (a smoke run first); <c>-kesarCountsMinutes N</c>:
+        /// the time limit (110). Writes Build/Kesar/kesar-people-counts.json and .md after every run. Exit 0 only when every run finished, nobody
+        /// appeared or was recycled in view, and with density on nobody new went into a narrow lane near the player.
+        /// </summary>
+        public static void MeasureCounts()
+        {
+            _lines.Clear(); _failed = false; _rep = new CountsReport { started = DateTime.UtcNow.ToString("u") };
+            _expected = 0; var a = Environment.GetCommandLineArgs(); int ai = Array.IndexOf(a, "-kesarCountsMinutes"); _limitS = (ai >= 0 && ai + 1 < a.Length && float.TryParse(a[ai + 1], out var mins) ? mins : 110f) * 60.0;
+            _finish = () => { _rep.complete = !_failed && _rep.error == "" && _expected > 0 && _rep.runs.Count == _expected; Judge(); Write(); };
+            EditorSceneManager.OpenScene(FPSKitKesar.MainScene, OpenSceneMode.Single); FPSKitPlayMode.SuspendStartScene(); _run = Counts(); _t0 = EditorApplication.timeSinceStartup; EditorApplication.update += Tick;
+        }
+
+        static void Judge()
+        {
+            var bad = new List<string>();
+            foreach (var r in _rep.runs) { if (r.spawnedInView > 0 || r.recycledInView > 0) bad.Add($"{r.place} {r.density} {r.target}: {r.spawnedInView} appeared and {r.recycledInView} recycled in view"); if (r.density == "on" && r.narrowNew > 0) bad.Add($"{r.place} on {r.target}: {r.narrowNew} new in a narrow lane near the player"); }
+            if (!_rep.complete) bad.Add("not complete: " + (_rep.error == "" ? "stopped" : _rep.error));
+            _rep.pass = bad.Count == 0; _rep.verdict = _rep.pass ? "PASS (the numbers are for his decision; no cost limit is judged here)" : "FAIL: " + string.Join("; ", bad);
+            if (!_rep.pass) _failed = true;
+        }
+
+        static IEnumerator Counts()
+        {
+            while (!EditorApplication.isPlaying) { EditorApplication.EnterPlaymode(); yield return null; }
+            var a = Environment.GetCommandLineArgs(); bool quick = Array.IndexOf(a, "-kesarCountsQuick") >= 0; int ti = Array.IndexOf(a, "-kesarTier"); int tier = ti >= 0 && ti + 1 < a.Length && int.TryParse(a[ti + 1], out var tv) ? Mathf.Clamp(tv, 0, 2) : 1;
+            Time.captureDeltaTime = 1f / 30f; for (int i = 0; i < 10; i++) yield return null;
+            var m = UnityEngine.Object.FindAnyObjectByType<PlayerMotor>(); var cc = m.GetComponent<CharacterController>(); var s = WorldStreamer.Instance; var kw = KesarWorld.Instance; var kp = KesarPeople.Instance; var atm = AtmosphericVisibility.Active; PlayerMotor.InputEnabled = false;
+            if (!kp || kp.Graph == null) throw new Exception("no walkers in the Kesar scene");
+            GameSettings.QualityTier = tier; if (atm) { atm.enabled = false; atm.enabled = true; }
+            _rep.tier = ((GameSettings.Quality)tier).ToString();
+            _rep.note = "Studio processor, editor play mode, headless (-nographics): nothing is drawn or skinned on a GPU, so GPU time is NOT MEASURED and the skinning markers read the CPU side only (likely near 0); triangles come from each body's level data. Animators outside the foot-IK radius cull their transforms when not drawn, and headless nothing is drawn, so the engine's animation time is a floor for play, not the full cost. Engine marker groups: anim = the DirectorUpdateAnimation markers summed when present, else the largest Animators.* marker; skin, physics, nav = the largest marker of the group (the outermost, never double-counted); every marker is listed per run. One seed per run (77), one repeat; baselines control for Studio load, not for noise. Time.captureDeltaTime 1/30 (the earlier cost runs' setting).";
+            IEnumerator Settle(double w0) { for (int i = 0; i < 40 || (s.Holding || s.tiles.Any(t => t.DistanceTo(WorldStreamer.ToTrue(m.transform.position)) <= s.loadRadius && !s.IsLoaded(t.scene))) && EditorApplication.timeSinceStartup - w0 < 240; i++) yield return null; }
+
+            // ---- the street classes as data says (before any place: the residential and narrow ones need no tiles)
+            var g = kp.Graph; float narrowM = 0f; int[] cls = new int[4];
+            for (int l = 0; l < g.links.Length; l++) { cls[(int)kp.ClassOf(l)]++; if (kp.IsNarrow(l)) { _rep.narrowLinks++; narrowM += g.links[l].length; } }
+            _rep.linksBazaar = cls[3]; _rep.linksCommercial = cls[2]; _rep.linksResidential = cls[1]; _rep.linksQuiet = cls[0]; _rep.narrowMetres = narrowM;
+            {   // the KC-15 lane (FP14B_STAGE1_REPORT.md known problem 1): (-4391, 1177), 1.00 m at its narrowest
+                var kc = new Vector3(-4391f, 0f, 1177f); int best = -1; float bd = float.MaxValue;
+                for (int l = 0; l < g.links.Length; l++) { var q = g.Point(l, g.links[l].length / 2f, 0f) - kc; q.y = 0f; float d = q.magnitude - g.links[l].length / 2f; if (d < bd) { bd = d; best = l; } }
+                _rep.kc15Lane = best < 0 ? "no link" : $"link {best}: {(g.links[best].kind == 0 ? "footway" : g.links[best].kind == 1 ? "zebra" : "lane")}, {g.links[best].length:0.0} m, narrowest {kp.WidthM(best):0.00} m by the band plus margins, narrow {kp.IsNarrow(best)}, {Mathf.Max(0f, bd):0.0} m from the point";
+            }
+
+            // ---- the places
+            var places = new List<(string name, string how, Func<bool> go)>();
+            int Named(string n, int fallback) { for (int i = 0; i < kw.places.Length; i++) if (kw.places[i].name == n) return i; return fallback; }
+            int bz = Named("Bazaar", 1), home = Named("Family home", 0);
+            places.Add(("bazaar", $"KesarWorld place {bz} ({kw.places[bz].name})", () => { kw.GoTo(bz); return true; }));
+            if (!quick)
+            {
+                places.Add(("residential", $"KesarWorld place {home} ({kw.places[home].name})", () => { kw.GoTo(home); return true; }));
+                var quiet = QuietSpots(kp, kw); int qi = 0;
+                places.Add(("quiet edge", $"the quietest of {quiet.Count} street points by entrances within 50 m (160 m or more from a bazaar street, 40 m inside the area, 120 m of route within 55 m)", () =>
+                {
+                    if (qi >= quiet.Count) return false; var (at, yaw) = quiet[qi++]; m.Teleport(WorldStreamer.ToLocal(at) + Vector3.up * 0.1f, yaw); return true;
+                }));
+            }
+            int[] counts = quick ? new[] { 16, 64 } : new[] { 16, 64, 24, 48, 32 };
+            _expected = places.Count * 2 * counts.Length;
+            int settleF = quick ? 90 : 300, measureF = quick ? 120 : 450, baseF = quick ? 60 : 300;
+
+            bool recordersMade = false;
+            foreach (var (name, how, go) in places)
+            {
+                // to the place, its tiles loaded and the player on the navmesh (the quiet edge tries its next point if not)
+                bool there = false;
+                for (int attempt = 0; attempt < 5 && !there; attempt++)
+                {
+                    KesarPeople.CountOverride = 0; kp.Clear(); if (!go()) break; yield return Settle(EditorApplication.timeSinceStartup);
+                    there = UnityEngine.AI.NavMesh.SamplePosition(m.transform.position, out var hit, 1.5f, UnityEngine.AI.NavMesh.AllAreas);
+                    if (there && (hit.position - m.transform.position).sqrMagnitude > 0.04f) { m.Teleport(hit.position + Vector3.up * 0.05f, m.transform.eulerAngles.y); for (int i = 0; i < 10; i++) yield return null; }
+                }
+                if (!there) { _rep.note += $" Place {name}: no navmesh under the player, skipped."; Write(); continue; }
+                var start = m.transform.position; var startYaw = m.transform.eulerAngles.y; var eyeTrue = WorldStreamer.ToTrue(start);
+                var info = new PlaceInfo { name = name, how = how, x = eyeTrue.x, z = eyeTrue.z }; KesarPeople.DensityOverride = true; kp.ClassOf(0);   // the commercial streets of the loaded tiles
+                foreach (var (link, t) in kp.AllPlaces)
+                {
+                    var q = g.Point(link, t, 0f) - eyeTrue; q.y = 0f; float d = q.magnitude; if (d > 55f) continue; const float every = 4f;   // a place about every 4 m of route (KesarPeople.PlaceEvery)
+                    info.routeM55 += every; if (d <= 30f) info.routeM30 += every; if (kp.IsNarrow(link)) info.narrowM55 += every;
+                    switch (kp.ClassOf(link)) { case KesarPeople.StreetClass.Bazaar: info.bazaarM55 += every; break; case KesarPeople.StreetClass.Commercial: info.commercialM55 += every; break; case KesarPeople.StreetClass.Residential: info.residentialM55 += every; break; default: info.quietM55 += every; break; }
+                }
+                _rep.places.Add(info);
+                if (!recordersMade)
+                {   // a warm-up with people, so the engine's animation and physics markers exist, then the recorders
+                    KesarPeople.DensityOverride = false; KesarPeople.CountOverride = 24; kp.Clear(); kp.Fill(); for (int i = 0; i < 90; i++) yield return null;
+                    MakeRecorders(); recordersMade = true; KesarPeople.CountOverride = 0; kp.Clear();
+                }
+                foreach (bool on in new[] { false, true })
+                    foreach (int count in counts)
+                    {
+                        var run = new CountRun { place = name, density = on ? "on" : "off", target = count, tier = tier, loadAvg = LoadAvg() }; double wall0 = EditorApplication.timeSinceStartup;
+                        KesarPeople.DensityOverride = on;
+                        m.Teleport(start, startYaw); for (int i = 0; i < 5; i++) yield return null;
+                        // the zero-people baseline, the same walk at the same place
+                        KesarPeople.CountOverride = 0; kp.Clear(); for (int i = 0; i < 30; i++) yield return null;
+                        var bs = new Sample(); yield return Walk(m, cc, kp, baseF, bs, false);
+                        run.baseFrames = bs.main.Count; run.baseMainMs = Mean(bs.main); run.baseMainP95 = Pct(bs.main, 0.95f); run.basePeopleMs = Mean(bs.people); run.baseGcBytes = Mean(bs.gc);
+                        foreach (var x in _recs) { x.baseSum = x.sum; x.baseN = x.n; }
+                        // the count: filled as on arrival, spread as play spreads it, then measured
+                        m.Teleport(start, startYaw); for (int i = 0; i < 5; i++) yield return null;
+                        KesarPeople.CountOverride = count; UnityEngine.Random.InitState(77 + count); kp.Reseed(77u); kp.Clear(); kp.Fill();
+                        yield return Walk(m, cc, kp, settleF, null, false);
+                        int sv = kp.SpawnedInView, rv = kp.RecycledInView, on0 = kp.OffNavmesh, bl = kp.Blocked, ct = kp.Contacts, nn = kp.NarrowNew, sp = kp.Spawned, rc = kp.Recycled, mw = kp.MadeWay;
+                        var ms = new Sample(); yield return Walk(m, cc, kp, measureF, ms, true);
+                        run.spawnedInView = kp.SpawnedInView - sv; run.recycledInView = kp.RecycledInView - rv; run.offNavmesh = kp.OffNavmesh - on0; run.blocked = kp.Blocked - bl; run.contacts = kp.Contacts - ct; run.narrowNew = kp.NarrowNew - nn; run.spawned = kp.Spawned - sp; run.recycled = kp.Recycled - rc; run.madeWay = kp.MadeWay - mw;
+                        run.frames = ms.main.Count; run.people = Mathf.RoundToInt(ms.present / Mathf.Max(1, ms.samples));
+                        run.mainMs = Mean(ms.main); run.mainP95 = Pct(ms.main, 0.95f); run.mainP99 = Pct(ms.main, 0.99f); run.mainMax = ms.main.Count > 0 ? ms.main.Max() : 0f; run.mainDeltaMs = run.mainMs - run.baseMainMs;
+                        run.peopleMs = Mean(ms.people); run.peopleP95 = Pct(ms.people, 0.95f); run.ikMs = Mean(ms.ik); run.gcBytes = Mean(ms.gc); run.gcCount = Mean(ms.gcN);
+                        run.walkMs = (float)(ms.parts[0] / Math.Max(1, ms.main.Count)); run.contactMs = (float)(ms.parts[1] / Math.Max(1, ms.main.Count)); run.avoidMs = (float)(ms.parts[2] / Math.Max(1, ms.main.Count)); run.detailMs = (float)(ms.parts[3] / Math.Max(1, ms.main.Count)); run.spawnMs = (float)(ms.parts[4] / Math.Max(1, ms.main.Count)); run.syncMs = (float)(ms.parts[5] / Math.Max(1, ms.main.Count));
+                        float k = 1f / Mathf.Max(1, ms.samples);
+                        run.within30 = ms.within30 * k; run.within55 = ms.within55 * k; run.seen30 = ms.seen30 * k; run.seen55 = ms.seen55 * k; run.cone55 = ms.cone55 * k;
+                        run.onBazaar = ms.cls[3] * k; run.onCommercial = ms.cls[2] * k; run.onResidential = ms.cls[1] * k; run.onQuiet = ms.cls[0] * k; run.inNarrow = ms.narrow * k;
+                        run.trianglesShown = (long)(ms.tri * k); run.trianglesInCone = (long)(ms.triCone * k); run.shadowTriangles = (long)(ms.triShadow * k); run.skinnedShown = (float)(ms.skinned * k); run.ikAnimators = (float)(ms.ikAnim * k); run.animatorsShown = (float)(ms.anims * k);
+                        Groups(run);
+                        run.totalMB = UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong() / (1024 * 1024); run.monoMB = UnityEngine.Profiling.Profiler.GetMonoUsedSizeLong() / (1024 * 1024);
+                        run.bodies = UnityEngine.Object.FindObjectsByType<KesarCitizen>(FindObjectsInactive.Include, FindObjectsSortMode.None).Length;
+                        run.wallS = (float)(EditorApplication.timeSinceStartup - wall0);
+                        _rep.runs.Add(run); Write();
+                        Debug.Log($"[Kesar] counts: {name} density {run.density}, {count} wanted, {run.people} there: seen {run.seen30:0.0} within 30 m, {run.seen55:0.0} within 55 m; people {run.peopleMs:0.000} ms (95th {run.peopleP95:0.000}), IK {run.ikMs:0.000}, anim {run.animMs:0.000}, main {run.mainMs:0.00} ms (+{run.mainDeltaMs:0.00} over the baseline), GC {run.gcBytes:0} B a frame; in view appeared {run.spawnedInView} recycled {run.recycledInView}; narrow new {run.narrowNew}; {run.wallS:0} s");
+                    }
+            }
+            KesarPeople.CountOverride = -1; KesarPeople.DensityOverride = null; kp.Clear();
+        }
+
+        /// <summary>What one walk saw, frame by frame (timings) and every tenth frame (people, from outside the frames timed).</summary>
+        sealed class Sample
+        {
+            public readonly List<float> main = new List<float>(512), people = new List<float>(512), ik = new List<float>(512), gc = new List<float>(512), gcN = new List<float>(512);
+            public readonly double[] parts = new double[6]; public readonly int[] cls = new int[4];
+            public int samples, present, within30, within55, seen30, seen55, cone55, narrow; public double tri, triCone, triShadow, skinned, ikAnim, anims;
+        }
+
+        /// <summary>The player walks 3 m/s up and down (5 s each way) for <paramref name="frames"/> frames. Frames 5 and 6 of every ten carry the
+        /// people count (raycasts of its own) and are left out of the timings.</summary>
+        static IEnumerator Walk(PlayerMotor m, CharacterController cc, KesarPeople kp, int frames, Sample into, bool people)
+        {
+            var ahead = m.transform.forward; ahead.y = 0f; ahead.Normalize(); float fall = 0f; var tier = kp.Tier;
+            int shadows = WorldSettings.People.shadow_levels != null && WorldSettings.People.shadow_levels.Length == 3 ? WorldSettings.People.shadow_levels[tier] : 4;
+            foreach (var x in _recs) { x.sum = 0; x.n = 0; }
+            for (int f = 0; f < frames; f++)
+            {
+                if (f % 150 == 149) ahead = -ahead; fall = cc.isGrounded ? 2f : Mathf.Min(fall + 0.8f, 20f); cc.Move(ahead * (3f / 30f) + Vector3.down * fall / 30f);
+                KesarCitizen.IkTicks = 0; yield return null; if (into == null) continue;
+                bool counting = people && f % 10 == 5, skip = f % 10 == 5 || f % 10 == 6;
+                if (!skip)
+                {
+                    float main = -1f, gcb = 0f, gcn = 0f;
+                    foreach (var x in _recs)
+                    {
+                        if (!x.r.Valid) continue; double v = x.r.LastValue;
+                        if (x.group == "main") main = (float)(v * 1e-6); else if (x.group == "gc") gcb = (float)v; else if (x.group == "gcn") gcn = (float)v; else { x.sum += x.ns ? v * 1e-6 : v; x.n++; }
+                    }
+                    into.main.Add(main); into.people.Add(kp.UpdateMs); into.ik.Add((float)(KesarCitizen.IkTicks * 1000.0 / System.Diagnostics.Stopwatch.Frequency)); into.gc.Add(gcb); into.gcN.Add(gcn);
+                    for (int p = 0; p < 6; p++) into.parts[p] += kp.PartMs[p];
+                }
+                if (counting)
+                {
+                    into.samples++; into.present += kp.Walkers.Count;
+                    foreach (var w in kp.Walkers)
+                    {
+                        float d = w.distance; bool seen = kp.InView(w);
+                        if (d <= 30f) { into.within30++; if (seen) into.seen30++; }
+                        if (d <= 55f) { into.within55++; if (seen) into.seen55++; if (kp.InFrustum(w)) into.cone55++; }
+                        into.cls[(int)kp.ClassOf(w.link)]++; if (kp.IsNarrow(w.link)) into.narrow++;
+                        int lv = w.body.Shown; if (lv < 0) continue; var level = w.body.levels[lv];
+                        into.tri += level.triangles; into.skinned += level.renderers.Length; into.anims++; if (kp.InFrustum(w)) into.triCone += level.triangles; if (lv < shadows) into.triShadow += level.triangles;
+                        if (w.body.animator && w.body.animator.cullingMode == AnimatorCullingMode.AlwaysAnimate) into.ikAnim++;
+                    }
+                }
+            }
+        }
+
+        /// <summary>Every engine marker for animation, skinning, physics and navigation the editor knows after the warm-up, the main thread's
+        /// frame time and the GC counters. All are listed in the report so the groups can be checked.</summary>
+        static void MakeRecorders()
+        {
+            DisposeRecorders(); var handles = new List<ProfilerRecorderHandle>(); ProfilerRecorderHandle.GetAvailable(handles);
+            foreach (var h in handles)
+            {
+                var d = ProfilerRecorderHandle.GetDescription(h); string n = d.Name; if (string.IsNullOrEmpty(n)) continue; string group = null;
+                if (n == "Main Thread") group = "main";
+                else if (n == "GC Allocated In Frame") group = "gc";
+                else if (n == "GC Allocation In Frame Count") group = "gcn";
+                else if (n.Contains("DirectorUpdateAnimation") || n.StartsWith("Animators.") || n.StartsWith("Animator.")) group = "anim";
+                else if (n.Contains("Skinning") || n.StartsWith("SkinnedMesh")) group = "skin";
+                else if (n.StartsWith("Physics.Sync") || n == "FixedUpdate.PhysicsFixedUpdate" || n == "Physics.Simulate" || n == "Physics.Processing") group = "physics";
+                else if (n.StartsWith("NavMesh") || n.StartsWith("AI.")) group = "nav";
+                if (group == null || _recs.Count >= 48) continue;
+                var opts = ProfilerRecorderOptions.Default;   // summed over the frame, on every thread (worker jobs included)
+                var r = ProfilerRecorder.StartNew(d.Category, n, 1, opts); _recs.Add(new Rec { name = n, group = group, r = r, ns = d.UnitType == ProfilerMarkerDataUnit.TimeNanoseconds });
+                _rep.markersFound.Add($"{group}: {n} ({d.Category.Name}, {d.UnitType})");
+            }
+            if (!_recs.Any(x => x.group == "main")) _rep.note += " No 'Main Thread' recorder: main-thread frame times read -1.";
+        }
+
+        static void Groups(CountRun run)
+        {
+            foreach (var x in _recs) if (x.group != "main" && x.group != "gc" && x.group != "gcn") run.markers.Add(new Marker { name = x.name, ms = (float)(x.n > 0 ? x.sum / x.n : 0) });
+            float G(string group, bool baseline)
+            {
+                double M(Rec x) => baseline ? (x.baseN > 0 ? x.baseSum / x.baseN : 0) : (x.n > 0 ? x.sum / x.n : 0);
+                var of = _recs.Where(x => x.group == group).ToList(); if (of.Count == 0) return -1f;
+                if (group == "anim" && of.Any(x => x.name.Contains("DirectorUpdateAnimation"))) return (float)of.Where(x => x.name.Contains("DirectorUpdateAnimation")).Sum(M);
+                return (float)of.Max(M);
+            }
+            run.animMs = G("anim", false); run.skinMs = G("skin", false); run.physicsMs = G("physics", false); run.navMs = G("nav", false);
+            run.baseAnimMs = G("anim", true); run.baseSkinMs = G("skin", true); run.basePhysicsMs = G("physics", true); run.baseNavMs = G("nav", true);
+        }
+
+        /// <summary>Street points for the quiet edge, quietest first: graph nodes 40 m inside the area, 160 m or more from any bazaar street, with
+        /// at least 120 m of route within 55 m, ordered by the entrances within 50 m (fewest first), then by route.</summary>
+        static List<(Vector3 at, float yaw)> QuietSpots(KesarPeople kp, KesarWorld kw)
+        {
+            var g = kp.Graph; var spots = new Dictionary<long, int>(); var bazaar = new HashSet<long>(); var doors = new Dictionary<long, int>();
+            long C(float x, float z) => ((long)Mathf.FloorToInt(x / 16f) << 32) ^ (uint)Mathf.FloorToInt(z / 16f);
+            foreach (var (link, t) in kp.AllPlaces) { var p = g.Point(link, t, 0f); long c = C(p.x, p.z); spots[c] = spots.TryGetValue(c, out var n) ? n + 1 : 1; }
+            for (int l = 0; l < g.links.Length; l++) if (g.links[l].bazaar) { var p = g.Point(l, g.links[l].length / 2f, 0f); bazaar.Add(C(p.x, p.z)); }
+            foreach (var d in g.doors) { long c = C(d.x, d.z); doors[c] = doors.TryGetValue(c, out var n) ? n + 1 : 1; }
+            int Around(Dictionary<long, int> map, Vector3 p, float r) { int k = Mathf.CeilToInt(r / 16f), cx = Mathf.FloorToInt(p.x / 16f), cz = Mathf.FloorToInt(p.z / 16f), sum = 0; for (int i = -k; i <= k; i++) for (int j = -k; j <= k; j++) if ((i * i + j * j) * 256f <= (r + 12f) * (r + 12f) && map.TryGetValue(((long)(cx + i) << 32) ^ (uint)(cz + j), out var n)) sum += n; return sum; }
+            bool NearBazaar(Vector3 p) { int k = 10, cx = Mathf.FloorToInt(p.x / 16f), cz = Mathf.FloorToInt(p.z / 16f); for (int i = -k; i <= k; i++) for (int j = -k; j <= k; j++) if (bazaar.Contains(((long)(cx + i) << 32) ^ (uint)(cz + j))) return true; return false; }
+            var found = new List<(Vector3 at, float yaw, int doors, int route)>();
+            for (int n = 0; n < g.nodes.Length; n++)
+            {
+                var p = g.nodes[n]; if (p.x < kw.areaMin.x + 40f || p.z < kw.areaMin.y + 40f || p.x > kw.areaMax.x - 40f || p.z > kw.areaMax.y - 40f) continue;
+                int along = -1; foreach (var l in g.at[n]) if (g.links[l].kind != KesarWalkGraph.Zebra && g.links[l].length >= 6f && !kp.IsNarrow(l)) { along = l; break; } if (along < 0) continue;
+                int route = Around(spots, p, 55f) * 4; if (route < 120) continue; if (NearBazaar(p)) continue;
+                found.Add((p, Quaternion.LookRotation(g.Dir(along)).eulerAngles.y, Around(doors, p, 50f), route));
+            }
+            // one point per 60 m (nodes come in clusters), the quietest first
+            var pick = new List<(Vector3 at, float yaw)>();
+            foreach (var f in found.OrderBy(x => x.doors).ThenByDescending(x => x.route)) { if (pick.Any(q => (q.at - f.at).sqrMagnitude < 3600f)) continue; pick.Add((f.at, f.yaw)); if (pick.Count >= 5) break; }
+            return pick;
+        }
+
+        static float LoadAvg() { try { var t = File.ReadAllText("/proc/loadavg").Split(' '); return float.Parse(t[0], System.Globalization.CultureInfo.InvariantCulture); } catch (Exception) { return -1f; } }
+        static float Mean(List<float> v) => v.Count == 0 ? 0f : v.Average();
+        static float Pct(List<float> v, float p) { if (v.Count == 0) return 0f; var o = v.OrderBy(x => x).ToList(); return o[Mathf.Min(o.Count - 1, (int)(o.Count * p))]; }
+
+        /// <summary>The JSON and a Markdown table, written after every run (a stopped job keeps what it measured).</summary>
+        static void Write()
+        {
+            if (_rep == null) return; Directory.CreateDirectory(FPSKitKesar.ReportDir);
+            File.WriteAllText(Path.Combine(FPSKitKesar.ReportDir, "kesar-people-counts.json"), JsonUtility.ToJson(_rep, true));
+            var sb = new StringBuilder(); var ic = System.Globalization.CultureInfo.InvariantCulture;
+            sb.AppendLine($"# Kesar people benchmark, 16-64 (M3, workstream C)\n\nStarted {_rep.started}; tier {_rep.tier}; complete {_rep.complete}; {(_rep.verdict == "" ? "running" : _rep.verdict)}{(_rep.error != "" ? "; error: " + _rep.error : "")}\n");
+            sb.AppendLine("**GPU cost: not measured** (the Studio has no GPU; the job runs headless). " + _rep.note + "\n");
+            sb.AppendLine($"Street classes (links): bazaar {_rep.linksBazaar}, commercial {_rep.linksCommercial} (loaded tiles only), residential {_rep.linksResidential}, quiet {_rep.linksQuiet}; narrow lanes {_rep.narrowLinks} links, {_rep.narrowMetres:0} m. KC-15 lane: {_rep.kc15Lane}.\n");
+            sb.AppendLine("| Place | How chosen | Route within 30 / 55 m | Within 55 m: bazaar / commercial / residential / quiet / narrow (m) |\n|---|---|---:|---|");
+            foreach (var p in _rep.places) sb.AppendLine($"| {p.name} ({p.x:0}, {p.z:0}) | {p.how} | {p.routeM30:0} / {p.routeM55:0} m | {p.bazaarM55:0} / {p.commercialM55:0} / {p.residentialM55:0} / {p.quietM55:0} / {p.narrowM55:0} |");
+            sb.AppendLine("\n| Place | Density | Wanted | There | Seen <=30 m | Seen <=55 m | Within 55 m | People ms (95th) | walk / contact / avoid / detail / spawn / sync | IK ms | Anim ms (base) | Skin ms | Physics ms | Main ms (base, +) | GC B/frame (base) | Tris shown / in cone / shadow | Skinned | IK animators | In-view appear / recycle | Narrow new | Load | Wall s |");
+            sb.AppendLine("|---|---|---:|---:|---:|---:|---:|---:|---|---:|---:|---:|---:|---:|---:|---|---:|---:|---|---:|---:|---:|");
+            foreach (var r in _rep.runs)
+                sb.AppendLine(string.Format(ic, "| {0} | {1} | {2} | {3} | {4:0.0} | {5:0.0} | {6:0.0} | {7:0.000} ({8:0.000}) | {9:0.000} / {10:0.000} / {11:0.000} / {12:0.000} / {13:0.000} / {14:0.000} | {15:0.000} | {16:0.000} ({17:0.000}) | {18:0.000} | {19:0.000} | {20:0.00} ({21:0.00}, {22:+0.00;-0.00}) | {23:0} ({24:0}) | {25:N0} / {26:N0} / {27:N0} | {28:0.0} | {29:0.0} | {30} / {31} | {32} | {33:0.0} | {34:0} |",
+                    r.place, r.density, r.target, r.people, r.seen30, r.seen55, r.within55, r.peopleMs, r.peopleP95, r.walkMs, r.contactMs, r.avoidMs, r.detailMs, r.spawnMs, r.syncMs, r.ikMs, r.animMs, r.baseAnimMs, r.skinMs, r.physicsMs, r.mainMs, r.baseMainMs, r.mainDeltaMs, r.gcBytes, r.baseGcBytes, r.trianglesShown, r.trianglesInCone, r.shadowTriangles, r.skinnedShown, r.ikAnimators, r.spawnedInView, r.recycledInView, r.narrowNew, r.loadAvg, r.wallS));
+            sb.AppendLine("\nMarkers recorded: " + string.Join("; ", _rep.markersFound));
+            File.WriteAllText(Path.Combine(FPSKitKesar.ReportDir, "kesar-people-counts.md"), sb.ToString());
         }
     }
 }

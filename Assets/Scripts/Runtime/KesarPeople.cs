@@ -24,8 +24,13 @@ public sealed partial class KesarPeople : MonoBehaviour
     public static KesarPeople Instance { get; private set; }
     /// <summary>Tests: a count to keep instead of the tier's (-1 = the tier's), a host/client override, a fixed seed base.</summary>
     public static int CountOverride = -1, ShadowLevelsOverride = -1; public static bool? AuthorityOverride; public static uint? SeedBaseOverride;
+    /// <summary>Tests and the benchmark: density by place on or off instead of WorldSettings people.density.on (null = the setting's).</summary>
+    public static bool? DensityOverride;
+    /// <summary>The hour of day (0-24) the density's hour curves read, when people.density.use_clock is on. Not wired: nothing sets it until
+    /// the clock's owner agrees (it would be <c>() =&gt; (float)KesarClock.Instance.HourOfDay</c>, never a second clock, TIME-005).</summary>
+    public static Func<float> HourSource;
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    static void ResetStatics() { Instance = null; CountOverride = -1; ShadowLevelsOverride = -1; AuthorityOverride = null; SeedBaseOverride = null; }
+    static void ResetStatics() { Instance = null; CountOverride = -1; ShadowLevelsOverride = -1; AuthorityOverride = null; SeedBaseOverride = null; DensityOverride = null; HourSource = null; _density = null; }
 
     static readonly string[] Bodies = { "MaleA", "MaleB", "FemaleA", "FemaleB" };
     public enum Origin : byte { Street, Corner, Door, Haze, Fill }
@@ -65,6 +70,13 @@ public sealed partial class KesarPeople : MonoBehaviour
     public int Filled, Fills, LeftBehind, FromCorner, FromDoor, FromHaze;
     /// <summary>Milliseconds this frame spent moving walkers (routes, ground, navmesh guard, detail), and its running mean.</summary>
     public float UpdateMs, UpdateMsMean;
+    /// <summary>The benchmark's split of <see cref="UpdateMs"/> this frame, by <see cref="Part"/>: walking (routes, ground rays, navmesh guard,
+    /// sweeps), contact (Track, Think, Touch), keeping apart (Avoid), detail, appearing and going (spawn, fill, recycle, busy street), physics sync.</summary>
+    public readonly float[] PartMs = new float[6];
+    public enum Part { Walk, Contact, Avoid, Detail, Spawn, Sync }
+    /// <summary>A walker put into a lane narrower than people.density.narrow_lane_m within narrow_near_m of the player (appearing there or turning
+    /// into it at a junction, not fleeing): counted on and off, so both runs show the exposure KC-15 is about. Only once the classes exist.</summary>
+    public int NarrowNew;
     public event Action<Walker> OnSpawn, OnRecycle;
     public int Tier { get; private set; }
     public int Target => CountOverride >= 0 ? CountOverride : WorldSettings.People.count[Tier];
@@ -76,7 +88,7 @@ public sealed partial class KesarPeople : MonoBehaviour
     readonly HashSet<Collider> _ours = new HashSet<Collider>();
     readonly RaycastHit[] _hits = new RaycastHit[16];
     readonly Plane[] _planes = new Plane[6];
-    readonly List<(int link, float t)> _spots = new List<(int, float)>(), _near = new List<(int, float)>();
+    readonly List<(int link, float t)> _spots = new List<(int, float)>(), _near = new List<(int, float)>(), _nearClose = new List<(int, float)>();
     Dictionary<long, List<int>> _grid;   // 32 m cells of spot indices
     Camera _eye; Collider _playerCol; uint _seedBase; int _made, _shadows = 4; float _nextNear, _meanN;
     void Shadows(KesarCitizen c) { for (int l = 0; l < c.levels.Length; l++) foreach (var r in c.levels[l].renderers) if (r) r.shadowCastingMode = l < _shadows ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off; }
@@ -97,7 +109,7 @@ public sealed partial class KesarPeople : MonoBehaviour
         Places();
         // a busy street's places, about 3 m apart, on its short pieces too (a bazaar's routes come in 2 m pieces, which _spots leaves out)
         for (int l = 0; l < Graph.links.Length; l++) if (Graph.links[l].bazaar) for (float t = Mathf.Min(1.5f, Graph.links[l].length / 2f); t < Graph.links[l].length; t += 3f) { var p = Graph.Point(l, t, 0f); bool there = false; foreach (var (l2, t2) in _busyAll) if ((Graph.Point(l2, t2, 0f) - p).sqrMagnitude < 6f) { there = true; break; } if (!there) _busyAll.Add((l, t)); }
-        if (WorldStreamer.Instance) { WorldStreamer.Instance.TileChanged += (s, loaded) => _nextNear = 0f; WorldStreamer.Instance.Shifted += by => { foreach (var w in Walkers) w.local -= by; }; }   // the bodies moved with the scene; their places follow
+        if (WorldStreamer.Instance) { WorldStreamer.Instance.TileChanged += (s, loaded) => { _nextNear = 0f; _shopsDirty = true; }; WorldStreamer.Instance.Shifted += by => { foreach (var w in Walkers) w.local -= by; }; }   // the bodies moved with the scene; their places follow
     }
 
     const float PlaceEvery = 4f;
@@ -194,15 +206,19 @@ public sealed partial class KesarPeople : MonoBehaviour
         // the people left behind go first (the cover is up: nobody sees them go), then the street around the player is filled
         for (int i = Walkers.Count - 1; i >= 0; i--) if (!Walkers[i].hold) { Recycle(i, false); LeftBehind++; }
         Fills++; var eye = _eye.transform.position; var trueEye = WorldStreamer.ToTrue(eye); Nearby(trueEye); GeometryUtility.CalculateFrustumPlanes(_eye, _planes);
-        float reach = Mathf.Min(P.spawn_m[1], Cutoff); var picks = new List<(Walker w, float weight)>(); float sum = 0f;
+        float reach = Mathf.Min(P.spawn_m[1], Cutoff); var picks = new List<(Walker w, float weight)>(); float sum = 0f; bool dens = DensityOn;
         for (int i = 0; i < _near.Count; i++)
         {
             var (link, t) = _near[i]; Graph.Band(link, t, out float lo, out float hi); if (hi < lo) continue;
             float side = Mathf.Lerp(lo, hi, UnityEngine.Random.value); var p = Graph.Point(link, t, side); var local = WorldStreamer.ToLocal(p); float d = Vector3.Distance(eye, local);
             if (d < 5f || d > reach || !TileLoaded(p)) continue;
+            if (dens && NarrowNear(link)) continue;   // no new walker in a lane two people cannot pass in, near the player (KC-15)
             if (!Ground(local.x, local.z, p.y + 1.0f, out float gy) || !NavMesh.SamplePosition(new Vector3(local.x, gy, local.z), out _, 0.6f, NavMesh.AllAreas) || !Room(new Vector3(local.x, gy, local.z))) continue;
             var w = new Walker { owner = this, link = link, t = t, side = side, y = gy, local = new Vector3(local.x, gy, local.z), grounded = true, origin = Origin.Fill };
-            float wt = InView(w) ? 4f : 1f; if (Graph.links[link].bazaar && P.busy_bazaar > 0f) wt *= P.busy_bazaar; picks.Add((w, wt)); sum += wt;
+            float wt = InView(w) ? 4f : 1f;
+            if (dens) { wt *= ClassWeight(link); if (d <= P.near_m) wt *= Density.fill_near; }   // by place, and nearer the player (the same count)
+            else if (Graph.links[link].bazaar && P.busy_bazaar > 0f) wt *= P.busy_bazaar;
+            if (wt <= 0f) continue; picks.Add((w, wt)); sum += wt;
         }
         while (Walkers.Count < Target && picks.Count > 0)
         {
@@ -246,7 +262,10 @@ public sealed partial class KesarPeople : MonoBehaviour
         {
             if (!_doorGrid.TryGetValue(((long)(cx + UnityEngine.Random.Range(-c, c + 1)) << 32) ^ (uint)(cz + UnityEngine.Random.Range(-c, c + 1)), out var lk)) continue;
             int di = lk[UnityEngine.Random.Range(0, lk.Count)]; var to = WorldStreamer.ToLocal(Graph.doors[di]) - eye; to.y = 0;
-            float wt = 1f; if (_doorLink[di] >= 0 && Graph.links[_doorLink[di]].bazaar && P.busy_bazaar > 0f) wt *= P.busy_bazaar; if (to.sqrMagnitude > 1e-4f && fw.sqrMagnitude > 1e-4f) wt *= 1f + 2f * Mathf.Max(0f, Vector3.Dot(to.normalized, fw.normalized));
+            float wt = 1f;
+            if (DensityOn) { if (_doorLink[di] < 0 || NarrowNear(_doorLink[di])) continue; wt = ClassWeight(_doorLink[di]); if (wt <= 0f) continue; }   // by place; never into a narrow lane near the player
+            else if (_doorLink[di] >= 0 && Graph.links[_doorLink[di]].bazaar && P.busy_bazaar > 0f) wt *= P.busy_bazaar;
+            if (to.sqrMagnitude > 1e-4f && fw.sqrMagnitude > 1e-4f) wt *= 1f + 2f * Mathf.Max(0f, Vector3.Dot(to.normalized, fw.normalized));
             _doorPick.Add((di, wt)); dsum += wt;
         }
         for (int attempt = 0; attempt < 6 && _doorPick.Count > 0; attempt++)
@@ -289,6 +308,7 @@ public sealed partial class KesarPeople : MonoBehaviour
             var (link, t) = _spots[UnityEngine.Random.Range(0, _spots.Count)]; var p0 = WorldStreamer.ToLocal(Graph.Point(link, t, 0)); float d0 = Vector3.Distance(eye, p0);
             if (d0 < near || d0 > far) continue;
             Graph.Band(link, t, out float lo, out float hi); if (hi < lo) continue; float side = Mathf.Lerp(lo, hi, UnityEngine.Random.value); var p = Graph.Point(link, t, side); var local = WorldStreamer.ToLocal(p);
+            if (DensityOn && NarrowNear(link)) continue;
             if (!TileLoaded(p) || !Ground(local.x, local.z, p.y + 1.0f, out float gy) || !Room(new Vector3(local.x, gy, local.z))) continue;
             var w = new Walker { owner = this, link = link, t = t, side = side, y = gy, local = new Vector3(local.x, gy, local.z), grounded = true, origin = Origin.Haze };
             if (!InView(w)) continue;   // the far end of a street the player looks along: other places are the streets' and corners' job
@@ -313,6 +333,8 @@ public sealed partial class KesarPeople : MonoBehaviour
         var atm = AtmosphericVisibility.Active; float vis = Tier == 0 ? WorldSettings.Data.visibility.low_m : Tier == 1 ? WorldSettings.Data.visibility.medium_m : WorldSettings.Data.visibility.high_m;
         Cutoff = Mathf.Min(vis, atm && atm.hazeOn ? atm.EffectiveRadius : vis) - P.gone_before_haze_m;
         float dt = Mathf.Min(Time.deltaTime, 0.1f);
+        bool dens = DensityOn; _trueEye = WorldStreamer.ToTrue(_eye.transform.position); if (dens) Classes();
+        long t0 = Stamp, walk = 0, contact = 0, sp;
 
         // fewer wanted (a lower tier, a test): out of view, and not one the player has just seen or has beside them
         for (int i = Walkers.Count - 1; i >= 0 && Walkers.Count > Target; i--) if (!Walkers[i].hold && !Kept(Walkers[i]) && !InView(Walkers[i])) Recycle(i);
@@ -322,27 +344,36 @@ public sealed partial class KesarPeople : MonoBehaviour
         if (_fillPending && !KesarSave.Placing && (!WorldStreamer.Instance || !WorldStreamer.Instance.Holding)) { Fill(); _fillPending = false; _coverFade = true; }
         // more wanted: one a frame, only where the player cannot see it
         else if (Walkers.Count < Target) { if (!BusyStreet()) TrySpawn(); }
+        sp = Stamp - t0;
 
         var eye = _eye.transform.position;
-        Track(dt); foreach (var w in Walkers) Think(w, dt); _touched = false;
-        foreach (var w in Walkers) { w.before = WorldStreamer.ToTrue(w.local); Move(w, dt); Touch(w, dt); w.distance = Vector3.Distance(eye, w.local + Vector3.up * 1.5f); if (Time.time >= w.nextLook) { w.nextLook = Time.time + 0.25f; if (InView(w)) w.lastSeen = Time.time; } }
-        _anyTouch = _touched; Avoid();
-        Detail();
+        long s0 = Stamp; Track(dt); foreach (var w in Walkers) Think(w, dt); _touched = false; contact += Stamp - s0;
+        foreach (var w in Walkers)
+        {
+            s0 = Stamp; w.before = WorldStreamer.ToTrue(w.local); Move(w, dt); long s1 = Stamp; Touch(w, dt); long s2 = Stamp; walk += s1 - s0; contact += s2 - s1;
+            w.distance = Vector3.Distance(eye, w.local + Vector3.up * 1.5f); if (Time.time >= w.nextLook) { w.nextLook = Time.time + 0.25f; if (InView(w)) w.lastSeen = Time.time; }
+        }
+        s0 = Stamp; _anyTouch = _touched; Avoid(); long s3 = Stamp; PartMs[(int)Part.Avoid] = Ms(s3 - s0);
+        Detail(); s0 = Stamp; PartMs[(int)Part.Detail] = Ms(s0 - s3);
+        float beyond = dens ? Density.recycle_beyond_m : P.recycle_beyond_m;
         for (int i = Walkers.Count - 1; i >= 0; i--)
         {
             var w = Walkers[i];
-            bool gone = w.distance > Cutoff, far = w.distance > P.recycle_beyond_m, lost = !w.grounded || !w.onNavmesh;
+            bool gone = w.distance > Cutoff, far = w.distance > beyond, lost = !w.grounded || !w.onNavmesh;
             if (!w.hold && !Engaged(w) && (gone || far && !Kept(w) || lost) && (gone || !InView(w))) Recycle(i);
         }
-        // the people stay where the player is: with too few near, the farthest one out of view makes way (placed again near, out of view)
+        // the people stay where the player is: with too few near, the farthest one out of view makes way (placed again near, out of view).
+        // With density on, a larger share is kept near and the one making way may be nearer (the same count, PROTOTYPE-002 unchanged).
         if (Walkers.Count >= Target && Time.time >= _nextNearRecycle && P.near_m > 0f)
         {
-            _nextNearRecycle = Time.time + 0.4f; int near = 0, far = -1; float farD = P.near_m * 1.4f;
+            _nextNearRecycle = Time.time + 0.4f; int near = 0, far = -1; float farD = dens ? Mathf.Max(P.near_m, Density.make_way_beyond_m) : P.near_m * 1.4f; float share = dens ? Density.near_share : P.near_share;
             for (int i = 0; i < Walkers.Count; i++) { var w = Walkers[i]; if (w.distance <= P.near_m) near++; else if (!w.hold && w.distance > farD && !Kept(w) && !OnBusy(w) && !InView(w)) { farD = w.distance; far = i; } }
-            if (near < P.near_share * Target && far >= 0) { Recycle(far); MadeWay++; } else BusyStreet();
+            if (near < share * Target && far >= 0) { Recycle(far); MadeWay++; } else BusyStreet();
         }
+        sp += Stamp - s0; s0 = Stamp;
         // the player's own movement next frame meets the bodies where they are now (transforms reach physics only when told to)
         foreach (var w in Walkers) if (w.distance < 15f) { Physics.SyncTransforms(); break; }
+        PartMs[(int)Part.Sync] = Ms(Stamp - s0); PartMs[(int)Part.Walk] = Ms(walk); PartMs[(int)Part.Contact] = Ms(contact); PartMs[(int)Part.Spawn] = Ms(sp);
         _sw.Stop(); UpdateMs = (float)_sw.Elapsed.TotalMilliseconds; _meanN = Mathf.Min(_meanN + 1, 600); UpdateMsMean += (UpdateMs - UpdateMsMean) / _meanN;
     }
 
@@ -401,7 +432,7 @@ public sealed partial class KesarPeople : MonoBehaviour
         float reach = Mathf.Min(P.busy_street.within_m - 4f, Cutoff);
         for (int attempt = 0; attempt < 16 && _busySpots.Count > 0; attempt++)
         {
-            var (link, t) = _busySpots[UnityEngine.Random.Range(0, _busySpots.Count)]; Graph.Band(link, t, out float lo, out float hi); if (hi < lo) continue;
+            var (link, t) = _busySpots[UnityEngine.Random.Range(0, _busySpots.Count)]; Graph.Band(link, t, out float lo, out float hi); if (hi < lo) continue; if (DensityOn && NarrowNear(link)) continue;
             float side = Mathf.Lerp(lo, hi, UnityEngine.Random.value); var p = Graph.Point(link, t, side); var local = WorldStreamer.ToLocal(p); if (Vector3.Dot(local - eye, way) < 6f) continue;
             float d = Vector3.Distance(eye, local + Vector3.up * 1.5f); if (d > reach || d < P.spawn_hidden_min_m || !TileLoaded(p)) continue;
             if (d < P.spawn_m[0] && Clear(eye, local + Vector3.up * 1.5f, null)) continue;
@@ -413,7 +444,7 @@ public sealed partial class KesarPeople : MonoBehaviour
         }
         if (_doorGrid == null) return null; var te = WorldStreamer.ToTrue(eye); int c = Mathf.CeilToInt(reach / 32f), cx = Mathf.FloorToInt(te.x / 32f), cz = Mathf.FloorToInt(te.z / 32f); _busyDoors.Clear();
         for (int i = -c; i <= c; i++) for (int j = -c; j <= c; j++) if (_doorGrid.TryGetValue(((long)(cx + i) << 32) ^ (uint)(cz + j), out var li))
-            foreach (var k in li) if (Graph.links[_doorLink[k]].bazaar) { var l = WorldStreamer.ToLocal(Graph.doors[k]); if (Vector3.Dot(l - eye, way) > 6f && Vector3.Distance(l, eye) <= reach) _busyDoors.Add(k); }
+            foreach (var k in li) if (Graph.links[_doorLink[k]].bazaar && !(DensityOn && NarrowNear(_doorLink[k]))) { var l = WorldStreamer.ToLocal(Graph.doors[k]); if (Vector3.Dot(l - eye, way) > 6f && Vector3.Distance(l, eye) <= reach) _busyDoors.Add(k); }
         BusyTrace += $" doors {(Vector3.Dot(way, _busyDir) > 0 ? "fore" : "back")} {_busyDoors.Count}";
         for (int attempt = 0; attempt < 6 && _busyDoors.Count > 0; attempt++) { int k = UnityEngine.Random.Range(0, _busyDoors.Count); var w = AtDoor(_busyDoors[k], eye); _busyDoors.RemoveAt(k); if (w != null) return w; }
         return null;
@@ -431,15 +462,17 @@ public sealed partial class KesarPeople : MonoBehaviour
         if (Time.time >= _nextNear) { _nextNear = Time.time + 1.5f; Nearby(trueEye); }
         if (_near.Count == 0) return;
         // now and then out of a door, or out of the haze at the far end of the street being looked along; otherwise a street or a corner
-        float roll = UnityEngine.Random.value;
+        float roll = UnityEngine.Random.value; bool dens = DensityOn;
         if (roll < 0.3f && FromADoor(eye, trueEye)) return;
-        if (roll > 0.85f && FromTheHaze(eye)) return;
+        if (roll > (dens ? 1f - Density.haze_share : 0.85f) && FromTheHaze(eye)) return;   // with density on fewer start far off in the haze
         // up to 24 valid places, one chosen by weight: a place with a clear line to the player but outside the view (behind or beside them, in
         // their own street) counts six times, so people come into the street the player is in rather than the ones behind the buildings
         _cands.Clear(); float sum = 0f;
         for (int attempt = 0; attempt < 24 && _cands.Count < 6; attempt++)
         {
-            var (link, t) = _near[UnityEngine.Random.Range(0, _near.Count)];
+            // with density on most tries are drawn from the places within near_m (the same count, nearer the player)
+            var (link, t) = dens && _nearClose.Count > 0 && UnityEngine.Random.value < Density.near_pick ? _nearClose[UnityEngine.Random.Range(0, _nearClose.Count)] : _near[UnityEngine.Random.Range(0, _near.Count)];
+            if (dens && (NarrowNear(link) || ClassWeight(link) <= 0f)) continue;   // never a new walker in a narrow lane near the player (KC-15)
             Graph.Band(link, t, out float lo, out float hi); if (hi < lo) continue;
             float side = Mathf.Lerp(lo, hi, UnityEngine.Random.value); var p = Graph.Point(link, t, side); var local = WorldStreamer.ToLocal(p);
             float d = Vector3.Distance(eye, local + Vector3.up * 1.5f); bool nearHere = d <= P.near_m; if (d > Mathf.Min(P.spawn_m[1], Cutoff)) continue;
@@ -462,7 +495,8 @@ public sealed partial class KesarPeople : MonoBehaviour
                 }
             }
             if (d <= P.near_m) wt *= 3f;   // near the player: the streets round them look lived-in
-            if (Graph.links[link].bazaar && P.busy_bazaar > 0f) wt *= P.busy_bazaar;   // a bazaar is busier than a back lane
+            if (dens) wt *= ClassWeight(link);   // by place: bazaar and trading streets most, homes moderate, quiet streets least
+            else if (Graph.links[link].bazaar && P.busy_bazaar > 0f) wt *= P.busy_bazaar;   // a bazaar is busier than a back lane
             { var to = local - eye; to.y = 0; var f = _eye.transform.forward; f.y = 0; if (to.sqrMagnitude > 1e-4f && f.sqrMagnitude > 1e-4f) wt *= 1f + 2f * Mathf.Max(0f, Vector3.Dot(to.normalized, f.normalized)); }   // ahead, where the player is going
             sum += wt; _cands.Add((w, wt, street));
         }
@@ -480,8 +514,9 @@ public sealed partial class KesarPeople : MonoBehaviour
 
     void Nearby(Vector3 trueEye)
     {
-        _near.Clear(); float r = Mathf.Min(P.spawn_m[1], Cutoff); int c = Mathf.CeilToInt(r / 32f), cx = Mathf.FloorToInt(trueEye.x / 32f), cz = Mathf.FloorToInt(trueEye.z / 32f);
+        _near.Clear(); _nearClose.Clear(); float r = Mathf.Min(P.spawn_m[1], Cutoff); int c = Mathf.CeilToInt(r / 32f), cx = Mathf.FloorToInt(trueEye.x / 32f), cz = Mathf.FloorToInt(trueEye.z / 32f);
         for (int i = -c; i <= c; i++) for (int j = -c; j <= c; j++) if (_grid.TryGetValue(((long)(cx + i) << 32) ^ (uint)(cz + j), out var li)) foreach (var k in li) _near.Add(_spots[k]);
+        if (DensityOn) { float n2 = P.near_m * P.near_m; foreach (var s in _near) { var q = Graph.Point(s.link, s.t, 0f) - trueEye; q.y = 0f; if (q.sqrMagnitude <= n2) _nearClose.Add(s); } }
     }
 
     bool TileLoaded(Vector3 truePos) { var s = WorldStreamer.Instance; if (!s) return true; foreach (var t in s.tiles) if (t.Contains(truePos)) return s.IsLoaded(t.scene); return false; }
@@ -496,6 +531,7 @@ public sealed partial class KesarPeople : MonoBehaviour
         Manners(w);   // solid for the player and for each other (FP1.4b): KesarPeopleContact
         // a stride of its own: never two in step
         w.body.animator.Rebind(); w.body.animator.SetFloat(KesarCitizen.WayId, 1f); w.body.animator.Play(0, 0, w.Next()); w.body.animator.SetFloat(KesarCitizen.SpeedId, 1.4f);
+        if (_narrow != null && !w.hold && NarrowNear(w.link)) NarrowNew++;
         Walkers.Add(w); if (counted) { Spawned++; if (InView(w) && !AllowedInView(w)) SpawnedInView++; OnSpawn?.Invoke(w); }
     }
 
@@ -641,17 +677,20 @@ public sealed partial class KesarPeople : MonoBehaviour
         else if (w.hold) { foreach (var c in at) { if (c == w.link) continue; var d = g.links[c].a == node ? g.Dir(c) : -g.Dir(c); float dot = Vector3.Dot(d, travel); if (dot > best) { best = dot; pick = c; } } }
         else if (!(w.Next() < turnP))
         {
-            for (int pass = 0; pass < 2 && pick < 0; pass++)
+            bool dens = DensityOn;
+            for (int pass = 0; pass < 2 && pick < 0 && (pass == 0 || total > 0f || !dens); pass++)
             {
                 float r = pass == 1 ? w.Next() * total : 0f;
                 foreach (var c in at)
                 {
                     if (c == w.link) continue; var d = g.links[c].a == node ? g.Dir(c) : -g.Dir(c); float wt = 0.2f + Mathf.Pow(Mathf.Max(0f, Vector3.Dot(d, travel)), 2f); if (g.links[c].kind == KesarWalkGraph.Zebra) wt *= 0.6f; if (l.bazaar && g.links[c].bazaar && P.busy_bazaar > 0f) wt *= P.busy_bazaar;   // in a bazaar people stay in it, browsing
+                    if (dens) { if (NarrowNear(c) && !_narrow[w.link]) continue; wt *= Mathf.Pow(Mathf.Max(0f, ClassWeight(c)), Density.junction_pull); if (wt <= 0f) continue; }   // busier places draw walkers on; never into a narrow lane near the player (KC-15), though one already in it walks on through it; with no other way it turns back
                     if (pass == 0) total += wt; else if ((r -= wt) <= 0f) { pick = c; break; }
                 }
             }
         }
         if (pick < 0) pick = w.link;   // a dead end or a turn: back the way it came
+        if (pick != w.link && !fleeing && !w.hold && _narrow != null && !_narrow[w.link] && NarrowNear(pick)) NarrowNew++;   // on along the same narrow lane is not a new walker in it
         var nl = g.links[pick]; int nd = nl.a == node ? 1 : -1; var dir = g.Dir(pick);
         // carry on from where it stands (no jump): its place measured along and across the new link
         var off = pos - g.nodes[node]; off.y = 0; float along = Vector3.Dot(off, dir), across = Vector3.Dot(off, new Vector3(-dir.z, 0, dir.x));
@@ -817,6 +856,122 @@ public sealed partial class KesarPeople : MonoBehaviour
         }
         FullShownMax = Mathf.Max(FullShownMax, full);
     }
+
+    // ------------------------------------------------------------------ density by place (M3 workstream C; off unless people.density.on)
+
+    /// <summary>
+    /// WorldSettings people.density, read here from the same file (the people block is this system's; WorldSettings.cs is not changed). The
+    /// counts stay the tier's (8/16/24, his 2026-12-18 decision) or a test's CountOverride: this only changes where that number of people is
+    /// wanted. Every way of appearing and going keeps PROTOTYPE-002 r3 (out of view only), contact stays on, door rules are unchanged.
+    /// Neutral defaults (weights 1, off): the numbers are the JSON's, never typed here.
+    /// </summary>
+    [Serializable] public sealed class DensityDoc
+    {
+        [Tooltip("Off: the approved behaviour, unchanged. On: the weights below.")] public bool on;
+        [Tooltip("How likely a new walker is on each class of street, and how much a walker at a junction is drawn on to it (bazaar: the road data's pedestrian priority; commercial: within shop_m of an open trading shop; residential: home_doors or more entrances within home_m; quiet: the rest).")]
+        public float bazaar = 1f, commercial = 1f, residential = 1f, quiet = 1f;
+        [Tooltip("This share of the count is kept within people.near_m (in place of people.near_share).")] public float near_share = 0.6f;
+        [Tooltip("The share of tries to place a new walker drawn from the places within people.near_m.")] public float near_pick;
+        [Tooltip("At the arrival fill, places within people.near_m count this many times more.")] public float fill_near = 1f;
+        [Tooltip("With too few near, one out of view beyond this makes way (off: 1.4 x near_m).")] public float make_way_beyond_m = 77f;
+        [Tooltip("One out of view, not kept, beyond this is recycled (in place of people.recycle_beyond_m).")] public float recycle_beyond_m = 120f;
+        [Tooltip("The share of new walkers that start in the haze at the far end of the street (off: 0.15).")] public float haze_share = 0.15f;
+        [Tooltip("At a junction, a street's class weight to this power multiplies the chance to take it (0: no pull).")] public float junction_pull;
+        [Tooltip("A street within this of an open trading shop is commercial.")] public float shop_m = 20f;
+        [Tooltip("A street with home_doors or more entrances within home_m is residential.")] public float home_m = 25f; public int home_doors = 2;
+        [Tooltip("A lane (no pavement) narrower than this for 2 m or more is narrow (two bodies need 1.22 m, KC-15): no new walker goes into one within narrow_near_m of the player.")] public float narrow_lane_m, narrow_near_m;
+        [Tooltip("Later (not used now): the class weights follow the world clock's hour through these 24-value curves, only once HourSource is wired.")] public bool use_clock;
+        public float[] hour_bazaar = new float[0], hour_commercial = new float[0], hour_residential = new float[0], hour_quiet = new float[0];
+        public string status = "";
+    }
+    [Serializable] sealed class DensityFile { public DensityPeople people; }
+    [Serializable] sealed class DensityPeople { public DensityDoc density; }
+    static DensityDoc _density;
+    public static DensityDoc Density => _density ??= ReadDensity();
+    static DensityDoc ReadDensity() { var f = Resources.Load<TextAsset>("WorldSettings"); var d = f ? JsonUtility.FromJson<DensityFile>(f.text)?.people?.density : null; return d ?? new DensityDoc(); }
+    public static bool DensityOn => DensityOverride ?? Density.on;
+
+    public enum StreetClass : byte { Quiet, Residential, Commercial, Bazaar }
+    byte[] _class, _baseClass; bool[] _narrow; float[] _width; bool _shopsDirty = true; Vector3 _trueEye, _shopsAt;
+
+    /// <summary>A link's class of street (made when first asked; commercial follows the loaded tiles).</summary>
+    public StreetClass ClassOf(int link) { Classes(); return (StreetClass)_class[link]; }
+    /// <summary>A lane narrower than people.density.narrow_lane_m (for 2 m or more).</summary>
+    public bool IsNarrow(int link) { Classes(); return _narrow[link]; }
+    /// <summary>A link's narrowest width, metres: its walking band plus the margins the builder kept from the edges.</summary>
+    public float WidthM(int link) { Classes(); return _width[link]; }
+
+    void Classes()
+    {
+        if (_class == null) StaticClasses();
+        if ((_trueEye - _shopsAt).sqrMagnitude > 100f * 100f) _shopsDirty = true;
+        if (_shopsDirty) Shops();
+    }
+
+    void StaticClasses()
+    {
+        var d = Density; var L = Graph.links; int n = L.Length; _class = new byte[n]; _baseClass = new byte[n]; _narrow = new bool[n]; _width = new float[n];
+        float margin = 2f * Mathf.Max(Graph.kerbM, WorldSettings.PedestrianRadiusM);
+        for (int l = 0; l < n; l++)
+        {
+            float min = float.MaxValue; int below = 0;
+            for (int i = 0; i < L[l].bands; i++) { float w = Graph.hi[L[l].band + i] - Graph.lo[L[l].band + i]; if (w < min) min = w; if (w + margin < d.narrow_lane_m) below++; }
+            _width[l] = min == float.MaxValue ? 0f : Mathf.Max(0f, min) + margin;
+            _narrow[l] = d.narrow_lane_m > 0f && L[l].kind == KesarWalkGraph.Lane && L[l].bands > 0 && below >= Mathf.Min(2, L[l].bands);
+            if (L[l].bazaar) { _baseClass[l] = (byte)StreetClass.Bazaar; continue; }
+            var mid = Graph.Point(l, L[l].length / 2f, 0f); float reach = d.home_m + L[l].length / 2f, r2 = reach * reach; int doors = 0, c = Mathf.CeilToInt(reach / 32f), cx = Mathf.FloorToInt(mid.x / 32f), cz = Mathf.FloorToInt(mid.z / 32f);
+            if (_doorGrid != null) for (int i = -c; i <= c && doors < d.home_doors; i++) for (int j = -c; j <= c && doors < d.home_doors; j++) if (_doorGrid.TryGetValue(((long)(cx + i) << 32) ^ (uint)(cz + j), out var li)) foreach (var k in li) { var q = Graph.doors[k] - mid; q.y = 0f; if (q.sqrMagnitude <= r2) doors++; }
+            _baseClass[l] = (byte)(d.home_doors > 0 && doors >= d.home_doors ? StreetClass.Residential : StreetClass.Quiet);
+        }
+        Array.Copy(_baseClass, _class, n);
+    }
+
+    /// <summary>Streets beside an open trading shop of the loaded tiles (shutters up, KesarDesign.trades, not closed) become commercial; done
+    /// again when a tile comes or goes or the player has gone 100 m, for the links within the cut-off and 50 m of the player.</summary>
+    void Shops()
+    {
+        _shopsDirty = false; _shopsAt = _trueEye; if (_class == null) return; Array.Copy(_baseClass, _class, _class.Length);
+        var kb = KesarBuildings.Instance; if (!kb) return; var d = Density; var shops = new Dictionary<long, List<Vector3>>(); int found = 0;
+        foreach (var tile in kb.Tiles) foreach (var b in tile.buildings)
+        {
+            if (!b || b.closed || !b.design || !b.design.trades || b.design.closed) continue;
+            var at = WorldStreamer.ToTrue(b.transform.position); long k = Cell(at); if (!shops.TryGetValue(k, out var li)) shops[k] = li = new List<Vector3>(); li.Add(at); found++;
+        }
+        if (found == 0) return; float within = Cutoff + 50f;
+        for (int l = 0; l < _class.Length; l++)
+        {
+            if (_baseClass[l] == (byte)StreetClass.Bazaar) continue; var L = Graph.links[l]; var mid = Graph.Point(l, L.length / 2f, 0f); var off = mid - _trueEye; off.y = 0f; if (off.sqrMagnitude > within * within) continue;
+            float reach = d.shop_m + L.length / 2f, r2 = reach * reach; int c = Mathf.CeilToInt(reach / 32f), cx = Mathf.FloorToInt(mid.x / 32f), cz = Mathf.FloorToInt(mid.z / 32f); bool near = false;
+            for (int i = -c; i <= c && !near; i++) for (int j = -c; j <= c && !near; j++) if (shops.TryGetValue(((long)(cx + i) << 32) ^ (uint)(cz + j), out var li)) foreach (var q in li) { var e = q - mid; e.y = 0f; if (e.sqrMagnitude <= r2) { near = true; break; } }
+            if (near) _class[l] = (byte)StreetClass.Commercial;
+        }
+    }
+
+    /// <summary>How much a link is wanted, by its class (and, once wired, the hour).</summary>
+    public float ClassWeight(int link)
+    {
+        Classes(); var d = Density; var c = (StreetClass)_class[link];
+        float w = c == StreetClass.Bazaar ? d.bazaar : c == StreetClass.Commercial ? d.commercial : c == StreetClass.Residential ? d.residential : d.quiet;
+        return w * HourFactor(c);
+    }
+
+    /// <summary>1 now. With use_clock and a wired <see cref="HourSource"/>, the class's 24-value curve at that hour (linear between hours).</summary>
+    static float HourFactor(StreetClass c)
+    {
+        var d = Density; if (!d.use_clock || HourSource == null) return 1f;
+        var curve = c == StreetClass.Bazaar ? d.hour_bazaar : c == StreetClass.Commercial ? d.hour_commercial : c == StreetClass.Residential ? d.hour_residential : d.hour_quiet;
+        if (curve == null || curve.Length != 24) return 1f; float h = Mathf.Repeat(HourSource(), 24f); int i = Mathf.Min(23, (int)h); return Mathf.Max(0f, Mathf.Lerp(curve[i], curve[(i + 1) % 24], h - i));
+    }
+
+    /// <summary>A narrow lane within narrow_near_m of the player (flat distance to the link's line).</summary>
+    bool NarrowNear(int link)
+    {
+        if (_narrow == null || !_narrow[link]) return false; var L = Graph.links[link]; var a = Graph.nodes[L.a]; var b = Graph.nodes[L.b]; a.y = b.y = 0f; var e = _trueEye; e.y = 0f;
+        var ab = b - a; float k = ab.sqrMagnitude > 1e-6f ? Mathf.Clamp01(Vector3.Dot(e - a, ab) / ab.sqrMagnitude) : 0f; return (a + ab * k - e).magnitude < Density.narrow_near_m;
+    }
+
+    static long Stamp => System.Diagnostics.Stopwatch.GetTimestamp();
+    static float Ms(long ticks) => (float)(ticks * 1000.0 / System.Diagnostics.Stopwatch.Frequency);
 
     static uint Hash(uint x) { x ^= x >> 16; x *= 0x7FEB352Du; x ^= x >> 15; x *= 0x846CA68Bu; x ^= x >> 16; return x; }
 }

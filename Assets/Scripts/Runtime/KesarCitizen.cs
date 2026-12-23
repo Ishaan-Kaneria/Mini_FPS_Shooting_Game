@@ -124,9 +124,15 @@ public sealed class KesarCitizen : MonoBehaviour
         if (_blinkAt >= 0f) { float k = (t - _blinkAt) / 0.16f; Blink(k >= 1f ? 0f : 100f * Mathf.Sin(k * Mathf.PI)); if (k >= 1f) _blinkAt = -1f; }
     }
 
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() => Ignore = null;
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { Ignore = null; IkTicks = 0; }
 
-    void OnAnimatorIK(int layer)
+    /// <summary>For the benchmark (FPSKitKesarPeopleCost): Stopwatch ticks spent in every citizen's foot IK and sole check (OnAnimatorIK and
+    /// LateUpdate) since it was last set to 0. Script time only; the engine's own animation is measured by its profiler markers.</summary>
+    public static long IkTicks;
+
+    void OnAnimatorIK(int layer) { long t0 = System.Diagnostics.Stopwatch.GetTimestamp(); FeetIK(); IkTicks += System.Diagnostics.Stopwatch.GetTimestamp() - t0; }
+
+    void FeetIK()
     {
         if (!animator) return;
         if (!footIK) { _pelvisSet = false; animator.SetIKPositionWeight(AvatarIKGoal.LeftFoot, 0f); animator.SetIKPositionWeight(AvatarIKGoal.RightFoot, 0f); animator.SetIKRotationWeight(AvatarIKGoal.LeftFoot, 0f); animator.SetIKRotationWeight(AvatarIKGoal.RightFoot, 0f); groundLow = soleError = float.NaN; return; }
@@ -166,6 +172,11 @@ public sealed class KesarCitizen : MonoBehaviour
     void LateUpdate()
     {
         if (!footIK || !animator) return;
+        long t0 = System.Diagnostics.Stopwatch.GetTimestamp(); Soles(); IkTicks += System.Diagnostics.Stopwatch.GetTimestamp() - t0;
+    }
+
+    void Soles()
+    {
         float best = float.MaxValue, err = float.NaN;
         foreach (var (bone, bottom) in new[] { (HumanBodyBones.LeftFoot, animator.leftFeetBottomHeight), (HumanBodyBones.RightFoot, animator.rightFeetBottomHeight) })
         {

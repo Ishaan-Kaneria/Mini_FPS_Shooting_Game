@@ -71,6 +71,14 @@ public sealed class KesarClock : MonoBehaviour
         RanSeconds += dt; GameDay += dt / 60.0 / DayMinutes;
     }
 
+    /// <summary>Review and tour only (development builds and the editor): jumps to an hour of the same day, so the five looks and the
+    /// day clip are taken from this one clock. Refused in a release build.</summary>
+    public bool SetHourForReview(double hour)
+    {
+        if (!(Application.isEditor || Debug.isDebugBuild)) return false;
+        GameDay = Math.Floor(GameDay) + ((hour % 24 + 24) % 24) / 24.0; return true;
+    }
+
     public int DayNumber => (int)Math.Floor(GameDay) + 1;
     public double HourOfDay => (GameDay - Math.Floor(GameDay)) * 24.0;
     public string Clock { get { int m = (int)Math.Floor(HourOfDay * 60.0); return $"{m / 60:00}:{m % 60:00}"; } }

@@ -147,6 +147,7 @@ namespace FPSKit.EditorTools
 
             // ---- haze, and the horizon
             var hz = new GameObject("Haze"); var atm = hz.AddComponent<AtmosphericVisibility>(); atm.presets = AtmosphericVisibility.DefaultPresets(); atm.preset = 1; atm.radiusFromTier = true; atm.hazeMaterial = Mat("Haze", "Hidden/FPSKit/RadialAtmosphere", _ => { }); atm.groundHeights = GroundHeights(src, ax, az, out var rect); atm.groundRect = rect;
+            SkyAndDust(mg, kw, sun, atm);   // lane B (M1/M2): sun, moon, sky and dust from KesarClock, weather presets (experimental, WORLD-009 proposed)
             var lg = Group("Landmarks on the horizon", Vector3.zero); var kl = lg.gameObject.AddComponent<KesarLandmarks>(); var sil = new List<Renderer>(); var marks = new List<KesarLandmarks.Landmark>();
             foreach (var lm in src.D.landmarks)
             {
@@ -170,7 +171,7 @@ namespace FPSKit.EditorTools
 
             // ---- the picture's tone
             var vol = new GameObject("Picture tone").AddComponent<Volume>(); vol.isGlobal = true; string vp = Folder + "/PictureTone.asset"; AssetDatabase.DeleteAsset(vp); var prof = ScriptableObject.CreateInstance<VolumeProfile>(); AssetDatabase.CreateAsset(prof, vp);
-            var tone = prof.Add<Tonemapping>(true); tone.mode.value = TonemappingMode.Neutral; var ca = prof.Add<ColorAdjustments>(true); ca.postExposure.value = 0.12f; ca.contrast.value = 6f; ca.saturation.value = 4f; foreach (var q in prof.components) if (!AssetDatabase.Contains(q)) AssetDatabase.AddObjectToAsset(q, prof); EditorUtility.SetDirty(prof); AssetDatabase.SaveAssets(); vol.sharedProfile = AssetDatabase.LoadAssetAtPath<VolumeProfile>(vp);
+            var tone = prof.Add<Tonemapping>(true); tone.mode.value = TonemappingMode.Neutral; var ca = prof.Add<ColorAdjustments>(true); ca.postExposure.value = 0.12f; ca.contrast.value = 0f; ca.saturation.value = 0f;   /* was +6 / +4: they worked against the haze (lane B, experimental, 2026-12-23) */ foreach (var q in prof.components) if (!AssetDatabase.Contains(q)) AssetDatabase.AddObjectToAsset(q, prof); EditorUtility.SetDirty(prof); AssetDatabase.SaveAssets(); vol.sharedProfile = AssetDatabase.LoadAssetAtPath<VolumeProfile>(vp);
 
             // ---- review tools, and the unattended tour
             var rt = new GameObject("Review tools"); var tools = rt.AddComponent<KesarReviewTools>(); tools.world = kw; tools.player = kp; tools.haze = atm; var tour = rt.AddComponent<KesarTour>(); tour.world = kw; tour.player = kp; tour.tools = tools;

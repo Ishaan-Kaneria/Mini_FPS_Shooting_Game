@@ -159,7 +159,7 @@ public sealed class KesarPlayer : MonoBehaviour, KesarInteract.ISource
         UIKit.Anchor(_toast.rectTransform, 0.5f, 0.12f, 0.5f, 0.12f); _toast.alignment = TextAlignmentOptions.Center; _toast.rectTransform.sizeDelta = new Vector2(1500, 40);
 
         var m = UIKit.Panel(root, "Pause", UIKit.PanelTone.Panel); _menu = m.rectTransform;
-        UIKit.Anchor(_menu, 0.5f, 0.5f, 0.5f, 0.5f); _menu.sizeDelta = new Vector2(560, (KesarSave.Instance ? 500 : 400) + (KesarAudio.Instance ? 390 : 0) + (KesarClock.Instance ? 110 : 0));
+        UIKit.Anchor(_menu, 0.5f, 0.5f, 0.5f, 0.5f); _menu.sizeDelta = new Vector2(560, (KesarSave.Instance ? 500 : 400) + (KesarAudio.Instance ? 390 : 0) + (KesarClock.Instance ? 170 : 0));
         var col = UIKit.Column(m, 18f, new RectOffset(40, 40, 34, 34)); col.childControlHeight = true; col.childForceExpandHeight = false;
         UIKit.Text(_menu, "Title", "Paused", UIKit.TextRole.Heading);
         UIKit.Button(_menu, "Resume", "Back to Kesar", FlatButton.Variant.Primary).onClick.AddListener(() => Pause(false));
@@ -172,6 +172,10 @@ public sealed class KesarPlayer : MonoBehaviour, KesarInteract.ISource
             {
                 var b = UIKit.Button(_menu, "DayLength", "Day length"); var label = b.GetComponentInChildren<TextMeshProUGUI>();
                 void Show() { if (label) label.text = $"Day length: {clock.DayMinutes:0} min"; }
+                // the weather (lane B, experimental): "By the hour" or one of the presets
+                var wb = UIKit.Button(_menu, "Weather", "Weather"); var wl = wb.GetComponentInChildren<TextMeshProUGUI>();
+                if (wl) wl.text = "Weather: " + KesarWeather.DisplayName(KesarWeather.Selected);
+                wb.onClick.AddListener(() => { var n = KesarWeather.Cycle(); if (wl) wl.text = "Weather: " + n; });
                 Show(); b.onClick.AddListener(() => { var p = KesarClock.Presets; int i = System.Array.FindIndex(p, x => System.Math.Abs(x - clock.DayMinutes) < 0.01); clock.SetDayMinutes(p[(i + 1) % p.Length]); Show(); });
             }
         }

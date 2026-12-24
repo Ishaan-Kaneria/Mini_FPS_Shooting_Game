@@ -111,5 +111,72 @@
       "r3 2026-12-13 approved: Ishaan 2026-12-13: approve as recommended",
       "r4 2026-12-14 Save v2 stores and expires dropped items; in-game dropping not built yet (partial)"
     ]
+  },
+  {
+    "id": "ITEM-005",
+    "title": "The player's starter vehicle",
+    "revision": 3,
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "first-playable",
+    "owner": "inventory",
+    "depends_on": [
+      "ECON-008",
+      "WORLD-010"
+    ],
+    "source": "Ishaan 2026-12-24, directly to the keeper",
+    "when": "A new game starts, and whenever the player's own vehicle is saved, loaded, streamed or shifted with the origin.",
+    "rule": "The player owns one starter vehicle, given free and independent of the starting balance (ECON-008: money starts at zero). It has a permanent vehicle id, never reused, that later ownership, customisation, storage and multiplayer systems keep using. There is exactly one copy of it in the world: saving, loading, streaming and origin shifts never duplicate or lose it. On a new game it waits at the family-home parking spot: a south-kerb bay on Vav Road at the north end of Desai ni Pol, about 92 m from the family home, clear of the lane mouth, both zebras and the doors opposite (Docs/direction/PARKING_DESAI_NI_POL.md). A personal vehicle marker shows it on the M2 minimap and full-screen map.",
+    "parameters": {
+      "home_parking": {
+        "road": "st.vav",
+        "side": "south kerb",
+        "near": [
+          -4288,
+          1468
+        ],
+        "keep_clear": [
+          "lane mouth RD-000049:MR@RD-000045",
+          "zebra RD-000045:X05 x -4293.5",
+          "zebra RD-000045:X06 x -4282.5",
+          "SLT-001154 doors"
+        ],
+        "walk_to_home_m": 92
+      }
+    },
+    "example": "You start with no money, but your own small car is parked on Vav Road at the top of your pol.",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-24 Ishaan 2026-12-24, directly to the keeper: option 1 parking, personal starter vehicle",
+      "r2 2026-12-24 Ishaan 2026-12-24, directly to the keeper",
+      "r3 2026-12-24 approved: Ishaan 2026-12-24, directly to the keeper"
+    ]
+  },
+  {
+    "id": "ITEM-006",
+    "title": "A parked vehicle stays where it was left",
+    "revision": 3,
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "first-playable",
+    "owner": "save",
+    "depends_on": [
+      "ITEM-005"
+    ],
+    "source": "Ishaan 2026-12-24, directly to the keeper",
+    "when": "The player leaves their own vehicle anywhere and later quits, loads or comes back to it.",
+    "rule": "The last valid parked position and heading of the player's own vehicle is kept between play sessions: parked outside a shop, it is still there on return. A valid parked vehicle is never silently relocated. Only if the saved position is genuinely invalid or inaccessible (inside geometry, off the world, under water, on a pedestrian-only street, unreachable) is it recovered safely to the family-home parking spot (ITEM-005), and the player is told. If this needs substantial new save work or a save-format decision, PT-1a ships first with a documented temporary parking implementation and the persistence work is proposed separately.",
+    "parameters": {},
+    "example": "You park outside the kirana and quit; tomorrow the car is still at the kirana.",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-24 Ishaan 2026-12-24, directly to the keeper: persistence of the parked vehicle",
+      "r2 2026-12-24 Ishaan 2026-12-24, directly to the keeper",
+      "r3 2026-12-24 approved: Ishaan 2026-12-24, directly to the keeper"
+    ]
   }
 ]

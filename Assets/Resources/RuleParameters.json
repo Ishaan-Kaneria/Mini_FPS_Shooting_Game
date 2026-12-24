@@ -1,6 +1,6 @@
 {
  "generatedBy": "Tools/rules-params.py",
- "catalogHash": "f76232acd77cb68e",
+ "catalogHash": "7c2fdddb4a1a1afb",
  "rules": [
   {
    "id": "ARCH-001",
@@ -338,6 +338,22 @@
      "kind": "number"
     }
    ]
+  },
+  {
+   "id": "ITEM-005",
+   "revision": 3,
+   "parameters": [
+    {
+     "name": "home_parking",
+     "value": "{\"keep_clear\": [\"lane mouth RD-000049:MR@RD-000045\", \"zebra RD-000045:X05 x -4293.5\", \"zebra RD-000045:X06 x -4282.5\", \"SLT-001154 doors\"], \"near\": [-4288, 1468], \"road\": \"st.vav\", \"side\": \"south kerb\", \"walk_to_home_m\": 92}",
+     "kind": "json"
+    }
+   ]
+  },
+  {
+   "id": "ITEM-006",
+   "revision": 3,
+   "parameters": []
   },
   {
    "id": "LAW-001",

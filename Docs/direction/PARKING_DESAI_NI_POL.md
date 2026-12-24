@@ -1,4 +1,7 @@
-# Family-home parking near Desai ni Pol (plan, not built)
+# Family-home parking near Desai ni Pol
+
+**Decided 2026-12-24 (Ishaan): option 1, Vav Road at the north end. The car is his own starter vehicle (ITEM-005),
+and its last parked place is kept between sessions (ITEM-006).** Not built yet; lane A builds it.
 
 Asked by Ishaan 2026-12-24: plan a convenient parking spot for the family home near the entrance to Desai ni Pol,
 outside the pedestrian-only street (WORLD-010). Existing plots are not changed without his approval. Nothing here is
@@ -36,8 +39,7 @@ Both are road-edge bays only: no change to road geometry, the road hierarchy, pl
 - So option 1 works: a south-kerb bay on Vav Road a little east of x -4282.5 or west of x -4293.5, clear of the
   lane mouth, both zebras and those doors. The built scene at that corner has not been looked at in a render yet.
 
-## For his decision
+## Decided
 
-- Option 1 or option 2 (after lane A confirms whether the north end is open).
-- Whether the parked car is the player's own car, kept between sessions (that needs a save rule), or a car that
-  simply waits there for the demo.
+- Option 1. The player's own starter vehicle, free, permanent vehicle id, one copy only; last valid parked place
+  kept; recovered to this bay only if the saved place is genuinely invalid; personal marker on the M2 maps.

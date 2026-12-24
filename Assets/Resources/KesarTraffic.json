@@ -1,0 +1,42 @@
+{
+ "_about": "Kesar civilian traffic settings (lane F, 2026-12-24). Every number is lane F's provisional pick, not Ishaan's: counts are experimental until the Studio measures CPU per car (as NPC-013 does for people) and he approves them. Speed limits are never here: they are WORLD-010's, read through KesarRoads.",
+ "experimental": true,
+ "caps": { "low": 4, "medium": 8, "high": 12 },
+ "parked_caps": { "low": 8, "medium": 14, "high": 22 },
+ "hour_curve": [0.15, 0.1, 0.08, 0.08, 0.1, 0.2, 0.4, 0.7, 0.95, 1.0, 0.9, 0.85, 0.85, 0.8, 0.8, 0.85, 0.95, 1.0, 0.95, 0.8, 0.6, 0.45, 0.3, 0.2],
+ "class_weights": [
+  { "cls": "main_road", "weight": 1.0 },
+  { "cls": "residential", "weight": 0.55 },
+  { "cls": "old_city_lane", "weight": 0.25 },
+  { "cls": "industrial", "weight": 0.6 },
+  { "cls": "bazaar", "weight": 0.0 },
+  { "cls": "pedestrian_only", "weight": 0.0 }
+ ],
+ "districts": [
+  { "id": "DIS-000001", "name": "Old Kesar: Bazaar and Ghats", "weight": 1.0 }
+ ],
+ "district_note": "Kesar's nine tiles lie inside one M4 district (DIS-000001), so density by place is by street class inside it until more districts stream.",
+ "turn_weights": { "straight": 0.5, "left": 0.25, "right": 0.25 },
+ "spawn": {
+  "min_m": 70, "max_m": 260, "ahead_deg": 120, "ahead_m": 300, "occluded_min_m": 90, "cutoff_m": 200,
+  "clear_car_m": 18, "clear_person_m": 5, "tries": 24, "tick_s": 0.5, "per_tick": 1, "lift_m": 0.5, "ground_reach_m": 8
+ },
+ "recycle": { "far_m": 320, "blocked_s": 90, "stuck_s": 60 },
+ "driver": {
+  "limit_scale_min": 0.85, "limit_scale_max": 1.0, "plan_ahead_m": 400, "extend_below_m": 120,
+  "stop_decel": 3.0, "stop_gap_m": 1.0, "lane_change_m": 24, "lane_change_start_m": 3, "end_margin_m": 15
+ },
+ "junction": {
+  "class_rank": [
+   { "cls": "main_road", "weight": 3 },
+   { "cls": "industrial", "weight": 3 },
+   { "cls": "residential", "weight": 2 },
+   { "cls": "old_city_lane", "weight": 1 },
+   { "cls": "bazaar", "weight": 0 }
+  ],
+  "approach_m": 35, "yield_look_m": 45, "clear_after_m": 3, "conflict_m": 2.2, "patience_s": 20, "deadlock_s": 8, "grant_stall_s": 10,
+  "give_way_to": "right"
+ },
+ "parked": { "radius_m": 170, "kerb_occupancy": 0.55, "lot_occupancy": 0.6, "night_extra": 0.25, "tick_s": 1.0 },
+ "figure": { "drop_m": 1.6, "experimental": "seated drivers are B's citizen bodies with legs folded and no hands on the wheel yet; judged only from Studio or laptop pictures" }
+}

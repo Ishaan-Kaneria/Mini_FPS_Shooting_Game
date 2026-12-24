@@ -52,3 +52,12 @@ Isolated: new files only; nothing is wired into the Kesar scene until lane A app
   map-data walking network differs from the M4 route; if it fails, read the reported lengths before changing anything.
 - The walking route uses the citizens' graph when a scene has one and the map data otherwise; the check tests the map-data network only.
 - Two full copies of the static drawing (minimap and city map); the city map's is built only the first time it opens.
+
+## Required before final approval (Ishaan 2026-12-24), for the coming Studio batch where practical
+1. Pedestrian-only destination: drive to suitable legal parking, then walking directions after leaving the car.
+2. Delivery objectives through navigation, to the correct building entrance.
+3. Configurable map icons: future businesses, police, hospitals, activities, owned vehicles, properties.
+4. Accessible, closed and coming-soon plots clearly distinguished.
+5. Correct across tile streaming, origin shifts, entering and leaving vehicles (checks).
+6. Measured in Studio: map CPU time, allocations, route calculation cost.
+7. Fonts, colours, icons and HUD layout configurable (data).

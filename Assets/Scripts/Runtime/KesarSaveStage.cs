@@ -704,7 +704,7 @@ public sealed class KesarSaveStage : MonoBehaviour
             var cp = car.transform.position; var fwd = car.transform.forward; string ahead = "nothing within 8 m";
             int nh = Physics.SphereCastNonAlloc(cp + Vector3.up * 0.8f - fwd * 1f, 0.9f, fwd, _ahead, 9f, ~0, QueryTriggerInteraction.Ignore); float best = 99f;
             for (int i = 0; i < nh; i++) { var h = _ahead[i]; if (h.rigidbody == rb || h.collider.transform.IsChildOf(car.transform) || h.distance <= 0f) continue; if (h.distance < best) { best = h.distance; var t = h.collider.transform; ahead = $"{t.root.name}/{t.name} ({h.collider.GetType().Name}, layer {LayerMask.LayerToName(t.gameObject.layer)}) {h.distance - 1f:0.0} m ahead"; } }
-            stuck = $"; stopped at {cp.x:0.0},{cp.z:0.0} (true {Pos().x:0.0},{Pos().y:0.0}), segment {seg + 1} of {pts.Count - 1}, {Speed():0.0} m/s, facing {car.transform.eulerAngles.y:0} deg, ahead: {ahead}; last positions: {string.Join(" | ", trail)}";
+            stuck = $"; stopped at {cp.x:0.0},{cp.z:0.0} (true {Pos().x:0.0},{Pos().y:0.0}), segment {seg + 1} of {pts.Count - 1}, {Speed():0.0} m/s, facing {car.transform.eulerAngles.y:0} deg, driver {brain.Now} ({brain.Why}), beside the side or by the bonnet (the sphere also meets what is alongside): {ahead}; last positions: {string.Join(" | ", trail)}";
         }
         DrivableCar.Autopilot = null; Application.targetFrameRate = was; QualitySettings.vSyncCount = vs;
         bool ended = stage == "end", noHold = st.CarHolds == holds0, margin = st.MinLoadMargin >= 2f || st.CarTileEntries == 0;

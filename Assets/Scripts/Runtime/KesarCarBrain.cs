@@ -117,7 +117,7 @@ public sealed class KesarCarBrain
 
         // ---- people and cars ahead: the speed that stops short of the first one in the way
         float hazard = Hazard(v, out float followPace, out bool personStill, out string what);
-        if (_closeBeside) want = Mathf.Min(want, _besideGap < 0.25f ? 0f : besideSpeed);   // someone close beside the body: a walking pace past them, a stop when they are at its side
+        if (_closeBeside) want = Mathf.Min(want, _besideGap < 0.35f ? 0f : besideSpeed);   // someone close beside the body: a walking pace past them, a stop when they are (or are about to be) at its side
         if (!float.IsInfinity(hazard)) want = Mathf.Min(want, Mathf.Max(0f, Mathf.Min(Mathf.Sqrt(2f * decel * Mathf.Max(0f, hazard - stopGap)), followPace + Mathf.Max(0f, hazard - stopGap) * 0.5f)));
         if (_offsetGoal != 0f) want = Mathf.Min(want, passSpeed);
 
@@ -138,7 +138,10 @@ public sealed class KesarCarBrain
         }
         if (_offsetGoal != 0f && PassedBlocker(p, d)) _offsetGoal = 0f;
         Now = _offsetGoal != 0f ? State.Passing : hazard < 30f ? State.Following : State.Driving;
-        float pedal = v < want - 0.6f ? 1f : v > want + (keepToLimits ? 0.2f : 0.8f) ? -1f : 0f;   // under a limit the band closes: no more than a whisker over
+        // the band's low edge is at most half the wanted speed: with a fixed 0.6 m/s a wanted creep of 0.5-0.6 m/s from a standstill gave
+        // no throttle and no stop either, so the car sat behind someone for minutes, never honking (job 20261224-040542: away, horn, bazaar-n 30)
+        float pedal = v < want - Mathf.Min(0.6f, want * 0.5f) ? 1f : v > want + (keepToLimits ? 0.2f : 0.8f) ? -1f : 0f;   // under a limit the band closes: no more than a whisker over
+        if (_closeBeside && _besideGap < 0.35f && v > 0.2f) pedal = -1f;   // someone at its side: the full brake
         if (hazard < stopGap + 0.5f && v > 0.2f) pedal = -1f;     // inside the gap: the full brake, whatever the speed band says
         return new Vector2(steer, pedal);
     }
@@ -170,7 +173,10 @@ public sealed class KesarCarBrain
                 float body = Mathf.Max(0f, Mathf.Abs(lat) - halfW - 0.3f);
                 if (body < NearestPerson) { NearestPerson = body; NearestWhat = $"{c.transform.root.name} at {WorldStreamer.ToTrue(cp).x:0},{WorldStreamer.ToTrue(cp).z:0}, car {v:0.0} m/s, {(ahead > 0f ? $"{ahead:0.0} m ahead of the bumper" : "beside the body")}, {Mathf.Abs(lat):0.0} m from the centre line, them moving {vel.magnitude:0.0} m/s"; }
             }
-            if (ahead < 2f && ahead > -2f * halfL - 0.3f && Mathf.Abs(lat) - halfW - 0.3f < 0.5f) { _closeBeside = true; _besideGap = Mathf.Min(_besideGap, Mathf.Abs(lat) - halfW - 0.3f); }
+            // beside the body: the gap now, less what they close in the next 0.6 s walking towards its side (a walker stepping into a
+            // car still rolling at walking pace: job 20261224-040542, wall and bazaar-s 15, 0.00 m)
+            float closing = Mathf.Max(0f, -Mathf.Sign(lat) * Vector3.Dot(vel, side)), gapNow = Mathf.Abs(lat) - halfW - 0.3f, gapSoon = gapNow - closing * 0.6f;
+            if (ahead < 2f && ahead > -2f * halfL - 0.3f && gapSoon < 0.5f) { _closeBeside = true; _besideGap = Mathf.Min(_besideGap, gapSoon); }
             if (ahead < -0.5f) continue;
             float vAlong = Vector3.Dot(vel, fwd), vLat = Vector3.Dot(vel, side);
             float arrive = ahead / Mathf.Max(1f, v);                                   // when the car's front would be there

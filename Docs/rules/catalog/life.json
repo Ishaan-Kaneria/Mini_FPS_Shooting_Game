@@ -156,7 +156,7 @@
   {
     "id": "LIFE-008",
     "title": "Delivery jobs",
-    "revision": 2,
+    "revision": 3,
     "approval": "approved",
     "implementation": "none",
     "testing": "none",
@@ -168,14 +168,21 @@
     ],
     "source": "Ishaan 2026-12-22, demo rules",
     "when": "The player does a delivery job in the Kesar demo.",
-    "rule": "The player collects a parcel by pressing the use key at the pickup point and hands it over by pressing it at the delivery point. Both count only at that building's entrance, on the same floor, with a clear line to it: never through a wall, from another floor or at the wrong entrance, and never in conflict with opening a door. The parcel shows on the HUD and a marker shows the way. Nothing expires and nothing fails: no countdown, no penalty, no compulsory spending. Job progress is saved, and quitting at any point continues the same job without losing or repeating it.",
-    "parameters": {},
+    "rule": "The player collects a parcel by pressing the use key at the pickup point and hands it over by pressing it at the delivery point. Both count only at that building's entrance, on the same floor, with a clear line to it: never through a wall, from another floor or at the wrong entrance, and never in conflict with opening a door. The parcel shows on the HUD and a marker shows the way. Nothing expires and nothing fails: no countdown, no penalty, no compulsory spending. Job progress is saved, and quitting at any point continues the same job without losing or repeating it. A delivery is for a named recipient who lives in the destination building, and is handed over only to that recipient, visible at the hand-over: never to an empty doorway. The recipient waits at a validated waiting place inside that building's entrance; if the first fails validation, another validated place inside the same entrance is used. Where practical the player knocks and the recipient walks to the entrance. The player must have a clear line of sight to the recipient, be on the same floor and within interaction distance; never through a closed door, a wall or a ceiling. A recipient never appears or disappears in the player's view. If a destination has no validated waiting place, it is flagged for repair and the job offers a recoverable retry, so it can never become stuck. Payment happens once, and save recovery is unchanged.",
+    "parameters": {
+      "recipient_source": "KesarSchedules.json recipients",
+      "wait_anchor_kind": "recipient_wait",
+      "fallback": "another validated waiting place inside the same entrance, else flag for repair with a recoverable retry",
+      "knock": true,
+      "show_within_m": 20
+    },
     "example": "At the Kirana the player presses E to take the parcel, follows the marker to the pol house and presses E at its door to deliver and get paid.",
     "questions": [],
     "evidence": [],
     "changes": [
       "r1 2026-12-22 Ishaan 2026-12-22: approved for the 31 December demo",
-      "r2 2026-12-22 approved: Ishaan 2026-12-22: approved for the 31 December demo"
+      "r2 2026-12-22 approved: Ishaan 2026-12-22: approved for the 31 December demo",
+      "r3 2026-12-24 Ishaan 2026-12-24: deliveries to named, visible recipients inside their homes (lane H request, modified by him)"
     ]
   }
 ]

@@ -120,7 +120,7 @@ edit the JSON and regenerate. Process: `CATALOG.md`.
 | LIFE-005 | 1 | Infrequent activities remember the last visit | approved | none | none | later | schedule | - |
 | LIFE-006 | 1 | Social behaviour | approved | none | none | later | schedule | - |
 | LIFE-007 | 1 | Emergency interruptions | approved | none | none | later | schedule | - |
-| LIFE-008 | 2 | Delivery jobs | approved | none | none | first-playable | missions | PROTOTYPE-006, ECON-004 |
+| LIFE-008 | 3 | Delivery jobs | approved | none | none | first-playable | missions | PROTOTYPE-006, ECON-004 |
 
 ## NPC (`catalog/npc.json`)
 
@@ -226,6 +226,11 @@ edit the JSON and regenerate. Process: `CATALOG.md`.
 | LAW-013 | severity_table | "TBD" |
 | LIFE-004 | probabilities | "TBD (the example is illustrative)" |
 | LIFE-005 | photocopy_interval_days | [15, 20] |
+| LIFE-008 | recipient_source | "KesarSchedules.json recipients" |
+| LIFE-008 | wait_anchor_kind | "recipient_wait" |
+| LIFE-008 | fallback | "another validated waiting place inside the same entrance, else flag for repair with a recoverable retry" |
+| LIFE-008 | knock | true |
+| LIFE-008 | show_within_m | 20 |
 | NPC-001 | male_models | 2 |
 | NPC-001 | female_models | 2 |
 | NPC-007 | memory_minutes | 5 |

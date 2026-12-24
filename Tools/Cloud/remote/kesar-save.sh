@@ -89,6 +89,13 @@ if has drive || has drive60 || has drive30 || has drive15; then fresh; PLAY_TIME
   play "check KS-after-driving"
   PLAY_TIMEOUT=240
 fi
+# Part "bazaar": only the two bazaar routes at 60, 30 and 15 fps, for the per-minute record of an overrun (PT-1a report, Ishaan 2026-12-24).
+if has bazaar; then fresh; PLAY_TIMEOUT=400; first=1
+  for f in 60 30 15; do for r in bazaar-n bazaar-s; do
+    if [ "$first" = 1 ]; then play "found None;wait 2;drive $r $f"; first=0; else play "found Whole;drive $r $f"; fi
+  done; done
+  PLAY_TIMEOUT=240
+fi
 # The world clock (TIME-001 rate from the rule, TIME-003 runs through the pause, TIME-004 stands still while closed and resumes exactly).
 if has clock; then fresh
   play "found None;wait 1;clock-is new;clock-rate 8;clock-keep"

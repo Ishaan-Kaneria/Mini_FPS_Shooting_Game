@@ -63,6 +63,10 @@ public sealed partial class KesarPeople : MonoBehaviour
     }
 
     public readonly List<Walker> Walkers = new List<Walker>(32);
+    readonly List<KesarCitizen> _live = new List<KesarCitizen>(32);
+    static readonly List<KesarCitizen> NoneLive = new List<KesarCitizen>(0);
+    /// <summary>The citizens walking now (read-only; kept as they appear and go, no search). For lane A's KesarCarBrain (NPC-010).</summary>
+    public static IReadOnlyList<KesarCitizen> Live => Instance ? Instance._live : (IReadOnlyList<KesarCitizen>)NoneLive;
     public KesarWalkGraph Graph { get; private set; }
     /// <summary>What the checks count: spawned, recycled, and how many of either were in view (both must stay 0).</summary>
     public int Spawned, Recycled, SpawnedInView, RecycledInView, Frightened, OffNavmesh, FullShownMax, Blocked, MadeWay, ToBusy;
@@ -548,7 +552,7 @@ public sealed partial class KesarPeople : MonoBehaviour
         // a stride of its own: never two in step
         w.body.animator.Rebind(); w.body.animator.SetFloat(KesarCitizen.WayId, 1f); w.body.animator.Play(0, 0, w.Next()); w.body.animator.SetFloat(KesarCitizen.SpeedId, 1.4f);
         if (_narrow != null && !w.hold && NarrowNear(w.link)) NarrowNew++;
-        Walkers.Add(w); if (counted) { Spawned++; if (InView(w) && !AllowedInView(w)) SpawnedInView++; OnSpawn?.Invoke(w); }
+        Walkers.Add(w); _live.Add(w.body); if (counted) { Spawned++; if (InView(w) && !AllowedInView(w)) SpawnedInView++; OnSpawn?.Invoke(w); }
     }
 
     /// <summary>The only ways someone may come into sight: out of the far haze, or out of a door seen from 30 m or more.</summary>
@@ -568,7 +572,7 @@ public sealed partial class KesarPeople : MonoBehaviour
     void Recycle(int i, bool counted = true)
     {
         var w = Walkers[i]; if (counted) { if (InView(w) && w.distance <= Cutoff) RecycledInView++; OnRecycle?.Invoke(w); Recycled++; }
-        Walkers.RemoveAt(i);
+        Walkers.RemoveAt(i); _live.Remove(w.body);
         w.memory.Clear(); w.body.Clear(); w.body.gameObject.SetActive(false); w.body = null;   // a recycled walker is nobody: nothing is kept
     }
 
@@ -837,7 +841,7 @@ public sealed partial class KesarPeople : MonoBehaviour
     {
         var p = WorldStreamer.ToLocal(Graph.Point(link, t, side)); float y = p.y; Ground(p.x, p.z, p.y + 1.0f, out y);
         var w = new Walker { owner = this, link = link, t = t, side = side, y = y, local = new Vector3(p.x, y, p.z), grounded = true, hold = hold };
-        Make(w, false); if (body >= 0 && body != w.bodyIndex) { w.body.Clear(); w.body.gameObject.SetActive(false); w.bodyIndex = body; w.body = Body(body); w.body.Dress(w.seed, P.shirts.Length, P.trousers.Length); w.body.gameObject.SetActive(true); }
+        Make(w, false); if (body >= 0 && body != w.bodyIndex) { _live.Remove(w.body); w.body.Clear(); w.body.gameObject.SetActive(false); w.bodyIndex = body; w.body = Body(body); _live.Add(w.body); w.body.Dress(w.seed, P.shirts.Length, P.trousers.Length); w.body.gameObject.SetActive(true); }
         w.dir = dir; w.pause = 0f; w.yaw = Quaternion.LookRotation(Graph.Dir(link) * dir).eulerAngles.y; Put(w); return w;
     }
 
@@ -870,7 +874,7 @@ public sealed partial class KesarPeople : MonoBehaviour
         var hd = Quaternion.Euler(0f, heading, 0f) * Vector3.forward; int way = Vector3.Dot(dir, hd) >= 0f ? 1 : -1;
         var w = Place(body, best, bestT, way, side, true); w.line = null;
         if (mode == PlaceMode.Standing || mode == PlaceMode.FacingAway || mode == PlaceMode.FacingAwayDeaf) { w.pause = float.PositiveInfinity; w.speed = 0f; w.yaw = heading; Put(w); }
-        w.deaf = mode == PlaceMode.FacingAwayDeaf;   // test only: hears a horn, never an engine (lane A's horn case)
+        w.deaf = mode == PlaceMode.FacingAwayDeaf; w.stander = mode == PlaceMode.Standing || mode == PlaceMode.FacingAway || mode == PlaceMode.FacingAwayDeaf;   // test only: hears a horn, never an engine (lane A's horn case)
         return w;
     }
 
@@ -891,7 +895,7 @@ public sealed partial class KesarPeople : MonoBehaviour
             if (take >= 0) Recycle(take, false);   // the person goes from where nobody sees them; the count is the same
             var w = PlaceAt(at, heading, pm); return w != null ? w.body : null;
         };
-        KesarSaveStage.ReleasePerson = body => { foreach (var w in Walkers) if (w.body == body) { w.hold = false; w.deaf = false; if (float.IsInfinity(w.pause)) w.pause = 0f; w.line = null; break; } };   // back to the town's life: free to pause, turn and be recycled
+        KesarSaveStage.ReleasePerson = body => { foreach (var w in Walkers) if (w.body == body) { w.hold = false; w.deaf = false; w.stander = false; if (float.IsInfinity(w.pause)) w.pause = 0f; w.line = null; break; } };   // back to the town's life: free to pause, turn and be recycled
     }
 
     /// <summary>Several test citizens at once (<see cref="PlaceAt"/> each); a point with no route gives null in its place.</summary>

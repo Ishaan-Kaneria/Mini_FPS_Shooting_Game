@@ -207,3 +207,44 @@ differ.
 | KV-18 | Face-away-deaf: no reaction to the engine, reacts to the horn |
 
 Every check also requires: never inside the car's body, never still inside its path within 3 m for 0.25 s or more, no jump.
+
+## C3c: fixes after job 20261223-165145 and KS-CAR-horn (job 20261224-032214)
+
+Line numbers are in `KesarPeopleContact.cs` at the C3b commit.
+
+### Causes
+
+- **:411: the "not noticed" return was swallowed into a comment.**
+  - This is the same slip as the min-speed skip in C3b.
+  - Every walker acted on every car in danger without noticing it, deaf people included.
+  - That is why KV-18's deaf person moved at 4.37 s, before the horn at 6.1 s.
+  - That is also why A's face-away-deaf person walked off: once in the path, it chose along and the walk-out cleared its pause (:364).
+- **:405 / :415: a standing car that honks counted as "close".**
+  - Its tt is set to 0.5 s, below `guard_s`, so the reaction fired at once instead of after the horn's delay (KV-09 measured 0.07 s).
+- **:362: Aside drove to the band's edge (`avoidSide` = 9).**
+  - With the hold margin it went on past "clear": KV-09 ended 4.29 m off the car's line on a wide lane.
+
+### What changed
+
+- The return is restored.
+- "Close" counts only moving cars.
+- Aside now goes to just clear of the path (10 cm past it), and once outside the path it holds where it stands.
+- Placed standers ("stand", "face-away", "face-away-deaf") work as follows:
+  - They stand until they truly notice a car. For face-away-deaf that means the horn only.
+  - They prefer stepping aside over walking off.
+  - When calm again, they stand again.
+- All C3b rules stay for anyone who has noticed a car: no walking towards the path, and no standing or slowing inside it.
+
+### Checks tightened
+
+- **KV-09:**
+  - The first step must come no sooner than `react_horn_s[0]`.
+  - The walker must end no more than 0.5 m past just clear.
+- **KV-18:**
+  - The person must have stood within 0.05 m of their place until the horn.
+  - They must end no more than 0.5 m past just clear.
+  - They must be standing again at the end; the watch runs 12 s to allow for it.
+
+### Added for lane A
+
+`KesarPeople.Live` (IReadOnlyList<KesarCitizen>) lists the citizens walking now. It is kept as people appear and go, so finding them needs no search.

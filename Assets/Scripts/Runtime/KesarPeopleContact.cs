@@ -35,6 +35,8 @@ public sealed partial class KesarPeople
         /// <summary>NPC-011, for the checks: when it last noticed a car (Time.time, -1 never), its own delay before moving then, whether it
         /// stood inside the car's path when last judged; deaf: a test's person who hears horns only, never an engine (lane A's horn case).</summary>
         public float carNoticedAt = -1f, carDelay; public bool carInside, deaf;
+        /// <summary>Placed standing (stand, face-away, face-away-deaf): it holds its place, steps aside for a car it has noticed, then stands again.</summary>
+        public bool stander; internal float carTarget;
         internal float carNext, carReactAt = -1f, carCalmAt, carLookUntil = -99f, carHornUntil = -99f, carSign, carCaution; internal Vector3 carLook, carHornAt; internal DrivableCar carOf; internal bool carAware;
         internal byte style; internal float horizon, awareUntil = -99f, nextLookRay, giveUntil = -99f, apart, planAlong = 1f, planSide, sideRate, lookUntil = -99f, leadSpeed, nextPass, nextPlan, held; internal bool seesPlayer, passable = true, backing; internal Vector3 shove, before; internal float touchSince, avoidShown, stepped, steppedAt = -99f; internal bool loEdge = true, hiEdge = true, holdLine;
     }
@@ -359,7 +361,7 @@ public sealed partial class KesarPeople
             if (now < w.carLookUntil) w.lookUntil = Mathf.Max(w.lookUntil, now + 0.1f);
             switch (w.carMove)
             {
-                case CarMove.Aside: w.avoidSide = w.carSign * 9f; if (!w.carInside) w.slow = Mathf.Min(w.slow, r.slow_beside); break;   // to the band's edge (Move keeps it inside the band); slows only once out of the path
+                case CarMove.Aside: w.avoidSide = w.carTarget - w.keep * w.dir; if (!w.carInside) w.slow = Mathf.Min(w.slow, r.slow_beside); break;   // to just clear of the path (Move keeps it inside the band); slows only once out of it
                 case CarMove.Wait: w.slow = 0f; break;
                 case CarMove.Hurry: case CarMove.Back: w.pause = 0f; if (w.slow >= 1f) w.slow = r.hurry; break;   // someone standing in the path walks out of it
             }
@@ -378,7 +380,7 @@ public sealed partial class KesarPeople
     {
         var g = Graph; var link = g.links[w.link]; var travel = g.Dir(w.link) * w.dir; var perp = new Vector3(-g.Dir(w.link).z, 0, g.Dir(w.link).x);
         if (w.carCaution == 0f) w.carCaution = Mathf.Lerp(r.caution_range[0], r.caution_range[1], w.Next());
-        float best = float.PositiveInfinity, ownLat = 0f, reachOf = 0f, gapOf = 99f; int pick = -1;
+        float best = float.PositiveInfinity, ownLat = 0f, reachOf = 0f, gapOf = 99f; int pick = -1; bool pickStill = false;
         float hold = w.carMove != CarMove.None ? 0.5f : 0f;   // once moving for a car, it keeps clear by half a metre more until it has passed
         for (int i = 0; i < _carNow.Count; i++)
         {
@@ -394,21 +396,23 @@ public sealed partial class KesarPeople
                 if (Mathf.Abs(l2) < reach && (Mathf.Abs(lat) >= reach || t2 < tt)) { tt = Mathf.Min(tt, t2); lat = l2; }
             }
             if (Mathf.Abs(lat) >= reach || tt > r.danger_s * w.carCaution) continue;
-            if (tt < best) { best = tt; ownLat = own; reachOf = reach - hold; pick = i; gapOf = dist - v.halfLength; }
+            if (tt < best) { best = tt; ownLat = own; reachOf = reach - hold; pick = i; gapOf = dist - v.halfLength; pickStill = Mathf.Abs(v.speed) < r.min_m_s; }
         }
         if (pick < 0)
         {   // nothing coming: calm again after a moment
-            if (w.carMove != CarMove.None && now >= w.carCalmAt) { w.carMove = CarMove.None; w.carAware = false; w.carReactAt = -1f; w.carInside = false; }
+            if (w.carMove != CarMove.None && now >= w.carCalmAt) { w.carMove = CarMove.None; w.carAware = false; w.carReactAt = -1f; w.carInside = false; if (w.stander) { w.pause = float.PositiveInfinity; w.speed = 0f; } }   // a placed stander stands again
             return;
         }
         var car = _carNow[pick]; w.carCalmAt = now + r.calm_s; w.carLook = car.position + Vector3.up; w.carOf = car.car;
-        bool close = gapOf < r.close_m || best < r.guard_s;
+        // a moving car right there (a standing one that honks is not "close": its horn has its own delay, KV-09 read 0.07 s)
+        bool close = !pickStill && (gapOf < r.close_m || best < r.guard_s);
         if (!w.carAware)
         {   // noticing: seen ahead or to the side with a clear line, heard (closer for a slow engine), or a car right there
             var to = car.position - w.local; to.y = 0f; float dist = to.magnitude; var fwd = Quaternion.Euler(0, w.yaw, 0) * Vector3.forward;
             bool seen = dist <= r.notice_m && Vector3.Angle(fwd, to) <= r.view_deg / 2f && Clear(w.local + Vector3.up * 1.6f, car.position + Vector3.up * 0.8f, car.car ? car.car.gameObject : null);
             float hearR = Mathf.Lerp(r.hear_slow_m, r.hear_m, Mathf.Clamp01(Mathf.Abs(car.speed) / Mathf.Max(0.1f, r.hear_full_m_s)));
-            bool heard = !w.deaf && dist <= hearR, startled = !w.deaf && close;   // a car within close_m or guard_s is noticed whatever the view if (!seen && !heard && !startled) return;
+            bool heard = !w.deaf && dist <= hearR, startled = !w.deaf && close;   // a car within close_m or guard_s is noticed whatever the view; a deaf test person facing away only by the horn
+            if (!seen && !heard && !startled) return;   // not noticed: it goes on as it was (job 20261223-165145: this return had slipped into the comment above, so everyone, the deaf too, acted on every car)
             w.carAware = true; w.carDelay = startled ? 0f : w.Range(seen ? r.react_s : r.react_heard_s); w.carReactAt = now + w.carDelay; w.carNoticedAt = now; w.carsNoticed++; CarNoticed++;
         }
         if (w.carReactAt < 0f) w.carReactAt = now;
@@ -418,11 +422,11 @@ public sealed partial class KesarPeople
         g.Band(w.link, w.t, out float lo, out float hi);
         // away from the car's line, from where the walker stands; on the line itself, to the side of the band with more room
         Vector3 away; if (Mathf.Abs(ownLat) > 0.1f) away = ownLat > 0f ? right : -right; else { float sg = (hi - w.side) >= (w.side - lo) ? 1f : -1f; away = Vector3.Dot(perp * sg, right) >= 0f ? right : -right; }
-        bool inside = Mathf.Abs(ownLat) < reachOf; w.carInside = inside; var was = w.carMove;
+        bool inside = Mathf.Abs(ownLat) < reachOf; w.carInside = inside; var was = w.carMove; float acrossG = Mathf.Max(0.2f, Mathf.Abs(Vector3.Dot(perp, right)));
         if (!inside)
         {   // clear of the path where it stands: never on towards it while the car comes; otherwise it keeps this side until it has passed
             bool towards = Vector3.Dot(travel, away) < -0.3f && w.speed > 0.05f || Vector3.Dot(travel, away) < -0.3f && w.carMove == CarMove.Wait;
-            if (towards) w.carMove = CarMove.Wait; else { w.carSign = Vector3.Dot(away, perp) >= 0f ? 1f : -1f; w.carMove = CarMove.Aside; }
+            if (towards) w.carMove = CarMove.Wait; else { w.carSign = Vector3.Dot(away, perp) >= 0f ? 1f : -1f; if (was != CarMove.Aside) w.carTarget = w.side; w.carMove = CarMove.Aside; }   // holds where it stands now
         }
         else
         {   // in the path: out the quickest way, across the band or along the route, never standing still in it
@@ -430,7 +434,11 @@ public sealed partial class KesarPeople
             float sgn = Vector3.Dot(away, perp) >= 0f ? 1f : -1f, room = (sgn > 0f ? hi - w.side : w.side - lo) * acrossGain;
             float acrossS = acrossGain > 0.2f && room >= need ? need / acrossGain / r.aside_m_s : float.PositiveInfinity;
             float alongS = alongGain > 0.2f ? need / alongGain / Mathf.Max(0.5f, w.walkSpeed * r.hurry) : float.PositiveInfinity;
-            if (acrossS <= alongS || float.IsInfinity(alongS)) { w.carSign = sgn; w.carMove = CarMove.Aside; if (float.IsInfinity(acrossS) && was != CarMove.Aside) CarNoRoom++; }   // with no room either way it goes to the band's edge; the driver gives way (NPC-010)
+            if (w.stander && acrossGain > 0.2f && room > 0.3f) acrossS = Mathf.Min(acrossS, need / acrossGain / r.aside_m_s);   // a stander steps aside rather than walk off
+            if (acrossS <= alongS || float.IsInfinity(alongS))
+            {   // to just clear of the path (10 cm more), not on to the band's edge (KV-09 went 4.29 m off the line)
+                w.carSign = sgn; w.carMove = CarMove.Aside; w.carTarget = Mathf.Clamp(w.side + sgn * (need + 0.1f) / acrossG, lo, hi); if (float.IsInfinity(acrossS) && was != CarMove.Aside) CarNoRoom++;
+            }   // with no room either way it goes to the band's edge; the driver gives way (NPC-010)
             else if (Vector3.Dot(travel, away) > 0f) w.carMove = CarMove.Hurry;
             else { if (was != CarMove.Back) w.dir = -w.dir; w.carMove = CarMove.Back; }   // back the way it came, out of the path
         }

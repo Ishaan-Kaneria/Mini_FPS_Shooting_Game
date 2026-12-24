@@ -194,5 +194,36 @@
       "r1 2026-12-23 Ishaan 2026-12-23, economic migration decision.",
       "r2 2026-12-23 approved: Ishaan 2026-12-23: economic migration decision."
     ]
+  },
+  {
+    "id": "ECON-009",
+    "title": "Checkout modes",
+    "revision": 2,
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "first-playable",
+    "owner": "economy",
+    "depends_on": [
+      "ECON-004"
+    ],
+    "source": "Ishaan 2026-12-24: three checkout modes, self-checkout kept",
+    "when": "The player pays for goods in a Kesar shop.",
+    "rule": "Each shop has a configurable checkout mode: self-checkout only, staffed checkout only, or both. Both kinds of checkout use the same inventory, pricing, economy and transaction services, the same basket, product selection, prices and quantities, billing and tax, payment confirmation, receipt and the approved shopping screens. A purchase is paid once and its goods granted once: saving, loading or an interrupted transaction never duplicates a payment or goods or leaves the inventory inconsistent. Goods are never taken through closed glass, a wall or a locked container.",
+    "parameters": {
+      "modes": [
+        "self",
+        "staffed",
+        "both"
+      ],
+      "default_mode": "both"
+    },
+    "example": "At Kesar Mithai House the player can pay at the self-checkout kiosk or hand the basket to the shopkeeper at the billing counter; either way the same receipt prints and the stock drops by the same amount.",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-24 Ishaan 2026-12-24: three checkout modes, self-checkout kept",
+      "r2 2026-12-24 approved: Ishaan 2026-12-24: approved (shopping decisions)"
+    ]
   }
 ]

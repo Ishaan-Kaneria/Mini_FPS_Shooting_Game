@@ -1,6 +1,6 @@
 {
  "generatedBy": "Tools/rules-params.py",
- "catalogHash": "8bc607df597ec76e",
+ "catalogHash": "78880acd8dbfc151",
  "rules": [
   {
    "id": "ARCH-001",
@@ -123,6 +123,22 @@
    "id": "ECON-008",
    "revision": 2,
    "parameters": []
+  },
+  {
+   "id": "ECON-009",
+   "revision": 2,
+   "parameters": [
+    {
+     "name": "default_mode",
+     "value": "both",
+     "kind": "text"
+    },
+    {
+     "name": "modes",
+     "value": "[\"self\", \"staffed\", \"both\"]",
+     "kind": "json"
+    }
+   ]
   },
   {
    "id": "FAMILY-001",

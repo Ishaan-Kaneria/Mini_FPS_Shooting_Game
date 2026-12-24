@@ -184,5 +184,31 @@
       "r2 2026-12-22 approved: Ishaan 2026-12-22: approved for the 31 December demo",
       "r3 2026-12-24 Ishaan 2026-12-24: deliveries to named, visible recipients inside their homes (lane H request, modified by him)"
     ]
+  },
+  {
+    "id": "LIFE-009",
+    "title": "Neighbourhood basketball",
+    "revision": 1,
+    "approval": "proposed",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "M8",
+    "owner": "missions",
+    "depends_on": [
+      "WORLD-011"
+    ],
+    "source": "Ishaan 2026-12-24: basketball provisionally approved for M8; gameplay recorded, not built",
+    "when": "The player uses the basketball court (SLT-001624).",
+    "rule": "G picks up the basketball; while holding it on the court, F shoots, with power set by hold-and-release (a tap latches the charge and a second tap releases it, for touchpad play); optional aim assistance. Off the court the ball is thrown like any object. The court supports free practice, timed scoring challenges and personal high scores, later NPC opponents, and rewards only through the common economy service. A basket counts only when the ball passes down through the hoop's scoring zone; rim and backboard hits are told apart. Court lights follow WORLD-011.",
+    "parameters": {
+      "slot": "SLT-001624",
+      "height_limit_m": 5.0
+    },
+    "example": "On the court the player picks up the ball with G, holds F to charge and releases to shoot; a clean shot scores, a rim hit bounces off.",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-24 Ishaan 2026-12-24: basketball provisionally approved for M8; gameplay recorded, not built"
+    ]
   }
 ]

@@ -20,3 +20,9 @@ State: planned and checked on paper. Not modelled, not in Unity, not approved. B
 5. **Court lights:** follow WORLD-011 (no shadow-casting light; emissive heads, the shared light budget).
 6. **Builder:** Kesar's builder refuses a design on an empty plot today; the Unity session changes that at M8.
 7. **Blender:** day and night previews in one supervised window, after the streetlight and retail windows.
+
+## His decisions, 2026-12-24
+SLT-001624 provisionally; height limit 5 m including the light posts; single hoop; G picks up the ball, context F shoots with
+hold-and-release power (tap to latch, tap to release, for his touchpad), optional aim assist, normal throws elsewhere; lights by
+WORLD-011. Extensible for practice, timed challenges, high scores, NPC opponents and rewards through the economy service. Recorded as
+LIFE-009 (proposed, M8). Nothing built before M8.

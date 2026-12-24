@@ -147,3 +147,8 @@ ECON-004 r3 and ECON-008: demo credits are retired with **no conversion value**;
 - **JsonUtility limits**: enums save as ints (never renumber `KesarAccountKind` / `KesarTxKind`; append only).
 - **Log growth**: the transaction list grows without bound; M5 needs a compaction rule (checkpoint balances plus the
   recent ids) before long play. Not needed for the demo.
+
+## Keeper, 2026-12-24 (finishing inline after the helper stopped)
+Compiled as a whole: runtime and editor 0 errors (quick-compile), rules check passes, metas present. Reviewed against the brief: nothing
+missing for the first Studio check. State: written, compiled; not Studio-tested; not playable (nothing calls it until M5); not approved.
+The save-schema block and the M5 migration above wait for Ishaan's approval. Lane E1's price hook uses INTERFACE.md (E1 PROGRESS.md).

@@ -204,7 +204,7 @@ namespace FPSKit.EditorTools
         [Serializable] public class G3aStreet { public string id, key, name, cls; public double width; public double[] pts = new double[0]; }
         [Serializable] public class G3aCrossing { public string id, street; public double x, z; }
         [Serializable] public class G3aLane { public string key, kind; public double width; public double[] pts = new double[0]; }
-        [Serializable] public class G3aPoint { public string id, key; public double x, z, r; }
+        [Serializable] public class G3aPoint { public string id, key, street; public double x, z, r; }
         [Serializable] public class G3aDoc { public G3aOrigin origin = new G3aOrigin(); public G3aWalk[] sidewalks = new G3aWalk[0]; public G3aStreet[] streets = new G3aStreet[0]; public G3aCrossing[] crossings = new G3aCrossing[0]; public G3aLane[] lanes = new G3aLane[0]; public G3aPoint[] chowks = new G3aPoint[0], gates = new G3aPoint[0]; }
         [Serializable] public class M4Slot { public string id; public double[] poly = new double[0], entrances = new double[0]; }
         [Serializable] public class M4Doc { public M4Slot[] slots = new M4Slot[0]; }

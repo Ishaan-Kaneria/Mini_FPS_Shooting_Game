@@ -289,3 +289,23 @@ w.carReactAt = w.carAware && w.carReactAt >= 0f ? Mathf.Min(w.carReactAt, at) : 
   - never turn back (a turn back counts once it has moved 10 cm the other way);
   - never take a step over 0.3 m in a frame;
   - end no more than 0.5 m past just-clear.
+
+## C3e: repeated horns (job 20261224-040542)
+
+KV-19 and KV-20 failed: side travel 3.00 / 3.70 m with one turn back.
+
+### Cause
+
+These are found by reading the code, not by a run. `KesarPeopleContact.cs` at C3d re-made the step-aside decision from scratch at every look (every ~0.15 s, and at once after each horn, because `Heard` sets `carNext = 0`):
+
+- **The side was chosen afresh each time** (line 443). Near the line (`|lateral| < 0.1 m`) it was picked by band room; elsewhere by the sign of the current lateral. A walker could start one way and then be sent the other.
+- **The clear point was recomputed from the moved position each time** (line 459). It was never fixed for the car, so it could move forward or back.
+- **Nothing stopped a step back** towards the path (`KesarPeople.cs:634`, `want`) while the walker was still stepping aside.
+
+### Fix
+
+- One side per car: it is chosen once and kept until calm.
+- The clear point only ever moves further out, never back.
+- While stepping aside, Move never brings the walker back towards the path.
+- The stand-again after calm (test standers only) keeps the side reached, as in C3d.
+- KV-09, KV-18, KV-19 and KV-20 are unchanged.

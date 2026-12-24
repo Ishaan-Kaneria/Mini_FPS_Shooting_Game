@@ -632,6 +632,7 @@ public sealed partial class KesarPeople : MonoBehaviour
         // stepping aside for another passer-by comes at once and goes slowly (two walking side by side nudged each other to and fro)
         w.avoidShown = Mathf.Lerp(w.avoidShown, w.avoidSide, 1f - Mathf.Exp(-dt / (Mathf.Abs(w.avoidSide) > Mathf.Abs(w.avoidShown) ? 0.1f : 1.2f)));
         float want = Mathf.Clamp(w.keep * w.dir + w.avoidShown, lo, hi);
+        if (w.carMove == CarMove.Aside && w.side >= lo && w.side <= hi) want = w.carSign > 0f ? Mathf.Max(want, w.side) : Mathf.Min(want, w.side);   // stepping aside for a car: never back towards its path while it lasts (NPC-011; KV-19/20)
         w.sideRate = Mathf.MoveTowards(w.sideRate, giving ? w.planSide : 0f, 8f * dt);
         if (giving) { if (w.sideRate != 0f) { w.side = w.sideRate > 0f ? Mathf.Max(w.side, Mathf.Min(hi, w.side + w.sideRate * dt)) : Mathf.Min(w.side, Mathf.Max(lo, w.side + w.sideRate * dt)); moved = true; } }   // aside, and holds that line until the player is past
         else if (!staggering && (!w.holdLine || w.carMove == CarMove.Aside) && (w.speed > 0.1f || Mathf.Abs(w.avoidShown) > 0.05f)) w.side = Mathf.MoveTowards(w.side, want, (w.carMove == CarMove.Aside && w.carInside ? CarRules.aside_m_s : Mathf.Abs(w.avoidShown) > 0.05f ? 0.9f : 0.35f) * dt);   // out of a car's path quicker (NPC-011)

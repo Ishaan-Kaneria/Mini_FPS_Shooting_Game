@@ -390,6 +390,7 @@ public sealed partial class KesarPeople
     /// is within guard_s; a walker inside it never stands or slows there: it goes out the quickest way, across the band or along its route
     /// (forward or back), at once when the car is within close_m.
     /// </summary>
+    static bool was0Aside(Walker w) => w.carMove == CarMove.Aside;
     void Watch(Walker w, CarsDoc r, float now, float body)
     {
         var g = Graph; var link = g.links[w.link]; var travel = g.Dir(w.link) * w.dir; var perp = new Vector3(-g.Dir(w.link).z, 0, g.Dir(w.link).x);
@@ -440,12 +441,13 @@ public sealed partial class KesarPeople
         var f = car.speed < -0.2f ? -car.forward : car.forward; f.y = 0f; f.Normalize(); var right = Vector3.Cross(Vector3.up, f);
         g.Band(w.link, w.t, out float lo, out float hi);
         // away from the car's line, from where the walker stands; on the line itself, to the side of the band with more room
-        Vector3 away; if (Mathf.Abs(ownLat) > 0.1f) away = ownLat > 0f ? right : -right; else { float sg = (hi - w.side) >= (w.side - lo) ? 1f : -1f; away = Vector3.Dot(perp * sg, right) >= 0f ? right : -right; }
+        Vector3 away; if (was0Aside(w)) away = Vector3.Dot(perp * w.carSign, right) >= 0f ? right : -right;   // one side per car: chosen once, never changed while it lasts (KV-19/20 turned back)
+        else if (Mathf.Abs(ownLat) > 0.1f) away = ownLat > 0f ? right : -right; else { float sg = (hi - w.side) >= (w.side - lo) ? 1f : -1f; away = Vector3.Dot(perp * sg, right) >= 0f ? right : -right; }
         bool inside = Mathf.Abs(ownLat) < reachOf; w.carInside = inside; var was = w.carMove; float acrossG = Mathf.Max(0.2f, Mathf.Abs(Vector3.Dot(perp, right)));
         if (!inside)
         {   // clear of the path where it stands: never on towards it while the car comes; otherwise it keeps this side until it has passed
             bool towards = Vector3.Dot(travel, away) < -0.3f && w.speed > 0.05f || Vector3.Dot(travel, away) < -0.3f && w.carMove == CarMove.Wait;
-            if (towards) w.carMove = CarMove.Wait; else { w.carSign = Vector3.Dot(away, perp) >= 0f ? 1f : -1f; if (was != CarMove.Aside) w.carTarget = w.side; w.carMove = CarMove.Aside; }   // holds where it stands now
+            if (towards) w.carMove = CarMove.Wait; else { if (was != CarMove.Aside) { w.carSign = Vector3.Dot(away, perp) >= 0f ? 1f : -1f; w.carTarget = w.side; } w.carMove = CarMove.Aside; }   // holds where it stands now
         }
         else
         {   // in the path: out the quickest way, across the band or along the route, never standing still in it
@@ -456,7 +458,9 @@ public sealed partial class KesarPeople
             if (w.stander && acrossGain > 0.2f && room > 0.3f) acrossS = Mathf.Min(acrossS, need / acrossGain / r.aside_m_s);   // a stander steps aside rather than walk off
             if (acrossS <= alongS || float.IsInfinity(alongS))
             {   // to just clear of the path (10 cm more), not on to the band's edge (KV-09 went 4.29 m off the line)
-                w.carSign = sgn; w.carMove = CarMove.Aside; w.carTarget = Mathf.Clamp(w.side + sgn * (need + 0.1f) / acrossG, lo, hi); if (float.IsInfinity(acrossS) && was != CarMove.Aside) CarNoRoom++;
+                float t2 = Mathf.Clamp(w.side + sgn * (need + 0.1f) / acrossG, lo, hi);
+                w.carTarget = was == CarMove.Aside ? (sgn > 0f ? Mathf.Max(w.carTarget, t2) : Mathf.Min(w.carTarget, t2)) : t2;   // the clear point only ever moves on, never back (it was recomputed from the moved position each look)
+                w.carSign = sgn; w.carMove = CarMove.Aside; if (float.IsInfinity(acrossS) && was != CarMove.Aside) CarNoRoom++;
             }   // with no room either way it goes to the band's edge; the driver gives way (NPC-010)
             else if (Vector3.Dot(travel, away) > 0f) w.carMove = CarMove.Hurry;
             else { if (was != CarMove.Back) w.dir = -w.dir; w.carMove = CarMove.Back; }   // back the way it came, out of the path

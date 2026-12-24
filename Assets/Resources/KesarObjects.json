@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "note": "Lane E1 (2026-12-24): object definitions, categories (ITEM-001), storage kinds and the hand's tunables. Provisional numbers, not rules: the NPC-009 force threshold is an open question for the keeper; impact.harm_impulse_ns is only a label on the event until it is ruled.",
+  "hand": {
+    "reach_m": 2.0,
+    "carry_max_kg": 8.0,
+    "hold_distance_m": 0.9,
+    "hold_drop_m": 0.15,
+    "hold_gain": 12.0,
+    "hold_break_m": 1.6,
+    "throw_speed_m_s": 7.0,
+    "throw_impulse_max_ns": 12.0,
+    "place_max_slope_deg": 30.0,
+    "place_clearance_m": 0.01,
+    "clear_path_tolerance_m": 0.04,
+    "settle_speed_m_s": 0.05,
+    "settle_seconds": 0.5
+  },
+  "impact": {
+    "min_impulse_ns": 0.6,
+    "hard_impulse_ns": 6.0,
+    "harm_impulse_ns": 10.0,
+    "thrown_seconds": 3.0,
+    "repeat_seconds": 0.1
+  },
+  "categories": [
+    { "id": "food", "family": "food and drinks" },
+    { "id": "drink", "family": "food and drinks" },
+    { "id": "hardware", "family": "hardware" },
+    { "id": "clothes", "family": "clothes" },
+    { "id": "parcel", "family": "missions" }
+  ],
+  "storage_kinds": [
+    { "kind": "fridge", "slots": 6, "accepts": [ "drink", "food" ] },
+    { "kind": "almirah", "slots": 8, "accepts": [ "clothes", "hardware", "parcel" ] },
+    { "kind": "cupboard", "slots": 6, "accepts": [ "food", "drink", "hardware" ] },
+    { "kind": "shelf", "slots": 4, "accepts": [ "food", "drink", "hardware", "clothes", "parcel" ] }
+  ],
+  "objects": [
+    { "id": "obj.water-bottle-1l", "name": "Water bottle (1 l)", "category": "drink", "mass_kg": 1.05, "size_m": [ 0.08, 0.30, 0.08 ], "grabbable": true, "throwable": true, "material": "plastic" },
+    { "id": "obj.milk-pouch-500ml", "name": "Milk pouch (500 ml)", "category": "drink", "mass_kg": 0.52, "size_m": [ 0.14, 0.04, 0.20 ], "grabbable": true, "throwable": true, "material": "plastic" },
+    { "id": "obj.biscuit-pack", "name": "Biscuit pack", "category": "food", "mass_kg": 0.2, "size_m": [ 0.06, 0.05, 0.18 ], "grabbable": true, "throwable": true, "material": "paper" },
+    { "id": "obj.steel-tiffin", "name": "Steel tiffin", "category": "food", "mass_kg": 1.4, "size_m": [ 0.14, 0.24, 0.14 ], "grabbable": true, "throwable": true, "material": "steel" },
+    { "id": "obj.spanner", "name": "Spanner", "category": "hardware", "mass_kg": 0.35, "size_m": [ 0.03, 0.02, 0.25 ], "grabbable": true, "throwable": true, "material": "steel" },
+    { "id": "obj.kurta-folded", "name": "Folded kurta", "category": "clothes", "mass_kg": 0.3, "size_m": [ 0.30, 0.04, 0.25 ], "grabbable": true, "throwable": true, "material": "fabric" },
+    { "id": "obj.parcel-small", "name": "Small parcel", "category": "parcel", "mass_kg": 1.2, "size_m": [ 0.25, 0.15, 0.20 ], "grabbable": true, "throwable": true, "valuable": true, "material": "paper" },
+    { "id": "obj.gas-cylinder", "name": "Gas cylinder", "category": "hardware", "mass_kg": 30.0, "size_m": [ 0.32, 0.60, 0.32 ], "grabbable": false, "throwable": false, "material": "steel" }
+  ]
+}

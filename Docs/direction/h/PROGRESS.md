@@ -42,3 +42,13 @@ Not integrated until approved.
   Patel Kirana was refined after its plan, so some of its seeds may fail by design (they are reported, never guessed).
 - Doors are treated as open for reachability; a locked room's anchor counts as reachable.
 - No Eat clip and no standing-at-storage clip yet; pray is switched off until a clip is chosen.
+
+## Ishaan 2026-12-24: approved direction with changes (LIFE-008 r3 approved in the catalogue)
+- Recipients: visible at the hand-over, never an empty doorway; fallback to another validated place in the same entrance; else flagged for
+  repair with a recoverable retry; line of sight, same floor, interaction distance; knock and approach where practical; never appear or
+  vanish in view; pay once and save recovery unchanged. Owner of the hand-over code: lane A (KesarJobs); H supplies the anchors and data.
+- Indoor life to build: stable identities, looks, homes (permanent ids / deterministic); small schedule variation; sit, sleep, cook, TV with
+  existing clips; shopkeepers behind accessible counters in hours; residents notice the player entering; no furniture, floating, wall or
+  shared-seat errors (seat reservation); never indoors and outdoors at once (one presence per resident id); light off-screen only.
+- Tests: combined cost with pedestrians (do not needlessly cut outdoor population); repeated enter/leave, day/night, tile unloading, origin
+  shifts, save/reload; report passing positions out of 164; planned positions vs working animated activities reported separately.

@@ -608,7 +608,8 @@ public sealed partial class KesarPeople : MonoBehaviour
             if (giving) { back = w.planAlong < 0f; goal = w.give == Give.LeadOut ? w.leadSpeed : w.planAlong == 1f ? w.walkSpeed * w.slow : Mathf.Abs(w.planAlong) * Mathf.Max(1f, w.walkSpeed); }
             if (back != w.backing) { w.backing = back; w.speed = 0f; }
             // held up by someone who does not move on (the player in a narrow lane): after a while it turns back
-            w.blocked = w.slow <= 0f && !giving && w.carMove == CarMove.None ? w.blocked + dt : 0f;   // waiting for a car at a kerb is not being held up if (w.blocked > 3f) { w.blocked = 0f; w.dir = -w.dir; }
+            w.blocked = w.slow <= 0f && !giving && w.carMove == CarMove.None ? w.blocked + dt : 0f;   // waiting for a car at a kerb is not being held up
+            if (w.blocked > 3f) { w.blocked = 0f; w.dir = -w.dir; }   // (C3f: this turn back had slipped into the comment above at C3)
             w.speed = Mathf.MoveTowards(w.speed, goal, (fleeing || giving ? 6f : 1.6f) * dt);
             moved = true;
             w.t += w.dir * w.speed * dt * (w.backing ? -1f : 1f); if (w.backing) w.t = Mathf.Clamp(w.t, 0f, g.links[w.link].length);
@@ -619,11 +620,7 @@ public sealed partial class KesarPeople : MonoBehaviour
             var sd = g.Dir(w.link); w.t = Mathf.Clamp(w.t + Vector3.Dot(w.shove, sd) * dt, 0f, g.links[w.link].length); w.side += Vector3.Dot(w.shove, new Vector3(-sd.z, 0, sd.x)) * dt; w.shove = Vector3.MoveTowards(w.shove, Vector3.zero, 4.5f * dt); moved = pushed = true;
         }
         // across the band: keeps its own side, steps aside for others, never off the pavement
-        g.Band(w.link, w.t, out float lo, out float hi); if (hi < lo) { float m = (lo + hi) / 2; lo = hi = m; }
-        {   // and the band 1.2 m on: where it narrows (a door's clearance, a pillar) the walker is over in time (FP1.4 step 3, High: 0.9 m from a door)
-            g.Band(w.link, Mathf.Clamp(w.t + w.dir * 1.2f, 0f, g.links[w.link].length), out float lo2, out float hi2);
-            if (hi2 >= lo2) { float nlo = Mathf.Max(lo, lo2), nhi = Mathf.Min(hi, hi2); if (nhi >= nlo) { lo = nlo; hi = nhi; } else { lo = lo2; hi = hi2; } }
-        }
+        KeptBand(w, out float lo, out float hi);
         if (pushed) w.side = Mathf.Clamp(w.side, Mathf.Min(lo - 0.1f, wasSide), Mathf.Max(hi + 0.1f, wasSide));   // a push takes nobody more than a hand past the edge
         // its own line, a share of the width there is: on a 7 m bazaar street people use the whole street (kept within 0.6 m of the middle, they
         // walked in single file, queued behind the player and fell in step: FP1.4 step 3)
@@ -632,7 +629,12 @@ public sealed partial class KesarPeople : MonoBehaviour
         // stepping aside for another passer-by comes at once and goes slowly (two walking side by side nudged each other to and fro)
         w.avoidShown = Mathf.Lerp(w.avoidShown, w.avoidSide, 1f - Mathf.Exp(-dt / (Mathf.Abs(w.avoidSide) > Mathf.Abs(w.avoidShown) ? 0.1f : 1.2f)));
         float want = Mathf.Clamp(w.keep * w.dir + w.avoidShown, lo, hi);
-        if (w.carMove == CarMove.Aside && w.side >= lo && w.side <= hi) want = w.carSign > 0f ? Mathf.Max(want, w.side) : Mathf.Min(want, w.side);   // stepping aside for a car: never back towards its path while it lasts (NPC-011; KV-19/20)
+        if (w.carMove == CarMove.Aside && w.side >= lo && w.side <= hi)
+        {   // stepping aside for a car (NPC-011): from where it stands to its clear point and no further, never back towards the path while it
+            // lasts (KV-19/20). Pushed past the clear point it holds there rather than going back (C3f: KV-20's middle one went 0.8 m past it)
+            float far = w.carSign > 0f ? Mathf.Max(w.carTarget, w.side) : Mathf.Min(w.carTarget, w.side);
+            want = w.carSign > 0f ? Mathf.Clamp(want, w.side, far) : Mathf.Clamp(want, far, w.side);
+        }
         w.sideRate = Mathf.MoveTowards(w.sideRate, giving ? w.planSide : 0f, 8f * dt);
         if (giving) { if (w.sideRate != 0f) { w.side = w.sideRate > 0f ? Mathf.Max(w.side, Mathf.Min(hi, w.side + w.sideRate * dt)) : Mathf.Min(w.side, Mathf.Max(lo, w.side + w.sideRate * dt)); moved = true; } }   // aside, and holds that line until the player is past
         else if (!staggering && (!w.holdLine || w.carMove == CarMove.Aside) && (w.speed > 0.1f || Mathf.Abs(w.avoidShown) > 0.05f)) w.side = Mathf.MoveTowards(w.side, want, (w.carMove == CarMove.Aside && w.carInside ? CarRules.aside_m_s : Mathf.Abs(w.avoidShown) > 0.05f ? 0.9f : 0.35f) * dt);   // out of a car's path quicker (NPC-011)
@@ -730,13 +732,19 @@ public sealed partial class KesarPeople : MonoBehaviour
         foreach (var w in Walkers) { w.avoidSide = 0f; w.slow = 1f; }
         for (int i = 0; i < Walkers.Count; i++)
         {
-            var a = Walkers[i]; var ta = Graph.Dir(a.link) * a.dir;
+            var a = Walkers[i]; var ta = Graph.Dir(a.link) * a.dir; bool forCar = a.carAware || a.carMove != CarMove.None;
             for (int j = 0; j < Walkers.Count; j++)
             {
                 if (i == j) continue; var bAt = Walkers[j].local;   // the player is Think's business
                 var d = bAt - a.local; d.y = 0; float dist = d.magnitude; if (dist > (Mathf.Abs(a.avoidShown) > 0.05f ? 2.8f : 2.4f) || dist < 1e-4f) continue;
                 float ahead = Vector3.Dot(d, ta); if (ahead <= 0f) continue;
                 float lateral = Vector3.Dot(d, new Vector3(-ta.z, 0, ta.x));   // + : b is to a's left
+                if (forCar)
+                {   // noticed a car (NPC-011): its side is the car's business alone, so a neighbour never moves it across, not back towards the path
+                    // nor out past its clear point (C3f, KV-20: a group 2.6 m apart turned back and went 0.8 m too far); someone in its way is
+                    // waited for along the band instead
+                    if (Mathf.Abs(lateral) <= 0.8f) a.slow = Mathf.Min(a.slow, dist < 1.0f ? 0f : 0.6f); continue;
+                }
                 if (Mathf.Abs(lateral) > 0.8f)
                 {   // already clear of them: it keeps this line while its own would take it back into their way (on and off every frame, two side by side shook)
                     float back = a.keep - a.side * a.dir; if (Mathf.Abs(lateral) < 1f && a.avoidSide == 0f && Mathf.Abs(lateral - back) < Mathf.Abs(lateral)) a.avoidSide = a.side - a.keep * a.dir; continue;
@@ -775,10 +783,21 @@ public sealed partial class KesarPeople : MonoBehaviour
             }
     }
 
+    /// <summary>The band a walker keeps to where it is: the band there, narrowed to the band 1.2 m on, so that where it narrows (a door's
+    /// clearance, a pillar) the walker is over in time (FP1.4 step 3, High: 0.9 m from a door). Watch clamps a car's clear point to the same
+    /// band, so Move never pulls someone back from a point it was sent to (C3f).</summary>
+    void KeptBand(Walker w, out float lo, out float hi)
+    {
+        var g = Graph; g.Band(w.link, w.t, out lo, out hi); if (hi < lo) { float m = (lo + hi) / 2; lo = hi = m; }
+        g.Band(w.link, Mathf.Clamp(w.t + w.dir * 1.2f, 0f, g.links[w.link].length), out float lo2, out float hi2);
+        if (hi2 >= lo2) { float nlo = Mathf.Max(lo, lo2), nhi = Mathf.Min(hi, hi2); if (nhi >= nlo) { lo = nlo; hi = nhi; } else { lo = lo2; hi = hi2; } }
+    }
+
     /// <summary>Moves a walker by <paramref name="by"/> metres towards <paramref name="towards"/>, along its link and across it within the band.</summary>
     void Ease(Walker w, Vector3 towards, float by)
     {
         var dir = Graph.Dir(w.link); var perp = new Vector3(-dir.z, 0, dir.x); var l = Graph.links[w.link];
+        if (w.carAware || w.carMove != CarMove.None) towards = dir * Vector3.Dot(towards, dir);   // making way for a car: room from a neighbour along its route only, never across (NPC-011, C3f)
         w.t = Mathf.Clamp(w.t + Vector3.Dot(towards, dir) * by, 0f, l.length);
         Graph.Band(w.link, w.t, out float lo, out float hi); if (hi >= lo) w.side = Mathf.Clamp(w.side + Vector3.Dot(towards, perp) * by, Mathf.Min(lo, w.side), Mathf.Max(hi, w.side));
     }

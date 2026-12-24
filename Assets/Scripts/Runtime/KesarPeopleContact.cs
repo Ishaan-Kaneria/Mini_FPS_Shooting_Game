@@ -439,7 +439,7 @@ public sealed partial class KesarPeople
         if (close && w.carReactAt > now && !w.deaf) { w.carReactAt = now; w.carCut = true; }   // that close it moves now, whatever it was about to do
         w.carLookUntil = now + r.look_s;
         var f = car.speed < -0.2f ? -car.forward : car.forward; f.y = 0f; f.Normalize(); var right = Vector3.Cross(Vector3.up, f);
-        g.Band(w.link, w.t, out float lo, out float hi);
+        KeptBand(w, out float lo, out float hi);   // the band Move keeps to (C3f: a clear point past the narrowed band was pulled back, a turn back)
         // away from the car's line, from where the walker stands; on the line itself, to the side of the band with more room
         Vector3 away; if (was0Aside(w)) away = Vector3.Dot(perp * w.carSign, right) >= 0f ? right : -right;   // one side per car: chosen once, never changed while it lasts (KV-19/20 turned back)
         else if (Mathf.Abs(ownLat) > 0.1f) away = ownLat > 0f ? right : -right; else { float sg = (hi - w.side) >= (w.side - lo) ? 1f : -1f; away = Vector3.Dot(perp * sg, right) >= 0f ? right : -right; }

@@ -309,3 +309,24 @@ These are found by reading the code, not by a run. `KesarPeopleContact.cs` at C3
 - While stepping aside, Move never brings the walker back towards the path.
 - The stand-again after calm (test standers only) keeps the side reached, as in C3d.
 - KV-09, KV-18, KV-19 and KV-20 are unchanged.
+
+## C3f: a group under repeated horns (job 20261224-060822/065820, KV-20)
+
+KV-20 failed: #0 (nearest the car) turned back twice and ended 2.70 m off the line; #1 went 3.70 m out, about 0.8 m past just clear
+(the single person at the same spot, KV-19, went 2.90 m). #2, with nobody ahead of it, was fine. Read from the code (no runs):
+
+- **Neighbour spacing acted on people making way for a car.** `Avoid()` (KesarPeople.cs, side-avoid loop, the `push = lateral +/- 0.8`
+  lines) moved anyone with someone ahead within 2.8 m (2.4 m before it is already stepping) to 0.8 m beside them, or held their line.
+  Cars() only overwrites that once a walker's own reaction has begun, so in the pending window and around it the push reached the
+  side; the outward-only Move rule from C3e then kept a push outward for good (#1's 0.8 m extra), and a push inward was a turn back (#0).
+  Now a walker who has noticed a car (`carAware` or a car move) is never moved across by a neighbour; someone in its way is waited for
+  along the band (slow 0.6, 0 under 1 m). The personal-space ease (`Ease`) for such a walker is along its route only.
+- **Move capped the step only on the way back.** KesarPeople.cs:635 at C3e allowed anything outward. Now while stepping aside the side
+  goes from where it stands to its clear point and no further; pushed past it, it holds there (never back).
+- **The clear point and Move used different bands.** Watch clamped the clear point to the band at the walker's place
+  (KesarPeopleContact.cs:436 at C3e); Move keeps to that band narrowed to the band 1.2 m on, and pulls anyone outside it back at 1.5 m/s,
+  a turn back where the lane narrows ahead (a door clearance by #0). Both now use one `KeptBand`.
+- Found on the way, mine from C3: the 3 s held-up turn back (`if (w.blocked > 3f) ...`) had slipped into a trailing comment
+  (KesarPeople.cs:611); restored as its own statement, still not counting a wait for a car.
+
+Tests unchanged. Studio: VerifyKesarCars (KV-00..20 + KV-ERR), VerifyKesarContact, VerifyKesarWalkers, VerifyKesarArrival.

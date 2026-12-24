@@ -64,6 +64,14 @@ public sealed class KesarNavigator : MonoBehaviour
         return found;
     }
 
+    /// <summary>The same test on names only (the headless check): the index of the first name carrying the tag, -1 if none.</summary>
+    public static int PersonalIndex(IList<string> names, string tag, out int count)
+    {
+        int found = -1; count = 0; if (names == null || string.IsNullOrEmpty(tag)) return -1;
+        for (int i = 0; i < names.Count; i++) if (names[i] != null && names[i].Contains(tag)) { count++; if (found < 0) found = i; }
+        return found;
+    }
+
     // ------------------------------------------------------------------ destinations
 
     /// <summary>A waypoint (from the city map). It replaces the job's target until cleared.</summary>

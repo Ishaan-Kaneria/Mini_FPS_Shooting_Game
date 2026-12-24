@@ -123,7 +123,7 @@ public static class KesarMapData
         {
             if (_map != null || _mapMissing) return _map;
             var t = Resources.Load<TextAsset>(MapResource);
-            if (!t) { _mapMissing = true; Debug.LogError("[KesarMap] Resources/KesarMap.json is missing: run FPSKitBatch.ExportKesarMap"); return null; }
+            if (!t) { _mapMissing = true; Debug.LogError("[KesarMap] Resources/KesarMap.json is missing: run Tools/kesar-map-export.py"); return null; }
             _map = Parse(t.text); return _map;
         }
     }

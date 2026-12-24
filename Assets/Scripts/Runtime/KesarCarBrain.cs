@@ -54,7 +54,7 @@ public sealed class KesarCarBrain
     public string NearestWhat { get; private set; } = "";
     public bool LimitsKnown { get; private set; }
 
-    DrivableCar _car; List<Vector2> _pts; int _seg; float _offset, _offsetGoal;
+    DrivableCar _car; List<Vector2> _pts; int _seg; float _offset, _offsetGoal, _shiftNow;
     float _heldSince = -1f, _lastHorn = -99f, _backFrom = -1f; Vector3 _backStart, _heldAt; int _hornsThisHold;
     readonly Dictionary<Collider, (Vector3 p, float t, Vector3 v)> _track = new Dictionary<Collider, (Vector3, float, Vector3)>();
     readonly Collider[] _near = new Collider[48];
@@ -76,7 +76,7 @@ public sealed class KesarCarBrain
         // ---- the route: pure pursuit on the lane line, shifted by the passing offset
         while (_seg < _pts.Count - 2 && Vector2.Dot(p - _pts[_seg + 1], _pts[_seg + 1] - _pts[_seg]) > -4f) _seg++;
         Vector2 a = _pts[_seg], b = _pts[_seg + 1], d = (b - a).normalized, right = new Vector2(d.y, -d.x);
-        float along = Vector2.Dot(p - a, d), left = (b - p).magnitude;
+        float along = Vector2.Dot(p - a, d), left = (b - p).magnitude; _shiftNow = Vector2.Dot(p - a, right);
         _offset = Mathf.MoveTowards(_offset, _offsetGoal, 0.8f * Time.deltaTime);
         var aim = a + d * Mathf.Min(along + Mathf.Max(4f, v * 0.6f), (b - a).magnitude) + right * _offset;
         if (_seg < _pts.Count - 2 && left < 4f) aim = _pts[_seg + 1] + (_pts[_seg + 2] - _pts[_seg + 1]).normalized * 4f;
@@ -151,11 +151,17 @@ public sealed class KesarCarBrain
             float vAlong = Vector3.Dot(vel, fwd), vLat = Vector3.Dot(vel, side);
             float arrive = ahead / Mathf.Max(1f, v);                                   // when the car's front would be there
             float latThen = lat + vLat * Mathf.Min(arrive, 3f);
-            float corridor = halfW + sideClear + Mathf.Abs(_offset) * 0f;
-            bool inNow = Mathf.Abs(lat - _offset) < corridor, inThen = Mathf.Abs(latThen - _offset) < corridor;
+            // lat is measured from where the car's body is now, so the corridor is around the body itself: subtracting the passing offset
+            // (where it means to be) counted someone dead ahead as clear while it edged round (job 20261223-165145: 0.3 m from a standing person)
+            // While edging round someone the car is judged twice: where it will be once over (the rest of its shift still to come), and,
+            // whatever the plan, its body as it is now: nobody within 1.5 m of the bumper in line with it, ever.
+            float corridor = halfW + sideClear, remain = _offsetGoal - _shiftNow;
+            bool passing = _offsetGoal != 0f, backstop = ahead < 1.5f && Mathf.Abs(lat) < halfW + 0.35f;
+            bool inNow = Mathf.Abs(passing ? lat - remain : lat) < corridor, inThen = Mathf.Abs(latThen - (passing ? remain : 0f)) < corridor;
+            if (backstop) { inNow = true; inThen = true; }
             // someone crossing who will be in the way, or is now; someone walking out of the way is let go once clear at arrival
             if (!(inNow || inThen)) continue;
-            if (inNow && !inThen && Mathf.Abs(vLat) > 0.4f && arrive > 1.5f) continue;     // stepping aside in time
+            if (!backstop && inNow && !inThen && Mathf.Abs(vLat) > 0.4f && arrive > 1.5f) continue;     // stepping aside in time
             if (ahead < best) { best = ahead; followPace = inNow && vAlong > 0.2f && Mathf.Abs(vLat) < 0.5f ? vAlong : 0f; still = vel.magnitude < 0.3f; what = $"person {c.transform.root.name} {ahead:0.0} m ahead"; }
         }
         for (int i = 0; i < KesarVehicles.Count; i++)
@@ -165,7 +171,8 @@ public sealed class KesarCarBrain
             if (ahead < -0.5f || ahead > look) continue;
             float latThen = lat + Vector3.Dot(o.velocity, side) * Mathf.Min(ahead / Mathf.Max(1f, v), 3f);
             float corridor = halfW + o.halfWidth + 0.4f;
-            if (Mathf.Abs(lat - _offset) > corridor && Mathf.Abs(latThen - _offset) > corridor) continue;
+            float rem = _offsetGoal != 0f ? _offsetGoal - _shiftNow : 0f;
+            if (Mathf.Abs(lat - rem) > corridor && Mathf.Abs(latThen - rem) > corridor && !(ahead < 1.5f && Mathf.Abs(lat) < corridor)) continue;
             if (ahead < best) { best = ahead; float va = Vector3.Dot(o.velocity, fwd); followPace = va > 0.3f ? va : 0f; still = false; what = $"car {o.car.name} {ahead:0.0} m ahead"; }
         }
         return best;

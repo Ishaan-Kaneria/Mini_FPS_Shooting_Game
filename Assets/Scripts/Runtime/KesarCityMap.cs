@@ -86,14 +86,16 @@ public sealed class KesarCityMap : MonoBehaviour
         }
         foreach (var p in KesarMapData.Places())
         {
-            var col = st.Get(p.kind == KesarMapData.PlaceKind.Shop ? "place_shop" : p.kind == KesarMapData.PlaceKind.Home ? "place_home" : p.kind == KesarMapData.PlaceKind.Police ? "place_police" : "place_landmark", KesarUI.Ivory);
-            var g = KesarMapView.Pin(_marks, "Place " + p.slot, 14f, col, KesarUI.Ink);
+            var icon = cfg.IconFor(string.IsNullOrEmpty(p.kindName) ? p.kind.ToString().ToLowerInvariant() : p.kindName);
+            var col = st.Get(icon.colour, KesarUI.Ivory);
+            var g = KesarMapView.Pin(_marks, "Place " + p.slot, icon.size, col, KesarUI.Ink);
+            var gl = KesarMapView.Label(g.rectTransform, "Glyph", icon.glyph, Mathf.Max(10f, icon.size * 0.8f), KesarUI.Ink, true); gl.rectTransform.sizeDelta = Vector2.one * icon.size;
             var t = KesarMapView.Label(g.rectTransform, "Name", p.label, st.small_label_size, st.Get("text", KesarUI.Ivory));
             t.rectTransform.anchoredPosition = new Vector2(0f, 18f); t.rectTransform.sizeDelta = new Vector2(320f, 24f);
             _places.Add((p, g.rectTransform));
         }
         _dest = KesarMapView.Pin(_marks, "Destination", 20f, st.Get("destination", KesarUI.Amber), KesarUI.Ink);
-        _car = KesarMapView.Car(_marks, "Personal car (ITEM-005)", 26f, st.Get("car", KesarUI.Mint), KesarUI.Ink);
+        _car = KesarMapView.Car(_marks, "Personal car (ITEM-005)", 26f, st.Get(cfg.IconFor("owned_vehicle").colour, st.Get("car", KesarUI.Mint)), KesarUI.Ink);
         _player = KesarMapView.Arrow(_marks, "Player", 24f, st.Get("player", KesarUI.Ivory), KesarUI.Ink);
         var panel = KesarUI.Box(_canvas, "Panel", st.Get("panel", KesarUI.Panel), st.Get("frame", KesarUI.Line)); Abs(panel.rectTransform);
         _info = KesarMapView.Label(_canvas, "Info", "", st.label_size, st.Get("text", KesarUI.Ivory)); _info.alignment = TextAlignmentOptions.TopLeft; _info.textWrappingMode = TextWrappingModes.Normal; Abs(_info.rectTransform);
@@ -112,7 +114,8 @@ public sealed class KesarCityMap : MonoBehaviour
         string Dot(string name, Color fb) => $"<color={KesarUI.Hex(st.Get(name, fb))}>[#]</color>";
         return $"{Dot("place_home", KesarUI.Mint)} Home   {Dot("place_shop", KesarUI.Ivory)} Shop   {Dot("place_police", KesarUI.Line)} Police\n" +
                $"{Dot("place_landmark", KesarUI.Muted)} Landmark   {Dot("car", KesarUI.Mint)} Your car   {Dot("destination", KesarUI.Amber)} Destination\n" +
-               $"{Dot("road_pedestrian_only", KesarUI.Muted)} Walking only (no driving routes)";
+               $"{Dot("road_pedestrian_only", KesarUI.Muted)} Walking only (no driving routes)\n" +
+               $"{Dot("plot_accessible", KesarUI.Line)} Open to you   {Dot("plot_closed", KesarUI.Muted)} Closed   {Dot("plot_coming_soon", KesarUI.Muted)} Coming soon";
     }
 
     void WaypointButton() { var nav = KesarNavigator.Instance; if (nav == null) return; if (nav.HasWaypoint) nav.ClearWaypoint(); else nav.SetWaypoint(_centre); Refresh(true); }
@@ -150,7 +153,7 @@ public sealed class KesarCityMap : MonoBehaviour
         void Set(RectTransform m, bool on, Vector2 at, float rot) { var v = KesarMapView.ToView(at, _centre, _ppm, turn); on &= In(v, 20f); if (m.gameObject.activeSelf != on) m.gameObject.SetActive(on); if (on) { m.anchoredPosition = v; m.localRotation = Quaternion.Euler(0f, 0f, rot); } }
         Set(_player.rectTransform, true, nav.PlayerTrue, KesarMapView.MarkerRotation(nav.heading, turn));
         bool car = nav.PersonalVehicleAt(out var carAt, out float yaw) && !nav.InPersonalVehicle; Set(_car.rectTransform, car, carAt, KesarMapView.MarkerRotation(yaw, turn));
-        Set(_dest.rectTransform, tr.HasDestination && !tr.Arrived, tr.Destination, 0f);
+        Set(_dest.rectTransform, tr.HasDestination && !tr.Arrived, tr.ViaParking && !tr.AtParking ? tr.ParkingAt : tr.Destination, 0f);
         foreach (var (p, m) in _places) Set(m, true, p.at, 0f);
         bool names = _ppm >= _minPpm * 1.4f; foreach (var (at, l) in _streets) Set(l, names, at, 0f);
         if (!texts && Time.frameCount % 10 != 0) return;
@@ -158,6 +161,7 @@ public sealed class KesarCityMap : MonoBehaviour
         _info.text = !tr.HasDestination ? $"{mode}. Click or tap the map to set a waypoint." :
             tr.Arrived ? $"{nav.DestinationName}: you are here." :
             r == null ? $"{nav.DestinationName}\nNo {mode.ToLowerInvariant()} route found." :
+            tr.ViaParking ? $"{nav.DestinationName}\nDrive to {tr.ParkingLabel}, park, then walk. {KesarMapView.Distance(tr.RemainingM)}" :
             $"{nav.DestinationName}\n{KesarMapView.Distance(tr.RemainingM)}, {mode.ToLowerInvariant()}";
         Caption(KesarMapLayout.Control.Waypoint, nav.HasWaypoint ? "CLEAR WAYPOINT" : "WAYPOINT HERE");
         Caption(KesarMapLayout.Control.MinimapTurn, KesarMinimap.HeadingUp ? "MINIMAP: TURNS" : "MINIMAP: NORTH");

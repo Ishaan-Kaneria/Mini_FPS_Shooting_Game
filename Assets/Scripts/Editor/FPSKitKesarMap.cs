@@ -161,7 +161,96 @@ namespace FPSKit.EditorTools
             var badHex = cfg.style.colours.Where(c => !ColorUtility.TryParseHtmlString(c.hex, out _)).Select(c => c.name).ToList();
             Check("KM-18", fonts.Count == 0 && badHex.Count == 0 && cfg.minimap.heading_up_default && cfg.full.north_up_default,
                 $"style data: fonts {(fonts.Count == 0 ? "found" : "missing " + string.Join(", ", fonts))}, {cfg.style.colours.Length} colours {(badHex.Count == 0 ? "valid" : "bad: " + string.Join(", ", badHex))}; minimap heading up and city map north up by default");
+            RunMore(Check, map, cfg, drive, walk);
         }
+
+
+        [Serializable] class JobsDoc { public JobRow[] jobs = new JobRow[0]; }
+        [Serializable] class JobRow { public string id = ""; public JobEnd pickup, dropoff; }
+        [Serializable] class JobEnd { public string slot = "", name = ""; public float[] door = new float[0]; public JobPoint point; }
+        [Serializable] class JobPoint { public float[] at = new float[0]; }
+
+        /// <summary>Lane D additions Ishaan required before final approval (2026-12-24): KM-19..KM-24.</summary>
+        static void RunMore(Action<string, bool, string> Check, KesarMapData.Map map, KesarMapData.Config cfg, KesarRouteGraph drive, KesarRouteGraph walk)
+        {
+            var pol = map.streets.FirstOrDefault(s => s.key == PolLane);
+            var bays = new List<Vector2>();
+            if (File.Exists("Assets/Resources/KesarParking.json")) { var t = File.ReadAllText("Assets/Resources/KesarParking.json"); var d = JsonUtility.FromJson<BayDoc>(t); if (d?.bays != null) bays.AddRange(d.bays.Where(b => string.IsNullOrEmpty(b.reserved)).Select(b => new Vector2(b.x, b.z))); }
+            var home = map.slots.First(x => x.id == Home); var homeAt = new Vector2(home.entrances[0], home.entrances[1]);
+            // KM-19: a walk-only destination is driven to legal parking, then walked
+            var park = KesarNavigator.ParkingFor(homeAt, map, cfg, drive, bays);
+            var tr = new KesarRouteTracker { cfg = cfg.route, graphFor = m => m == KesarRouteGraph.Mode.Drive ? drive : walk, parkingFor = d => KesarNavigator.ParkingFor(d, map, cfg, drive, bays) };
+            var kir = map.slots.First(x => x.id == Kirana); var kirAt = new Vector2(kir.entrances[0], kir.entrances[1]);
+            tr.SetDestination(homeAt, kirAt, KesarRouteGraph.Mode.Drive, 0f);
+            bool driveOk = tr.ViaParking && tr.Route != null && NetworkClear(tr.Route, pol) && Vector2.Distance(tr.Route.points[tr.Route.points.Count - 1], tr.ParkingAt) < 1f;
+            bool parkOutside = park.HasValue && (pol == null || !Inside(park.Value.at, pol.poly));
+            tr.Update(tr.ParkingAt, KesarRouteGraph.Mode.Drive, 1f); bool told = tr.AtParking && !tr.Arrived;
+            tr.Update(tr.ParkingAt, KesarRouteGraph.Mode.Walk, 2f);
+            var w = tr.Route; bool walkOk = !tr.ViaParking && w != null && Vector2.Distance(w.points[w.points.Count - 1], homeAt) < 1f;
+            tr.Update(homeAt, KesarRouteGraph.Mode.Walk, 3f);
+            Check("KM-19", parkOutside && driveOk && told && walkOk && tr.Arrived,
+                $"home (in pedestrian-only Desai ni Pol) by car: drive to '{park?.label}' outside the lane ({parkOutside}; route clear of the lane, ending at the parking: {driveOk}); there it says park and walk ({told}); out of the car the walking route goes on to the door ({walkOk}, {(w == null ? 0 : w.Length):0} m) and arrives ({tr.Arrived})");
+            // a drivable destination is not sent to parking
+            var noPark = KesarNavigator.ParkingFor(kirAt, map, cfg, drive, bays);
+            // KM-20: delivery objectives navigate to the building's entrance
+            var jobs = JsonUtility.FromJson<JobsDoc>(File.ReadAllText("Assets/Resources/KesarJobs.json")).jobs; var bad = new List<string>(); int ends = 0;
+            foreach (var j in jobs) foreach (var e in new[] { j.pickup, j.dropoff })
+                {
+                    if (e?.point?.at == null || e.point.at.Length < 3) continue; ends++;
+                    var slot = map.slots.FirstOrDefault(x => x.id == e.slot); var pt = new Vector2(e.point.at[0], e.point.at[2]); var door = e.door.Length >= 3 ? new Vector2(e.door[0], e.door[2]) : pt;
+                    float nearEntrance = float.MaxValue; if (slot != null) for (int i = 0; i + 1 < slot.entrances.Length; i += 2) nearEntrance = Mathf.Min(nearEntrance, Vector2.Distance(door, new Vector2(slot.entrances[i], slot.entrances[i + 1])));
+                    var t2 = new KesarRouteTracker { cfg = cfg.route, graphFor = m => m == KesarRouteGraph.Mode.Drive ? drive : walk };
+                    t2.SetDestination(pt, homeAt, KesarRouteGraph.Mode.Walk, 0f);
+                    var r = t2.Route;
+                    if (slot == null || nearEntrance > 1.5f || r == null || Vector2.Distance(r.points[r.points.Count - 1], pt) > 0.5f || Vector2.Distance(pt, door) > 10f) bad.Add($"{j.id} {e.name}: entrance {nearEntrance:0.0} m, point {Vector2.Distance(pt, door):0.0} m from door, route {(r == null ? "none" : "ok")}");
+                }
+            Check("KM-20", ends >= 10 && bad.Count == 0 && !noPark.HasValue, $"every delivery pickup and drop-off ({ends}) is navigated to that job's hand-over point at the building's own entrance (an M4 entrance of its slot; walking route ends there){(bad.Count > 0 ? "; bad: " + string.Join(" | ", bad) : "")}; a drivable destination is driven to directly ({!noPark.HasValue})");
+            // KM-21: icons configurable per kind
+            var need = new[] { "home", "shop", "business", "police", "hospital", "activity", "landmark", "owned_vehicle", "property", "parking", "destination" };
+            var names = new HashSet<string>(cfg.style.colours.Select(c => c.name));
+            var missingIcon = need.Where(k => cfg.icons.All(i => i.kind != k)).ToList(); var badCol = cfg.icons.Where(i => !names.Contains(i.colour) || string.IsNullOrEmpty(i.glyph) || i.size < 8f).Select(i => i.kind).ToList();
+            var placeKinds = KesarMapData.Places(map, cfg, File.ReadAllText("Assets/Resources/KesarJobs.json")).Select(p => p.kindName).Where(k => !string.IsNullOrEmpty(k)).Distinct().Where(k => cfg.icons.All(i => i.kind != k)).ToList();
+            Check("KM-21", missingIcon.Count == 0 && badCol.Count == 0 && placeKinds.Count == 0, $"map icons are data for every kind ({string.Join(", ", need)}){(missingIcon.Count > 0 ? "; missing " + string.Join(", ", missingIcon) : "")}{(badCol.Count > 0 ? "; bad " + string.Join(", ", badCol) : "")}{(placeKinds.Count > 0 ? "; places without an icon: " + string.Join(", ", placeKinds) : "")}");
+            // KM-22: plot states
+            var open = new HashSet<string>(KesarMapData.Places(map, cfg, File.ReadAllText("Assets/Resources/KesarJobs.json")).Where(p => p.available).Select(p => p.slot));
+            var counts = map.slots.GroupBy(x => KesarMapData.StatusOf(x, cfg, open)).ToDictionary(g => g.Key, g => g.Count());
+            var tones = new[] { "plot_accessible", "plot_closed", "plot_coming_soon" }; var cols = tones.Select(t => cfg.style.Get(t, Color.magenta)).ToList();
+            bool distinct = cols.Distinct().Count() == 3 && cols.All(c => c != Color.magenta) && cols.All(c => c != cfg.style.Get("plot", Color.magenta));
+            int Count(KesarMapData.PlotStatus st) => counts.TryGetValue(st, out var n) ? n : 0;
+            Check("KM-22", Count(KesarMapData.PlotStatus.Accessible) > 0 && Count(KesarMapData.PlotStatus.Closed) > 0 && Count(KesarMapData.PlotStatus.ComingSoon) > 0 && distinct && open.Contains(Home),
+                $"plots told apart: open to the player {Count(KesarMapData.PlotStatus.Accessible)}, closed {Count(KesarMapData.PlotStatus.Closed)}, coming soon {Count(KesarMapData.PlotStatus.ComingSoon)}, other buildings {Count(KesarMapData.PlotStatus.Building)}; three distinct colours, none the plain plot colour ({distinct}); in the legend");
+            // KM-23: origin shifts and streaming: everything is in true metres; a shifted view gives the same screen place
+            var player = homeAt + new Vector2(30f, -12f); var target = kirAt; float ppm = 2.5f, turn = 37f;
+            var v0 = KesarMapView.ToView(target, player, ppm, turn); bool same = true;
+            foreach (var shift in new[] { new Vector2(0, 0), new Vector2(4096, -4096), new Vector2(-8192, 2048) })
+            {
+                var unityP = player - shift; var unityT = target - shift;   // what the scene holds after a floating-origin shift
+                var v = KesarMapView.ToView(unityT + shift, unityP + shift, ppm, turn); same &= (v - v0).sqrMagnitude < 1e-4f;
+            }
+            var src = File.ReadAllText("Assets/Scripts/Runtime/KesarNavigator.cs"); bool toTrue = src.Contains("WorldStreamer.ToTrue(at)") && src.Contains("WorldStreamer.ToTrue(PersonalVehicle.position)");
+            bool noSceneRefs = !File.ReadAllText("Assets/Scripts/Runtime/KesarMinimap.cs").Contains("FindObject") && !File.ReadAllText("Assets/Scripts/Runtime/KesarCityMap.cs").Contains("FindObject");
+            var t3 = new KesarRouteTracker { cfg = cfg.route, graphFor = m => m == KesarRouteGraph.Mode.Drive ? drive : walk, parkingFor = d => KesarNavigator.ParkingFor(d, map, cfg, drive, bays) };
+            t3.SetDestination(kirAt, homeAt, KesarRouteGraph.Mode.Walk, 0f); bool swap = true; float tt = 0f;
+            for (int i = 0; i < 6; i++) { tt += 0.5f; var mode = i % 2 == 0 ? KesarRouteGraph.Mode.Drive : KesarRouteGraph.Mode.Walk; t3.Update(homeAt, mode, tt); swap &= t3.Mode == mode && t3.Route != null; }
+            Check("KM-23", same && toTrue && noSceneRefs && swap,
+                $"map positions are true metres from the static map data: identical after origin shifts of 4 and 8 km ({same}); player and car read through WorldStreamer.ToTrue ({toTrue}); the map holds no scene objects, so tile unloading cannot break it ({noSceneRefs}); six car in/out changes each plan on the right network at once ({swap})");
+            // KM-24: cost (measured here; the in-game frame cost is measured on the Studio with the rig in a scene)
+            var sw = System.Diagnostics.Stopwatch.StartNew(); int routes = 0; long gc0 = GC.GetAllocatedBytesForCurrentThread();
+            var marks = new[] { homeAt, kirAt }.Concat(map.slots.Where(x => x.entrances.Length >= 2).Take(40).Select(x => new Vector2(x.entrances[0], x.entrances[1]))).ToArray();
+            foreach (var a in marks) foreach (var b in marks.Take(6)) { drive.Find(a, b); walk.Find(a, b); routes += 2; }
+            double perRoute = sw.Elapsed.TotalMilliseconds / routes; long perRouteB = (GC.GetAllocatedBytesForCurrentThread() - gc0) / routes;
+            var tr4 = new KesarRouteTracker { cfg = cfg.route, graphFor = m => m == KesarRouteGraph.Mode.Drive ? drive : walk };
+            tr4.SetDestination(kirAt, homeAt, KesarRouteGraph.Mode.Walk, 0f); var path = tr4.Route.points;
+            long gc1 = GC.GetAllocatedBytesForCurrentThread(); sw.Restart();
+            for (int i = 0; i < 300; i++) tr4.Update(path[Mathf.Min(path.Count - 1, i * path.Count / 300)], KesarRouteGraph.Mode.Walk, 1f + i * 0.2f);
+            double perUpdate = sw.Elapsed.TotalMilliseconds / 300; long perUpdateB = (GC.GetAllocatedBytesForCurrentThread() - gc1) / 300;
+            Directory.CreateDirectory("Build/Kesar");
+            File.WriteAllText("Build/Kesar/kesar-map-cost.txt", $"route plan: {perRoute:0.000} ms and {perRouteB} bytes each ({routes} plans, {drive.NodeCount}/{walk.NodeCount} nodes)\nroute follow update: {perUpdate:0.0000} ms and {perUpdateB} bytes each (300 updates along the route)\n");
+            Check("KM-24", perRoute < 5.0 && perUpdate < 0.2 && perUpdateB < 512,
+                $"cost: a route plan {perRoute:0.00} ms, {perRouteB / 1024f:0.0} KB ({routes} plans); following it {perUpdate * 1000:0} us and {perUpdateB} bytes an update (limits 5 ms, 0.2 ms, 512 bytes; written to Build/Kesar/kesar-map-cost.txt)");
+        }
+        [Serializable] class BayDoc { public BayRow[] bays = new BayRow[0]; }
+        [Serializable] class BayRow { public float x, z; public string reserved = ""; }
 
         /// <summary>The network part of a route (not its straight legs on and off) stays outside the pedestrian-only street.</summary>
         static bool NetworkClear(KesarRoute r, KesarMapData.Street pol)

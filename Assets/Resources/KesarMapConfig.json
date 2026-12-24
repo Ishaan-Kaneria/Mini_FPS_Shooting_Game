@@ -1,49 +1,431 @@
 {
- "_about": "Kesar minimap and city map: look, sizes, routing knobs and places to mark (lane D, M2). Hand-edited data so the style stays changeable until Ishaan's visual approval; fonts are files under Resources/KesarUI/Fonts. Colours follow the approved Kesar pixel UI (KesarUI.cs); the route uses the one amber accent.",
- "style": {
-  "font_label": "PixelifySans", "font_heading": "Silkscreen-Bold",
-  "label_size": 18, "small_label_size": 15, "street_label_size": 16,
-  "colours": [
-   {"name": "ground", "hex": "#1A2238"}, {"name": "water", "hex": "#1F3B5C"}, {"name": "open", "hex": "#22352E"},
-   {"name": "chowk", "hex": "#2A3A46"}, {"name": "plot", "hex": "#2E3756"}, {"name": "plot_home", "hex": "#3A4470"},
-   {"name": "plot_shop", "hex": "#41486A"}, {"name": "plot_public", "hex": "#354A5E"}, {"name": "plot_ruin", "hex": "#2A2E40"},
-   {"name": "plot_green", "hex": "#26402F"},
-   {"name": "pavement", "hex": "#59617F"}, {"name": "lane", "hex": "#6E7698"},
-   {"name": "road_main_road", "hex": "#C9C2AC"}, {"name": "road_residential", "hex": "#A9A390"},
-   {"name": "road_bazaar", "hex": "#B8A27C"}, {"name": "road_old_city_lane", "hex": "#8E8A7C"},
-   {"name": "road_pedestrian_only", "hex": "#7A8C78"},
-   {"name": "crossing", "hex": "#E8E2D0"}, {"name": "gate", "hex": "#A0A8C4"},
-   {"name": "route", "hex": "#F2B33D"}, {"name": "player", "hex": "#F3EBD8"}, {"name": "car", "hex": "#3EE6A0"},
-   {"name": "destination", "hex": "#F2B33D"}, {"name": "place_shop", "hex": "#F3EBD8"}, {"name": "place_home", "hex": "#3EE6A0"},
-   {"name": "place_landmark", "hex": "#A0A8C4"}, {"name": "place_police", "hex": "#7FA6FF"},
-   {"name": "frame", "hex": "#7A86B2"}, {"name": "panel", "hex": "#0E1630"}, {"name": "text", "hex": "#F3EBD8"}, {"name": "muted", "hex": "#A0A8C4"}
+  "_about": "Kesar minimap and city map: look, sizes, routing knobs and places to mark (lane D, M2). Hand-edited data so the style stays changeable until Ishaan's visual approval; fonts are files under Resources/KesarUI/Fonts. Colours follow the approved Kesar pixel UI (KesarUI.cs); the route uses the one amber accent.",
+  "style": {
+    "font_label": "PixelifySans",
+    "font_heading": "Silkscreen-Bold",
+    "label_size": 18,
+    "small_label_size": 15,
+    "street_label_size": 16,
+    "colours": [
+      {
+        "name": "ground",
+        "hex": "#1A2238"
+      },
+      {
+        "name": "water",
+        "hex": "#1F3B5C"
+      },
+      {
+        "name": "open",
+        "hex": "#22352E"
+      },
+      {
+        "name": "chowk",
+        "hex": "#2A3A46"
+      },
+      {
+        "name": "plot",
+        "hex": "#2E3756"
+      },
+      {
+        "name": "plot_home",
+        "hex": "#3A4470"
+      },
+      {
+        "name": "plot_shop",
+        "hex": "#41486A"
+      },
+      {
+        "name": "plot_public",
+        "hex": "#354A5E"
+      },
+      {
+        "name": "plot_ruin",
+        "hex": "#2A2E40"
+      },
+      {
+        "name": "plot_green",
+        "hex": "#26402F"
+      },
+      {
+        "name": "pavement",
+        "hex": "#59617F"
+      },
+      {
+        "name": "lane",
+        "hex": "#6E7698"
+      },
+      {
+        "name": "road_main_road",
+        "hex": "#C9C2AC"
+      },
+      {
+        "name": "road_residential",
+        "hex": "#A9A390"
+      },
+      {
+        "name": "road_bazaar",
+        "hex": "#B8A27C"
+      },
+      {
+        "name": "road_old_city_lane",
+        "hex": "#8E8A7C"
+      },
+      {
+        "name": "road_pedestrian_only",
+        "hex": "#7A8C78"
+      },
+      {
+        "name": "crossing",
+        "hex": "#E8E2D0"
+      },
+      {
+        "name": "gate",
+        "hex": "#A0A8C4"
+      },
+      {
+        "name": "route",
+        "hex": "#F2B33D"
+      },
+      {
+        "name": "player",
+        "hex": "#F3EBD8"
+      },
+      {
+        "name": "car",
+        "hex": "#3EE6A0"
+      },
+      {
+        "name": "destination",
+        "hex": "#F2B33D"
+      },
+      {
+        "name": "place_shop",
+        "hex": "#F3EBD8"
+      },
+      {
+        "name": "place_home",
+        "hex": "#3EE6A0"
+      },
+      {
+        "name": "place_landmark",
+        "hex": "#A0A8C4"
+      },
+      {
+        "name": "place_police",
+        "hex": "#7FA6FF"
+      },
+      {
+        "name": "frame",
+        "hex": "#7A86B2"
+      },
+      {
+        "name": "panel",
+        "hex": "#0E1630"
+      },
+      {
+        "name": "text",
+        "hex": "#F3EBD8"
+      },
+      {
+        "name": "muted",
+        "hex": "#A0A8C4"
+      },
+      {
+        "name": "plot_accessible",
+        "hex": "#3E6B5A"
+      },
+      {
+        "name": "plot_closed",
+        "hex": "#3A3A44"
+      },
+      {
+        "name": "plot_coming_soon",
+        "hex": "#4A4458"
+      },
+      {
+        "name": "place_business",
+        "hex": "#E8D9B0"
+      },
+      {
+        "name": "place_hospital",
+        "hex": "#E07A7A"
+      },
+      {
+        "name": "place_activity",
+        "hex": "#8FB8E8"
+      },
+      {
+        "name": "place_property",
+        "hex": "#C9A6E8"
+      },
+      {
+        "name": "place_parking",
+        "hex": "#9FB0C8"
+      }
+    ],
+    "kinds": [
+      {
+        "kind": "house",
+        "tone": "plot_home"
+      },
+      {
+        "kind": "pol-house",
+        "tone": "plot_home"
+      },
+      {
+        "kind": "bungalow",
+        "tone": "plot_home"
+      },
+      {
+        "kind": "row-houses",
+        "tone": "plot_home"
+      },
+      {
+        "kind": "chawl",
+        "tone": "plot_home"
+      },
+      {
+        "kind": "courtyard",
+        "tone": "plot_home"
+      },
+      {
+        "kind": "shop-house",
+        "tone": "plot_shop"
+      },
+      {
+        "kind": "arcade",
+        "tone": "plot_shop"
+      },
+      {
+        "kind": "police station",
+        "tone": "plot_public"
+      },
+      {
+        "kind": "school",
+        "tone": "plot_public"
+      },
+      {
+        "kind": "utility",
+        "tone": "plot_public"
+      },
+      {
+        "kind": "stepwell",
+        "tone": "plot_public"
+      },
+      {
+        "kind": "shrine",
+        "tone": "plot_public"
+      },
+      {
+        "kind": "gathering",
+        "tone": "plot_public"
+      },
+      {
+        "kind": "ruin",
+        "tone": "plot_ruin"
+      },
+      {
+        "kind": "abandoned",
+        "tone": "plot_ruin"
+      },
+      {
+        "kind": "vacant",
+        "tone": "plot_ruin"
+      },
+      {
+        "kind": "development",
+        "tone": "plot_ruin"
+      },
+      {
+        "kind": "garden",
+        "tone": "plot_green"
+      },
+      {
+        "kind": "playground",
+        "tone": "plot_green"
+      },
+      {
+        "kind": "ghat",
+        "tone": "plot_green"
+      }
+    ]
+  },
+  "minimap": {
+    "heading_up_default": true,
+    "radius_walk_m": 110,
+    "radius_drive_m": 200,
+    "drive_zoom_kmh": 35,
+    "desktop_height_share": 0.25,
+    "handset_mm": 26,
+    "margin_px": 28,
+    "margin_mm": 3,
+    "handset_top_reserve_mm": 12,
+    "show_footprints": true,
+    "show_street_line": true
+  },
+  "full": {
+    "north_up_default": true,
+    "max_px_per_m": 8,
+    "zoom_step": 1.25,
+    "open_px_per_m": 2,
+    "pan_px_s": 700,
+    "side_panel_px": 440,
+    "handset_panel_mm": 34,
+    "handset_button_mm": 10,
+    "pick_px": 22
+  },
+  "route": {
+    "line_px": 6,
+    "line_px_full": 7,
+    "walk_off_route_m": 10,
+    "drive_off_route_m": 18,
+    "off_route_s": 1.5,
+    "min_replan_s": 1,
+    "arrive_walk_m": 6,
+    "arrive_drive_m": 15,
+    "drive_cost": "time",
+    "drive_pedestrian_priority_factor": 1,
+    "join_m": 1.5,
+    "follow_job_target": true,
+    "drive_reach_m": 25.0,
+    "park_search_m": 400.0
+  },
+  "vehicle": {
+    "name_tag": "ITEM-005",
+    "glyph": "CAR"
+  },
+  "places": [
+    {
+      "slot": "SLT-000003",
+      "label": "Home",
+      "kind": "home",
+      "glyph": "H"
+    },
+    {
+      "slot": "SLT-000001",
+      "label": "Crime-Data Station",
+      "kind": "police",
+      "glyph": "P"
+    },
+    {
+      "slot": "SLT-000004",
+      "label": "Old Stepwell",
+      "kind": "landmark",
+      "glyph": "L"
+    },
+    {
+      "slot": "SLT-000017",
+      "label": "Vav Ghat",
+      "kind": "landmark",
+      "glyph": "L"
+    },
+    {
+      "slot": "SLT-000015",
+      "label": "Station Ghat",
+      "kind": "landmark",
+      "glyph": "L"
+    }
   ],
-  "kinds": [
-   {"kind": "house", "tone": "plot_home"}, {"kind": "pol-house", "tone": "plot_home"}, {"kind": "bungalow", "tone": "plot_home"},
-   {"kind": "row-houses", "tone": "plot_home"}, {"kind": "chawl", "tone": "plot_home"}, {"kind": "courtyard", "tone": "plot_home"},
-   {"kind": "shop-house", "tone": "plot_shop"}, {"kind": "arcade", "tone": "plot_shop"},
-   {"kind": "police station", "tone": "plot_public"}, {"kind": "school", "tone": "plot_public"}, {"kind": "utility", "tone": "plot_public"},
-   {"kind": "stepwell", "tone": "plot_public"}, {"kind": "shrine", "tone": "plot_public"}, {"kind": "gathering", "tone": "plot_public"},
-   {"kind": "ruin", "tone": "plot_ruin"}, {"kind": "abandoned", "tone": "plot_ruin"}, {"kind": "vacant", "tone": "plot_ruin"}, {"kind": "development", "tone": "plot_ruin"},
-   {"kind": "garden", "tone": "plot_green"}, {"kind": "playground", "tone": "plot_green"}, {"kind": "ghat", "tone": "plot_green"}
-  ]
- },
- "minimap": {"heading_up_default": true, "radius_walk_m": 110, "radius_drive_m": 200, "drive_zoom_kmh": 35,
-             "desktop_height_share": 0.25, "handset_mm": 26, "margin_px": 28, "margin_mm": 3, "handset_top_reserve_mm": 12,
-             "show_footprints": true, "show_street_line": true},
- "full": {"north_up_default": true, "max_px_per_m": 8, "zoom_step": 1.25, "open_px_per_m": 2, "pan_px_s": 700,
-          "side_panel_px": 440, "handset_panel_mm": 34, "handset_button_mm": 10, "pick_px": 22},
- "route": {"line_px": 6, "line_px_full": 7, "walk_off_route_m": 10, "drive_off_route_m": 18, "off_route_s": 1.5, "min_replan_s": 1,
-           "arrive_walk_m": 6, "arrive_drive_m": 15, "drive_cost": "time", "drive_pedestrian_priority_factor": 1, "join_m": 1.5,
-           "follow_job_target": true},
- "vehicle": {"name_tag": "ITEM-005", "glyph": "CAR"},
- "places": [
-  {"slot": "SLT-000003", "label": "Home", "kind": "home", "glyph": "H"},
-  {"slot": "SLT-000001", "label": "Crime-Data Station", "kind": "police", "glyph": "P"},
-  {"slot": "SLT-000004", "label": "Old Stepwell", "kind": "landmark", "glyph": "L"},
-  {"slot": "SLT-000017", "label": "Vav Ghat", "kind": "landmark", "glyph": "L"},
-  {"slot": "SLT-000015", "label": "Station Ghat", "kind": "landmark", "glyph": "L"}
- ],
- "shops_from_jobs": true,
- "chunk_m": 192
+  "shops_from_jobs": true,
+  "chunk_m": 192,
+  "icons": [
+    {
+      "kind": "home",
+      "glyph": "H",
+      "colour": "place_home",
+      "shape": "pin",
+      "size": 14.0
+    },
+    {
+      "kind": "shop",
+      "glyph": "S",
+      "colour": "place_shop",
+      "shape": "pin",
+      "size": 14.0
+    },
+    {
+      "kind": "business",
+      "glyph": "B",
+      "colour": "place_business",
+      "shape": "pin",
+      "size": 14.0
+    },
+    {
+      "kind": "police",
+      "glyph": "P",
+      "colour": "place_police",
+      "shape": "pin",
+      "size": 14.0
+    },
+    {
+      "kind": "hospital",
+      "glyph": "+",
+      "colour": "place_hospital",
+      "shape": "pin",
+      "size": 14.0
+    },
+    {
+      "kind": "activity",
+      "glyph": "A",
+      "colour": "place_activity",
+      "shape": "pin",
+      "size": 14.0
+    },
+    {
+      "kind": "landmark",
+      "glyph": "L",
+      "colour": "place_landmark",
+      "shape": "pin",
+      "size": 14.0
+    },
+    {
+      "kind": "owned_vehicle",
+      "glyph": "C",
+      "colour": "car",
+      "shape": "pin",
+      "size": 14.0
+    },
+    {
+      "kind": "property",
+      "glyph": "O",
+      "colour": "place_property",
+      "shape": "pin",
+      "size": 14.0
+    },
+    {
+      "kind": "parking",
+      "glyph": "P",
+      "colour": "place_parking",
+      "shape": "pin",
+      "size": 14.0
+    },
+    {
+      "kind": "destination",
+      "glyph": "*",
+      "colour": "route",
+      "shape": "pin",
+      "size": 14.0
+    }
+  ],
+  "parking": [
+    {
+      "id": "park.home-vav",
+      "label": "your bay on Vav Road",
+      "x": -4300.9,
+      "z": 1466.1,
+      "serves": [
+        "st.pol-lane"
+      ]
+    }
+  ],
+  "status": {
+    "closed_design_contains": [
+      "closed"
+    ],
+    "coming_soon_kinds": [
+      "vacant",
+      "development"
+    ]
+  }
 }

@@ -61,3 +61,17 @@ Isolated: new files only; nothing is wired into the Kesar scene until lane A app
 5. Correct across tile streaming, origin shifts, entering and leaving vehicles (checks).
 6. Measured in Studio: map CPU time, allocations, route calculation cost.
 7. Fonts, colours, icons and HUD layout configurable (data).
+
+## 2026-12-24: requirements before final approval, written (compiled, not run)
+- Pedestrian-only destinations: `KesarNavigator.ParkingFor` drives to legal parking (configured spots serving that street first, then the
+  nearest configured spot or lane F bay within `park_search_m`, else the nearest road point, named as such); the minimap says "Park at X,
+  then walk", at the spot "Park here, then walk to Y", and once out of the car the walking route continues to the door. Home's spot is
+  his Vav Road bay (`parking` in KesarMapConfig.json). KM-19.
+- Deliveries: the job's own hand-over point at that building's M4 entrance is the destination (all 10 ends checked). KM-20.
+- Icons: `icons` in KesarMapConfig.json per kind (home, shop, business, police, hospital, activity, landmark, owned_vehicle, property,
+  parking, destination): glyph, colour name, size. KM-21.
+- Plot states: open to the player / closed / coming soon / other, each its own colour and in the legend (`status` rules are data). KM-22.
+- Streaming, origin shifts, car in/out: positions are true metres via WorldStreamer.ToTrue; no scene references; six mode changes. KM-23.
+- Cost: route plan and route-follow time and allocation, written to Build/Kesar/kesar-map-cost.txt (the in-scene frame cost needs the rig
+  wired by lane A and is measured on the Studio then). KM-24.
+- Fonts, colours, icons and layout stay data (KM-18, KM-21, KM-15). The same Studio step runs KM-01..KM-24.

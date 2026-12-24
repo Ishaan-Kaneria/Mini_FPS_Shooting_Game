@@ -72,6 +72,7 @@ public static class KesarMapData
         [Tooltip("Gap to the screen edge, canvas units (desktop) and millimetres (handset).")] public float margin_px = 28f, margin_mm = 3f;
         [Tooltip("Handset: millimetres kept free at the top right for the pause button.")] public float handset_top_reserve_mm = 12f;
         public bool show_footprints = true, show_street_line = true;
+        [Tooltip("Which corner the minimap sits in: top_right (default), top_left, bottom_right, bottom_left.")] public string corner = "top_right";
     }
     [Serializable]
     public class Full
@@ -96,8 +97,13 @@ public static class KesarMapData
         [Tooltip("Pedestrian-priority streets (the bazaars) cost this many times their time or length to drive through; 1 = no extra.")] public float drive_pedestrian_priority_factor = 1f;
         [Tooltip("Lane endpoints join a street or another lane within its half width plus this, metres (walking fallback graph).")] public float join_m = 1.5f;
         [Tooltip("Follow the delivery job's target when no waypoint is set.")] public bool follow_job_target = true;
+        [Tooltip("A destination farther than this from the driving network (or on a pedestrian-only street) is reached by parking and walking, metres.")] public float drive_reach_m = 25f;
+        [Tooltip("Parking is looked for within this of a walk-only destination, metres.")] public float park_search_m = 400f;
     }
     [Serializable] public class PlaceDef { public string slot = "", label = "", kind = "", glyph = ""; }
+    [Serializable] public class IconDef { [Tooltip("Place kind: home, shop, business, police, hospital, activity, landmark, owned_vehicle, property, parking, destination.")] public string kind = ""; public string glyph = "", colour = "", shape = "pin"; public float size = 14f; }
+    [Serializable] public class ParkSpot { public string id = "", label = ""; public float x, z; [Tooltip("Street keys whose walk-only destinations this spot serves first (empty: any).")] public string[] serves = new string[0]; }
+    [Serializable] public class StatusRules { public string[] closed_design_contains = { "closed" }; public string[] coming_soon_kinds = { "vacant", "development" }; }
     [Serializable] public class Vehicle { [Tooltip("ITEM-005: the personal vehicle is found by this text in its name until it has its permanent id (vehicle persistence, after PT-1a).")] public string name_tag = "ITEM-005"; public string glyph = "CAR"; }
     [Serializable]
     public class Config
@@ -107,6 +113,10 @@ public static class KesarMapData
         [Tooltip("Important places, by permanent slot id.")] public PlaceDef[] places = new PlaceDef[0];
         [Tooltip("Mark the shops the player can use in this build: the delivery jobs' pickups that are on (KesarJobs.json) and its shop item's shop.")] public bool shops_from_jobs = true;
         [Tooltip("The static map is cut into squares this many metres a side, so the minimap draws only the squares in view.")] public float chunk_m = 192f;
+        [Tooltip("Map icons by place kind (glyph, colour name, size): data, so future businesses, police, hospitals, activities, owned vehicles and properties need no code.")] public IconDef[] icons = new IconDef[0];
+        [Tooltip("Legal parking for walk-only destinations (true x z). Lane F's bays (Resources/KesarParking.json) are used too when present.")] public ParkSpot[] parking = new ParkSpot[0];
+        public StatusRules status = new StatusRules();
+        public IconDef IconFor(string kind) { if (icons != null) foreach (var i in icons) if (i.kind == kind) return i; return new IconDef { kind = kind, glyph = "?", colour = "place_landmark" }; }
     }
 
     // ------------------------------------------------------------------ loading
@@ -143,7 +153,7 @@ public static class KesarMapData
         }
     }
 
-    public static Config ParseConfig(string json) { var c = JsonUtility.FromJson<Config>(json) ?? new Config(); c.style ??= new Style(); c.minimap ??= new Minimap(); c.full ??= new Full(); c.route ??= new Route(); c.vehicle ??= new Vehicle(); c.places ??= new PlaceDef[0]; return c; }
+    public static Config ParseConfig(string json) { var c = JsonUtility.FromJson<Config>(json) ?? new Config(); c.style ??= new Style(); c.minimap ??= new Minimap(); c.full ??= new Full(); c.route ??= new Route(); c.vehicle ??= new Vehicle(); c.places ??= new PlaceDef[0]; c.icons ??= new IconDef[0]; c.parking ??= new ParkSpot[0]; c.status ??= new StatusRules(); return c; }
 
     /// <summary>Tests: use these instead of the Resources files (null puts the files back).</summary>
     public static void Use(Map map, Config cfg) { _map = map; _cfg = cfg; _mapMissing = false; }
@@ -151,7 +161,17 @@ public static class KesarMapData
     // ------------------------------------------------------------------ places to mark
 
     public enum PlaceKind { Home, Shop, Landmark, Police }
-    public struct Place { public string slot, label, glyph; public PlaceKind kind; public Vector2 at; public bool available; }
+    public struct Place { public string slot, label, glyph, kindName; public PlaceKind kind; public Vector2 at; public bool available; }
+
+    /// <summary>What a plot is on the map: a building, one the player can use now, a closed one, or a coming-soon plot.</summary>
+    public enum PlotStatus { Building, Accessible, Closed, ComingSoon }
+    public static PlotStatus StatusOf(Slot s, Config c, ICollection<string> accessible)
+    {
+        if (accessible != null && accessible.Contains(s.id)) return PlotStatus.Accessible;
+        foreach (var k in c.status.coming_soon_kinds) if (s.kind == k) return PlotStatus.ComingSoon;
+        foreach (var d in c.status.closed_design_contains) if (!string.IsNullOrEmpty(s.design) && s.design.Contains(d)) return PlotStatus.Closed;
+        return PlotStatus.Building;
+    }
 
     [Serializable] class JobsDoc { public bool optional_jobs; public JobRow[] jobs = new JobRow[0]; public ShopItem shop_item; }
     [Serializable] class JobRow { public string id = ""; public bool essential; public JobPlace pickup; }
@@ -171,7 +191,7 @@ public static class KesarMapData
         foreach (var p in cfg.places)
         {
             var s = map.SlotById(p.slot); if (s == null || !seen.Add(p.slot)) continue;
-            list.Add(new Place { slot = p.slot, label = p.label, glyph = p.glyph, kind = KindOf(p.kind), at = At(s, null), available = true });
+            list.Add(new Place { slot = p.slot, label = p.label, glyph = p.glyph, kindName = p.kind, kind = KindOf(p.kind), at = At(s, null), available = true });
         }
         if (!cfg.shops_from_jobs || string.IsNullOrEmpty(jobsJson)) return list;
         JobsDoc d; try { d = JsonUtility.FromJson<JobsDoc>(jobsJson); } catch (ArgumentException) { return list; }
@@ -182,13 +202,13 @@ public static class KesarMapData
                 if (j?.pickup == null || !(j.essential || d.optional_jobs)) continue;
                 var s = map.SlotById(j.pickup.slot); if (s == null) continue;
                 int i = list.FindIndex(x => x.slot == j.pickup.slot); var label = Short(j.pickup.name);
-                var place = new Place { slot = s.id, label = label, glyph = "S", kind = PlaceKind.Shop, at = At(s, j.pickup.door), available = true };
+                var place = new Place { slot = s.id, label = label, glyph = "S", kindName = "shop", kind = PlaceKind.Shop, at = At(s, j.pickup.door), available = true };
                 if (i >= 0) list[i] = place; else { list.Add(place); seen.Add(s.id); }
             }
         if (d.shop_item != null && !string.IsNullOrEmpty(d.shop_item.slot) && seen.Add(d.shop_item.slot))
         {
             var s = map.SlotById(d.shop_item.slot);
-            if (s != null) list.Add(new Place { slot = s.id, label = Short(d.shop_item.place), glyph = "S", kind = PlaceKind.Shop, at = At(s, d.shop_item.door), available = true });
+            if (s != null) list.Add(new Place { slot = s.id, label = Short(d.shop_item.place), glyph = "S", kindName = "shop", kind = PlaceKind.Shop, at = At(s, d.shop_item.door), available = true });
         }
         return list;
     }

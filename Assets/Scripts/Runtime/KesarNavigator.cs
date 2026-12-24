@@ -38,7 +38,49 @@ public sealed class KesarNavigator : MonoBehaviour
 
     KesarRouteGraph _walk, _drive; Transform _player; Camera _eye; float _next, _nextCarScan; Vector2 _lastAt; float _lastAtTime = -1f; object _jobTarget;
 
-    void Awake() { Instance = this; tracker.cfg = KesarMapData.Settings.route; tracker.graphFor = GraphFor; }
+    void Awake()
+    {
+        Instance = this; tracker.cfg = KesarMapData.Settings.route; tracker.graphFor = GraphFor;
+        tracker.parkingFor = d => ParkingFor(d, KesarMapData.Data, KesarMapData.Settings, GraphFor(KesarRouteGraph.Mode.Drive), Bays());
+    }
+
+    List<Vector2> _bays;
+    [Serializable] class BayDoc { public BayRow[] bays = new BayRow[0]; }
+    [Serializable] class BayRow { public float x, z; public string reserved = ""; }
+    /// <summary>Lane F's legal bays (Resources/KesarParking.json, read only) when that data is in the build; else none.</summary>
+    List<Vector2> Bays()
+    {
+        if (_bays != null) return _bays; _bays = new List<Vector2>(); var t = Resources.Load<TextAsset>("KesarParking");
+        if (t) { var d = JsonUtility.FromJson<BayDoc>(t.text); if (d?.bays != null) foreach (var b in d.bays) if (string.IsNullOrEmpty(b.reserved)) _bays.Add(new Vector2(b.x, b.z)); }
+        return _bays;
+    }
+
+    /// <summary>
+    /// Where to park for a destination a car cannot reach: one inside a pedestrian-only street, or farther than drive_reach_m from the driving
+    /// network. The configured spots that serve that street first, then the nearest configured spot or lane F bay within park_search_m of
+    /// the destination (by straight distance), else the nearest point of the driving network, named as such. Null: drive to the destination.
+    /// </summary>
+    public static (Vector2 at, string label)? ParkingFor(Vector2 dest, KesarMapData.Map map, KesarMapData.Config cfg, KesarRouteGraph drive, IList<Vector2> bays)
+    {
+        if (map == null || drive == null || drive.NodeCount == 0) return null;
+        string walkOnly = null;
+        foreach (var s in map.streets) if (s.road == "pedestrian_only" && s.poly.Length >= 6 && Inside(dest, s.poly)) { walkOnly = s.key; break; }
+        drive.Snap(dest, out _, out var q); float off = Vector2.Distance(dest, q);
+        if (walkOnly == null && off <= cfg.route.drive_reach_m) return null;
+        (Vector2, string)? best = null; float bd = float.MaxValue;
+        if (walkOnly != null) foreach (var p in cfg.parking) if (p.serves != null && Array.IndexOf(p.serves, walkOnly) >= 0) { var at = new Vector2(p.x, p.z); float d = Vector2.Distance(at, dest); if (d < bd) { bd = d; best = (at, p.label); } }
+        if (best != null) return best;
+        foreach (var p in cfg.parking) { var at = new Vector2(p.x, p.z); float d = Vector2.Distance(at, dest); if (d < bd && d <= cfg.route.park_search_m) { bd = d; best = (at, p.label); } }
+        if (bays != null) foreach (var b in bays) { float d = Vector2.Distance(b, dest); if (d < bd && d <= cfg.route.park_search_m) { bd = d; best = (b, "Parking"); } }
+        return best ?? (q, "the nearest road");
+    }
+
+    static bool Inside(Vector2 p, float[] poly)
+    {
+        bool inside = false; int n = poly.Length / 2;
+        for (int i = 0, j = n - 1; i < n; j = i++) { float xi = poly[2 * i], zi = poly[2 * i + 1], xj = poly[2 * j], zj = poly[2 * j + 1]; if ((zi > p.y) != (zj > p.y) && p.x < (xj - xi) * (p.y - zi) / (zj - zi + 1e-9f) + xi) inside = !inside; }
+        return inside;
+    }
     void OnDestroy() { if (Instance == this) Instance = null; }
 
     /// <summary>The network for a mode, made once (driving from KesarRoads; walking from the citizens' graph, else the map data).</summary>

@@ -73,10 +73,12 @@ public sealed class KesarMinimap : MonoBehaviour
             KesarMapView.DrawRoute(_route, r, _min, cfg.route.line_px * 0.5f / ppm, cfg.style.Get("route", KesarUI.Amber), tr.AlongM);
             _routeDrawn = r; _routePpm = ppm; _routeAlong = tr.AlongM;
         }
-        Place(_dest, tr.HasDestination && !tr.Arrived, tr.Destination, nav.PlayerTrue, ppm, turn, half, 0f);
+        Place(_dest, tr.HasDestination && !tr.Arrived, tr.ViaParking && !tr.AtParking ? tr.ParkingAt : tr.Destination, nav.PlayerTrue, ppm, turn, half, 0f);
         bool car = nav.PersonalVehicleAt(out var carAt, out float carYaw) && !nav.InPersonalVehicle;
         Place(_car, car, carAt, nav.PlayerTrue, ppm, turn, half, KesarMapView.MarkerRotation(carYaw, turn));
         _line.text = !tr.HasDestination ? "" : tr.Arrived ? $"{nav.DestinationName}: here" :
+            tr.AtParking ? $"Park here, then walk to {nav.DestinationName}" :
+            tr.ViaParking ? $"Park at {tr.ParkingLabel}, then walk  {KesarMapView.Distance(tr.RemainingM)}" :
             $"{nav.DestinationName}  {KesarMapView.Distance(tr.RemainingM)}{(r == null ? "  (no route)" : "")}";
     }
 

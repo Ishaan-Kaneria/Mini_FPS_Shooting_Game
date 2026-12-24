@@ -10,6 +10,14 @@ using UnityEngine;
 public sealed class KesarRouteTracker
 {
     public Func<KesarRouteGraph.Mode, KesarRouteGraph> graphFor;
+    /// <summary>For a destination a car cannot reach (pedestrian-only, or off the driving network): where to park, and its name. Null: drive to it.</summary>
+    public Func<Vector2, (Vector2 at, string label)?> parkingFor;
+    /// <summary>Driving to a parking place first; walking directions follow once the player leaves the car.</summary>
+    public bool ViaParking { get; private set; }
+    public Vector2 ParkingAt { get; private set; }
+    public string ParkingLabel { get; private set; } = "";
+    /// <summary>In the car at the parking place: time to get out and walk.</summary>
+    public bool AtParking { get; private set; }
     public KesarMapData.Route cfg = new KesarMapData.Route();
 
     public KesarRoute Route { get; private set; }
@@ -22,7 +30,8 @@ public sealed class KesarRouteTracker
     public int WrongTurns { get; private set; }
     public float OffRouteM { get; private set; }
     public float AlongM { get; private set; }
-    public float RemainingM => Route == null ? 0f : Mathf.Max(0f, Route.Length - AlongM);
+    /// <summary>Metres still to go: the route, plus the straight walk from the parking place when driving to one.</summary>
+    public float RemainingM => Route == null ? 0f : Mathf.Max(0f, Route.Length - AlongM) + (ViaParking ? Vector2.Distance(ParkingAt, Destination) : 0f);
     public string LastReason { get; private set; } = "";
     /// <summary>Raised whenever the route changes (a new plan, cleared).</summary>
     public event Action Changed;
@@ -42,7 +51,12 @@ public sealed class KesarRouteTracker
         if (!HasDestination) return false;
         if (mode != Mode) { Replans++; Plan(at, mode, now, mode == KesarRouteGraph.Mode.Drive ? "now driving" : "now walking"); return true; }
         float arrive = mode == KesarRouteGraph.Mode.Drive ? cfg.arrive_drive_m : cfg.arrive_walk_m;
-        if (Vector2.Distance(at, Destination) <= arrive) { if (!Arrived) { Arrived = true; Changed?.Invoke(); } OffRouteM = 0f; return false; }
+        if (ViaParking && mode == KesarRouteGraph.Mode.Drive)
+        {
+            bool atPark = Vector2.Distance(at, ParkingAt) <= arrive; if (atPark != AtParking) { AtParking = atPark; Changed?.Invoke(); }
+            if (atPark) { OffRouteM = 0f; return false; }
+        }
+        else if (Vector2.Distance(at, Destination) <= arrive) { if (!Arrived) { Arrived = true; Changed?.Invoke(); } OffRouteM = 0f; return false; }
         Arrived = false;
         if (Route == null) { if (now - _planned >= cfg.min_replan_s) { Replans++; Plan(at, mode, now, "no route yet"); return true; } return false; }
         OffRouteM = Route.Nearest(at, out float along, out _); AlongM = along;
@@ -56,7 +70,9 @@ public sealed class KesarRouteTracker
     void Plan(Vector2 from, KesarRouteGraph.Mode mode, float now, string why)
     {
         Mode = mode; _planned = now; _offSince = -1f; LastReason = why;
-        var g = graphFor?.Invoke(mode); Route = g?.Find(from, Destination); AlongM = 0f; OffRouteM = Route != null ? Route.Nearest(from, out _, out _) : 0f;
+        var park = mode == KesarRouteGraph.Mode.Drive ? parkingFor?.Invoke(Destination) : null;
+        ViaParking = park.HasValue; AtParking = false; ParkingAt = park?.at ?? Vector2.zero; ParkingLabel = park?.label ?? "";
+        var g = graphFor?.Invoke(mode); Route = g?.Find(from, ViaParking ? ParkingAt : Destination); AlongM = 0f; OffRouteM = Route != null ? Route.Nearest(from, out _, out _) : 0f;
         Changed?.Invoke();
     }
 }

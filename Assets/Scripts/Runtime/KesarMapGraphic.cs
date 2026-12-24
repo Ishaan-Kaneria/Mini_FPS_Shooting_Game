@@ -137,11 +137,16 @@ public static class KesarMapDrawing
         foreach (var c in map.chowks) G(2, new Vector2(c.x, c.z)).Disc(L(c.x, c.z), Mathf.Max(2f, c.r), chowk);
         // plots
         if (cfg.minimap.show_footprints)
+        {
+            var usable = new HashSet<string>(); foreach (var pl in KesarMapData.Places()) if (pl.available) usable.Add(pl.slot);
             foreach (var s in map.slots)
             {
                 var p = P(s.poly); if (p.Length < 3) continue;
-                G(3, new Vector2(s.cx, s.cz)).Polygon(p, C(cfg, cfg.style.ToneOf(s.kind), new Color32(46, 55, 86, 255)));
+                var ps = KesarMapData.StatusOf(s, cfg, usable);
+                string tone = ps == KesarMapData.PlotStatus.Accessible ? "plot_accessible" : ps == KesarMapData.PlotStatus.Closed ? "plot_closed" : ps == KesarMapData.PlotStatus.ComingSoon ? "plot_coming_soon" : cfg.style.ToneOf(s.kind);
+                G(3, new Vector2(s.cx, s.cz)).Polygon(p, C(cfg, tone, C(cfg, cfg.style.ToneOf(s.kind), new Color32(46, 55, 86, 255))));
             }
+        }
         // pavements, lanes, streets
         var pave = C(cfg, "pavement", new Color32(89, 97, 127, 255));
         foreach (var s in map.streets) { var p = P(s.pts); float half = s.width * 0.5f + map.SidewalkOf(s.cls); for (int i = 0; i + 1 < p.Length; i++) G(4, (p[i] + p[i + 1]) * 0.5f + min).Segment(p[i], p[i + 1], half, pave); }

@@ -1,0 +1,22 @@
+{
+  "note": "Lane E2 (economy), ECON-005/007. EVERY name, symbol and number here is a placeholder: nothing is approved by Ishaan yet (provisional: true). Only the currencies listed in the rule parameter ECON-005 active_currencies are active (kesar); the others are configured for later regions and refused by every operation. Rates are reference micro-units per minor unit; spreads and bounds are basis points.",
+  "rateIntervalGameDays": 1,
+  "historyLength": 30,
+  "maxStepsPerAdvance": 4096,
+  "currencies": [
+    { "id": "kesar", "name": "Kesar currency (provisional)", "symbol": "K", "symbolAfter": false, "minorDigits": 2, "region": "kesar",
+      "baseRate": 10000, "spreadBp": 50, "lowBp": 9000, "highBp": 11000, "volatilityBp": 30, "reversionBp": 100,
+      "maxBalance": 1000000000, "maxTransaction": 100000000, "provisional": true },
+    { "id": "placeholder.b", "name": "Second region currency (provisional)", "symbol": "B", "symbolAfter": false, "minorDigits": 2, "region": "placeholder.b",
+      "baseRate": 2500, "spreadBp": 50, "lowBp": 8000, "highBp": 12000, "volatilityBp": 30, "reversionBp": 50,
+      "maxBalance": 4000000000, "maxTransaction": 400000000, "provisional": true },
+    { "id": "placeholder.c", "name": "Third region currency (provisional)", "symbol": "C", "symbolAfter": true, "minorDigits": 0, "region": "placeholder.c",
+      "baseRate": 120000, "spreadBp": 50, "lowBp": 8000, "highBp": 12000, "volatilityBp": 30, "reversionBp": 50,
+      "maxBalance": 100000000, "maxTransaction": 10000000, "provisional": true }
+  ],
+  "regions": [
+    { "id": "kesar", "currency": "kesar" },
+    { "id": "placeholder.b", "currency": "placeholder.b" },
+    { "id": "placeholder.c", "currency": "placeholder.c" }
+  ]
+}

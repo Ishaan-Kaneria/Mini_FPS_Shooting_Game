@@ -1,6 +1,6 @@
 {
  "generatedBy": "Tools/rules-params.py",
- "catalogHash": "1972d1108a45a2c5",
+ "catalogHash": "f76232acd77cb68e",
  "rules": [
   {
    "id": "ARCH-001",
@@ -525,6 +525,47 @@
    "parameters": []
   },
   {
+   "id": "NPC-010",
+   "revision": 3,
+   "parameters": []
+  },
+  {
+   "id": "NPC-011",
+   "revision": 3,
+   "parameters": []
+  },
+  {
+   "id": "NPC-012",
+   "revision": 3,
+   "parameters": []
+  },
+  {
+   "id": "NPC-013",
+   "revision": 4,
+   "parameters": [
+    {
+     "name": "approved_counts",
+     "value": "[8, 16, 24]",
+     "kind": "json"
+    },
+    {
+     "name": "density_on",
+     "value": "true",
+     "kind": "bool"
+    },
+    {
+     "name": "experimental_counts",
+     "value": "{\"experimental\": 64, \"high\": 48, \"low\": 16, \"medium\": 32}",
+     "kind": "json"
+    },
+    {
+     "name": "limits_until",
+     "value": "rendered laptop benchmark",
+     "kind": "text"
+    }
+   ]
+  },
+  {
    "id": "POLICE-001",
    "revision": 2,
    "parameters": []
@@ -755,6 +796,42 @@
      "name": "driving_side",
      "value": "left",
      "kind": "text"
+    }
+   ]
+  },
+  {
+   "id": "WORLD-010",
+   "revision": 4,
+   "parameters": [
+    {
+     "name": "bazaar_kmh",
+     "value": "15",
+     "kind": "number"
+    },
+    {
+     "name": "highway_kmh",
+     "value": "[100, 120]",
+     "kind": "json"
+    },
+    {
+     "name": "industrial_kmh",
+     "value": "40",
+     "kind": "number"
+    },
+    {
+     "name": "main_road_kmh",
+     "value": "50",
+     "kind": "number"
+    },
+    {
+     "name": "old_city_lane_kmh",
+     "value": "15",
+     "kind": "number"
+    },
+    {
+     "name": "residential_kmh",
+     "value": "25",
+     "kind": "number"
     }
    ]
   }

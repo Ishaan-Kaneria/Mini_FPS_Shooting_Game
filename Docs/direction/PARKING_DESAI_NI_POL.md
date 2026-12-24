@@ -1,0 +1,34 @@
+# Family-home parking near Desai ni Pol (plan, not built)
+
+Asked by Ishaan 2026-12-24: plan a convenient parking spot for the family home near the entrance to Desai ni Pol,
+outside the pedestrian-only street (WORLD-010). Existing plots are not changed without his approval. Nothing here is
+built yet; lane A builds the approved option.
+
+## Facts (from WorldPlan/export/m4_map.json and Assets/Resources/KesarRoads.json)
+
+- Desai ni Pol (`st.pol-lane`, pedestrian_only, 6 m) runs north-south at x -4288 from z 1238 (Kansara Pol lane) to
+  z 1468 (Vav Road). The known gate is at the south end, -4288,1246.
+- The family home is SLT-000003 at -4275,1376; its door is at -4285,1376.
+- Both sides of the pol are lined with plots (SLT-000280..303), so there is no space inside it, and none may be taken.
+- Kansara Pol lane (`st.kansara`, old_city_lane, 7 m, 15 km/h) has row houses on its south side (SLT-000317..319).
+- Vav Road (`st.vav`, residential, 12 m, 25 km/h) has a house at -4317,1451.5 (SLT-000480) and arcades on its north
+  side (SLT-001153/1154).
+
+## Options
+
+1. **Vav Road, at the north end of the pol (recommended if that end is open to walkers).** A kerb bay on the
+   south side of Vav Road, just east or west of x -4288. About 92 m walk to the door. The road is 12 m, so a parked
+   car leaves about 9.5 m for traffic. To check first: whether the north end of the pol is walkable (an open end or a
+   gate), and that the bay does not cover a plot entrance or the arcade frontage.
+2. **Kansara Pol lane, beside the south gate.** A kerb bay on the north side of the lane, next to -4288,1238. About
+   138 m walk to the door, through the known gate. The lane is only 7 m, so a parked car leaves about 4.5 m: one car
+   at a time, and walkers squeeze past. It must not block the gate or the row houses' doors.
+
+Both are road-edge bays only: no change to road geometry, the road hierarchy, plots or placement ids. The bay is data
+(a named parking point with a position, a heading and a car-length box), so it can be moved later.
+
+## For his decision
+
+- Option 1 or option 2 (after lane A confirms whether the north end is open).
+- Whether the parked car is the player's own car, kept between sessions (that needs a save rule), or a car that
+  simply waits there for the demo.

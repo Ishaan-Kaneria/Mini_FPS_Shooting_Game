@@ -241,16 +241,16 @@
   {
     "id": "WORLD-010",
     "title": "Road classes and speed limits",
-    "revision": 2,
-    "approval": "proposed",
+    "revision": 4,
+    "approval": "approved",
     "implementation": "none",
     "testing": "none",
     "milestone": "first-playable",
     "owner": "navigation",
     "depends_on": [],
-    "source": "Ishaan 2026-12-23 after the C2 benchmark and the car proof, as relayed by the M1 session; to be confirmed by him to the keeper",
+    "source": "Ishaan 2026-12-23 (typed in the M1 session); confirmed by him to the keeper 2026-12-24",
     "when": "A vehicle uses a road or lane.",
-    "rule": "Every drivable road has a class with a speed limit (data, configurable). AI drivers keep to the limit; the player may exceed it, with no speeding penalty until a rule for one is approved. Pedestrian-only lanes stay closed to normal traffic. Slow vehicles may use the bazaar.",
+    "rule": "Every drivable road has a class with a speed limit (data, configurable). Initial classes: Station Road and Ghat Road main_road; Pol Road, Vav Road and Mill Lane residential; Manek Bazaar and Kansara Bazaar bazaar; Kansara Pol lane, Mochi lane and Chawl lane old_city_lane; Desai ni Pol pedestrian_only. A class is a speed classification only: it never changes frozen road geometry, the road hierarchy or placement ids. AI drivers keep to the limit. The player keeps direct control and may exceed it, with no automatic speeding penalty until a rule for one is approved. Pedestrian-only streets stay closed to normal AI vehicle routing. Slow vehicles may use the bazaar.",
     "parameters": {
       "bazaar_kmh": 15,
       "residential_kmh": 25,
@@ -263,13 +263,13 @@
       ]
     },
     "example": "A car in the bazaar crawls at 15 km/h; the player can drive faster and nothing happens yet.",
-    "questions": [
-      "Initial values for review: bazaar 15, residential 25, old-city drivable lanes 15, main roads 50, industrial 40, future highways 100-120 km/h."
-    ],
+    "questions": [],
     "evidence": [],
     "changes": [
       "r1 2026-12-23 Relayed by the M1 session 2026-12-23; proposed until Ishaan confirms to the keeper.",
-      "r2 2026-12-23 Relayed by the M1 session 2026-12-23; proposed until Ishaan confirms to the keeper."
+      "r2 2026-12-23 Relayed by the M1 session 2026-12-23; proposed until Ishaan confirms to the keeper.",
+      "r3 2026-12-24 Ishaan confirmed directly to the keeper 2026-12-24; classes and initial limits approved as listed",
+      "r4 2026-12-24 approved: Ishaan confirmed directly to the keeper 2026-12-24"
     ]
   }
 ]

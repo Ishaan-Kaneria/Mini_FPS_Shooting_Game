@@ -230,8 +230,8 @@
   {
     "id": "NPC-010",
     "title": "AI drivers give way to pedestrians",
-    "revision": 1,
-    "approval": "proposed",
+    "revision": 3,
+    "approval": "approved",
     "implementation": "none",
     "testing": "none",
     "milestone": "first-playable",
@@ -240,7 +240,7 @@
       "WORLD-010",
       "NPC-009"
     ],
-    "source": "Ishaan 2026-12-23 after the C2 benchmark and the car proof, as relayed by the M1 session; to be confirmed by him to the keeper",
+    "source": "Ishaan 2026-12-23 (typed in the M1 session); confirmed by him to the keeper 2026-12-24",
     "when": "An AI-driven car meets a pedestrian in or near its lane.",
     "rule": "It predicts pedestrians from their position and movement, slows when someone is in its lane, stops for people crossing, sounds the horn only after a delay, gives people time to move, tries a safe alternative (wait, pass with room, another route), never deadlocks permanently and never passes through people. A safe temporary stop is not a blocked route.",
     "parameters": {},
@@ -248,14 +248,16 @@
     "questions": [],
     "evidence": [],
     "changes": [
-      "r1 2026-12-23 Relayed by the M1 session 2026-12-23; proposed until Ishaan confirms to the keeper."
+      "r1 2026-12-23 Relayed by the M1 session 2026-12-23; proposed until Ishaan confirms to the keeper.",
+      "r2 2026-12-24 Ishaan confirmed directly to the keeper 2026-12-24",
+      "r3 2026-12-24 approved: Ishaan confirmed directly to the keeper 2026-12-24"
     ]
   },
   {
     "id": "NPC-011",
     "title": "Pedestrians keep out of the way of vehicles",
-    "revision": 1,
-    "approval": "proposed",
+    "revision": 3,
+    "approval": "approved",
     "implementation": "none",
     "testing": "none",
     "milestone": "first-playable",
@@ -263,7 +265,7 @@
     "depends_on": [
       "NPC-010"
     ],
-    "source": "Ishaan 2026-12-23 after the C2 benchmark and the car proof, as relayed by the M1 session; to be confirmed by him to the keeper",
+    "source": "Ishaan 2026-12-23 (typed in the M1 session); confirmed by him to the keeper 2026-12-24",
     "when": "A pedestrian notices an approaching vehicle or a horn.",
     "rule": "They notice cars from their direction and speed, step to a safe pavement or escape spot, react to horns, and do not walk into a car's path, with natural reaction times and variation. They never teleport and never pass through buildings or cars.",
     "parameters": {},
@@ -271,14 +273,16 @@
     "questions": [],
     "evidence": [],
     "changes": [
-      "r1 2026-12-23 Relayed by the M1 session 2026-12-23; proposed until Ishaan confirms to the keeper."
+      "r1 2026-12-23 Relayed by the M1 session 2026-12-23; proposed until Ishaan confirms to the keeper.",
+      "r2 2026-12-24 Ishaan confirmed directly to the keeper 2026-12-24",
+      "r3 2026-12-24 approved: Ishaan confirmed directly to the keeper 2026-12-24"
     ]
   },
   {
     "id": "NPC-012",
     "title": "The player drives freely",
-    "revision": 1,
-    "approval": "proposed",
+    "revision": 3,
+    "approval": "approved",
     "implementation": "none",
     "testing": "none",
     "milestone": "first-playable",
@@ -287,7 +291,7 @@
       "NPC-009",
       "NPC-011"
     ],
-    "source": "Ishaan 2026-12-23 after the C2 benchmark and the car proof, as relayed by the M1 session; to be confirmed by him to the keeper",
+    "source": "Ishaan 2026-12-23 (typed in the M1 session); confirmed by him to the keeper 2026-12-24",
     "when": "The player drives a car near people.",
     "rule": "The player keeps direct control; collisions are not all forcibly prevented. The player has a horn; pedestrians try to avoid danger (NPC-011); physical impacts follow NPC-009; crime consequences follow the LAW and POLICE rules once those are built.",
     "parameters": {},
@@ -295,14 +299,16 @@
     "questions": [],
     "evidence": [],
     "changes": [
-      "r1 2026-12-23 Relayed by the M1 session 2026-12-23; proposed until Ishaan confirms to the keeper."
+      "r1 2026-12-23 Relayed by the M1 session 2026-12-23; proposed until Ishaan confirms to the keeper.",
+      "r2 2026-12-24 Ishaan confirmed directly to the keeper 2026-12-24",
+      "r3 2026-12-24 approved: Ishaan confirmed directly to the keeper 2026-12-24"
     ]
   },
   {
     "id": "NPC-013",
     "title": "Street population is placed by place",
-    "revision": 2,
-    "approval": "proposed",
+    "revision": 4,
+    "approval": "approved",
     "implementation": "none",
     "testing": "none",
     "milestone": "first-playable",
@@ -310,7 +316,7 @@
     "depends_on": [
       "PROTOTYPE-002"
     ],
-    "source": "Ishaan 2026-12-23 after the C2 benchmark and the car proof, as relayed by the M1 session; to be confirmed by him to the keeper",
+    "source": "Ishaan 2026-12-23 (typed in the M1 session); confirmed by him to the keeper 2026-12-24",
     "when": "Temporary walkers are placed and kept near the player.",
     "rule": "Density by place is on: the same number of walkers is kept nearer the player and weighted by street class, so the bazaar is busiest, residential streets moderate and the outskirts quieter, with natural randomness. Nobody appears in view or in front of the player (PROTOTYPE-002). The approved counts stay the fallback; experimental counts are for comparison only and are not adopted permanently without his approval.",
     "parameters": {
@@ -325,14 +331,17 @@
         "high": 48,
         "experimental": 64
       },
-      "density_on": true
+      "density_on": true,
+      "limits_until": "rendered laptop benchmark"
     },
     "example": "Walking home from the bazaar, the crowd thins gradually; nobody pops into view.",
     "questions": [],
     "evidence": [],
     "changes": [
       "r1 2026-12-23 Relayed by the M1 session 2026-12-23; proposed until Ishaan confirms to the keeper.",
-      "r2 2026-12-23 Relayed by the M1 session 2026-12-23; proposed until Ishaan confirms to the keeper."
+      "r2 2026-12-23 Relayed by the M1 session 2026-12-23; proposed until Ishaan confirms to the keeper.",
+      "r3 2026-12-24 Ishaan confirmed directly to the keeper 2026-12-24; busier-near-you approved; current permanent limits kept until the rendered laptop benchmark; 16/32/48/64 stay experimental",
+      "r4 2026-12-24 approved: Ishaan confirmed directly to the keeper 2026-12-24"
     ]
   }
 ]

@@ -197,7 +197,8 @@ Campaign order lives only in `FPSKitCampaign.ZoneOrder`; difficulty keys off tha
 - `FPSKitGraphics.Apply` must never write the three tier assets; only `FPSKitQualityTiers.Ensure` does. The dynamic UI fonts are never saved
   (`FPSKitFontHygiene`), except by `Rebuild Font Assets`.
 - Art-pack lookups (`Pack`) may return null; always fall back.
-- Generated textures are grayscale; colour stays on the material. `_NORMALMAP` keyword required.
+- Generated textures are grayscale; colour stays on the material. `_NORMALMAP` keyword required. One exception (Ishaan 2026-12-24):
+  the streetlight family's shared atlas `Lib_StreetFurniture` may have coloured cells, to cut materials and draws; no other asset.
 
 ## UI
 

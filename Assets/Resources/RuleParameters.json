@@ -1,6 +1,6 @@
 {
  "generatedBy": "Tools/rules-params.py",
- "catalogHash": "8abfebced855aa07",
+ "catalogHash": "8bc607df597ec76e",
  "rules": [
   {
    "id": "ARCH-001",
@@ -497,8 +497,34 @@
   },
   {
    "id": "LIFE-008",
-   "revision": 2,
-   "parameters": []
+   "revision": 3,
+   "parameters": [
+    {
+     "name": "fallback",
+     "value": "another validated waiting place inside the same entrance, else flag for repair with a recoverable retry",
+     "kind": "text"
+    },
+    {
+     "name": "knock",
+     "value": "true",
+     "kind": "bool"
+    },
+    {
+     "name": "recipient_source",
+     "value": "KesarSchedules.json recipients",
+     "kind": "text"
+    },
+    {
+     "name": "show_within_m",
+     "value": "20",
+     "kind": "number"
+    },
+    {
+     "name": "wait_anchor_kind",
+     "value": "recipient_wait",
+     "kind": "text"
+    }
+   ]
   },
   {
    "id": "NPC-001",
@@ -858,6 +884,37 @@
     {
      "name": "residential_kmh",
      "value": "25",
+     "kind": "number"
+    }
+   ]
+  },
+  {
+   "id": "WORLD-011",
+   "revision": 2,
+   "parameters": [
+    {
+     "name": "colour_k",
+     "value": "{\"bazaar\": 2500, \"main_road\": 4000, \"old_city\": 2000, \"police\": 4000, \"residential\": 3000, \"riverfront\": 3000, \"square\": 2700}",
+     "kind": "json"
+    },
+    {
+     "name": "real_lights",
+     "value": "{\"high\": 24, \"low\": 0, \"medium\": 12}",
+     "kind": "json"
+    },
+    {
+     "name": "real_within_m",
+     "value": "{\"high\": 70, \"low\": 0, \"medium\": 45}",
+     "kind": "json"
+    },
+    {
+     "name": "residential_spacing_m",
+     "value": "30",
+     "kind": "number"
+    },
+    {
+     "name": "shadowed",
+     "value": "0",
      "kind": "number"
     }
    ]

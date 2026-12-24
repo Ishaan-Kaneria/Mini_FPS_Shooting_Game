@@ -271,5 +271,53 @@
       "r3 2026-12-24 Ishaan confirmed directly to the keeper 2026-12-24; classes and initial limits approved as listed",
       "r4 2026-12-24 approved: Ishaan confirmed directly to the keeper 2026-12-24"
     ]
+  },
+  {
+    "id": "WORLD-011",
+    "title": "Streetlights",
+    "revision": 2,
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "first-playable",
+    "owner": "world",
+    "depends_on": [
+      "TIME-001",
+      "WORLD-006",
+      "WORLD-007"
+    ],
+    "source": "Ishaan 2026-12-24: streetlight plan, nine decisions provisionally approved for development",
+    "when": "Night falls in Kesar, or the player is near a street lamp.",
+    "rule": "Street lamps are their own generated layer with a permanent LMP- id ledger, never part of the frozen M4 layout. A lamp keeps its id across regeneration by its road id, mounting side, mounting surface, lamp type and position; no id is assigned twice and a retired id is never reused. Lamps follow the shared world clock, switching in a stagger around dusk and dawn. Colour follows the place (configurable). Low has no real-time street lights, only ground illumination that never leaks through walls; Medium and High move a shared budget of real lights (with interiors and other lights) to the nearest lamps, blending so the player never sees switching, flicker or sudden brightness changes. No streetlight shadows. Glow cards give the glow, never requiring bloom. Lamp posts never stand in parking bays, crossings, doors, pedestrian routes, vehicle turning paths or a pol gate's passage (gates take a pair of lamps on their piers). State such as damage or power failure lives on the lamp id (not built now).",
+    "parameters": {
+      "colour_k": {
+        "main_road": 4000,
+        "police": 4000,
+        "residential": 3000,
+        "bazaar": 2500,
+        "old_city": 2000,
+        "square": 2700,
+        "riverfront": 3000
+      },
+      "real_lights": {
+        "low": 0,
+        "medium": 12,
+        "high": 24
+      },
+      "real_within_m": {
+        "low": 0,
+        "medium": 45,
+        "high": 70
+      },
+      "shadowed": 0,
+      "residential_spacing_m": 30
+    },
+    "example": "At 18:30 Vav Road's lamps come on one after another within a few seconds; walking through Desai ni Pol at night, a sodium-orange Jharokha lamp lights the gali without its glow showing through the house walls.",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-24 Ishaan 2026-12-24: streetlight plan, nine decisions provisionally approved for development",
+      "r2 2026-12-24 approved: Ishaan 2026-12-24: provisionally approved for development (visual approval of the night on his PC still to come; runtime behind its switch until then)"
+    ]
   }
 ]

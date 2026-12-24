@@ -1,0 +1,666 @@
+{
+ "_about": "Computed by tools/site_facts.py from the frozen M4 map (read-only). Walking routes follow street centre lines and g3a lanes and are approximate (+-10 m).",
+ "source": {
+  "map": "m4-approved",
+  "commit": "7cc1c6cf",
+  "registrySha256": "ac4d2b8be6ca754e99e9d2f9e816b4b6b48fbb9b95873f8b236f8e1c0af15a6a"
+ },
+ "home": {
+  "id": "SLT-000003",
+  "key": "slot.k.family-home",
+  "door": [
+   -4285.0,
+   1376.0
+  ],
+  "poly": [
+   -4285.0,
+   1384.0,
+   -4285.0,
+   1368.0,
+   -4265.0,
+   1368.0,
+   -4265.0,
+   1384.0
+  ]
+ },
+ "candidates": [
+  {
+   "tag": "A",
+   "id": "SLT-000054",
+   "title": "Closed shop on Manek Bazaar (west side)",
+   "use": "design swap of one placement: design.D.closed-a -> a new D variant 'gaming parlour'",
+   "access": "Shop front straight onto Manek Bazaar (class bazaar, 9 m); two street doors (shop shutter and home door); rear yard to the 3 m back lane.",
+   "key": "lot:f.bazaar-w@240",
+   "kind": "shop-house",
+   "design": "design.D.closed-a",
+   "designType": "design.D_ShopHouse",
+   "storeys": 3,
+   "heightLimit_m": 12.5,
+   "fixed": false,
+   "secured": false,
+   "tile": "T_032_054",
+   "cell": "C_065_108",
+   "sides_m": [
+    6.0,
+    16.0,
+    6.0,
+    16.0
+   ],
+   "area_m2": 96.0,
+   "size_m": "16 x 6",
+   "entrances": [
+    -4172.5,
+    1342.75,
+    -4172.5,
+    1339.75
+   ],
+   "centre": [
+    -4180.5,
+    1341.0
+   ],
+   "straight_from_home_door_m": 110.2,
+   "nearest_street": {
+    "name": "Manek Bazaar",
+    "road_class": "bazaar",
+    "width_m": 9,
+    "gap_from_kerb_m": 0.0
+   },
+   "neighbours_within_8m": [
+    {
+     "id": "SLT-000053",
+     "kind": "shop-house",
+     "design": "design.D.tailor-a",
+     "gap_m": 0.0
+    },
+    {
+     "id": "SLT-000055",
+     "kind": "shop-house",
+     "design": "design.D.cloth-ambika",
+     "gap_m": 0.0
+    },
+    {
+     "id": "SLT-000052",
+     "kind": "shop-house",
+     "design": "design.D.sweets-a",
+     "gap_m": 6.0
+    },
+    {
+     "id": "SLT-000056",
+     "kind": "shop-house",
+     "design": "design.D.electronics-vani",
+     "gap_m": 6.0
+    }
+   ],
+   "route_from_home": {
+    "points": [
+     [
+      -4285.0,
+      1376.0
+     ],
+     [
+      -4288,
+      1376
+     ],
+     [
+      -4288,
+      1468
+     ],
+     [
+      -4168,
+      1468
+     ],
+     [
+      -4168,
+      1341.0
+     ],
+     [
+      -4172.5,
+      1341.25
+     ]
+    ],
+    "length_m": 347.0
+   }
+  },
+  {
+   "tag": "B",
+   "id": "SLT-001631",
+   "title": "Vacant block-interior plot behind the family home's pol",
+   "use": "new single-storey club design on a WORLD-004 placeholder slot (recommended)",
+   "access": "Faces the 3 m pedestrian main lane of the block (g3a gali.main-lane@-4246,1263>-4238,1443), 1.8 m from its centre. The lane is entered from Vav Road (residential, 12 m) at pol gate GTE-000012, or from Kansara Pol lane (old-city lane, 7 m) at GTE-000011. No vehicle reaches the door.",
+   "key": "inf:@381,602",
+   "kind": "vacant",
+   "design": "(none: WORLD-004 placeholder)",
+   "designType": "",
+   "storeys": 0,
+   "heightLimit_m": 0.0,
+   "fixed": false,
+   "secured": true,
+   "tile": "T_032_054",
+   "cell": "C_064_108",
+   "sides_m": [
+    12.0,
+    18.0,
+    12.0,
+    18.0
+   ],
+   "area_m2": 216.0,
+   "size_m": "18 x 12",
+   "entrances": [
+    -4235.879,
+    1373.398
+   ],
+   "centre": [
+    -4227.47,
+    1369.58
+   ],
+   "straight_from_home_door_m": 57.9,
+   "nearest_street": {
+    "name": "Manek Bazaar",
+    "road_class": "bazaar",
+    "width_m": 9,
+    "gap_from_kerb_m": 45.0
+   },
+   "neighbours_within_8m": [
+    {
+     "id": "SLT-001640",
+     "kind": "courtyard",
+     "design": "(placeholder)",
+     "gap_m": 0.68
+    },
+    {
+     "id": "SLT-001630",
+     "kind": "vacant",
+     "design": "(placeholder)",
+     "gap_m": 0.92
+    },
+    {
+     "id": "SLT-001645",
+     "kind": "house",
+     "design": "design.B.it-couple",
+     "gap_m": 1.77
+    },
+    {
+     "id": "SLT-001652",
+     "kind": "courtyard",
+     "design": "(placeholder)",
+     "gap_m": 3.29
+    },
+    {
+     "id": "SLT-001623",
+     "kind": "courtyard",
+     "design": "(placeholder)",
+     "gap_m": 5.23
+    },
+    {
+     "id": "SLT-001624",
+     "kind": "playground",
+     "design": "(placeholder)",
+     "gap_m": 5.51
+    }
+   ],
+   "route_from_home": {
+    "points": [
+     [
+      -4285.0,
+      1376.0
+     ],
+     [
+      -4288,
+      1376
+     ],
+     [
+      -4288,
+      1468
+     ],
+     [
+      -4238.4,
+      1468
+     ],
+     [
+      -4238.4,
+      1443.2
+     ],
+     [
+      -4238.36,
+      1439.3
+     ],
+     [
+      -4238.6,
+      1435.37
+     ],
+     [
+      -4239.07,
+      1431.43
+     ],
+     [
+      -4239.68,
+      1427.5
+     ],
+     [
+      -4240.31,
+      1423.57
+     ],
+     [
+      -4240.87,
+      1419.64
+     ],
+     [
+      -4241.28,
+      1415.71
+     ],
+     [
+      -4241.43,
+      1411.78
+     ],
+     [
+      -4241.21,
+      1407.84
+     ],
+     [
+      -4240.64,
+      1403.91
+     ],
+     [
+      -4239.83,
+      1399.97
+     ],
+     [
+      -4238.91,
+      1396.03
+     ],
+     [
+      -4238.02,
+      1392.09
+     ],
+     [
+      -4237.29,
+      1388.15
+     ],
+     [
+      -4236.85,
+      1384.21
+     ],
+     [
+      -4236.82,
+      1380.31
+     ],
+     [
+      -4237.19,
+      1376.51
+     ],
+     [
+      -4237.85,
+      1372.7
+     ],
+     [
+      -4235.88,
+      1373.4
+     ]
+    ],
+    "length_m": 243.0
+   }
+  },
+  {
+   "tag": "C",
+   "id": "SLT-000011",
+   "title": "Kesar Talkies (abandoned cinema), Vav Road",
+   "use": "large design on a fixed named ruin slot: the foyer wing reopened as the club",
+   "access": "50 m frontage directly on Vav Road (residential, 12 m), one entrance at the centre of the front.",
+   "key": "slot.k.talkies-ruin",
+   "kind": "ruin",
+   "design": "(none: WORLD-004 placeholder)",
+   "designType": "",
+   "storeys": 0,
+   "heightLimit_m": 0.0,
+   "fixed": true,
+   "secured": true,
+   "tile": "T_031_054",
+   "cell": "C_062_109",
+   "sides_m": [
+    50.0,
+    45.0,
+    50.0,
+    45.0
+   ],
+   "area_m2": 2250.0,
+   "size_m": "50 x 45",
+   "entrances": [
+    -4563.0,
+    1474.0
+   ],
+   "centre": [
+    -4563.0,
+    1496.5
+   ],
+   "straight_from_home_door_m": 303.0,
+   "nearest_street": {
+    "name": "Vav Road",
+    "road_class": "residential",
+    "width_m": 12,
+    "gap_from_kerb_m": 0.0
+   },
+   "neighbours_within_8m": [
+    {
+     "id": "SLT-000456",
+     "kind": "chawl",
+     "design": "design.G.chawl-three",
+     "gap_m": 0.0
+    },
+    {
+     "id": "SLT-001667",
+     "kind": "courtyard",
+     "design": "(placeholder)",
+     "gap_m": 1.62
+    },
+    {
+     "id": "SLT-001665",
+     "kind": "house",
+     "design": "design.B.it-couple",
+     "gap_m": 2.81
+    }
+   ],
+   "route_from_home": {
+    "points": [
+     [
+      -4285.0,
+      1376.0
+     ],
+     [
+      -4288,
+      1376
+     ],
+     [
+      -4288,
+      1468
+     ],
+     [
+      -4563,
+      1468
+     ],
+     [
+      -4563,
+      1474
+     ]
+    ],
+    "length_m": 376.0
+   }
+  }
+ ],
+ "alternates": [
+  {
+   "id": "SLT-001629",
+   "key": "inf:@374,563",
+   "kind": "abandoned",
+   "design": "(none: WORLD-004 placeholder)",
+   "designType": "",
+   "storeys": 0,
+   "heightLimit_m": 0.0,
+   "fixed": false,
+   "secured": true,
+   "tile": "T_032_054",
+   "cell": "C_064_108",
+   "sides_m": [
+    12.0,
+    18.0,
+    12.0,
+    18.0
+   ],
+   "area_m2": 216.0,
+   "size_m": "18 x 12",
+   "entrances": [
+    -4243.087,
+    1333.95
+   ],
+   "centre": [
+    -4234.34,
+    1331.01
+   ],
+   "straight_from_home_door_m": 67.8,
+   "nearest_street": {
+    "name": "Desai ni Pol",
+    "road_class": "pedestrian_only",
+    "width_m": 6,
+    "gap_from_kerb_m": 41.1
+   },
+   "neighbours_within_8m": [
+    {
+     "id": "SLT-001641",
+     "kind": "garden",
+     "design": "(placeholder)",
+     "gap_m": 0.65
+    },
+    {
+     "id": "SLT-001628",
+     "kind": "development",
+     "design": "(placeholder)",
+     "gap_m": 3.01
+    },
+    {
+     "id": "SLT-001636",
+     "kind": "development",
+     "design": "(placeholder)",
+     "gap_m": 3.53
+    },
+    {
+     "id": "SLT-001637",
+     "kind": "courtyard",
+     "design": "(placeholder)",
+     "gap_m": 3.71
+    },
+    {
+     "id": "SLT-001639",
+     "kind": "courtyard",
+     "design": "(placeholder)",
+     "gap_m": 6.72
+    }
+   ]
+  },
+  {
+   "id": "SLT-001630",
+   "key": "inf:@379,588",
+   "kind": "vacant",
+   "design": "(none: WORLD-004 placeholder)",
+   "designType": "",
+   "storeys": 0,
+   "heightLimit_m": 0.0,
+   "fixed": false,
+   "secured": true,
+   "tile": "T_032_054",
+   "cell": "C_064_108",
+   "sides_m": [
+    12.0,
+    18.0,
+    12.0,
+    18.0
+   ],
+   "area_m2": 216.0,
+   "size_m": "18 x 12",
+   "entrances": [
+    -4237.516,
+    1360.548
+   ],
+   "centre": [
+    -4229.32,
+    1356.29
+   ],
+   "straight_from_home_door_m": 59.1,
+   "nearest_street": {
+    "name": "Desai ni Pol",
+    "road_class": "pedestrian_only",
+    "width_m": 6,
+    "gap_from_kerb_m": 45.5
+   },
+   "neighbours_within_8m": [
+    {
+     "id": "SLT-001631",
+     "kind": "vacant",
+     "design": "(placeholder)",
+     "gap_m": 0.92
+    },
+    {
+     "id": "SLT-001640",
+     "kind": "courtyard",
+     "design": "(placeholder)",
+     "gap_m": 1.05
+    },
+    {
+     "id": "SLT-001641",
+     "kind": "garden",
+     "design": "(placeholder)",
+     "gap_m": 4.25
+    },
+    {
+     "id": "SLT-001623",
+     "kind": "courtyard",
+     "design": "(placeholder)",
+     "gap_m": 6.06
+    },
+    {
+     "id": "SLT-001624",
+     "kind": "playground",
+     "design": "(placeholder)",
+     "gap_m": 6.94
+    }
+   ]
+  },
+  {
+   "id": "SLT-001636",
+   "key": "inf:@355,549",
+   "kind": "development",
+   "design": "(none: WORLD-004 placeholder)",
+   "designType": "",
+   "storeys": 0,
+   "heightLimit_m": 0.0,
+   "fixed": false,
+   "secured": true,
+   "tile": "T_032_054",
+   "cell": "C_064_108",
+   "sides_m": [
+    12.0,
+    18.0,
+    12.0,
+    18.0
+   ],
+   "area_m2": 216.0,
+   "size_m": "18 x 12",
+   "entrances": [
+    -4254.232,
+    1307.747
+   ],
+   "centre": [
+    -4252.81,
+    1316.87
+   ],
+   "straight_from_home_door_m": 67.3,
+   "nearest_street": {
+    "name": "Desai ni Pol",
+    "road_class": "pedestrian_only",
+    "width_m": 6,
+    "gap_from_kerb_m": 25.6
+   },
+   "neighbours_within_8m": [
+    {
+     "id": "SLT-001629",
+     "kind": "abandoned",
+     "design": "(placeholder)",
+     "gap_m": 3.53
+    },
+    {
+     "id": "SLT-001639",
+     "kind": "courtyard",
+     "design": "(placeholder)",
+     "gap_m": 3.99
+    },
+    {
+     "id": "SLT-001628",
+     "kind": "development",
+     "design": "(placeholder)",
+     "gap_m": 4.13
+    },
+    {
+     "id": "SLT-000297",
+     "kind": "pol-house",
+     "design": "design.F.pol-house2",
+     "gap_m": 5.58
+    },
+    {
+     "id": "SLT-000298",
+     "kind": "pol-house",
+     "design": "design.F.pol-house2",
+     "gap_m": 6.14
+    },
+    {
+     "id": "SLT-000296",
+     "kind": "pol-house",
+     "design": "design.F.pol-house2",
+     "gap_m": 6.5
+    }
+   ]
+  }
+ ],
+ "gates": [
+  {
+   "id": "GTE-000007",
+   "key": "gate.k@59,672",
+   "x": -4548.387,
+   "z": 1440.23,
+   "street": "RD-000045"
+  },
+  {
+   "id": "GTE-000008",
+   "key": "gate.k@153,675",
+   "x": -4454.702,
+   "z": 1443.817,
+   "street": "RD-000045"
+  },
+  {
+   "id": "GTE-000009",
+   "key": "gate.k@271,495",
+   "x": -4336.274,
+   "z": 1263.252,
+   "street": "RD-000050"
+  },
+  {
+   "id": "GTE-000010",
+   "key": "gate.k@267,675",
+   "x": -4340.538,
+   "z": 1443.694,
+   "street": "RD-000045"
+  },
+  {
+   "id": "GTE-000011",
+   "key": "gate.k@361,495",
+   "x": -4246.145,
+   "z": 1263.297,
+   "street": "RD-000050"
+  },
+  {
+   "id": "GTE-000012",
+   "key": "gate.k@369,675",
+   "x": -4238.382,
+   "z": 1443.233,
+   "street": "RD-000045"
+  },
+  {
+   "id": "GTE-000015",
+   "key": "gate.k@139,737",
+   "x": -4468.025,
+   "z": 1505.005,
+   "street": "RD-000045"
+  },
+  {
+   "id": "GTE-000016",
+   "key": "gate.k@98,726",
+   "x": -4509.976,
+   "z": 1494.815,
+   "street": "RD-000045"
+  },
+  {
+   "id": "GTE-000017",
+   "key": "gate.k@369,741",
+   "x": -4238.173,
+   "z": 1509.284,
+   "street": "RD-000045"
+  }
+ ]
+}

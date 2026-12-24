@@ -1,0 +1,129 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='1580' height='780' viewBox='0 0 1580 780' font-family='DejaVu Sans, Arial, sans-serif' font-size='11'>
+<rect width='100%' height='100%' fill='#fbf8f2'/>
+<text x='20.0' y='28.0' font-size='15' text-anchor='start' font-weight='bold' fill='#2b2723'>Common cabinet frame VAW-1 (Vara Arcade Works): elevations, anchors and player scale</text>
+<text x='20.0' y='46.0' font-size='10' text-anchor='start' font-weight='normal' fill='#5a5248'>Measured spec, drawn from tools/cabinet.py. Not a render: day and night are colour states of the same materials. The Blender model follows after approval.</text>
+<text x='60.0' y='80.0' font-size='12' text-anchor='start' font-weight='bold' fill='#2b2723'>Side section, player standing at ANCHOR_Stand</text>
+<path d='M40,640 L640,640' stroke='#2b2723' stroke-width='1.5'/>
+<polygon points='406.8,640.0 581.0,640.0 581.0,172.0 427.6,172.0 427.6,224.0 469.2,234.4 469.2,244.8 451.0,333.2 445.8,354.0 438.0,374.8 365.2,390.4 360.0,395.6 360.0,416.4 399.0,426.8 399.0,619.2 406.8,619.2' fill='#8a8178' stroke='#2b2723' stroke-width='1.2'/>
+<path d='M469.2,244.8 L451.0,333.2' stroke='#2a9d8f' stroke-width='5'/>
+<path d='M427.6,172.0 L427.6,224.0' stroke='#d9822b' stroke-width='5'/>
+<path d='M391.2,389.1 L391.2,369.6' stroke='#2b2723' stroke-width='3'/><circle cx='391.2' cy='367.0' r='5.2' fill='#b24a3a'/>
+<rect x='165.0' y='216.2' width='156.0' height='423.8' rx='78.0' fill='#2a9d8f' fill-opacity='0.10' stroke='#2a9d8f' stroke-dasharray='4 3'/>
+<path d='M243.0,203.2 m-28.6,0 a28.6,31.2 0 1,0 57.2,0 a28.6,31.2 0 1,0 -57.2,0' fill='#d8cbb8' stroke='#2b2723' stroke-width='0.8'/>
+<path d='M227.4,234.4 L209.2,276.0 L209.2,400.8 L217.0,640.0 L263.8,640.0 L274.2,400.8 L276.8,276.0 L258.6,234.4 Z' fill='#d8cbb8' stroke='#2b2723' stroke-width='0.8'/>
+<path d='M269.0,286.4 L321.0,354.0 L391.2,367.0' fill='none' stroke='#2b2723' stroke-width='5' stroke-linecap='round' stroke-opacity='0.55'/>
+<path d='M262.5,255.2 L460.1,289.0' stroke='#8e5ea2' stroke-width='1.2' stroke-dasharray='5 3'/>
+<circle cx='243.0' cy='640.0' r='4' fill='#8e5ea2' stroke='white'/>
+<circle cx='262.5' cy='255.2' r='4' fill='#8e5ea2' stroke='white'/>
+<circle cx='460.1' cy='289.0' r='4' fill='#8e5ea2' stroke='white'/>
+<circle cx='401.6' cy='385.2' r='4' fill='#8e5ea2' stroke='white'/>
+<circle cx='392.5' cy='367.0' r='4' fill='#8e5ea2' stroke='white'/>
+<circle cx='397.7' cy='489.2' r='4' fill='#8e5ea2' stroke='white'/>
+<circle cx='467.9' cy='237.0' r='4' fill='#8e5ea2' stroke='white'/>
+<text x='251.0' y='632.0' font-size='9' text-anchor='start' font-weight='bold' fill='#8e5ea2'>Stand</text>
+<text x='112.5' y='237.2' font-size='9' text-anchor='start' font-weight='bold' fill='#8e5ea2'>Camera</text>
+<text x='472.1' y='283.0' font-size='9' text-anchor='start' font-weight='bold' fill='#8e5ea2'>ScreenCentre</text>
+<text x='413.6' y='409.2' font-size='9' text-anchor='start' font-weight='bold' fill='#8e5ea2'>Interact</text>
+<text x='406.5' y='353.0' font-size='9' text-anchor='start' font-weight='bold' fill='#8e5ea2'>Payment</text>
+<text x='407.7' y='493.2' font-size='9' text-anchor='start' font-weight='bold' fill='#8e5ea2'>TokenSlot</text>
+<text x='477.9' y='221.0' font-size='9' text-anchor='start' font-weight='bold' fill='#8e5ea2'>Speaker</text>
+<path d='M599.0,640.0 L599.0,172.0 M595.0,640.0 L603.0,640.0 M595.0,172.0 L603.0,172.0' stroke='#2b2723' stroke-width='0.8'/><text x='604.0' y='409.0' font-size='9' text-anchor='start' font-weight='normal' fill='#2b2723'>1.80</text>
+<path d='M633.0,640.0 L633.0,393.0 M629.0,640.0 L637.0,640.0 M629.0,393.0 L637.0,393.0' stroke='#2b2723' stroke-width='0.8'/><text x='638.0' y='519.5' font-size='9' text-anchor='start' font-weight='normal' fill='#2b2723'>0.95 panel</text>
+<path d='M667.0,640.0 L667.0,289.0 M663.0,640.0 L671.0,640.0 M663.0,289.0 L671.0,289.0' stroke='#2b2723' stroke-width='0.8'/><text x='672.0' y='467.5' font-size='9' text-anchor='start' font-weight='normal' fill='#2b2723'>1.35 screen</text>
+<text x='243.0' y='672.0' font-size='9' text-anchor='middle' font-weight='normal' fill='#2b2723'>player 1.80 m body, 1.63 m capsule, eye 1.48 m</text>
+<text x='469.2' y='656.0' font-size='9' text-anchor='middle' font-weight='normal' fill='#2b2723'>depth 0.85</text>
+<text x='438.0' y='270.8' font-size='9' text-anchor='end' font-weight='normal' fill='#2a9d8f'>screen tilt 11.6 deg</text>
+<defs><filter id='glow' x='-50%' y='-50%' width='200%' height='200%'><feGaussianBlur stdDeviation='4' result='b'/><feMerge><feMergeNode in='b'/><feMergeNode in='SourceGraphic'/></feMerge></filter></defs>
+<text x='870.0' y='80.0' font-size='12' text-anchor='middle' font-weight='bold' fill='#2b2723'>Front, day (lit hall, strips low)</text>
+<path d='M740,640 L1000,640' stroke='#2b2723' stroke-width='1.5'/>
+<rect x='779.0' y='172.0' width='182.0' height='468.0' fill='#8a8178' stroke='#2b2723'/>
+<rect x='779.0' y='224.0' width='10.4' height='390.0' fill='#3c4a6b'/>
+<rect x='950.6' y='224.0' width='10.4' height='390.0' fill='#3c4a6b'/>
+<rect x='784.2' y='177.2' width='171.6' height='46.8' fill='#c98a3e' />
+<text x='870.0' y='207.1' font-size='14' text-anchor='middle' font-weight='bold' fill='#2b2723'>SANNATA</text>
+<rect x='784.2' y='234.4' width='171.6' height='119.6' fill='#2b2b2b'/>
+<rect x='789.4' y='244.8' width='161.2' height='88.4' fill='#22313a' />
+<circle cx='870.0' cy='289.0' r='12' fill='none' stroke='#7d6a4b' stroke-width='1.2' stroke-opacity='0.8'/>
+<circle cx='870.0' cy='289.0' r='24' fill='none' stroke='#7d6a4b' stroke-width='1.2' stroke-opacity='0.8'/>
+<circle cx='870.0' cy='289.0' r='36' fill='none' stroke='#7d6a4b' stroke-width='1.2' stroke-opacity='0.8'/>
+<circle cx='870.0' cy='289.0' r='5' fill='#7d6a4b'/>
+<text x='870.0' y='324.1' font-size='8' text-anchor='middle' font-weight='normal' fill='#7d6a4b'>INSERT TOKEN / TAP</text>
+<circle cx='807.6' cy='238.3' r='4' fill='#555'/>
+<circle cx='932.4' cy='238.3' r='4' fill='#555'/>
+<rect x='779.0' y='380.0' width='182.0' height='36.4' fill='#5b5550' stroke='#2b2723'/>
+<path d='M825.8,380.0 L825.8,361.8' stroke='#2b2723' stroke-width='3'/><circle cx='825.8' cy='359.2' r='5.2' fill='#b24a3a'/>
+<circle cx='864.8' cy='386.5' r='3.6' fill='#d9822b' />
+<circle cx='864.8' cy='396.9' r='3.6' fill='#d9822b' />
+<circle cx='883.0' cy='386.5' r='3.6' fill='#2a9d8f' />
+<circle cx='883.0' cy='396.9' r='3.6' fill='#2a9d8f' />
+<circle cx='901.2' cy='386.5' r='3.6' fill='#d9d3c9' />
+<circle cx='901.2' cy='396.9' r='3.6' fill='#d9d3c9' />
+<rect x='927.2' y='354.0' width='26.0' height='26.0' fill='#3a3a3a' stroke='#2b2723'/>
+<rect x='931.2' y='358.0' width='18.0' height='13.0' fill='#4d6a66' />
+<rect x='844.0' y='476.2' width='52.0' height='72.8' fill='#6d665e' stroke='#2b2723'/>
+<rect x='866.1' y='489.2' width='7.8' height='9.1' fill='#222'/>
+<text x='870.0' y='536.0' font-size='7.5' text-anchor='middle' font-weight='normal' fill='#d9d3c9'>service</text>
+<rect x='844.0' y='575.0' width='52.0' height='3' fill='#4a4540'/>
+<rect x='844.0' y='582.8' width='52.0' height='3' fill='#4a4540'/>
+<rect x='844.0' y='590.6' width='52.0' height='3' fill='#4a4540'/>
+<rect x='844.0' y='598.4' width='52.0' height='3' fill='#4a4540'/>
+<rect x='779.0' y='177.2' width='2.1' height='436.8' fill='#5a8f88' />
+<rect x='959.7' y='177.2' width='2.1' height='436.8' fill='#5a8f88' />
+<rect x='779.0' y='415.1' width='182.0' height='3' fill='#a07440' />
+<rect x='784.2' y='619.2' width='171.6' height='20.8' fill='#3d3934'/>
+<rect x='779.0' y='562.0' width='182.0' height='57.2' fill='#c8b58f' fill-opacity='0.25'/>
+<text x='870.0' y='656.0' font-size='9' text-anchor='middle' font-weight='normal' fill='#2b2723'>width 0.70</text>
+<rect x='1070' y='60' width='270' height='610' fill='#1d1f24'/>
+<text x='1205.0' y='80.0' font-size='12' text-anchor='middle' font-weight='bold' fill='#e9e4da'>Front, night</text>
+<path d='M1075,640 L1335,640' stroke='#2b2723' stroke-width='1.5'/>
+<rect x='1114.0' y='172.0' width='182.0' height='468.0' fill='#4b4641' stroke='#2b2723'/>
+<rect x='1114.0' y='224.0' width='10.4' height='390.0' fill='#3c4a6b'/>
+<rect x='1285.6' y='224.0' width='10.4' height='390.0' fill='#3c4a6b'/>
+<rect x='1119.2' y='177.2' width='171.6' height='46.8' fill='#ffb347' filter='url(#glow)'/>
+<text x='1205.0' y='207.1' font-size='14' text-anchor='middle' font-weight='bold' fill='#3b2410'>SANNATA</text>
+<rect x='1119.2' y='234.4' width='171.6' height='119.6' fill='#2b2b2b'/>
+<rect x='1124.4' y='244.8' width='161.2' height='88.4' fill='#2f6f7a' filter='url(#glow)'/>
+<circle cx='1205.0' cy='289.0' r='12' fill='none' stroke='#e6a54a' stroke-width='1.2' stroke-opacity='0.8'/>
+<circle cx='1205.0' cy='289.0' r='24' fill='none' stroke='#e6a54a' stroke-width='1.2' stroke-opacity='0.8'/>
+<circle cx='1205.0' cy='289.0' r='36' fill='none' stroke='#e6a54a' stroke-width='1.2' stroke-opacity='0.8'/>
+<circle cx='1205.0' cy='289.0' r='5' fill='#e6a54a'/>
+<text x='1205.0' y='324.1' font-size='8' text-anchor='middle' font-weight='normal' fill='#e6a54a'>INSERT TOKEN / TAP</text>
+<circle cx='1142.6' cy='238.3' r='4' fill='#555'/>
+<circle cx='1267.4' cy='238.3' r='4' fill='#555'/>
+<rect x='1114.0' y='380.0' width='182.0' height='36.4' fill='#5b5550' stroke='#2b2723'/>
+<path d='M1160.8,380.0 L1160.8,361.8' stroke='#2b2723' stroke-width='3'/><circle cx='1160.8' cy='359.2' r='5.2' fill='#b24a3a'/>
+<circle cx='1199.8' cy='386.5' r='3.6' fill='#d9822b' filter='url(#glow)'/>
+<circle cx='1199.8' cy='396.9' r='3.6' fill='#d9822b' filter='url(#glow)'/>
+<circle cx='1218.0' cy='386.5' r='3.6' fill='#2a9d8f' filter='url(#glow)'/>
+<circle cx='1218.0' cy='396.9' r='3.6' fill='#2a9d8f' filter='url(#glow)'/>
+<circle cx='1236.2' cy='386.5' r='3.6' fill='#d9d3c9' filter='url(#glow)'/>
+<circle cx='1236.2' cy='396.9' r='3.6' fill='#d9d3c9' filter='url(#glow)'/>
+<rect x='1262.2' y='354.0' width='26.0' height='26.0' fill='#3a3a3a' stroke='#2b2723'/>
+<rect x='1266.2' y='358.0' width='18.0' height='13.0' fill='#2a9d8f' filter='url(#glow)'/>
+<rect x='1179.0' y='476.2' width='52.0' height='72.8' fill='#6d665e' stroke='#2b2723'/>
+<rect x='1201.1' y='489.2' width='7.8' height='9.1' fill='#222'/>
+<text x='1205.0' y='536.0' font-size='7.5' text-anchor='middle' font-weight='normal' fill='#d9d3c9'>service</text>
+<rect x='1179.0' y='575.0' width='52.0' height='3' fill='#4a4540'/>
+<rect x='1179.0' y='582.8' width='52.0' height='3' fill='#4a4540'/>
+<rect x='1179.0' y='590.6' width='52.0' height='3' fill='#4a4540'/>
+<rect x='1179.0' y='598.4' width='52.0' height='3' fill='#4a4540'/>
+<rect x='1114.0' y='177.2' width='2.1' height='436.8' fill='#4fe0cf' filter='url(#glow)'/>
+<rect x='1294.7' y='177.2' width='2.1' height='436.8' fill='#4fe0cf' filter='url(#glow)'/>
+<rect x='1114.0' y='415.1' width='182.0' height='3' fill='#d9822b' filter='url(#glow)'/>
+<rect x='1119.2' y='619.2' width='171.6' height='20.8' fill='#3d3934'/>
+<text x='1205.0' y='656.0' font-size='9' text-anchor='middle' font-weight='normal' fill='#2b2723'>width 0.70</text>
+<text x='1390.0' y='120.0' font-size='11' text-anchor='start' font-weight='bold' fill='#2b2723'>Plan: footprint, stand zone</text>
+<rect x='1387.5' y='206.2' width='105.0' height='127.5' fill='#8a8178' stroke='#2b2723'/>
+<rect x='1387.5' y='333.8' width='105.0' height='135.0' fill='#2a9d8f' fill-opacity='0.15' stroke='#2a9d8f' stroke-dasharray='3 2'/>
+<circle cx='1440.0' cy='401.2' r='45.0' fill='none' stroke='#2a9d8f'/>
+<path d='M1440.0,401.2 L1440.0,348.8' stroke='#8e5ea2' stroke-width='2' marker-end=''/>
+<path d='M1434.0,270.0 L1446.0,270.0 M1440.0,264.0 L1440.0,276.0' stroke='white' stroke-width='2'/>
+<text x='1448.0' y='266.0' font-size='8.5' text-anchor='start' font-weight='normal' fill='white'>pivot</text>
+<text x='1440.0' y='200.2' font-size='8.5' text-anchor='middle' font-weight='normal' fill='#2b2723'>back (+y)</text>
+<text x='1440.0' y='482.8' font-size='8.5' text-anchor='middle' font-weight='normal' fill='#2b2723'>front (-y): stand 0.70 x 0.90</text>
+<text x='1380.0' y='522.0' font-size='9' text-anchor='start' font-weight='normal' fill='#2b2723'>Pivot: floor centre of the body</text>
+<text x='1380.0' y='536.0' font-size='9' text-anchor='start' font-weight='normal' fill='#2b2723'>footprint; width on x; back +y.</text>
+<text x='1380.0' y='554.0' font-size='9' text-anchor='start' font-weight='normal' fill='#2b2723'>Collision COL_Cabinet: one box</text>
+<text x='1380.0' y='568.0' font-size='9' text-anchor='start' font-weight='normal' fill='#2b2723'>0.70 x 0.85 x 1.80.</text>
+<text x='1380.0' y='586.0' font-size='9' text-anchor='start' font-weight='normal' fill='#2b2723'>Row pitch 0.78 (0.08 gap).</text>
+</svg>

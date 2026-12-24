@@ -1,0 +1,995 @@
+{
+ "_about": "Provisional plan of the Lattoo Game Club on SLT-001631, from tools/plans.py. Local x across the lane frontage, y into the plot; world = origin + x*ux + y*uy (map x, map z).",
+ "slot": "SLT-001631",
+ "origin": [
+  -4235.086,
+  1377.268
+ ],
+ "ux": [
+  -0.200667,
+  -0.979667
+ ],
+ "uy": [
+  0.979667,
+  -0.200667
+ ],
+ "plan": {
+  "slot": "SLT-001631",
+  "size": [
+   12.0,
+   18.0
+  ],
+  "storeys": 1,
+  "floor_to_roof_m": 4.2,
+  "plinth_m": 0.15,
+  "parapet_m": 1.15,
+  "height_total_m": 5.5,
+  "height_limit_proposed_m": 6.0,
+  "entrance_x": 3.95,
+  "zones": [
+   [
+    "Otla, steps and ramp (outside)",
+    [
+     0.0,
+     0.0,
+     12.0,
+     1.2
+    ],
+    "out"
+   ],
+   [
+    "Entry, waiting",
+    [
+     0.23,
+     1.43,
+     8.9,
+     5.2
+    ],
+    "public"
+   ],
+   [
+    "Reception + refreshment (staff side)",
+    [
+     8.9,
+     1.43,
+     11.77,
+     6.2
+    ],
+    "staff"
+   ],
+   [
+    "Arcade hall",
+    [
+     0.23,
+     5.2,
+     11.77,
+     12.0
+    ],
+    "public"
+   ],
+   [
+    "Gaming-desk bay",
+    [
+     5.6,
+     12.1,
+     11.77,
+     17.77
+    ],
+    "public"
+   ],
+   [
+    "Corridor to emergency exit",
+    [
+     0.23,
+     12.1,
+     5.5,
+     13.2
+    ],
+    "public"
+   ],
+   [
+    "WC lobby + basin",
+    [
+     2.3,
+     13.3,
+     3.5,
+     17.77
+    ],
+    "public"
+   ],
+   [
+    "Electrical and equipment",
+    [
+     0.23,
+     13.3,
+     2.2,
+     15.4
+    ],
+    "service"
+   ],
+   [
+    "WC (accessible)",
+    [
+     0.23,
+     15.5,
+     2.2,
+     17.77
+    ],
+    "wet"
+   ],
+   [
+    "Store and cleaning",
+    [
+     3.6,
+     13.3,
+     5.5,
+     15.4
+    ],
+    "service"
+   ],
+   [
+    "WC",
+    [
+     3.6,
+     15.5,
+     5.5,
+     17.77
+    ],
+    "wet"
+   ]
+  ],
+  "partitions": [
+   [
+    [
+     0.23,
+     12.0,
+     3.6,
+     12.1
+    ],
+    "full"
+   ],
+   [
+    [
+     5.0,
+     12.0,
+     5.6,
+     12.1
+    ],
+    "full"
+   ],
+   [
+    [
+     5.5,
+     12.0,
+     5.6,
+     17.77
+    ],
+    "full"
+   ],
+   [
+    [
+     5.6,
+     12.0,
+     6.0,
+     12.1
+    ],
+    "half"
+   ],
+   [
+    [
+     8.0,
+     12.0,
+     11.77,
+     12.1
+    ],
+    "half"
+   ],
+   [
+    [
+     0.23,
+     13.2,
+     0.8,
+     13.3
+    ],
+    "full"
+   ],
+   [
+    [
+     1.6,
+     13.2,
+     2.3,
+     13.3
+    ],
+    "full"
+   ],
+   [
+    [
+     3.5,
+     13.2,
+     4.2,
+     13.3
+    ],
+    "full"
+   ],
+   [
+    [
+     5.0,
+     13.2,
+     5.5,
+     13.3
+    ],
+    "full"
+   ],
+   [
+    [
+     2.2,
+     13.3,
+     2.3,
+     16.2
+    ],
+    "full"
+   ],
+   [
+    [
+     2.2,
+     17.1,
+     2.3,
+     17.77
+    ],
+    "full"
+   ],
+   [
+    [
+     3.5,
+     13.3,
+     3.6,
+     16.2
+    ],
+    "full"
+   ],
+   [
+    [
+     3.5,
+     17.0,
+     3.6,
+     17.77
+    ],
+    "full"
+   ],
+   [
+    [
+     0.23,
+     15.4,
+     2.2,
+     15.5
+    ],
+    "full"
+   ],
+   [
+    [
+     3.6,
+     15.4,
+     5.5,
+     15.5
+    ],
+    "full"
+   ]
+  ],
+  "doors": [
+   {
+    "name": "Main entrance, glazed pair 2 x 0.75, opens out onto the otla",
+    "at": [
+     3.2,
+     1.2,
+     4.7,
+     1.2
+    ],
+    "swing": "out",
+    "leaves": [
+     0.75,
+     0.75
+    ],
+    "normally_shut": false
+   },
+   {
+    "name": "Emergency exit 1.0, push bar, opens out to the 3.3 m strip north",
+    "at": [
+     0.0,
+     12.15,
+     0.0,
+     13.15
+    ],
+    "swing": "out-left",
+    "leaves": [
+     1.0
+    ],
+    "normally_shut": true
+   },
+   {
+    "name": "Electrical 0.8 (staff key)",
+    "at": [
+     0.8,
+     13.25,
+     1.6,
+     13.25
+    ],
+    "swing": "in",
+    "leaves": [
+     0.8
+    ],
+    "normally_shut": true
+   },
+   {
+    "name": "Store 0.8",
+    "at": [
+     4.2,
+     13.25,
+     5.0,
+     13.25
+    ],
+    "swing": "in",
+    "leaves": [
+     0.8
+    ],
+    "normally_shut": false
+   },
+   {
+    "name": "WC (accessible) 0.9",
+    "at": [
+     2.25,
+     16.2,
+     2.25,
+     17.1
+    ],
+    "swing": "in",
+    "leaves": [
+     0.9
+    ],
+    "normally_shut": false
+   },
+   {
+    "name": "WC 0.8",
+    "at": [
+     3.55,
+     16.2,
+     3.55,
+     17.0
+    ],
+    "swing": "in",
+    "leaves": [
+     0.8
+    ],
+    "normally_shut": false
+   }
+  ],
+  "openings": [
+   [
+    "hall to corridor 1.4",
+    [
+     3.6,
+     12.05,
+     5.0,
+     12.05
+    ]
+   ],
+   [
+    "hall to desk bay 2.0",
+    [
+     6.0,
+     12.05,
+     8.0,
+     12.05
+    ]
+   ],
+   [
+    "counter flap 0.87",
+    [
+     8.9,
+     1.43,
+     8.9,
+     2.3
+    ]
+   ]
+  ],
+  "windows": [
+   [
+    "shop window, decal 'LATTOO GAME CLUB'",
+    [
+     5.0,
+     1.2,
+     8.6,
+     1.2
+    ]
+   ],
+   [
+    "high louvres 2.9-3.5 m (north wall)",
+    [
+     0.0,
+     5.6,
+     0.0,
+     11.6
+    ]
+   ],
+   [
+    "high louvres (south wall)",
+    [
+     12.0,
+     6.6,
+     12.0,
+     11.6
+    ]
+   ]
+  ],
+  "cabinets": [
+   {
+    "body": [
+     0.23,
+     5.5,
+     1.08,
+     6.2
+    ],
+    "stand": [
+     1.08,
+     5.5,
+     1.98,
+     6.2
+    ],
+    "face": "+x"
+   },
+   {
+    "body": [
+     0.23,
+     6.28,
+     1.08,
+     6.98
+    ],
+    "stand": [
+     1.08,
+     6.28,
+     1.98,
+     6.98
+    ],
+    "face": "+x"
+   },
+   {
+    "body": [
+     0.23,
+     7.06,
+     1.08,
+     7.76
+    ],
+    "stand": [
+     1.08,
+     7.06,
+     1.98,
+     7.76
+    ],
+    "face": "+x"
+   },
+   {
+    "body": [
+     0.23,
+     7.84,
+     1.08,
+     8.54
+    ],
+    "stand": [
+     1.08,
+     7.84,
+     1.98,
+     8.54
+    ],
+    "face": "+x"
+   },
+   {
+    "body": [
+     0.23,
+     8.62,
+     1.08,
+     9.319999999999999
+    ],
+    "stand": [
+     1.08,
+     8.62,
+     1.98,
+     9.319999999999999
+    ],
+    "face": "+x"
+   },
+   {
+    "body": [
+     0.23,
+     9.4,
+     1.08,
+     10.1
+    ],
+    "stand": [
+     1.08,
+     9.4,
+     1.98,
+     10.1
+    ],
+    "face": "+x"
+   },
+   {
+    "body": [
+     4.5,
+     7.2,
+     5.35,
+     7.9
+    ],
+    "stand": [
+     3.6,
+     7.2,
+     4.5,
+     7.9
+    ],
+    "face": "-x"
+   },
+   {
+    "body": [
+     4.5,
+     7.98,
+     5.35,
+     8.68
+    ],
+    "stand": [
+     3.6,
+     7.98,
+     4.5,
+     8.68
+    ],
+    "face": "-x"
+   },
+   {
+    "body": [
+     5.35,
+     7.2,
+     6.2,
+     7.9
+    ],
+    "stand": [
+     6.2,
+     7.2,
+     7.1000000000000005,
+     7.9
+    ],
+    "face": "+x"
+   },
+   {
+    "body": [
+     5.35,
+     7.98,
+     6.2,
+     8.68
+    ],
+    "stand": [
+     6.2,
+     7.98,
+     7.1000000000000005,
+     8.68
+    ],
+    "face": "+x"
+   }
+  ],
+  "furniture": [
+   [
+    "Bench 3.0",
+    [
+     0.23,
+     1.9,
+     0.73,
+     4.9
+    ]
+   ],
+   [
+    "Bench 3.0",
+    [
+     5.2,
+     1.43,
+     8.2,
+     1.93
+    ]
+   ],
+   [
+    "Counter",
+    [
+     8.9,
+     2.3,
+     9.6,
+     5.6
+    ]
+   ],
+   [
+    "Counter return",
+    [
+     8.9,
+     5.6,
+     11.77,
+     6.2
+    ]
+   ],
+   [
+    "Chai + snacks back counter",
+    [
+     11.17,
+     2.4,
+     11.77,
+     5.6
+    ]
+   ],
+   [
+    "Drinks fridge (storage)",
+    [
+     11.07,
+     1.5,
+     11.77,
+     2.3
+    ]
+   ],
+   [
+    "Spectator bench",
+    [
+     11.27,
+     7.2,
+     11.77,
+     10.2
+    ]
+   ],
+   [
+    "Desk",
+    [
+     6.1,
+     17.07,
+     7.3,
+     17.77
+    ]
+   ],
+   [
+    "Desk",
+    [
+     7.5,
+     17.07,
+     8.7,
+     17.77
+    ]
+   ],
+   [
+    "Desk",
+    [
+     8.9,
+     17.07,
+     10.1,
+     17.77
+    ]
+   ],
+   [
+    "Desk",
+    [
+     11.07,
+     12.6,
+     11.77,
+     13.8
+    ]
+   ],
+   [
+    "Desk",
+    [
+     11.07,
+     14.0,
+     11.77,
+     15.2
+    ]
+   ],
+   [
+    "Desk",
+    [
+     11.07,
+     15.4,
+     11.77,
+     16.6
+    ]
+   ],
+   [
+    "Chair",
+    [
+     6.45,
+     16.4,
+     6.95,
+     16.9
+    ]
+   ],
+   [
+    "Chair",
+    [
+     7.85,
+     16.4,
+     8.35,
+     16.9
+    ]
+   ],
+   [
+    "Chair",
+    [
+     9.25,
+     16.4,
+     9.75,
+     16.9
+    ]
+   ],
+   [
+    "Chair",
+    [
+     10.4,
+     12.95,
+     10.9,
+     13.45
+    ]
+   ],
+   [
+    "Chair",
+    [
+     10.4,
+     14.35,
+     10.9,
+     14.85
+    ]
+   ],
+   [
+    "Chair",
+    [
+     10.4,
+     15.75,
+     10.9,
+     16.25
+    ]
+   ],
+   [
+    "Distribution board + inverter",
+    [
+     0.23,
+     13.4,
+     0.58,
+     14.6
+    ]
+   ],
+   [
+    "Network + spares rack",
+    [
+     1.6,
+     14.8,
+     2.1,
+     15.3
+    ]
+   ],
+   [
+    "Shelving",
+    [
+     5.1,
+     13.4,
+     5.45,
+     15.3
+    ]
+   ],
+   [
+    "Basin",
+    [
+     2.4,
+     17.25,
+     3.4,
+     17.77
+    ]
+   ],
+   [
+    "Toilet",
+    [
+     0.9,
+     16.9,
+     1.5,
+     17.7
+    ]
+   ],
+   [
+    "Toilet",
+    [
+     4.25,
+     16.9,
+     4.85,
+     17.7
+    ]
+   ]
+  ],
+  "stools": [
+   [
+    8.5,
+    3.1
+   ],
+   [
+    8.5,
+    4.3
+   ]
+  ],
+  "fans": [
+   [
+    3.0,
+    8.6
+   ],
+   [
+    8.6,
+    8.9
+   ],
+   [
+    8.6,
+    14.9
+   ]
+  ],
+  "roof_vents": [
+   [
+    5.8,
+    10.6
+   ],
+   [
+    8.6,
+    15.0
+   ]
+  ],
+  "ac_indoor": [
+   [
+    "split AC (outdoor unit on the roof)",
+    [
+     11.6,
+     10.6,
+     11.77,
+     11.6
+    ]
+   ],
+   [
+    "split AC",
+    [
+     11.6,
+     16.8,
+     11.77,
+     17.7
+    ]
+   ]
+  ],
+  "sign": [
+   "Backlit fascia 'LATTOO GAME CLUB', 6.0 x 0.6 m, saffron + teal edge strip",
+   [
+    3.0,
+    1.0,
+    9.0,
+    1.2
+   ]
+  ]
+ },
+ "access": {
+  "gate": {
+   "id": "GTE-000012",
+   "x": -4238.382,
+   "z": 1443.233,
+   "note": "pol gate; the 3 m main lane runs south to the club"
+  },
+  "gate_mouth_x": [
+   -4240.5,
+   -4239.0
+  ],
+  "lane_to_door_m": 71,
+  "gate_to_kerb_m": 21,
+  "doors_south": [
+   [
+    -4251.45,
+    "SLT-000481"
+   ],
+   [
+    -4241.45,
+    "SLT-000481"
+   ],
+   [
+    -4228.95,
+    "SLT-000482"
+   ],
+   [
+    -4221.15,
+    "SLT-000482"
+   ],
+   [
+    -4209.45,
+    "SLT-000483"
+   ]
+  ],
+  "doors_north": [
+   [
+    -4254.65,
+    "SLT-001155"
+   ],
+   [
+    -4249.25,
+    "SLT-001155"
+   ],
+   [
+    -4236.85,
+    "SLT-001156"
+   ],
+   [
+    -4229.05,
+    "SLT-001156"
+   ],
+   [
+    -4214.85,
+    "SLT-001157"
+   ],
+   [
+    -4207.05,
+    "SLT-001157"
+   ]
+  ],
+  "zebras": [
+   [
+    -4293.5,
+    "RD-000045:X05"
+   ],
+   [
+    -4282.5,
+    "RD-000045:X06"
+   ],
+   [
+    -4175.0,
+    "RD-000045:X07"
+   ]
+  ],
+  "starter_bay": {
+   "rule": "ITEM-005",
+   "near": [
+    -4288,
+    1468
+   ],
+   "note": "south kerb, clear of X05/X06 and the lane mouth"
+  },
+  "south_kerb_z": 1464.5,
+  "north_kerb_z": 1471.5
+ },
+ "parking": [
+  {
+   "id": "park.club.vav-s1",
+   "role": "proposed: club visitors' car bay (one car)",
+   "side": "south kerb",
+   "box": [
+    -4250.2,
+    1464.5,
+    -4244.2,
+    1466.7
+   ],
+   "heading_deg": 90,
+   "clear_of": "lane mouth 3.7 m east; doors of SLT-000481 at -4251.45 (1.25 m) and -4241.45 (2.75 m); zebra X06 32 m west; starter bay (ITEM-005, near -4288) about 30 m west",
+   "walk_to_club_door_m": 110
+  },
+  {
+   "id": "park.club.vav-s2",
+   "role": "alternate bay, east of the gate",
+   "side": "south kerb",
+   "box": [
+    -4219.9,
+    1464.5,
+    -4213.9,
+    1466.7
+   ],
+   "heading_deg": 90,
+   "clear_of": "doors -4221.15 (1.25 m) and -4209.45 (4.45 m); lane mouth 19 m west; zebra X07 39 m east",
+   "walk_to_club_door_m": 125
+  },
+  {
+   "id": "park.club.vav-2w",
+   "role": "two-wheeler and cycle stand (6 places, angled) in the south kerb parking lane, off the footway (Ishaan 2026-12-24: keep it away from the pedestrian footway)",
+   "box": [
+    -4237.2,
+    1464.5,
+    -4233.2,
+    1466.3
+   ],
+   "heading_deg": 0,
+   "clear_of": "1.3 m east of the lane mouth; door -4228.95 4.2 m east; footway left at full width",
+   "walk_to_club_door_m": 95
+  }
+ ]
+}

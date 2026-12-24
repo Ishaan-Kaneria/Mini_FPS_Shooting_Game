@@ -121,7 +121,9 @@ public sealed class KesarCarBrain
         if (!float.IsInfinity(hazard)) want = Mathf.Min(want, Mathf.Max(0f, Mathf.Min(Mathf.Sqrt(2f * decel * Mathf.Max(0f, hazard - stopGap)), followPace + Mathf.Max(0f, hazard - stopGap) * 0.5f)));
         // close behind someone who is not walking on ahead: hold still rather than creep and brake in turns (with the creep band each
         // cycle was a new stop and a new hold: job 20261224-075828 KS-CAR-deadlock 7 stops, bazaar-n 15 fps 8 back-offs)
-        if (hazard < stopGap + 1f && followPace < 0.2f && _offsetGoal == 0f) want = 0f;
+        // and once stopped there it stays stopped until they are 2.5 m past the gap or walk on (one hold, not a stop at every edge of the band:
+        // job 20261224-100756 KS-CAR-deadlock 9 stops at the 4.5 m edge)
+        if (followPace < 0.2f && _offsetGoal == 0f && (hazard < stopGap + 1f || (_wasStopped && hazard < stopGap + 2.5f))) want = 0f;
         if (_offsetGoal != 0f) want = Mathf.Min(want, passSpeed);
 
         // ---- stopped behind someone: wait, honk after a while, edge round, back off; never through
@@ -171,7 +173,9 @@ public sealed class KesarCarBrain
             var o = cp - KesarVehicles.CentreOf(_car); float ahead = Vector3.Dot(o, fwd) - halfL, lat = Vector3.Dot(o, side);
             // the clearance from the car's body to the person's (0.3 m their half width): counted only while the car itself moves, so a
             // person walking into the side of a car standing still is not the car driving into them
-            if (Mathf.Abs(v) > 0.5f && ahead < 0.6f && ahead > -2f * halfL - 0.3f)
+            // (someone in front of the bumper counts only while the car goes forwards: backing away from a person who walks up to its
+            // bonnet is not driving into them; job 20261224-100756 bazaar-n 30, car -0.5 m/s, walker 0.3 m in front)
+            if (Mathf.Abs(v) > 0.5f && ahead < (v > 0f ? 0.6f : 0f) && ahead > -2f * halfL - 0.3f)
             {
                 float body = Mathf.Max(0f, Mathf.Abs(lat) - halfW - 0.3f);
                 if (body < NearestPerson) { NearestPerson = body; NearestWhat = $"{c.transform.root.name} at {WorldStreamer.ToTrue(cp).x:0},{WorldStreamer.ToTrue(cp).z:0}, car {v:0.0} m/s, {(ahead > 0f ? $"{ahead:0.0} m ahead of the bumper" : "beside the body")}, {Mathf.Abs(lat):0.0} m from the centre line, them moving {vel.magnitude:0.0} m/s"; }

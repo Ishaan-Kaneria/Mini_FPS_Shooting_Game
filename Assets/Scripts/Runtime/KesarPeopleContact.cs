@@ -35,6 +35,13 @@ public sealed partial class KesarPeople
         /// <summary>NPC-011, for the checks: when it last noticed a car (Time.time, -1 never), its own delay before moving then, whether it
         /// stood inside the car's path when last judged; deaf: a test's person who hears horns only, never an engine (lane A's horn case).</summary>
         public float carNoticedAt = -1f, carDelay; public bool carInside, deaf;
+        /// <summary>What made it react to the car it is reacting to, and when (Time.time): seen, the engine heard, a horn when it had not
+        /// noticed the car, or a car right there. carDelay is its own delay from that stimulus; carReactedAt when it actually began to move
+        /// for the car (-1 not yet). A horn heard while a reaction is pending may bring it forward, never restarts it and never becomes its
+        /// cause (Ishaan 2026-12-24, after the Codex review); carHornHeardAt is the last horn meant for it.</summary>
+        public CarCause carCause; public float carCauseAt = -1f, carReactedAt = -1f, carHornHeardAt = -1f;
+        /// <summary>Its own delay was cut short because the car came within close_m or guard_s (it then moved at once).</summary>
+        public bool carCut;
         /// <summary>Placed standing (stand, face-away, face-away-deaf): it holds its place, steps aside for a car it has noticed, then stands again.</summary>
         public bool stander; internal float carTarget;
         internal float carNext, carReactAt = -1f, carCalmAt, carLookUntil = -99f, carHornUntil = -99f, carSign, carCaution; internal Vector3 carLook, carHornAt; internal DrivableCar carOf; internal bool carAware;
@@ -287,6 +294,7 @@ public sealed partial class KesarPeople
     // ------------------------------------------------------------------ cars (NPC-011, proposed: pedestrians keep out of the way of vehicles)
 
     public enum CarMove : byte { None, Aside, Wait, Hurry, Back }
+    public enum CarCause : byte { None, Sight, Engine, Horn, Close }
 
     /// <summary>WorldSettings people.cars (read with the density block; WorldSettings.cs is not changed). Neutral defaults: off.</summary>
     [Serializable] public sealed class CarsDoc
@@ -334,8 +342,13 @@ public sealed partial class KesarPeople
         foreach (var w in Walkers)
         {
             if (!KesarVehicles.Meant(h, w.local)) continue; CarHorns++;
-            float d = w.Range(r.react_horn_s), at = Time.time + d; if (!w.carAware) { w.carNoticedAt = Time.time; w.carDelay = d; w.carsNoticed++; CarNoticed++; }
-            w.carReactAt = w.carAware && w.carReactAt >= 0f ? Mathf.Min(w.carReactAt, at) : at; w.carAware = true;
+            float now = Time.time, d = w.Range(r.react_horn_s), at = now + d; w.carHornHeardAt = now;
+            if (!w.carAware)
+            {   // it had not noticed the car: the horn is the stimulus, its delay runs from now
+                w.carAware = true; w.carCause = CarCause.Horn; w.carCauseAt = w.carNoticedAt = now; w.carDelay = d; w.carReactAt = at; w.carReactedAt = -1f; w.carCut = false; w.carsNoticed++; CarNoticed++;
+            }
+            else if (w.carReactAt > now) w.carReactAt = Mathf.Min(w.carReactAt, at);   // already noticed, reaction pending: the horn may bring it forward, never restarts it, and the cause stays the first stimulus
+            // already reacting: nothing new (repeated horns make no new step, KV-19)
             w.carHornUntil = Time.time + r.horn_s; w.carOf = h.car; w.carHornAt = h.position; w.carLook = h.position + Vector3.up; w.carNext = 0f;
         }
     }
@@ -358,6 +371,7 @@ public sealed partial class KesarPeople
             if (w.pinned || w.entering) continue;
             if (now >= w.carNext) { w.carNext = now + r.every_s * (0.75f + 0.5f * w.Next()); Watch(w, r, now, body); }
             if (w.carMove == CarMove.None || now < w.carReactAt) continue;
+            if (w.carReactedAt < w.carCauseAt) w.carReactedAt = now;   // the moment it actually begins to move for this car
             if (now < w.carLookUntil) w.lookUntil = Mathf.Max(w.lookUntil, now + 0.1f);
             switch (w.carMove)
             {
@@ -400,7 +414,11 @@ public sealed partial class KesarPeople
         }
         if (pick < 0)
         {   // nothing coming: calm again after a moment
-            if (w.carMove != CarMove.None && now >= w.carCalmAt) { w.carMove = CarMove.None; w.carAware = false; w.carReactAt = -1f; w.carInside = false; if (w.stander) { w.pause = float.PositiveInfinity; w.speed = 0f; } }   // a placed stander stands again
+            if (w.carMove != CarMove.None && now >= w.carCalmAt)
+            {
+                w.carMove = CarMove.None; w.carAware = false; w.carReactAt = -1f; w.carInside = false;
+                if (w.stander) { w.pause = float.PositiveInfinity; w.speed = 0f; w.line = w.side * w.dir; w.avoidShown = 0f; }   // a placed test stander (PlaceAt only) stands again where it stepped to, no drift back
+            }
             return;
         }
         var car = _carNow[pick]; w.carCalmAt = now + r.calm_s; w.carLook = car.position + Vector3.up; w.carOf = car.car;
@@ -413,10 +431,11 @@ public sealed partial class KesarPeople
             float hearR = Mathf.Lerp(r.hear_slow_m, r.hear_m, Mathf.Clamp01(Mathf.Abs(car.speed) / Mathf.Max(0.1f, r.hear_full_m_s)));
             bool heard = !w.deaf && dist <= hearR, startled = !w.deaf && close;   // a car within close_m or guard_s is noticed whatever the view; a deaf test person facing away only by the horn
             if (!seen && !heard && !startled) return;   // not noticed: it goes on as it was (job 20261223-165145: this return had slipped into the comment above, so everyone, the deaf too, acted on every car)
-            w.carAware = true; w.carDelay = startled ? 0f : w.Range(seen ? r.react_s : r.react_heard_s); w.carReactAt = now + w.carDelay; w.carNoticedAt = now; w.carsNoticed++; CarNoticed++;
+            w.carAware = true; w.carCause = startled ? CarCause.Close : seen ? CarCause.Sight : CarCause.Engine; w.carCauseAt = w.carNoticedAt = now; w.carReactedAt = -1f; w.carCut = false;
+            w.carDelay = startled ? 0f : w.Range(seen ? r.react_s : r.react_heard_s); w.carReactAt = now + w.carDelay; w.carsNoticed++; CarNoticed++;
         }
         if (w.carReactAt < 0f) w.carReactAt = now;
-        if (close && w.carReactAt > now && !w.deaf) w.carReactAt = now;   // that close it moves now, whatever it was about to do
+        if (close && w.carReactAt > now && !w.deaf) { w.carReactAt = now; w.carCut = true; }   // that close it moves now, whatever it was about to do
         w.carLookUntil = now + r.look_s;
         var f = car.speed < -0.2f ? -car.forward : car.forward; f.y = 0f; f.Normalize(); var right = Vector3.Cross(Vector3.up, f);
         g.Band(w.link, w.t, out float lo, out float hi);

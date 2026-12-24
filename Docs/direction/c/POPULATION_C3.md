@@ -248,3 +248,44 @@ Line numbers are in `KesarPeopleContact.cs` at the C3b commit.
 ### Added for lane A
 
 `KesarPeople.Live` (IReadOnlyList<KesarCitizen>) lists the citizens walking now. It is kept as people appear and go, so finding them needs no search.
+
+## C3d: reaction causes (Ishaan 2026-12-24, after the Codex review)
+
+NPC-011 and NPC-013 are approved (dca959e8).
+
+### Where a pending reaction survived a horn
+
+`KesarPeopleContact.cs:338` at C3c:
+
+```
+w.carReactAt = w.carAware && w.carReactAt >= 0f ? Mathf.Min(w.carReactAt, at) : at;
+```
+
+- A walker who had already seen or heard the car kept its earlier reaction time, and that reaction then fired after the horn.
+- The same applied to a walker that was already reacting, whose reaction time was in the past: it moved at once after the horn.
+- The checks then read either of these as an impossibly fast horn response.
+- Separately, the C3b-to-C3c checks measured from the start of the watch or from the first side movement, not from the stimulus.
+
+### Now: each reaction records its cause
+
+- **Recorded:** `Walker.carCause` (Sight, Engine, Horn, Close) and `carCauseAt` say what triggered the reaction and when. `carDelay` is the walker's own delay from that stimulus. `carReactedAt` is when it actually began to move. `carCut` marks a delay cut short by a car within `close_m` or `guard_s`. `carHornHeardAt` is the last horn meant for it.
+- **Case 1, not noticed:** the horn becomes the cause, and its delay runs from the horn.
+- **Case 2, reaction pending:** the horn may bring the reaction forward. It never restarts it and never becomes the cause.
+- **Case 3, already reacting:** a horn changes nothing, so repeated horns add no new steps.
+- **Case 4, walking away on their own:** this is not a reaction to the car. The checks now read `carReactedAt - carCauseAt`, not side movement.
+- **Face-away-deaf:** only a horn can be the cause.
+- **Standers are test-only:** fixed standing people exist only through `PlaceAt` (the checks, and lane A's `-kesarSaveTest` hook). Ordinary walkers are never standers. After calming, a stander holds the side it stepped to, with no drift back.
+
+### Tests
+
+- **KV-06:**
+  - The setup is now one car from behind plus three from ahead. A car heard from behind at 6 m/s is caught by the 2 s guard, so its delay is always cut short; seen cars let the walker's own delay run in full.
+  - The reaction is measured from the sight or engine stimulus.
+  - The measured delay must lie within that cause's range, match the walker's own delay to within a frame, and not be the same for all walkers.
+- **KV-09 and KV-18:** the cause must be Horn. The delay measured from the horn must lie within `react_horn_s`, to within a frame. All earlier conditions are kept.
+- **New KV-19 / KV-20:** four horns over 6 s, at one person and then at three people together, all facing away. Each must:
+  - have Horn as its cause, timed from the first horn;
+  - travel sideways no more than just-clear plus 0.6 m;
+  - never turn back (a turn back counts once it has moved 10 cm the other way);
+  - never take a step over 0.3 m in a frame;
+  - end no more than 0.5 m past just-clear.

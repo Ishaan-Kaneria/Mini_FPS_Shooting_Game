@@ -31,14 +31,6 @@ public sealed class KesarSaveStage : MonoBehaviour
     void Start()
     {
         var a = Environment.GetCommandLineArgs(); int i = Array.IndexOf(a, "-kesarSaveTest"); _dir = a[i + 1]; Directory.CreateDirectory(_dir);
-        // TEST ONLY: road limits on the command line while WORLD-010 is proposed (the keeper's allowance; never in the player's game)
-        int li = Array.IndexOf(a, "-kesarTestLimits");
-        if (li >= 0 && li + 1 < a.Length && !KesarRoads.LimitsKnown)
-        {
-            KesarRoads.TestOnlyLimitsKmh = new Dictionary<string, float>();
-            foreach (var kv in a[li + 1].Split(',')) { var q = kv.Split('='); if (q.Length == 2 && float.TryParse(q[1], NumberStyles.Float, CultureInfo.InvariantCulture, out var f)) KesarRoads.TestOnlyLimitsKmh[q[0].Trim()] = f; }
-            Say($"NOTE test-only road limits (WORLD-010 not approved): {a[li + 1]}");
-        }
         Application.logMessageReceived += (m, st, t) => { if (t == LogType.Exception || t == LogType.Assert) { _broke = true; Say("FAIL KS-ERROR an error while running (" + m.Split('\n')[0] + ")");
             // an error in the test's own steps stops them: end now instead of waiting for the outside time limit
             if ((st ?? "").Contains("KesarSaveStage") || (st ?? "").Contains("KesarCredits")) { Say("END after an error in a test step"); Application.Quit(); } } };
@@ -529,7 +521,7 @@ public sealed class KesarSaveStage : MonoBehaviour
             "horn" => noContact && got && brain.Honks > 0,   // stepped aside before any horn was needed: the horn response is not tested, so not a pass
             _ => noContact && got && !brain.Blocked,
         };
-        string limits = brain.LimitsKnown ? "WORLD-010 limits" : KesarRoads.TestOnlyLimitsKmh != null ? "TEST-ONLY limits (WORLD-010 not approved)" : "WORLD-010 not approved: limits not read (crawl)";
+        string limits = brain.LimitsKnown ? "WORLD-010 limits" : "WORLD-010's limits MISSING from the data (crawl)";
         Check(id, $"{name}: nobody driven into, stops short, through or a safe wait", ok,
             $"{(got ? "through" : brain.Blocked ? "BLOCKED (" + brain.Why + ")" : "not through (" + brain.Now + ", " + brain.Why + ")")}; nearest person while moving {(float.IsInfinity(brain.NearestPerson) ? "none near" : brain.NearestPerson.ToString("0.00") + " m (" + brain.NearestWhat + ")")}; " +
             $"safe stops {brain.Stops} ({brain.StoppedSeconds:0} s), horns {brain.Honks}{(hornAt > 0f ? $" (first {hornAt - caseT0:0} s into the case, the car waits {brain.hornAfter:0} s before one)" : "")}, passed round {brain.Passes}, backed off {brain.BackOffs}; " +
@@ -669,15 +661,16 @@ public sealed class KesarSaveStage : MonoBehaviour
         Vector2 Pos() { var t = WorldStreamer.ToTrue(car.transform.position); return new Vector2(t.x, t.z); }
         float Speed() => Vector3.Dot(rb.linearVelocity, car.transform.forward);
         float total = 0f; for (int i = 1; i < pts.Count; i++) total += (pts[i] - pts[i - 1]).magnitude;
-        // the drive itself: KesarCarBrain (NPC-010's driver) at the car's own top speed, as a player may drive (NPC-012), still giving way to people
-        var brain = new KesarCarBrain(car, pts) { keepToLimits = false }; bool reverseHeld = false;
+        // the drive itself: KesarCarBrain, NPC-010's AI driver, keeping to WORLD-010's limits and giving way to people
+        var brain = new KesarCarBrain(car, pts) { keepToLimits = true }; bool reverseHeld = false; int knocks0 = car.Knocks;
+        float driveEnd = -1f, driven = 0f, worstMinute = float.PositiveInfinity; Vector3 lastAt = car.transform.position; var progress = new List<(float t, float d)>();
         DrivableCar.Autopilot = () =>
         {
             var p = Pos(); float v = Speed();
             if (stage == "drive")
             {
                 var m = brain.Move(); seg = Mathf.Clamp(seg, 0, pts.Count - 2);
-                if (brain.Arrived) { stage = "stop"; stopAt = Time.time; }
+                if (brain.Arrived) { stage = "stop"; stopAt = Time.time; driveEnd = Time.realtimeSinceStartup; }
                 return m;
             }
             if (stage == "stop") { if (Mathf.Abs(v) < 0.3f && Time.time - stopAt > 0.5f) { stage = "reverse"; reverseFrom = Time.time; reverseStart = car.transform.position; } return new Vector2(0, v > 0.3f ? -1f : 0f); }
@@ -692,6 +685,12 @@ public sealed class KesarSaveStage : MonoBehaviour
             if (extra == "shift" && !shifted && (Pos() - pts[0]).magnitude > total * 0.5f) { st.ShiftOrigin(car.transform.position); shifted = true; yield return new WaitForFixedUpdate(); speedJump = Mathf.Abs(Speed() - v0); yawJump = Mathf.Abs(Mathf.DeltaAngle(car.transform.eulerAngles.y, y0)); }
             yield return null;
             maxSpeed = Mathf.Max(maxSpeed, Speed());
+            if (stage == "drive")
+            {   // distance along the way, and the least made in any 60 s (a crawl that still moves is progress; a deadlock is not)
+                var at = car.transform.position; if (!shifted || (at - lastAt).magnitude < 20f) driven += Vector3.Distance(at, lastAt); lastAt = at;
+                float now = Time.realtimeSinceStartup - started; progress.Add((now, driven)); while (progress.Count > 1 && progress[0].t < now - 60f) progress.RemoveAt(0);
+                if (now >= 60f) worstMinute = Mathf.Min(worstMinute, driven - progress[0].d);
+            }
             bool anyDown = false; foreach (var w in wheels) if (w.isGrounded) anyDown = true;
             air = anyDown ? 0f : air + Time.deltaTime; worstAir = Mathf.Max(worstAir, air);
             float g = GroundBelow(car.transform.position, rb); if (float.IsNegativeInfinity(g)) fell = true; else worstDrop = Mathf.Max(worstDrop, g - car.transform.position.y);
@@ -715,8 +714,21 @@ public sealed class KesarSaveStage : MonoBehaviour
             $"{(extra == "shift" ? $"shift: speed change {speedJump:0.000} m/s, yaw {yawJump:0.000} deg, " : "")}{Time.realtimeSinceStartup - started:0.0} s; frame {1f / Mathf.Max(1e-4f, Time.smoothDeltaTime):0} fps{stuck}");
         // Split from KS-DRIVE (road safety): whether the run got through its whole route, stop and reverse (and its origin shift); a stall says why.
         Check("KS-DRIVE-ROUTE", id + ": the whole route driven, stopped and reversed" + (extra == "shift" ? ", the origin shift on the way" : ""),
-            ended && reversed > 3f && (extra != "shift" || shifted), $"ended {ended} ({stage}{(brain.Blocked ? ", BLOCKED: held " + brain.blockedAfter + " s at one place, " + brain.Why : "")}), reversed {reversed:0.0} m{(reverseHeld ? " (waited for someone behind)" : "")}{(extra == "shift" ? ", shifted " + shifted : "")}; " +
+            ended && reversed > 3f && (extra != "shift" || shifted) && !brain.Blocked, $"ended {ended} ({stage}{(brain.Blocked ? ", BLOCKED: held " + brain.blockedAfter + " s at one place, " + brain.Why : "")}), reversed {reversed:0.0} m{(reverseHeld ? " (waited for someone behind)" : "")}{(extra == "shift" ? ", shifted " + shifted : "")}; " +
             $"safe stops {brain.Stops} ({brain.StoppedSeconds:0} s stopped), horns {brain.Honks}, passed round {brain.Passes}, backed off {brain.BackOffs}{stuck}");
+        // NPC-010 + WORLD-010: the AI driver keeps to the limits (a whisker of 0.5 m/s, under 2 km/h, for the speed band)
+        float driveSecs = (driveEnd > 0f ? driveEnd : Time.realtimeSinceStartup) - started;
+        Check("KS-DRIVE-LIMITS", id + ": the AI driver keeps to the road limits (WORLD-010)", brain.LimitsKnown && brain.WorstOverLimit < 0.5f,
+            $"limits {(brain.LimitsKnown ? "read from the approved rule" : "MISSING")}, most over the limit {Mathf.Max(0f, brain.WorstOverLimit) * 3.6f:0.0} km/h");
+        // Ishaan 2026-12-24: per route, what a driver would see; a legitimate wait (moving on within the 75 s hold) is told from a deadlock
+        int knocks = car.Knocks - knocks0;
+        Check("KS-DRIVE-PROGRESS", id + ": a long drive is a crowd crawled through, not a deadlock (over 210 s: at least 10 m in every 60 s)", !brain.Blocked && (driveSecs <= 210f || worstMinute >= 10f),
+            $"{driveSecs:0} s driving, least progress in any 60 s {(float.IsInfinity(worstMinute) ? "n/a" : worstMinute.ToString("0") + " m")}, longest hold {brain.LongestHold:0} s{(brain.Blocked ? ", BLOCKED" : "")}");
+        Check("KS-DRIVE-KNOCKS", id + ": no knocks against walls, cars or anything but the ground", knocks == 0, $"knocks {knocks}{(knocks > 0 ? ", last " + car.LastKnock : "")}");
+        Say($"INFO KS-DRIVE-STATS {id}: route {total:0} m, completed {(driveEnd > 0f ? "yes" : "NO")} in {driveSecs:0} s, average {driven / Mathf.Max(1f, driveSecs) * 3.6f:0.0} km/h, max {maxSpeed * 3.6f:0.0} km/h, " +
+            $"stationary {brain.StoppedSeconds:0} s, longest hold {brain.LongestHold:0} s ({(brain.Blocked ? "DEADLOCK" : brain.LongestHold > 0f ? "a wait that ended" : "none")}), least progress in any 60 s {(float.IsInfinity(worstMinute) ? "n/a (under 60 s)" : worstMinute.ToString("0") + " m")}, " +
+            $"nearest person while moving {(float.IsInfinity(brain.NearestPerson) ? "none near" : brain.NearestPerson.ToString("0.00") + " m")}, horns {brain.Honks}, passes {brain.Passes}, back-offs {brain.BackOffs}, " +
+            $"tile holds {st.CarHolds - holds0}, lowest load margin {(st.CarTileEntries == 0 ? "none entered" : st.MinLoadMargin.ToString("0.0") + "x")}, knocks {knocks}, fell {fell}");
         // NPC-010/012: the car gave way; never drove into anyone (the nearest anyone came to its body while it moved)
         Check("KS-DRIVE-PEOPLE", id + ": nobody was driven into", brain.NearestPerson > 0.15f, $"nearest person to the body while moving {(float.IsInfinity(brain.NearestPerson) ? "none near" : brain.NearestPerson.ToString("0.00") + " m (" + brain.NearestWhat + ")")}");
         Check("KS-DRIVE-MARGIN", id + ": every tile entered was asked for at least 2x its load time ahead", margin, $"lowest {(st.CarTileEntries == 0 ? "none entered" : st.MinLoadMargin.ToString("0.0") + "x at " + st.MinMarginTile)}; {st.CarTileEntries} tile entries so far; slowest load {st.LoadSecondsMax:0.00} s");

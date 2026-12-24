@@ -15,11 +15,9 @@ public static class KesarRoads
     static Doc _doc;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    static void ResetStatics() { _doc = null; TestOnlyLimitsKmh = null; }
+    static void ResetStatics() { _doc = null; _warned = false; }
+    static bool _warned;
 
-    /// <summary>TEST ONLY (the keeper's allowance, 2026-12-23): limits handed in on a test's command line (-kesarTestLimits) while
-    /// WORLD-010 is not approved, so the proof can drive at them. Never set by the game; ignored once the rule's own data exists.</summary>
-    public static System.Collections.Generic.Dictionary<string, float> TestOnlyLimitsKmh;
 
     public static Road[] All { get { if (_doc == null) { var t = Resources.Load<TextAsset>("KesarRoads"); _doc = t ? JsonUtility.FromJson<Doc>(t.text) : new Doc(); _doc.roads ??= new Road[0]; } return _doc.roads; } }
 
@@ -42,16 +40,16 @@ public static class KesarRoads
         return best;
     }
 
-    /// <summary>Whether WORLD-010's limits are in the game's data: only an approved rule's parameters are (ARCH-013). Until then
-    /// <see cref="LimitKmh"/> answers NaN and an AI driver keeps to its own walking-pace caution (KesarCarBrain), never a number typed here.</summary>
+    /// <summary>Whether WORLD-010's limits are in the game's data (approved 2026-12-24). Their absence is a broken build, reported as an
+    /// error once (the console checks fail on it); <see cref="LimitKmh"/> then answers NaN and an AI driver crawls, never a number typed here.</summary>
     public static bool LimitsKnown => RuleParams.Has("WORLD-010", "residential_kmh");
 
     /// <summary>The limit of a road class in km/h (WORLD-010's parameters). Pedestrian-only: 0. An unknown class reads as residential.
-    /// NaN while the rule is not approved (<see cref="LimitsKnown"/>).</summary>
+    /// NaN only if the rule's data is missing (<see cref="LimitsKnown"/>).</summary>
     public static float LimitKmh(string road)
     {
         if (road == "pedestrian_only") return 0f;
-        if (!LimitsKnown) return TestOnlyLimitsKmh != null && TestOnlyLimitsKmh.TryGetValue(road, out var t) ? t : float.NaN;
+        if (!LimitsKnown) { if (!_warned) { _warned = true; Debug.LogError("[KesarRoads] WORLD-010's road limits are missing from RuleParameters.json"); } return float.NaN; }
         switch (road)
         {
             case "bazaar": return (float)RuleParams.Number("WORLD-010", "bazaar_kmh");

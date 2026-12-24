@@ -1077,10 +1077,15 @@ public class DrivableCar : MonoBehaviour
         return MobileInput.Active ? MobileInput.Move : GameInput.PadMove;
     }
 
+    /// <summary>Knocks against anything but the ground (relative speed at least 2.5 m/s, the contact not underneath), counted for every
+    /// car, driven or not: the drive proof reports them. The last one says what it was.</summary>
+    [System.NonSerialized] public int Knocks; [System.NonSerialized] public string LastKnock = "";
+
     void OnCollisionEnter(Collision c)
     {
-        if (Driving != this) return;
         float hard = c.relativeVelocity.magnitude;
+        if (hard >= 2.5f && c.contactCount > 0 && Vector3.Dot(c.GetContact(0).normal, Vector3.up) < 0.6f) { Knocks++; LastKnock = $"{c.collider.transform.root.name}/{c.collider.name} at {hard:0.0} m/s"; }
+        if (Driving != this) return;
         if (hard < 2.5f) return;
         if (_audio != null) _audio.Once(hard > 8f ? "CarCrash_1" : "CarCrash_0", Mathf.Clamp01(hard / 14f), !_chase);
         if (_motor != null) _motor.AddShake(Mathf.Clamp01(hard / 18f));

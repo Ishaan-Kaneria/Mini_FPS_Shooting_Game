@@ -64,31 +64,28 @@ fi
 if has rhd; then fresh; play "found None;wait 2;rhd"; fi
 
 if has cars; then fresh
-  EXTRA=(-kesarTestLimits "bazaar=15,residential=25,old_city_lane=15,main_road=50,industrial=40,highway=100")
   play "found None;wait 2;car still"
   for c in several crossing along away wall narrow two-cars junction horn reverse deadlock; do play "found Whole;car $c"; done
   EXTRA=()
 fi
 
-if has drive; then fresh; PLAY_TIMEOUT=400   # a drive gives way to people: up to 300 s of driving each (a bazaar at walking pace past everyone beside the lane)
-  play "found None;wait 2;drive station-e 60"
-  play "found Whole;drive station-w 60"
-  play "found Whole;drive mill-e 60"
-  play "found Whole;drive mill-w 60"
-  play "found Whole;drive vav-e 60"
-  play "found Whole;drive vav-w 60"
-  play "found Whole;drive pol-n 60"
-  play "found Whole;drive pol-s 60"
-  play "found Whole;drive bazaar-n 60"
-  play "found Whole;drive bazaar-s 60"
-  play "found Whole;drive ghat-n 60"
-  play "found Whole;drive ghat-s 60"
-  play "found Whole;drive station-e 30"
-  play "found Whole;drive turn 30"
-  play "found Whole;drive station-w 30 shift"
-  play "found Whole;drive pol-s 15"
-  play "found Whole;drive turn 15"
-  play "found Whole;drive mill-e 15 shift;drive-out;mark after driving"
+# The drive proof (Ishaan 2026-12-24): every route at 60, 30 and 15 fps under WORLD-010's limits, the AI driver giving way to people;
+# one origin shift at 30 and at 15. Parts drive60 / drive30 / drive15, or drive for all three; each run its own process.
+ROUTES="station-e station-w mill-e mill-w vav-e vav-w pol-n pol-s bazaar-n bazaar-s ghat-n ghat-s turn"
+drive_at() {  # $1 fps, $2 "last" when this is the last rate (its last drive then gets out and marks the place for the after-check)
+  local r x first=1
+  for r in $ROUTES; do
+    x=""; [ "$1" = 30 ] && [ "$r" = station-w ] && x=" shift"; [ "$1" = 15 ] && [ "$r" = mill-e ] && x=" shift"
+    [ "${2:-}" = last ] && [ "$r" = turn ] && x="$x;drive-out;mark after driving"
+    if [ "$first" = 1 ]; then play "found None;wait 2;drive $r $1$x"; first=0; else play "found Whole;drive $r $1$x"; fi
+  done
+}
+if has drive || has drive60 || has drive30 || has drive15; then fresh; PLAY_TIMEOUT=400   # up to 300 s of driving each (a bazaar crawled through)
+  L60=""; L30=""; L15=""
+  if has drive || has drive15; then L15=last; elif has drive30; then L30=last; else L60=last; fi
+  if has drive || has drive60; then drive_at 60 $L60; fi
+  if has drive || has drive30; then drive_at 30 $L30; fi
+  if has drive || has drive15; then drive_at 15 $L15; fi
   play "check KS-after-driving"
   PLAY_TIMEOUT=240
 fi

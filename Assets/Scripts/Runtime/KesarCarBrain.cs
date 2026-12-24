@@ -50,6 +50,12 @@ public sealed class KesarCarBrain
     /// <summary>The nearest any person came to the car's body while it moved, m.</summary>
     public float NearestPerson { get; private set; } = float.PositiveInfinity;
     public string Why { get; private set; } = "";
+    /// <summary>The longest single hold at one place, seconds (a legitimate wait or the start of a deadlock).</summary>
+    public float LongestHold { get; private set; }
+    /// <summary>The most the car went over the road's limit while keeping to limits, m/s (NPC-010: AI drivers obey WORLD-010).</summary>
+    public float WorstOverLimit { get; private set; }
+    /// <summary>Seconds driven with limits applied, and the time-weighted limit sum (for the average limit on the route).</summary>
+    public float LimitSeconds { get; private set; }
     /// <summary>Who came nearest while the car moved, where and how (for a failed check).</summary>
     public string NearestWhat { get; private set; } = "";
     public bool LimitsKnown { get; private set; }
@@ -105,6 +111,7 @@ public sealed class KesarCarBrain
         float limit = KesarRoads.LimitAt(p, Fwd()); LimitsKnown = KesarRoads.LimitsKnown; if (float.IsNaN(limit)) limit = unknownLimit;
         if (!keepToLimits) limit = _car.topSpeed;
         float want = limit;
+        if (keepToLimits && LimitsKnown) { WorstOverLimit = Mathf.Max(WorstOverLimit, v - limit); LimitSeconds += Time.deltaTime; }
         if (!last) want = Mathf.Min(want, Mathf.Sqrt(2f * decel * Mathf.Max(0f, left - 10f)) + cornerSpeed);
         else want = Mathf.Min(want, Mathf.Max(2f, Mathf.Sqrt(2f * decel * Mathf.Max(0f, left - 4f))));
 
@@ -121,7 +128,7 @@ public sealed class KesarCarBrain
         _wasStopped = stopped;
         if (stopped)
         {
-            StoppedSeconds += Time.deltaTime; float held = Time.time - _heldSince; Why = what;
+            StoppedSeconds += Time.deltaTime; float held = Time.time - _heldSince; Why = what; LongestHold = Mathf.Max(LongestHold, held);
             Now = State.Stopped;
             if (held > hornAfter && _hornsThisHold < 3 && Time.time - _lastHorn > hornEvery && what.StartsWith("person")) { KesarVehicles.Honk(_car); Honks++; _hornsThisHold++; _lastHorn = Time.time; Now = State.Honking; }
             if (held > passAfter && personStill && _offsetGoal == 0f && TryPass(p, d, right)) { Passes++; Now = State.Passing; }
@@ -131,7 +138,7 @@ public sealed class KesarCarBrain
         }
         if (_offsetGoal != 0f && PassedBlocker(p, d)) _offsetGoal = 0f;
         Now = _offsetGoal != 0f ? State.Passing : hazard < 30f ? State.Following : State.Driving;
-        float pedal = v < want - 0.6f ? 1f : v > want + 0.8f ? -1f : 0f;
+        float pedal = v < want - 0.6f ? 1f : v > want + (keepToLimits ? 0.2f : 0.8f) ? -1f : 0f;   // under a limit the band closes: no more than a whisker over
         if (hazard < stopGap + 0.5f && v > 0.2f) pedal = -1f;     // inside the gap: the full brake, whatever the speed band says
         return new Vector2(steer, pedal);
     }

@@ -47,6 +47,8 @@ public sealed partial class KesarPeople
         internal float carNext, carReactAt = -1f, carCalmAt, carLookUntil = -99f, carHornUntil = -99f, carSign, carCaution; internal Vector3 carLook, carHornAt; internal DrivableCar carOf; internal bool carAware;
         /// <summary>The spot it has claimed to stand clear of a car (true coordinates) and until when (C3g: a group picks different spots).</summary>
         public Vector3 carClaim; public float carClaimUntil = -99f;
+        /// <summary>For the checks: the clear point it is going to, and what last moved it across its route (C3i traces).</summary>
+        public float CarTarget => carTarget; public SideWhy sideWhy;
         internal byte style; internal float horizon, awareUntil = -99f, nextLookRay, giveUntil = -99f, apart, planAlong = 1f, planSide, sideRate, lookUntil = -99f, leadSpeed, nextPass, nextPlan, held; internal bool seesPlayer, passable = true, backing; internal Vector3 shove, before; internal float touchSince, avoidShown, stepped, steppedAt = -99f; internal bool loEdge = true, hiEdge = true, holdLine;
     }
 
@@ -297,6 +299,9 @@ public sealed partial class KesarPeople
 
     public enum CarMove : byte { None, Aside, Wait, Hurry, Back }
     public enum CarCause : byte { None, Sight, Engine, Horn, Close }
+    /// <summary>What last moved a walker across its route (Move; for the checks' traces, C3i): its own line, stepping aside for another
+    /// walker, for a car, back into the band, giving way to the player, a push, out of a wall, the sweep round a body, a room refusal.</summary>
+    public enum SideWhy : byte { None, Line, Avoid, Car, Band, Give, Push, Wall, Sweep, Room }
 
     /// <summary>WorldSettings people.cars (read with the density block; WorldSettings.cs is not changed). Neutral defaults: off.</summary>
     [Serializable] public sealed class CarsDoc
@@ -427,6 +432,7 @@ public sealed partial class KesarPeople
             return;
         }
         var car = _carNow[pick]; w.carCalmAt = now + r.calm_s; w.carLook = car.position + Vector3.up; w.carOf = car.car;
+        if (w.carClaimUntil > -99f) w.carClaimUntil = Mathf.Max(w.carClaimUntil, now + r.claim_s);   // a claim lasts while the car matters (C3i)
         // a moving car right there (a standing one that honks is not "close": its horn has its own delay, KV-09 read 0.07 s)
         bool close = !pickStill && (gapOf < r.close_m || best < r.guard_s);
         if (!w.carAware)
@@ -464,8 +470,14 @@ public sealed partial class KesarPeople
             if (acrossS <= alongS || float.IsInfinity(alongS))
             {   // to just clear of the path (10 cm more), not on to the band's edge (KV-09 went 4.29 m off the line)
                 float t2 = Mathf.Clamp(w.side + sgn * (need + 0.1f) / acrossG, lo, hi);
-                w.carTarget = was == CarMove.Aside ? (sgn > 0f ? Mathf.Max(w.carTarget, t2) : Mathf.Min(w.carTarget, t2)) : t2;   // the clear point only ever moves on, never back (it was recomputed from the moved position each look)
-                w.carSign = sgn; w.carTarget = Free(w, w.carTarget, sgn, now, r);   // a spot nobody else has claimed (C3g), never back past where it stands
+                if (was == CarMove.Aside && w.carClaimUntil >= now)
+                {   // it has its spot for this car: kept until calm, moved on only into free room, never to another's (C3i: KV-22's claims were
+                    // re-chosen every look, and two 0.7 m apart, a hair inside claim_gap_m, took each other's in turn, 744 times)
+                    float on = sgn > 0f ? Mathf.Max(w.carTarget, t2) : Mathf.Min(w.carTarget, t2);
+                    if (on != w.carTarget && Open(w, on, now, r)) w.carTarget = on; Claim(w, w.carTarget, now, r);
+                }
+                else w.carTarget = Free(w, was == CarMove.Aside ? (sgn > 0f ? Mathf.Max(w.carTarget, t2) : Mathf.Min(w.carTarget, t2)) : t2, sgn, now, r);   // a spot nobody else has claimed (C3g), never back past where it stands; the clear point only ever moves on (C3e)
+                w.carSign = sgn;
                 w.carSign = sgn; w.carMove = CarMove.Aside; if (float.IsInfinity(acrossS) && was != CarMove.Aside) CarNoRoom++;
             }   // with no room either way it goes to the band's edge; the driver gives way (NPC-010)
             else if (Vector3.Dot(travel, away) > 0f) w.carMove = CarMove.Hurry;
@@ -500,7 +512,7 @@ public sealed partial class KesarPeople
     float Free(Walker w, float want, float sgn, float now, CarsDoc r)
     {
         var list = Claims; for (int i = list.Count - 1; i >= 0; i--) if (list[i].carClaimUntil < now || list[i].body == null) { list[i].carClaimUntil = -99f; list.RemoveAt(i); }
-        float gap = r.claim_gap_m, body = WorldSettings.PedestrianRadiusM; var me = WorldStreamer.ToTrue(w.local); me.y = 0f;
+        float gap = r.claim_gap_m - 0.02f, body = WorldSettings.PedestrianRadiusM; var me = WorldStreamer.ToTrue(w.local); me.y = 0f;
         for (int k = 0; k < 12; k++)
         {
             float s = want - sgn * k * gap; bool last = sgn > 0f ? s <= w.side : s >= w.side; if (last) s = w.side;
@@ -509,7 +521,8 @@ public sealed partial class KesarPeople
             {
                 if (o == w) continue; var d = o.carClaim - at; d.y = 0f; if (d.sqrMagnitude >= gap * gap) continue;
                 var oAt = WorldStreamer.ToTrue(o.local); oAt.y = 0f; float theirs = (flat - oAt).magnitude;
-                if (mine + 0.05f < theirs || Mathf.Abs(mine - theirs) <= 0.05f && w.seed < o.seed) { lose = o; continue; }   // nearer: this one keeps it
+                bool nearer = mine + 0.05f < theirs || Mathf.Abs(mine - theirs) <= 0.05f && w.seed < o.seed;
+                if (nearer && now < o.carReactAt && lose == null) { lose = o; continue; }   // nearer, and the other has not set off for it yet: this one has it (once it moves a claim is its own, C3i)
                 free = false; break;
             }
             if (free && !last)
@@ -529,6 +542,16 @@ public sealed partial class KesarPeople
             }
         }
         Claim(w, w.side, now, r); return w.side;
+    }
+
+    /// <summary>Whether a spot is unclaimed by anyone else (a hair of tolerance under claim_gap_m) and off every other moving car's path.</summary>
+    bool Open(Walker w, float side, float now, CarsDoc r)
+    {
+        float gap = r.claim_gap_m - 0.02f, body = WorldSettings.PedestrianRadiusM; var at = Graph.Point(w.link, w.t, side);
+        foreach (var o in Claims) { if (o == w || o.carClaimUntil < now) continue; var d = o.carClaim - at; d.y = 0f; if (d.sqrMagnitude < gap * gap) return false; }
+        var local = WorldStreamer.ToLocal(at);
+        foreach (var v in _carNow) { if (Mathf.Abs(v.speed) < r.min_m_s) continue; float tt = KesarVehicles.TimeToReach(v, local, out float lat); if (Mathf.Abs(lat) < v.halfWidth + body + r.clear_m && tt < r.danger_s) return false; }
+        return true;
     }
 
     /// <summary>A new passer-by's own way of giving way, from its seed.</summary>

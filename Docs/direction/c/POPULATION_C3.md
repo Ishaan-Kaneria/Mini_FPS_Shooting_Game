@@ -398,3 +398,28 @@ never inside the car, no step of 0.3 m. Not built: predicting a turning car's cu
 only); a walker beside the straight line but in a turning car's sweep is left to the driver's give-way.
 
 Studio: VerifyKesarCars (KV-00..23 + KV-ERR), VerifyKesarContact, VerifyKesarWalkers, VerifyKesarArrival; then drive bazaar-n at 15 fps.
+
+## C3i: KV-22 turn backs in a narrow lane (job 20261224-094835, C3g without C3h)
+
+KV-22 (lane 1018, band [-1.10, 1.10], six three abreast 0.7 m apart): spacing, band and horns passed; every person but #5 turned back
+1-3 times, claims waited 382 and were taken 744 times. Read from the code (no runs):
+
+- **Claims re-chosen every look and taken in turn** (KesarPeopleContact.cs:468 and :512 at C3g). Each look ran `Free` again from the
+  outward clear point (the band edge, as no spot is clear in that lane), so everyone's target was recomputed every 0.15 s. A middle one's
+  next spot (edge - 0.7) sat exactly claim_gap_m from the edge one's claim, a hair either side of the test in float, so each was "nearer"
+  to the other's spot in turn and took it (744), and each loss re-picked at once.
+  Now a walker keeps its spot for one car until calm: later looks may move it on only into room nobody holds (`Open`, line 548), never
+  to another's (line 473); a spot can be taken only from someone who has not yet set off for it (line 524); the gap test has a 2 cm
+  tolerance; and the claim is refreshed on every look while the car matters, not left to lapse.
+- **Two people standing still stepped each other aside** (Avoid, KesarPeople.cs:741). Once calm (the last horn plus horn_s and calm_s,
+  about 7.8 s, after the 1.4 s lane A looked at), three abreast 0.7 m apart are inside Avoid's 0.8 m lateral test, so a hair of "ahead"
+  sent each to the other side and back. Two standing still (both under 0.1 m/s, not giving way) never move each other now; anyone
+  walking past still does. This is ordinary life too (two people stopped together no longer shuffle), not a fixture rule.
+- Where nobody fits, NPC-011 is unchanged: each stands at the edge or its own spot and holds; the driver gives way.
+- With C3h: the creeping-car horn and the Hurry/Back exemption do not touch KV-22 (a standing car, everyone stepping across).
+
+Traces: each walker now records what last moved it across (`Walker.sideWhy`: Line, Avoid, Car, Band, Give, Push, Wall, Sweep, Room)
+and exposes its target (`CarTarget`). KV-19..22 log every turn back for the whole watch: when, from, to, the cause when it began and
+now, the move, the target and the band; the per-frame trace also shows the target whenever it changes (T).
+
+Studio: VerifyKesarCars (KV-00..23 + KV-ERR), VerifyKesarContact, VerifyKesarWalkers, VerifyKesarArrival.

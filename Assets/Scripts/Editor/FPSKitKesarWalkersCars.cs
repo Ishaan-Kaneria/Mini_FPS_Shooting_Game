@@ -66,9 +66,9 @@ namespace FPSKit.EditorTools
         /// <summary>What a repeated-horn scene saw of each person (KV-19..22).</summary>
         sealed class Crowd
         {
-            public float[] travel, lat, dirNow, runOn, sideWas; public int[] reversals; public Vector3[] was; public System.Text.StringBuilder[] trace; public Vector2[] band;
+            public float[] travel, lat, dirNow, runOn, sideWas, turnFrom, targetWas; public int[] reversals; public System.Text.StringBuilder[] turns; public KesarPeople.SideWhy[] runWhy; public float[] runAt; public Vector3[] was; public System.Text.StringBuilder[] trace; public Vector2[] band;
             public float maxStep, minApart = 99f, offBand; public int horns0, wait0, taken0;
-            public Crowd(int n) { travel = new float[n]; lat = new float[n]; dirNow = new float[n]; runOn = new float[n]; reversals = new int[n]; trace = new System.Text.StringBuilder[n]; band = new Vector2[n]; for (int i = 0; i < n; i++) { trace[i] = new System.Text.StringBuilder(); band[i] = new Vector2(float.NaN, float.NaN); } }
+            public Crowd(int n) { travel = new float[n]; lat = new float[n]; dirNow = new float[n]; runOn = new float[n]; reversals = new int[n]; trace = new System.Text.StringBuilder[n]; band = new Vector2[n]; turnFrom = new float[n]; targetWas = new float[n]; turns = new System.Text.StringBuilder[n]; runWhy = new KesarPeople.SideWhy[n]; runAt = new float[n]; for (int i = 0; i < n; i++) { trace[i] = new System.Text.StringBuilder(); turns[i] = new System.Text.StringBuilder(); targetWas[i] = float.NaN; band[i] = new Vector2(float.NaN, float.NaN); } }
         }
 
         /// <summary>Four horns 1.5 s apart from a standing car, then watches to <paramref name="seconds"/>: side travel, turn backs (10 cm the
@@ -87,11 +87,18 @@ namespace FPSKit.EditorTools
                     var x = ws[k]; var st = x.local - res.was[k]; st.y = 0f; res.maxStep = Mathf.Max(res.maxStep, st.magnitude); res.was[k] = x.local;
                     for (int j = k + 1; j < n; j++) { var d = ws[j].local - x.local; d.y = 0f; res.minApart = Mathf.Min(res.minApart, d.magnitude); }
                     kp.KeptBand(x, out float lo, out float hi); res.offBand = Mathf.Max(res.offBand, Mathf.Max(lo - x.side, x.side - hi));
-                    res.trace[k].Append($"{el:0.00}:{x.side:0.00}"); if (lo != res.band[k].x || hi != res.band[k].y) { res.trace[k].Append($"[{lo:0.00},{hi:0.00}]"); res.band[k] = new Vector2(lo, hi); } res.trace[k].Append(' ');
+                    res.trace[k].Append($"{el:0.00}:{x.side:0.00}"); if (lo != res.band[k].x || hi != res.band[k].y) { res.trace[k].Append($"[{lo:0.00},{hi:0.00}]"); res.band[k] = new Vector2(lo, hi); }
+                    if (x.CarTarget != res.targetWas[k]) { res.trace[k].Append($"T{x.CarTarget:0.00}"); res.targetWas[k] = x.CarTarget; } res.trace[k].Append(' ');
                     KesarVehicles.TimeToReach(c0, x.local, out float l2); res.lat[k] = Mathf.Abs(l2);
                     float ds = x.side - res.sideWas[k]; res.sideWas[k] = x.side; if (Mathf.Abs(ds) < 1e-4f) continue; res.travel[k] += Mathf.Abs(ds); float sg = Mathf.Sign(ds);
                     if (res.dirNow[k] == 0f) res.dirNow[k] = sg;
-                    if (sg == res.dirNow[k]) res.runOn[k] = 0f; else { res.runOn[k] += Mathf.Abs(ds); if (res.runOn[k] > 0.1f) { res.reversals[k]++; res.dirNow[k] = sg; res.runOn[k] = 0f; } }   // a turn back counts once it has gone 10 cm the other way
+                    if (sg == res.dirNow[k]) { res.runOn[k] = 0f; res.turnFrom[k] = x.side; }
+                    else
+                    {   // a turn back counts once it has gone 10 cm the other way; logged with where it turned, where it is, what moved it then, its target
+                        if (res.runOn[k] == 0f) { res.runWhy[k] = x.sideWhy; res.runAt[k] = el; }
+                        res.runOn[k] += Mathf.Abs(ds);
+                        if (res.runOn[k] > 0.1f) { res.reversals[k]++; res.turns[k].Append($"{res.runAt[k]:0.00} s: {res.turnFrom[k]:0.00} -> {x.side:0.00} ({res.runWhy[k]}, now {x.sideWhy}, move {x.carMove}, target {x.CarTarget:0.00}, band [{lo:0.00},{hi:0.00}]); "); res.dirNow[k] = sg; res.runOn[k] = 0f; res.turnFrom[k] = x.side; }
+                    }
                 }
             }
         }
@@ -285,7 +292,8 @@ namespace FPSKit.EditorTools
                 for (int k = 0; k < crowd; k++) ok &= ws[k].carCause == KesarPeople.CarCause.Horn && res.reversals[k] == 0 && res.travel[k] <= hornClear + 0.6f && res.lat[k] <= hornClear + 0.5f && ws[k].carReactedAt - ws[k].carCauseAt >= r.react_horn_s[0] - 0.01f && (crowd < 6 || res.lat[k] >= inBody);
                 Check(id, $"Four horns over 6 s at {(crowd == 1 ? "one person" : crowd == 3 ? "three people together" : "six people in pairs")} facing away: one step clear (no more than just clear plus 0.6 m of side travel), then they hold: no turn back, no jump, nobody nearer another than two bodies, the reaction from the first horn{(crowd == 6 ? ", everyone out of the car's body" : "")}",
                       ok, $"horns meant {kp.CarHorns - res.horns0} of {4 * crowd}, biggest step {res.maxStep:0.000} m, nearest two {res.minApart:0.00} m, claims waited {kp.CarClaimWait - res.wait0} taken {kp.CarClaimTaken - res.taken0}; " + string.Join("; ", Enumerable.Range(0, crowd).Select(k => $"#{k}: cause {ws[k].carCause}, moved {ws[k].carReactedAt - ws[k].carCauseAt:0.00} s after the first horn, side travel {res.travel[k]:0.00} m, turns back {res.reversals[k]}, from the line {res.lat[k]:0.00} m")));
-                if (crowd > 1) for (int k = 0; k < crowd; k++) Note($"{id} #{k} trace (s: side [lo, hi] when it changes): {res.trace[k]}");
+                for (int k = 0; k < crowd; k++) if (res.turns[k].Length > 0) Note($"{id} #{k} turns back: {res.turns[k]}");
+                if (crowd > 1) for (int k = 0; k < crowd; k++) Note($"{id} #{k} trace (s: side [lo, hi] when it changes, T target when it changes): {res.trace[k]}");
             }
             {   // KV-22: three abreast in a narrow shared lane, the car's line through the middle one
                 int narrow = -1; float nd = 400f;
@@ -310,7 +318,8 @@ namespace FPSKit.EditorTools
                         for (int k = 0; k < 6; k++) ok &= ws[k].carCause == KesarPeople.CarCause.Horn && res.reversals[k] == 0;
                         Check("KV-22", "Four horns at six people three abreast in a narrow lane: each steps to a spot of its own or waits where it is along the band (claimed spots); nobody nearer another than two bodies, off the band, turned back or jumped",
                               ok, $"lane {narrow} ({NL.length:0} m, {nd:0} m away), horns meant {kp.CarHorns - res.horns0} of 24, biggest step {res.maxStep:0.000} m, nearest two {res.minApart:0.00} m, furthest off the band {res.offBand:0.00} m, claims waited {kp.CarClaimWait - res.wait0} taken {kp.CarClaimTaken - res.taken0}; " + string.Join("; ", Enumerable.Range(0, 6).Select(k => $"#{k}: cause {ws[k].carCause}, side travel {res.travel[k]:0.00} m, turns back {res.reversals[k]}, from the line {res.lat[k]:0.00} m")));
-                        for (int k = 0; k < 6; k++) Note($"KV-22 #{k} trace (s: side [lo, hi] when it changes): {res.trace[k]}");
+                        for (int k = 0; k < 6; k++) if (res.turns[k].Length > 0) Note($"KV-22 #{k} turns back: {res.turns[k]}");
+                        for (int k = 0; k < 6; k++) Note($"KV-22 #{k} trace (s: side [lo, hi] when it changes, T target when it changes): {res.trace[k]}");
                     }
                 }
                 _cars.Clear();

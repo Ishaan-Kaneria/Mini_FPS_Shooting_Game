@@ -617,7 +617,7 @@ public sealed partial class KesarPeople : MonoBehaviour
         }
         if (w.shove.sqrMagnitude > 1e-4f)
         {   // a push: along and across its route, never off it
-            var sd = g.Dir(w.link); w.t = Mathf.Clamp(w.t + Vector3.Dot(w.shove, sd) * dt, 0f, g.links[w.link].length); w.side += Vector3.Dot(w.shove, new Vector3(-sd.z, 0, sd.x)) * dt; w.shove = Vector3.MoveTowards(w.shove, Vector3.zero, 4.5f * dt); moved = pushed = true;
+            var sd = g.Dir(w.link); w.t = Mathf.Clamp(w.t + Vector3.Dot(w.shove, sd) * dt, 0f, g.links[w.link].length); w.side += Vector3.Dot(w.shove, new Vector3(-sd.z, 0, sd.x)) * dt; w.sideWhy = SideWhy.Push; w.shove = Vector3.MoveTowards(w.shove, Vector3.zero, 4.5f * dt); moved = pushed = true;
         }
         // across the band: keeps its own side, steps aside for others, never off the pavement
         KeptBand(w, out float lo, out float hi);
@@ -636,14 +636,16 @@ public sealed partial class KesarPeople : MonoBehaviour
             want = w.carSign > 0f ? Mathf.Clamp(want, w.side, far) : Mathf.Clamp(want, far, w.side);
         }
         w.sideRate = Mathf.MoveTowards(w.sideRate, giving ? w.planSide : 0f, 8f * dt);
+        float sideIn = w.side;
         if (giving) { if (w.sideRate != 0f) { w.side = w.sideRate > 0f ? Mathf.Max(w.side, Mathf.Min(hi, w.side + w.sideRate * dt)) : Mathf.Min(w.side, Mathf.Max(lo, w.side + w.sideRate * dt)); moved = true; } }   // aside, and holds that line until the player is past
         else if (!staggering && (!w.holdLine || w.carMove == CarMove.Aside) && (w.speed > 0.1f || Mathf.Abs(w.avoidShown) > 0.05f)) w.side = Mathf.MoveTowards(w.side, want, (w.carMove == CarMove.Aside && w.carInside ? CarRules.aside_m_s : Mathf.Abs(w.avoidShown) > 0.05f ? 0.9f : 0.35f) * dt);   // out of a car's path quicker (NPC-011)
-        if (w.side < lo || w.side > hi) if (!(giving && w.side > lo - 0.11f && w.side < hi + 0.11f)) w.side = Mathf.MoveTowards(w.side, Mathf.Clamp(w.side, lo, hi), 1.5f * dt);
+        if (w.side != sideIn) w.sideWhy = giving ? SideWhy.Give : w.carMove == CarMove.Aside ? SideWhy.Car : Mathf.Abs(w.avoidShown) > 0.05f ? SideWhy.Avoid : SideWhy.Line;
+        if (w.side < lo || w.side > hi) if (!(giving && w.side > lo - 0.11f && w.side < hi + 0.11f)) { w.side = Mathf.MoveTowards(w.side, Mathf.Clamp(w.side, lo, hi), 1.5f * dt); w.sideWhy = SideWhy.Band; }
         if (w.speed > 0.3f) w.carry = Vector3.MoveTowards(w.carry, Vector3.zero, 0.8f * dt);
         var tp = g.Point(w.link, w.t, w.side) + w.carry; var lp = WorldStreamer.ToLocal(tp);
         var was = w.local; lp.y = was.y;
         // out of a door leaf that has swung into it
-        bool inside = (moved || w.distance < 6f) && !Room(was); if (inside) { var push = OutOf(w, dt); var own = lp - was; own.y = 0f; if (push.sqrMagnitude > 1e-10f) { var pn = push.normalized; own -= pn * Mathf.Min(0f, Vector3.Dot(own, pn)); } else own = Vector3.zero; lp = was + own + push; moved = true; }   // and goes on along it: a shoulder on a wall is no reason to stand wedged there
+        bool inside = (moved || w.distance < 6f) && !Room(was); if (inside) { w.sideWhy = SideWhy.Wall; var push = OutOf(w, dt); var own = lp - was; own.y = 0f; if (push.sqrMagnitude > 1e-10f) { var pn = push.normalized; own -= pn * Mathf.Min(0f, Vector3.Dot(own, pn)); } else own = Vector3.zero; lp = was + own + push; moved = true; }   // and goes on along it: a shoulder on a wall is no reason to stand wedged there
         lp = Sweep(w, was, lp); lp.y = was.y;
         // room for the body where it steps (the graph's bands are the navmesh and the pavement at the feet; a facade, a sign or a shut leaf
         // can stand over them at body height: FP1.4 step 3, Low): at one, it stays, and turns back unless it is giving way or pushed
@@ -652,8 +654,8 @@ public sealed partial class KesarPeople : MonoBehaviour
             var dirNow = g.Dir(w.link); var whole = lp - was; whole.y = 0f; var part = dirNow * Vector3.Dot(whole, dirNow); part.y = 0f; var one = Sweep(w, was, was + part); one.y = was.y;
             if (Room(one) && (one - was).sqrMagnitude > 1e-8f) { lp = one; w.sideRate = 0f; } else { one = Sweep(w, was, was + (whole - part)); one.y = was.y; if (Room(one) && (one - was).sqrMagnitude > 1e-8f) lp = one; }
         }
-        if (moved && !inside && !Room(lp)) { bool own = !giving && !staggering && w.shove == Vector3.zero; w.link = wasLink; w.t = wasT; w.side = wasSide; w.dir = own ? -wasDir : w.dir; w.speed = 0f; w.sideRate = 0f; w.shove = Vector3.zero; if (own) w.lane *= 0.5f; Blocked++; w.carry = wasCarry; lp = was; }
-        if (w.give == Give.None || moved) Settle(w, lp); tp = g.Point(w.link, w.t, w.side) + w.carry; lp = WorldStreamer.ToLocal(tp);
+        if (moved && !inside && !Room(lp)) { w.sideWhy = SideWhy.Room; bool own = !giving && !staggering && w.shove == Vector3.zero; w.link = wasLink; w.t = wasT; w.side = wasSide; w.dir = own ? -wasDir : w.dir; w.speed = 0f; w.sideRate = 0f; w.shove = Vector3.zero; if (own) w.lane *= 0.5f; Blocked++; w.carry = wasCarry; lp = was; }
+        float sideSet = w.side; if (w.give == Give.None || moved) Settle(w, lp); if (Mathf.Abs(w.side - sideSet) > 1e-4f) w.sideWhy = inside ? SideWhy.Wall : SideWhy.Sweep; tp = g.Point(w.link, w.t, w.side) + w.carry; lp = WorldStreamer.ToLocal(tp);
         // the ground: what the colliders say is under the feet (kerb, ramp, slope), followed smoothly, never snapped
         if (Ground(lp.x, lp.z, Mathf.Max(w.y, tp.y) + 0.6f, out float gy)) { w.grounded = true; w.lost = 0; w.y = Follow(w, w.y, gy, dt); }
         else if (++w.lost > 10) w.grounded = false;
@@ -736,6 +738,7 @@ public sealed partial class KesarPeople : MonoBehaviour
             for (int j = 0; j < Walkers.Count; j++)
             {
                 if (i == j) continue; var bAt = Walkers[j].local;   // the player is Think's business
+                if (a.speed < 0.1f && Walkers[j].speed < 0.1f && a.give == Give.None) continue;   // two standing still never shuffle each other aside (C3i: KV-22's three abreast, 0.7 m apart, stepped to and fro once calm)
                 var d = bAt - a.local; d.y = 0; float dist = d.magnitude; if (dist > (Mathf.Abs(a.avoidShown) > 0.05f ? 2.8f : 2.4f) || dist < 1e-4f) continue;
                 float ahead = Vector3.Dot(d, ta); if (ahead <= 0f) continue;
                 float lateral = Vector3.Dot(d, new Vector3(-ta.z, 0, ta.x));   // + : b is to a's left

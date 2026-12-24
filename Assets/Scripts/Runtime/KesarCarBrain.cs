@@ -119,6 +119,9 @@ public sealed class KesarCarBrain
         float hazard = Hazard(v, out float followPace, out bool personStill, out string what);
         if (_closeBeside) want = Mathf.Min(want, _besideGap < 0.35f ? 0f : besideSpeed);   // someone close beside the body: a walking pace past them, a stop when they are (or are about to be) at its side
         if (!float.IsInfinity(hazard)) want = Mathf.Min(want, Mathf.Max(0f, Mathf.Min(Mathf.Sqrt(2f * decel * Mathf.Max(0f, hazard - stopGap)), followPace + Mathf.Max(0f, hazard - stopGap) * 0.5f)));
+        // close behind someone who is not walking on ahead: hold still rather than creep and brake in turns (with the creep band each
+        // cycle was a new stop and a new hold: job 20261224-075828 KS-CAR-deadlock 7 stops, bazaar-n 15 fps 8 back-offs)
+        if (hazard < stopGap + 1f && followPace < 0.2f && _offsetGoal == 0f) want = 0f;
         if (_offsetGoal != 0f) want = Mathf.Min(want, passSpeed);
 
         // ---- stopped behind someone: wait, honk after a while, edge round, back off; never through

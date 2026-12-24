@@ -58,15 +58,17 @@ public sealed class KesarCarBrain
     float _heldSince = -1f, _lastHorn = -99f, _backFrom = -1f; Vector3 _backStart, _heldAt; int _hornsThisHold;
     readonly Dictionary<Collider, (Vector3 p, float t, Vector3 v)> _track = new Dictionary<Collider, (Vector3, float, Vector3)>();
     // Everyone in the world, refreshed twice a second (a physics search filled up with shop goods and walls in the bazaar before it
-    // reached the people: job 20261224-024012, standing people found 0.3 m from the bumper). C's walkers have no public list yet.
+    // reached the people: job 20261224-024012, standing people found 0.3 m from the bumper). Read from KesarPeople.Live.
     static readonly List<Collider> _people = new List<Collider>(); static float _peopleAt = -1f;
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetPeople() { _people.Clear(); _peopleAt = -1f; }
     static List<Collider> People()
     {
         if (Time.time - _peopleAt < 0.5f && _peopleAt <= Time.time) return _people;
         _peopleAt = Time.time; _people.Clear();
-        foreach (var k in Object.FindObjectsByType<KesarCitizen>(FindObjectsSortMode.None))
+        var live = KesarPeople.Live;                                    // C's live list (C3c), kept as people appear and go
+        for (int j = 0; j < live.Count; j++)
         {
+            var k = live[j]; if (k == null) continue;
             Collider best = null;
             foreach (var c in k.GetComponentsInChildren<Collider>()) if (c.enabled && !c.isTrigger && (best == null || c is CapsuleCollider)) best = c;
             if (best != null) _people.Add(best);

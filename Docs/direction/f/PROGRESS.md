@@ -35,3 +35,7 @@ Optional line for lane A in FPSKitBatch: `public static void VerifyKesarTraffic(
 - Traffic counts per tier (experimental until the Studio measures CPU per car).
 - Bazaars: no AI traffic starts there (class weight 0); cars may still drive through when routed. Keep, or allow a few?
 - The Vav Road finding above.
+
+## Vav Road: decided 2026-12-24 (Ishaan): option 1
+AI drivers safely pass a stationary vehicle when the opposing lane is clear, keeping pedestrian safety and left-hand traffic; his home bay
+stays. Owner: lane A (KesarCarBrain.TryPass for a still `Driver.Parked` or stopped car; interface item 6), after PT-1a.

@@ -1,0 +1,259 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1260" height="745" viewBox="0 0 1260 745" font-family="DejaVu Sans, Arial, sans-serif">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#c9a46a" stroke-width="1.5"/></pattern><pattern id="mesh" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0,0 L5,5 M5,0 L0,5" stroke="#777" stroke-width="0.4"/></pattern></defs>
+<rect width="100%" height="100%" fill="#fbf8f2"/>
+<text x="30" y="26" font-size="17" font-weight="bold">Kesar basketball court v1 - measured top-down plan (provisional, not approved)</text>
+<text x="30" y="46" font-size="11">Slot SLT-001624 (playground, 18.0 x 12.0 m), Desai ni Pol block interior. Plan drawn in the slot frame: up = slot north, rotated 10.79 deg clockwise from world north. 1 m = 30 px. Grid 1 m.</text>
+<line x1="30.0" y1="685.0" x2="30.0" y2="70.0" stroke="#e8e2d6" stroke-width="0.5"/>
+<line x1="60.0" y1="685.0" x2="60.0" y2="70.0" stroke="#e8e2d6" stroke-width="0.5"/>
+<line x1="90.0" y1="685.0" x2="90.0" y2="70.0" stroke="#e8e2d6" stroke-width="0.5"/>
+<line x1="120.0" y1="685.0" x2="120.0" y2="70.0" stroke="#e8e2d6" stroke-width="0.5"/>
+<line x1="150.0" y1="685.0" x2="150.0" y2="70.0" stroke="#e8e2d6" stroke-width="0.5"/>
+<line x1="180.0" y1="685.0" x2="180.0" y2="70.0" stroke="#e8e2d6" stroke-width="0.5"/>
+<line x1="210.0" y1="685.0" x2="210.0" y2="70.0" stroke="#e8e2d6" stroke-width="0.5"/>
+<line x1="240.0" y1="685.0" x2="240.0" y2="70.0" stroke="#e8e2d6" stroke-width="0.5"/>
+<line x1="270.0" y1="685.0" x2="270.0" y2="70.0" stroke="#e8e2d6" stroke-width="0.5"/>
+<line x1="300.0" y1="685.0" x2="300.0" y2="70.0" stroke="#e8e2d6" stroke-width="0.5"/>
+<line x1="330.0" y1="685.0" x2="330.0" y2="70.0" stroke="#e8e2d6" stroke-width="0.5"/>
+<line x1="360.0" y1="685.0" x2="360.0" y2="70.0" stroke="#e8e2d6" stroke-width="0.5"/>
+<line x1="390.0" y1="685.0" x2="390.0" y2="70.0" stroke="#e8e2d6" stroke-width="0.5"/>
+<line x1="420.0" y1="685.0" x2="420.0" y2="70.0" stroke="#e8e2d6" stroke-width="0.5"/>
+<line x1="450.0" y1="685.0" x2="450.0" y2="70.0" stroke="#e8e2d6" stroke-width="0.5"/>
+<line x1="480.0" y1="685.0" x2="480.0" y2="70.0" stroke="#e8e2d6" stroke-width="0.5"/>
+<line x1="510.0" y1="685.0" x2="510.0" y2="70.0" stroke="#e8e2d6" stroke-width="0.5"/>
+<line x1="540.0" y1="685.0" x2="540.0" y2="70.0" stroke="#e8e2d6" stroke-width="0.5"/>
+<line x1="570.0" y1="685.0" x2="570.0" y2="70.0" stroke="#e8e2d6" stroke-width="0.5"/>
+<line x1="600.0" y1="685.0" x2="600.0" y2="70.0" stroke="#e8e2d6" stroke-width="0.5"/>
+<line x1="630.0" y1="685.0" x2="630.0" y2="70.0" stroke="#e8e2d6" stroke-width="0.5"/>
+<line x1="660.0" y1="685.0" x2="660.0" y2="70.0" stroke="#e8e2d6" stroke-width="0.5"/>
+<line x1="690.0" y1="685.0" x2="690.0" y2="70.0" stroke="#e8e2d6" stroke-width="0.5"/>
+<line x1="720.0" y1="685.0" x2="720.0" y2="70.0" stroke="#e8e2d6" stroke-width="0.5"/>
+<line x1="750.0" y1="685.0" x2="750.0" y2="70.0" stroke="#e8e2d6" stroke-width="0.5"/>
+<line x1="780.0" y1="685.0" x2="780.0" y2="70.0" stroke="#e8e2d6" stroke-width="0.5"/>
+<line x1="810.0" y1="685.0" x2="810.0" y2="70.0" stroke="#e8e2d6" stroke-width="0.5"/>
+<line x1="840.0" y1="685.0" x2="840.0" y2="70.0" stroke="#e8e2d6" stroke-width="0.5"/>
+<line x1="870.0" y1="685.0" x2="870.0" y2="70.0" stroke="#e8e2d6" stroke-width="0.5"/>
+<line x1="900.0" y1="685.0" x2="900.0" y2="70.0" stroke="#e8e2d6" stroke-width="0.5"/>
+<line x1="930.0" y1="685.0" x2="930.0" y2="70.0" stroke="#e8e2d6" stroke-width="0.5"/>
+<line x1="30.0" y1="685.0" x2="930.0" y2="685.0" stroke="#e8e2d6" stroke-width="0.5"/>
+<line x1="30.0" y1="655.0" x2="930.0" y2="655.0" stroke="#e8e2d6" stroke-width="0.5"/>
+<line x1="30.0" y1="625.0" x2="930.0" y2="625.0" stroke="#e8e2d6" stroke-width="0.5"/>
+<line x1="30.0" y1="595.0" x2="930.0" y2="595.0" stroke="#e8e2d6" stroke-width="0.5"/>
+<line x1="30.0" y1="565.0" x2="930.0" y2="565.0" stroke="#e8e2d6" stroke-width="0.5"/>
+<line x1="30.0" y1="535.0" x2="930.0" y2="535.0" stroke="#e8e2d6" stroke-width="0.5"/>
+<line x1="30.0" y1="505.0" x2="930.0" y2="505.0" stroke="#e8e2d6" stroke-width="0.5"/>
+<line x1="30.0" y1="475.0" x2="930.0" y2="475.0" stroke="#e8e2d6" stroke-width="0.5"/>
+<line x1="30.0" y1="445.0" x2="930.0" y2="445.0" stroke="#e8e2d6" stroke-width="0.5"/>
+<line x1="30.0" y1="415.0" x2="930.0" y2="415.0" stroke="#e8e2d6" stroke-width="0.5"/>
+<line x1="30.0" y1="385.0" x2="930.0" y2="385.0" stroke="#e8e2d6" stroke-width="0.5"/>
+<line x1="30.0" y1="355.0" x2="930.0" y2="355.0" stroke="#e8e2d6" stroke-width="0.5"/>
+<line x1="30.0" y1="325.0" x2="930.0" y2="325.0" stroke="#e8e2d6" stroke-width="0.5"/>
+<line x1="30.0" y1="295.0" x2="930.0" y2="295.0" stroke="#e8e2d6" stroke-width="0.5"/>
+<line x1="30.0" y1="265.0" x2="930.0" y2="265.0" stroke="#e8e2d6" stroke-width="0.5"/>
+<line x1="30.0" y1="235.0" x2="930.0" y2="235.0" stroke="#e8e2d6" stroke-width="0.5"/>
+<line x1="30.0" y1="205.0" x2="930.0" y2="205.0" stroke="#e8e2d6" stroke-width="0.5"/>
+<line x1="30.0" y1="175.0" x2="930.0" y2="175.0" stroke="#e8e2d6" stroke-width="0.5"/>
+<line x1="30.0" y1="145.0" x2="930.0" y2="145.0" stroke="#e8e2d6" stroke-width="0.5"/>
+<line x1="30.0" y1="115.0" x2="930.0" y2="115.0" stroke="#e8e2d6" stroke-width="0.5"/>
+<line x1="30.0" y1="85.0" x2="930.0" y2="85.0" stroke="#e8e2d6" stroke-width="0.5"/>
+<clipPath id="view"><rect x="30.0" y="70.0" width="900.0" height="615.0"/></clipPath>
+<g clip-path="url(#view)">
+<polyline points="1233.8,3655.7 1215.7,3539.0 1205.3,3420.9 1199.9,3301.9 1196.7,3182.5 1192.9,3063.2 1185.8,2944.5 1172.5,2826.9 1150.6,2711.0 1120.1,2596.6 1083.6,2483.3 1043.8,2370.6 1003.3,2258.1 964.8,2145.2 931.0,2031.4 904.5,1916.3 885.0,1799.9 870.0,1682.6 858.7,1564.7 850.4,1446.2 844.3,1327.4 839.7,1208.2 835.8,1088.9 833.1,971.3 836.0,854.7 843.2,737.2 851.9,619.5 859.7,501.9 864.0,385.0 862.2,269.2 851.6,155.0 828.9,40.2 793.7,-73.4 750.1,-185.4 701.8,-296.4 652.7,-407.4 606.7,-519.0 567.7,-631.7 539.2,-746.5 521.6,-863.3 511.5,-981.4 506.1,-1100.4 502.7,-1219.8 498.3,-1339.0 490.1,-1457.5 475.3,-1574.8 452.5,-1690.6 452.5,-1690.6" fill="none" stroke="#d9d2c4" stroke-width="90.0" stroke-linecap="butt"/>
+<polyline points="1233.8,3655.7 1215.7,3539.0 1205.3,3420.9 1199.9,3301.9 1196.7,3182.5 1192.9,3063.2 1185.8,2944.5 1172.5,2826.9 1150.6,2711.0 1120.1,2596.6 1083.6,2483.3 1043.8,2370.6 1003.3,2258.1 964.8,2145.2 931.0,2031.4 904.5,1916.3 885.0,1799.9 870.0,1682.6 858.7,1564.7 850.4,1446.2 844.3,1327.4 839.7,1208.2 835.8,1088.9 833.1,971.3 836.0,854.7 843.2,737.2 851.9,619.5 859.7,501.9 864.0,385.0 862.2,269.2 851.6,155.0 828.9,40.2 793.7,-73.4 750.1,-185.4 701.8,-296.4 652.7,-407.4 606.7,-519.0 567.7,-631.7 539.2,-746.5 521.6,-863.3 511.5,-981.4 506.1,-1100.4 502.7,-1219.8 498.3,-1339.0 490.1,-1457.5 475.3,-1574.8 452.5,-1690.6 452.5,-1690.6" fill="none" stroke="#b5ab98" stroke-width="0.7" stroke-dasharray="4 3"/>
+<polyline points="803.4,-45.2 688.5,-23.8 573.6,-2.2 458.6,19.3 343.7,40.8 228.7,62.3 113.8,83.7 56.3,94.4" fill="none" stroke="#d9d2c4" stroke-width="90.0" stroke-linecap="butt"/>
+<polyline points="803.4,-45.2 688.5,-23.8 573.6,-2.2 458.6,19.3 343.7,40.8 228.7,62.3 113.8,83.7 56.3,94.4" fill="none" stroke="#b5ab98" stroke-width="0.7" stroke-dasharray="4 3"/>
+<polygon points="742.7,999.9 764.8,640.5 225.8,607.4 203.6,966.7" fill="#ece6da" stroke="#9c927f" stroke-width="1"/>
+<text x="484.2" y="797.6" font-size="10" text-anchor="middle" fill="#6d6352">SLT-001623</text>
+<text x="484.2" y="815.6" font-size="9" text-anchor="middle" fill="#6d6352">courtyard (gap 1.41 m)</text>
+<polygon points="-588.9,316.8 -499.0,788.3 90.3,676.0 0.5,204.5" fill="#ece6da" stroke="#9c927f" stroke-width="1"/>
+<text x="-249.3" y="490.4" font-size="10" text-anchor="middle" fill="#6d6352">SLT-000003</text>
+<text x="-249.3" y="508.4" font-size="9" text-anchor="middle" fill="#6d6352">F.pol-house2 (gap 4.61 m)</text>
+<polygon points="919.9,234.9 914.9,594.9 1454.8,602.3 1459.8,242.3" fill="#ece6da" stroke="#9c927f" stroke-width="1"/>
+<text x="1187.4" y="412.6" font-size="10" text-anchor="middle" fill="#6d6352">SLT-001631</text>
+<text x="1187.4" y="430.6" font-size="9" text-anchor="middle" fill="#6d6352">vacant (gap 5.51 m)</text>
+<polygon points="686.9,-193.0 543.8,-523.4 48.2,-308.7 191.3,21.6" fill="#ece6da" stroke="#9c927f" stroke-width="1"/>
+<text x="367.5" y="-256.9" font-size="10" text-anchor="middle" fill="#6d6352">SLT-001625</text>
+<text x="367.5" y="-238.9" font-size="9" text-anchor="middle" fill="#6d6352">B.it-couple (gap 6.14 m)</text>
+<polygon points="1156.1,-235.2 865.2,-181.6 923.7,136.2 1214.6,82.6" fill="#ece6da" stroke="#9c927f" stroke-width="1"/>
+<text x="1039.9" y="-55.5" font-size="10" text-anchor="middle" fill="#6d6352">SLT-001652</text>
+<text x="1039.9" y="-37.5" font-size="9" text-anchor="middle" fill="#6d6352">courtyard (gap 6.23 m)</text>
+<polygon points="950.0,623.0 926.0,982.2 1464.8,1018.3 1488.8,659.0" fill="#ece6da" stroke="#9c927f" stroke-width="1"/>
+<text x="1207.4" y="814.6" font-size="10" text-anchor="middle" fill="#6d6352">SLT-001630</text>
+<text x="1207.4" y="832.6" font-size="9" text-anchor="middle" fill="#6d6352">vacant (gap 6.94 m)</text>
+<polygon points="-678.7,-154.8 -588.9,316.8 0.5,204.5 -89.3,-267.0" fill="#ece6da" stroke="#9c927f" stroke-width="1"/>
+<text x="-339.1" y="18.8" font-size="10" text-anchor="middle" fill="#6d6352">SLT-000300</text>
+<text x="-339.1" y="36.8" font-size="9" text-anchor="middle" fill="#6d6352">F.pol-house2 (gap 6.98 m)</text>
+</g>
+<text x="84.0" y="367.0" font-size="10" text-anchor="middle" fill="#b4462a" font-weight="bold">family home SLT-000003</text>
+<text x="84.0" y="385.0" font-size="9" text-anchor="middle" fill="#b4462a">its only door faces west, onto Desai ni Pol;</text>
+<text x="84.0" y="400.0" font-size="9" text-anchor="middle" fill="#b4462a">walk to this gate about 229 m (straight 43.3 m)</text>
+<polygon points="210.0,565.0 750.0,565.0 750.0,205.0 210.0,205.0" fill="#e3ddd0" stroke="#4a4a4a" stroke-width="1" stroke-dasharray="6 3"/>
+<rect x="213.0" y="208.0" width="534.0" height="354.0" fill="#d8cdb6"/>
+<rect x="213.0" y="208.0" width="534.0" height="354.0" fill="url(#hatch)" opacity="0.35"/>
+<rect x="219.0" y="553.8" width="522.0" height="4.5" fill="#8f8a80"/>
+<text x="345.0" y="550.6" font-size="8" text-anchor="middle" fill="#555">drain channel 0.15 m (visual; court modelled flat)</text>
+<rect x="270.0" y="250.0" width="420.0" height="279.0" fill="#c98f5b"/>
+<rect x="406.5" y="251.5" width="147.0" height="174.0" fill="#a4553b"/>
+<rect x="270.8" y="250.8" width="418.5" height="277.5" fill="none" stroke="#f6efe0" stroke-width="1.5"/>
+<rect x="407.2" y="251.5" width="145.5" height="173.2" fill="none" stroke="#f6efe0" stroke-width="1.5"/>
+<polyline points="426.0,424.8 426.1,427.4 426.3,430.0 426.6,432.7 427.0,435.3 427.6,437.9 428.3,440.4 429.2,442.9 430.1,445.4 431.2,447.8 432.4,450.2 433.7,452.5 435.1,454.8 436.6,456.9 438.3,459.0 440.0,461.0 441.8,462.9 443.7,464.8 445.7,466.5 447.8,468.1 450.0,469.6 452.2,471.1 454.5,472.4 456.9,473.6 459.3,474.6 461.8,475.6 464.3,476.4 466.9,477.1 469.5,477.7 472.1,478.2 474.7,478.5 477.4,478.7 480.0,478.8 482.6,478.7 485.3,478.5 487.9,478.2 490.5,477.7 493.1,477.1 495.7,476.4 498.2,475.6 500.7,474.6 503.1,473.6 505.5,472.4 507.8,471.1 510.0,469.6 512.2,468.1 514.3,466.5 516.3,464.8 518.2,462.9 520.0,461.0 521.7,459.0 523.4,456.9 524.9,454.8 526.3,452.5 527.6,450.2 528.8,447.8 529.9,445.4 530.8,442.9 531.7,440.4 532.4,437.9 533.0,435.3 533.4,432.7 533.7,430.0 533.9,427.4 534.0,424.8" fill="none" stroke="#f6efe0" stroke-width="1.5"/>
+<polyline points="534.0,424.8 533.9,422.1 533.7,419.5 533.4,416.8 533.0,414.2 532.4,411.6 531.7,409.1 530.8,406.6 529.9,404.1 528.8,401.7 527.6,399.3 526.3,397.0 524.9,394.7 523.4,392.6 521.7,390.5 520.0,388.5 518.2,386.6 516.3,384.7 514.3,383.0 512.2,381.4 510.0,379.9 507.8,378.4 505.5,377.1 503.1,375.9 500.7,374.9 498.2,373.9 495.7,373.1 493.1,372.4 490.5,371.8 487.9,371.3 485.3,371.0 482.6,370.8 480.0,370.8 477.4,370.8 474.7,371.0 472.1,371.3 469.5,371.8 466.9,372.4 464.3,373.1 461.8,373.9 459.3,374.9 456.9,375.9 454.5,377.1 452.2,378.4 450.0,379.9 447.8,381.4 445.7,383.0 443.7,384.7 441.8,386.6 440.0,388.5 438.3,390.5 436.6,392.6 435.1,394.7 433.7,397.0 432.4,399.3 431.2,401.7 430.1,404.1 429.2,406.6 428.3,409.1 427.6,411.6 427.0,414.2 426.6,416.8 426.3,419.5 426.1,422.1 426.0,424.8" fill="none" stroke="#f6efe0" stroke-width="1.5" stroke-dasharray="6 5"/>
+<polyline points="442.5,298.8 442.7,302.4 443.2,306.1 444.1,309.6 445.4,313.1 446.9,316.4 448.8,319.6 451.0,322.5 453.5,325.3 456.2,327.7 459.2,329.9 462.3,331.8 465.6,333.4 469.1,334.6 472.7,335.5 476.3,336.1 480.0,336.2 483.7,336.1 487.3,335.5 490.9,334.6 494.4,333.4 497.7,331.8 500.8,329.9 503.8,327.7 506.5,325.3 509.0,322.5 511.2,319.6 513.1,316.4 514.6,313.1 515.9,309.6 516.8,306.1 517.3,302.4 517.5,298.8" fill="none" stroke="#f6efe0" stroke-width="1.5"/>
+<polyline points="297.0,339.6 298.2,344.7 299.6,349.8 301.1,354.9 302.7,359.9 304.5,364.9 306.5,369.8 308.5,374.6 310.7,379.4 313.1,384.1 315.5,388.8 318.1,393.4 320.9,397.9 323.7,402.4 326.7,406.7 329.8,411.0 333.0,415.2 336.4,419.3 339.8,423.3 343.4,427.2 347.0,431.0 350.8,434.6 354.7,438.2 358.7,441.7 362.7,445.1 366.9,448.3 371.2,451.4 375.5,454.4 379.9,457.3 384.4,460.1 389.0,462.7 393.7,465.2 398.4,467.5 403.2,469.8 408.0,471.9 412.9,473.8 417.9,475.7 422.9,477.3 427.9,478.9 433.0,480.3 438.1,481.5 443.3,482.6 448.5,483.6 453.7,484.4 458.9,485.1 464.2,485.6 469.4,486.0 474.7,486.2 480.0,486.2 485.3,486.2 490.6,486.0 495.8,485.6 501.1,485.1 506.3,484.4 511.5,483.6 516.7,482.6 521.9,481.5 527.0,480.3 532.1,478.9 537.1,477.3 542.1,475.7 547.1,473.8 552.0,471.9 556.8,469.8 561.6,467.5 566.3,465.2 571.0,462.7 575.6,460.1 580.1,457.3 584.5,454.4 588.8,451.4 593.1,448.3 597.3,445.1 601.3,441.7 605.3,438.2 609.2,434.6 613.0,431.0 616.6,427.2 620.2,423.3 623.6,419.3 627.0,415.2 630.2,411.0 633.3,406.7 636.3,402.4 639.1,397.9 641.9,393.4 644.5,388.8 646.9,384.1 649.3,379.4 651.5,374.6 653.5,369.8 655.5,364.9 657.3,359.9 658.9,354.9 660.4,349.8 661.8,344.7 663.0,339.6" fill="none" stroke="#f6efe0" stroke-width="1.5"/>
+<line x1="297.0" y1="339.6" x2="297.0" y2="251.5" stroke="#f6efe0" stroke-width="1.5"/>
+<line x1="663.0" y1="339.6" x2="663.0" y2="251.5" stroke="#f6efe0" stroke-width="1.5"/>
+<circle cx="480.0" cy="509.5" r="13.5" fill="none" stroke="#e0a04a" stroke-width="2" opacity="0.8"/>
+<rect x="475.5" y="218.5" width="9.0" height="9.0" fill="#2f6f73"/>
+<rect x="477.0" y="220.0" width="6.0" height="6.0" fill="#6b6f72"/>
+<rect x="478.2" y="226.0" width="3.6" height="60.6" fill="#6b6f72"/>
+<rect x="472.5" y="215.5" width="15.0" height="15.0" fill="none" stroke="#555" stroke-width="0.8" stroke-dasharray="2 2"/>
+<rect x="453.0" y="286.6" width="54.0" height="0.9" fill="#3b3f44"/>
+<circle cx="480.0" cy="298.75" r="7.1" fill="none" stroke="#e07a2b" stroke-width="1.2"/>
+<circle cx="480.0" cy="298.75" r="3.6" fill="#d0662e" stroke="#4a2a14" stroke-width="0.8" opacity="0.9"/>
+<line x1="213.0" y1="562.0" x2="747.0" y2="562.0" stroke="#3d4b52" stroke-width="2.2"/>
+<line x1="213.0" y1="208.0" x2="747.0" y2="208.0" stroke="#3d4b52" stroke-width="4"/>
+<line x1="213.0" y1="562.0" x2="213.0" y2="208.0" stroke="#3d4b52" stroke-width="2.2"/>
+<line x1="747.0" y1="562.0" x2="747.0" y2="464.5" stroke="#3d4b52" stroke-width="2.2"/>
+<line x1="747.0" y1="428.5" x2="747.0" y2="208.0" stroke="#3d4b52" stroke-width="2.2"/>
+<rect x="211.2" y="560.2" width="3.6" height="3.6" fill="#2b3439"/>
+<rect x="300.2" y="560.2" width="3.6" height="3.6" fill="#2b3439"/>
+<rect x="389.2" y="560.2" width="3.6" height="3.6" fill="#2b3439"/>
+<rect x="478.2" y="560.2" width="3.6" height="3.6" fill="#2b3439"/>
+<rect x="567.2" y="560.2" width="3.6" height="3.6" fill="#2b3439"/>
+<rect x="656.2" y="560.2" width="3.6" height="3.6" fill="#2b3439"/>
+<rect x="745.2" y="560.2" width="3.6" height="3.6" fill="#2b3439"/>
+<rect x="211.2" y="206.2" width="3.6" height="3.6" fill="#2b3439"/>
+<rect x="300.2" y="206.2" width="3.6" height="3.6" fill="#2b3439"/>
+<rect x="389.2" y="206.2" width="3.6" height="3.6" fill="#2b3439"/>
+<rect x="478.2" y="206.2" width="3.6" height="3.6" fill="#2b3439"/>
+<rect x="567.2" y="206.2" width="3.6" height="3.6" fill="#2b3439"/>
+<rect x="656.2" y="206.2" width="3.6" height="3.6" fill="#2b3439"/>
+<rect x="745.2" y="206.2" width="3.6" height="3.6" fill="#2b3439"/>
+<rect x="211.2" y="471.7" width="3.6" height="3.6" fill="#2b3439"/>
+<rect x="211.2" y="383.2" width="3.6" height="3.6" fill="#2b3439"/>
+<rect x="211.2" y="294.7" width="3.6" height="3.6" fill="#2b3439"/>
+<rect x="745.2" y="511.4" width="3.6" height="3.6" fill="#2b3439"/>
+<rect x="745.2" y="462.7" width="3.6" height="3.6" fill="#2b3439"/>
+<rect x="745.2" y="426.7" width="3.6" height="3.6" fill="#2b3439"/>
+<rect x="745.2" y="353.2" width="3.6" height="3.6" fill="#2b3439"/>
+<rect x="745.2" y="279.7" width="3.6" height="3.6" fill="#2b3439"/>
+<line x1="747.0" y1="428.5" x2="711.0" y2="428.5" stroke="#2f6f73" stroke-width="3"/>
+<path d="M711.0,428.5 A36.0,36.0 0 0 0 747.0,464.5" fill="none" stroke="#2f6f73" stroke-width="0.8" stroke-dasharray="3 2"/>
+<line x1="747.0" y1="464.5" x2="747.0" y2="428.5" stroke="#2f6f73" stroke-width="0.8" stroke-dasharray="1 2"/>
+<text x="754.5" y="451.0" font-size="9" text-anchor="start" fill="#2f6f73" font-weight="bold">GATE 1.20 m, opens inward</text>
+<circle cx="749.9873349363719" cy="446.4936932619474" r="3" fill="#2f6f73"/>
+<text x="754.5" y="464.5" font-size="8" text-anchor="start" fill="#2f6f73">slot entrance (M4)</text>
+<rect x="727.5" y="481.0" width="12.0" height="24.0" fill="#e6b64a" stroke="#6b5420"/>
+<text x="721.5" y="497.5" font-size="8" text-anchor="end" >ball rack</text>
+<rect x="729.8" y="331.0" width="13.5" height="54.0" fill="#ffffff" stroke="#a05a2c" stroke-width="1" stroke-dasharray="3 2"/>
+<text x="736.5" y="358.0" font-size="8" text-anchor="middle" transform="rotate(-90 736.5 358.0)" fill="#a05a2c">BENCH placeholder</text>
+<rect x="216.8" y="418.0" width="13.5" height="54.0" fill="#ffffff" stroke="#a05a2c" stroke-width="1" stroke-dasharray="3 2"/>
+<text x="223.5" y="445.0" font-size="8" text-anchor="middle" transform="rotate(-90 223.5 445.0)" fill="#a05a2c">BENCH placeholder</text>
+<circle cx="226.50000000000003" cy="548.5" r="4.5" fill="#ffffff" stroke="#a05a2c" stroke-width="1" stroke-dasharray="2 2"/>
+<text x="237.0" y="541.0" font-size="8" text-anchor="start" fill="#a05a2c">light post placeholder (agent 3)</text>
+<circle cx="733.5" cy="221.5" r="4.5" fill="#ffffff" stroke="#a05a2c" stroke-width="1" stroke-dasharray="2 2"/>
+<text x="723.0" y="235.0" font-size="8" text-anchor="end" fill="#a05a2c">light post placeholder (agent 3)</text>
+<rect x="366.0" y="209.5" width="36.0" height="2.4" fill="#1f2a30"/>
+<text x="384.0" y="221.5" font-size="8" text-anchor="middle" fill="#1f2a30">scoreboard (optional) on fence</text>
+<rect x="748.5" y="469.0" width="1.8" height="18.0" fill="#e0a04a"/>
+<circle cx="342.0" cy="298.8" r="9.0" fill="#1d5fa8" fill-opacity="0.25" stroke="#1d5fa8" stroke-width="1"/>
+<text x="342.0" y="301.1" font-size="8" text-anchor="middle" fill="#1d5fa8" font-weight="bold">W1</text>
+<circle cx="360.5" cy="367.8" r="9.0" fill="#1d5fa8" fill-opacity="0.25" stroke="#1d5fa8" stroke-width="1"/>
+<text x="360.5" y="370.2" font-size="8" text-anchor="middle" fill="#1d5fa8" font-weight="bold">W2</text>
+<circle cx="411.0" cy="418.3" r="9.0" fill="#1d5fa8" fill-opacity="0.25" stroke="#1d5fa8" stroke-width="1"/>
+<text x="411.0" y="420.7" font-size="8" text-anchor="middle" fill="#1d5fa8" font-weight="bold">W3</text>
+<circle cx="480.0" cy="436.8" r="9.0" fill="#1d5fa8" fill-opacity="0.25" stroke="#1d5fa8" stroke-width="1"/>
+<text x="480.0" y="439.1" font-size="8" text-anchor="middle" fill="#1d5fa8" font-weight="bold">W4</text>
+<circle cx="549.0" cy="418.3" r="9.0" fill="#1d5fa8" fill-opacity="0.25" stroke="#1d5fa8" stroke-width="1"/>
+<text x="549.0" y="420.7" font-size="8" text-anchor="middle" fill="#1d5fa8" font-weight="bold">W5</text>
+<circle cx="599.5" cy="367.8" r="9.0" fill="#1d5fa8" fill-opacity="0.25" stroke="#1d5fa8" stroke-width="1"/>
+<text x="599.5" y="370.2" font-size="8" text-anchor="middle" fill="#1d5fa8" font-weight="bold">W6</text>
+<circle cx="618.0" cy="298.8" r="9.0" fill="#1d5fa8" fill-opacity="0.25" stroke="#1d5fa8" stroke-width="1"/>
+<text x="618.0" y="301.1" font-size="8" text-anchor="middle" fill="#1d5fa8" font-weight="bold">W7</text>
+<circle cx="480.0" cy="434.5" r="9.0" fill="#2f7d3a" fill-opacity="0.25" stroke="#2f7d3a" stroke-width="1"/>
+<text x="480.0" y="436.9" font-size="8" text-anchor="middle" fill="#2f7d3a" font-weight="bold">FT</text>
+<circle cx="340.0" cy="438.8" r="9.0" fill="#7a2f8f" fill-opacity="0.25" stroke="#7a2f8f" stroke-width="1"/>
+<text x="340.0" y="441.2" font-size="8" text-anchor="middle" fill="#7a2f8f" font-weight="bold">L-l</text>
+<circle cx="480.0" cy="496.8" r="9.0" fill="#7a2f8f" fill-opacity="0.25" stroke="#7a2f8f" stroke-width="1"/>
+<text x="480.0" y="499.1" font-size="8" text-anchor="middle" fill="#7a2f8f" font-weight="bold">L-t</text>
+<circle cx="620.0" cy="438.8" r="9.0" fill="#7a2f8f" fill-opacity="0.25" stroke="#7a2f8f" stroke-width="1"/>
+<text x="620.0" y="441.2" font-size="8" text-anchor="middle" fill="#7a2f8f" font-weight="bold">L-r</text>
+<circle cx="285.0" cy="286.0" r="9.0" fill="#7a2f8f" fill-opacity="0.25" stroke="#7a2f8f" stroke-width="1"/>
+<text x="285.0" y="288.4" font-size="8" text-anchor="middle" fill="#7a2f8f" font-weight="bold">C-l</text>
+<circle cx="675.0" cy="286.0" r="9.0" fill="#7a2f8f" fill-opacity="0.25" stroke="#7a2f8f" stroke-width="1"/>
+<text x="675.0" y="288.4" font-size="8" text-anchor="middle" fill="#7a2f8f" font-weight="bold">C-r</text>
+<circle cx="416.4" cy="362.4" r="9.0" fill="#2f7d3a" fill-opacity="0.25" stroke="#2f7d3a" stroke-width="1"/>
+<text x="416.4" y="364.8" font-size="8" text-anchor="middle" fill="#2f7d3a" font-weight="bold">B-l</text>
+<circle cx="543.6" cy="362.4" r="9.0" fill="#2f7d3a" fill-opacity="0.25" stroke="#2f7d3a" stroke-width="1"/>
+<text x="543.6" y="364.8" font-size="8" text-anchor="middle" fill="#2f7d3a" font-weight="bold">B-r</text>
+<line x1="498.0" y1="445.0" x2="498.0" y2="418.0" stroke="#2f7d3a" stroke-width="1.5" marker-end="url(#ar)"/>
+<text x="502.5" y="452.5" font-size="8" text-anchor="start" fill="#2f7d3a">player start</text>
+<circle cx="712.5" cy="493.0" r="9.0" fill="none" stroke="#b4462a" stroke-width="1.3"/>
+<line x1="712.5" y1="493.0" x2="726.0" y2="493.0" stroke="#b4462a" stroke-width="1.3" marker-end="url(#ar)"/>
+<text x="709.5" y="511.6" font-size="8" text-anchor="middle" fill="#b4462a">press E here</text>
+<line x1="210.0" y1="592.0" x2="750.0" y2="592.0" stroke="#333" stroke-width="0.8" marker-start="url(#ar)" marker-end="url(#ar)"/>
+<text x="480.0" y="587.5" font-size="10" text-anchor="middle" >slot 18.00 m</text>
+<line x1="270.0" y1="542.5" x2="690.0" y2="542.5" stroke="#333" stroke-width="0.8" marker-start="url(#ar)" marker-end="url(#ar)"/>
+<text x="480.0" y="538.0" font-size="10" text-anchor="middle" >court 14.0 m</text>
+<line x1="186.0" y1="565.0" x2="186.0" y2="205.0" stroke="#333" stroke-width="0.8" marker-start="url(#ar)" marker-end="url(#ar)"/>
+<text x="182.0" y="385.0" font-size="10" text-anchor="middle" transform="rotate(-90 182.0 385.0)">slot 12.00 m</text>
+<line x1="703.5" y1="529.0" x2="703.5" y2="250.0" stroke="#333" stroke-width="0.8" marker-start="url(#ar)" marker-end="url(#ar)"/>
+<text x="699.5" y="389.5" font-size="10" text-anchor="middle" transform="rotate(-90 699.5 389.5)">court 9.3 m</text>
+<line x1="270.0" y1="376.0" x2="213.0" y2="376.0" stroke="#333" stroke-width="0.8" marker-start="url(#ar)" marker-end="url(#ar)"/>
+<text x="241.5" y="371.5" font-size="10" text-anchor="middle" >1.9</text>
+<line x1="507.0" y1="298.8" x2="507.0" y2="486.2" stroke="#333" stroke-width="0.8" marker-start="url(#ar)" marker-end="url(#ar)"/>
+<text x="503.0" y="392.5" font-size="10" text-anchor="middle" transform="rotate(-90 503.0 392.5)">R 6.25</text>
+<line x1="393.0" y1="251.5" x2="393.0" y2="425.5" stroke="#333" stroke-width="0.8" marker-start="url(#ar)" marker-end="url(#ar)"/>
+<text x="389.0" y="338.5" font-size="10" text-anchor="middle" transform="rotate(-90 389.0 338.5)">5.8</text>
+<line x1="406.5" y1="436.0" x2="553.5" y2="436.0" stroke="#333" stroke-width="0.8" marker-start="url(#ar)" marker-end="url(#ar)"/>
+<text x="480.0" y="431.5" font-size="10" text-anchor="middle" >key 4.9</text>
+<line x1="864.0" y1="157.0" x2="856.1" y2="115.7" stroke="#111" stroke-width="1.5" marker-end="url(#ar)"/>
+<text x="854.2" y="105.4" font-size="9" text-anchor="middle" >N (world)</text>
+<line x1="828.0" y1="199.0" x2="864.0" y2="199.0" stroke="#111" stroke-width="1.2" marker-end="url(#ar)"/>
+<text x="846.0" y="212.5" font-size="8" text-anchor="middle" >+X gate</text>
+<rect x="45.0" y="668.5" width="150.0" height="4.5" fill="#111"/>
+<line x1="45.0" y1="673.0" x2="45.0" y2="664.0" stroke="#111" stroke-width="1"/>
+<line x1="75.0" y1="673.0" x2="75.0" y2="664.0" stroke="#111" stroke-width="1"/>
+<line x1="105.0" y1="673.0" x2="105.0" y2="664.0" stroke="#111" stroke-width="1"/>
+<line x1="135.0" y1="673.0" x2="135.0" y2="664.0" stroke="#111" stroke-width="1"/>
+<line x1="165.0" y1="673.0" x2="165.0" y2="664.0" stroke="#111" stroke-width="1"/>
+<line x1="195.0" y1="673.0" x2="195.0" y2="664.0" stroke="#111" stroke-width="1"/>
+<text x="120.0" y="659.5" font-size="9" text-anchor="middle" >5 m</text>
+<text x="948.0" y="74" font-size="12" font-weight="bold">Legend</text>
+<rect x="948.0" y="84" width="14" height="12" fill="#c98f5b" stroke="#555" stroke-width="0.6"/>
+<text x="968.0" y="94" font-size="9.5">Court surface 14.0 x 9.3 m, acrylic on concrete, flush with ground</text>
+<rect x="948.0" y="104" width="14" height="12" fill="#a4553b" stroke="#555" stroke-width="0.6"/>
+<text x="968.0" y="114" font-size="9.5">Painted key 4.9 x 5.8 m (FIBA)</text>
+<rect x="948.0" y="124" width="14" height="12" fill="#d8cdb6" stroke="#555" stroke-width="0.6"/>
+<text x="968.0" y="134" font-size="9.5">Run-off and pavement inside the fence</text>
+<rect x="948.0" y="144" width="14" height="12" fill="#3d4b52" stroke="#555" stroke-width="0.6"/>
+<text x="968.0" y="154" font-size="9.5">Chain-link fence: 3.2 m, 4.5 m behind the hoop</text>
+<rect x="948.0" y="164" width="14" height="12" fill="#2f6f73" stroke="#555" stroke-width="0.6"/>
+<text x="968.0" y="174" font-size="9.5">Gate 1.2 m (inward), pole padding to 2 m</text>
+<rect x="948.0" y="184" width="14" height="12" fill="#e07a2b" stroke="#555" stroke-width="0.6"/>
+<text x="968.0" y="194" font-size="9.5">Rim 0.45 m ID at 3.05 m; ball 0.24 m to scale</text>
+<rect x="948.0" y="204" width="14" height="12" fill="#e6b64a" stroke="#555" stroke-width="0.6"/>
+<text x="968.0" y="214" font-size="9.5">Ball rack = ball return + interaction</text>
+<rect x="948.0" y="224" width="14" height="12" fill="#ffffff" stroke="#555" stroke-width="0.6"/>
+<text x="968.0" y="234" font-size="9.5">PLACEHOLDER (benches; light posts are agent 3's)</text>
+<rect x="948.0" y="244" width="14" height="12" fill="#1d5fa8" stroke="#555" stroke-width="0.6"/>
+<text x="968.0" y="254" font-size="9.5">W1-W7: around-the-world spots (4.6 m)</text>
+<rect x="948.0" y="264" width="14" height="12" fill="#7a2f8f" stroke="#555" stroke-width="0.6"/>
+<text x="968.0" y="274" font-size="9.5">Long and corner spots (beyond the line)</text>
+<rect x="948.0" y="284" width="14" height="12" fill="#2f7d3a" stroke="#555" stroke-width="0.6"/>
+<text x="968.0" y="294" font-size="9.5">FT = player start; B = bank-shot spots</text>
+<rect x="948.0" y="304" width="14" height="12" fill="#ece6da" stroke="#555" stroke-width="0.6"/>
+<text x="968.0" y="314" font-size="9.5">Neighbouring slots (M4, unchanged)</text>
+<rect x="948.0" y="324" width="14" height="12" fill="#d9d2c4" stroke="#555" stroke-width="0.6"/>
+<text x="968.0" y="334" font-size="9.5">Lanes (G3a, unchanged)</text>
+<text x="948.0" y="364" font-size="12" font-weight="bold">Key numbers</text>
+<text x="948.0" y="380" font-size="9.5">Slot centre -4250.426, 1375.097; yaw 10.787 deg</text>
+<text x="948.0" y="396" font-size="9.5">Hoop centre world -4249.89, 1377.92</text>
+<text x="948.0" y="412" font-size="9.5">Board face 1.20 m in from baseline</text>
+<text x="948.0" y="428" font-size="9.5">Rim centre 1.575 m in from baseline</text>
+<text x="948.0" y="444" font-size="9.5">Arc top to court edge 1.42 m</text>
+<text x="948.0" y="460" font-size="9.5">Pole pad to baseline 0.75 m</text>
+<text x="948.0" y="476" font-size="9.5">Run-off: sides 1.9 m, south 1.1 m</text>
+<text x="948.0" y="492" font-size="9.5">Playing area 130.2 m2; inside fence 210.0 m2</text>
+<text x="948.0" y="508" font-size="9.5">Seats: 2 benches x 3 = 6 spectators</text>
+<text x="948.0" y="524" font-size="9.5">Checks: 40/40 pass (PLANS/checks.txt)</text>
+</svg>

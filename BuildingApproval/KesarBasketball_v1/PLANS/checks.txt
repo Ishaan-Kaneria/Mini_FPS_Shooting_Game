@@ -1,0 +1,44 @@
+Kesar basketball court v1, plan checks (SCRIPTS/make_plan.py)
+
+PASS  slot is 18 x 12 m  18.000 x 12.000 m
+PASS  slot is a rectangle  dot = 0.00005
+PASS  entrance lies on the east short edge  local 9.000, -2.050
+PASS  ball passes the rim cleanly  ball 0.24 m, rim 0.45 m, side gap 0.105 m
+PASS  ball centre window inside the rim  clean-swish window radius 0.105 m
+PASS  board face inside the court  face z 3.250
+PASS  pole padding behind the baseline  0.750 m from baseline outer edge
+PASS  pole inside the north fence  0.400 m to fence
+PASS  arc fits between corner lines  corner straight meets arc at z 1.514
+PASS  room beyond the arc at the top  1.425 m
+PASS  side run-off at least 1.5 m  1.900 m
+PASS  FT line 4.6 m from board face  4.600 m
+PASS  Spot_AroundWorld_1 on the court with a 0.3 m body  (-4.6, 2.875), 4.60 m from hoop
+PASS  Spot_AroundWorld_2 on the court with a 0.3 m body  (-3.984, 0.575), 4.60 m from hoop
+PASS  Spot_AroundWorld_3 on the court with a 0.3 m body  (-2.3, -1.109), 4.60 m from hoop
+PASS  Spot_AroundWorld_4 on the court with a 0.3 m body  (0.0, -1.725), 4.60 m from hoop
+PASS  Spot_AroundWorld_5 on the court with a 0.3 m body  (2.3, -1.109), 4.60 m from hoop
+PASS  Spot_AroundWorld_6 on the court with a 0.3 m body  (3.984, 0.575), 4.60 m from hoop
+PASS  Spot_AroundWorld_7 on the court with a 0.3 m body  (4.6, 2.875), 4.60 m from hoop
+PASS  Spot_FreeThrow on the court with a 0.3 m body  (0.0, -1.65), 4.53 m from hoop
+PASS  Spot_Long_Left on the court with a 0.3 m body  (-4.667, -1.792), 6.60 m from hoop
+PASS  Spot_Long_Top on the court with a 0.3 m body  (0.0, -3.725), 6.60 m from hoop
+PASS  Spot_Long_Right on the court with a 0.3 m body  (4.667, -1.792), 6.60 m from hoop
+PASS  Spot_Corner_Left on the court with a 0.3 m body  (-6.5, 3.3), 6.51 m from hoop
+PASS  Spot_Corner_Right on the court with a 0.3 m body  (6.5, 3.3), 6.51 m from hoop
+PASS  Spot_Bank_Left on the court with a 0.3 m body  (-2.121, 0.754), 3.00 m from hoop
+PASS  Spot_Bank_Right on the court with a 0.3 m body  (2.121, 0.754), 3.00 m from hoop
+PASS  Spot_Long_Left beyond the two-point line  
+PASS  Spot_Long_Top beyond the two-point line  
+PASS  Spot_Long_Right beyond the two-point line  
+PASS  Spot_Corner_Left beyond the two-point line  
+PASS  Spot_Corner_Right beyond the two-point line  
+PASS  open gate leaf stays off the court  leaf tip at x 7.70
+PASS  Bench_PLACEHOLDER_East clear of the gate swing  z 0.00..1.80
+PASS  Bench_PLACEHOLDER_East leaves 1.0 m to the sideline  1.33 m
+PASS  Bench_PLACEHOLDER_West clear of the gate swing  z -2.90..-1.10
+PASS  Bench_PLACEHOLDER_West leaves 1.0 m to the sideline  1.33 m
+PASS  rack clear of the gate  rack north end -3.20, gate -2.65
+PASS  humanoid NavMesh (r 0.5) passes the gate  1.2 m
+PASS  jump: side fence above a double jump apex (about 3.0 m)  3.2 m
+
+40/40 pass

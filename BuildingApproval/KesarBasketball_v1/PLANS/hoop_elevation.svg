@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="520" viewBox="0 0 900 520" font-family="DejaVu Sans, Arial, sans-serif">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker></defs>
+<rect width="100%" height="100%" fill="#fbf8f2"/>
+<text x="20" y="26" font-size="16" font-weight="bold">Hoop side elevation (1 m = 80 px), looking west; the court is to the left</text>
+<line x1="20" y1="470" x2="880" y2="470" stroke="#555" stroke-width="2"/>
+<line x1="596.0" y1="470" x2="596.0" y2="482" stroke="#333"/><text x="596.0" y="496" font-size="10" text-anchor="middle">baseline</text>
+<line x1="708.0024333271599" y1="470" x2="708.0024333271599" y2="110.0" stroke="#3d4b52" stroke-width="3"/><text x="714.0024333271599" y="122.0" font-size="10">north fence 4.5 m</text>
+<rect x="660.0000000000001" y="142.0" width="16.0" height="328.0" fill="#6b6f72"/>
+<rect x="656.0000000000001" y="310.0" width="24.000000000000004" height="160.0" fill="#2f6f73" opacity="0.85"/>
+<line x1="668.0" y1="218.0" x2="498.40000000000003" y2="218.0" stroke="#6b6f72" stroke-width="7"/>
+<line x1="668.0" y1="170.0" x2="498.40000000000003" y2="170.0" stroke="#6b6f72" stroke-width="7"/>
+<line x1="668.0" y1="154.0" x2="536.0" y2="218.0" stroke="#6b6f72" stroke-width="4"/>
+<rect x="496.0" y="154.0" width="3" height="84.0" fill="#3b3f44"/>
+<line x1="496.0" y1="226.8" x2="485.6" y2="226.8" stroke="#e07a2b" stroke-width="3"/>
+<line x1="446.4" y1="226.8" x2="448.0" y2="226.8" stroke="#e07a2b" stroke-width="3"/>
+<path d="M448.0,226.0 L454.00000000000006,259.6 L478.0,259.6 L484.00000000000006,226.0" fill="none" stroke="#bbb" stroke-width="1.5" stroke-dasharray="3 2"/>
+<rect x="448.8" y="210.0" width="34.4" height="15.200000000000031" fill="#2f7d3a" fill-opacity="0.25" stroke="#2f7d3a"/>
+<text x="394.00000000000006" y="221.60000000000002" font-size="10" text-anchor="end" fill="#2f7d3a">Trigger_ScoreTop (entry)</text>
+<line x1="395.6" y1="217.60000000000002" x2="448.8" y2="217.60000000000002" stroke="#2f7d3a" stroke-width="0.7"/>
+<rect x="453.2" y="243.60000000000002" width="25.6" height="11.199999999999974" fill="#1d5fa8" fill-opacity="0.25" stroke="#1d5fa8"/>
+<text x="394.00000000000006" y="253.20000000000002" font-size="10" text-anchor="end" fill="#1d5fa8">Trigger_ScoreBottom (exit, moving down)</text>
+<line x1="395.6" y1="249.20000000000002" x2="453.2" y2="249.20000000000002" stroke="#1d5fa8" stroke-width="0.7"/>
+<circle cx="466.0" cy="182.0" r="9.6" fill="#d0662e" stroke="#4a2a14"/>
+<line x1="466.0" y1="194.0" x2="466.0" y2="206.8" stroke="#333" marker-end="url(#ar)"/>
+<rect x="94.00000000000003" y="354.0" width="20" height="116.0" rx="8" fill="#8a7a66"/><circle cx="104.00000000000003" cy="340.4" r="11" fill="#8a7a66"/>
+<text x="104.00000000000003" y="496" font-size="10" text-anchor="middle">1.75 m person at the FT spot</text>
+<line x1="422.0" y1="470.0" x2="422.0" y2="226.0" stroke="#333" marker-start="url(#ar)" marker-end="url(#ar)"/><text x="427.0" y="348.0" font-size="10">rim top 3.05 m</text>
+<line x1="486.4" y1="238.0" x2="486.4" y2="154.0" stroke="#333" marker-start="url(#ar)" marker-end="url(#ar)"/><text x="491.4" y="196.0" font-size="10">board 1.05 m</text>
+<line x1="572.0" y1="470.0" x2="572.0" y2="238.0" stroke="#333" marker-start="url(#ar)" marker-end="url(#ar)"/><text x="577.0" y="354.0" font-size="10">board bottom 2.90 m</text>
+<line x1="696.0" y1="470.0" x2="696.0" y2="310.0" stroke="#333" marker-start="url(#ar)" marker-end="url(#ar)"/><text x="701.0" y="390.0" font-size="10">pad 2.0 m</text>
+<line x1="496.0" y1="266.0" x2="596.0" y2="266.0" stroke="#333" marker-start="url(#ar)" marker-end="url(#ar)"/><text x="546.0" y="262.0" font-size="10" text-anchor="middle">1.20</text>
+<line x1="496.0" y1="130.0" x2="668.0" y2="130.0" stroke="#333" marker-start="url(#ar)" marker-end="url(#ar)"/><text x="582.0" y="126.0" font-size="10" text-anchor="middle">overhang 2.15 m</text>
+<text x="20" y="508" font-size="10">Rim ID 0.45 m, rod 20 mm, 0.15 m from the board; ball 0.24 m (size 7). A score = the ball centre enters the top trigger from above, then the bottom trigger moving down, within 1.0 s.</text>
+</svg>

@@ -1,0 +1,188 @@
+{
+  "_about": "Kesar retail catalogue v1, Mehta Sweets first (art agent 6, 2026-12-24). PROPOSAL, not built, not read by any game code. Five kinds of id, never mixed: (1) product definition id = E1's object definition id (obj.*), permanent (WORLD-006); (2) asset id (asset.retail.*) = a mesh or prefab, which can change version without touching any save; (3) listing id = a product offered by one shop placement, with its price; (4) slot id = a place in a fixture of a placement (placement id / part id / ...), WORLD-007; (5) instance id = one physical copy (I-<world>-<counter>, made by E1's registry, never written here). The 'object' block of each product is in E1's KesarObjects.json field format exactly (id, name, category, mass_kg, size_m [x, y up, z] in Unity metres, grabbable, throwable, valuable, material), so E1 can paste it unchanged. Everything else is a retail extension E1 does not need to read. Prices follow E2's interface: whole numbers in the region's local currency, never floats.",
+  "version": 1,
+  "status": "proposed",
+  "agreements": {
+    "e1_objects": "Definitions use E1's KesarObjectDef fields and its 'obj.' id style. Categories used: food, parcel (both exist in E1's KesarObjects.json). Two new things are requested from E1, not assumed: a 'basket' storage kind, and an optional shelf_life_days field (ITEM-002 needs a manufacture and expiry date per copy; the length per product has to come from data). A product's display look and packed look are the same definition: an instance keeps its id when the shopkeeper packs it; only a 'packed' flag on the instance changes which asset is shown.",
+    "e2_prices": "A listing carries price_major (a whole number of major units). At load: minor = price_major * 10^minorDigits of the region's local currency (KesarCurrencyTable.LocalCurrency(regionId)), giving KesarPrice(currency, minor). Until the regional economy replaces demo credits (ECON-004), price_major is the demo credit amount unchanged. Currency ids, symbols and digits are not chosen here (ECON-005: Ishaan approves them). Payment id: buy:<basket id> (E2), the basket id being the ledger's.",
+    "legacy_ids": "The street-set export (BuildingApproval/KesarSet_v2/Out/D_ShopHouse_sweets_a/D_ShopHouse_sweets_a.json) already uses shop item ids such as sweets.kaju_katli and sweets.mithai_kaju_katli. They are listed per product under legacy_item_ids so any profile that holds one can be mapped; none is reused as a new id and none is renamed (WORLD-006)."
+  },
+  "shop": {
+    "working_name": "Mehta Sweets",
+    "approved_sign_today": "JALARAM SWEET MART (ShopAtlas_v2 cell sign_sweets, approved with the ten businesses 2026-12-09)",
+    "name_decision": "open: see SPEC.md 'Branding'. The geometry never contains the name; it is only the sign_sweets atlas cell and the box lid cells.",
+    "placement": "SLT-000026",
+    "slot_key": "lot:f.bazaar-w@61",
+    "design": "design.D.sweets-a",
+    "design_type": "design.D_ShopHouse",
+    "region": "R_08_13",
+    "ledger_shop_id_today": "shop.kesar.d_shophouse_sweets_a"
+  },
+  "products": [
+    {
+      "object": { "id": "obj.mithai-kaju-katli-250g", "name": "Kaju katli (250 g)", "category": "food", "mass_kg": 0.27, "size_m": [0.16, 0.035, 0.11], "grabbable": true, "throwable": true, "material": "paper" },
+      "display": "tray_portion_slab", "packed": "box_250", "shelf_life_days": 10, "keep_cold": false,
+      "atlas": { "top": "mithai_kaju_top", "side": "mithai_kaju_side", "lid": "lid_250_kaju" }, "icon": "icon_kaju_katli",
+      "legacy_item_ids": ["sweets.kaju_katli", "sweets.mithai_kaju_katli"],
+      "note": "The job 2 sweet (job.mehta-mithai). Two prices exist today (260 and 250): one product, one price, Ishaan's choice."
+    },
+    {
+      "object": { "id": "obj.mithai-kaju-katli-500g", "name": "Kaju katli (500 g)", "category": "food", "mass_kg": 0.53, "size_m": [0.20, 0.045, 0.14], "grabbable": true, "throwable": true, "material": "paper" },
+      "display": null, "packed": "box_500", "shelf_life_days": 10, "keep_cold": false,
+      "atlas": { "lid": "lid_500_kaju" }, "icon": "icon_kaju_katli_500", "legacy_item_ids": [],
+      "note": "Packed only (made up behind the counter from two 250 g portions, or stocked ready-packed in the under-counter store)."
+    },
+    {
+      "object": { "id": "obj.mithai-motichoor-ladoo-250g", "name": "Motichoor ladoo (250 g)", "category": "food", "mass_kg": 0.27, "size_m": [0.16, 0.05, 0.11], "grabbable": true, "throwable": true, "material": "paper" },
+      "display": "tray_portion_mound", "packed": "box_250_deep", "shelf_life_days": 5, "keep_cold": false,
+      "atlas": { "top": "mithai_motichoor_top", "side": "mithai_motichoor_side", "lid": "lid_250_generic" }, "icon": "icon_motichoor_ladoo",
+      "legacy_item_ids": ["sweets.mithai_motichoor_ladoo"]
+    },
+    {
+      "object": { "id": "obj.mithai-besan-ladoo-250g", "name": "Besan ladoo (250 g)", "category": "food", "mass_kg": 0.27, "size_m": [0.16, 0.05, 0.11], "grabbable": true, "throwable": true, "material": "paper" },
+      "display": "tray_portion_mound", "packed": "box_250_deep", "shelf_life_days": 14, "keep_cold": false,
+      "atlas": { "top": "mithai_besan_top", "side": "mithai_besan_side", "lid": "lid_250_generic" }, "icon": "icon_besan_ladoo",
+      "legacy_item_ids": ["sweets.ladoo_box"]
+    },
+    {
+      "object": { "id": "obj.mithai-mawa-barfi-250g", "name": "Mawa barfi (250 g)", "category": "food", "mass_kg": 0.27, "size_m": [0.16, 0.035, 0.11], "grabbable": true, "throwable": true, "material": "paper" },
+      "display": "tray_portion_slab", "packed": "box_250", "shelf_life_days": 4, "keep_cold": true,
+      "atlas": { "top": "mithai_mawa_top", "side": "mithai_barfi_side", "lid": "lid_250_generic" }, "icon": "icon_mawa_barfi",
+      "legacy_item_ids": ["sweets.mithai_mawa_barfi"]
+    },
+    {
+      "object": { "id": "obj.mithai-kesar-barfi-250g", "name": "Kesar barfi (250 g)", "category": "food", "mass_kg": 0.27, "size_m": [0.16, 0.035, 0.11], "grabbable": true, "throwable": true, "material": "paper" },
+      "display": "tray_portion_slab", "packed": "box_250", "shelf_life_days": 4, "keep_cold": true,
+      "atlas": { "top": "mithai_kesar_top", "side": "mithai_barfi_side", "lid": "lid_250_generic" }, "icon": "icon_kesar_barfi",
+      "legacy_item_ids": ["sweets.mithai_kesar_barfi"]
+    },
+    {
+      "object": { "id": "obj.mithai-pista-barfi-250g", "name": "Pista barfi (250 g)", "category": "food", "mass_kg": 0.27, "size_m": [0.16, 0.035, 0.11], "grabbable": true, "throwable": true, "material": "paper" },
+      "display": "tray_portion_slab", "packed": "box_250", "shelf_life_days": 4, "keep_cold": true,
+      "atlas": { "top": "mithai_pista_top", "side": "mithai_barfi_side", "lid": "lid_250_generic" }, "icon": "icon_pista_barfi",
+      "legacy_item_ids": ["sweets.mithai_pista_barfi"]
+    },
+    {
+      "object": { "id": "obj.mithai-rose-barfi-250g", "name": "Rose barfi (250 g)", "category": "food", "mass_kg": 0.27, "size_m": [0.16, 0.035, 0.11], "grabbable": true, "throwable": true, "material": "paper" },
+      "display": "tray_portion_slab", "packed": "box_250", "shelf_life_days": 4, "keep_cold": true,
+      "atlas": { "top": "mithai_rose_top", "side": "mithai_barfi_side", "lid": "lid_250_generic" }, "icon": "icon_rose_barfi",
+      "legacy_item_ids": ["sweets.mithai_rose_barfi"]
+    },
+    {
+      "object": { "id": "obj.mithai-peda-250g", "name": "Peda (250 g)", "category": "food", "mass_kg": 0.27, "size_m": [0.16, 0.035, 0.11], "grabbable": true, "throwable": true, "material": "paper" },
+      "display": "tray_portion_discs", "packed": "box_250", "shelf_life_days": 5, "keep_cold": true,
+      "atlas": { "top": "mithai_peda_top", "side": "mithai_peda_side", "lid": "lid_250_generic" }, "icon": "icon_peda",
+      "legacy_item_ids": ["sweets.pedha_box"]
+    },
+    {
+      "object": { "id": "obj.mithai-jalebi-250g", "name": "Jalebi (250 g)", "category": "food", "mass_kg": 0.26, "size_m": [0.18, 0.05, 0.12], "grabbable": true, "throwable": true, "material": "paper" },
+      "display": "tray_portion_coil", "packed": "paper_packet", "shelf_life_days": 1, "keep_cold": false,
+      "atlas": { "top": "mithai_jalebi_top", "side": "mithai_jalebi_side", "lid": "packet_jalebi" }, "icon": "icon_jalebi",
+      "legacy_item_ids": ["sweets.jalebi_tray", "sweets.mithai_jalebi"],
+      "note": "Two prices today (120 and 90): one product, one price, Ishaan's choice."
+    },
+    {
+      "object": { "id": "obj.mithai-gulab-jamun-250g", "name": "Gulab jamun (250 g tub)", "category": "food", "mass_kg": 0.29, "size_m": [0.11, 0.06, 0.11], "grabbable": true, "throwable": true, "material": "plastic" },
+      "display": "deck_bowl_portion", "packed": "tub_round_250", "shelf_life_days": 3, "keep_cold": true,
+      "atlas": { "top": "mithai_jamun_syrup", "lid": "tub_lid_print" }, "icon": "icon_gulab_jamun",
+      "legacy_item_ids": ["sweets.mithai_gulab_jamun"]
+    },
+    {
+      "object": { "id": "obj.mithai-rasgulla-500g", "name": "Rasgulla (500 g tub)", "category": "food", "mass_kg": 0.54, "size_m": [0.13, 0.08, 0.13], "grabbable": true, "throwable": true, "material": "plastic" },
+      "display": "deck_bowl_portion", "packed": "tub_round_500", "shelf_life_days": 3, "keep_cold": true,
+      "atlas": { "top": "mithai_rasgulla_syrup", "lid": "tub_lid_print" }, "icon": "icon_rasgulla",
+      "legacy_item_ids": [],
+      "note": "Served from the chilled deck bowl into a sealed tub."
+    },
+    {
+      "object": { "id": "obj.mithai-rasgulla-tin-1kg", "name": "Rasgulla tin (1 kg)", "category": "food", "mass_kg": 1.1, "size_m": [0.115, 0.13, 0.115], "grabbable": true, "throwable": true, "material": "steel" },
+      "display": null, "packed": "tin_1kg", "shelf_life_days": 180, "keep_cold": false,
+      "atlas": { "lid": "tin_rasgulla_wrap" }, "icon": "icon_rasgulla_tin", "legacy_item_ids": [],
+      "note": "Sealed tin on the open shelf, the long-life rasgulla container."
+    },
+    {
+      "object": { "id": "obj.mithai-shrikhand-200g", "name": "Shrikhand cup (200 g)", "category": "food", "mass_kg": 0.21, "size_m": [0.09, 0.06, 0.09], "grabbable": true, "throwable": true, "material": "plastic" },
+      "display": null, "packed": "cup_200", "shelf_life_days": 7, "keep_cold": true,
+      "atlas": { "lid": "cup_shrikhand_lid" }, "icon": "icon_shrikhand", "legacy_item_ids": ["sweets.srikhand_cup"]
+    },
+    {
+      "object": { "id": "obj.mithai-assorted-500g", "name": "Assorted sweets box (500 g)", "category": "food", "mass_kg": 0.55, "size_m": [0.20, 0.045, 0.14], "grabbable": true, "throwable": true, "material": "paper" },
+      "display": null, "packed": "box_500", "shelf_life_days": 4, "keep_cold": false,
+      "atlas": { "lid": "lid_500_assorted" }, "icon": "icon_assorted_500", "legacy_item_ids": []
+    },
+    {
+      "object": { "id": "obj.mithai-gift-box-1kg", "name": "Festive gift box (1 kg)", "category": "food", "mass_kg": 1.15, "size_m": [0.30, 0.06, 0.22], "grabbable": true, "throwable": true, "material": "paper" },
+      "display": null, "packed": "box_gift_1kg", "shelf_life_days": 7, "keep_cold": false,
+      "atlas": { "lid": "lid_gift_1kg" }, "icon": "icon_gift_box", "legacy_item_ids": []
+    },
+    {
+      "object": { "id": "obj.parcel-sweet-bag", "name": "Sweet shop carry bag", "category": "parcel", "mass_kg": 0.6, "size_m": [0.24, 0.30, 0.12], "grabbable": true, "throwable": true, "valuable": true, "material": "paper" },
+      "display": null, "packed": "carry_bag", "shelf_life_days": null, "keep_cold": false,
+      "atlas": { "side": "bag_print" }, "icon": "icon_sweet_bag", "legacy_item_ids": [],
+      "note": "The physical delivery parcel (OBJECT_INTERACTION_AND_STORAGE.md section 8). One definition for every sweet delivery; the job id and the product instances inside are on the instance record, not in the definition (the design doc's 'parcel.<job>' would make one definition per job: a question for E1 and the keeper). Valuable while its job is open is the open rule question 2 of that doc."
+    }
+  ],
+  "unchanged_rack_goods": {
+    "note": "Farsan and drinks already in the shop's racks and visi-cooler keep their current ids and pack faces (ShopAtlas_v2). They join the obj.* catalogue in the future collection, after approval.",
+    "ids": ["sweets.snack_chevdo", "sweets.snack_gathiya", "sweets.rusk_khari", "sweets.papad", "sweets.farsan_pack", "sweets.cola_basin", "sweets.lemon_nimbu"]
+  },
+  "listings": {
+    "_about": "Prices are today's export numbers where one exists (provisional, demo credits); others are placeholders marked tbd. listing id = <placement>/<product id>.",
+    "SLT-000026": [
+      { "product": "obj.mithai-kaju-katli-250g", "price_major": 250, "source": "export (250 tray / 260 box today)" },
+      { "product": "obj.mithai-kaju-katli-500g", "price_major": "tbd" },
+      { "product": "obj.mithai-motichoor-ladoo-250g", "price_major": 120, "source": "export" },
+      { "product": "obj.mithai-besan-ladoo-250g", "price_major": 160, "source": "export" },
+      { "product": "obj.mithai-mawa-barfi-250g", "price_major": 150, "source": "export" },
+      { "product": "obj.mithai-kesar-barfi-250g", "price_major": 160, "source": "export" },
+      { "product": "obj.mithai-pista-barfi-250g", "price_major": 220, "source": "export" },
+      { "product": "obj.mithai-rose-barfi-250g", "price_major": 150, "source": "export" },
+      { "product": "obj.mithai-peda-250g", "price_major": 180, "source": "export" },
+      { "product": "obj.mithai-jalebi-250g", "price_major": 90, "source": "export (90 tray / 120 box today)" },
+      { "product": "obj.mithai-gulab-jamun-250g", "price_major": 110, "source": "export" },
+      { "product": "obj.mithai-rasgulla-500g", "price_major": "tbd" },
+      { "product": "obj.mithai-rasgulla-tin-1kg", "price_major": "tbd" },
+      { "product": "obj.mithai-shrikhand-200g", "price_major": 90, "source": "export" },
+      { "product": "obj.mithai-assorted-500g", "price_major": "tbd" },
+      { "product": "obj.mithai-gift-box-1kg", "price_major": "tbd" }
+    ]
+  },
+  "assets": {
+    "_about": "Asset ids for meshes and prefabs. 'reuse' = an existing library function or Building 1 part; 'new' = to be made in Blender after approval. Triangles are LOD0 targets.",
+    "fixtures": [
+      { "id": "asset.retail.mithai-counter-chilled-2m", "status": "new", "replaces": "Tools/blender/interior_library_shop.py sweets_display (no doors, glass top stacked on front glass)", "tris_lod0": 2400, "tris_lod1": 600, "tris_lod2": 60 },
+      { "id": "asset.retail.billing-end-0p55", "status": "new", "tris_lod0": 500, "tris_lod1": 120, "tris_lod2": 12 },
+      { "id": "asset.retail.back-counter-packing-1p5", "status": "new (body from chai_prep_counter)", "tris_lod0": 700, "tris_lod1": 160, "tris_lod2": 12 },
+      { "id": "asset.retail.staff-gate-0p85", "status": "new", "tris_lod0": 120, "tris_lod1": 40, "tris_lod2": 0 },
+      { "id": "asset.retail.visi-cooler", "status": "reuse (visi_cooler door=False + cabinet_kit glass leaf, as Building 1)", "tris_lod0": 500 },
+      { "id": "asset.retail.farsan-rack", "status": "reuse (kirana_rack plan=farsan)", "tris_lod0": 2600 }
+    ],
+    "equipment": [
+      { "id": "asset.retail.scale-digital-v2", "status": "new (replaces scale_digital, 60 tris)", "tris_lod0": 260 },
+      { "id": "asset.retail.billing-terminal", "status": "new (Patel KIOSK screen idea, counter size)", "tris_lod0": 320 },
+      { "id": "asset.retail.payment-scanner", "status": "new (replaces payment_tile, Sound-Pay)", "tris_lod0": 160 },
+      { "id": "asset.retail.receipt-printer", "status": "new", "tris_lod0": 180 },
+      { "id": "asset.retail.cash-drawer", "status": "reuse (cash_tray) inside the billing end", "tris_lod0": 24 },
+      { "id": "asset.retail.basket-hand", "status": "new", "tris_lod0": 420 },
+      { "id": "asset.retail.tray-steel-30x24", "status": "new (replaces the flat tray boxes)", "tris_lod0": 28 },
+      { "id": "asset.retail.deck-bowl-steel", "status": "new", "tris_lod0": 64 }
+    ],
+    "product_looks": [
+      { "id": "asset.retail.portion-slab", "tris_lod0": 12, "note": "closed box, top atlas cell shows the cut pieces" },
+      { "id": "asset.retail.portion-mound", "tris_lod0": 36, "note": "low dome, ladoo texture" },
+      { "id": "asset.retail.portion-discs", "tris_lod0": 40, "note": "4 flat octagonal discs (peda)" },
+      { "id": "asset.retail.portion-coil", "tris_lod0": 20, "note": "a low slab with an alpha-free coil texture on top (jalebi)" },
+      { "id": "asset.retail.deck-bowl-portion", "tris_lod0": 16, "note": "a syrup disc + 3 low balls; the bowl shows N of 4 portions by stacked discs" },
+      { "id": "asset.retail.box-250", "tris_lod0": 28, "note": "base + lid lip" },
+      { "id": "asset.retail.box-250-deep", "tris_lod0": 28 },
+      { "id": "asset.retail.box-500", "tris_lod0": 28 },
+      { "id": "asset.retail.box-gift-1kg", "tris_lod0": 44, "note": "lid + ribbon band" },
+      { "id": "asset.retail.paper-packet", "tris_lod0": 20 },
+      { "id": "asset.retail.tub-round-250", "tris_lod0": 40 },
+      { "id": "asset.retail.tub-round-500", "tris_lod0": 40 },
+      { "id": "asset.retail.tin-1kg", "tris_lod0": 48 },
+      { "id": "asset.retail.cup-200", "tris_lod0": 32 },
+      { "id": "asset.retail.carry-bag", "tris_lod0": 60 }
+    ]
+  }
+}

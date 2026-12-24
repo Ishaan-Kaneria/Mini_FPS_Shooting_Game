@@ -423,3 +423,38 @@ and exposes its target (`CarTarget`). KV-19..22 log every turn back for the whol
 now, the move, the target and the band; the per-frame trace also shows the target whenever it changes (T).
 
 Studio: VerifyKesarCars (KV-00..23 + KV-ERR), VerifyKesarContact, VerifyKesarWalkers, VerifyKesarArrival.
+
+## C3j: stops on shared lanes again, off the carriageway (job 20261224-100756, KP-08L Low: pauses 0)
+
+Cause: C3h (KesarPeople.cs Junction, `... && kind == Footway`) dropped every junction stop on shared lanes and crossings; at Low the
+watch's few walkers were on shared lanes, so nobody stopped. Now `Stop` (KesarPeople.cs:743) decides, called from Junction (:733):
+- pavement (Footway): stops where it is, as before C3h (the random stream is the one before C3h again);
+- a lane no car may use (off every KesarRoads road, or a pedestrian_only one such as Desai ni Pol): stops where it is, as before;
+- a crossing: walks on;
+- a shared lane cars use: first steps over to its band's edge (own side first) at edge_step_m_s (0.6) while walking on, and stops there
+  only if the edge is at least edge_pause_m (1.8 = car half width 0.9 + body 0.3 + clear_m 0.6) from the middle line of every car road
+  containing it (`Carriageway`, :762: all roads there, so at the bazaar's mouth Station Road counts too) and no car is near (`CarNear`,
+  :781: within close_m of a car, or a moving car reaching it within danger_s x the most cautious caution). No such edge: it walks on. A
+  car that comes ends the plan; one that comes while it stands there is NPC-011's as ever. The plan ends at the next junction, the stop
+  when its pause runs out, and it drifts back to its own line.
+KV-23 places its own paused walker (unchanged) and bazaar-n's junction mouth is a carriageway of both roads, so no stop there is within
+1.8 m of either middle line. KP-08's limits unchanged.
+
+### Walkers ahead of a slow car (lane A: bazaar drives 200-320 s), observations only, nothing changed
+
+From the code (NPC-011, KesarPeopleContact.cs Watch), for a car following someone along a shared lane:
+- They react only to danger, time-to-reach under danger_s x caution (3.5 s x 0.8-1.3 = 2.8-4.55 s). TimeToReach ignores that the walker is
+  walking away, so a car following at the walker's pace (1.3 m/s) 4.5 m behind reads 3.5 s: about 62 % of walkers (caution >= 0.99) step
+  aside, 38 % never do until it is within about 3.6 m or it honks. At 0.6 m/s the same gap is 7.5 s: nobody reacts without a horn
+  (before C3h not even with one). Someone walking ahead of a car that keeps its following gap can do so indefinitely.
+- Seeing a car behind is impossible (view_deg 200 leaves 160 deg behind) and hearing only sets the reaction delay; it never makes a car a
+  danger by itself.
+- Those who react step to just clear (body edge 0.6 m from the car's side) and then slow to slow_beside (0.25 of their pace) beside the car.
+  If the driver's own clearance is wider than that, it will not pass, and both wait: the walker slowed beside, the car behind.
+- Once the car is no danger for calm_s (0.8 s) they drift back to their own line (lane x a share of the width, in a bazaar lane often the
+  car's path) over about 1.2 s, so a car still following meets them again: noticed, aside, back, again.
+Possible changes for Ishaan to decide: count the walker's own speed in time-to-reach, a "car behind me" notice by engine within hear range
+that makes them keep to one side while it follows, no slowing beside a car that is not passing, and staying on the side stepped to while
+a car follows (calm only once it has passed or stopped).
+
+Studio: VerifyKesarWalkers (KP-08L/M/H), VerifyKesarCars (KV-00..23 + KV-ERR), VerifyKesarContact, VerifyKesarArrival; then drive bazaar-n.

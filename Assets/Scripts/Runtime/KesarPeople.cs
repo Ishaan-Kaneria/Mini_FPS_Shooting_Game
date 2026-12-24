@@ -604,7 +604,7 @@ public sealed partial class KesarPeople : MonoBehaviour
         else if (w.pause > 0f && !fleeing) { w.pause -= dt; w.speed = 0f; }
         else
         {
-            w.pause = 0f; float goal = (fleeing ? w.fleeSpeed : w.walkSpeed) * w.slow; bool back = false;
+            w.pause = 0f; w.edgeHold = false; float goal = (fleeing ? w.fleeSpeed : w.walkSpeed) * w.slow; bool back = false;
             if (giving) { back = w.planAlong < 0f; goal = w.give == Give.LeadOut ? w.leadSpeed : w.planAlong == 1f ? w.walkSpeed * w.slow : Mathf.Abs(w.planAlong) * Mathf.Max(1f, w.walkSpeed); }
             if (back != w.backing) { w.backing = back; w.speed = 0f; }
             // held up by someone who does not move on (the player in a narrow lane): after a while it turns back
@@ -624,7 +624,7 @@ public sealed partial class KesarPeople : MonoBehaviour
         if (pushed) w.side = Mathf.Clamp(w.side, Mathf.Min(lo - 0.1f, wasSide), Mathf.Max(hi + 0.1f, wasSide));   // a push takes nobody more than a hand past the edge
         // its own line, a share of the width there is: on a 7 m bazaar street people use the whole street (kept within 0.6 m of the middle, they
         // walked in single file, queued behind the player and fell in step: FP1.4 step 3)
-        float keepWas = w.keep; w.keep = w.lane * Mathf.Max(0.6f, Mathf.Min(3f, (hi - lo) / 2f - 0.3f)); if (w.line.HasValue) w.keep = w.line.Value * w.dir;
+        float keepWas = w.keep; w.keep = w.lane * Mathf.Max(0.6f, Mathf.Min(3f, (hi - lo) / 2f - 0.3f)); if (w.line.HasValue) w.keep = w.line.Value * w.dir; else if (w.edgePause > 0f || w.edgeHold) w.keep = w.edgeSide * w.dir;   // over to the edge of a shared lane to stop there (C3j)
         if (w.avoidSide != 0f) w.avoidSide += (keepWas - w.keep) * w.dir;   // Avoid worked it out from the line it had
         // stepping aside for another passer-by comes at once and goes slowly (two walking side by side nudged each other to and fro)
         w.avoidShown = Mathf.Lerp(w.avoidShown, w.avoidSide, 1f - Mathf.Exp(-dt / (Mathf.Abs(w.avoidSide) > Mathf.Abs(w.avoidShown) ? 0.1f : 1.2f)));
@@ -638,9 +638,14 @@ public sealed partial class KesarPeople : MonoBehaviour
         w.sideRate = Mathf.MoveTowards(w.sideRate, giving ? w.planSide : 0f, 8f * dt);
         float sideIn = w.side;
         if (giving) { if (w.sideRate != 0f) { w.side = w.sideRate > 0f ? Mathf.Max(w.side, Mathf.Min(hi, w.side + w.sideRate * dt)) : Mathf.Min(w.side, Mathf.Max(lo, w.side + w.sideRate * dt)); moved = true; } }   // aside, and holds that line until the player is past
-        else if (!staggering && (!w.holdLine || w.carMove == CarMove.Aside) && (w.speed > 0.1f || Mathf.Abs(w.avoidShown) > 0.05f)) w.side = Mathf.MoveTowards(w.side, want, (w.carMove == CarMove.Aside && w.carInside ? CarRules.aside_m_s : Mathf.Abs(w.avoidShown) > 0.05f ? 0.9f : 0.35f) * dt);   // out of a car's path quicker (NPC-011)
+        else if (!staggering && (!w.holdLine || w.carMove == CarMove.Aside) && (w.speed > 0.1f || Mathf.Abs(w.avoidShown) > 0.05f)) w.side = Mathf.MoveTowards(w.side, want, (w.carMove == CarMove.Aside && w.carInside ? CarRules.aside_m_s : Mathf.Abs(w.avoidShown) > 0.05f ? 0.9f : w.edgePause > 0f ? CarRules.edge_step_m_s : 0.35f) * dt);   // out of a car's path quicker (NPC-011)
         if (w.side != sideIn) w.sideWhy = giving ? SideWhy.Give : w.carMove == CarMove.Aside ? SideWhy.Car : Mathf.Abs(w.avoidShown) > 0.05f ? SideWhy.Avoid : SideWhy.Line;
         if (w.side < lo || w.side > hi) if (!(giving && w.side > lo - 0.11f && w.side < hi + 0.11f)) { w.side = Mathf.MoveTowards(w.side, Mathf.Clamp(w.side, lo, hi), 1.5f * dt); w.sideWhy = SideWhy.Band; }
+        if (w.edgePause > 0f)
+        {   // on its way to stop at a shared lane's edge (C3j): a car to make way for ends it; there, it stops if no car is near
+            if (w.carMove != CarMove.None || fleeing || giving) w.edgePause = 0f;
+            else if (Mathf.Abs(w.side - w.edgeSide) < 0.1f) { if (!CarNear(w)) { w.pause = w.edgePause; w.edgeHold = true; } w.edgePause = 0f; }
+        }
         if (w.speed > 0.3f) w.carry = Vector3.MoveTowards(w.carry, Vector3.zero, 0.8f * dt);
         var tp = g.Point(w.link, w.t, w.side) + w.carry; var lp = WorldStreamer.ToLocal(tp);
         var was = w.local; lp.y = was.y;
@@ -690,6 +695,7 @@ public sealed partial class KesarPeople : MonoBehaviour
     /// danger when frightened.</summary>
     void Junction(Walker w)
     {
+        w.edgePause = 0f; w.edgeHold = false;   // a stop planned on the link it leaves is for that link only
         var g = Graph; var l = g.links[w.link]; bool atB = w.t > l.length; int node = atB ? l.b : l.a; float over = atB ? w.t - l.length : -w.t;
         var pos = g.Point(w.link, Mathf.Clamp(w.t, 0, l.length), w.side); var travel = g.Dir(w.link) * w.dir; bool fleeing = w.fear > 0.5f || w.give == Give.LeadOut; if (w.give == Give.LeadOut) w.fleeFrom = _playerAt;
         int pick = -1; float best = float.MinValue, total = 0f; var at = g.at[node];
@@ -724,7 +730,64 @@ public sealed partial class KesarPeople : MonoBehaviour
         // from the far side of a wide street into a side one its place can lie before the new link's start: it walks that bit, it does not
         // jump there (found by the standing check, 2026-12-21: up to 1.8 m in a frame since people use the whole width)
         var gap = pos - g.Point(w.link, w.t, w.side); gap.y = 0; if (gap.sqrMagnitude > 0.0025f) w.carry += gap;
-        if (!fleeing && !w.hold && w.Next() < pauseP && g.links[w.link].kind == KesarWalkGraph.Footway) w.pause = w.Range(P.pause_s);   // a stop to look about only on the pavement, never in a carriageway: on a shared lane or a crossing it walks on (C3h)
+        if (!fleeing && !w.hold && w.Next() < pauseP) Stop(w, w.Range(P.pause_s));
+    }
+
+    /// <summary>
+    /// A stop to look about at a junction (pause_chance, pause_s), never in a carriageway (C3h, C3j). On a pavement, or a lane no car may use
+    /// (off every road in KesarRoads, or a pedestrian_only one such as Desai ni Pol), it stops where it is, as before C3h. On a crossing it
+    /// walks on. On a shared lane cars use it first steps over to the band's edge, at least edge_pause_m from the road's middle (a car's half
+    /// width, a body and clear_m), and stops there only if no car is near (CarNear); with no such edge it walks on. A car coming while it
+    /// stands there is NPC-011's as ever. C3h had dropped every stop on shared lanes, and KP-08L (Low, job 20261224-100756) saw none.
+    /// </summary>
+    void Stop(Walker w, float seconds)
+    {
+        var g = Graph; var L = g.links[w.link];
+        if (L.kind == KesarWalkGraph.Footway) { w.pause = seconds; return; }
+        if (L.kind == KesarWalkGraph.Zebra) return;
+        var at = g.Point(w.link, w.t, w.side); var dir = g.Dir(w.link); var h = new Vector2(dir.x, dir.z);
+        if (!Carriageway(new Vector2(at.x, at.z), h, out _)) { w.pause = seconds; return; }
+        if (CarNear(w)) return;
+        KeptBand(w, out float lo, out float hi); float need = CarRules.edge_pause_m;
+        for (int k = 0; k < 2; k++)
+        {
+            float edge = (k == 0) == (w.side >= 0f) ? hi - 0.05f : lo + 0.05f;   // its own side's edge first
+            var p = g.Point(w.link, w.t, edge); if (Carriageway(new Vector2(p.x, p.z), h, out float fromMiddle) && fromMiddle < need) continue;
+            w.edgePause = seconds; w.edgeSide = edge; return;
+        }
+    }
+
+    /// <summary>Whether a true point is on any road cars use (KesarRoads, inside its width, not pedestrian_only; at a junction every road
+    /// there counts, so a spot in the bazaar lane's mouth is also judged against Station Road), and how near the middle line of the nearest.</summary>
+    static bool Carriageway(Vector2 at, Vector2 heading, out float fromMiddle)
+    {
+        fromMiddle = float.PositiveInfinity; bool on = false;
+        foreach (var r in KesarRoads.All)
+        {
+            if (r.pts == null || r.pts.Length < 4 || r.road == "pedestrian_only") continue;
+            for (int i = 0; i + 3 < r.pts.Length; i += 2)
+            {
+                var a = new Vector2(r.pts[i], r.pts[i + 1]); var b = new Vector2(r.pts[i + 2], r.pts[i + 3]); var d = b - a; float len = d.magnitude; if (len < 0.01f) continue; d /= len;
+                var o = at - a; float along = Vector2.Dot(o, d), side = Mathf.Abs(o.x * d.y - o.y * d.x);
+                if (along < -r.width * 0.5f || along > len + r.width * 0.5f || side > r.width * 0.5f) continue;
+                on = true; var e = at - (a + d * Mathf.Clamp(along, 0f, len)); fromMiddle = Mathf.Min(fromMiddle, e.magnitude);
+            }
+        }
+        return on;
+    }
+
+    /// <summary>A car near enough to matter to someone about to stop: moving and reaching it within danger_s (at the most cautious), or any
+    /// car within close_m of its body.</summary>
+    bool CarNear(Walker w)
+    {
+        var r = CarRules;
+        foreach (var v in _carNow)
+        {
+            var d = w.local - v.position; d.y = 0f; if (d.magnitude < v.halfLength + r.close_m) return true;
+            if (Mathf.Abs(v.speed) < r.min_m_s) continue; float tt = KesarVehicles.TimeToReach(v, w.local, out float lat);
+            if (Mathf.Abs(lat) < v.halfWidth + WorldSettings.PedestrianRadiusM + r.clear_m + 0.5f && tt < r.danger_s * r.caution_range[1]) return true;
+        }
+        return false;
     }
 
     /// <summary>Walkers keep out of each other's way: one coming up behind or meeting another steps to the side the band allows, or

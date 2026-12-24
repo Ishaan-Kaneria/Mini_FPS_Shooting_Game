@@ -49,6 +49,8 @@ public sealed partial class KesarPeople
         public Vector3 carClaim; public float carClaimUntil = -99f;
         /// <summary>For the checks: the clear point it is going to, and what last moved it across its route (C3i traces).</summary>
         public float CarTarget => carTarget; public SideWhy sideWhy;
+        /// <summary>A stop planned at a shared lane's edge (seconds, and the side to stop at), and standing there now (C3j).</summary>
+        internal float edgePause, edgeSide; internal bool edgeHold;
         internal byte style; internal float horizon, awareUntil = -99f, nextLookRay, giveUntil = -99f, apart, planAlong = 1f, planSide, sideRate, lookUntil = -99f, leadSpeed, nextPass, nextPlan, held; internal bool seesPlayer, passable = true, backing; internal Vector3 shove, before; internal float touchSince, avoidShown, stepped, steppedAt = -99f; internal bool loEdge = true, hiEdge = true, holdLine;
     }
 
@@ -321,6 +323,7 @@ public sealed partial class KesarPeople
         [Tooltip("A horn meant for them (KesarVehicles.Meant) makes the car a danger for this long, wherever it points, if they stand within its half width plus clear_m plus this.")] public float horn_s = 2.5f, horn_side_m = 1f;
         [Tooltip("Each walker looks at the cars this often, seconds (staggered); a car slower than min_m_s is no danger unless it honks.")] public float every_s = 0.15f, min_m_s = 0.2f;
         [Tooltip("Seconds it looks at the car once noticed.")] public float look_s = 1.5f;
+        [Tooltip("A stop to look about on a shared lane cars use is made at the band's edge only, at least this far from the road's middle line (a car's half width 0.9, a body 0.3 and clear_m 0.6), stepping over at edge_step_m_s while walking on (C3j).")] public float edge_pause_m = 1.8f, edge_step_m_s = 0.6f;
         [Tooltip("Spots claimed to stand clear (C3g): two claims are never nearer than claim_gap_m (two bodies and a little room); a claim lasts claim_s past the walker's last look at the car, and goes at once when it calms or leaves.")] public float claim_gap_m = 0.7f, claim_s = 1f;
         public string status = "";
     }

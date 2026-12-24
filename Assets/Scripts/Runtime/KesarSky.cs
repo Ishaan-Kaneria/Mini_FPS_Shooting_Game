@@ -64,7 +64,7 @@ public sealed class KesarSky : MonoBehaviour
     // ------------------------------------------------------------------ the approval pictures (B2): one look held for a tour
     /// <summary>The look held for the approval pictures (null in a normal game).</summary>
     public KesarWeather.LookDoc HeldLook { get; private set; }
-    bool _lookRefused;
+    bool _lookRefused; int _lookFps;
 
     [Serializable] sealed class Cameras { public string look; public KesarTour.Spot[] spots = new KesarTour.Spot[0]; }
 
@@ -77,7 +77,10 @@ public sealed class KesarSky : MonoBehaviour
         var look = KesarWeather.FindLook(id);
         if (look == null) { Debug.LogError($"[KesarSky] FAIL look: no look '{id}' in {KesarWeather.ResourceName}.json"); return; }
         HeldLook = look; KesarWeather.Pick(look.weather, instant: true);
-        Debug.Log($"[KesarSky] look {look.id} ({look.name}): {look.hour:0.00} h on the world clock, weather {look.weather} (experimental, WORLD-009 proposed)");
+        // the thermal cap for picture runs on his laptop: the tour itself uncaps the frame rate, so a held look keeps the play cap
+        // (WorldSettings kesar.pc_fps, 30) unless -kesarFps says otherwise. vsync stays off: with it on Unity ignores the cap.
+        int f = Array.IndexOf(args, "-kesarFps"); _lookFps = f >= 0 && f + 1 < args.Length && int.TryParse(args[f + 1], out var fps) && fps > 0 ? fps : SafeFps();
+        Debug.Log($"[KesarSky] look {look.id} ({look.name}): {look.hour:0.00} h on the world clock, weather {look.weather}, frame cap {_lookFps} fps (experimental, WORLD-009 proposed)");
         int t = Array.IndexOf(args, "-kesarTour"); var tour = FindAnyObjectByType<KesarTour>();
         if (t < 0 || t + 1 >= args.Length || !tour) return;
         try
@@ -90,6 +93,8 @@ public sealed class KesarSky : MonoBehaviour
         }
         catch (Exception e) { Debug.LogWarning("[KesarSky] cameras.json not written: " + e.Message); }
     }
+
+    static int SafeFps() { try { return Mathf.Max(1, WorldSettings.Kesar.pc_fps); } catch (Exception) { return 30; } }
 
     /// <summary>Keeps the world clock stopped at the look's hour (public for the batch checks). False when the clock refuses
     /// (a release player) or there is no clock.</summary>
@@ -111,6 +116,7 @@ public sealed class KesarSky : MonoBehaviour
     {
         if (HeldLook != null && !HoldLook(KesarClock.Instance, HeldLook) && !_lookRefused && KesarClock.Instance)
         { _lookRefused = true; Debug.LogError($"[KesarSky] FAIL look {HeldLook.id}: the clock refused the review hour (a release player); the pictures show the clock's own hour"); }
+        if (HeldLook != null && _lookFps > 0) { if (QualitySettings.vSyncCount != 0) QualitySettings.vSyncCount = 0; if (Application.targetFrameRate != _lookFps) Application.targetFrameRate = _lookFps; }
         Tick(HourNow());
     }
 

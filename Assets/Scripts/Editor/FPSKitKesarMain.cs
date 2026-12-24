@@ -21,13 +21,36 @@ namespace FPSKit.EditorTools
     {
         static readonly List<(string tile, Vector3 at, Mesh land, Material landMat, Mesh roads, Material roadMat)> _groundLayer = new List<(string, Vector3, Mesh, Material, Mesh, Material)>();
 
-        sealed class Rim { public Mesh river; public List<Mesh> fences = new List<Mesh>(); public Color soil; public List<KesarTour.Spot> spots = new List<KesarTour.Spot>(); }
+        sealed class Rim { public Mesh river; public List<Mesh> fences = new List<Mesh>(); public Color soil; public List<KesarTour.Spot> spots = new List<KesarTour.Spot>(); public Vector2 carAt; public float carYaw; public string carWhere = ""; }
+        [Serializable] class HomeParking { public float[] near = new float[0]; public string road = "", side = ""; }
+
+        /// <summary>
+        /// ITEM-005 (approved 2026-12-24): the starter car's home bay, from the rule's own data (home_parking: near, road, side). The bay is on the
+        /// kerb side of the carriageway closest to <c>near</c>, facing the way traffic on that side goes (left-hand), its front 3 m short of the
+        /// last zebra stripe on that side of the junction, so the lane mouth, both crossings and the doors across the road stay clear.
+        /// PT-1a's temporary implementation: placed here at every start, not saved (ITEM-006 persistence is proposed separately).
+        /// </summary>
+        static bool HomeBay(WorldGenStreets.Network n, Rim rim)
+        {
+            var row = JsonUtility.FromJson<RuleParams.Doc>(File.ReadAllText(RuleParams.ProjectPath)).rules.FirstOrDefault(r => r.id == "ITEM-005");
+            var prm = row?.parameters?.FirstOrDefault(q => q.name == "home_parking"); if (prm == null) { Problem("ITEM-005 home_parking is missing from RuleParameters.json"); return false; }
+            var hp = JsonUtility.FromJson<HomeParking>(prm.value); if (hp.near.Length != 2 || hp.side != "south kerb") { Problem($"ITEM-005 home_parking not understood (near {hp.near.Length} numbers, side '{hp.side}'): only a south kerb is placed"); return false; }
+            double nx = hp.near[0], nz = hp.near[1]; const float halfW = 0.95f, halfL = 2.35f;
+            // the carriageway beside near, on its west (the westbound side of a south kerb under left-hand traffic is the way out of the junction)
+            var lane = n.Pieces.Where(q => q.kind == "road" && q.sub == "carriageway").Select(q => (q, x0: q.poly.Min(v => v.x), x1: q.poly.Max(v => v.x), z0: q.poly.Min(v => v.z), z1: q.poly.Max(v => v.z)))
+                .Where(t => t.z0 <= nz && t.z1 >= nz && t.x1 <= nx + 1 && nx - t.x1 < 20).OrderBy(t => nx - t.x1).FirstOrDefault();
+            if (lane.q == null) { Problem($"ITEM-005: no carriageway west of {nx},{nz}"); return false; }
+            double stripes = n.Pieces.Where(q => q.sub == "zebra" && q.poly.Any(v => Math.Abs(v.x - nx) < 15 && Math.Abs(v.z - nz) < 6)).SelectMany(q => q.poly).Select(v => v.x).DefaultIfEmpty(lane.x1).Min();
+            double x = Math.Min(lane.x1, stripes) - 3 - halfL, z = lane.z0 + halfW + 0.15;
+            rim.carAt = new Vector2((float)x, (float)z); rim.carYaw = 270f; rim.carWhere = $"{lane.q.id} south kerb, front {Math.Min(lane.x1, stripes) - x - halfL:0.0} m short of the zebra at x {stripes:0.0}";
+            return true;
+        }
 
         // ================================================================== the edge of the area (measured on the open tiles)
 
         static Rim Edges(WorldGenStreets.Network n, WorldGenTerrain.Source src, double ax, double az)
         {
-            var rim = new Rim(); int N = (int)AreaM;
+            var rim = new Rim(); int N = (int)AreaM; if (!HomeBay(n, rim)) { rim.carAt = new Vector2(KesarCarX, KesarCarZ); rim.carYaw = 90f; rim.carWhere = "Station Road (no home bay)"; }
 
             // ---- the river: a wall you cannot see where the water gets deeper than 35 cm; steps and shallows stay open, bridges too
             var near = new bool[N / 8, N / 8]; for (int i = 0; i < N / 8; i++) for (int j = 0; j < N / 8; j++) near[i, j] = !double.IsNaN(src.WaterLevelAt(ax + i * 8 + 4, az + j * 8 + 4, 8));
@@ -139,11 +162,11 @@ namespace FPSKit.EditorTools
             var pm = pl.AddComponent<PlayerMotor>(); pm.walkOnly = true; pm.cameraHolder = holder; pm.footstepSource = au; pm.footstepClips = Enumerable.Range(1, 4).Select(i => AssetDatabase.LoadAssetAtPath<AudioClip>($"Assets/Audio/SFX/footstep_0{i}.wav")).Where(c => c).ToArray(); pm.landClip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/SFX/land.wav"); pm.controls = AssetDatabase.LoadAssetAtPath<ControlSettings>("Assets/FPSKit_Generated/Controls.asset");
             var kp = pl.AddComponent<KesarPlayer>(); kp.eye = cam;
 
-            // ---- one car to drive (M1, PT-1a): the town's Saloon, parked on Station Road in its left lane (left-hand traffic) facing east.
-            // It is parked (kinematic) until someone gets in, so it never falls through a tile that is not loaded yet.
-            var carAt = new Vector3(KesarCarX, (float)src.HeightAt(KesarCarX, KesarCarZ) + 0.4f, KesarCarZ);
+            // ---- one car to drive (M1, PT-1a): his starter car (ITEM-005), the town's Saloon at the home bay on Vav Road (HomeBay), one copy,
+            // a temporary id until ITEM-006's save record exists. It is parked (kinematic) until someone gets in, so it never falls through a tile that is not loaded yet.
+            var carAt = new Vector3(rim.carAt.x, (float)src.HeightAt(rim.carAt.x, rim.carAt.y) + 0.4f, rim.carAt.y);
             var cars = new GameObject("Cars").transform; var kind = FPSKitCars.Kinds.First(k => k.name == "Saloon");
-            var drv = FPSKitCars.MakeDrivable(cars, kind, FPSKitCars.Paint("Sand"), carAt, 90f); if (!drv) Problem("the Kesar car could not be made (no Saloon model)"); else { CarLook.MakeRightHandDrive(drv); } if (drv) Say($"car: {drv.name} at {carAt.ToString("F1")}");
+            var drv = FPSKitCars.MakeDrivable(cars, kind, FPSKitCars.Paint("Sand"), carAt, rim.carYaw); if (!drv) Problem("the Kesar car could not be made (no Saloon model)"); else { CarLook.MakeRightHandDrive(drv); drv.name = "Starter car (ITEM-005, temporary id VEH-STARTER-TEMP)"; } if (drv) Say($"car: {drv.name} at {carAt.ToString("F1")}, facing {rim.carYaw:0}, {rim.carWhere}");
 
             // ---- haze, and the horizon
             var hz = new GameObject("Haze"); var atm = hz.AddComponent<AtmosphericVisibility>(); atm.presets = AtmosphericVisibility.DefaultPresets(); atm.preset = 1; atm.radiusFromTier = true; atm.hazeMaterial = Mat("Haze", "Hidden/FPSKit/RadialAtmosphere", _ => { }); atm.groundHeights = GroundHeights(src, ax, az, out var rect); atm.groundRect = rect;

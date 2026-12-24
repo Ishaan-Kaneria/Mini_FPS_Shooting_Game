@@ -126,7 +126,8 @@ public sealed class KesarCarBrain
         // cycle was a new stop and a new hold: job 20261224-075828 KS-CAR-deadlock 7 stops, bazaar-n 15 fps 8 back-offs)
         // and once stopped there it stays stopped until they are 2.5 m past the gap or walk on (one hold, not a stop at every edge of the band:
         // job 20261224-100756 KS-CAR-deadlock 9 stops at the 4.5 m edge)
-        if (followPace < 0.2f && _offsetGoal == 0f && (hazard < stopGap + 1f || (_wasStopped && hazard < stopGap + 2.5f))) want = 0f;
+        // (whatever their pace: a standing person shuffling read as walking on and the car crept again; job 20261224-141932 deadlock 9 stops)
+        if (_offsetGoal == 0f && ((followPace < 0.2f && hazard < stopGap + 1f) || (_wasStopped && hazard < stopGap + 2.5f))) want = 0f;
         if (_offsetGoal != 0f) want = Mathf.Min(want, passSpeed);
 
         // ---- stopped behind someone: wait, honk after a while, edge round, back off; never through

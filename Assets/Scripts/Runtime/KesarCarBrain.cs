@@ -88,13 +88,16 @@ public sealed class KesarCarBrain
     Vector2 Pos() { var t = WorldStreamer.ToTrue(_car.transform.position); return new Vector2(t.x, t.z); }
     Vector2 Fwd() { var f = _car.transform.forward; return new Vector2(f.x, f.z).normalized; }
 
+    /// <summary>Only the clearance measure (NearestPerson), for a manoeuvre driven by someone else's pedals (the reverse after arriving).</summary>
+    public void Measure() { if (_car != null) Hazard(_car.ForwardSpeed, out _, out _, out _); }
+
     /// <summary>The wheel and pedals for this frame: x steer -1..1, y throttle (+) or brake/reverse (-).</summary>
     public Vector2 Move()
     {
         if (_car == null || _pts == null || _pts.Count < 2) return Vector2.zero;
         var p = Pos(); float v = _car.ForwardSpeed;
         if (Now == State.Arrived) return new Vector2(0f, Mathf.Abs(v) > 0.3f ? -Mathf.Sign(v) : 0f);
-        if (Now == State.Reversing) return BackOff(v);
+        if (Now == State.Reversing) { Hazard(v, out _, out _, out _); return BackOff(v); }   // measured while backing off too (the rear leads)
 
         // ---- the route: pure pursuit on the lane line, shifted by the passing offset
         while (_seg < _pts.Count - 2 && Vector2.Dot(p - _pts[_seg + 1], _pts[_seg + 1] - _pts[_seg]) > -4f) _seg++;
@@ -175,10 +178,12 @@ public sealed class KesarCarBrain
             // person walking into the side of a car standing still is not the car driving into them
             // (someone in front of the bumper counts only while the car goes forwards: backing away from a person who walks up to its
             // bonnet is not driving into them; job 20261224-100756 bazaar-n 30, car -0.5 m/s, walker 0.3 m in front)
-            if (Mathf.Abs(v) > 0.5f && ahead < (v > 0f ? 0.6f : 0f) && ahead > -2f * halfL - 0.3f)
+            // the leading bumper in the direction of travel gets the 0.6 m margin (the front going forwards, the rear going backwards);
+            // the trailing one 0.3 m, as before
+            if (Mathf.Abs(v) > 0.5f && ahead < (v > 0f ? 0.6f : 0f) && ahead > -2f * halfL - (v > 0f ? 0.3f : 0.6f))
             {
                 float body = Mathf.Max(0f, Mathf.Abs(lat) - halfW - 0.3f);
-                if (body < NearestPerson) { NearestPerson = body; NearestWhat = $"{c.transform.root.name} at {WorldStreamer.ToTrue(cp).x:0},{WorldStreamer.ToTrue(cp).z:0}, car {v:0.0} m/s, {(ahead > 0f ? $"{ahead:0.0} m ahead of the bumper" : "beside the body")}, {Mathf.Abs(lat):0.0} m from the centre line, them moving {vel.magnitude:0.0} m/s"; }
+                if (body < NearestPerson) { NearestPerson = body; NearestWhat = $"{c.transform.root.name} at {WorldStreamer.ToTrue(cp).x:0},{WorldStreamer.ToTrue(cp).z:0}, car {v:0.0} m/s, {(ahead > 0f ? $"{ahead:0.0} m ahead of the bumper" : ahead < -2f * halfL ? $"{-2f * halfL - ahead:0.0} m behind the rear bumper" : "beside the body")}, {Mathf.Abs(lat):0.0} m from the centre line, them moving {vel.magnitude:0.0} m/s"; }
             }
             // beside the body: the gap now, less what they close in the next 0.6 s walking towards its side (a walker stepping into a
             // car still rolling at walking pace: job 20261224-040542, wall and bazaar-s 15, 0.00 m)

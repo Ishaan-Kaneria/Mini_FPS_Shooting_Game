@@ -503,7 +503,7 @@ public sealed class KesarSaveStage : MonoBehaviour
             if (brain.Arrived && name == "reverse")
             {   // backing up with someone placed close behind: it waits for them rather than reversing into them
                 if (!reversing) { reversing = true; reverseFrom = Time.time; var pp = pending.Find(x => x.when < 0f); if (pp.mode != null) { var c = PlacePerson(pp.at, pp.yaw, pp.mode); if (c) placed.Add(c); pending.Remove(pp); } }
-                car.aiDriver = () => { if (!brain.BackClear()) { reverseWaited = true; return new Vector2(0f, car.ForwardSpeed < -0.2f ? 1f : 0f); } return new Vector2(0f, -0.5f); };
+                car.aiDriver = () => { brain.Measure(); if (!brain.BackClear()) { reverseWaited = true; return new Vector2(0f, car.ForwardSpeed < -0.2f ? 1f : 0f); } return new Vector2(0f, -0.5f); };
                 if (Time.time - reverseFrom > 20f) break;
             }
             else if (brain.Arrived && (otherBrain == null || otherBrain.Arrived)) break;
@@ -675,7 +675,7 @@ public sealed class KesarSaveStage : MonoBehaviour
                 return m;
             }
             if (stage == "stop") { if (Mathf.Abs(v) < 0.3f && Time.time - stopAt > 0.5f) { stage = "reverse"; reverseFrom = Time.time; reverseStart = car.transform.position; } return new Vector2(0, v > 0.3f ? -1f : 0f); }
-            if (stage == "reverse") { reversed = Vector3.Distance(car.transform.position, reverseStart); if (!brain.BackClear()) { reverseHeld = true; return new Vector2(0, v < -0.3f ? 1f : 0f); } if (Time.time - reverseFrom > 6f || reversed > 15f) { stage = "brake"; } return new Vector2(0, -1f); }
+            if (stage == "reverse") { brain.Measure(); reversed = Vector3.Distance(car.transform.position, reverseStart); if (!brain.BackClear()) { reverseHeld = true; return new Vector2(0, v < -0.3f ? 1f : 0f); } if (Time.time - reverseFrom > 6f || reversed > 15f) { stage = "brake"; } return new Vector2(0, -1f); }
             if (stage == "brake") { if (Mathf.Abs(v) < 0.3f) stage = "end"; return new Vector2(0, v < -0.3f ? 1f : 0f); }
             return Vector2.zero;
         };

@@ -57,8 +57,23 @@ public sealed class KesarCarBrain
     DrivableCar _car; List<Vector2> _pts; int _seg; float _offset, _offsetGoal, _shiftNow;
     float _heldSince = -1f, _lastHorn = -99f, _backFrom = -1f; Vector3 _backStart, _heldAt; int _hornsThisHold;
     readonly Dictionary<Collider, (Vector3 p, float t, Vector3 v)> _track = new Dictionary<Collider, (Vector3, float, Vector3)>();
-    readonly Collider[] _near = new Collider[48];
-    bool _wasStopped, _closeBeside;
+    // Everyone in the world, refreshed twice a second (a physics search filled up with shop goods and walls in the bazaar before it
+    // reached the people: job 20261224-024012, standing people found 0.3 m from the bumper). C's walkers have no public list yet.
+    static readonly List<Collider> _people = new List<Collider>(); static float _peopleAt = -1f;
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetPeople() { _people.Clear(); _peopleAt = -1f; }
+    static List<Collider> People()
+    {
+        if (Time.time - _peopleAt < 0.5f && _peopleAt <= Time.time) return _people;
+        _peopleAt = Time.time; _people.Clear();
+        foreach (var k in Object.FindObjectsByType<KesarCitizen>(FindObjectsSortMode.None))
+        {
+            Collider best = null;
+            foreach (var c in k.GetComponentsInChildren<Collider>()) if (c.enabled && !c.isTrigger && (best == null || c is CapsuleCollider)) best = c;
+            if (best != null) _people.Add(best);
+        }
+        return _people;
+    }
+    bool _wasStopped, _closeBeside; float _besideGap = float.PositiveInfinity;
 
     public KesarCarBrain(DrivableCar car, List<Vector2> route) { _car = car; _pts = route; }
 
@@ -93,7 +108,7 @@ public sealed class KesarCarBrain
 
         // ---- people and cars ahead: the speed that stops short of the first one in the way
         float hazard = Hazard(v, out float followPace, out bool personStill, out string what);
-        if (_closeBeside) want = Mathf.Min(want, besideSpeed);      // someone close beside the body: a walking pace past them
+        if (_closeBeside) want = Mathf.Min(want, _besideGap < 0.25f ? 0f : besideSpeed);   // someone close beside the body: a walking pace past them, a stop when they are at its side
         if (!float.IsInfinity(hazard)) want = Mathf.Min(want, Mathf.Max(0f, Mathf.Min(Mathf.Sqrt(2f * decel * Mathf.Max(0f, hazard - stopGap)), followPace + Mathf.Max(0f, hazard - stopGap) * 0.5f)));
         if (_offsetGoal != 0f) want = Mathf.Min(want, passSpeed);
 
@@ -126,14 +141,14 @@ public sealed class KesarCarBrain
     /// </summary>
     float Hazard(float v, out float followPace, out bool still, out string what)
     {
-        followPace = 0f; still = false; what = ""; _closeBeside = false;
+        followPace = 0f; still = false; what = ""; _closeBeside = false; _besideGap = float.PositiveInfinity;
         var t = _car.transform; var size = KesarVehicles.SizeOf(_car); float halfW = size.x, halfL = size.y;
         Vector3 fwd = t.forward; fwd.y = 0f; fwd.Normalize(); var side = Vector3.Cross(Vector3.up, fwd);
         float look = Mathf.Max(14f, v * v / (2f * decel) + stopGap + 8f), best = float.PositiveInfinity, now = Time.time;
-        int n = Physics.OverlapSphereNonAlloc(t.position + fwd * (look * 0.5f), look * 0.5f + 3f, _near, ~0, QueryTriggerInteraction.Ignore);
-        for (int i = 0; i < n; i++)
+        var people = People(); var reachFrom = t.position + fwd * (look * 0.5f); float reach2 = (look * 0.5f + 3f) * (look * 0.5f + 3f);
+        for (int i = 0; i < people.Count; i++)
         {
-            var c = _near[i]; if (c == null || c.GetComponentInParent<KesarCitizen>() == null) continue;
+            var c = people[i]; if (c == null || !c.enabled || (c.bounds.center - reachFrom).sqrMagnitude > reach2) continue;
             var cp = c.bounds.center;
             Vector3 vel = Vector3.zero;
             if (_track.TryGetValue(c, out var tr) && now - tr.t > 0.05f) { vel = Vector3.Lerp(tr.v, (cp - tr.p) / (now - tr.t), 0.5f); _track[c] = (cp, now, vel); }
@@ -146,7 +161,7 @@ public sealed class KesarCarBrain
                 float body = Mathf.Max(0f, Mathf.Abs(lat) - halfW - 0.3f);
                 if (body < NearestPerson) { NearestPerson = body; NearestWhat = $"{c.transform.root.name} at {WorldStreamer.ToTrue(cp).x:0},{WorldStreamer.ToTrue(cp).z:0}, car {v:0.0} m/s, {(ahead > 0f ? $"{ahead:0.0} m ahead of the bumper" : "beside the body")}, {Mathf.Abs(lat):0.0} m from the centre line, them moving {vel.magnitude:0.0} m/s"; }
             }
-            if (ahead < 2f && ahead > -2f * halfL - 0.3f && Mathf.Abs(lat) - halfW - 0.3f < 0.5f) _closeBeside = true;
+            if (ahead < 2f && ahead > -2f * halfL - 0.3f && Mathf.Abs(lat) - halfW - 0.3f < 0.5f) { _closeBeside = true; _besideGap = Mathf.Min(_besideGap, Mathf.Abs(lat) - halfW - 0.3f); }
             if (ahead < -0.5f) continue;
             float vAlong = Vector3.Dot(vel, fwd), vLat = Vector3.Dot(vel, side);
             float arrive = ahead / Mathf.Max(1f, v);                                   // when the car's front would be there
@@ -188,10 +203,10 @@ public sealed class KesarCarBrain
         float need = size.x * 2f + passClear;                       // its body clear of someone on the lane line
         if (room < need) return false;
         var t = _car.transform; Vector3 fwd = t.forward; fwd.y = 0f; fwd.Normalize(); var side = Vector3.Cross(Vector3.up, fwd);
-        int n = Physics.OverlapSphereNonAlloc(t.position + fwd * 12f, 14f, _near, ~0, QueryTriggerInteraction.Ignore);
-        for (int i = 0; i < n; i++)
+        var people = People();
+        for (int i = 0; i < people.Count; i++)
         {
-            var c = _near[i]; if (c == null || c.GetComponentInParent<KesarCitizen>() == null) continue;
+            var c = people[i]; if (c == null || !c.enabled || (c.bounds.center - (t.position + fwd * 12f)).sqrMagnitude > 14f * 14f) continue;
             var o = c.bounds.center - t.position; float ahead = Vector3.Dot(o, fwd), lat = Vector3.Dot(o, side);
             if (ahead > 0f && Mathf.Abs(lat - need) < size.x + passClear) return false;        // someone in the pass line itself
         }
@@ -209,8 +224,12 @@ public sealed class KesarCarBrain
     public bool BackClear()
     {
         var t = _car.transform; var size = KesarVehicles.SizeOf(_car);
-        int n = Physics.OverlapBoxNonAlloc(t.position - t.forward * (size.y + backOffMetres * 0.5f + 0.5f), new Vector3(size.x + 0.5f, 1f, backOffMetres * 0.5f + 0.5f), _near, t.rotation, ~0, QueryTriggerInteraction.Ignore);
-        for (int i = 0; i < n; i++) { var c = _near[i]; if (c != null && (c.GetComponentInParent<KesarCitizen>() != null || (c.attachedRigidbody != null && c.attachedRigidbody != _car.Body && c.GetComponentInParent<DrivableCar>() != null))) return false; }
+        // the box behind the body, in the car's own frame: everyone from the live list, every other car from the registry
+        var centre = KesarVehicles.CentreOf(_car); float back = size.y + backOffMetres + 1f, wide = size.x + 0.5f;
+        bool Behind(Vector3 at, float r) { var l = t.InverseTransformDirection(at - centre); return l.z < -size.y + r && l.z > -back - r && Mathf.Abs(l.x) < wide + r && Mathf.Abs(l.y) < 2.5f; }
+        var people = People();
+        for (int i = 0; i < people.Count; i++) { var c = people[i]; if (c != null && c.enabled && Behind(c.bounds.center, 0.3f)) return false; }
+        for (int i = 0; i < KesarVehicles.Count; i++) { var o = KesarVehicles.Get(i); if (o.car != _car && Behind(o.position, o.halfLength)) return false; }
         return true;
     }
 

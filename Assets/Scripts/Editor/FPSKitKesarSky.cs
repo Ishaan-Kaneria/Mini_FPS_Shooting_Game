@@ -759,6 +759,8 @@ namespace FPSKit.EditorTools
                     Check("CAR-DUST", ok, $"puffs a second at 2/5/12 m/s on a dusty afternoon {r2:0.0}/{r5:0.0}/{r12:0.0}, in a storm at 12 m/s {rs:0.0}; indoors {rIn}, no ground dust {rNone}, Low {rLow:0.0}; alive at 12 m/s about {r12 * dd.car_life_s[1]:0} of {dd.car_puff_max}");
                 }
 
+                FPSKitKesarSkyTools.SkyDiscChecks(Check);   // C2 (in its own class: names added to this partial could clash with lane A's)
+
                 // ---- dust indoors
                 Check("DUST-INDOOR", KesarDust.AllowedFor(1f) == 0f && KesarDust.AllowedFor(0.5f) == 0f && KesarDust.AllowedFor(0f) == 1f, "no dust under a roof (KesarWorld.Indoor >= 0.5), full outdoors; particles are depth-tested and soft, so none shows through a wall (seen only on a GPU)");
             }
@@ -770,6 +772,101 @@ namespace FPSKit.EditorTools
         }
 
         static float Diff(Color a, Color b) => Mathf.Max(Mathf.Abs(a.r - b.r), Mathf.Max(Mathf.Abs(a.g - b.g), Mathf.Abs(a.b - b.b)));
+    }
+
+    /// <summary>Lane C's own editor code (kept out of the FPSKitKesar partial, whose names belong to lane A too): the C2 checks
+    /// of the sun and moon discs and the top of the sky against the Doha reference. Called from VerifySky.</summary>
+    static class FPSKitKesarSkyTools
+    {
+        static float Lum(Color c) => c.r * 0.2126f + c.g * 0.7152f + c.b * 0.0722f;
+        static float Sat(Color c) { float hi = Mathf.Max(c.r, Mathf.Max(c.g, c.b)), lo = Mathf.Min(c.r, Mathf.Min(c.g, c.b)); return hi > 1e-6f ? 1f - lo / hi : 0f; }
+
+        /// <summary>The sky's colour right round the sun (linear), the C# mirror of DustySky's Live without the discs: the haze
+        /// colour toward the sun (KesarHazeColour at s = 1 is the full lobe) blended to the zenith by height.</summary>
+        static Color SkyNearSun(double hour, int day, string preset)
+        {
+            var look = KesarWeather.SkyAt(hour); var w = preset != null ? KesarWeather.PresetState(preset) : KesarWeather.Evaluate(hour, day);
+            var path = KesarWeather.Data.sun_path ?? new KesarWeather.SunPathDoc();
+            float el = KesarSky.SunElevation(hour, path), sunUp = Mathf.InverseLerp(-3f, 1f, el);
+            Color hazeCol = look.haze * w.hazeTint; hazeCol.a = 1f;
+            float lobe = Mathf.Clamp01(look.lobe * w.lobeScale * Mathf.Max(0.15f, sunUp));
+            Color hz = Color.Lerp(hazeCol.linear, look.scatter.linear, lobe);
+            float up = Mathf.Clamp01(Mathf.Sin(Mathf.Max(0f, el) * Mathf.Deg2Rad) / Mathf.Max(0.05f, Mathf.Sin(Mathf.Clamp(w.skyReachDeg, 3f, 89f) * Mathf.Deg2Rad)));
+            return Color.Lerp(hz, KesarSky.Zenith(look.zenith, hazeCol, w).linear, Mathf.Pow(up, 0.85f));
+        }
+
+        static Color SunDisc(double hour, float veil)
+        {
+            var d = KesarWeather.Data.discs ?? new KesarWeather.DiscsDoc(); var path = KesarWeather.Data.sun_path ?? new KesarWeather.SunPathDoc();
+            float el = KesarSky.SunElevation(hour, path);
+            return KesarSky.DiscLight(KesarWeather.Hex(d.sun_colour, Color.white).linear, d.sun_intensity, el, veil, d) * Mathf.InverseLerp(-2f, 0.5f, el);
+        }
+
+        public static void SkyDiscChecks(Action<string, bool, string> Check)
+        {
+            var d = KesarWeather.Data.discs ?? new KesarWeather.DiscsDoc();
+            float V(string id) => KesarWeather.PresetState(id).sunVeil;
+            {   // C2: the dust decides how much of the sun gets through (Doha: none in a storm)
+                Color rain = SunDisc(16, V("clear_after_rain")), aft = SunDisc(16, V("dusty_afternoon")), heavy = SunDisc(16, V("heavy_golden_haze")), storm = SunDisc(15, V("dust_storm"));
+                Color skyAft = SkyNearSun(16, 1, "dusty_afternoon"), skyHeavy = SkyNearSun(16, 1, "heavy_golden_haze"), skyStorm = SkyNearSun(15, 1, "dust_storm");
+                bool order = Lum(rain) > Lum(aft) && Lum(aft) > Lum(heavy) && Lum(heavy) > Lum(storm);
+                bool ok = order && Lum(aft) > 2f * Lum(skyAft) && Lum(heavy) > Lum(skyHeavy) && Sat(heavy) < 0.45f && Lum(storm) < 0.08f * Lum(skyStorm);
+                Check("SKY-C2-DISC-DUST (WORLD-009)", ok, $"disc over the sky round it (linear luminance): after rain {Lum(rain):0.00}, dusty afternoon {Lum(aft):0.00} over {Lum(skyAft):0.00}, heavy haze {Lum(heavy):0.00} over {Lum(skyHeavy):0.00} (a pale sun, saturation {Sat(heavy):0.00}), dust storm {Lum(storm):0.000} over {Lum(skyStorm):0.00} (hidden, as in the Doha reference)");
+            }
+            {   // C2: a lower sun goes through more air: dimmer and redder, still a dim orange ball at the dusty sunset look
+                var top = KesarWeather.Hex(d.sun_colour, Color.white).linear; float veil = V("dusty_sunset"); bool mono = true; float lastRb = 0f, lastL = float.MaxValue;
+                for (int e = 60; e >= 0; e -= 2) { var c = KesarSky.DiscLight(top, d.sun_intensity, e, veil, d); float rb = c.r / Mathf.Max(1e-6f, c.b); if (rb < lastRb - 1e-4f || Lum(c) > lastL + 1e-4f) mono = false; lastRb = rb; lastL = Lum(c); }
+                Color set = SunDisc(18.5, veil), sky = SkyNearSun(18.5, 1, "dusty_sunset"), at16 = SunDisc(16, veil);
+                float rbSet = set.r / Mathf.Max(1e-6f, set.b), rb16 = at16.r / Mathf.Max(1e-6f, at16.b);
+                Check("SKY-C2-DISC-SUNSET", mono && rbSet > 2.5f && rbSet > rb16 && Lum(set) > 0.5f * Lum(sky), $"60 -> 0 deg: dimmer and redder every step {mono}; 18:30 dusty sunset disc {Lum(set):0.00} on a sky of {Lum(sky):0.00}, red/blue {rbSet:0.0} (16:00 {rb16:0.0})");
+            }
+            {   // C2: no pop in the disc through whole days, a storm day included (the veil blends in log space)
+                int stormDay = -1; for (int day = 2; day < 400 && stormDay < 0; day++) if (KesarWeather.DayType(day)?.id == "dust_storm") stormDay = day;
+                float worst = 0f; string at = "";
+                foreach (int day in new[] { 1, stormDay })
+                {
+                    if (day < 1) continue; Color last = SunDisc(0, KesarWeather.Evaluate(0, day).sunVeil);
+                    for (double h = 0.01; h <= 24.0; h += 0.01) { var c = SunDisc(h, KesarWeather.Evaluate(h, day).sunVeil); float step = Mathf.Abs(Lum(c) - Lum(last)); if (step > worst) { worst = step; at = $"day {day} {h:0.00} h"; } last = c; }
+                }
+                Check("SKY-C2-DISC-SMOOTH", stormDay > 0 && worst < 0.12f * d.sun_intensity / 8f, $"largest disc step per 0.6 game minutes {worst:0.000} (linear luminance, at {at}) over day 1 and storm day {stormDay}");
+            }
+            {   // C2: Doha: in a storm the sky overhead is the dust, a little lighter and greyer than at the horizon
+                var look = KesarWeather.SkyAt(15); var w = KesarWeather.PresetState("dust_storm"); Color hz = look.haze * w.hazeTint; hz.a = 1f;
+                Color top = KesarSky.Zenith(look.zenith, hz, w); var doha = new Color(203f / 255f, 181f / 255f, 125f / 255f);
+                var rainW = KesarWeather.PresetState("clear_after_rain"); Color rainTop = KesarSky.Zenith(KesarWeather.SkyAt(15).zenith, KesarWeather.SkyAt(15).haze * rainW.hazeTint, rainW);
+                bool ok = Lum(top.linear) > Lum(hz.linear) && Sat(top) < Sat(hz) && Diff3(hz, doha) < 0.06f && Diff3(rainTop, KesarWeather.SkyAt(15).zenith) < 0.01f;
+                Check("SKY-C2-ZENITH (Doha)", ok, $"storm 15:00 horizon #{ColorUtility.ToHtmlStringRGB(hz)} (Doha photo's #{ColorUtility.ToHtmlStringRGB(doha)}, off by {Diff3(hz, doha):0.000}), overhead #{ColorUtility.ToHtmlStringRGB(top)}: lighter {Lum(top.linear) > Lum(hz.linear)}, greyer {Sat(top) < Sat(hz)}; after rain the hour's own zenith");
+            }
+            {   // C2: the moon through the same air: dim and warm low down, gone in a storm
+                var mc = KesarWeather.Hex((KesarWeather.Data.sun_path ?? new KesarWeather.SunPathDoc()).moon_colour, Color.gray).linear;
+                Color high = KesarSky.DiscLight(mc, d.moon_intensity, 50f, V("night_haze"), d), low = KesarSky.DiscLight(mc, d.moon_intensity, 3f, V("night_haze"), d), storm = KesarSky.DiscLight(mc, d.moon_intensity, 50f, V("dust_storm"), d);
+                float night = Lum(KesarWeather.SkyAt(23).zenith.linear);
+                bool ok = Lum(high) > 4f * night && Lum(low) < Lum(high) && low.r / low.b > high.r / high.b && Lum(storm) < 0.2f * Lum(high) && d.moon_maria > 0f && d.moon_maria < 0.6f;
+                Check("SKY-C2-MOON", ok, $"night haze moon at 50 deg {Lum(high):0.00} on a sky of {night:0.000}, at 3 deg {Lum(low):0.00} and warmer; storm {Lum(storm):0.000}; seas {d.moon_maria}");
+            }
+            {   // C2: the shaders agree with the C# side: one declaration of the globals, the discs drawn, the haze leaves them
+                string Read(string path) => System.IO.File.Exists(path) ? System.IO.File.ReadAllText(path) : "";
+                string inc = Read("Assets/Shaders/Atmosphere/KesarAtmosphere.hlsl"), sky = Read("Assets/Shaders/World/DustySky.shader"), haze = Read("Assets/Shaders/Atmosphere/RadialAtmosphere.shader");
+                int decl = System.Text.RegularExpressions.Regex.Matches(inc + sky + haze, @"float4[^;\n]*_KesarDiscs\b").Count;
+                bool ok = decl == 1 && sky.Contains("KesarLimb(") && sky.Contains("KesarMaria(") && sky.Contains("KesarAureoleShape(") && haze.Contains("KesarDiscsMask(") && !sky.Contains("float4 _KesarSunDir");
+                Check("SKY-C2-SHADERS", ok, $"_KesarDiscs declared {decl} time(s) (the include only); sky draws limb, seas, aureole: {sky.Contains("KesarLimb(") && sky.Contains("KesarMaria(")}; haze pass keeps the discs: {haze.Contains("KesarDiscsMask(")}");
+            }
+            {   // C2: what one live frame hands the GPU is the static maths (no second path)
+                var go = new GameObject("KesarSky C2 check") { hideFlags = HideFlags.HideAndDontSave };
+                try
+                {
+                    var light = go.AddComponent<Light>(); light.type = LightType.Directional; var sky = go.AddComponent<KesarSky>(); sky.sun = light;
+                    KesarWeather.Pick("heavy_golden_haze", instant: true); sky.Tick(16.0);
+                    Color want = SunDisc(16, V("heavy_golden_haze")); var discs = Shader.GetGlobalVector("_KesarDiscs");
+                    bool ok = Diff3(sky.SunDiscShown, want) < 1e-3f && Mathf.Abs(discs.x - d.sun_diameter_deg * 0.5f * Mathf.Deg2Rad) < 1e-6f && Mathf.Abs(discs.y - d.moon_diameter_deg * 0.5f * Mathf.Deg2Rad) < 1e-6f
+                        && Mathf.Abs(discs.z - KesarSky.Blur(V("heavy_golden_haze"), d) * Mathf.Deg2Rad) < 1e-6f && Lum(sky.AureoleShown) > 0f;
+                    Check("SKY-C2-LIVE", ok, $"heavy haze 16:00: disc handed {Lum(sky.SunDiscShown):0.000} = static {Lum(want):0.000}; radii {discs.x * Mathf.Rad2Deg * 2f:0.00}/{discs.y * Mathf.Rad2Deg * 2f:0.00} deg, blur {discs.z * Mathf.Rad2Deg:0.000} deg; aureole {Lum(sky.AureoleShown):0.000}");
+                }
+                finally { UnityEngine.Object.DestroyImmediate(go); Shader.SetGlobalFloat("_KesarSkyOn", 0f); }
+            }
+        }
+
+        static float Diff3(Color a, Color b) => Mathf.Max(Mathf.Abs(a.r - b.r), Mathf.Max(Mathf.Abs(a.g - b.g), Mathf.Abs(a.b - b.b)));
     }
 }
 #endif

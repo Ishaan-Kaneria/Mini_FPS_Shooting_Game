@@ -15,6 +15,26 @@
     "moon_shadow_strength": 0.45
   },
 
+  "discs": {
+    "_about": "Lane C stage C2 (2026-12-24, provisional, WORLD-009 proposed): the sun and moon discs against the Doha reference photo (reference only, never a texture). Each disc's colour is its light after the air and the dust between it and the eye: transmittance exp(-airmass * (rayleigh_tau_550 * (wl/550)^-4 + veil * (wl/550)^-dust_angstrom)) at 650/550/450 nm, airmass by Kasten-Young capped at airmass_max (a stylised horizon: real air at 38 airmasses would hide a dusty sunset sun entirely). veil is each weather preset's sun_veil (dust optical depth straight up). eye_compress (the eye's adaptation) is the power the transmittance is raised to before it scales the disc, so a hazy sun is pale rather than gone. Dust blurs the edge (edge_deg + veil * blur_deg_per_veil) and the blurred light spreads (brightness * (r / (r + blur))^2); limb darkening fades out as it blurs. Aureole: the bright forward-scattered ring round the sun in dust, a Henyey-Greenstein lobe of asymmetry aureole_g, strength aureole_strength * (1 - dust transmittance). Sizes are enlarged from the real 0.53 deg so the discs read on a phone. The moon is full, opposite the sun, with darker seas (maria).",
+    "sun_diameter_deg": 0.9,
+    "moon_diameter_deg": 0.9,
+    "sun_colour": "#FFF6EA",
+    "sun_intensity": 8.0,
+    "moon_intensity": 1.1,
+    "eye_compress": 0.45,
+    "rayleigh_tau_550": 0.097,
+    "dust_angstrom": 0.35,
+    "airmass_max": 12.0,
+    "limb_darkening": 0.6,
+    "moon_limb_darkening": 0.15,
+    "moon_maria": 0.28,
+    "edge_deg": 0.03,
+    "blur_deg_per_veil": 0.15,
+    "aureole_g": 0.9,
+    "aureole_strength": 0.08
+  },
+
   "sky": [
     { "hour": 0.0,  "name": "night",            "haze": "#22242E", "scatter": "#5A4A44", "lobe": 0.05, "away_dim": 0.05, "zenith": "#0E121E", "sun": "#FF8A4A", "sun_intensity": 0.0,  "shadow_strength": 0.5,  "amb_sky": "#2A3247", "amb_equator": "#262A34", "amb_ground": "#17171A", "reflection": 0.12, "speck_light": 0.18 },
     { "hour": 4.0,  "name": "late night",       "haze": "#22242E", "scatter": "#5A4A44", "lobe": 0.05, "away_dim": 0.05, "zenith": "#0E121E", "sun": "#FF8A4A", "sun_intensity": 0.0,  "shadow_strength": 0.5,  "amb_sky": "#2A3247", "amb_equator": "#262A34", "amb_ground": "#17171A", "reflection": 0.12, "speck_light": 0.18 },
@@ -75,42 +95,49 @@
     { "id": "clear_morning", "name": "Clear morning", "visibility_m": 280, "rule_range_m": [250, 350],
       "clear_m": 12, "near_per_m": 0.0007, "shape": 2.3, "end_factor": 1.25,
       "sky_haze": 0.7, "sky_reach_deg": 28, "desaturate": 0.45, "ground_dust": 0.5, "ground_height_m": 4,
+      "sun_veil": 0.2, "sky_top_dust": 0.05, "top_lift": 0.0, "top_grey": 0.0,
       "sun_diffuse": 0.1, "haze_tint": "#F4F4F8", "lobe_scale": 1.0, "silhouette": 0.7,
       "specks_per_s": 25, "puffs_per_s": 2, "gust_every_s": [45, 90], "gust_puffs": 6, "wind_mps": 1.2, "wind_dir_deg": 70 },
 
     { "id": "dusty_afternoon", "name": "Normal dusty afternoon", "visibility_m": 175, "rule_range_m": [150, 200],
       "clear_m": 10, "near_per_m": 0.0016, "shape": 2.3, "end_factor": 1.25,
       "sky_haze": 0.9, "sky_reach_deg": 42, "desaturate": 0.6, "ground_dust": 0.8, "ground_height_m": 5,
+      "sun_veil": 0.55, "sky_top_dust": 0.15, "top_lift": 0.02, "top_grey": 0.1,
       "sun_diffuse": 0.25, "haze_tint": "#FFFFFF", "lobe_scale": 1.0, "silhouette": 0.6,
       "specks_per_s": 45, "puffs_per_s": 5, "gust_every_s": [20, 50], "gust_puffs": 10, "wind_mps": 2.5, "wind_dir_deg": 250 },
 
     { "id": "heavy_golden_haze", "name": "Heavy golden haze", "visibility_m": 105, "rule_range_m": [80, 130],
       "clear_m": 8, "near_per_m": 0.003, "shape": 2.0, "end_factor": 1.25,
       "sky_haze": 1.0, "sky_reach_deg": 58, "desaturate": 0.72, "ground_dust": 1.0, "ground_height_m": 6,
+      "sun_veil": 1.4, "sky_top_dust": 0.45, "top_lift": 0.06, "top_grey": 0.2,
       "sun_diffuse": 0.55, "haze_tint": "#FFEFD2", "lobe_scale": 1.2, "silhouette": 0.45,
       "specks_per_s": 90, "puffs_per_s": 9, "gust_every_s": [15, 35], "gust_puffs": 14, "wind_mps": 3.5, "wind_dir_deg": 250 },
 
     { "id": "dust_storm", "name": "Severe dust storm", "visibility_m": 45, "rule_range_m": [30, 60],
       "clear_m": 3, "near_per_m": 0.012, "shape": 1.6, "end_factor": 1.3,
       "sky_haze": 1.0, "sky_reach_deg": 85, "desaturate": 0.85, "ground_dust": 1.2, "ground_height_m": 8,
-      "sun_diffuse": 0.85, "haze_tint": "#E6C49C", "lobe_scale": 0.8, "silhouette": 0.05,
+      "sun_veil": 6.0, "sky_top_dust": 0.95, "top_lift": 0.15, "top_grey": 0.3,
+      "sun_diffuse": 0.85, "haze_tint": "#F6EAC8", "lobe_scale": 0.8, "silhouette": 0.05,
       "specks_per_s": 260, "puffs_per_s": 22, "gust_every_s": [5, 12], "gust_puffs": 20, "wind_mps": 9.0, "wind_dir_deg": 250 },
 
     { "id": "dusty_sunset", "name": "Dusty sunset", "visibility_m": 150, "rule_range_m": [],
       "clear_m": 10, "near_per_m": 0.0018, "shape": 2.2, "end_factor": 1.25,
       "sky_haze": 0.95, "sky_reach_deg": 36, "desaturate": 0.55, "ground_dust": 0.9, "ground_height_m": 5,
+      "sun_veil": 0.35, "sky_top_dust": 0.2, "top_lift": 0.0, "top_grey": 0.1,
       "sun_diffuse": 0.35, "haze_tint": "#FFE4CC", "lobe_scale": 1.2, "silhouette": 0.55,
       "specks_per_s": 40, "puffs_per_s": 4, "gust_every_s": [25, 60], "gust_puffs": 8, "wind_mps": 2.0, "wind_dir_deg": 260 },
 
     { "id": "night_haze", "name": "Night haze", "visibility_m": 120, "rule_range_m": [],
       "clear_m": 8, "near_per_m": 0.002, "shape": 2.1, "end_factor": 1.25,
       "sky_haze": 0.85, "sky_reach_deg": 30, "desaturate": 0.4, "ground_dust": 0.7, "ground_height_m": 4,
+      "sun_veil": 0.6, "sky_top_dust": 0.1, "top_lift": 0.0, "top_grey": 0.0,
       "sun_diffuse": 0.0, "haze_tint": "#FFFFFF", "lobe_scale": 1.0, "silhouette": 0.55,
       "specks_per_s": 15, "puffs_per_s": 2, "gust_every_s": [40, 90], "gust_puffs": 5, "wind_mps": 1.0, "wind_dir_deg": 240 },
 
     { "id": "clear_after_rain", "name": "Clear after rain", "visibility_m": 320, "rule_range_m": [250, 350],
       "clear_m": 15, "near_per_m": 0.0004, "shape": 2.4, "end_factor": 1.2,
       "sky_haze": 0.5, "sky_reach_deg": 20, "desaturate": 0.3, "ground_dust": 0.15, "ground_height_m": 3,
+      "sun_veil": 0.08, "sky_top_dust": 0.0, "top_lift": 0.0, "top_grey": 0.0,
       "sun_diffuse": 0.0, "haze_tint": "#EEF2F8", "lobe_scale": 0.8, "silhouette": 0.85,
       "specks_per_s": 0, "puffs_per_s": 0, "gust_every_s": [60, 120], "gust_puffs": 0, "wind_mps": 1.5, "wind_dir_deg": 300 }
   ],

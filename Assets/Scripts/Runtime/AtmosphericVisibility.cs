@@ -174,7 +174,7 @@ public sealed class AtmosphericVisibility : MonoBehaviour
     {
         visibilityM = radiusM * p.radiusScale * 0.85f, clearM = 10f, nearPerM = 0.0016f * p.lightDust / 0.18f, shape = p.curve, endFactor = 1.25f,
         skyHaze = p.skyHaze, skyReachDeg = 35f, desaturate = 0.55f, groundDust = p.groundDust, groundHeightM = 5f, sunDiffuse = 0.2f, lobeScale = 1f, silhouette = p.silhouette,
-        hazeTint = Color.white,
+        hazeTint = Color.white, sunVeil = 0.5f, skyTopDust = 0.15f,
     };
 
     // ------------------------------------------------------------------ life cycle

@@ -33,7 +33,8 @@ public sealed class KesarSky : MonoBehaviour
 
     static readonly int SkyOn = Shader.PropertyToID("_KesarSkyOn"), GHaze = Shader.PropertyToID("_KesarHaze"), GScatter = Shader.PropertyToID("_KesarScatter"),
         GZenith = Shader.PropertyToID("_KesarZenith"), GSunDir = Shader.PropertyToID("_KesarSunDir"), GSunDisc = Shader.PropertyToID("_KesarSunDisc"),
-        GMoonDir = Shader.PropertyToID("_KesarMoonDir"), GMoonCol = Shader.PropertyToID("_KesarMoonCol"), GShape = Shader.PropertyToID("_KesarSkyShape");
+        GMoonDir = Shader.PropertyToID("_KesarMoonDir"), GMoonCol = Shader.PropertyToID("_KesarMoonCol"), GShape = Shader.PropertyToID("_KesarSkyShape"),
+        GDiscs = Shader.PropertyToID("_KesarDiscs"), GDiscLook = Shader.PropertyToID("_KesarDiscLook"), GAureole = Shader.PropertyToID("_KesarAureole");   // C2
 
     /// <summary>What the last frame showed (tests, the review overlay).</summary>
     public double Hour { get; private set; } = -1;
@@ -45,6 +46,11 @@ public sealed class KesarSky : MonoBehaviour
     public Vector3 LightForward { get; private set; }
     public float SunElevationDeg { get; private set; }
     public bool MoonLit { get; private set; }
+    /// <summary>C2: the linear colours handed to the sky this frame (disc peaks after air and dust; aureole peak; overhead).</summary>
+    public Color SunDiscShown { get; private set; }
+    public Color MoonDiscShown { get; private set; }
+    public Color AureoleShown { get; private set; }
+    public Color ZenithShown { get; private set; }
     public KesarWeather.State Weather { get; private set; }
     public KesarWeather.SkyLook Look { get; private set; }
 
@@ -210,11 +216,22 @@ public sealed class KesarSky : MonoBehaviour
         // ---- sky shader globals and the haze: one colour along every ray
         float sunUp = Mathf.InverseLerp(-3f, 1f, sunEl); float lobe = look.lobe * w.lobeScale * Mathf.Max(0.15f, sunUp);   // the same lobe for the sky and the haze: one colour per ray
         Shader.SetGlobalFloat(SkyOn, 1f);
-        Shader.SetGlobalColor(GHaze, hazeCol); Shader.SetGlobalColor(GScatter, look.scatter); Shader.SetGlobalColor(GZenith, Color.Lerp(look.zenith, hazeCol, 0.6f * diffuse));
+        Shader.SetGlobalColor(GHaze, hazeCol); Shader.SetGlobalColor(GScatter, look.scatter); var zen = Zenith(look.zenith, hazeCol, w); ZenithShown = zen.linear; Shader.SetGlobalColor(GZenith, zen);
         Shader.SetGlobalVector(GSunDir, new Vector4(toSun.x, toSun.y, toSun.z, lobe));
-        Color disc = look.sun * sunUp * (1f - 0.75f * diffuse); Shader.SetGlobalVector(GSunDisc, new Vector4(disc.linear.r, disc.linear.g, disc.linear.b, 1f - diffuse));
-        float moonVis = Mathf.Clamp01(moonK) * Mathf.InverseLerp(-2f, 4f, Mathf.Asin(Mathf.Clamp(toMoon.y, -1f, 1f)) * Mathf.Rad2Deg) * (1f - 0.8f * diffuse);
-        Shader.SetGlobalVector(GMoonDir, new Vector4(toMoon.x, toMoon.y, toMoon.z, moonVis)); Shader.SetGlobalColor(GMoonCol, moonCol);
+        // C2: each disc is its light after the air and the dust on its way to the eye (DiscLight); the dust blurs and spreads it
+        var dd = KesarWeather.Data.discs ?? new KesarWeather.DiscsDoc();
+        float veil = Mathf.Max(0f, w.sunVeil), moonEl = -sunEl;
+        Color sunTop = KesarWeather.Hex(dd.sun_colour, new Color(1f, 0.965f, 0.92f)).linear;
+        Color disc = DiscLight(sunTop, dd.sun_intensity, sunEl, veil, dd) * Mathf.InverseLerp(-2f, 0.5f, sunEl);
+        SunDiscShown = disc; Shader.SetGlobalVector(GSunDisc, new Vector4(disc.r, disc.g, disc.b, 1f - diffuse));
+        Color aure = Aureole(sunTop, dd.sun_intensity, sunEl, veil, dd) * Mathf.InverseLerp(-3f, 0.5f, sunEl); AureoleShown = aure;
+        Shader.SetGlobalVector(GAureole, new Vector4(aure.r, aure.g, aure.b, Mathf.Clamp(dd.aureole_g, 0f, 0.98f)));
+        float moonVis = Mathf.Clamp01(moonK) * Mathf.InverseLerp(-2f, 4f, moonEl);
+        Color moonDisc = DiscLight(moonCol.linear, dd.moon_intensity, moonEl, veil, dd); MoonDiscShown = moonDisc * moonVis;
+        Shader.SetGlobalVector(GMoonDir, new Vector4(toMoon.x, toMoon.y, toMoon.z, moonVis)); Shader.SetGlobalVector(GMoonCol, new Vector4(moonDisc.r, moonDisc.g, moonDisc.b, 1f));
+        float blur = Blur(veil, dd) * Mathf.Deg2Rad;
+        Shader.SetGlobalVector(GDiscs, new Vector4(dd.sun_diameter_deg * 0.5f * Mathf.Deg2Rad, dd.moon_diameter_deg * 0.5f * Mathf.Deg2Rad, blur, blur));
+        Shader.SetGlobalVector(GDiscLook, new Vector4(Mathf.Clamp01(dd.limb_darkening), Mathf.Clamp01(dd.moon_limb_darkening), Mathf.Clamp01(dd.moon_maria), 0f));
         Shader.SetGlobalVector(GShape, new Vector4(0.85f, look.awayDim, Mathf.Sin(Mathf.Clamp(w.skyReachDeg, 3f, 89f) * Mathf.Deg2Rad), 0f));
 
         var atm = haze ? haze : AtmosphericVisibility.Active;
@@ -225,9 +242,61 @@ public sealed class KesarSky : MonoBehaviour
             atm.SetLive(new AtmosphericVisibility.LiveLook
             {
                 haze = hazeCol, scatter = look.scatter, silhouetteLight = new Color(silK, silK, silK, 1f),
-                sunDir = toSun, lobe = lobe, awayDim = look.awayDim, sunKeep = 1f - diffuse, indoor = indoor, weather = w,
+                sunDir = toSun, lobe = lobe, awayDim = look.awayDim, sunKeep = 1f,   // C2: the disc colour already carries the dust indoor = indoor, weather = w,
             });
         }
+    }
+
+    // ------------------------------------------------------------------ the discs and the top of the sky (C2; pure, tested headless)
+    /// <summary>Relative air mass toward an elevation (Kasten and Young 1989), capped at <paramref name="max"/> (a stylised
+    /// horizon: 38 real air masses would hide any dusty sunset sun).</summary>
+    public static float Airmass(float elevationDeg, float max)
+    {
+        float e = Mathf.Max(-1f, elevationDeg);
+        float m = 1f / (Mathf.Sin(e * Mathf.Deg2Rad) + 0.50572f * Mathf.Pow(e + 6.07995f, -1.6364f));
+        return Mathf.Clamp(m, 1f, Mathf.Max(1f, max));
+    }
+
+    /// <summary>Direct transmittance at 650 / 550 / 450 nm: clean air (Rayleigh, wavelength^-4) plus the dust veil
+    /// (Angstrom exponent: coarse dust is nearly grey).</summary>
+    public static Vector3 Transmittance(float elevationDeg, float veil, KesarWeather.DiscsDoc d)
+    {
+        float m = Airmass(elevationDeg, d.airmass_max);
+        float T(float wl) { float x = wl / 550f; return Mathf.Exp(-m * (d.rayleigh_tau_550 * Mathf.Pow(x, -4f) + Mathf.Max(0f, veil) * Mathf.Pow(x, -d.dust_angstrom))); }
+        return new Vector3(T(650f), T(550f), T(450f));
+    }
+
+    /// <summary>How far the dust blurs a disc's edge, degrees.</summary>
+    public static float Blur(float veil, KesarWeather.DiscsDoc d) => Mathf.Max(0.001f, d.edge_deg + Mathf.Max(0f, veil) * d.blur_deg_per_veil);
+
+    /// <summary>A disc's peak colour (linear) at an elevation through a veil: its top-of-air colour times the transmittance
+    /// raised to eye_compress (the eye adapts, so a hazy sun is pale, not gone), spread out by the blur.</summary>
+    public static Color DiscLight(Color topLinear, float intensity, float elevationDeg, float veil, KesarWeather.DiscsDoc d)
+    {
+        var t = Transmittance(elevationDeg, veil, d); float k = Mathf.Max(0.05f, d.eye_compress);
+        float r = Mathf.Max(0.01f, d.sun_diameter_deg * 0.5f), spread = r / (r + Blur(veil, d)); spread *= spread;
+        float s = intensity * spread;
+        return new Color(topLinear.r * s * Mathf.Pow(t.x, k), topLinear.g * s * Mathf.Pow(t.y, k), topLinear.b * s * Mathf.Pow(t.z, k), 1f);
+    }
+
+    /// <summary>The aureole's peak (linear): light the dust scatters forward round the sun, so none without dust and little
+    /// when almost none gets through.</summary>
+    public static Color Aureole(Color topLinear, float intensity, float elevationDeg, float veil, KesarWeather.DiscsDoc d)
+    {
+        var t = Transmittance(elevationDeg, veil, d); float k = Mathf.Max(0.05f, d.eye_compress);
+        float scattered = 1f - Mathf.Exp(-Airmass(elevationDeg, d.airmass_max) * Mathf.Max(0f, veil));
+        float s = intensity * d.aureole_strength * scattered;
+        return new Color(topLinear.r * s * Mathf.Pow(t.x, k), topLinear.g * s * Mathf.Pow(t.y, k), topLinear.b * s * Mathf.Pow(t.z, k), 1f);
+    }
+
+    /// <summary>The colour overhead (sRGB): the hour's zenith, taken toward the dust colour by the weather's sky_top_dust; the
+    /// dust overhead is lighter and greyer than at the horizon (top_lift, top_grey), as in the Doha reference.</summary>
+    public static Color Zenith(Color hourZenith, Color hazeCol, KesarWeather.State w)
+    {
+        float lum = hazeCol.r * 0.2126f + hazeCol.g * 0.7152f + hazeCol.b * 0.0722f;
+        Color top = Color.Lerp(hazeCol, new Color(lum, lum, lum, 1f), Mathf.Clamp01(w.topGrey)) * (1f + Mathf.Max(0f, w.topLift));
+        top.r = Mathf.Clamp01(top.r); top.g = Mathf.Clamp01(top.g); top.b = Mathf.Clamp01(top.b); top.a = 1f;
+        return Color.Lerp(hourZenith, top, Mathf.Clamp01(w.skyTopDust));
     }
 
     // ------------------------------------------------------------------ the sun's path (pure; tested headless)

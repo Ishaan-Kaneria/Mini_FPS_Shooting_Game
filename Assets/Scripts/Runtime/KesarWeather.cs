@@ -39,6 +39,16 @@ public static class KesarWeather
         public float sky_haze = 0.9f, sky_reach_deg = 40, desaturate = 0.6f, ground_dust = 0.8f, ground_height_m = 5, sun_diffuse = 0.25f, lobe_scale = 1, silhouette = 0.6f;
         public float specks_per_s, puffs_per_s, gust_puffs, wind_mps = 2, wind_dir_deg = 250;
         public float[] gust_every_s = { 20, 50 };
+        // C2: the dust between the eye and the sun or moon (optical depth straight up at 550 nm) and how far the dust takes the
+        // top of the sky: sky_top_dust 1 = overhead is the dust colour itself, lifted by top_lift and greyed by top_grey (Doha)
+        public float sun_veil = 0.5f, sky_top_dust = 0.15f, top_lift, top_grey;
+    }
+    /// <summary>The sun and moon discs (lane C stage C2, provisional): see the file's discs._about.</summary>
+    [Serializable] public class DiscsDoc
+    {
+        public float sun_diameter_deg = 0.9f, moon_diameter_deg = 0.9f; public string sun_colour = "#FFF6EA";
+        public float sun_intensity = 8f, moon_intensity = 1.1f, eye_compress = 0.45f, rayleigh_tau_550 = 0.097f, dust_angstrom = 0.35f, airmass_max = 12f;
+        public float limb_darkening = 0.6f, moon_limb_darkening = 0.15f, moon_maria = 0.28f, edge_deg = 0.03f, blur_deg_per_veil = 0.15f, aureole_g = 0.9f, aureole_strength = 0.08f;
     }
     [Serializable] public class DustDoc
     {
@@ -69,7 +79,7 @@ public static class KesarWeather
         public float door_clear_m = 2f, zebra_clear_m = 4f, mouth_clear_m = 2f, lamp_gap_m = 3f, bay_clear_m = 6f;
         public KeepClearDoc[] keep_clear = new KeepClearDoc[0];
     }
-    [Serializable] public class Doc { public string status, rule; public NightLightsDoc night_lights = new NightLightsDoc(); public SunPathDoc sun_path = new SunPathDoc(); public SkyKeyDoc[] sky = new SkyKeyDoc[0]; public AutoDoc auto = new AutoDoc(); public CalendarDoc calendar = new CalendarDoc(); public float transition_s = 6f; public PresetDoc[] presets = new PresetDoc[0]; public DustDoc dust = new DustDoc(); public LooksDoc looks = new LooksDoc(); }
+    [Serializable] public class Doc { public string status, rule; public NightLightsDoc night_lights = new NightLightsDoc(); public SunPathDoc sun_path = new SunPathDoc(); public SkyKeyDoc[] sky = new SkyKeyDoc[0]; public AutoDoc auto = new AutoDoc(); public CalendarDoc calendar = new CalendarDoc(); public float transition_s = 6f; public PresetDoc[] presets = new PresetDoc[0]; public DustDoc dust = new DustDoc(); public LooksDoc looks = new LooksDoc(); public DiscsDoc discs = new DiscsDoc(); }
 
     /// <summary>One preset's numbers, blended: what the haze, the sky and the dust read (no colours of the hour).</summary>
     [Serializable]
@@ -77,6 +87,7 @@ public static class KesarWeather
     {
         public float visibilityM, clearM, nearPerM, shape, endFactor, skyHaze, skyReachDeg, desaturate, groundDust, groundHeightM, sunDiffuse, lobeScale, silhouette;
         public float specksPerS, puffsPerS, gustMinS, gustMaxS, gustPuffs, windMps, windDirDeg;
+        public float sunVeil, skyTopDust, topLift, topGrey;   // C2
         public Color hazeTint;
 
         public static State Lerp(State a, State b, float t)
@@ -92,6 +103,9 @@ public static class KesarWeather
                 lobeScale = L(a.lobeScale, b.lobeScale), silhouette = L(a.silhouette, b.silhouette), specksPerS = L(a.specksPerS, b.specksPerS), puffsPerS = L(a.puffsPerS, b.puffsPerS),
                 gustMinS = L(a.gustMinS, b.gustMinS), gustMaxS = L(a.gustMaxS, b.gustMaxS), gustPuffs = L(a.gustPuffs, b.gustPuffs), windMps = L(a.windMps, b.windMps),
                 windDirDeg = a.windDirDeg + Mathf.DeltaAngle(a.windDirDeg, b.windDirDeg) * t, hazeTint = Color.Lerp(a.hazeTint, b.hazeTint, t),
+                // the veil blends in log space too: the disc goes as exp(-veil), so 6 -> 0.55 must not hide the sun for most of the blend
+                sunVeil = Mathf.Exp(L(Mathf.Log(Mathf.Max(0.01f, a.sunVeil)), Mathf.Log(Mathf.Max(0.01f, b.sunVeil)))),
+                skyTopDust = L(a.skyTopDust, b.skyTopDust), topLift = L(a.topLift, b.topLift), topGrey = L(a.topGrey, b.topGrey),
             };
         }
     }
@@ -176,6 +190,7 @@ public static class KesarWeather
         desaturate = p.desaturate, groundDust = p.ground_dust, groundHeightM = p.ground_height_m, sunDiffuse = p.sun_diffuse, lobeScale = p.lobe_scale, silhouette = p.silhouette,
         specksPerS = p.specks_per_s, puffsPerS = p.puffs_per_s, gustMinS = p.gust_every_s != null && p.gust_every_s.Length > 0 ? p.gust_every_s[0] : 30, gustMaxS = p.gust_every_s != null && p.gust_every_s.Length > 1 ? p.gust_every_s[1] : 60,
         gustPuffs = p.gust_puffs, windMps = p.wind_mps, windDirDeg = p.wind_dir_deg, hazeTint = Hex(p.haze_tint, Color.white),
+        sunVeil = p.sun_veil, skyTopDust = p.sky_top_dust, topLift = p.top_lift, topGrey = p.top_grey,
     };
 
     /// <summary>A preset's state by id, or the first preset.</summary>

@@ -63,8 +63,9 @@ Shader "Hidden/FPSKit/RadialAtmosphere"
                     // full at the horizon (meets the far ground), the preset's amount up to its reach angle, less on the sun's disc
                     float e = v.y;
                     f = max(1.0 - smoothstep(0.0, 0.07, e), _Close.w * (1.0 - smoothstep(0.0, max(0.05, _Close.z), e)));
-                    float disc = smoothstep(0.9990, 0.9998, dot(v, _SunDirLobe.xyz));
-                    f *= 1.0 - _Shade.z * disc;
+                    // the discs: with KesarSky (C2) their colour already carries the dust, so the haze leaves them; else the old hole
+                    float disc = _KesarSkyOn > 0.5 ? KesarDiscsMask(v) : _Shade.z * smoothstep(0.9990, 0.9998, dot(v, _SunDirLobe.xyz));
+                    f *= 1.0 - disc;
                 }
                 else
                 {

@@ -1,7 +1,8 @@
 // Kesar's dusty sky (workstream B, stage B1). With KesarSky running (global _KesarSkyOn = 1) every colour comes from the hour
 // and the weather: the horizon is the haze pass's own dust colour along the same ray (KesarHazeColour, shared include), so the
 // far haze and the sky meet with no line; an ochre-grey zenith by day (never clear blue), amber at sunset, deep blue-grey at
-// night; a soft sun disc that the dust dims and spreads; a dim moon opposite it. Without KesarSky (editor scene view, other
+// night; the sun and moon discs as their light after the air and the dust (lane C stage C2: KesarSky.DiscLight), so a dust
+// storm hides the sun as in the Doha reference and a dusty sunset leaves a dim orange ball. Without KesarSky (editor scene view, other
 // scenes) it is the material's fixed gradient, as before.
 Shader "FPSKit/DustySky"
 {
@@ -27,14 +28,7 @@ Shader "FPSKit/DustySky"
             CBUFFER_START(UnityPerMaterial)
             half4 _Horizon, _Zenith, _SunGlow; half _Curve;
             CBUFFER_END
-            // globals from KesarSky (not material properties, so the shared material asset is never written at runtime)
-            float _KesarSkyOn;
-            float4 _KesarHaze, _KesarScatter, _KesarZenith;
-            float4 _KesarSunDir;      // xyz toward the sun, w in-scatter lobe
-            float4 _KesarSunDisc;     // rgb disc colour (0 below the horizon), w: 1 = sharp, 0 = spread by dust
-            float4 _KesarMoonDir;     // xyz toward the moon, w: how visible (0..1)
-            float4 _KesarMoonCol;     // rgb moon colour
-            float4 _KesarSkyShape;    // x: gradient curve, y: away dim, z: sin(dust reach), w: unused
+            // the KesarSky globals (_KesarSkyOn, _KesarSunDir, _KesarDiscs, ...) are declared in KesarAtmosphere.hlsl
 
             struct A { float4 p : POSITION; UNITY_VERTEX_INPUT_INSTANCE_ID };
             struct V { float4 p : SV_POSITION; float3 d : TEXCOORD0; UNITY_VERTEX_OUTPUT_STEREO };
@@ -54,14 +48,28 @@ Shader "FPSKit/DustySky"
                 float up = saturate(d.y / max(0.05, _KesarSkyShape.z));
                 float3 c = lerp(hz, _KesarZenith.rgb, pow(up, max(0.2, _KesarSkyShape.x)));
                 if (d.y < 0) c = hz * lerp(1.0, 0.85, saturate(-d.y * 4));   // below the horizon: the dust, a little darker
-                // the sun: a disc that the dust dims and spreads (the in-scatter lobe already brightens round it)
-                float s = dot(d, _KesarSunDir.xyz);
-                float sharp = _KesarSunDisc.w;
-                float disc = smoothstep(lerp(0.9985, 0.99955, sharp), lerp(0.9993, 0.99975, sharp), s);
-                c += _KesarSunDisc.rgb * disc * lerp(0.8, 2.0, sharp);
-                // the moon: a small pale disc and a faint halo
-                float m = dot(d, _KesarMoonDir.xyz);
-                c += _KesarMoonCol.rgb * _KesarMoonDir.w * (smoothstep(0.99975, 0.99988, m) * 0.9 + 0.06 * pow(saturate(m), 64));
+                // C2: the sun's disc and aureole, the moon with its seas. KesarSky decides their colours (the light after the air
+                // and the dust); here only the shape: a limb-darkened disc whose edge the dust blurs, cut at the horizon.
+                float horizon = smoothstep(-0.003, 0.003, d.y);
+                float aS = KesarAngleTo(d, _KesarSunDir.xyz);
+                float aa = max(fwidth(aS), 1e-5);
+                float rS = _KesarDiscs.x, bS = _KesarDiscs.z;
+                c += _KesarSunDisc.rgb * KesarDiscCover(aS, rS, bS, aa) * KesarLimb(aS, rS, bS, _KesarDiscLook.x) * horizon;
+                c += _KesarAureole.rgb * KesarAureoleShape(dot(d, _KesarSunDir.xyz), _KesarAureole.w);
+                float3 mDir = _KesarMoonDir.xyz;
+                float aM = KesarAngleTo(d, mDir);
+                float rM = _KesarDiscs.y, bM = _KesarDiscs.w;
+                float aaM = max(fwidth(aM), 1e-5);   // outside the branch: derivatives are undefined in divergent flow
+                [branch] if (_KesarMoonDir.w > 0.0 && aM < 2.0 * rM + bM)
+                {
+                    float3 east = normalize(cross(abs(mDir.y) > 0.99 ? float3(1, 0, 0) : float3(0, 1, 0), mDir));
+                    float3 north = cross(mDir, east);
+                    float2 p = float2(dot(d, east), dot(d, north)) / max(1e-5, rM);
+                    float seas = 1.0 - _KesarDiscLook.z * KesarMaria(p) * (rM / (rM + bM));
+                    c += _KesarMoonCol.rgb * _KesarMoonDir.w * KesarDiscCover(aM, rM, bM, aaM) * KesarLimb(aM, rM, bM, _KesarDiscLook.y) * seas * horizon;
+                }
+                // a faint halo round the moon in the dust
+                c += _KesarMoonCol.rgb * _KesarMoonDir.w * 0.04 * pow(saturate(dot(d, mDir)), 64);
                 return c;
             }
 

@@ -137,6 +137,31 @@
     "experimental_names": ["low", "medium", "high", "experimental"],
     "experimental_counts": [16, 32, 48, 64],
     "_about_counts": "NPC-013 (proposed): count_config approved = the tier's count above (8/16/24), the default and the fallback. The experimental configurations (low 16, medium 32, high 48, experimental 64) are for comparison only: chosen by count_config, or for one run by the command line -kesarPeopleCounts NAME (KesarPeople.CountConfigOverride in a test). An unknown name falls back to approved. Nothing raises the count permanently.",
+    "crowd": {
+      "pass_m": 2.4,
+      "pass_wide_m": 2.8,
+      "side_m": 0.8,
+      "stop_m": 1,
+      "space_m": 0.6,
+      "_about": "How walkers keep out of each other's way (KesarPeople.Avoid): the numbers that were in the code, unchanged. Someone ahead within pass_m (pass_wide_m once stepping aside) is passed side_m beside them; under stop_m with no room the walker stops; two never stay nearer than space_m."
+    },
+    "profile": "approved",
+    "_about_profiles": "NPC-013, C3l: experimental profiles for comparison runs only. profile stays approved (every value as approved, counts 8/16/24); one run may use a profile by -kesarPeopleProfile NAME (editor or development player only), never saved. Unset values (-1, empty) keep the approved ones. Adopting any needs the rendered laptop benchmark and Ishaan's approval.",
+    "profiles": [
+      { "name": "busier-32", "status": "experimental, not approved", "about": "Counts 16/32/32; near shares a quarter up; crowd and reactions as approved.",
+        "counts": [16, 32, 32], "near_mult": [1.25, 1.25, 1.25, 1.0], "near_max_share": 0.85 },
+      { "name": "crowd-48", "status": "experimental, not approved", "about": "Counts 24/48/48; busier bazaar; people pass a little closer (2.2 m look-ahead, 0.7 m beside).",
+        "counts": [24, 48, 48], "near_mult": [1.5, 1.3, 1.2, 1.0], "near_max_share": 0.85, "pass_m": 2.2, "pass_wide_m": 2.6, "side_m": 0.7 },
+      { "name": "festival-64", "status": "experimental, not approved", "about": "Counts 32/64/64; a packed bazaar; tight passing; people more alert to cars.",
+        "counts": [32, 64, 64], "near_mult": [2.0, 1.5, 1.2, 1.0], "near_max_share": 0.9, "pass_m": 2.0, "pass_wide_m": 2.4, "side_m": 0.7, "stop_m": 0.9,
+        "react_s": [0.3, 0.8], "react_heard_s": [0.6, 1.3], "caution_range": [0.9, 1.4] },
+      { "name": "alert", "status": "experimental, not approved", "about": "Approved counts; quicker, more cautious reactions to cars.",
+        "react_s": [0.3, 0.8], "react_heard_s": [0.6, 1.2], "react_horn_s": [0.2, 0.5], "caution_range": [1.0, 1.4] },
+      { "name": "relaxed", "status": "experimental, not approved", "about": "Approved counts; slower, less cautious reactions to cars (within the danger window).",
+        "react_s": [0.5, 1.2], "react_heard_s": [1.0, 2.0], "react_horn_s": [0.35, 0.9], "caution_range": [0.85, 1.1] },
+      { "name": "districts", "status": "experimental, not approved; district places to be set from the map (lane D)", "about": "Approved counts; the near share by district. One example placed: the Station Road junction mouth (true -4170, 1105), 60 m, a fifth busier.",
+        "districts": [ { "name": "station-road-mouth", "x": -4170, "z": 1105, "r": 60, "near_mult": 1.2 } ] }
+    ],
     "cars": {
       "_about": "NPC-011 (proposed, relayed 2026-12-23, awaiting his confirmation; workstream C, C3): pedestrians keep out of the way of vehicles, read from KesarVehicles (lane A). notice_m and view_deg: a car seen with a clear line; hear_m: a moving car heard close behind. react_s, react_heard_s, react_horn_s: seconds from noticing to moving, each walker its own between the two. danger_s: a car reaching them, or the crossing ahead_m ahead, within this many seconds (times the walker's caution, within caution_range) is a danger when it passes within its half width plus the body radius plus clear_m. Beside the road: to the band's edge away from the car's line, at slow_beside of the pace while it passes. On a zebra crossing: within kerb_wait_m of the kerb they wait; else hurry (times the walk) to the end out of its path, or back. A horn meant for them (KesarVehicles.Meant) makes that car a danger for horn_s, standing cars too, within horn_side_m more to the side. calm_s: seconds with no danger before walking on. every_s: how often each looks (staggered). hear_slow_m..hear_m: an engine is heard within hear_slow_m at walking pace, rising to hear_m at hear_full_m_s. close_m, guard_s: a car within close_m of them or reaching them within guard_s is noticed and acted on at once, and inside guard_s nobody walks on towards its path; inside the path nobody stands or slows: out across the band at aside_m_s or along the route, whichever is quicker (C3 fix, job 20261223-155326). Only through the walking: never a jump, never through a wall or a car (the band, the room check). Pedestrian-only lanes are not assumed.",
       "on": true,

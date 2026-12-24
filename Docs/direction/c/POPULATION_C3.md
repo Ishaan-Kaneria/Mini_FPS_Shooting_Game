@@ -480,3 +480,28 @@ Risk to watch: KV-02..06 (a car from behind now noticed further off, at follow_t
 
 Ready for Studio: VerifyKesarCars (KV-00..24b + KV-ERR), VerifyKesarContact, VerifyKesarWalkers, VerifyKesarArrival; then the bazaar
 drives for the time behind walkers.
+
+## C3l: higher population, crowd, reactions and density by district, as configurations only (NPC-013; branch lane/b-population-next)
+
+Nothing here changes the game as approved: `people.profile` is `approved` (counts 8/16/24 by tier, every value as now) and stays so.
+- **Profiles** (`people.profiles`, KesarPeople.ProfileDoc): named overrides for comparison runs, chosen for one run only by
+  `-kesarPeopleProfile NAME` (editor or development player; never a release build) or `KesarPeople.ProfileOverride` in a test; never
+  saved; an unknown name falls back to approved with a warning. Unset values (-1, empty) keep the approved ones. Each can set:
+  counts per tier (at most 64), near_per_100m multipliers per class, near min/max share and near_over, districts (a true point, a radius
+  and a near-share multiplier, the first containing the player wins, then the share limits), crowd spacing, and reactions to cars
+  (react_s, react_heard_s, react_horn_s, caution_range, danger_s, clear_m, follow_m). Precedence of the count: CountOverride (tests) >
+  count_config (-kesarPeopleCounts, the 16/32/48/64 configurations) > profile > the tier's approved count.
+- **Prepared**: busier-32 (16/32/32, near a quarter up), crowd-48 (24/48/48, busier bazaar, passing a little closer), festival-64
+  (32/64/64, packed bazaar, tight passing, more alert), alert and relaxed (approved counts, quicker or slower reactions, inside the danger
+  window), districts (approved counts; one example district at the Station Road junction mouth, -4170, 1105, 60 m, x1.2; the real
+  district places are for lane D's map data). All marked "experimental, not approved".
+- **Crowd as data** (`people.crowd`): Avoid's pass_m 2.4, pass_wide_m 2.8, side_m 0.8, stop_m 1, space_m 0.6, the numbers that were typed
+  into the code, unchanged by default.
+- Cost: the profile is resolved once per change (a string compare per read of the settings); the district test is one circle per
+  district once a second (NearShare). The benchmark report names the profile in use and the ones prepared.
+- Not built: a profile per hour of the day (density.use_clock stays later), min_on per profile, and a menu choice (the command line only).
+New check KV-25: the setting uses none; each profile's counts (64 at most), ranges, density, districts, crowd and reactions arrive when
+chosen; clearing gives back the approved settings exactly (compared as JSON).
+
+Ready for Studio: VerifyKesarCars (KV-25 with the rest), VerifyKesarWalkers and VerifyKesarContact (crowd now from data, same numbers);
+then, only when Ishaan schedules the rendered benchmark, MeasureKesarPeopleCounts with -kesarPeopleProfile NAME per profile.

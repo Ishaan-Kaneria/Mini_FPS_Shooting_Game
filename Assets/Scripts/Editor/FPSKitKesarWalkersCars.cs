@@ -117,6 +117,32 @@ namespace FPSKit.EditorTools
             kw.GoTo(kw.places.Length > 1 ? 1 : 0); yield return Settle();
             var me = WorldStreamer.ToTrue(m.transform.position);
 
+            {   // KV-25 (C3l, NPC-013): the experimental profiles are configurations only. The setting uses none (approved: counts 8/16/24,
+                // every value as approved); each profile's overrides arrive where they should when chosen for a run, and clearing it gives
+                // back exactly the approved settings.
+                string before = KesarPeople.ProfileName; string r0 = JsonUtility.ToJson(KesarPeople.CarRules), d0 = JsonUtility.ToJson(KesarPeople.Density), c0 = JsonUtility.ToJson(KesarPeople.Crowd);
+                var baseD = JsonUtility.FromJson<KesarPeople.DensityDoc>(d0); var bad = new List<string>(); var profs = KesarPeople.Profiles;
+                bool Pair(float[] a) => a.Length == 0 || a.Length == 2 && a[0] >= 0f && a[0] <= a[1];
+                foreach (var p in profs)
+                {
+                    if (p.counts.Length != 0 && (p.counts.Length != 3 || p.counts.Any(c => c < 0 || c > 64))) bad.Add($"{p.name}: counts");
+                    if (p.status.IndexOf("experimental", StringComparison.OrdinalIgnoreCase) < 0) bad.Add($"{p.name}: not marked experimental");
+                    if (!Pair(p.react_s) || !Pair(p.react_heard_s) || !Pair(p.react_horn_s) || !Pair(p.caution_range)) bad.Add($"{p.name}: a range");
+                    if (p.near_mult.Length != 0 && p.near_mult.Length != 4) bad.Add($"{p.name}: near_mult");
+                    KesarPeople.ProfileOverride = p.name;
+                    if (KesarPeople.ProfileName != p.name) { bad.Add($"{p.name}: not chosen"); continue; }
+                    for (int t = 0; t < 3 && p.counts.Length == 3; t++) if (KesarPeople.ProfileCount(t) != p.counts[t]) bad.Add($"{p.name}: count {t}");
+                    if (p.react_s.Length == 2 && KesarPeople.CarRules.react_s[1] != p.react_s[1]) bad.Add($"{p.name}: react_s");
+                    if (p.pass_m >= 0f && KesarPeople.Crowd.pass_m != p.pass_m) bad.Add($"{p.name}: pass_m");
+                    if (p.near_mult.Length == 4 && Mathf.Abs(KesarPeople.Density.near_per_100m_bazaar - baseD.near_per_100m_bazaar * p.near_mult[0]) > 1e-5f) bad.Add($"{p.name}: near share");
+                    foreach (var dd in p.districts) if (dd.r > 0f && Mathf.Abs(p.DistrictMult(new Vector3(dd.x, 0f, dd.z)) - dd.near_mult) > 1e-5f) bad.Add($"{p.name}: district {dd.name}");
+                }
+                KesarPeople.ProfileOverride = null;
+                bool back = KesarPeople.ProfileName == "approved" && JsonUtility.ToJson(KesarPeople.CarRules) == r0 && JsonUtility.ToJson(KesarPeople.Density) == d0 && JsonUtility.ToJson(KesarPeople.Crowd) == c0;
+                Check("KV-25", "Experimental people profiles are configurations only: the setting uses none (approved), each one's counts (64 at most), density, districts, crowd and reactions apply when chosen, and clearing gives back the approved settings exactly",
+                      before == "approved" && back && bad.Count == 0 && profs.Length > 0, $"in use {before}, {profs.Length} profiles ({string.Join(", ", profs.Select(p => p.name))}), problems {(bad.Count == 0 ? "none" : string.Join("; ", bad))}, approved again {back}");
+            }
+
             // a lane (no pavement: people and cars share it), wide enough to stand clear in, and a zebra crossing, near the bazaar place
             int lane = -1, zebra = -1; float laneD = 150f, zebraD = 150f;
             for (int l = 0; l < g.links.Length; l++)

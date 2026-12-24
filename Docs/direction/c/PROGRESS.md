@@ -14,4 +14,8 @@ History and causes per stage: POPULATION_C1.md, POPULATION_C2.md, POPULATION_C3.
   Steps: VerifyKesarCars (expect KV-00..24b PASS + KV-ERR), VerifyKesarContact (32/1, KC-15 only), VerifyKesarWalkers (40/0),
   VerifyKesarArrival (28/0); then the bazaar drives (time behind walkers).
   PASS lines: (none yet)
-- Higher population, crowd, reaction and district density configurations (configurations only, NPC-013): in progress.
+- C3l experimental people profiles (busier-32, crowd-48, festival-64, alert, relaxed, districts), crowd spacing as data, KV-25:
+  **ready for Studio**. Configurations only: people.profile stays approved (8/16/24); one run by -kesarPeopleProfile NAME.
+  Steps: VerifyKesarCars (KV-25 with KV-00..24b), VerifyKesarWalkers (40/0), VerifyKesarContact (32/1, KC-15). The rendered benchmark
+  per profile only when Ishaan schedules it (MeasureKesarPeopleCounts -kesarPeopleProfile NAME).
+  PASS lines: (none yet)

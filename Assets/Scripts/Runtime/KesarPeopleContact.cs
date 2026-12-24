@@ -334,12 +334,14 @@ public sealed partial class KesarPeople
     [Serializable] sealed class CarsFile { public CarsPeople people; }
     [Serializable] sealed class CarsPeople { public CarsDoc cars; }
     static CarsDoc _cars;
-    public static CarsDoc CarRules => _cars ??= ReadCars();
+    static int _carsStamp = -1;
+    /// <summary>people.cars, with an experimental profile's reaction overrides when one is chosen for the run (C3l; approved: the setting).</summary>
+    public static CarsDoc CarRules { get { var p = Profile; if (_cars == null || _carsStamp != ProfileStamp) { _cars = ReadCars(); if (p != null) p.ApplyTo(_cars); _carsStamp = ProfileStamp; } return _cars; } }
     static CarsDoc ReadCars() { var f = Resources.Load<TextAsset>("WorldSettings"); return (f ? JsonUtility.FromJson<CarsFile>(f.text)?.people?.cars : null) ?? new CarsDoc(); }
     /// <summary>Tests: the cars the walkers see instead of <see cref="KesarVehicles"/> (null = the real ones); and the NPC-011 switch (null = the setting's).</summary>
     public static List<KesarVehicles.Vehicle> CarsOverride; public static bool? CarsOn;
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    static void ResetCarStatics() { _cars = null; CarsOverride = null; CarsOn = null; }
+    static void ResetCarStatics() { _cars = null; _carsStamp = -1; CarsOverride = null; CarsOn = null; }
 
     /// <summary>What the checks count: cars noticed, horns heard as meant, and the moves made (aside, waiting at the kerb, hurrying or going
     /// back over a crossing), and times there was no room in the band to stand clear (the car then has to give way, NPC-010).</summary>

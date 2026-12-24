@@ -33,7 +33,7 @@ public sealed partial class KesarPeople : MonoBehaviour
     /// people.experimental_names, for comparison only). Null = the command line's -kesarPeopleCounts, else the setting's.</summary>
     public static string CountConfigOverride;
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    static void ResetStatics() { Instance = null; CountOverride = -1; ShadowLevelsOverride = -1; AuthorityOverride = null; SeedBaseOverride = null; DensityOverride = null; HourSource = null; _density = null; _counts = null; CountConfigOverride = null; _configName = null; _configWant = null; _configCount = -2; _arg = null; _argRead = false; }
+    static void ResetStatics() { Instance = null; CountOverride = -1; ShadowLevelsOverride = -1; AuthorityOverride = null; SeedBaseOverride = null; DensityOverride = null; HourSource = null; _density = null; _counts = null; CountConfigOverride = null; _configName = null; _configWant = null; _configCount = -2; _arg = null; _argRead = false; ProfileOverride = null; _profile = null; _profileWant = null; _profileResolved = false; _profileArg = null; _profileArgRead = false; ProfileStamp = 0; _densityStamp = -1; _crowd = null; _crowdStamp = -1; }
 
     static readonly string[] Bodies = { "MaleA", "MaleB", "FemaleA", "FemaleB" };
     public enum Origin : byte { Street, Corner, Door, Haze, Fill }
@@ -90,7 +90,7 @@ public sealed partial class KesarPeople : MonoBehaviour
     public int Tier { get; private set; }
     /// <summary>How many walkers are wanted: a test's CountOverride, else the chosen count configuration's (NPC-013: experimental ones for
     /// comparison only), else the tier's approved count (8/16/24, the default and the fallback).</summary>
-    public int Target => CountOverride >= 0 ? CountOverride : ConfigCount >= 0 ? ConfigCount : WorldSettings.People.count[Tier];
+    public int Target => CountOverride >= 0 ? CountOverride : ConfigCount >= 0 ? ConfigCount : ProfileCount(Tier) >= 0 ? ProfileCount(Tier) : WorldSettings.People.count[Tier];
     public bool Authority => AuthorityOverride ?? NetSession.IsAuthority;
     public float Cutoff { get; private set; } = 100f;
 
@@ -794,7 +794,7 @@ public sealed partial class KesarPeople : MonoBehaviour
     /// slows to follow when there is no room.</summary>
     void Avoid()
     {
-        foreach (var w in Walkers) { w.avoidSide = 0f; w.slow = 1f; }
+        var cw = Crowd; foreach (var w in Walkers) { w.avoidSide = 0f; w.slow = 1f; }
         for (int i = 0; i < Walkers.Count; i++)
         {
             var a = Walkers[i]; var ta = Graph.Dir(a.link) * a.dir; bool forCar = a.carAware || a.carMove != CarMove.None;
@@ -802,25 +802,25 @@ public sealed partial class KesarPeople : MonoBehaviour
             {
                 if (i == j) continue; var bAt = Walkers[j].local;   // the player is Think's business
                 if (a.speed < 0.1f && Walkers[j].speed < 0.1f && a.give == Give.None) continue;   // two standing still never shuffle each other aside (C3i: KV-22's three abreast, 0.7 m apart, stepped to and fro once calm)
-                var d = bAt - a.local; d.y = 0; float dist = d.magnitude; if (dist > (Mathf.Abs(a.avoidShown) > 0.05f ? 2.8f : 2.4f) || dist < 1e-4f) continue;
+                var d = bAt - a.local; d.y = 0; float dist = d.magnitude; if (dist > (Mathf.Abs(a.avoidShown) > 0.05f ? cw.pass_wide_m : cw.pass_m) || dist < 1e-4f) continue;
                 float ahead = Vector3.Dot(d, ta); if (ahead <= 0f) continue;
                 float lateral = Vector3.Dot(d, new Vector3(-ta.z, 0, ta.x));   // + : b is to a's left
                 if (forCar)
                 {   // noticed a car (NPC-011): its side is the car's business alone, so a neighbour never moves it across, not back towards the path
                     // nor out past its clear point (C3f, KV-20: a group 2.6 m apart turned back and went 0.8 m too far); someone in its way is
                     // waited for along the band instead
-                    if (Mathf.Abs(lateral) <= 0.8f && a.carMove != CarMove.Hurry && a.carMove != CarMove.Back) a.slow = Mathf.Min(a.slow, dist < 1.0f ? 0f : 0.6f); continue;   // one walking out of a car's path is never stopped in it by the one ahead (C3h; Sweep keeps them apart)
+                    if (Mathf.Abs(lateral) <= cw.side_m && a.carMove != CarMove.Hurry && a.carMove != CarMove.Back) a.slow = Mathf.Min(a.slow, dist < cw.stop_m ? 0f : 0.6f); continue;   // one walking out of a car's path is never stopped in it by the one ahead (C3h; Sweep keeps them apart)
                 }
-                if (Mathf.Abs(lateral) > 0.8f)
+                if (Mathf.Abs(lateral) > cw.side_m)
                 {   // already clear of them: it keeps this line while its own would take it back into their way (on and off every frame, two side by side shook)
-                    float back = a.keep - a.side * a.dir; if (Mathf.Abs(lateral) < 1f && a.avoidSide == 0f && Mathf.Abs(lateral - back) < Mathf.Abs(lateral)) a.avoidSide = a.side - a.keep * a.dir; continue;
+                    float back = a.keep - a.side * a.dir; if (Mathf.Abs(lateral) < cw.side_m + 0.2f && a.avoidSide == 0f && Mathf.Abs(lateral - back) < Mathf.Abs(lateral)) a.avoidSide = a.side - a.keep * a.dir; continue;
                 }
                 Graph.Band(a.link, a.t, out float lo, out float hi);
-                float sideNow = a.side * a.dir, push = lateral >= 0f ? lateral - 0.8f : lateral + 0.8f;   // to the other side, in a's own frame
+                float sideNow = a.side * a.dir, push = lateral >= 0f ? lateral - cw.side_m : lateral + cw.side_m;   // to the other side, in a's own frame
                 float to = (sideNow + push) * a.dir; bool room = to >= lo - 0.01f && to <= hi + 0.01f;
-                if (!room) { push = lateral >= 0f ? lateral + 0.8f : lateral - 0.8f; to = (sideNow + push) * a.dir; room = to >= lo - 0.01f && to <= hi + 0.01f; }
+                if (!room) { push = lateral >= 0f ? lateral + cw.side_m : lateral - cw.side_m; to = (sideNow + push) * a.dir; room = to >= lo - 0.01f && to <= hi + 0.01f; }
                 if (room) a.avoidSide = (sideNow + push) * a.dir - a.keep * a.dir;   // Move aims at keep * dir + avoidSide
-                else a.slow = Mathf.Min(a.slow, dist < 1.0f ? 0f : 0.6f);
+                else a.slow = Mathf.Min(a.slow, dist < cw.stop_m ? 0f : 0.6f);
             }
         }
         // personal space: two people never stay nearer than 0.6 m (FP1.4 step 3, High: two face to face on a narrow lane stood 0.45 m apart):
@@ -828,8 +828,8 @@ public sealed partial class KesarPeople : MonoBehaviour
         for (int i = 0; i < Walkers.Count; i++)
             for (int j = i + 1; j < Walkers.Count; j++)
             {
-                var a = Walkers[i]; var b = Walkers[j]; if (a.entering && b.entering) continue; var d = b.local - a.local; d.y = 0; float dist = d.magnitude; if (dist >= 0.6f || dist < 1e-4f) continue;
-                float push = (0.6f - dist) * 0.5f; var n = d / dist;
+                var a = Walkers[i]; var b = Walkers[j]; if (a.entering && b.entering) continue; var d = b.local - a.local; d.y = 0; float dist = d.magnitude; if (dist >= cw.space_m || dist < 1e-4f) continue;
+                float push = (cw.space_m - dist) * 0.5f; var n = d / dist;
                 if (a.entering || b.entering) push *= 2f;   // the one stepping out of a door is not pushed: the other makes the room
                 if (!a.entering) Ease(a, -n, push); if (!b.entering) Ease(b, n, push);
             }
@@ -1060,11 +1060,83 @@ public sealed partial class KesarPeople : MonoBehaviour
         public string status = "";
     }
     [Serializable] sealed class DensityFile { public DensityPeople people; }
-    [Serializable] sealed class DensityPeople { public DensityDoc density; public string count_config = ""; public string[] experimental_names = new string[0]; public int[] experimental_counts = new int[0]; }
-    static DensityDoc _density; static DensityPeople _counts;
-    public static DensityDoc Density => _density ??= ReadDensity();
+    [Serializable] sealed class DensityPeople { public DensityDoc density; public string count_config = ""; public string[] experimental_names = new string[0]; public int[] experimental_counts = new int[0]; public CrowdDoc crowd; public string profile = ""; public ProfileDoc[] profiles = new ProfileDoc[0]; }
+    static DensityDoc _density; static DensityPeople _counts; static int _densityStamp = -1;
+    /// <summary>people.density, with the experimental profile's overrides when one is chosen (NPC-013; approved: the setting itself).</summary>
+    public static DensityDoc Density { get { var p = Profile; if (_density == null || _densityStamp != ProfileStamp) { _density = ReadDensity(); if (p != null) p.ApplyTo(_density); _densityStamp = ProfileStamp; } return _density; } }
     static DensityPeople ReadPeople() { var f = Resources.Load<TextAsset>("WorldSettings"); return (f ? JsonUtility.FromJson<DensityFile>(f.text)?.people : null) ?? new DensityPeople(); }
     static DensityDoc ReadDensity() => ReadPeople().density ?? new DensityDoc();
+
+    /// <summary>How walkers keep out of each other's way (Avoid): the distances that were typed into it before C3l, now data (people.crowd),
+    /// the same numbers by default; an experimental profile may change them.</summary>
+    [Serializable] public sealed class CrowdDoc
+    {
+        [Tooltip("Someone ahead within pass_m (pass_wide_m once it is already stepping aside) is passed by stepping to the side, side_m beside them; under stop_m with no room it stops. Two never stay nearer than space_m.")]
+        public float pass_m = 2.4f, pass_wide_m = 2.8f, side_m = 0.8f, stop_m = 1f, space_m = 0.6f;
+    }
+    static CrowdDoc _crowd; static int _crowdStamp = -1;
+    public static CrowdDoc Crowd { get { var p = Profile; if (_crowd == null || _crowdStamp != ProfileStamp) { _crowd = Clone(ReadPeople().crowd ?? new CrowdDoc()); if (p != null) p.ApplyTo(_crowd); _crowdStamp = ProfileStamp; } return _crowd; } }
+    static T Clone<T>(T doc) => JsonUtility.FromJson<T>(JsonUtility.ToJson(doc));
+
+    // ------------------------------------------------------------------ experimental profiles (C3l, NPC-013: configurations only)
+    // A profile is a named set of overrides for comparison runs: counts per tier, density per class and by district, crowd spacing and
+    // reactions to cars. people.profile is "approved" (none: every value as approved, counts 8/16/24) and stays so; a profile is used only
+    // for one run, by -kesarPeopleProfile NAME (editor or development player) or ProfileOverride in a test, and never saved. Adopting one
+    // needs the rendered benchmark and Ishaan's approval (NPC-013). Unset values (-1, empty) keep the approved ones.
+
+    /// <summary>A district: within r metres of the true point (x, z) the near share is multiplied by near_mult (then kept within
+    /// near_min_share..near_max_share).</summary>
+    [Serializable] public sealed class DistrictDoc { public string name = ""; public float x, z, r, near_mult = 1f; }
+    /// <summary>One experimental profile; -1 or empty is "as approved".</summary>
+    [Serializable] public sealed class ProfileDoc
+    {
+        public string name = "", status = "", about = "";
+        [Tooltip("People at once per tier (Low, Medium, High).")] public int[] counts = new int[0];
+        [Tooltip("Times the approved near_per_100m of each class (bazaar, commercial, residential, quiet).")] public float[] near_mult = new float[0];
+        public float near_min_share = -1f, near_max_share = -1f, near_over = -1f;
+        public DistrictDoc[] districts = new DistrictDoc[0];
+        [Tooltip("Crowd spacing (people.crowd's names).")] public float pass_m = -1f, pass_wide_m = -1f, side_m = -1f, stop_m = -1f, space_m = -1f;
+        [Tooltip("Reactions to cars (people.cars' names).")] public float[] react_s = new float[0], react_heard_s = new float[0], react_horn_s = new float[0], caution_range = new float[0];
+        public float danger_s = -1f, clear_m = -1f, follow_m = -1f;
+        public void ApplyTo(DensityDoc d)
+        {
+            if (near_mult.Length == 4) { d.near_per_100m_bazaar *= near_mult[0]; d.near_per_100m_commercial *= near_mult[1]; d.near_per_100m_residential *= near_mult[2]; d.near_per_100m_quiet *= near_mult[3]; }
+            if (near_min_share >= 0f) d.near_min_share = near_min_share; if (near_max_share >= 0f) d.near_max_share = near_max_share; if (near_over >= 0f) d.near_over = near_over;
+        }
+        public void ApplyTo(CrowdDoc c) { if (pass_m >= 0f) c.pass_m = pass_m; if (pass_wide_m >= 0f) c.pass_wide_m = pass_wide_m; if (side_m >= 0f) c.side_m = side_m; if (stop_m >= 0f) c.stop_m = stop_m; if (space_m >= 0f) c.space_m = space_m; }
+        public void ApplyTo(CarsDoc r)
+        {
+            if (react_s.Length == 2) r.react_s = react_s; if (react_heard_s.Length == 2) r.react_heard_s = react_heard_s; if (react_horn_s.Length == 2) r.react_horn_s = react_horn_s; if (caution_range.Length == 2) r.caution_range = caution_range;
+            if (danger_s >= 0f) r.danger_s = danger_s; if (clear_m >= 0f) r.clear_m = clear_m; if (follow_m >= 0f) r.follow_m = follow_m;
+        }
+        /// <summary>The district multiplier at a true point (the first district containing it), 1 elsewhere.</summary>
+        public float DistrictMult(Vector3 trueAt) { foreach (var d in districts) { if (d.r <= 0f) continue; float dx = trueAt.x - d.x, dz = trueAt.z - d.z; if (dx * dx + dz * dz <= d.r * d.r) return d.near_mult; } return 1f; }
+    }
+    /// <summary>Tests: the profile to use instead of the setting and the command line (null: those; "approved": none).</summary>
+    public static string ProfileOverride;
+    /// <summary>Goes up each time the profile in use changes (the cached settings read it).</summary>
+    public static int ProfileStamp { get; private set; }
+    static ProfileDoc _profile; static string _profileWant, _profileArg; static bool _profileResolved, _profileArgRead;
+    /// <summary>The profile in use, null for approved.</summary>
+    public static ProfileDoc Profile
+    {
+        get
+        {
+            if (!_profileArgRead) { _profileArgRead = true; if (Application.isEditor || Debug.isDebugBuild) { var a = Environment.GetCommandLineArgs(); for (int i = 0; i + 1 < a.Length; i++) if (a[i] == "-kesarPeopleProfile") _profileArg = a[i + 1]; } }
+            string want = ProfileOverride ?? _profileArg ?? (_counts ??= ReadPeople()).profile;
+            if (_profileResolved && want == _profileWant) return _profile;
+            _profileResolved = true; _profileWant = want; _profile = null; ProfileStamp++;
+            if (string.IsNullOrEmpty(want) || want == "approved") return null;
+            foreach (var p in (_counts ??= ReadPeople()).profiles ?? new ProfileDoc[0]) if (p != null && string.Equals(p.name, want, StringComparison.OrdinalIgnoreCase)) { _profile = p; Debug.Log($"[Kesar] people profile '{p.name}' for this run only (experimental, NPC-013: {p.status})"); return p; }
+            Debug.LogWarning($"[Kesar] people profile '{want}' is not in people.profiles: the approved values are used"); return null;
+        }
+    }
+    /// <summary>The profile's name in use ("approved" for none).</summary>
+    public static string ProfileName => Profile?.name ?? "approved";
+    /// <summary>The experimental profiles in the setting (names), for the benchmark and the check.</summary>
+    public static ProfileDoc[] Profiles => (_counts ??= ReadPeople()).profiles ?? new ProfileDoc[0];
+    /// <summary>The profile's count for a tier, or -1 (approved).</summary>
+    public static int ProfileCount(int tier) { var p = Profile; return p != null && p.counts.Length == 3 && tier >= 0 && tier < 3 ? Mathf.Max(0, p.counts[tier]) : -1; }
 
     // NPC-013 (proposed): the count configurations. "approved" (the tier's people.count, 8/16/24) is the default and the fallback; the
     // experimental ones (people.experimental_names / experimental_counts: Low 16, Medium 32, High 48, Experimental 64) are for comparison
@@ -1168,6 +1240,7 @@ public sealed partial class KesarPeople : MonoBehaviour
                      + NearRouteM[(int)StreetClass.Residential] * d.near_per_100m_residential + NearRouteM[(int)StreetClass.Quiet] * d.near_per_100m_quiet) / 100f;
         OpennessNow = _eye ? Openness(_eye.transform.position, P.near_m) : 0f;
         share *= 1f - Mathf.Clamp01(d.open_view_cut) * Mathf.Clamp01((OpennessNow - d.open_ref) / Mathf.Max(0.01f, 1f - d.open_ref));   // only views more open than a town street (job 20261223-155326: bazaar 0.38, homes 0.40, edge 1.00)
+        var prof = Profile; if (prof != null) share *= prof.DistrictMult(_trueEye);   // an experimental profile's districts (C3l)
         return _nearShare = Mathf.Clamp(share, d.near_min_share, Mathf.Max(d.near_min_share, d.near_max_share));
     }
 

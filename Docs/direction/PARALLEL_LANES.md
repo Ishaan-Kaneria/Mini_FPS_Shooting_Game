@@ -32,6 +32,13 @@ pause unrelated work. Supersedes the lane letters in WORKSTREAMS.md (old B = atm
   FPSKitKesarAnchors*, Resources/KesarAnchors*.json, Resources/KesarSchedules*.json, Docs/direction/h/. Approved Blender
   sources untouched. The LIFE-008 revision goes to the keeper.
 - **I, independent QA** (lane-i-qa): Docs/direction/qa/ only. Reads every lane; writes no feature code.
+- **Art agents 3-8** (keeper helpers, main checkout, each only in its own approval folder; briefs in
+  Docs/direction/art/AGENT_BRIEFS_2026-12-24.md): 3 streetlights EnvironmentApproval/KesarStreetlights_v1; 4 clothing
+  CharacterApproval/KesarWardrobe_v1; 5 household props BuildingApproval/KesarHouseholdProps_v1; 6 retail props
+  BuildingApproval/KesarRetailProps_v1; 7 basketball BuildingApproval/KesarBasketball_v1; 8 gaming club
+  BuildingApproval/KesarGamingClub_v1. Assets and specifications only: lighting behaviour and placement stay lane C's,
+  object and anchor code E1's and H's, products and prices E1's and E2's. No Blender until Ishaan says where it may run.
+- **Folder names:** population's notes are in Docs/direction/c/ and atmosphere's in Docs/direction/b/ (from the old letters).
 - **Keeper** (this session): the rule catalogue, DECISIONS.md, this file, merges of B to I into the shared branch.
 
 ## Working rules

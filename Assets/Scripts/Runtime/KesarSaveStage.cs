@@ -663,6 +663,7 @@ public sealed class KesarSaveStage : MonoBehaviour
         float total = 0f; for (int i = 1; i < pts.Count; i++) total += (pts[i] - pts[i - 1]).magnitude;
         // the drive itself: KesarCarBrain, NPC-010's AI driver, keeping to WORLD-010's limits and giving way to people
         var brain = new KesarCarBrain(car, pts) { keepToLimits = true }; bool reverseHeld = false; int knocks0 = car.Knocks;
+        var minutes = new List<float>(); float stillFor = 0f, longestStill = 0f;
         float driveEnd = -1f, driven = 0f, worstMinute = float.PositiveInfinity; Vector3 lastAt = car.transform.position; var progress = new List<(float t, float d)>();
         DrivableCar.Autopilot = () =>
         {
@@ -692,6 +693,8 @@ public sealed class KesarSaveStage : MonoBehaviour
                 var at = car.transform.position; if (!shifted || (at - lastAt).magnitude < 20f) driven += Vector3.Distance(at, lastAt); lastAt = at;
                 float now = Time.realtimeSinceStartup - started; progress.Add((now, driven)); while (progress.Count > 1 && progress[0].t < now - 60f) progress.RemoveAt(0);
                 if (now >= 60f) worstMinute = Mathf.Min(worstMinute, driven - progress[0].d);
+                while (now >= (minutes.Count + 1) * 60f) minutes.Add(driven - minutes.Sum());   // metres made in each whole minute
+                if (Mathf.Abs(Speed()) < 0.3f) { stillFor += Time.deltaTime; longestStill = Mathf.Max(longestStill, stillFor); } else stillFor = 0f;
             }
             bool anyDown = false; foreach (var w in wheels) if (w.isGrounded) anyDown = true;
             air = anyDown ? 0f : air + Time.deltaTime; worstAir = Mathf.Max(worstAir, air);
@@ -730,7 +733,8 @@ public sealed class KesarSaveStage : MonoBehaviour
         Say($"INFO KS-DRIVE-STATS {id}: route {total:0} m, completed {(driveEnd > 0f ? "yes" : "NO")} in {driveSecs:0} s, average {driven / Mathf.Max(1f, driveSecs) * 3.6f:0.0} km/h, max {maxSpeed * 3.6f:0.0} km/h, " +
             $"stationary {brain.StoppedSeconds:0} s, longest hold {brain.LongestHold:0} s ({(brain.Blocked ? "DEADLOCK" : brain.LongestHold > 0f ? "a wait that ended" : "none")}), least progress in any 60 s {(float.IsInfinity(worstMinute) ? "n/a (under 60 s)" : worstMinute.ToString("0") + " m")}, " +
             $"nearest person while moving {(float.IsInfinity(brain.NearestPerson) ? "none near" : brain.NearestPerson.ToString("0.00") + " m")}, horns {brain.Honks}, passes {brain.Passes}, back-offs {brain.BackOffs}, " +
-            $"tile holds {st.CarHolds - holds0}, lowest load margin {(st.CarTileEntries == 0 ? "none entered" : st.MinLoadMargin.ToString("0.0") + "x")}, knocks {knocks}, fell {fell}");
+            $"tile holds {st.CarHolds - holds0}, lowest load margin {(st.CarTileEntries == 0 ? "none entered" : st.MinLoadMargin.ToString("0.0") + "x")}, knocks {knocks}, fell {fell}, " +
+            $"longest standstill {longestStill:0} s, metres per minute {(minutes.Count == 0 ? "n/a" : string.Join("/", minutes.Select(m => m.ToString("0"))))} (then {driven - minutes.Sum():0} m), short of the end {(driveEnd > 0f ? 0f : (pts[pts.Count - 1] - Pos()).magnitude):0} m (straight line)");
         // NPC-010/012: the car gave way; never drove into anyone (the nearest anyone came to its body while it moved)
         Check("KS-DRIVE-PEOPLE", id + ": nobody was driven into", brain.NearestPerson > 0.15f, $"nearest person to the body while moving {(float.IsInfinity(brain.NearestPerson) ? "none near" : brain.NearestPerson.ToString("0.00") + " m (" + brain.NearestWhat + ")")}");
         Check("KS-DRIVE-MARGIN", id + ": every tile entered was asked for at least 2x its load time ahead", margin, $"lowest {(st.CarTileEntries == 0 ? "none entered" : st.MinLoadMargin.ToString("0.0") + "x at " + st.MinMarginTile)}; {st.CarTileEntries} tile entries so far; slowest load {st.LoadSecondsMax:0.00} s");

@@ -21,7 +21,7 @@ git ls-files --others --exclude-standard -z > "$WORK/untracked0"
 : > "$WORK/unpushed0"
 if up=$(git rev-parse --abbrev-ref --symbolic-full-name '@{u}' 2>/dev/null); then
   git diff --name-only -z --diff-filter=AM "$up"..HEAD | while IFS= read -r -d '' f; do
-    [ -f "$f" ] && [ "$(git check-attr filter -- "$f" | awk '{print $NF}')" = lfs ] && printf '%s\0' "$f"
+    [ -f "$f" ] && [ "$(git check-attr filter -- "$f" | awk '{print $NF}')" = lfs ] && printf '%s\0' "$f" || true
   done > "$WORK/unpushed0"
 fi
 cat "$WORK/untracked0" "$WORK/unpushed0" | sort -zu > "$WORK/cand0"

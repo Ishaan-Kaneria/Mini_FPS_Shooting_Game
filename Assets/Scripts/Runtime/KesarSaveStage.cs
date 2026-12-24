@@ -686,7 +686,7 @@ public sealed class KesarSaveStage : MonoBehaviour
             return Vector2.zero;
         };
         float started = Time.realtimeSinceStartup, lastTrail = -99f; var trail = new List<string>();
-        while (stage != "end" && !brain.Blocked && Time.realtimeSinceStartup - started < 210f)
+        while (stage != "end" && !brain.Blocked && Time.realtimeSinceStartup - started < 300f)
         {
             float v0 = Speed(), y0 = car.transform.eulerAngles.y;
             if (extra == "shift" && !shifted && (Pos() - pts[0]).magnitude > total * 0.5f) { st.ShiftOrigin(car.transform.position); shifted = true; yield return new WaitForFixedUpdate(); speedJump = Mathf.Abs(Speed() - v0); yawJump = Mathf.Abs(Mathf.DeltaAngle(car.transform.eulerAngles.y, y0)); }

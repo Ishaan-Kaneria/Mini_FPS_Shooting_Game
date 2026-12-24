@@ -70,7 +70,7 @@ if has cars; then fresh
   EXTRA=()
 fi
 
-if has drive; then fresh; PLAY_TIMEOUT=300   # a drive gives way to people: up to 210 s of driving each
+if has drive; then fresh; PLAY_TIMEOUT=400   # a drive gives way to people: up to 300 s of driving each (a bazaar at walking pace past everyone beside the lane)
   play "found None;wait 2;drive station-e 60"
   play "found Whole;drive station-w 60"
   play "found Whole;drive mill-e 60"

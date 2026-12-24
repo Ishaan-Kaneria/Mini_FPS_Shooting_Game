@@ -369,3 +369,32 @@ Asked: for KV-20's group, coordinate the spots people step to instead of each on
 - KV-20/21/22 write a per-frame trace per person to kesar-cars.txt: time, side, and the kept band [lo, hi] whenever it changes.
 
 Studio: VerifyKesarCars (KV-00..22 + KV-ERR), VerifyKesarContact, VerifyKesarWalkers, VerifyKesarArrival.
+
+## C3h: a walker in the car's lane at the Station Road junction (job 20261224-075828, drive bazaar-n 15 fps)
+
+The car ran out of 300 s at the north mouth of the Station Road junction (J:RD-000042+047+048), "Following" a walker 4.5 m ahead at
+0.6 m/s; 24 horns moved nobody. Read from the code (no runs):
+
+- **A horn from a creeping car meant nothing** (the cause). Watch (KesarPeopleContact.cs:409 before C3h) made a honking car a danger only
+  when `TimeToReach` was infinite, that is a car standing (under 0.2 m/s). A car creeping at 0.6 m/s 4.5 m behind is 7.5 s away, past
+  danger_s times caution (at most 4.55 s), so it was no danger, its horns were heard (cause, delay) but never acted on, and without the
+  horn it reacts only inside close_m / guard_s, nearer than the AI driver's following gap. Now a horn meant for them makes the car a
+  danger at once whether it stands or creeps (`tt = Min(tt, 0.5)`).
+- **A stop inside the carriageway.** There is no kerb or zebra wait point in the walkers' own life; the one "wait" is NPC-011's Wait,
+  only outside the car's path. But ordinary walkers stop to look about at every junction of their routes (people.walk pause_chance,
+  pause_s 1.5-6 s, KesarPeople.cs Junction), also where the new link is a shared lane or a crossing, so at a shared-surface mouth they
+  stood in the cars' way. Now that stop is only on a pavement (Footway) link; on a shared lane or a zebra they walk on. (The random
+  stream is drawn as before.)
+- **Walking out of the path, stopped by the one ahead.** C3f's car-aware spacing (Avoid) slowed to 0 anyone within 1 m behind another,
+  also people hurrying or going back out of a car's path, so a pair crossing could stand in it. Hurry and Back are no longer slowed
+  (Sweep still keeps them apart).
+- The claims (C3g) were not the cause: a free spot is only refused inside another moving car's path, and with none free a walker inside
+  the path keeps its move.
+
+New check KV-23 at that junction: the shared lane ending within 30 m of true -4170, 1105; an ordinary walker (not a fixture stander:
+paused 30 s) 1 m in from the junction in the car's line, a car coming out of the bazaar at 0.6 m/s, honking every 1.5 s and stopping
+1.5 m short; it must be out of the car's body plus its own (0.9 + radius) by the first horn + react_horn_s max + its walking time + 0.5 s,
+never inside the car, no step of 0.3 m. Not built: predicting a turning car's curved path (Vehicle gives position, forward and speed
+only); a walker beside the straight line but in a turning car's sweep is left to the driver's give-way.
+
+Studio: VerifyKesarCars (KV-00..23 + KV-ERR), VerifyKesarContact, VerifyKesarWalkers, VerifyKesarArrival; then drive bazaar-n at 15 fps.

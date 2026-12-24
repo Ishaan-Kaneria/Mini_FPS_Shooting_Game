@@ -316,6 +316,53 @@ namespace FPSKit.EditorTools
                 _cars.Clear();
             }
 
+            {   // KV-23 (C3h): job 20261224-075828 drive bazaar-n at 15 fps ended at the north mouth of the Station Road junction
+                // (J:RD-000042+047+048, true -4170, 1105): a walker stood in the car's lane while it crept behind at 0.6 m/s and 24 horns moved
+                // nobody. Here: an ordinary walker (not a test stander) stopped there to cross, a car coming out of the bazaar towards it at
+                // 0.6 m/s, honking every 1.5 s, stopping 1.5 m short as a driver would. It must be out of the car's way within the horn delay
+                // plus its walking time.
+                var jx = new Vector3(-4170f, 0f, 1105f); int node = -1, jl = -1; float best = 30f;
+                for (int n = 0; n < g.nodes.Length; n++)
+                {
+                    var d = g.nodes[n] - jx; d.y = 0f; if (d.magnitude >= best) continue; int pickL = -1; float len = 0f;
+                    for (int l = 0; l < g.links.Length; l++) { var L = g.links[l]; if ((L.a == n || L.b == n) && L.kind == KesarWalkGraph.Lane && L.length >= 10f && L.length > len) { len = L.length; pickL = l; } }
+                    if (pickL >= 0) { best = d.magnitude; node = n; jl = pickL; }
+                }
+                if (node < 0) Check("KV-23", "The Station Road junction's north mouth (a shared lane ending within 30 m of -4170, 1105)", false, "no such lane end in the walking graph");
+                else
+                {
+                    var JL = g.links[jl]; bool atA = JL.a == node; float tP = atA ? 1f : JL.length - 1f; var f = atA ? -g.Dir(jl) : g.Dir(jl);   // the car comes along the lane towards the junction
+                    var pTrue = g.Point(jl, tP, 0f); yield return Away(pTrue); kp.Clear(); _cars.Clear(); kp.Reseed(8300u);
+                    var across = new Vector3(-f.z, 0f, f.x); var ws = kp.PlaceAll(new List<(Vector3, float, KesarPeople.PlaceMode)> { (pTrue, Quaternion.LookRotation(across).eulerAngles.y, KesarPeople.PlaceMode.Standing) });
+                    var x = ws.Count == 1 ? ws[0] : null;
+                    if (x == null) Check("KV-23", "a walker placed at the junction mouth", false, "PlaceAt gave null");
+                    else
+                    {
+                        x.stander = false; x.line = null; x.pause = 30f; for (int i = 0; i < 10; i++) yield return null;   // an ordinary walker stopped to cross (pause, not a fixture's stand)
+                        _cars.Add(Car(x.local - f * (6f + 2.3f), f, 0.6f)); KesarVehicles.TimeToReach(_cars[0], x.local, out float lat0);
+                        int horns0 = kp.CarHorns, given = 0, inside = 0; float t1 = Time.time, clearAt = -1f, maxStep = 0f, firstHorn = -1f; var was = x.local;
+                        while (Time.time - t1 < 12f)
+                        {
+                            float el = Time.time - t1, dt = Time.deltaTime; var c = _cars[0];
+                            if (given < 4 && el >= given * 1.5f) { given++; if (firstHorn < 0f) firstHorn = el; kp.Heard(new KesarVehicles.Horn { car = null, position = c.position, forward = c.forward, reach = 30f, time = Time.time, driver = KesarVehicles.Driver.World }); }
+                            float tt = KesarVehicles.TimeToReach(c, x.local, out float lat); var dd = x.local - c.position; dd.y = 0f; float front = Vector3.Dot(dd, c.forward) - c.halfLength;
+                            bool inPath = Mathf.Abs(lat) < inBody, stop = inPath && front < 1.5f && front > -2f * c.halfLength;
+                            float v = stop ? 0f : 0.6f; c.position += c.forward * v * dt; c.speed = v; c.velocity = c.forward * v; _cars[0] = c;
+                            yield return null;
+                            var st = x.local - was; st.y = 0f; maxStep = Mathf.Max(maxStep, st.magnitude); was = x.local;
+                            KesarVehicles.TimeToReach(_cars[0], x.local, out lat); dd = x.local - _cars[0].position; dd.y = 0f;
+                            if (Mathf.Abs(Vector3.Dot(dd, _cars[0].forward)) < _cars[0].halfLength + body && Mathf.Abs(lat) < _cars[0].halfWidth + body) inside++;
+                            if (clearAt < 0f && Mathf.Abs(lat) >= inBody) clearAt = Time.time - t1;
+                        }
+                        float need = Mathf.Max(0f, inBody - Mathf.Abs(lat0)), deadline = firstHorn + r.react_horn_s[1] + need / Mathf.Max(0.5f, Mathf.Min(r.aside_m_s, x.walkSpeed)) + 0.5f;
+                        Check("KV-23", "At the Station Road junction's north mouth a walker stopped to cross, a car creeping out of the bazaar at 0.6 m/s honking: it is out of the car's way within the horn delay plus its walking time, never inside the car, no jump",
+                              clearAt >= 0f && clearAt <= deadline && inside == 0 && maxStep < 0.3f && kp.CarHorns > horns0,
+                              $"lane {jl} ({JL.length:0} m, its end {best:0.0} m from the junction point), started {Mathf.Abs(lat0):0.00} m off the car's line, clear at {(clearAt < 0f ? "never" : clearAt.ToString("0.00") + " s")} (by {deadline:0.00} s), move {x.carMove}, cause {x.carCause}, frames inside the car {inside}, biggest step {maxStep:0.000} m, horns meant {kp.CarHorns - horns0}");
+                    }
+                }
+                _cars.Clear();
+            }
+
             // ---- the placing hook: several citizens at once, each mode (cars ignored here, so they keep their pose)
             {
                 KesarPeople.CarsOn = false; _cars.Clear(); var a = g.Point(lane, laneL.length * 0.3f, 0f); yield return Away(a); kp.Clear();

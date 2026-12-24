@@ -722,7 +722,7 @@ public sealed partial class KesarPeople : MonoBehaviour
         // from the far side of a wide street into a side one its place can lie before the new link's start: it walks that bit, it does not
         // jump there (found by the standing check, 2026-12-21: up to 1.8 m in a frame since people use the whole width)
         var gap = pos - g.Point(w.link, w.t, w.side); gap.y = 0; if (gap.sqrMagnitude > 0.0025f) w.carry += gap;
-        if (!fleeing && !w.hold && w.Next() < pauseP) w.pause = w.Range(P.pause_s);
+        if (!fleeing && !w.hold && w.Next() < pauseP && g.links[w.link].kind == KesarWalkGraph.Footway) w.pause = w.Range(P.pause_s);   // a stop to look about only on the pavement, never in a carriageway: on a shared lane or a crossing it walks on (C3h)
     }
 
     /// <summary>Walkers keep out of each other's way: one coming up behind or meeting another steps to the side the band allows, or
@@ -743,7 +743,7 @@ public sealed partial class KesarPeople : MonoBehaviour
                 {   // noticed a car (NPC-011): its side is the car's business alone, so a neighbour never moves it across, not back towards the path
                     // nor out past its clear point (C3f, KV-20: a group 2.6 m apart turned back and went 0.8 m too far); someone in its way is
                     // waited for along the band instead
-                    if (Mathf.Abs(lateral) <= 0.8f) a.slow = Mathf.Min(a.slow, dist < 1.0f ? 0f : 0.6f); continue;
+                    if (Mathf.Abs(lateral) <= 0.8f && a.carMove != CarMove.Hurry && a.carMove != CarMove.Back) a.slow = Mathf.Min(a.slow, dist < 1.0f ? 0f : 0.6f); continue;   // one walking out of a car's path is never stopped in it by the one ahead (C3h; Sweep keeps them apart)
                 }
                 if (Mathf.Abs(lateral) > 0.8f)
                 {   // already clear of them: it keeps this line while its own would take it back into their way (on and off every frame, two side by side shook)

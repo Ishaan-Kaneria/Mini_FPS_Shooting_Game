@@ -406,7 +406,8 @@ public sealed partial class KesarPeople
             bool horn = now < w.carHornUntil && (v.car != null ? v.car == w.carOf : (v.position - w.carHornAt).sqrMagnitude < 9f);   // the car that honked (a test's car has no DrivableCar: by where it stood)
             if (Mathf.Abs(v.speed) < r.min_m_s && !horn) continue;   // parked or standing: no danger unless it honks
             float reach = v.halfWidth + body + r.clear_m + hold + (horn ? r.horn_side_m : 0f), tt = KesarVehicles.TimeToReach(v, w.local, out float lat), own = lat;
-            if (horn && Mathf.Abs(lat) < reach && float.IsInfinity(tt)) tt = 0.5f;   // a car standing behind them, honking: it means them
+            if (horn && Mathf.Abs(lat) < reach) tt = Mathf.Min(tt, 0.5f);   // a car behind them honking means them, standing or creeping (C3h: only a standing one did, so a car
+            // creeping at 0.6 m/s 4.5 m behind, 7.5 s away, was no danger and 24 horns moved nobody: job 20261224-075828 drive bazaar-n 15 fps)
             float left = w.dir > 0 ? link.length - w.t : w.t;
             foreach (float a in r.ahead_m)
             {   // the next steps along its way: a walker just outside the path is clear, the steps ahead may not be

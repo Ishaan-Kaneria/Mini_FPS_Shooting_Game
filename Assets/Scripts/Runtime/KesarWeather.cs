@@ -10,6 +10,8 @@ using UnityEngine;
 /// hour's own schedule (the default).</item>
 /// <item><see cref="Ids"/> / <see cref="DisplayName"/> for a menu list; <see cref="Cycle"/> steps to the next one.</item>
 /// <item><c>-kesarWeather &lt;id&gt;</c> on the command line picks one at the start (read by <see cref="KesarSky"/>).</item>
+/// <item><c>-kesarLook &lt;id&gt;</c> (development players and the editor only) holds one look of the approval pictures: the
+/// clock is stopped at the look's hour through <c>KesarClock.SetHourForReview</c> and its weather picked (<see cref="KesarSky"/>).</item>
 /// </list>
 /// The hour is never kept here: callers pass <c>KesarClock.Instance.HourOfDay</c> (TIME-001, no second clock). A picked
 /// preset blends in over <c>transition_s</c> real seconds (unscaled, so it is seen behind the pause menu).
@@ -38,7 +40,11 @@ public static class KesarWeather
         public float speck_box_m = 9, speck_alpha = 0.55f, speck_max = 300, puff_alpha = 0.1f, puff_max = 60, gust_s = 3, gust_wind_scale = 2.2f, low_scale = 0.5f, medium_scale = 0.75f, indoor_fade_s = 0.6f;
         public float[] speck_size_m = { 0.012f, 0.035f }, speck_life_s = { 5, 9 }, puff_ring_m = { 3.5f, 16 }, puff_size_m = { 0.8f, 2.6f }, puff_life_s = { 5, 9 };
     }
-    [Serializable] public class Doc { public string status, rule; public SunPathDoc sun_path = new SunPathDoc(); public SkyKeyDoc[] sky = new SkyKeyDoc[0]; public AutoDoc auto = new AutoDoc(); public float transition_s = 6f; public PresetDoc[] presets = new PresetDoc[0]; public DustDoc dust = new DustDoc(); }
+    /// <summary>One look for the approval pictures (B2): an hour of the one clock and a weather, held while the tour runs.</summary>
+    [Serializable] public class LookDoc { public string id, name, weather = Auto; public float hour = 16f; }
+    /// <summary>The approval pictures (B2): the eight places (tour spot names) and the looks; <c>his_set</c> is the five he asked for.</summary>
+    [Serializable] public class LooksDoc { public string[] places = new string[0], his_set = new string[0]; public LookDoc[] looks = new LookDoc[0]; }
+    [Serializable] public class Doc { public string status, rule; public SunPathDoc sun_path = new SunPathDoc(); public SkyKeyDoc[] sky = new SkyKeyDoc[0]; public AutoDoc auto = new AutoDoc(); public float transition_s = 6f; public PresetDoc[] presets = new PresetDoc[0]; public DustDoc dust = new DustDoc(); public LooksDoc looks = new LooksDoc(); }
 
     /// <summary>One preset's numbers, blended: what the haze, the sky and the dust read (no colours of the hour).</summary>
     [Serializable]
@@ -130,6 +136,13 @@ public static class KesarWeather
     static float Now => Time.unscaledTime;
 
     public static PresetDoc Find(string id) { foreach (var p in Data.presets) if (p.id == id) return p; return null; }
+
+    /// <summary>A look of the approval pictures by id (B2), or null.</summary>
+    public static LookDoc FindLook(string id)
+    {
+        var l = Data.looks?.looks; if (l == null || string.IsNullOrEmpty(id)) return null; id = id.Trim().ToLowerInvariant();
+        foreach (var x in l) if (x.id == id) return x; return null;
+    }
 
     // ---------------------------------------------------------------- evaluation
     public static State FromPreset(PresetDoc p) => new State

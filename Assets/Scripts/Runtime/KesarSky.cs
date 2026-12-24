@@ -55,8 +55,51 @@ public sealed class KesarSky : MonoBehaviour
     {
         if (!sun) sun = KesarWorld.Instance && KesarWorld.Instance.sun ? KesarWorld.Instance.sun : RenderSettings.sun;
         if (sun && sun.shadows != LightShadows.None) _shadowType = sun.shadows;
-        var a = Environment.GetCommandLineArgs(); int i = Array.IndexOf(a, "-kesarWeather");
+        var a = Environment.GetCommandLineArgs();
+        int l = Array.IndexOf(a, "-kesarLook"); if (l >= 0 && l + 1 < a.Length) StartLook(a[l + 1], a);
+        int i = Array.IndexOf(a, "-kesarWeather");
         if (i >= 0 && i + 1 < a.Length) KesarWeather.Pick(a[i + 1], instant: true);   // test steps and screenshot rounds
+    }
+
+    // ------------------------------------------------------------------ the approval pictures (B2): one look held for a tour
+    /// <summary>The look held for the approval pictures (null in a normal game).</summary>
+    public KesarWeather.LookDoc HeldLook { get; private set; }
+    bool _lookRefused;
+
+    [Serializable] sealed class Cameras { public string look; public KesarTour.Spot[] spots = new KesarTour.Spot[0]; }
+
+    /// <summary><c>-kesarLook id</c>: hold that look's hour and weather for the whole run, so every place of the tour is shot in it.
+    /// The hour is the world clock's own (TIME-001: <c>KesarClock.SetHourForReview</c>, stopped), never a second time here;
+    /// a release player refuses it and says so. With <c>-kesarTour dir</c> it also writes dir/cameras.json: the eight places'
+    /// cameras, so another player (the M0 build) can be shot from identical cameras with <c>-kesarSpots</c>.</summary>
+    void StartLook(string id, string[] args)
+    {
+        var look = KesarWeather.FindLook(id);
+        if (look == null) { Debug.LogError($"[KesarSky] FAIL look: no look '{id}' in {KesarWeather.ResourceName}.json"); return; }
+        HeldLook = look; KesarWeather.Pick(look.weather, instant: true);
+        Debug.Log($"[KesarSky] look {look.id} ({look.name}): {look.hour:0.00} h on the world clock, weather {look.weather} (experimental, WORLD-009 proposed)");
+        int t = Array.IndexOf(args, "-kesarTour"); var tour = FindAnyObjectByType<KesarTour>();
+        if (t < 0 || t + 1 >= args.Length || !tour) return;
+        try
+        {
+            var want = KesarWeather.Data.looks?.places ?? new string[0];
+            var cams = new Cameras { look = look.id, spots = Array.FindAll(tour.spots, s => Array.IndexOf(want, s.name) >= 0) };
+            System.IO.Directory.CreateDirectory(args[t + 1]); System.IO.File.WriteAllText(System.IO.Path.Combine(args[t + 1], "cameras.json"), JsonUtility.ToJson(cams, true));
+            var missing = Array.FindAll(want, n => Array.FindIndex(cams.spots, s => s.name == n) < 0);
+            if (missing.Length > 0) Debug.LogWarning($"[KesarSky] look {look.id}: the scene has no tour spot for {string.Join(", ", missing)} (rebuild the Kesar scene with LookPlaces)");
+        }
+        catch (Exception e) { Debug.LogWarning("[KesarSky] cameras.json not written: " + e.Message); }
+    }
+
+    /// <summary>Keeps the world clock stopped at the look's hour (public for the batch checks). False when the clock refuses
+    /// (a release player) or there is no clock.</summary>
+    public static bool HoldLook(KesarClock clock, KesarWeather.LookDoc look)
+    {
+        if (!clock || look == null) return false;
+        clock.Running = false;
+        double want = ((look.hour % 24.0) + 24.0) % 24.0, now = clock.HourOfDay;
+        double off = Math.Abs(now - want); off = Math.Min(off, 24.0 - off);
+        return off < 1e-4 || clock.SetHourForReview(want);
     }
 
     void OnDisable() { Shader.SetGlobalFloat(SkyOn, 0f); }
@@ -64,7 +107,12 @@ public sealed class KesarSky : MonoBehaviour
     /// <summary>The hour now: the world clock's, or the fixed afternoon. Read every frame, never kept (TIME-001).</summary>
     public double HourNow() { var c = KesarClock.Instance; return c ? c.HourOfDay : fallbackHour; }
 
-    void LateUpdate() => Tick(HourNow());
+    void LateUpdate()
+    {
+        if (HeldLook != null && !HoldLook(KesarClock.Instance, HeldLook) && !_lookRefused && KesarClock.Instance)
+        { _lookRefused = true; Debug.LogError($"[KesarSky] FAIL look {HeldLook.id}: the clock refused the review hour (a release player); the pictures show the clock's own hour"); }
+        Tick(HourNow());
+    }
 
     /// <summary>Everything for one hour of the clock. Public for the batch checks; the game calls it from LateUpdate.</summary>
     public void Tick(double hour)

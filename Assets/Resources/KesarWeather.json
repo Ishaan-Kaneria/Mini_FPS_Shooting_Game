@@ -1,5 +1,5 @@
 {
-  "_about": "Kesar's sky by hour and its weather presets (workstream B, stage B1, 2026-12-23). ALL EXPERIMENTAL: WORLD-009 is still proposed and Ishaan approves the look only from Unity player screenshots. Colours are sRGB hex. The hour always comes from KesarClock.Instance.HourOfDay (TIME-001, TIME-005); nothing here is a second clock. Haze: one smooth curve on scene depth per preset: clear to clear_m, then optical depth near_per_m * x + b * x^shape (x = metres past clear_m), with b solved so the haze is 95 % at visibility_m; the far end closes to 100 % at the smaller of the tier's radius (WorldSettings.json visibility, culling) and visibility_m * end_factor, so nothing culled is ever seen to go. The tier never changes the near curve.",
+  "_about": "Kesar's sky by hour and its weather presets (workstream B, stage B1, 2026-12-23; B2 2026-12-24 added the 04:00 late-night key, so the night holds until the sun is 23 deg down instead of brightening from midnight, and the looks block). ALL EXPERIMENTAL: WORLD-009 is still proposed and Ishaan approves the look only from Unity player screenshots. Colours are sRGB hex. The hour always comes from KesarClock.Instance.HourOfDay (TIME-001, TIME-005); nothing here is a second clock. Haze: one smooth curve on scene depth per preset: clear to clear_m, then optical depth near_per_m * x + b * x^shape (x = metres past clear_m), with b solved so the haze is 95 % at visibility_m; the far end closes to 100 % at the smaller of the tier's radius (WorldSettings.json visibility, culling) and visibility_m * end_factor, so nothing culled is ever seen to go. The tier never changes the near curve.",
   "status": "experimental",
   "rule": "WORLD-009 r4 (proposed)",
 
@@ -17,6 +17,7 @@
 
   "sky": [
     { "hour": 0.0,  "name": "night",            "haze": "#22242E", "scatter": "#5A4A44", "lobe": 0.05, "away_dim": 0.05, "zenith": "#0E121E", "sun": "#FF8A4A", "sun_intensity": 0.0,  "shadow_strength": 0.5,  "amb_sky": "#2A3247", "amb_equator": "#262A34", "amb_ground": "#17171A", "reflection": 0.12, "speck_light": 0.18 },
+    { "hour": 4.0,  "name": "late night",       "haze": "#22242E", "scatter": "#5A4A44", "lobe": 0.05, "away_dim": 0.05, "zenith": "#0E121E", "sun": "#FF8A4A", "sun_intensity": 0.0,  "shadow_strength": 0.5,  "amb_sky": "#2A3247", "amb_equator": "#262A34", "amb_ground": "#17171A", "reflection": 0.12, "speck_light": 0.18 },
     { "hour": 5.0,  "name": "dawn",             "haze": "#8A7C7A", "scatter": "#E8A070", "lobe": 0.55, "away_dim": 0.18, "zenith": "#4C5268", "sun": "#FF9A5C", "sun_intensity": 0.6,  "shadow_strength": 0.7,  "amb_sky": "#6A6C7A", "amb_equator": "#7A6E68", "amb_ground": "#3A332E", "reflection": 0.35, "speck_light": 0.45 },
     { "hour": 7.0,  "name": "warm morning",     "haze": "#D6C8B2", "scatter": "#FFE2B4", "lobe": 0.45, "away_dim": 0.14, "zenith": "#B0B2AC", "sun": "#FFD9A8", "sun_intensity": 1.25, "shadow_strength": 0.85, "amb_sky": "#B8B6B0", "amb_equator": "#BFB2A0", "amb_ground": "#6E6252", "reflection": 0.6,  "speck_light": 0.85 },
     { "hour": 12.0, "name": "bright midday",    "haze": "#D4C4A6", "scatter": "#FFF0D0", "lobe": 0.30, "away_dim": 0.10, "zenith": "#B4AE9C", "sun": "#FFF1DC", "sun_intensity": 1.75, "shadow_strength": 0.92, "amb_sky": "#C8C4BA", "amb_equator": "#C4B8A4", "amb_ground": "#7E6E58", "reflection": 0.7,  "speck_light": 1.0 },
@@ -81,6 +82,21 @@
       "sun_diffuse": 0.0, "haze_tint": "#EEF2F8", "lobe_scale": 0.8, "silhouette": 0.85,
       "specks_per_s": 0, "puffs_per_s": 0, "gust_every_s": [60, 120], "gust_puffs": 0, "wind_mps": 1.5, "wind_dir_deg": 300 }
   ],
+
+  "looks": {
+    "_about": "Workstream B, stage B2 (2026-12-24): the approval pictures. Ishaan approves the look only from real player screenshots from identical cameras at eight places (DECISIONS 2026-12-23). places: KesarTour spot names in the main scene (rooftop, riverbank and landmark_view come from FPSKitKesar.LookPlaces). A tour started with -kesarLook <id> holds that look: the world clock stopped at its hour (KesarClock.SetHourForReview, development players only; TIME-001, no second clock) and its weather picked at once. his_set: the five he named (m0 = the M0 player itself, shot from this build's cameras.json with -kesarSpots). The other looks are extra. Hours and weathers are provisional (WORLD-009 proposed).",
+    "places": ["family_home", "bazaar", "long_street", "police_station", "rooftop", "riverbank", "home_interior", "landmark_view"],
+    "his_set": ["m0", "afternoon", "heavy_haze", "sunset", "night"],
+    "looks": [
+      { "id": "afternoon",  "name": "Normal dusty afternoon", "hour": 16.0,  "weather": "dusty_afternoon" },
+      { "id": "heavy_haze", "name": "Heavy golden haze",      "hour": 16.0,  "weather": "heavy_golden_haze" },
+      { "id": "sunset",     "name": "Dusty sunset",           "hour": 18.5,  "weather": "dusty_sunset" },
+      { "id": "night",      "name": "Night haze",             "hour": 23.0,  "weather": "night_haze" },
+      { "id": "dawn",       "name": "Clear dawn",             "hour": 6.25,  "weather": "clear_morning" },
+      { "id": "noon",       "name": "Bright midday",          "hour": 12.5,  "weather": "dusty_afternoon" },
+      { "id": "dusty",      "name": "Severe dust storm",      "hour": 15.0,  "weather": "dust_storm" }
+    ]
+  },
 
   "dust": {
     "_about": "KesarDust: local particles round the camera only (no full-screen volumetrics). Counts are the High tier's; Low takes low_scale of them. Fine specks float in a box round the eye; ground drift puffs roll along the ground in the wind; a gust now and then sends a burst of puffs across and raises the wind for gust_s seconds. Indoors (KesarWorld.Indoor) both fade out.",

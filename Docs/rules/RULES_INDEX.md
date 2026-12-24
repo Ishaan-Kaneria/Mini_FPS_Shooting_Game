@@ -89,7 +89,7 @@ edit the JSON and regenerate. Process: `CATALOG.md`.
 | ITEM-003 | 3 | Drinks spoil fast outside a fridge | approved | none | none | later | inventory | ITEM-002 |
 | ITEM-004 | 4 | How long dropped items stay in the world | approved | partial | passing | G3 | inventory | ITEM-001, ITEM-002 |
 | ITEM-005 | 3 | The player's starter vehicle | approved | none | none | first-playable | inventory | ECON-008, WORLD-010 |
-| ITEM-006 | 3 | A parked vehicle stays where it was left | approved | none | none | first-playable | save | ITEM-005 |
+| ITEM-006 | 4 | A parked vehicle stays where it was left | approved | none | none | first-playable | save | ITEM-005 |
 
 ## LAW (`catalog/law.json`)
 
@@ -219,6 +219,8 @@ edit the JSON and regenerate. Process: `CATALOG.md`.
 | ITEM-003 | outside_fridge_spoil_multiplier | 2 |
 | ITEM-004 | dropped_item_days | 3 |
 | ITEM-005 | home_parking | {"road": "st.vav", "side": "south kerb", "near": [-4288, 1468], "keep_clear": ["lane mouth RD-000049:MR@RD-000045", "zebra RD-000045:X05 x -4293.5", "zebra RD-000045:X06 x -4282.5", "SLT-001154 doors"], "walk_to_home_m": 92} |
+| ITEM-006 | id_format | "VEH-000001" |
+| ITEM-006 | tests | ["park outside a shop, quit and continue", "park across a tile boundary", "save after an origin shift", "reload repeatedly without duplication", "recover from an interrupted save", "load an older save", "recover from an invalid location", "quit while driving and restore safely"] |
 | LAW-001 | radius_m | 10 |
 | LAW-001 | radius_centre | "attacker" |
 | LAW-013 | severity_table | "TBD" |

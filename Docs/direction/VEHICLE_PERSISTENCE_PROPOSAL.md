@@ -1,6 +1,6 @@
-# Proposal: the starter car keeps its parked place (ITEM-006), for Ishaan's decision
+# The starter car keeps its parked place (ITEM-006)
 
-Status: proposed 2026-12-24, not built. PT-1a ships with the temporary version (below). Written from lane A's proposal.
+Status: APPROVED by Ishaan 2026-12-24, to be built only AFTER his PT-1a driving review. Not built. PT-1a ships with the temporary version (below). Written from lane A's proposal.
 
 ## PT-1a (temporary, built in ed8a27f2)
 - One starter car, named "Starter car (ITEM-005, temporary id VEH-STARTER-TEMP)", placed at every start at the home bay
@@ -26,3 +26,14 @@ Status: proposed 2026-12-24, not built. PT-1a ships with the temporary version (
 
 ## Cost
 - About one Studio round after PT-1a.
+
+## His approval, 2026-12-24 (adds to the above)
+- Keep the vehicle instance id (VEH-000001, never reused, even after retirement) separate from the model id.
+- Persist: instance id, model id, owner, last valid parked position (true coords), heading, recovery parking spot.
+- Compatibility with FP1.5 and M0 saves without the list; a verified backup before any migration.
+- Background traffic is never in the list. Host authority for multiplayer.
+- Extension points only (not built): fuel, damage, customisation, theft, purchase/sale, storage, police records.
+- Tests: 1 park outside a shop, quit, continue; 2 across a tile boundary; 3 save after an origin shift; 4 reload
+  repeatedly with no duplicate; 5 recover from an interrupted save; 6 load an older save; 7 recover from an invalid
+  spot; 8 quit while driving and restore safely.
+- Document the migration and recovery behaviour when built.

@@ -1,6 +1,6 @@
 {
  "generatedBy": "Tools/rules-params.py",
- "catalogHash": "7c2fdddb4a1a1afb",
+ "catalogHash": "8abfebced855aa07",
  "rules": [
   {
    "id": "ARCH-001",
@@ -352,8 +352,19 @@
   },
   {
    "id": "ITEM-006",
-   "revision": 3,
-   "parameters": []
+   "revision": 4,
+   "parameters": [
+    {
+     "name": "id_format",
+     "value": "VEH-000001",
+     "kind": "text"
+    },
+    {
+     "name": "tests",
+     "value": "[\"park outside a shop, quit and continue\", \"park across a tile boundary\", \"save after an origin shift\", \"reload repeatedly without duplication\", \"recover from an interrupted save\", \"load an older save\", \"recover from an invalid location\", \"quit while driving and restore safely\"]",
+     "kind": "json"
+    }
+   ]
   },
   {
    "id": "LAW-001",

@@ -157,7 +157,7 @@
   {
     "id": "ITEM-006",
     "title": "A parked vehicle stays where it was left",
-    "revision": 3,
+    "revision": 4,
     "approval": "approved",
     "implementation": "none",
     "testing": "none",
@@ -168,15 +168,28 @@
     ],
     "source": "Ishaan 2026-12-24, directly to the keeper",
     "when": "The player leaves their own vehicle anywhere and later quits, loads or comes back to it.",
-    "rule": "The last valid parked position and heading of the player's own vehicle is kept between play sessions: parked outside a shop, it is still there on return. A valid parked vehicle is never silently relocated. Only if the saved position is genuinely invalid or inaccessible (inside geometry, off the world, under water, on a pedestrian-only street, unreachable) is it recovered safely to the family-home parking spot (ITEM-005), and the player is told. If this needs substantial new save work or a save-format decision, PT-1a ships first with a documented temporary parking implementation and the persistence work is proposed separately.",
-    "parameters": {},
+    "rule": "The player's own vehicles are kept in a persistent vehicle list in Save v2, built after his PT-1a driving review. Each entry keeps: a permanent vehicle instance id (VEH-000001 style, never reused, even after the vehicle is retired), a separate vehicle model id (so a model can be replaced or upgraded without losing ownership or state), the owner identity, the last valid parked position in true world coordinates, the heading, and its designated recovery parking spot. The actual parked place is kept between sessions: parked outside a shop, it is still there on return. A valid parked vehicle is never silently relocated. Only a genuinely invalid or inaccessible spot is recovered, safely, to its recovery spot, and the player is told. Saving, loading, streaming and origin shifts never duplicate or lose it; quitting while driving restores it safely. Old saves without the list (FP1.5, M0) load unchanged, and a verified backup is made before any migration. Temporary background traffic is never in this list. Outcomes follow host authority (multiplayer). The entry leaves room for later fuel, damage, customisation, theft, purchase and sale, storage and police records, none of which is built yet.",
+    "parameters": {
+      "id_format": "VEH-000001",
+      "tests": [
+        "park outside a shop, quit and continue",
+        "park across a tile boundary",
+        "save after an origin shift",
+        "reload repeatedly without duplication",
+        "recover from an interrupted save",
+        "load an older save",
+        "recover from an invalid location",
+        "quit while driving and restore safely"
+      ]
+    },
     "example": "You park outside the kirana and quit; tomorrow the car is still at the kirana.",
     "questions": [],
     "evidence": [],
     "changes": [
       "r1 2026-12-24 Ishaan 2026-12-24, directly to the keeper: persistence of the parked vehicle",
       "r2 2026-12-24 Ishaan 2026-12-24, directly to the keeper",
-      "r3 2026-12-24 approved: Ishaan 2026-12-24, directly to the keeper"
+      "r3 2026-12-24 approved: Ishaan 2026-12-24, directly to the keeper",
+      "r4 2026-12-24 Ishaan 2026-12-24, directly to the keeper: persistent vehicle list approved, built after PT-1a"
     ]
   }
 ]

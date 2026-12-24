@@ -280,11 +280,23 @@ resume() {
   echo interrupted > "$d/status"; now > "$d/ended"; echo "$new" > "$d/resumed_by"
   echo "resumed $id as $new: ${#rest[@]} of ${#methods[@]} steps (from $(echo "${rest[0]}" | sed 's/FPSKit.EditorTools.//'))"
 }
+# the newest job of the same kind started after <id> (not one resumed from it), or nothing
+superseded() {
+  local id="$1" k other; k=$(kv "$id" kind job)
+  for other in $(newest 200); do
+    [[ "$other" > "$id" ]] || continue; [ "$(kv "$other" kind job)" = "$k" ] || continue
+    [ "$(kv "$other" resumed_from "")" = "$id" ] && continue
+    echo "$other"; return 0
+  done; return 1
+}
 recover() {
   local id
   for id in $(interrupted); do
     if [ "$(grep -s '^FPSKIT_AUTO_RESUME=' "$JOBS/$id/env" | cut -d= -f2)" = 1 ]; then
       while lock_held; do sleep 60; done
+      # a job of the same kind started after it supersedes it (newer code): never resumed by itself (2026-12-24, lane I P1:
+      # 095653 came back as 121221 after its replacement 100756 had finished, 100 Studio minutes on old code). Checked after the wait.
+      if superseded "$id" > /dev/null; then echo "$(date -u +%F' '%H:%M) $id interrupted, NOT resumed: superseded by $(superseded "$id") (resume it by hand if it is still wanted)"; continue; fi
       echo "$(date -u +%F' '%H:%M) $(resume "$id")"
       sleep 20   # let the new job take the lock before the next is considered
     else echo "$(date -u +%F' '%H:%M) $id interrupted, not auto-resumed (resume it with: fpskit-job.sh resume $id)"; fi

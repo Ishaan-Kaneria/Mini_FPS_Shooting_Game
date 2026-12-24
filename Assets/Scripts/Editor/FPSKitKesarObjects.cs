@@ -413,6 +413,72 @@ namespace FPSKit.EditorTools
             H.Step(Dt);
             Check("KO-37", "A held object left behind a wall (farther than hold_break_m) is dropped, never pulled through", Ok(gf) && H.HeldBody == null && At(flier).place == KesarPlace.Ground, $"{gf}; at {At(flier)}");
 
+            // ---- Ishaan's validation list, 2026-12-24 (KO-39..KO-44)
+            // grabbing from four sides and from above
+            var cube = Spawn("obj.biscuit-pack", new Vector3(8f, 0.05f, 8f)); SimUntilRest(cube, 3f);
+            var sides = new[] { (new Vector3(0, 0, -0.9f), "south"), (new Vector3(0.9f, 0, 0), "east"), (new Vector3(0, 0, 0.9f), "north"), (new Vector3(-0.9f, 0, 0), "west"), (new Vector3(0.25f, 0, -0.25f), "above") };
+            var sideFails = new List<string>();
+            foreach (var (off, nm) in sides)
+            {
+                var c0 = cube.Body.worldCenterOfMass; Stand(new Vector3(c0.x, 0, c0.z) + off); Look(c0);
+                string gSide = H.Grab(); bool held = Ok(gSide) && H.HeldBody == cube && At(cube).place == KesarPlace.Hand;
+                string pSide = H.PutBack(); SimUntilRest(cube, 2f);
+                if (!held || !Ok(pSide) || At(cube).place != KesarPlace.Ground) sideFails.Add($"{nm}: {gSide} / {pSide}");
+            }
+            Check("KO-39", "Grabbing works from the four sides and from above, and R returns it each time", sideFails.Count == 0, sideFails.Count == 0 ? "south, east, north, west, above" : string.Join("; ", sideFails));
+
+            // throwing in four directions, from the ground and from a 2 m platform, short and long
+            Box("platform", new Vector3(-10f, 1f, -10f), new Vector3(2f, 2f, 2f));
+            var throwFails = new List<string>(); int throwsDone = 0;
+            foreach (var feet in new[] { new Vector3(-10f, 0f, 0f), new Vector3(-10f, 2f, -10f) })
+                foreach (var dir in new[] { Vector3.forward, Vector3.right, Vector3.back, Vector3.left })
+                    foreach (float pitch in new[] { 0f, 25f })
+                    {
+                        Stand(feet + dir * 1.4f); var t = Spawn("obj.biscuit-pack", H.eye.position + dir * 0.5f - Vector3.up * 0.3f); Physics.SyncTransforms();
+                        Look(t.Body.worldCenterOfMass); string gt = H.Grab(); Look(H.eye.position + Quaternion.AngleAxis(-pitch, Vector3.Cross(Vector3.up, dir)) * dir); Sim(0.2f);
+                        var from = t.transform.position; string tw = H.Throw(); bool rest = SimUntilRest(t, 8f); throwsDone++;
+                        var moved = t.transform.position - from; moved.y = 0f;
+                        if (!Ok(gt) || !Ok(tw) || !rest || At(t).place != KesarPlace.Ground || Vector3.Dot(moved, dir) < 1f) throwFails.Add($"{dir} from {feet.y:0} m pitch {pitch}: {gt}/{tw}, rest {rest}, {Vector3.Dot(moved, dir):0.0} m along");
+                    }
+            Check("KO-40", "Throws in four directions, from the ground and from a 2 m platform, flat and raised, each fly the way thrown and come to rest on the ground", throwFails.Count == 0, $"{throwsDone - throwFails.Count}/{throwsDone}{(throwFails.Count > 0 ? "; " + string.Join("; ", throwFails.Take(4)) : "")}");
+
+            // fast objects against thin walls
+            Box("thin_wall", new Vector3(14f, 1.5f, 0f), new Vector3(0.05f, 3f, 4f));
+            var tunnel = new List<string>();
+            foreach (float speed in new[] { 15f, 30f, 60f })
+            {
+                var f = Spawn("obj.water-bottle-1l", new Vector3(11f, 1.2f, 0f)); f.Wake(); f.Body.linearVelocity = new Vector3(speed, 0f, 0f);
+                Sim(1.0f); if (f.transform.position.x > 14f) tunnel.Add($"{speed} m/s ended at x {f.transform.position.x:0.00}");
+            }
+            Check("KO-41", "A fast object (15, 30 and 60 m/s) never passes through a 5 cm wall", tunnel.Count == 0, tunnel.Count == 0 ? "all stopped on the near side" : string.Join("; ", tunnel));
+
+            // carrying between two buildings through their doorways
+            Box("roomA_wall", new Vector3(20f, 1.5f, 2f), new Vector3(6f, 3f, 0.2f)); Box("roomA_wall2", new Vector3(20f, 1.5f, -2f), new Vector3(6f, 3f, 0.2f));
+            Box("doorway_jamb_l", new Vector3(23f, 1.5f, 1.25f), new Vector3(0.2f, 3f, 1.5f)); Box("doorway_jamb_r", new Vector3(23f, 1.5f, -1.25f), new Vector3(0.2f, 3f, 1.5f));
+            var carry = Spawn("obj.steel-tiffin", new Vector3(19f, 0.1f, 0f)); SimUntilRest(carry, 2f); Stand(new Vector3(18.3f, 0, 0)); Look(carry.Body.worldCenterOfMass);
+            string gcar = H.Grab(); bool stillHeld = true;
+            for (float x = 18.3f; x <= 28f; x += 0.1f) { Stand(new Vector3(x, 0, 0)); Look(H.eye.position + Vector3.right + Vector3.down * 0.3f); Sim(Dt); stillHeld &= H.HeldBody == carry; }
+            Look(new Vector3(29f, 0f, 0f)); string pcar = H.Grab(); Sim(0.5f);
+            Check("KO-42", "Carried from one building through its doorway into the open and placed there: held all the way, one place throughout", Ok(gcar) && stillHeld && Ok(pcar) && At(carry).place == KesarPlace.Ground && At(carry).x > 24.0 && R.Problems().Count == 0, $"{gcar}; held {stillHeld}; {pcar}; at {At(carry)}");
+
+            // put back onto an occupied spot (KO-06 covers the refusal): it stays in the hand, and once the spot is free R works
+            var pbA = Spawn("obj.biscuit-pack", new Vector3(30f, 0.05f, 5f)); SimUntilRest(pbA, 2f); Stand(new Vector3(30f, 0, 4.1f)); Look(pbA.Body.worldCenterOfMass); string gA = H.Grab();
+            var squat = Spawn("obj.steel-tiffin", new Vector3(30f, 0.1f, 5f)); SimUntilRest(squat, 2f); string r1 = H.PutBack();
+            squat.transform.position = new Vector3(33f, 0.1f, 5f); squat.Body.position = squat.transform.position; Physics.SyncTransforms(); string r2 = H.PutBack(); SimUntilRest(pbA, 2f);
+            Check("KO-43", "R onto an occupied spot is refused and the object stays in the hand; with the spot free again, R returns it", Ok(gA) && !Ok(r1) && Ok(r2) && At(pbA).place == KesarPlace.Ground, $"{gA}; {r1}; {r2}");
+
+            // nothing duplicated, vanished or trapped after everything above
+            var solids = UnityEngine.Object.FindObjectsByType<Collider>(FindObjectsSortMode.None).Where(c => !c.isTrigger && !c.attachedRigidbody).ToList();
+            var trapped = new List<string>(); int nowhere = 0;
+            foreach (var b in _bodies.Where(b => b))
+            {
+                var rec = R.Get(b.instanceId); if (rec == null) { nowhere++; continue; }
+                if (rec.at.place != KesarPlace.Ground) continue;
+                foreach (var col in b.GetComponentsInChildren<Collider>()) foreach (var w in solids)
+                        if (Physics.ComputePenetration(col, col.transform.position, col.transform.rotation, w, w.transform.position, w.transform.rotation, out _, out float depth) && depth > 0.02f) trapped.Add($"{b.instanceId} {depth:0.00} m into {w.name}");
+            }
+            Check("KO-44", "After every test above: no instance missing from the table, none in two places, none sunk more than 2 cm into a solid", nowhere == 0 && R.Problems().Count == 0 && trapped.Count == 0, $"missing {nowhere}; table problems {R.Problems().Count}; trapped {(trapped.Count == 0 ? "none" : string.Join("; ", trapped.Take(4)))}");
+
             Check("KO-38", "The table is sound at the end", R.Problems().Count == 0, string.Join("; ", R.Problems()));
         }
     }

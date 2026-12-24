@@ -50,3 +50,12 @@ Build/Kesar/kesar-objects.txt "N passed, 0 failed".
 - Never run: tuning (reach, throw speed, hold_break_m) is first values.
 - The checks use primitives; the real Kesar fridges and almirahs need their storage parts tagged before the hand can open them.
 - Thrown-object harm numbers are NPC-009's open placeholders (12 N s).
+
+## Ishaan's validation list, 2026-12-24 (checks added, compiled, not run)
+KO-39 grabbing from four sides and above; KO-40 throws in four directions from the ground and a 2 m platform, flat and raised; KO-41
+fast objects (15/30/60 m/s) against a 5 cm wall; KO-42 carrying out of one building through its doorway and placing outside; KO-43 R
+onto an occupied spot refused, then works once free; KO-44 no instance missing, doubled or sunk into a solid after everything. Already
+covered: weight and reach (KO-23), closed and glass containers (KO-13..22), tile unloading and coordinate shifts (KO-33..36), snag
+behind a wall (KO-37). NPC-009: every impact event carries kind (Thrown / Knocked), thrower, the struck person and an impulse, and the
+may-harm label follows the data threshold; reactions, pain, injury and falls are lane G's at PT-1b, never this lane's. Ordinary body
+contact (NPC-008) raises no impact event. If KO-41 fails at 60 m/s, the fix is ContinuousDynamic while thrown, not a lower speed.

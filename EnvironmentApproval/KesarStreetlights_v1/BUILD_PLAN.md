@@ -91,3 +91,19 @@ these are approved.
 - Low tier nights look simpler (glow and quads only).
 - Without room lamps, homes and shops look dark at night; lit windows are a separate proposal per building type.
 - The script outline has never run: its first Blender window may need a fix round.
+
+## 8. Progress after his nine decisions (2026-12-24, WORLD-011 approved provisionally)
+
+- Rule: WORLD-011 Streetlights in the catalogue (colours by place in `colour_k`, light budgets, no shadows, ids, keep-outs). The coloured
+  atlas exception for this family only is in CLAUDE.md.
+- Placement generator, written and compiled (lane C branch `lane/c-streetlights`, `FPSKitKesarLights`, checks KL-01..KL-06): permanent
+  ids by road, side, mount, type and position along; no duplicates; retired never reused; place colour and asset type per lamp; facing;
+  wall fittings on a real building wall; gate pier pairs with the passage clear; squares on a corner wall, else a proposal; poles clear of
+  kerb bays (lane F's data), turning paths, crossings, doorways and 1.2 m of footway; the Low ground pool clipped at walls in 16
+  directions; coverage at junctions, crossings, main pedestrian routes and entrances; a cost report (counts, skips by reason, triangle
+  budgets, materials, draws per tile, the cost of choosing the nearest lights). Not run: one Studio job, seconds, in the next batch.
+  Needs lane F's `KesarParking.json` merged first, or KL-02 fails by design.
+- Blender script `build_streetlights.py`: complete, compiles as Python, never run (refuses without approval). Six assets, three LODs,
+  nodes, collision, measured checks against the manifest from the saved file, FBX export with the manifest's node names, daytime
+  Workbench previews only (his decision 9); staged and published only on a full pass (the cabinet rule). Expect one fix round.
+- Runtime (lane C stage C3): not written; behind its switch, off, until his visual approval.

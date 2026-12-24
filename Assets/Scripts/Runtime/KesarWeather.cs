@@ -44,7 +44,24 @@ public static class KesarWeather
     [Serializable] public class LookDoc { public string id, name, weather = Auto; public float hour = 16f; }
     /// <summary>The approval pictures (B2): the eight places (tour spot names) and the looks; <c>his_set</c> is the five he asked for.</summary>
     [Serializable] public class LooksDoc { public string[] places = new string[0], his_set = new string[0]; public LookDoc[] looks = new LookDoc[0]; }
-    [Serializable] public class Doc { public string status, rule; public SunPathDoc sun_path = new SunPathDoc(); public SkyKeyDoc[] sky = new SkyKeyDoc[0]; public AutoDoc auto = new AutoDoc(); public float transition_s = 6f; public PresetDoc[] presets = new PresetDoc[0]; public DustDoc dust = new DustDoc(); public LooksDoc looks = new LooksDoc(); }
+    // ---- night lighting (B4, provisional; no lamp model exists or is approved: nothing reads these to place a light yet)
+    [Serializable] public class LampColourDoc { public string id, name; public float kelvin = 2000f; }
+    [Serializable] public class LampClassDoc { public string cls, fitting = "pole", sides = "one"; public float height_m = 7f, spacing_m = 30f, pool_radius_m = 10f, intensity = 2f; }
+    [Serializable] public class KeepClearDoc { public string why; public float x, z, r = 6f; }
+    [Serializable]
+    public class NightLightsDoc
+    {
+        public string status = "provisional", colour_choice = "";
+        public int[] real_lights = { 0, 12, 24 }, shadowed = { 0, 0, 0 };
+        public float[] real_within_m = { 0f, 45f, 70f }, switch_delay_s = { 0f, 8f };
+        public LampColourDoc[] colours = new LampColourDoc[0];
+        public LampClassDoc[] classes = new LampClassDoc[0];
+        public float on_h = 18.5f, off_h = 6f;
+        public float head_glow = 3f, glow_card_from_m = 30f, glow_card_size_m = 1.2f, glow_card_alpha = 0.35f, low_pool_quad_alpha = 0.25f;
+        public float door_clear_m = 2f, zebra_clear_m = 4f, mouth_clear_m = 2f, lamp_gap_m = 3f, bay_clear_m = 6f;
+        public KeepClearDoc[] keep_clear = new KeepClearDoc[0];
+    }
+    [Serializable] public class Doc { public string status, rule; public NightLightsDoc night_lights = new NightLightsDoc(); public SunPathDoc sun_path = new SunPathDoc(); public SkyKeyDoc[] sky = new SkyKeyDoc[0]; public AutoDoc auto = new AutoDoc(); public float transition_s = 6f; public PresetDoc[] presets = new PresetDoc[0]; public DustDoc dust = new DustDoc(); public LooksDoc looks = new LooksDoc(); }
 
     /// <summary>One preset's numbers, blended: what the haze, the sky and the dust read (no colours of the hour).</summary>
     [Serializable]
@@ -207,6 +224,36 @@ public static class KesarWeather
             lobe = F(A.lobe, B.lobe), awayDim = F(A.away_dim, B.away_dim), sunIntensity = F(A.sun_intensity, B.sun_intensity),
             shadowStrength = F(A.shadow_strength, B.shadow_strength), reflection = F(A.reflection, B.reflection), speckLight = F(A.speck_light, B.speck_light),
         };
+    }
+
+    // ---------------------------------------------------------------- night lights (B4, provisional)
+    public static NightLightsDoc NightLights => Data.night_lights ?? new NightLightsDoc();
+
+    /// <summary>Real (per-pixel) lights allowed near the eye on a tier (Low: none; its Forward renderer takes 4 lights per object).</summary>
+    public static int RealLights(GameSettings.Quality tier) { var a = NightLights.real_lights; int i = (int)tier; return a != null && i >= 0 && i < a.Length ? Mathf.Max(0, a[i]) : 0; }
+    public static float RealLightsWithinM(GameSettings.Quality tier) { var a = NightLights.real_within_m; int i = (int)tier; return a != null && i >= 0 && i < a.Length ? Mathf.Max(0f, a[i]) : 0f; }
+    public static LampClassDoc LampClass(string cls) { foreach (var c in NightLights.classes ?? new LampClassDoc[0]) if (c.cls == cls) return c; return null; }
+    public static LampColourDoc LampColourOption(string id) { foreach (var c in NightLights.colours ?? new LampColourDoc[0]) if (c.id == id) return c; return null; }
+
+    /// <summary>A lamp colour option's light colour from its temperature (Unity's black-body curve), or warm white if unknown.</summary>
+    public static Color LampColour(string id) { var c = LampColourOption(id); return c != null ? Mathf.CorrelatedColorTemperatureToRGB(Mathf.Clamp(c.kelvin, 1000f, 20000f)) : new Color(1f, 0.8f, 0.6f); }
+
+    /// <summary>A lamp's own switching delay in real seconds, fixed by its id (the same lamp always switches the same moment
+    /// after the hour), so the street does not light all at once.</summary>
+    public static float LampDelayS(string lampId)
+    {
+        uint h = 2166136261u; foreach (char ch in lampId ?? "") { h ^= ch; h *= 16777619u; }
+        var r = NightLights.switch_delay_s; float lo = r != null && r.Length > 0 ? r[0] : 0f, hi = r != null && r.Length > 1 ? r[1] : lo;
+        return Mathf.Lerp(lo, hi, (h % 10000u) / 9999f);
+    }
+
+    /// <summary>Is the lamp lit at this hour of the world clock (pass KesarClock.Instance.HourOfDay and its DayMinutes; TIME-001):
+    /// on from on_h to off_h across midnight, each lamp its own delay later.</summary>
+    public static bool LampOn(double hour, string lampId, double dayMinutes)
+    {
+        var n = NightLights; double delayH = LampDelayS(lampId) / (Math.Max(1.0, dayMinutes) * 60.0) * 24.0;
+        double h = ((hour - delayH) % 24.0 + 24.0) % 24.0, on = n.on_h, off = n.off_h;
+        return on > off ? h >= on || h < off : h >= on && h < off;
     }
 
     // ---------------------------------------------------------------- helpers

@@ -185,12 +185,25 @@ public sealed class AtmosphericVisibility : MonoBehaviour
         Active = this;
         _pass ??= new HazePass();
         RenderPipelineManager.beginCameraRendering += Enqueue;
+        GameSettings.Changed += OnSettingChanged;   // a tier picked in the pause menu applies at once (B4; WORLD-009: the radius is the tier's)
         Apply();
+    }
+
+    void OnSettingChanged(string key) { if (key == "quality" || key == "*") FollowTier(); }
+
+    /// <summary>Takes the tier's radius if the tier changed since it was read: culling caps, sight and the haze's closing follow
+    /// at once (Apply). Called on every quality change (GameSettings.Changed) and, as a safety net, once a second.
+    /// True when it changed something.</summary>
+    public bool FollowTier()
+    {
+        if (!radiusFromTier || QualityTiers.Current == _tier) return false;
+        ReadTier(); Apply(); return true;
     }
 
     void OnDisable()
     {
         RenderPipelineManager.beginCameraRendering -= Enqueue;
+        GameSettings.Changed -= OnSettingChanged;
         if (Active == this) { Active = null; SightLimitM = float.PositiveInfinity; BuildingLodDistances.CullCapM = -1f; VegetationField.DistanceCapM = -1f; }
     }
 
@@ -273,7 +286,7 @@ public sealed class AtmosphericVisibility : MonoBehaviour
         if (radiusFromTier && Time.unscaledTime >= _nextTierCheck)
         {
             _nextTierCheck = Time.unscaledTime + 1f;
-            if (QualityTiers.Current != _tier) { ReadTier(); Apply(); }
+            FollowTier();
         }
     }
 

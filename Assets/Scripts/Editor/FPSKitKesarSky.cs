@@ -194,6 +194,223 @@ namespace FPSKit.EditorTools
             Say("look places (B2, approval pictures): " + string.Join("; ", said));
         }
 
+        // ================================================================== B4: streetlight placement data (provisional, no models)
+
+        /// <summary>The provisional lamp ledger: lane B's own data, not the frozen M4 plan, never read by a scene until lamps are approved.</summary>
+        public const string StreetLightsPath = "Docs/direction/b/streetlights_provisional.json";
+
+        [Serializable] public class G3aOrigin { public double x, z, size; }
+        [Serializable] public class G3aWalk { public string cls; public double width; }
+        [Serializable] public class G3aStreet { public string id, key, name, cls; public double width; public double[] pts = new double[0]; }
+        [Serializable] public class G3aCrossing { public string id, street; public double x, z; }
+        [Serializable] public class G3aLane { public string key, kind; public double width; public double[] pts = new double[0]; }
+        [Serializable] public class G3aPoint { public string id, key; public double x, z, r; }
+        [Serializable] public class G3aDoc { public G3aOrigin origin = new G3aOrigin(); public G3aWalk[] sidewalks = new G3aWalk[0]; public G3aStreet[] streets = new G3aStreet[0]; public G3aCrossing[] crossings = new G3aCrossing[0]; public G3aLane[] lanes = new G3aLane[0]; public G3aPoint[] chowks = new G3aPoint[0], gates = new G3aPoint[0]; }
+        [Serializable] public class M4Slot { public string id; public double[] poly = new double[0], entrances = new double[0]; }
+        [Serializable] public class M4Doc { public M4Slot[] slots = new M4Slot[0]; }
+        [Serializable] public class HomeParkingDoc { public string road, side; public double[] near = new double[0]; }
+
+        [Serializable] public class Lamp { public string id, cls, street, side, fitting; public float x, z, height_m, pool_radius_m; }
+        [Serializable] public class LampSkip { public string street, why; public float at_m; }
+        [Serializable] public class LampLedger { public string _about, status = "provisional", generated_utc, source, counts; public int next = 1; public List<string> retired = new List<string>(); public List<Lamp> lamps = new List<Lamp>(); public List<LampSkip> skipped = new List<LampSkip>(); }
+
+        /// <summary>Everything the placement keeps clear of, from the plan's own data (no scene).</summary>
+        public sealed class LampWorld
+        {
+            public G3aDoc g; public List<M4Slot> slots; public List<Vector2> doors = new List<Vector2>(), zebras = new List<Vector2>(); public List<(Vector2 at, float r, string why)> keep = new List<(Vector2, float, string)>();
+            public Dictionary<string, float> footway = new Dictionary<string, float>(); public KesarWeather.NightLightsDoc n;
+
+            public static LampWorld Load()
+            {
+                string root = WorldGenMap.ProjectRoot; var w = new LampWorld { n = KesarWeather.NightLights };
+                w.g = JsonUtility.FromJson<G3aDoc>(System.IO.File.ReadAllText(System.IO.Path.Combine(root, "WorldPlan/export/g3a_streets.json")));
+                w.slots = JsonUtility.FromJson<M4Doc>(System.IO.File.ReadAllText(WorldGenMap.DefaultMapPath)).slots.Where(s => s.poly != null && s.poly.Length >= 6).ToList();
+                foreach (var s in JsonUtility.FromJson<M4Doc>(System.IO.File.ReadAllText(WorldGenMap.DefaultMapPath)).slots) for (int i = 0; s.entrances != null && i + 1 < s.entrances.Length; i += 2) w.doors.Add(new Vector2((float)s.entrances[i], (float)s.entrances[i + 1]));
+                foreach (var c in w.g.crossings) w.zebras.Add(new Vector2((float)c.x, (float)c.z));
+                foreach (var sw in w.g.sidewalks) w.footway[sw.cls] = (float)sw.width;
+                // ITEM-005: the home bay, from the rule's own data, and the car centre as the builder places it (WorldPlan and the rule untouched)
+                var row = JsonUtility.FromJson<RuleParams.Doc>(System.IO.File.ReadAllText(System.IO.Path.Combine(root, RuleParams.ProjectPath))).rules.FirstOrDefault(r => r.id == "ITEM-005");
+                var prm = row?.parameters?.FirstOrDefault(q => q.name == "home_parking");
+                if (prm != null) { var hp = JsonUtility.FromJson<HomeParkingDoc>(prm.value); if (hp.near != null && hp.near.Length == 2) w.keep.Add((new Vector2((float)hp.near[0], (float)hp.near[1]), w.n.bay_clear_m, "ITEM-005 home_parking.near")); }
+                foreach (var k in w.n.keep_clear ?? new KesarWeather.KeepClearDoc[0]) w.keep.Add((new Vector2(k.x, k.z), k.r, k.why));
+                return w;
+            }
+
+            public bool InArea(Vector2 p) => p.x > g.origin.x + 2 && p.x < g.origin.x + g.origin.size - 2 && p.y > g.origin.z + 2 && p.y < g.origin.z + g.origin.size - 2;
+
+            /// <summary>Why a lamp may not stand here (null = it may). Others: the lamps placed so far.</summary>
+            public string Blocked(Vector2 p, IEnumerable<Lamp> others)
+            {
+                if (!InArea(p)) return "outside the area";
+                foreach (var s in slots) if (Inside(p, s.poly)) return "on plot " + s.id;
+                foreach (var d in doors) if ((d - p).sqrMagnitude < n.door_clear_m * n.door_clear_m) return "doorway";
+                foreach (var z in zebras) if ((z - p).sqrMagnitude < n.zebra_clear_m * n.zebra_clear_m) return "zebra";
+                foreach (var k in keep) if ((k.at - p).sqrMagnitude < k.r * k.r) return k.why;
+                foreach (var o in others) if ((new Vector2(o.x, o.z) - p).sqrMagnitude < n.lamp_gap_m * n.lamp_gap_m) return "another lamp";
+                return null;
+            }
+
+            /// <summary>Inside a carriageway it may not be: a street's (between its footways) or a shared lane other than its own.</summary>
+            public string OnRoad(Vector2 p, string ownStreet)
+            {
+                foreach (var st in g.streets)
+                {
+                    var (s, lat, L) = LampAlong(p, st.pts[0], st.pts[1], st.pts[2], st.pts[3]); if (s < -0.5 || s > L + 0.5) continue;
+                    bool kerbed = footway.TryGetValue(st.cls, out var fw);
+                    if (kerbed && Mathf.Abs(lat) < st.width / 2 - fw) return "in the carriageway of " + st.key;
+                    if (!kerbed && st.key != ownStreet && Mathf.Abs(lat) < st.width / 2 - 0.6) return "in the lane " + st.key;
+                }
+                return null;
+            }
+        }
+
+        static bool Inside(Vector2 p, double[] poly)
+        {
+            bool c = false; int n = poly.Length / 2;
+            for (int i = 0, j = n - 1; i < n; j = i++)
+            {
+                double xi = poly[2 * i], zi = poly[2 * i + 1], xj = poly[2 * j], zj = poly[2 * j + 1];
+                if ((zi > p.y) != (zj > p.y) && p.x < (xj - xi) * (p.y - zi) / (zj - zi) + xi) c = !c;
+            }
+            return c;
+        }
+
+        /// <summary>Distance along a segment, signed offset (left positive) and its length.</summary>
+        static (float s, float lat, float L) LampAlong(Vector2 p, double x0, double z0, double x1, double z1)
+        {
+            float dx = (float)(x1 - x0), dz = (float)(z1 - z0), L = Mathf.Sqrt(dx * dx + dz * dz); if (L < 1e-4f) return (0f, 0f, 0f);
+            float ux = dx / L, uz = dz / L, px = p.x - (float)x0, pz = p.y - (float)z0;
+            return (px * ux + pz * uz, -px * uz + pz * ux, L);
+        }
+
+        /// <summary>The lamps the plan asks for (no ids yet), and those it could not place with why. Deterministic: streets in the
+        /// plan's order, then the galis (passages left dark for his decision), then one at each chowk and pol gate.</summary>
+        public static (List<Lamp> lamps, List<LampSkip> skipped) PlanLamps(LampWorld w)
+        {
+            var lamps = new List<Lamp>(); var skipped = new List<LampSkip>();
+            var polys = w.g.streets.Select(s => (s.key, w: (float)s.width, s.pts)).Concat(w.g.lanes.Select(l => (l.key, w: (float)l.width, l.pts))).ToList();
+            float[] tries = { 0f, 0.5f, -0.5f, 1f, -1f, 1.5f, -1.5f, 2f, -2f, 3f, -3f, 4f, -4f, 5f, -5f, 6f, -6f };
+
+            void Line(string key, string sid, string cls, float width, double[] pts, Func<int, float> offset)
+            {
+                var k = KesarWeather.LampClass(cls); if (k == null || k.spacing_m <= 0f) return;
+                var P = new List<Vector2>(); for (int i = 0; i + 1 < pts.Length; i += 2) { var v = new Vector2((float)pts[i], (float)pts[i + 1]); if (P.Count == 0 || (v - P[P.Count - 1]).sqrMagnitude > 1e-6f) P.Add(v); }
+                if (P.Count < 2) return; var cum = new List<float> { 0f }; for (int i = 1; i < P.Count; i++) cum.Add(cum[i - 1] + (P[i] - P[i - 1]).magnitude); float L = cum[cum.Count - 1];
+                if (L < 8f || (cls != "gali" && L < k.spacing_m * 0.6f)) return;
+                (Vector2 at, Vector2 u) At(float t) { int i = 1; while (i < P.Count - 1 && cum[i] < t) i++; float l = cum[i] - cum[i - 1]; float f = (t - cum[i - 1]) / l; return (Vector2.Lerp(P[i - 1], P[i], f), (P[i] - P[i - 1]) / l); }
+                // lane mouths: where another street or gali meets this one's edge (straight streets only), per side
+                var mouths = new List<(int side, float s, float half)>(); var zs = new List<float>();
+                if (P.Count == 2)
+                {
+                    foreach (var o in polys) if (o.key != key)
+                            for (int i = 0; i + 3 < o.pts.Length; i += 2)
+                            {
+                                var a = new Vector2((float)o.pts[i], (float)o.pts[i + 1]); var b = new Vector2((float)o.pts[i + 2], (float)o.pts[i + 3]); int m = Mathf.Max(1, (int)(a - b).magnitude);
+                                for (int j = 0; j <= m; j++) { var q = Vector2.Lerp(a, b, j / (float)m); var (s, lat, LL) = LampAlong(q, P[0].x, P[0].y, P[1].x, P[1].y); if (s >= -2f && s <= LL + 2f && Mathf.Abs(lat) >= width / 2 - 1.5f && Mathf.Abs(lat) <= width / 2 + 3f) mouths.Add((lat > 0 ? 1 : -1, s, o.w / 2 + w.n.mouth_clear_m)); }
+                            }
+                    if (sid != null) foreach (var c in w.g.crossings.Where(c => c.street == sid)) zs.Add(LampAlong(new Vector2((float)c.x, (float)c.z), P[0].x, P[0].y, P[1].x, P[1].y).s);
+                }
+                int n = 0;
+                for (float s = Mathf.Min(k.spacing_m / 2f, L / 2f); s <= L - Mathf.Min(k.spacing_m / 4f, L / 2f) + 1e-4f; s += k.spacing_m, n++)
+                {
+                    var plan = k.sides == "both" ? new[] { (1, s), (-1, s + k.spacing_m / 2f) } : k.sides == "alternate" ? new[] { (n % 2 == 0 ? 1 : -1, s) } : new[] { (1, s) };
+                    foreach (var (side, ss) in plan)
+                    {
+                        if (ss > L - 1f) continue; string why = "no room"; bool done = false;
+                        foreach (float d in tries)
+                        {
+                            float t = ss + d; if (t < 1f || t > L - 1f) continue;
+                            if (mouths.Any(m => m.side == side && Mathf.Abs(t - m.s) < m.half)) { why = "lane mouth"; continue; }
+                            if (zs.Any(z => Mathf.Abs(t - z) < w.n.zebra_clear_m)) { why = "zebra"; continue; }
+                            var (at, u) = At(t); float off = offset(side); var p = at + new Vector2(-u.y, u.x) * off;
+                            why = w.Blocked(p, lamps) ?? w.OnRoad(p, key); if (why != null) continue;
+                            lamps.Add(new Lamp { cls = cls, street = key, side = side > 0 ? "left" : "right", fitting = k.fitting, x = Round2(p.x), z = Round2(p.y), height_m = k.height_m, pool_radius_m = k.pool_radius_m }); done = true; break;
+                        }
+                        if (!done) skipped.Add(new LampSkip { street = key, at_m = Round2(ss), why = why });
+                    }
+                }
+            }
+
+            foreach (var st in w.g.streets)
+            {
+                float wd = (float)st.width; bool kerbed = w.footway.TryGetValue(st.cls, out var fw);
+                Line(st.key, st.id, st.cls, wd, st.pts, side => side * (kerbed ? wd / 2 - fw + 0.5f : wd / 2 - 0.15f));   // on the footway half a metre from the kerb; a bracket at a shared lane's edge
+            }
+            foreach (var l in w.g.lanes) { if (l.kind == "passage") continue; float wd = (float)l.width; Line(l.key, null, "gali", wd, l.pts, side => side * (wd / 2 - 0.1f)); }
+            void One(string cls, string key, double x, double z)
+            {
+                var k = KesarWeather.LampClass(cls); if (k == null) return; var p = new Vector2((float)x, (float)z); string why = w.Blocked(p, lamps);
+                if (why != null) { skipped.Add(new LampSkip { street = key, at_m = 0, why = why }); return; }
+                lamps.Add(new Lamp { cls = cls, street = key, side = "", fitting = k.fitting, x = Round2(p.x), z = Round2(p.y), height_m = k.height_m, pool_radius_m = k.pool_radius_m });
+            }
+            foreach (var c in w.g.chowks) One("chowk", c.key, c.x, c.z);
+            foreach (var gt in w.g.gates) One("gate", gt.key, gt.x, gt.z);
+            return (lamps, skipped);
+        }
+
+        static float Round2(float v) => Mathf.Round(v * 100f) / 100f;
+
+        /// <summary>WORLD-006 for lamps: each new lamp takes the id of the old lamp within <paramref name="matchM"/> (nearest pairs first),
+        /// the rest get new ids from <c>next</c>; old ids left over are retired, never reused. Deterministic.</summary>
+        public static void MatchLedger(LampLedger old, List<Lamp> fresh, LampLedger into, float matchM = 2f)
+        {
+            into.next = Math.Max(1, old?.next ?? 1); into.retired = new List<string>(old?.retired ?? new List<string>());
+            var prev = old?.lamps ?? new List<Lamp>(); var pairs = new List<(float d, int o, int f)>();
+            for (int o = 0; o < prev.Count; o++) for (int f = 0; f < fresh.Count; f++) { float d = new Vector2(prev[o].x - fresh[f].x, prev[o].z - fresh[f].z).magnitude; if (d <= matchM) pairs.Add((d, o, f)); }
+            var usedO = new HashSet<int>(); var usedF = new HashSet<int>();
+            foreach (var p in pairs.OrderBy(p => p.d).ThenBy(p => p.o).ThenBy(p => p.f)) { if (usedO.Contains(p.o) || usedF.Contains(p.f)) continue; usedO.Add(p.o); usedF.Add(p.f); fresh[p.f].id = prev[p.o].id; }
+            foreach (var f in fresh) if (string.IsNullOrEmpty(f.id)) f.id = $"LMP-{into.next++:000000}";
+            for (int o = 0; o < prev.Count; o++) if (!usedO.Contains(o) && !into.retired.Contains(prev[o].id)) into.retired.Add(prev[o].id);
+            into.retired.Sort(StringComparer.Ordinal); into.lamps = fresh;
+        }
+
+        /// <summary>The clash check of a ledger against the plan (doorways, plots, zebras, the home bay, carriageways, spacing), and
+        /// its ids (unique, well formed, none retired, all below next). Returns the problems.</summary>
+        public static List<string> CheckLedger(LampLedger led, LampWorld w)
+        {
+            var bad = new List<string>(); var seen = new HashSet<string>();
+            for (int i = 0; i < led.lamps.Count; i++)
+            {
+                var l = led.lamps[i]; var p = new Vector2(l.x, l.z);
+                if (string.IsNullOrEmpty(l.id) || !System.Text.RegularExpressions.Regex.IsMatch(l.id, @"^LMP-\d{6}$")) bad.Add($"lamp {i}: bad id '{l.id}'");
+                else { if (!seen.Add(l.id)) bad.Add(l.id + ": duplicate id"); if (led.retired.Contains(l.id)) bad.Add(l.id + ": a retired id reused"); if (int.Parse(l.id.Substring(4)) >= led.next) bad.Add(l.id + ": at or above next"); }
+                var others = led.lamps.Where((o, j) => j != i);
+                string why = w.Blocked(p, others) ?? (l.cls == "chowk" || l.cls == "gate" ? null : w.OnRoad(p, l.street)); if (why != null) bad.Add($"{l.id} at {l.x:0.0},{l.z:0.0}: {why}");
+            }
+            return bad;
+        }
+
+        /// <summary>
+        /// Writes the provisional streetlight ledger (<see cref="StreetLightsPath"/>) from the plan's data: positions per street class
+        /// (KesarWeather.json night_lights.classes), clear of doorways, plots, zebras, lane mouths and the ITEM-005 home bay; ids kept
+        /// from the last ledger within 2 m (WORLD-006), then the clash check. Places nothing in any scene: lamps are not approved.
+        /// Needs no scene and no tile; seconds. FPSKitBatch.KesarStreetLights => FPSKitKesar.StreetLights(). Exits 0 when clean (batch).
+        /// </summary>
+        public static void StreetLights()
+        {
+            int code = 1;
+            try
+            {
+                KesarWeather.Reload(); var w = LampWorld.Load(); var (fresh, skipped) = PlanLamps(w);
+                string path = System.IO.Path.Combine(WorldGenMap.ProjectRoot, StreetLightsPath);
+                var old = System.IO.File.Exists(path) ? JsonUtility.FromJson<LampLedger>(System.IO.File.ReadAllText(path)) : null;
+                var led = new LampLedger
+                {
+                    _about = "PROVISIONAL streetlight positions (workstream B, B4): no lamp model is approved and nothing places these in a scene. Generated by FPSKitKesar.StreetLights from WorldPlan/export/g3a_streets.json, m4_map.json (plots, doorways) and ITEM-005's home bay, per class from Assets/Resources/KesarWeather.json night_lights. Ids are stable (WORLD-006): a regenerated lamp within 2 m keeps its id; removed ids are retired, never reused. True x/z, ground height at placement.",
+                    generated_utc = DateTime.UtcNow.ToString("o"), source = "g3a_streets.json + m4_map.json + RuleParameters ITEM-005 + KesarWeather.json night_lights", skipped = skipped,
+                };
+                MatchLedger(old, fresh, led);
+                led.counts = string.Join(", ", led.lamps.GroupBy(l => l.cls).Select(g => $"{g.Key} {g.Count()}")) + $"; {led.lamps.Count} lamps, {skipped.Count} skipped ({string.Join(", ", skipped.GroupBy(s => s.why.StartsWith("on plot") ? "plot" : s.why).Select(g => $"{g.Key} {g.Count()}"))}), {led.retired.Count} retired";
+                var bad = CheckLedger(led, w);
+                System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(path)); System.IO.File.WriteAllText(path, JsonUtility.ToJson(led, true));
+                int kept = old == null ? 0 : led.lamps.Count(l => old.lamps.Any(o => o.id == l.id));
+                Debug.Log($"[KesarLights] {(bad.Count == 0 ? "PASS" : "FAIL")} streetlights (provisional): {led.counts}; ids kept {kept}, new {led.lamps.Count - kept}; {bad.Count} clashes{(bad.Count > 0 ? ": " + string.Join("; ", bad.Take(12)) : "")} -> {StreetLightsPath}");
+                code = bad.Count == 0 ? 0 : 1;
+            }
+            catch (Exception e) { Debug.LogError("[KesarLights] FAIL streetlights: " + e); }
+            if (Application.isBatchMode) EditorApplication.Exit(code);
+        }
+
         // ================================================================== headless checks (numbers only: never the look)
 
         /// <summary>
@@ -400,6 +617,99 @@ namespace FPSKit.EditorTools
                 finally
                 {
                     UnityEngine.Object.DestroyImmediate(cgo); instProp?.SetValue(null, wasClock); Shader.SetGlobalFloat("_KesarSkyOn", 0f); KesarWeather.Pick(KesarWeather.Auto, instant: true);
+                }
+
+                // ---- B4: a tier change applies to the haze at once (GameSettings.Changed), with no Update and no reload
+                if (Application.isBatchMode)
+                {
+                    var hgo = new GameObject("haze tier check") { hideFlags = HideFlags.HideAndDontSave }; var atmT = hgo.AddComponent<AtmosphericVisibility>(); atmT.radiusFromTier = true;
+                    const string key = "settings.quality"; bool had = PlayerPrefs.HasKey(key); int was0 = PlayerPrefs.GetInt(key, -1);
+                    var on = typeof(AtmosphericVisibility).GetMethod("OnEnable", BindingFlags.Instance | BindingFlags.NonPublic); var off = typeof(AtmosphericVisibility).GetMethod("OnDisable", BindingFlags.Instance | BindingFlags.NonPublic);
+                    try
+                    {
+                        on.Invoke(atmT, null); var t0 = QualityTiers.Current; float r0 = atmT.radiusM;
+                        var t1 = t0 == GameSettings.Quality.High ? GameSettings.Quality.Medium : GameSettings.Quality.High;
+                        GameSettings.QualityTier = (int)t1; float r1 = atmT.radiusM, want1 = WorldSettings.VisibilityRadiusM(t1);
+                        GameSettings.QualityTier = (int)GameSettings.Quality.Low; float r2 = atmT.radiusM, want2 = WorldSettings.VisibilityRadiusM(GameSettings.Quality.Low);
+                        Check("HAZE-TIER-FOLLOW (WORLD-009)", Mathf.Approximately(r0, WorldSettings.VisibilityRadiusM(t0)) && Mathf.Approximately(r1, want1) && Mathf.Approximately(r2, want2) && Mathf.Approximately(atmT.EffectiveRadius, want2),
+                            $"{t0} {r0:0} m; picked {t1}: {r1:0} m at once (want {want1:0}); picked Low: {r2:0} m (want {want2:0}); no Update ran, so only the settings event can have done it");
+                    }
+                    finally
+                    {
+                        off.Invoke(atmT, null); if (had) PlayerPrefs.SetInt(key, was0); else PlayerPrefs.DeleteKey(key);
+                        UnityEngine.Object.DestroyImmediate(hgo);
+                    }
+                }
+                else Check("HAZE-TIER-FOLLOW (WORLD-009)", true, "SKIPPED outside batch mode (it writes the quality setting; run it on the Studio)");
+
+                // ---- B4: night lighting levels (provisional numbers; no lamp exists)
+                var nl = KesarWeather.NightLights;
+                {
+                    int L0 = KesarWeather.RealLights(GameSettings.Quality.Low), L1 = KesarWeather.RealLights(GameSettings.Quality.Medium), L2 = KesarWeather.RealLights(GameSettings.Quality.High);
+                    float W1 = KesarWeather.RealLightsWithinM(GameSettings.Quality.Medium), W2 = KesarWeather.RealLightsWithinM(GameSettings.Quality.High);
+                    bool budget = L0 == 0 && L1 <= L2 && L1 > 0 && W1 > 0 && W1 <= W2 && W1 <= WorldSettings.VisibilityRadiusM(GameSettings.Quality.Medium) && W2 <= WorldSettings.VisibilityRadiusM(GameSettings.Quality.High) && (nl.shadowed ?? new int[0]).All(x => x == 0);
+                    var so = KesarWeather.LampColourOption("sodium"); var le = KesarWeather.LampColourOption("led"); Color cs = KesarWeather.LampColour("sodium"), cl = KesarWeather.LampColour("led");
+                    bool colours = so != null && le != null && so.kelvin >= 1800 && so.kelvin <= 2300 && le.kelvin >= 3500 && le.kelvin <= 4500 && cs.r / Mathf.Max(0.01f, cs.b) > cl.r / Mathf.Max(0.01f, cl.b) && (string.IsNullOrEmpty(nl.colour_choice) || KesarWeather.LampColourOption(nl.colour_choice) != null);
+                    var drive = new[] { "arterial", "collector", "street", "lane" }; var rowsN = new List<string>(); bool classes = true;
+                    foreach (var cls in drive.Concat(new[] { "gali", "chowk", "gate" }))
+                    {
+                        var k = KesarWeather.LampClass(cls); if (k == null) { classes = false; rowsN.Add(cls + " missing"); continue; }
+                        float gap = k.spacing_m - 2f * k.pool_radius_m; bool ok = k.height_m > 2f && k.pool_radius_m >= k.height_m * 0.5f && k.intensity > 0f && (!drive.Contains(cls) || gap <= 12f);
+                        classes &= ok; rowsN.Add($"{cls} {k.fitting} {k.height_m} m every {k.spacing_m} m ({k.sides}), pool {k.pool_radius_m} m{(drive.Contains(cls) ? $", dark gap {gap:0} m" : "")}{(ok ? "" : " BAD")}");
+                    }
+                    bool glow = nl.head_glow > 0 && nl.glow_card_from_m > 0 && nl.glow_card_size_m > 0 && nl.glow_card_alpha > 0 && nl.glow_card_alpha <= 1 && nl.low_pool_quad_alpha > 0 && nl.low_pool_quad_alpha <= 1;
+                    Check("NIGHT-LIGHTS (provisional)", budget && colours && classes && glow && nl.status == "provisional",
+                        $"real lights Low/Medium/High {L0}/{L1}/{L2} within {W1}/{W2} m, shadowed none {budget}; colours sodium {so?.kelvin} K, LED {le?.kelvin} K, choice '{nl.colour_choice}' (his) {colours}; {string.Join("; ", rowsN)}; glow {glow}");
+                }
+                {   // lamps switch on the one clock (TIME-001), each its own fixed delay later
+                    var sp = d.sun_path ?? new KesarWeather.SunPathDoc(); float elOn = KesarSky.SunElevation(nl.on_h, sp), elOff = KesarSky.SunElevation(nl.off_h, sp);
+                    var ids = Enumerable.Range(1, 300).Select(i => $"LMP-{i:000000}").ToArray(); double mins = 60.0;
+                    var delays = ids.Select(KesarWeather.LampDelayS).ToArray(); bool fixedDelay = ids.All(i => KesarWeather.LampDelayS(i) == KesarWeather.LampDelayS(i));
+                    float lo = nl.switch_delay_s[0], hi = nl.switch_delay_s[1]; bool inRange = delays.All(x => x >= lo - 1e-4f && x <= hi + 1e-4f), spread = delays.Max() - delays.Min() > 0.5f * (hi - lo);
+                    double half = (hi / 2.0) / (mins * 60.0) * 24.0, full = (hi + 0.5) / (mins * 60.0) * 24.0;
+                    int onAtHalf = ids.Count(i => KesarWeather.LampOn(nl.on_h + half, i, mins)), onAtFull = ids.Count(i => KesarWeather.LampOn(nl.on_h + full, i, mins));
+                    int atNoon = ids.Count(i => KesarWeather.LampOn(12.0, i, mins)), midnight = ids.Count(i => KesarWeather.LampOn(0.0, i, mins)), dawnOff = ids.Count(i => KesarWeather.LampOn(nl.off_h + full, i, mins));
+                    bool ok = elOn < 3f && elOff > 0f && fixedDelay && inRange && spread && onAtHalf > 0 && onAtHalf < ids.Length && onAtFull == ids.Length && atNoon == 0 && midnight == ids.Length && dawnOff == 0;
+                    Check("LAMP-SWITCH (TIME-001)", ok, $"on {nl.on_h:0.00} h (sun {elOn:0.0} deg), off {nl.off_h:0.00} h (sun {elOff:0.0} deg); delays {delays.Min():0.0}-{delays.Max():0.0} s, fixed per id {fixedDelay}; of 300 lamps on a 60 min day: {onAtHalf} lit half way through the delay, {onAtFull} after it; noon {atNoon}, midnight {midnight}, after dawn {dawnOff}");
+                }
+
+                // ---- B4: "a day in 2 minutes" drives the one clock
+                {
+                    double H0 = KesarSky.DayDemoHour(8, 0, 120), H1 = KesarSky.DayDemoHour(8, 60, 120), H2 = KesarSky.DayDemoHour(8, 120, 120), H3 = KesarSky.DayDemoHour(8, 30, 120);
+                    bool pure = Math.Abs(H0 - 8) < 1e-9 && Math.Abs(H1 - 20) < 1e-9 && Math.Abs(H2 - 8) < 1e-9 && Math.Abs(H3 - 14) < 1e-9;
+                    var dgo = new GameObject("day demo check") { hideFlags = HideFlags.HideAndDontSave }; var instP = typeof(KesarClock).GetProperty("Instance", BindingFlags.Public | BindingFlags.Static); var prevC = KesarClock.Instance; bool onClock = false, refused = false; string got = "";
+                    try
+                    {
+                        var c = dgo.AddComponent<KesarClock>(); typeof(KesarClock).GetMethod("Awake", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(c, null);
+                        bool s1 = KesarSky.DayDemoStep(c, 8, 45, 120); double h1 = c.HourOfDay; bool s2 = KesarSky.DayDemoStep(c, 8, 105, 120); double h2 = c.HourOfDay;
+                        onClock = s1 && s2 && Math.Abs(h1 - 17) < 1e-3 && Math.Abs(h2 - 5) < 1e-3 && !c.Running; refused = !KesarSky.DayDemoStep(c, 8, 10, 0) && !KesarSky.DayDemoStep(null, 8, 10, 120);
+                        got = $"45 s -> {h1:0.00} h, 105 s -> {h2:0.00} h, clock stopped {!c.Running}";
+                    }
+                    finally { UnityEngine.Object.DestroyImmediate(dgo); instP?.SetValue(null, prevC); }
+                    Check("DAY-DEMO (TIME-001)", pure && onClock && refused, $"pure 0/30/60/120 s of a 120 s day from 08:00: {H0:0}/{H3:0}/{H1:0}/{H2:0} h {pure}; on a KesarClock: {got}; no length or no clock refused {refused}. A release player's refusal is KesarClock.SetHourForReview's own (not testable in the editor)");
+                }
+
+                // ---- B4: lamp ids (WORLD-006), on a made-up ledger, then the real provisional ledger if it has been generated
+                {
+                    var old = new LampLedger { next = 3, lamps = new List<Lamp> { new Lamp { id = "LMP-000001", x = 0, z = 0 }, new Lamp { id = "LMP-000002", x = 10, z = 0 } } };
+                    var fresh = new List<Lamp> { new Lamp { x = 0.5f, z = 0 }, new Lamp { x = 30, z = 0 }, new Lamp { x = 11.9f, z = 0 } };
+                    var a1 = new LampLedger(); MatchLedger(old, fresh, a1);
+                    var again = new List<Lamp> { new Lamp { x = 0.5f, z = 0 }, new Lamp { x = 30, z = 0 }, new Lamp { x = 11.9f, z = 0 } }; var a2 = new LampLedger(); MatchLedger(a1, again, a2);
+                    var fewer = new List<Lamp> { new Lamp { x = 0.5f, z = 0 }, new Lamp { x = 30, z = 0 } }; var a3 = new LampLedger(); MatchLedger(a2, fewer, a3);
+                    var back = new List<Lamp> { new Lamp { x = 0.5f, z = 0 }, new Lamp { x = 30, z = 0 }, new Lamp { x = 11.9f, z = 0 } }; var a4 = new LampLedger(); MatchLedger(a3, back, a4);
+                    bool ok = a1.lamps[0].id == "LMP-000001" && a1.lamps[2].id == "LMP-000002" && a1.lamps[1].id == "LMP-000003" && a1.next == 4 && a1.retired.Count == 0
+                        && a2.lamps.Select(l => l.id).SequenceEqual(a1.lamps.Select(l => l.id)) && a2.next == 4
+                        && a3.retired.SequenceEqual(new[] { "LMP-000002" }) && a4.lamps[2].id == "LMP-000004" && a4.retired.Contains("LMP-000002") && a4.next == 5;
+                    Check("LAMP-IDS (WORLD-006)", ok, $"within 2 m keeps its id ({string.Join(",", a1.lamps.Select(l => l.id))}); the same plan again: the same ids; a lamp taken away retires its id ({string.Join(",", a3.retired)}); put back, it gets a new id ({a4.lamps[2].id}), never the retired one");
+                }
+                {
+                    string lp = System.IO.Path.Combine(WorldGenMap.ProjectRoot, StreetLightsPath);
+                    if (!System.IO.File.Exists(lp)) Check("STREETLIGHTS-FILE", true, $"not generated yet ({StreetLightsPath}): run FPSKitBatch.KesarStreetLights");
+                    else
+                    {
+                        var led = JsonUtility.FromJson<LampLedger>(System.IO.File.ReadAllText(lp)); var clashes = CheckLedger(led, LampWorld.Load());
+                        Check("STREETLIGHTS-FILE", clashes.Count == 0 && led.lamps.Count > 0 && led.status == "provisional", $"{led.lamps.Count} provisional lamps, {led.counts}; {clashes.Count} clashes{(clashes.Count > 0 ? ": " + string.Join("; ", clashes.Take(8)) : "")}");
+                    }
                 }
 
                 // ---- dust indoors

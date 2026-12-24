@@ -57,6 +57,8 @@ public sealed class KesarSky : MonoBehaviour
         if (sun && sun.shadows != LightShadows.None) _shadowType = sun.shadows;
         var a = Environment.GetCommandLineArgs();
         int l = Array.IndexOf(a, "-kesarLook"); if (l >= 0 && l + 1 < a.Length) StartLook(a[l + 1], a);
+        int dd = Array.IndexOf(a, "-kesarDayDemo");
+        if (dd >= 0) StartDayDemo(dd + 1 < a.Length && double.TryParse(a[dd + 1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var secs) ? secs : 120.0);
         int i = Array.IndexOf(a, "-kesarWeather");
         if (i >= 0 && i + 1 < a.Length) KesarWeather.Pick(a[i + 1], instant: true);   // test steps and screenshot rounds
     }
@@ -94,6 +96,33 @@ public sealed class KesarSky : MonoBehaviour
         catch (Exception e) { Debug.LogWarning("[KesarSky] cameras.json not written: " + e.Message); }
     }
 
+    // ------------------------------------------------------------------ "a day in 2 minutes" (B4): development players only
+    double _demoSeconds = -1, _demoFrom, _demoStart;
+
+    /// <summary><c>-kesarDayDemo [seconds]</c> (default 120): the world clock runs one whole day in that many real seconds, from
+    /// the hour it had at the start, for his accelerated day-and-night demonstration. It drives the one clock through
+    /// <c>KesarClock.SetHourForReview</c> (TIME-001: no second clock), which a release player refuses; then this says so and
+    /// the clock keeps its own pace. Not with <c>-kesarLook</c> (a held look wins). Use a throwaway KESAR_HOME: the clock is
+    /// saved as it is.</summary>
+    void StartDayDemo(double seconds)
+    {
+        if (HeldLook != null) { Debug.LogWarning("[KesarSky] -kesarDayDemo ignored: a look is held (-kesarLook)"); return; }
+        if (!(seconds >= 10.0 && seconds <= 3600.0)) { Debug.LogError($"[KesarSky] FAIL day demo: {seconds} s is outside 10-3600 s"); return; }
+        _demoSeconds = seconds; _demoStart = -1;
+        Debug.Log($"[KesarSky] day demo: one day in {seconds:0} real seconds (development players only; experimental)");
+    }
+
+    /// <summary>The demo's hour after <paramref name="elapsedS"/> real seconds (pure; tested headless).</summary>
+    public static double DayDemoHour(double fromHour, double elapsedS, double daySeconds) => daySeconds > 0 ? (((fromHour + Math.Max(0, elapsedS) / daySeconds * 24.0) % 24.0) + 24.0) % 24.0 : fromHour;
+
+    /// <summary>One step of the demo on the clock: stopped (so its own pace does not add), set to the demo's hour. False when the
+    /// clock refuses (a release player) or the length is not positive.</summary>
+    public static bool DayDemoStep(KesarClock clock, double fromHour, double elapsedS, double daySeconds)
+    {
+        if (!clock || !(daySeconds > 0)) return false;
+        clock.Running = false; return clock.SetHourForReview(DayDemoHour(fromHour, elapsedS, daySeconds));
+    }
+
     static int SafeFps() { try { return Mathf.Max(1, WorldSettings.Kesar.pc_fps); } catch (Exception) { return 30; } }
 
     /// <summary>Keeps the world clock stopped at the look's hour (public for the batch checks). False when the clock refuses
@@ -116,6 +145,12 @@ public sealed class KesarSky : MonoBehaviour
     {
         if (HeldLook != null && !HoldLook(KesarClock.Instance, HeldLook) && !_lookRefused && KesarClock.Instance)
         { _lookRefused = true; Debug.LogError($"[KesarSky] FAIL look {HeldLook.id}: the clock refused the review hour (a release player); the pictures show the clock's own hour"); }
+        if (_demoSeconds > 0 && KesarClock.Instance)
+        {
+            var c = KesarClock.Instance; double now = Time.realtimeSinceStartupAsDouble;
+            if (_demoStart < 0) { _demoStart = now; _demoFrom = c.HourOfDay; }
+            if (!DayDemoStep(c, _demoFrom, now - _demoStart, _demoSeconds)) { Debug.LogError("[KesarSky] FAIL day demo: the clock refused the review hour (a release player); the clock keeps its own pace"); _demoSeconds = -1; c.Running = true; }
+        }
         if (HeldLook != null && _lookFps > 0) { if (QualitySettings.vSyncCount != 0) QualitySettings.vSyncCount = 0; if (Application.targetFrameRate != _lookFps) Application.targetFrameRate = _lookFps; }
         Tick(HourNow());
     }

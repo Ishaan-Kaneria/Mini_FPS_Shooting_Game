@@ -98,6 +98,44 @@
     ]
   },
 
+  "night_lights": {
+    "_about": "Workstream B, stage B4 (2026-12-24): night lighting levels for when lamps are approved. PROVISIONAL: no lamp model is approved (ConceptApproval), nothing is placed in the scene and nothing reads these to make a light yet. real_lights / real_within_m / shadowed: per tier Low, Medium, High (the audit's 0 / 12 / 24 nearest within 0 / 45 / 70 m; Low's Forward renderer takes 4 lights per object, so Low gets glowing heads and ground pool quads only; no shadowed lamps until measured). colours: the two options for his choice (colour_choice empty = not chosen). classes: per street class (G3a) the fitting, height, spacing along the street, sides (both = both sides staggered, alternate = zigzag, one = one side), pool radius (the light's range) and intensity. on_h / off_h: hours of KesarClock (TIME-001; lamps never keep a clock of their own); each lamp switches its own fixed delay (switch_delay_s, real seconds, from its LMP id) later. Glow: head emission, the glow card from this distance, its size and alpha; low_pool_quad_alpha: Low's fake pool. The *_clear_m values and keep_clear are the streetlight generator's keep-outs (FPSKitKesar.StreetLights). bay_clear_m round ITEM-005's home_parking.near.",
+    "status": "provisional",
+    "real_lights": [0, 12, 24],
+    "real_within_m": [0, 45, 70],
+    "shadowed": [0, 0, 0],
+    "colours": [
+      { "id": "sodium", "name": "Sodium orange (about 2,000 K)", "kelvin": 2000 },
+      { "id": "led",    "name": "White LED (about 4,000 K)",     "kelvin": 4000 }
+    ],
+    "colour_choice": "",
+    "classes": [
+      { "cls": "arterial",  "fitting": "pole",    "height_m": 9.0, "spacing_m": 30, "sides": "both",      "pool_radius_m": 14, "intensity": 3.0 },
+      { "cls": "collector", "fitting": "pole",    "height_m": 8.0, "spacing_m": 30, "sides": "alternate", "pool_radius_m": 12, "intensity": 2.6 },
+      { "cls": "street",    "fitting": "pole",    "height_m": 7.0, "spacing_m": 30, "sides": "one",       "pool_radius_m": 10, "intensity": 2.2 },
+      { "cls": "lane",      "fitting": "bracket", "height_m": 5.0, "spacing_m": 25, "sides": "alternate", "pool_radius_m": 7,  "intensity": 1.6 },
+      { "cls": "gali",      "fitting": "wall",    "height_m": 3.5, "spacing_m": 40, "sides": "alternate", "pool_radius_m": 5,  "intensity": 1.0 },
+      { "cls": "chowk",     "fitting": "pole",    "height_m": 6.0, "spacing_m": 0,  "sides": "one",       "pool_radius_m": 8,  "intensity": 2.0 },
+      { "cls": "gate",      "fitting": "wall",    "height_m": 4.0, "spacing_m": 0,  "sides": "one",       "pool_radius_m": 5,  "intensity": 1.2 }
+    ],
+    "on_h": 18.5,
+    "off_h": 6.0,
+    "switch_delay_s": [0, 8],
+    "head_glow": 3.0,
+    "glow_card_from_m": 30,
+    "glow_card_size_m": 1.2,
+    "glow_card_alpha": 0.35,
+    "low_pool_quad_alpha": 0.25,
+    "door_clear_m": 2.0,
+    "zebra_clear_m": 4.0,
+    "mouth_clear_m": 2.0,
+    "lamp_gap_m": 3.0,
+    "bay_clear_m": 6.0,
+    "keep_clear": [
+      { "why": "ITEM-005 starter car's home bay: the car centre as FPSKitKesarMain.HomeBay places it (keeper, 2026-12-24)", "x": -4300.9, "z": 1466.1, "r": 6.0 }
+    ]
+  },
+
   "dust": {
     "_about": "KesarDust: local particles round the camera only (no full-screen volumetrics). Counts are the High tier's; Low takes low_scale of them. Fine specks float in a box round the eye; ground drift puffs roll along the ground in the wind; a gust now and then sends a burst of puffs across and raises the wind for gust_s seconds. Indoors (KesarWorld.Indoor) both fade out.",
     "speck_box_m": 9,

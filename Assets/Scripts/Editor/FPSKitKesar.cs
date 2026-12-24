@@ -203,7 +203,7 @@ namespace FPSKit.EditorTools
             SettleNavigation(tiles, roots); WalkGraph(n, all.Where(x => x.design != "").SelectMany(x => x.p.entrances.Select(e => (e.x, e.walkY, e.z))), ax, az);
 
             // ---- what the main scene needs from the open tiles
-            var places = Places(byId, cs); var edges = Edges(n, src, ax, az); Standing(all, roots); if (New) TypeViews(all);
+            var places = Places(byId, cs); var edges = Edges(n, src, ax, az); LookPlaces(src, ax, az, places, edges.spots); Standing(all, roots); if (New) TypeViews(all);
             foreach (var t in tiles) { EditorSceneManager.MarkSceneDirty(scenes[t]); if (!EditorSceneManager.SaveScene(scenes[t], TilePath(t))) Problem("could not save " + TilePath(t)); }
             NavMesh.RemoveAllNavMeshData();
             Main(map, src, tiles, cells, places, edges, ground, street, water, ax, az); AssetDatabase.SaveAssets();

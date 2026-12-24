@@ -959,7 +959,7 @@ public sealed partial class KesarPeople : MonoBehaviour
         g.Band(best, bestT, out float lo, out float hi); float side = hi >= lo ? Mathf.Clamp(Vector3.Dot(off, perp), lo, hi) : (lo + hi) / 2f;
         var hd = Quaternion.Euler(0f, heading, 0f) * Vector3.forward; int way = Vector3.Dot(dir, hd) >= 0f ? 1 : -1;
         var w = Place(body, best, bestT, way, side, true); w.line = null;
-        if (mode == PlaceMode.Standing || mode == PlaceMode.FacingAway || mode == PlaceMode.FacingAwayDeaf) { w.pause = float.PositiveInfinity; w.speed = 0f; w.yaw = heading; Put(w); }
+        if (mode == PlaceMode.Standing || mode == PlaceMode.FacingAway || mode == PlaceMode.FacingAwayDeaf) { w.pause = float.PositiveInfinity; w.speed = 0f; w.yaw = heading; w.line = w.side * w.dir; Put(w); }   // its line is the spot it was placed on: with no line, a passer-by's Avoid nudge sent it over to its own lane line (keep), out of the car's path before any horn (KS-CAR-horn, job 20261224-141932, 0 horns); the calm branch already did this after a car
         w.deaf = mode == PlaceMode.FacingAwayDeaf; w.stander = mode == PlaceMode.Standing || mode == PlaceMode.FacingAway || mode == PlaceMode.FacingAwayDeaf;   // test only: hears a horn, never an engine (lane A's horn case)
         return w;
     }

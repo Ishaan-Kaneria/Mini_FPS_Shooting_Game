@@ -330,3 +330,42 @@ KV-20 failed: #0 (nearest the car) turned back twice and ended 2.70 m off the li
   (KesarPeople.cs:611); restored as its own statement, still not counting a wait for a car.
 
 Tests unchanged. Studio: VerifyKesarCars (KV-00..20 + KV-ERR), VerifyKesarContact, VerifyKesarWalkers, VerifyKesarArrival.
+
+## C3g: coordinated escape spots (Ishaan 2026-12-24, on top of C3f)
+
+Asked: for KV-20's group, coordinate the spots people step to instead of each one picking the same free space. Evaluated point by point.
+
+**Chosen and built**
+- **Temporary claims of safe spots.** A walker making way for a car claims the spot it goes to (`Walker.carClaim`, true coordinates, so
+  an origin shift or streaming changes nothing). The next one takes the next free spot back towards where it stands, `claim_gap_m`
+  (0.7 m: two bodies and a little room) at a time; with none free it stays where it is and waits there along the band, never pushed
+  out further (the driver gives way, NPC-010). Of two after one spot the one nearer to it keeps it (the one further in would have to
+  pass through the other); the loser looks again at once. Released on calm, on recycling or clearing (`Unclaim` in `Recycle`) and
+  `claim_s` (1 s) after the walker's last look at a car (Hurry/Back on a zebra and the kerb wait make no claim; theirs lapse).
+- **Cost.** The table is the walkers holding a claim: a few at a time, 64 at the very most. It is read once per look (every 0.15 s
+  per walker, staggered), never per frame and never over everyone: at 64 people about 64 x 64 / 0.15 s, roughly 27,000 distance tests a
+  second in the worst case, nothing in the normal case. A per-cell table would only pay above a few hundred people.
+- **Band width.** The spots come from the band Move keeps to (`KeptBand`, C3f), so nobody is sent where Move would pull them back.
+- **Nearby people.** Through the claims; C3f already stops neighbour spacing moving anyone across while a car matters.
+- **The car's position and predicted path.** Unchanged (KesarVehicles.TimeToReach, the ahead points); also, a spot that any other moving
+  car (a second car, the next lane) would reach within `danger_s` inside its body plus `clear_m` is not free.
+- **No reversals.** Move only ever goes from where the walker stands towards its spot (C3f), so a spot moved in by the claims means it
+  holds, never steps back.
+- **Recovery after the car.** As before: the claim goes, walkers drift back to their own line slowly (1.2 s), test standers stand
+  where they stepped to.
+
+**Left out**
+- Walls: the bands are the pavement and lane at the feet; walls over them (signs, a shut leaf) are Move's room test, unchanged. A spot
+  is not ray-tested for a wall (cost per look, and the band already stands off the facades).
+- Spots along the route (stepping forward or back to a free gap) for standers: standers do not walk, and a walker on the move already
+  passes along. Not built until a case needs it.
+- Car lanes beside a footway: a footway's band never includes the road, so only shared lanes needed the path test above.
+
+**Tests** (FPSKitKesarWalkersCars; KV-19 and KV-20 unchanged except a new nearest-two-people limit, tighter not looser)
+- KV-21: six facing away in three pairs 0.9 m apart across, both on the roomier side, four horns; per person the KV-20 limits, nobody
+  nearer another than two bodies, everyone out of the car's body.
+- KV-22: six three abreast in a narrow shared lane (1.6-2.6 m, within 400 m), the car's line through the middle ones; nobody nearer
+  than two bodies, off the band (0.1 m), turned back or jumped; claims must have been used.
+- KV-20/21/22 write a per-frame trace per person to kesar-cars.txt: time, side, and the kept band [lo, hi] whenever it changes.
+
+Studio: VerifyKesarCars (KV-00..22 + KV-ERR), VerifyKesarContact, VerifyKesarWalkers, VerifyKesarArrival.

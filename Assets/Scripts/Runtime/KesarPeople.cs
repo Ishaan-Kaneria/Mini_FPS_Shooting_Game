@@ -572,7 +572,7 @@ public sealed partial class KesarPeople : MonoBehaviour
     void Recycle(int i, bool counted = true)
     {
         var w = Walkers[i]; if (counted) { if (InView(w) && w.distance <= Cutoff) RecycledInView++; OnRecycle?.Invoke(w); Recycled++; }
-        Walkers.RemoveAt(i); _live.Remove(w.body);
+        Unclaim(w); Walkers.RemoveAt(i); _live.Remove(w.body);
         w.memory.Clear(); w.body.Clear(); w.body.gameObject.SetActive(false); w.body = null;   // a recycled walker is nobody: nothing is kept
     }
 
@@ -786,7 +786,7 @@ public sealed partial class KesarPeople : MonoBehaviour
     /// <summary>The band a walker keeps to where it is: the band there, narrowed to the band 1.2 m on, so that where it narrows (a door's
     /// clearance, a pillar) the walker is over in time (FP1.4 step 3, High: 0.9 m from a door). Watch clamps a car's clear point to the same
     /// band, so Move never pulls someone back from a point it was sent to (C3f).</summary>
-    void KeptBand(Walker w, out float lo, out float hi)
+    public void KeptBand(Walker w, out float lo, out float hi)
     {
         var g = Graph; g.Band(w.link, w.t, out lo, out hi); if (hi < lo) { float m = (lo + hi) / 2; lo = hi = m; }
         g.Band(w.link, Mathf.Clamp(w.t + w.dir * 1.2f, 0f, g.links[w.link].length), out float lo2, out float hi2);

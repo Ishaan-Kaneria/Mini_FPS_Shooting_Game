@@ -164,6 +164,8 @@
       "every_s": 0.15,
       "min_m_s": 0.2,
       "look_s": 1.5,
+      "claim_gap_m": 0.7,
+      "claim_s": 1,
       "status": "proposed; numbers are this session's picks, not his"
     },
     "status": "counts and full detail approved; distances, colours and walking provisional"

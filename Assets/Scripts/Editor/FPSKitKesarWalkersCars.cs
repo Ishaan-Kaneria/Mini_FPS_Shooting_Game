@@ -63,6 +63,39 @@ namespace FPSKit.EditorTools
 
         static KesarVehicles.Vehicle Car(Vector3 local, Vector3 forward, float speed) => new KesarVehicles.Vehicle { position = local, forward = forward.normalized, velocity = forward.normalized * speed, speed = speed, halfLength = 2.3f, halfWidth = 0.9f, driver = KesarVehicles.Driver.World };
 
+        /// <summary>What a repeated-horn scene saw of each person (KV-19..22).</summary>
+        sealed class Crowd
+        {
+            public float[] travel, lat, dirNow, runOn, sideWas; public int[] reversals; public Vector3[] was; public System.Text.StringBuilder[] trace; public Vector2[] band;
+            public float maxStep, minApart = 99f, offBand; public int horns0, wait0, taken0;
+            public Crowd(int n) { travel = new float[n]; lat = new float[n]; dirNow = new float[n]; runOn = new float[n]; reversals = new int[n]; trace = new System.Text.StringBuilder[n]; band = new Vector2[n]; for (int i = 0; i < n; i++) { trace[i] = new System.Text.StringBuilder(); band[i] = new Vector2(float.NaN, float.NaN); } }
+        }
+
+        /// <summary>Four horns 1.5 s apart from a standing car, then watches to <paramref name="seconds"/>: side travel, turn backs (10 cm the
+        /// other way), steps, the nearest two people, the band, and a per-frame trace of side and band.</summary>
+        static IEnumerator Horns(KesarPeople kp, IList<KesarPeople.Walker> ws, KesarVehicles.Vehicle c0, Crowd res, float seconds)
+        {
+            int n = ws.Count, given = 0; float t1 = Time.time; res.horns0 = kp.CarHorns; res.wait0 = kp.CarClaimWait; res.taken0 = kp.CarClaimTaken;
+            res.sideWas = ws.Select(x => x.side).ToArray(); res.was = ws.Select(x => x.local).ToArray();
+            while (Time.time - t1 < seconds)
+            {
+                float el = Time.time - t1;
+                if (given < 4 && el >= given * 1.5f) { given++; kp.Heard(new KesarVehicles.Horn { car = null, position = c0.position, forward = c0.forward, reach = 30f, time = Time.time, driver = KesarVehicles.Driver.World }); }
+                yield return null; el = Time.time - t1;
+                for (int k = 0; k < n; k++)
+                {
+                    var x = ws[k]; var st = x.local - res.was[k]; st.y = 0f; res.maxStep = Mathf.Max(res.maxStep, st.magnitude); res.was[k] = x.local;
+                    for (int j = k + 1; j < n; j++) { var d = ws[j].local - x.local; d.y = 0f; res.minApart = Mathf.Min(res.minApart, d.magnitude); }
+                    kp.KeptBand(x, out float lo, out float hi); res.offBand = Mathf.Max(res.offBand, Mathf.Max(lo - x.side, x.side - hi));
+                    res.trace[k].Append($"{el:0.00}:{x.side:0.00}"); if (lo != res.band[k].x || hi != res.band[k].y) { res.trace[k].Append($"[{lo:0.00},{hi:0.00}]"); res.band[k] = new Vector2(lo, hi); } res.trace[k].Append(' ');
+                    KesarVehicles.TimeToReach(c0, x.local, out float l2); res.lat[k] = Mathf.Abs(l2);
+                    float ds = x.side - res.sideWas[k]; res.sideWas[k] = x.side; if (Mathf.Abs(ds) < 1e-4f) continue; res.travel[k] += Mathf.Abs(ds); float sg = Mathf.Sign(ds);
+                    if (res.dirNow[k] == 0f) res.dirNow[k] = sg;
+                    if (sg == res.dirNow[k]) res.runOn[k] = 0f; else { res.runOn[k] += Mathf.Abs(ds); if (res.runOn[k] > 0.1f) { res.reversals[k]++; res.dirNow[k] = sg; res.runOn[k] = 0f; } }   // a turn back counts once it has gone 10 cm the other way
+                }
+            }
+        }
+
         static IEnumerator Run()
         {
             while (!EditorApplication.isPlaying) { EditorApplication.EnterPlaymode(); yield return null; }
@@ -234,33 +267,53 @@ namespace FPSKit.EditorTools
                 }
             }
 
-            // ---- repeated horns: 4 over 6 s at one person, then at three together; one step clear, then they hold (no new steps, no drifting back and forth, no jump)
-            foreach (int crowd in new[] { 1, 3 })
+            // ---- repeated horns: 4 over 6 s at one person, at three together, at six in pairs (C3g: the inner of each pair cannot have the
+            // outer one's spot); one step clear, then they hold (no new steps, no drifting back and forth, no jump). Then a crowd three abreast
+            // in a narrow lane (KV-22): who cannot fit waits along the band, nobody is pushed into another or off the band.
+            foreach (int crowd in new[] { 1, 3, 6 })
             {
-                string id = crowd == 1 ? "KV-19" : "KV-20"; float t0 = laneL.length * 0.5f; var at = g.Point(lane, t0, 0f); yield return Away(at); kp.Clear(); _cars.Clear(); kp.Reseed(8100u + (uint)crowd);
-                var list = new List<(Vector3, float, KesarPeople.PlaceMode)>(); for (int k = 0; k < crowd; k++) list.Add((g.Point(lane, t0 + (k - (crowd - 1) / 2f) * 2.6f, 0f), Quaternion.LookRotation(ld).eulerAngles.y, KesarPeople.PlaceMode.FacingAway));
+                string id = crowd == 1 ? "KV-19" : crowd == 3 ? "KV-20" : "KV-21"; float t0 = laneL.length * 0.5f; var at = g.Point(lane, t0, 0f); yield return Away(at); kp.Clear(); _cars.Clear(); kp.Reseed(8100u + (uint)crowd);
+                g.Band(lane, t0, out float blo, out float bhi); float roomSg = bhi >= -blo ? 1f : -1f;
+                var list = new List<(Vector3, float, KesarPeople.PlaceMode)>();
+                if (crowd < 6) for (int k = 0; k < crowd; k++) list.Add((g.Point(lane, t0 + (k - (crowd - 1) / 2f) * 2.6f, 0f), Quaternion.LookRotation(ld).eulerAngles.y, KesarPeople.PlaceMode.FacingAway));
+                else for (int k = 0; k < 6; k++) list.Add((g.Point(lane, t0 + (k / 2 - 1) * 2.6f, roomSg * (k % 2 == 0 ? 0.2f : 1.1f)), Quaternion.LookRotation(ld).eulerAngles.y, KesarPeople.PlaceMode.FacingAway));   // pairs 0.9 m apart across, both on the roomier side of the car's line
                 var ws = kp.PlaceAll(list); if (ws.Any(x => x == null)) { Check(id, "people placed in the lane", false, "PlaceAt gave null"); continue; }
                 foreach (var x in ws) x.line = x.side * x.dir; for (int i = 0; i < 10; i++) yield return null;
-                var back = ws.OrderBy(x => Vector3.Dot(x.local, ld)).First(); var line = WorldStreamer.ToLocal(g.Point(lane, back.t, back.side)); _cars.Add(Car(line - ld * (6f + 2.3f), ld, 0f)); var c0 = _cars[0];   // standing 6 m behind the last of them
-                int horns0 = kp.CarHorns, given = 0; float t1 = Time.time; var travel = new float[crowd]; var reversals = new int[crowd]; var dirNow = new float[crowd]; var runOn = new float[crowd]; var sideWas = ws.Select(x => x.side).ToArray(); var was = ws.Select(x => x.local).ToArray(); float maxStep = 0f; var lat = new float[crowd];
-                while (Time.time - t1 < 10f)
+                var back = ws.OrderBy(x => Vector3.Dot(x.local, ld)).First(); var line = WorldStreamer.ToLocal(g.Point(lane, back.t, crowd < 6 ? back.side : 0f)); _cars.Add(Car(line - ld * (6f + 2.3f), ld, 0f)); var c0 = _cars[0];   // standing 6 m behind the last of them
+                var res = new Crowd(crowd); yield return Horns(kp, ws, c0, res, 10f);
+                bool ok = kp.CarHorns - res.horns0 >= 4 * crowd && res.maxStep < 0.3f && res.minApart >= 2f * body - 0.05f;
+                for (int k = 0; k < crowd; k++) ok &= ws[k].carCause == KesarPeople.CarCause.Horn && res.reversals[k] == 0 && res.travel[k] <= hornClear + 0.6f && res.lat[k] <= hornClear + 0.5f && ws[k].carReactedAt - ws[k].carCauseAt >= r.react_horn_s[0] - 0.01f && (crowd < 6 || res.lat[k] >= inBody);
+                Check(id, $"Four horns over 6 s at {(crowd == 1 ? "one person" : crowd == 3 ? "three people together" : "six people in pairs")} facing away: one step clear (no more than just clear plus 0.6 m of side travel), then they hold: no turn back, no jump, nobody nearer another than two bodies, the reaction from the first horn{(crowd == 6 ? ", everyone out of the car's body" : "")}",
+                      ok, $"horns meant {kp.CarHorns - res.horns0} of {4 * crowd}, biggest step {res.maxStep:0.000} m, nearest two {res.minApart:0.00} m, claims waited {kp.CarClaimWait - res.wait0} taken {kp.CarClaimTaken - res.taken0}; " + string.Join("; ", Enumerable.Range(0, crowd).Select(k => $"#{k}: cause {ws[k].carCause}, moved {ws[k].carReactedAt - ws[k].carCauseAt:0.00} s after the first horn, side travel {res.travel[k]:0.00} m, turns back {res.reversals[k]}, from the line {res.lat[k]:0.00} m")));
+                if (crowd > 1) for (int k = 0; k < crowd; k++) Note($"{id} #{k} trace (s: side [lo, hi] when it changes): {res.trace[k]}");
+            }
+            {   // KV-22: three abreast in a narrow shared lane, the car's line through the middle one
+                int narrow = -1; float nd = 400f;
+                for (int l = 0; l < g.links.Length; l++)
                 {
-                    float el = Time.time - t1;
-                    if (given < 4 && el >= given * 1.5f) { given++; kp.Heard(new KesarVehicles.Horn { car = null, position = c0.position, forward = c0.forward, reach = 30f, time = Time.time, driver = KesarVehicles.Driver.World }); }
-                    yield return null;
-                    for (int k = 0; k < crowd; k++)
+                    var L = g.links[l]; if (L.kind != KesarWalkGraph.Lane || L.length < 20f) continue; g.Band(l, L.length * 0.5f, out float lo, out float hi); if (hi - lo < 1.6f || hi - lo > 2.6f || lo > -0.75f || hi < 0.75f) continue;
+                    var mid = g.Point(l, L.length / 2f, 0f) - me; mid.y = 0f; if (mid.magnitude < nd) { nd = mid.magnitude; narrow = l; }
+                }
+                if (narrow < 0) Check("KV-22", "A narrow shared lane (1.6-2.6 m) for a crowd three abreast", false, "none within 400 m");
+                else
+                {
+                    var NL = g.links[narrow]; float t0 = NL.length * 0.5f; var nld = g.Dir(narrow); yield return Away(g.Point(narrow, t0, 0f)); kp.Clear(); _cars.Clear(); kp.Reseed(8200u);
+                    var list = new List<(Vector3, float, KesarPeople.PlaceMode)>(); for (int k = 0; k < 6; k++) list.Add((g.Point(narrow, t0 + (k / 3) * 2.6f, (k % 3 - 1) * 0.7f), Quaternion.LookRotation(nld).eulerAngles.y, KesarPeople.PlaceMode.FacingAway));
+                    var ws = kp.PlaceAll(list);
+                    if (ws.Any(x => x == null)) Check("KV-22", "people placed in the narrow lane", false, "PlaceAt gave null");
+                    else
                     {
-                        var x = ws[k]; var st = x.local - was[k]; st.y = 0f; maxStep = Mathf.Max(maxStep, st.magnitude); was[k] = x.local;
-                        float ds = x.side - sideWas[k]; sideWas[k] = x.side; if (Mathf.Abs(ds) < 1e-4f) continue; travel[k] += Mathf.Abs(ds); float sg = Mathf.Sign(ds);
-                        if (dirNow[k] == 0f) dirNow[k] = sg;
-                        if (sg == dirNow[k]) runOn[k] = 0f; else { runOn[k] += Mathf.Abs(ds); if (runOn[k] > 0.1f) { reversals[k]++; dirNow[k] = sg; runOn[k] = 0f; } }   // a turn back counts once it has gone 10 cm the other way
-                        KesarVehicles.TimeToReach(c0, x.local, out float l2); lat[k] = Mathf.Abs(l2);
+                        foreach (var x in ws) x.line = x.side * x.dir; for (int i = 0; i < 10; i++) yield return null;
+                        var back = ws.OrderBy(x => Vector3.Dot(x.local, nld)).First(); var line = WorldStreamer.ToLocal(g.Point(narrow, back.t, 0f)); _cars.Add(Car(line - nld * (6f + 2.3f), nld, 0f)); var c0 = _cars[0];
+                        var res = new Crowd(6); yield return Horns(kp, ws, c0, res, 10f);
+                        bool ok = kp.CarHorns - res.horns0 >= 24 && res.maxStep < 0.3f && res.minApart >= 2f * body - 0.05f && res.offBand <= 0.1f && kp.CarClaimWait + kp.CarClaimTaken > res.wait0 + res.taken0;
+                        for (int k = 0; k < 6; k++) ok &= ws[k].carCause == KesarPeople.CarCause.Horn && res.reversals[k] == 0;
+                        Check("KV-22", "Four horns at six people three abreast in a narrow lane: each steps to a spot of its own or waits where it is along the band (claimed spots); nobody nearer another than two bodies, off the band, turned back or jumped",
+                              ok, $"lane {narrow} ({NL.length:0} m, {nd:0} m away), horns meant {kp.CarHorns - res.horns0} of 24, biggest step {res.maxStep:0.000} m, nearest two {res.minApart:0.00} m, furthest off the band {res.offBand:0.00} m, claims waited {kp.CarClaimWait - res.wait0} taken {kp.CarClaimTaken - res.taken0}; " + string.Join("; ", Enumerable.Range(0, 6).Select(k => $"#{k}: cause {ws[k].carCause}, side travel {res.travel[k]:0.00} m, turns back {res.reversals[k]}, from the line {res.lat[k]:0.00} m")));
+                        for (int k = 0; k < 6; k++) Note($"KV-22 #{k} trace (s: side [lo, hi] when it changes): {res.trace[k]}");
                     }
                 }
-                bool ok = kp.CarHorns - horns0 >= 4 * crowd && maxStep < 0.3f;
-                for (int k = 0; k < crowd; k++) ok &= ws[k].carCause == KesarPeople.CarCause.Horn && reversals[k] == 0 && travel[k] <= hornClear + 0.6f && lat[k] <= hornClear + 0.5f && ws[k].carReactedAt - ws[k].carCauseAt >= r.react_horn_s[0] - 0.01f;
-                Check(id, $"Four horns over 6 s at {(crowd == 1 ? "one person" : "three people together")} facing away: one step clear (no more than just clear plus 0.6 m of side travel), then they hold: no turn back, no jump, the reaction from the first horn",
-                      ok, $"horns meant {kp.CarHorns - horns0} of {4 * crowd}, biggest step {maxStep:0.000} m; " + string.Join("; ", Enumerable.Range(0, crowd).Select(k => $"#{k}: cause {ws[k].carCause}, moved {ws[k].carReactedAt - ws[k].carCauseAt:0.00} s after the first horn, side travel {travel[k]:0.00} m, turns back {reversals[k]}, from the line {lat[k]:0.00} m")));
+                _cars.Clear();
             }
 
             // ---- the placing hook: several citizens at once, each mode (cars ignored here, so they keep their pose)

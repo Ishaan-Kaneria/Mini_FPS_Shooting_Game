@@ -27,6 +27,15 @@ built yet; lane A builds the approved option.
 Both are road-edge bays only: no change to road geometry, the road hierarchy, plots or placement ids. The bay is data
 (a named parking point with a position, a heading and a car-length box), so it can be moved later.
 
+## North end checked (lane A, 2026-12-24, from Build/WorldGen/g3a/g3a-dump.json, nothing run)
+
+- The north end is open to walkers. The pol's shared lane (RD-000049, 6 m, step-free) reaches z 1463.2 and joins
+  Vav Road's south footway at a raised lane mouth (continuous footway, step-free). The only gate is the south one.
+- Two zebras cross Vav Road at the mouth: RD-000045:X05 at x -4293.5 and X06 at x -4282.5.
+- Doors near the mouth: SLT-001154 E1 (-4279,1474) and E2 (-4286.8,1474) on Vav's north side.
+- So option 1 works: a south-kerb bay on Vav Road a little east of x -4282.5 or west of x -4293.5, clear of the
+  lane mouth, both zebras and those doors. The built scene at that corner has not been looked at in a render yet.
+
 ## For his decision
 
 - Option 1 or option 2 (after lane A confirms whether the north end is open).

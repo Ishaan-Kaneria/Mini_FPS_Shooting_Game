@@ -37,6 +37,8 @@ public sealed class KesarSky : MonoBehaviour
 
     /// <summary>What the last frame showed (tests, the review overlay).</summary>
     public double Hour { get; private set; } = -1;
+    /// <summary>The game day of the last frame (the weather calendar's).</summary>
+    public int Day { get; private set; } = 1;
     public Vector3 SunToward { get; private set; }
     public Vector3 MoonToward { get; private set; }
     /// <summary>The light's forward as last applied (after stepping).</summary>
@@ -152,14 +154,17 @@ public sealed class KesarSky : MonoBehaviour
             if (!DayDemoStep(c, _demoFrom, now - _demoStart, _demoSeconds)) { Debug.LogError("[KesarSky] FAIL day demo: the clock refused the review hour (a release player); the clock keeps its own pace"); _demoSeconds = -1; c.Running = true; }
         }
         if (HeldLook != null && _lookFps > 0) { if (QualitySettings.vSyncCount != 0) QualitySettings.vSyncCount = 0; if (Application.targetFrameRate != _lookFps) Application.targetFrameRate = _lookFps; }
-        Tick(HourNow());
+        Tick(HourNow(), DayNow());
     }
 
+    /// <summary>The world clock's day number (1 with no clock): the weather calendar's day (C1). Read every frame, never kept.</summary>
+    public int DayNow() { var c = KesarClock.Instance; return c ? c.DayNumber : 1; }
+
     /// <summary>Everything for one hour of the clock. Public for the batch checks; the game calls it from LateUpdate.</summary>
-    public void Tick(double hour)
+    public void Tick(double hour, int day = 1)
     {
         var path = KesarWeather.Data.sun_path ?? new KesarWeather.SunPathDoc();
-        var look = KesarWeather.SkyAt(hour); var w = KesarWeather.Evaluate(hour);
+        var look = KesarWeather.SkyAt(hour); var w = KesarWeather.Evaluate(hour, day); Day = day;
         Hour = hour; Look = look; Weather = w;
 
         Vector3 toSun = SunDirection(hour, path), toMoon = -toSun;   // a full moon, opposite the sun

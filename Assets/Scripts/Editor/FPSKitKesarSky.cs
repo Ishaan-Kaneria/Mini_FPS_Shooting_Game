@@ -712,6 +712,53 @@ namespace FPSKit.EditorTools
                     }
                 }
 
+                // ---- C1: weather that changes from day to day (the calendar), blended over hours, never a jump at midnight
+                {
+                    var cal = d.calendar; var types = cal?.days ?? new KesarWeather.DayTypeDoc[0];
+                    bool shape = types.Length >= 2 && types.All(t => t.schedule != null && t.schedule.Length >= 2 && t.schedule[0].from_h >= 4f && t.schedule[t.schedule.Length - 1].preset == types[0].schedule[types[0].schedule.Length - 1].preset && Mathf.Approximately(t.schedule[t.schedule.Length - 1].from_h, 20f) && t.schedule.All(st => KesarWeather.Find(st.preset) != null) && t.schedule.Zip(t.schedule.Skip(1), (a, b) => b.from_h > a.from_h).All(x => x));
+                    bool first = KesarWeather.DayType(1)?.id == cal?.first_day; bool same = Enumerable.Range(1, 200).All(x => KesarWeather.DayType(x) == KesarWeather.DayType(x));
+                    var counts = types.ToDictionary(t => t.id, t => 0); for (int day = 2; day <= 801; day++) { var t = KesarWeather.DayType(day); if (t != null) counts[t.id]++; }
+                    float total = types.Sum(t => Mathf.Max(0f, t.weight)); bool fair = types.All(t => { float want = 800f * t.weight / total; return counts[t.id] >= want * 0.6f && counts[t.id] <= want * 1.4f; });
+                    Check("CALENDAR-DAYS", shape && first && same && fair, $"{types.Length} kinds of day, each from 04:00 or later and ending on {types.FirstOrDefault()?.schedule.LastOrDefault()?.preset} at 20:00 {shape}; day 1 is {KesarWeather.DayType(1)?.id} {first}; fixed by the day number {same}; days 2-801: {string.Join(", ", counts.Select(c => $"{c.Key} {c.Value}"))} (weights {string.Join("/", types.Select(t => t.weight))}) {fair}");
+
+                    float worstV = 0f, worstAt = 0f; int worstDay = 0; var prevS = KesarWeather.AutoState(1, 0.0);
+                    for (int day = 1; day <= 60; day++) for (int i = (day == 1 ? 1 : 0); i < 2400; i++)
+                        {
+                            var st = KesarWeather.AutoState(day, i / 100.0); float dv = Mathf.Abs(st.visibilityM - prevS.visibilityM) + 200f * Mathf.Abs(st.nearPerM - prevS.nearPerM) + Mathf.Abs(st.clearM - prevS.clearM);
+                            if (dv > worstV) { worstV = dv; worstAt = i / 100f; worstDay = day; }
+                            prevS = st;
+                        }
+                    Check("CALENDAR-SMOOTH", worstV < 5f, $"60 game days at 36 game s steps, across every midnight: largest change {worstV:0.00} (visibility metres + near haze + clear zone) on day {worstDay} at {worstAt:0.00} h");
+
+                    int storm = Enumerable.Range(2, 400).FirstOrDefault(x => KesarWeather.DayType(x)?.id == "dust_storm"), normal = Enumerable.Range(2, 400).FirstOrDefault(x => KesarWeather.DayType(x)?.id == "normal");
+                    float s15 = storm > 0 ? KesarWeather.AutoState(storm, 15.0).visibilityM : -1f, s11 = storm > 0 ? KesarWeather.AutoState(storm, 11.5).visibilityM : -1f, s13 = storm > 0 ? KesarWeather.AutoState(storm, 13.75).visibilityM : -1f;
+                    float normalMin = normal > 0 ? Enumerable.Range(0, 240).Min(i => KesarWeather.AutoState(normal, i / 10.0).visibilityM) : -1f;
+                    bool storms = storm > 0 && Mathf.Abs(s15 - KesarWeather.PresetState("dust_storm").visibilityM) < 0.01f && s11 > 150f && s13 < s11 && s13 > s15 && normalMin >= 100f;
+                    Check("CALENDAR-STORM", storms, $"first storm day {storm}: 11:30 {s11:0} m, 13:45 {s13:0} m (building), 15:00 {s15:0} m (the storm); a normal day (day {normal}) never below {normalMin:0} m");
+                }
+                {   // C1: dawn and dusk blend through the sky keys with no pause and no overshoot
+                    var keys = d.sky.OrderBy(x => x.hour).ToArray(); float worstKink = 0f, worstOver = 0f; string kinkAt = "";
+                    float Ch(double h, int c) { var s = KesarWeather.SkyAt(h); return c == 0 ? s.haze.r : c == 1 ? s.haze.g : c == 2 ? s.zenith.b : c == 3 ? s.ambEquator.g : s.sunIntensity / 2f; }
+                    float Kc(KesarWeather.SkyKeyDoc k, int c) { var hz = KesarWeather.Hex(k.haze, Color.gray); return c == 0 ? hz.r : c == 1 ? hz.g : c == 2 ? KesarWeather.Hex(k.zenith, Color.gray).b : c == 3 ? KesarWeather.Hex(k.amb_equator, Color.gray).g : k.sun_intensity / 2f; }
+                    for (int c = 0; c < 5; c++)
+                        for (int i = 0; i < keys.Length; i++)
+                        {
+                            double h = keys[i].hour; const double e = 0.002;
+                            float left = (Ch(h, c) - Ch(h - e, c)) / (float)e, right = (Ch(h + e, c) - Ch(h, c)) / (float)e; float kink = Mathf.Abs(left - right);
+                            if (kink > worstKink) { worstKink = kink; kinkAt = $"{keys[i].name} channel {c}"; }
+                            var nb = keys[(i + 1) % keys.Length]; double span = ((nb.hour - h) % 24 + 24) % 24; float lo = Mathf.Min(Kc(keys[i], c), Kc(nb, c)), hi = Mathf.Max(Kc(keys[i], c), Kc(nb, c));
+                            for (int j = 1; j < 50; j++) { float v = Ch(h + span * j / 50.0, c); worstOver = Mathf.Max(worstOver, lo - v, v - hi); }
+                        }
+                    Check("SKY-C1 (dawn, dusk)", worstKink < 0.05f && worstOver < 0.004f, $"largest change of slope at a key {worstKink:0.0000} per game hour ({kinkAt}); largest overshoot past a key {Mathf.Max(0f, worstOver):0.0000}: the colours move through each key without a pause or a bump");
+                }
+                {   // C1: dust the driven car raises
+                    var dd = KesarWeather.Dust; float aft = KesarWeather.PresetState("dusty_afternoon").groundDust, sto = KesarWeather.PresetState("dust_storm").groundDust;
+                    float r2 = KesarDust.CarDustPerS(2f, aft, 1f, 1f, dd), r5 = KesarDust.CarDustPerS(5f, aft, 1f, 1f, dd), r12 = KesarDust.CarDustPerS(12f, aft, 1f, 1f, dd), rs = KesarDust.CarDustPerS(12f, sto, 1f, 1f, dd);
+                    float rIn = KesarDust.CarDustPerS(12f, aft, 1f, 0f, dd), rLow = KesarDust.CarDustPerS(12f, aft, dd.low_scale, 1f, dd), rNone = KesarDust.CarDustPerS(12f, 0f, 1f, 1f, dd);
+                    bool ok = r2 == 0f && r5 > 0f && r12 > r5 && rs > r12 && rIn == 0f && rNone == 0f && Mathf.Abs(rLow - r12 * dd.low_scale) < 1e-3f && r12 * dd.car_life_s[1] <= dd.car_puff_max * 1.5f;
+                    Check("CAR-DUST", ok, $"puffs a second at 2/5/12 m/s on a dusty afternoon {r2:0.0}/{r5:0.0}/{r12:0.0}, in a storm at 12 m/s {rs:0.0}; indoors {rIn}, no ground dust {rNone}, Low {rLow:0.0}; alive at 12 m/s about {r12 * dd.car_life_s[1]:0} of {dd.car_puff_max}");
+                }
+
                 // ---- dust indoors
                 Check("DUST-INDOOR", KesarDust.AllowedFor(1f) == 0f && KesarDust.AllowedFor(0.5f) == 0f && KesarDust.AllowedFor(0f) == 1f, "no dust under a roof (KesarWorld.Indoor >= 0.5), full outdoors; particles are depth-tested and soft, so none shows through a wall (seen only on a GPU)");
             }

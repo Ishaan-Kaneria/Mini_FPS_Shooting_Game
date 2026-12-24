@@ -35,8 +35,11 @@ public sealed class KesarDust : MonoBehaviour
     public float SpeckRate { get; private set; }
     public float PuffRate { get; private set; }
 
-    ParticleSystem _specks, _puffs;
-    ParticleSystemRenderer _speckR, _puffR;
+    ParticleSystem _specks, _puffs, _car;
+    ParticleSystemRenderer _speckR, _puffR, _carR;
+    float _carAcc;
+    /// <summary>Puffs a second the driven car raises now (tests).</summary>
+    public float CarRate { get; private set; }
     MaterialPropertyBlock _mpb;
     MaterialPropertyBlock Mpb => _mpb ??= new MaterialPropertyBlock();
     float _fade = 1f, _nextGust, _gustUntil, _ground, _nextProbe, _nextTier, _tierScale = 1f;
@@ -49,7 +52,7 @@ public sealed class KesarDust : MonoBehaviour
     void OnDestroy() { if (_streamer) _streamer.Shifted -= OnShift; if (Instance == this) Instance = null; }
 
     /// <summary>The floating origin moved the scene back by <paramref name="by"/>: world-space particles follow it.</summary>
-    void OnShift(Vector3 by) { Move(_specks, by); Move(_puffs, by); }
+    void OnShift(Vector3 by) { Move(_specks, by); Move(_puffs, by); Move(_car, by); }
 
     void Move(ParticleSystem ps, Vector3 by)
     {
@@ -76,6 +79,14 @@ public sealed class KesarDust : MonoBehaviour
             var sh = _puffs.shape; sh.enabled = true; sh.shapeType = ParticleSystemShapeType.Circle; sh.radius = outer; sh.radiusThickness = Mathf.Clamp01(1f - inner / Mathf.Max(0.1f, outer)); sh.rotation = new Vector3(90f, 0f, 0f);
             var so = _puffs.sizeOverLifetime; so.enabled = true; so.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 0.6f, 1f, 1.4f));
             var ro = _puffs.rotationOverLifetime; ro.enabled = true; ro.z = new ParticleSystem.MinMaxCurve(-0.3f, 0.3f);
+        }
+        _car = MakeSystem("dust behind the car", puffMaterial, out _carR);
+        {
+            var m = _car.main; m.startLifetime = Range(d.car_life_s, 2f, 4f); m.startSpeed = 0f; m.startSize = Range(d.car_size_m, 0.6f, 1.8f);
+            m.startRotation = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f); m.startColor = new Color(1f, 1f, 1f, d.car_alpha);
+            var sh = _car.shape; sh.enabled = false; var em = _car.emission; em.rateOverTime = 0f;   // emitted by hand at the wheels
+            var so = _car.sizeOverLifetime; so.enabled = true; so.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 0.5f, 1f, 1.8f));
+            var ro = _car.rotationOverLifetime; ro.enabled = true; ro.z = new ParticleSystem.MinMaxCurve(-0.4f, 0.4f);
         }
         ReadTier();
         _nextGust = Time.time + Random.Range(5f, 15f);
@@ -107,6 +118,7 @@ public sealed class KesarDust : MonoBehaviour
         _tierScale = t == GameSettings.Quality.Low ? d.low_scale : t == GameSettings.Quality.Medium ? d.medium_scale : 1f;
         var a = _specks.main; a.maxParticles = Mathf.Max(1, Mathf.RoundToInt(d.speck_max * _tierScale));
         var b = _puffs.main; b.maxParticles = Mathf.Max(1, Mathf.RoundToInt(d.puff_max * _tierScale));
+        if (_car) { var c = _car.main; c.maxParticles = Mathf.Max(1, Mathf.RoundToInt(d.car_puff_max * _tierScale)); }
     }
 
     void LateUpdate()
@@ -150,6 +162,9 @@ public sealed class KesarDust : MonoBehaviour
         var e1 = _specks.emission; e1.rateOverTime = SpeckRate;
         var e2 = _puffs.emission; e2.rateOverTime = PuffRate;
 
+        // dust raised by the driven car at its rear wheels (C1): from walking pace up, more on a dustier day
+        CarDust(d, w, wind);
+
         // colour: the dust's own, lit by the sun and the ambient of the hour; alpha follows the indoor fade
         Color dust = sky && sky.Hour >= 0 ? sky.Look.haze * w.hazeTint : new Color(0.81f, 0.71f, 0.57f);
         var sun = RenderSettings.sun; float sunI = sun ? sun.intensity : 1f; Color sunC = sun ? sun.color : Color.white;
@@ -157,6 +172,38 @@ public sealed class KesarDust : MonoBehaviour
         Color lit = (RenderSettings.ambientEquatorColor * 0.7f + sunC * sunI * 0.3f) * light;
         Tint(_speckR, new Color(Mathf.Clamp01(dust.r * lit.r * 1.4f), Mathf.Clamp01(dust.g * lit.g * 1.4f), Mathf.Clamp01(dust.b * lit.b * 1.4f), _fade));
         Tint(_puffR, new Color(Mathf.Clamp01(dust.r * lit.r * 1.2f), Mathf.Clamp01(dust.g * lit.g * 1.2f), Mathf.Clamp01(dust.b * lit.b * 1.2f), _fade));
+        Tint(_carR, new Color(Mathf.Clamp01(dust.r * lit.r * 1.15f), Mathf.Clamp01(dust.g * lit.g * 1.15f), Mathf.Clamp01(dust.b * lit.b * 1.15f), 1f));
+    }
+
+    /// <summary>Puffs a second at a speed (pure; tested headless): none below car_min_mps, ramping to car_puffs_per_m per metre
+    /// by car_full_mps, times the weather's ground dust, the tier's share and the outdoor fade.</summary>
+    public static float CarDustPerS(float speedMps, float groundDust, float tierScale, float fade, KesarWeather.DustDoc d)
+    {
+        if (d == null || speedMps < d.car_min_mps) return 0f;
+        float ramp = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(d.car_min_mps, Mathf.Max(d.car_min_mps + 0.1f, d.car_full_mps), speedMps));
+        return Mathf.Max(0f, d.car_puffs_per_m * speedMps * ramp * Mathf.Max(0f, groundDust) * tierScale * Mathf.Clamp01(fade));
+    }
+
+    void CarDust(KesarWeather.DustDoc d, KesarWeather.State w, Vector2 wind)
+    {
+        var car = DrivableCar.Driving; var rb = car ? car.Body : null;
+        if (!_car || !_carR || !_carR.enabled || !rb) { CarRate = 0f; _carAcc = 0f; return; }
+        var v = car.Velocity; float speed = new Vector2(v.x, v.z).magnitude;
+        CarRate = CarDustPerS(speed, w.groundDust, _tierScale, _fade, d);
+        SetVelocity(_car, wind * 0.5f); var vel = _car.velocityOverLifetime; vel.y = new ParticleSystem.MinMaxCurve(d.car_rise_mps * 0.5f, d.car_rise_mps * 1.5f);
+        _carAcc += CarRate * Time.deltaTime; if (_carAcc < 1f) return;
+        // the two rear wheels: the ones furthest back along the car
+        var t = rb.transform; var fwd = t.forward; Transform r0 = null, r1 = null; float b0 = float.MaxValue, b1 = float.MaxValue;
+        foreach (var wv in car.wheelVisuals) { if (!wv) continue; float b = Vector3.Dot(wv.position - t.position, fwd); if (b < b0) { r1 = r0; b1 = b0; r0 = wv; b0 = b; } else if (b < b1) { r1 = wv; b1 = b; } }
+        var p = new ParticleSystem.EmitParams { applyShapeToPosition = false }; int n = (int)_carAcc; _carAcc -= n;
+        for (int i = 0; i < n; i++)
+        {
+            var wheel = (i % 2 == 0 ? r0 : r1) ?? r0;
+            var at = wheel ? wheel.position - Vector3.up * 0.25f : t.position - fwd * 1.8f + t.right * (i % 2 == 0 ? 0.75f : -0.75f) - Vector3.up * 0.3f;
+            p.position = at - fwd * Random.Range(0.2f, 0.8f) + Random.insideUnitSphere * 0.15f;
+            p.velocity = -fwd * speed * Random.Range(0.05f, 0.15f);
+            _car.Emit(p, 1);
+        }
     }
 
     /// <summary>How much dust is allowed at an indoor value (pure; tested headless): none under a roof.</summary>

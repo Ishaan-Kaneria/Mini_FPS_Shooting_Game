@@ -27,13 +27,45 @@
   ],
 
   "auto": {
-    "_about": "With no preset picked, the weather follows the hour: these presets from these hours, each blended in over blend_h from its start. Pick(\"auto\") returns to this.",
+    "_about": "Fallback only (C1): with no calendar in this file, the weather follows the hour by this one schedule. The calendar below now decides the weather of each day; Pick(\"auto\") returns to it.",
     "blend_h": 1.0,
     "schedule": [
       { "from_h": 4.5,  "preset": "clear_morning" },
       { "from_h": 10.0, "preset": "dusty_afternoon" },
       { "from_h": 17.5, "preset": "dusty_sunset" },
       { "from_h": 20.0, "preset": "night_haze" }
+    ]
+  },
+
+  "calendar": {
+    "_about": "Lane C stage C1 (2026-12-24): weather that changes from day to day. Each game day of KesarClock is one kind of day, drawn from these weights by a hash of seed and day number (deterministic: the same for every player of the world and after every reload; nothing saved; TIME-001 one clock). Day 1 is always first_day. Each kind is a schedule by hour like 'auto', each step blended in over its own blend_h (game hours; 0 = the kind's blend_h): a storm builds and clears over hours, never in a frame. Every kind starts after 04:00 and ends on night_haze from 20:00, so midnight never jumps. Picking a preset (pause menu, -kesarWeather) overrides the calendar. All provisional (WORLD-009 proposed).",
+    "seed": 7319,
+    "first_day": "normal",
+    "days": [
+      { "id": "normal", "name": "Normal dusty day", "weight": 5, "blend_h": 1.0, "schedule": [
+        { "from_h": 4.5,  "preset": "clear_morning" },
+        { "from_h": 10.0, "preset": "dusty_afternoon" },
+        { "from_h": 17.5, "preset": "dusty_sunset" },
+        { "from_h": 20.0, "preset": "night_haze" } ] },
+      { "id": "hazy", "name": "Heavy golden haze day", "weight": 2, "blend_h": 1.0, "schedule": [
+        { "from_h": 4.5,  "preset": "clear_morning" },
+        { "from_h": 9.0,  "preset": "heavy_golden_haze", "blend_h": 2.5 },
+        { "from_h": 17.5, "preset": "dusty_sunset", "blend_h": 1.5 },
+        { "from_h": 20.0, "preset": "night_haze" } ] },
+      { "id": "after_rain", "name": "Clear after rain", "weight": 1, "blend_h": 1.0, "schedule": [
+        { "from_h": 4.5,  "preset": "clear_after_rain" },
+        { "from_h": 11.0, "preset": "clear_morning", "blend_h": 2.5 },
+        { "from_h": 15.0, "preset": "dusty_afternoon", "blend_h": 2.0 },
+        { "from_h": 17.5, "preset": "dusty_sunset" },
+        { "from_h": 20.0, "preset": "night_haze" } ] },
+      { "id": "dust_storm", "name": "Afternoon dust storm", "weight": 1, "blend_h": 1.0, "schedule": [
+        { "from_h": 4.5,  "preset": "clear_morning" },
+        { "from_h": 10.0, "preset": "dusty_afternoon" },
+        { "from_h": 12.5, "preset": "heavy_golden_haze", "blend_h": 1.5 },
+        { "from_h": 14.0, "preset": "dust_storm", "blend_h": 1.0 },
+        { "from_h": 16.0, "preset": "heavy_golden_haze", "blend_h": 1.5 },
+        { "from_h": 17.75, "preset": "dusty_sunset", "blend_h": 1.0 },
+        { "from_h": 20.0, "preset": "night_haze" } ] }
     ]
   },
 
@@ -152,6 +184,15 @@
     "gust_wind_scale": 2.2,
     "low_scale": 0.5,
     "medium_scale": 0.75,
-    "indoor_fade_s": 0.6
+    "indoor_fade_s": 0.6,
+    "_car": "C1: dust the driven car raises at its rear wheels: car_puffs_per_m per metre driven, ramping in from car_min_mps to car_full_mps, times the weather's ground_dust and the tier's share; car_puff_max alive at once; they rise at car_rise_mps and blow with the wind.",
+    "car_puffs_per_m": 0.5,
+    "car_min_mps": 3.0,
+    "car_full_mps": 8.0,
+    "car_puff_max": 40,
+    "car_alpha": 0.12,
+    "car_rise_mps": 0.35,
+    "car_size_m": [0.6, 1.8],
+    "car_life_s": [2.0, 4.0]
   }
 }

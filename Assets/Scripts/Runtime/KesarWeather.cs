@@ -24,8 +24,13 @@ public static class KesarWeather
     // ---------------------------------------------------------------- the file
     [Serializable] public class SunPathDoc { public float latitude_deg = 23.5f, declination_deg = 12f, solar_noon_h = 12.17f, north_offset_deg, sun_step_deg = 0.25f; public string moon_colour = "#9FB2DA"; public float moon_intensity = 0.18f, moon_shadow_strength = 0.45f; }
     [Serializable] public class SkyKeyDoc { public float hour; public string name, haze, scatter, zenith, sun, amb_sky, amb_equator, amb_ground; public float lobe, away_dim, sun_intensity, shadow_strength, reflection, speck_light; }
-    [Serializable] public class AutoStepDoc { public float from_h; public string preset; }
+    [Serializable] public class AutoStepDoc { public float from_h; public string preset; [Tooltip("Hours this step takes to blend in (0 = the schedule's blend_h).")] public float blend_h; }
     [Serializable] public class AutoDoc { public float blend_h = 1f; public AutoStepDoc[] schedule = new AutoStepDoc[0]; }
+    /// <summary>One kind of day for the weather calendar (C1): its weight and its own schedule by hour.</summary>
+    [Serializable] public class DayTypeDoc { public string id, name; public float weight = 1f, blend_h = 1f; public AutoStepDoc[] schedule = new AutoStepDoc[0]; }
+    /// <summary>The weather calendar (C1): which kind of day each game day is, fixed by the day number and the seed, so every
+    /// player of a world (and every reload) sees the same weather on the same day with nothing saved.</summary>
+    [Serializable] public class CalendarDoc { public int seed = 7319; public string first_day = "normal"; public DayTypeDoc[] days = new DayTypeDoc[0]; }
     [Serializable] public class PresetDoc
     {
         public string id, name, haze_tint = "#FFFFFF";
@@ -39,6 +44,9 @@ public static class KesarWeather
     {
         public float speck_box_m = 9, speck_alpha = 0.55f, speck_max = 300, puff_alpha = 0.1f, puff_max = 60, gust_s = 3, gust_wind_scale = 2.2f, low_scale = 0.5f, medium_scale = 0.75f, indoor_fade_s = 0.6f;
         public float[] speck_size_m = { 0.012f, 0.035f }, speck_life_s = { 5, 9 }, puff_ring_m = { 3.5f, 16 }, puff_size_m = { 0.8f, 2.6f }, puff_life_s = { 5, 9 };
+        // dust raised by the driven car (C1): puffs per metre driven at the rear wheels, from this speed up, scaled by the weather's ground_dust
+        public float car_puffs_per_m = 0.5f, car_min_mps = 3f, car_full_mps = 8f, car_puff_max = 40f, car_alpha = 0.12f, car_rise_mps = 0.35f;
+        public float[] car_size_m = { 0.6f, 1.8f }, car_life_s = { 2f, 4f };
     }
     /// <summary>One look for the approval pictures (B2): an hour of the one clock and a weather, held while the tour runs.</summary>
     [Serializable] public class LookDoc { public string id, name, weather = Auto; public float hour = 16f; }
@@ -61,7 +69,7 @@ public static class KesarWeather
         public float door_clear_m = 2f, zebra_clear_m = 4f, mouth_clear_m = 2f, lamp_gap_m = 3f, bay_clear_m = 6f;
         public KeepClearDoc[] keep_clear = new KeepClearDoc[0];
     }
-    [Serializable] public class Doc { public string status, rule; public NightLightsDoc night_lights = new NightLightsDoc(); public SunPathDoc sun_path = new SunPathDoc(); public SkyKeyDoc[] sky = new SkyKeyDoc[0]; public AutoDoc auto = new AutoDoc(); public float transition_s = 6f; public PresetDoc[] presets = new PresetDoc[0]; public DustDoc dust = new DustDoc(); public LooksDoc looks = new LooksDoc(); }
+    [Serializable] public class Doc { public string status, rule; public NightLightsDoc night_lights = new NightLightsDoc(); public SunPathDoc sun_path = new SunPathDoc(); public SkyKeyDoc[] sky = new SkyKeyDoc[0]; public AutoDoc auto = new AutoDoc(); public CalendarDoc calendar = new CalendarDoc(); public float transition_s = 6f; public PresetDoc[] presets = new PresetDoc[0]; public DustDoc dust = new DustDoc(); public LooksDoc looks = new LooksDoc(); }
 
     /// <summary>One preset's numbers, blended: what the haze, the sky and the dust read (no colours of the hour).</summary>
     [Serializable]
@@ -173,23 +181,49 @@ public static class KesarWeather
     /// <summary>A preset's state by id, or the first preset.</summary>
     public static State PresetState(string id) => FromPreset(Find(id) ?? Data.presets[0]);
 
-    /// <summary>The hour's own weather: the schedule's preset, blended in over blend_h from its start (no jump at any hour).</summary>
-    public static State AutoState(double hour)
+    /// <summary>The hour's own weather on day 1 (a normal day): kept for callers without a day.</summary>
+    public static State AutoState(double hour) => AutoState(1, hour);
+
+    /// <summary>The kind of day a game day is (C1): day 1 is always <c>first_day</c>; later days are drawn from the calendar's
+    /// weights by a hash of the seed and the day number (deterministic: no state, nothing saved, the same for every player).
+    /// Null when the file has no calendar (then the old single "auto" schedule is used).</summary>
+    public static DayTypeDoc DayType(int day)
     {
-        var s = Data.auto?.schedule; if (s == null || s.Length == 0) return FromPreset(Data.presets[0]);
-        float h = Wrap((float)hour); int cur = s.Length - 1;
+        var c = Data.calendar; if (c == null || c.days == null || c.days.Length == 0) return null;
+        if (day <= 1) foreach (var t in c.days) if (t.id == c.first_day) return t;
+        float total = 0f; foreach (var t in c.days) total += Mathf.Max(0f, t.weight);
+        if (total <= 0f) return c.days[0];
+        uint h = 2166136261u; unchecked { foreach (int v in new[] { c.seed, day, c.seed ^ 0x5bd1e995 }) for (int b = 0; b < 4; b++) { h ^= (uint)((v >> (8 * b)) & 0xff); h *= 16777619u; } }
+        float u = (h % 1000003u) / 1000003f * total, acc = 0f;
+        foreach (var t in c.days) { acc += Mathf.Max(0f, t.weight); if (u < acc) return t; }
+        return c.days[c.days.Length - 1];
+    }
+
+    /// <summary>The weather of a game day and hour by itself (no pick): the day type's schedule, each step blended in over its
+    /// own hours from its start; before a day's first step the previous day's last step holds, so midnight never jumps when
+    /// every day type ends on the same night preset (checked by VerifyKesarSky CALENDAR-SMOOTH).</summary>
+    public static State AutoState(int day, double hour)
+    {
+        var t = DayType(day); var s = t != null ? t.schedule : Data.auto?.schedule; float defBlend = t != null ? t.blend_h : Data.auto?.blend_h ?? 1f;
+        if (s == null || s.Length == 0) return FromPreset(Data.presets[0]);
+        float h = Wrap((float)hour); int cur = -1;
         for (int i = 0; i < s.Length; i++) if (h >= s[i].from_h) cur = i;
-        int prev = (cur - 1 + s.Length) % s.Length;
-        float since = Wrap(h - s[cur].from_h), blend = Mathf.Max(0.01f, Data.auto.blend_h);
-        var a = PresetState(s[prev].preset); var b = PresetState(s[cur].preset);
+        AutoStepDoc step, prev; float since;
+        if (cur < 0)
+        {   // before today's first step: yesterday's last step (and its own blend, if still under way)
+            var y = t != null ? DayType(day - 1)?.schedule ?? s : s; step = y[y.Length - 1]; prev = y.Length > 1 ? y[y.Length - 2] : step; since = h + 24f - step.from_h;
+        }
+        else { step = s[cur]; since = h - step.from_h; if (cur > 0) prev = s[cur - 1]; else { var y = t != null ? DayType(day - 1)?.schedule ?? s : s; prev = y[y.Length - 1]; } }
+        float blend = Mathf.Max(0.01f, step.blend_h > 0f ? step.blend_h : defBlend);
+        var a = PresetState(prev.preset); var b = PresetState(step.preset);
         return since >= blend ? b : State.Lerp(a, b, Smooth(since / blend));
     }
 
-    /// <summary>The weather now, for this hour of the clock (pass KesarClock.Instance.HourOfDay): the selection, blended from
-    /// the last state over the transition after a pick.</summary>
-    public static State Evaluate(double hour)
+    /// <summary>The weather now, for this hour of the clock (pass KesarClock.Instance.HourOfDay and DayNumber): the selection,
+    /// blended from the last state over the transition after a pick.</summary>
+    public static State Evaluate(double hour, int day = 1)
     {
-        var target = _selected == Auto ? AutoState(hour) : PresetState(_selected);
+        var target = _selected == Auto ? AutoState(day, hour) : PresetState(_selected);
         if (_blendStart >= 0f)
         {
             float k = (Now - _blendStart) / Mathf.Max(0.01f, Data.transition_s);
@@ -200,30 +234,58 @@ public static class KesarWeather
     }
 
     // ---------------------------------------------------------------- the sky of the hour
-    /// <summary>The sky's colours and light at an hour, between the file's keyframes (wrapping at midnight, eased).</summary>
+    /// <summary>What the sky shows at an hour: its colours and light (from SkyAt).</summary>
     public struct SkyLook
     {
         public Color haze, scatter, zenith, sun, ambSky, ambEquator, ambGround;
         public float lobe, awayDim, sunIntensity, shadowStrength, reflection, speckLight;
     }
 
+    /// <summary>The sky's colours and light at an hour, through the file's keyframes (wrapping at midnight). C1: a monotone
+    /// cubic (Fritsch-Butland) per channel, so dawn and dusk blend through each key without the pause an eased step gives
+    /// there, and never overshoot past a key (no colour brighter or bluer than both its neighbours).</summary>
     public static SkyLook SkyAt(double hour)
     {
-        var k = Data.sky; float h = Wrap((float)hour);
-        int b = 0; while (b < k.Length && k[b].hour <= h) b++;
-        int a = (b - 1 + k.Length) % k.Length; b %= k.Length;
-        float span = Wrap(k[b].hour - k[a].hour); if (span <= 0f) span = 24f;
-        float t = k.Length == 1 ? 0f : Smooth(Wrap(h - k[a].hour) / span);
-        SkyKeyDoc A = k[a], B = k[b];
-        Color C(string x, string y) => Color.Lerp(Hex(x, Color.gray), Hex(y, Color.gray), t);
-        float F(float x, float y) => x + (y - x) * t;
+        var k = Data.sky; int n = k.Length; float h = Wrap((float)hour);
+        if (n == 1) return Look(k[0]);
+        int b = 0; while (b < n && k[b].hour <= h) b++;
+        int a = (b - 1 + n) % n; b %= n;
+        // key hours unwrapped round the segment: a-1, a, b, b+1
+        float ha = k[a].hour, hb = k[b].hour; if (hb <= ha) hb += 24f; float x = h < ha ? h + 24f : h;
+        int am = (a - 1 + n) % n, bp = (b + 1) % n;
+        float hm = k[am].hour; if (hm >= ha) hm -= 24f; float hp = k[bp].hour; while (hp <= hb) hp += 24f;
+        float t = (x - ha) / Mathf.Max(1e-4f, hb - ha);
+        SkyKeyDoc M = k[am], A = k[a], B = k[b], P = k[bp];
+        float F(float vm, float va, float vb, float vp) => Hermite(t, hb - ha, va, vb, Slope(vm, va, vb, ha - hm, hb - ha), Slope(va, vb, vp, hb - ha, hp - hb));
+        Color C(string m, string x0, string x1, string p) { Color cm = Hex(m, Color.gray), ca = Hex(x0, Color.gray), cb = Hex(x1, Color.gray), cp = Hex(p, Color.gray); return new Color(Mathf.Clamp01(F(cm.r, ca.r, cb.r, cp.r)), Mathf.Clamp01(F(cm.g, ca.g, cb.g, cp.g)), Mathf.Clamp01(F(cm.b, ca.b, cb.b, cp.b)), 1f); }
         return new SkyLook
         {
-            haze = C(A.haze, B.haze), scatter = C(A.scatter, B.scatter), zenith = C(A.zenith, B.zenith), sun = C(A.sun, B.sun),
-            ambSky = C(A.amb_sky, B.amb_sky), ambEquator = C(A.amb_equator, B.amb_equator), ambGround = C(A.amb_ground, B.amb_ground),
-            lobe = F(A.lobe, B.lobe), awayDim = F(A.away_dim, B.away_dim), sunIntensity = F(A.sun_intensity, B.sun_intensity),
-            shadowStrength = F(A.shadow_strength, B.shadow_strength), reflection = F(A.reflection, B.reflection), speckLight = F(A.speck_light, B.speck_light),
+            haze = C(M.haze, A.haze, B.haze, P.haze), scatter = C(M.scatter, A.scatter, B.scatter, P.scatter), zenith = C(M.zenith, A.zenith, B.zenith, P.zenith), sun = C(M.sun, A.sun, B.sun, P.sun),
+            ambSky = C(M.amb_sky, A.amb_sky, B.amb_sky, P.amb_sky), ambEquator = C(M.amb_equator, A.amb_equator, B.amb_equator, P.amb_equator), ambGround = C(M.amb_ground, A.amb_ground, B.amb_ground, P.amb_ground),
+            lobe = Mathf.Max(0f, F(M.lobe, A.lobe, B.lobe, P.lobe)), awayDim = Mathf.Max(0f, F(M.away_dim, A.away_dim, B.away_dim, P.away_dim)), sunIntensity = Mathf.Max(0f, F(M.sun_intensity, A.sun_intensity, B.sun_intensity, P.sun_intensity)),
+            shadowStrength = Mathf.Clamp01(F(M.shadow_strength, A.shadow_strength, B.shadow_strength, P.shadow_strength)), reflection = Mathf.Max(0f, F(M.reflection, A.reflection, B.reflection, P.reflection)), speckLight = Mathf.Max(0f, F(M.speck_light, A.speck_light, B.speck_light, P.speck_light)),
         };
+    }
+
+    static SkyLook Look(SkyKeyDoc A) => new SkyLook
+    {
+        haze = Hex(A.haze, Color.gray), scatter = Hex(A.scatter, Color.gray), zenith = Hex(A.zenith, Color.gray), sun = Hex(A.sun, Color.gray), ambSky = Hex(A.amb_sky, Color.gray), ambEquator = Hex(A.amb_equator, Color.gray), ambGround = Hex(A.amb_ground, Color.gray),
+        lobe = A.lobe, awayDim = A.away_dim, sunIntensity = A.sun_intensity, shadowStrength = A.shadow_strength, reflection = A.reflection, speckLight = A.speck_light,
+    };
+
+    /// <summary>The monotone slope at a key between two intervals (Fritsch-Butland): 0 at a peak or a dip, so nothing overshoots.</summary>
+    public static float Slope(float vPrev, float v, float vNext, float hPrev, float hNext)
+    {
+        float d0 = (v - vPrev) / Mathf.Max(1e-4f, hPrev), d1 = (vNext - v) / Mathf.Max(1e-4f, hNext);
+        if (d0 * d1 <= 0f) return 0f;
+        return 3f * (hPrev + hNext) / ((2f * hNext + hPrev) / d0 + (hNext + 2f * hPrev) / d1);
+    }
+
+    /// <summary>Cubic Hermite between two values over an interval of length <paramref name="len"/>, at fraction t.</summary>
+    public static float Hermite(float t, float len, float v0, float v1, float m0, float m1)
+    {
+        float t2 = t * t, t3 = t2 * t;
+        return (2f * t3 - 3f * t2 + 1f) * v0 + (t3 - 2f * t2 + t) * len * m0 + (-2f * t3 + 3f * t2) * v1 + (t3 - t2) * len * m1;
     }
 
     // ---------------------------------------------------------------- night lights (B4, provisional)

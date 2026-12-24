@@ -45,6 +45,8 @@ public sealed partial class KesarPeople
         /// <summary>Placed standing (stand, face-away, face-away-deaf): it holds its place, steps aside for a car it has noticed, then stands again.</summary>
         public bool stander; internal float carTarget;
         internal float carNext, carReactAt = -1f, carCalmAt, carLookUntil = -99f, carHornUntil = -99f, carSign, carCaution; internal Vector3 carLook, carHornAt; internal DrivableCar carOf; internal bool carAware;
+        /// <summary>The car it makes way for is passing it (closing faster than pass_m_s and near): only then does it slow beside it (C3k).</summary>
+        internal bool carPassing; internal bool carFollowed;
         /// <summary>The spot it has claimed to stand clear of a car (true coordinates) and until when (C3g: a group picks different spots).</summary>
         public Vector3 carClaim; public float carClaimUntil = -99f;
         /// <summary>For the checks: the clear point it is going to, and what last moved it across its route (C3i traces).</summary>
@@ -323,6 +325,8 @@ public sealed partial class KesarPeople
         [Tooltip("A horn meant for them (KesarVehicles.Meant) makes the car a danger for this long, wherever it points, if they stand within its half width plus clear_m plus this.")] public float horn_s = 2.5f, horn_side_m = 1f;
         [Tooltip("Each walker looks at the cars this often, seconds (staggered); a car slower than min_m_s is no danger unless it honks.")] public float every_s = 0.15f, min_m_s = 0.2f;
         [Tooltip("Seconds it looks at the car once noticed.")] public float look_s = 1.5f;
+        [Tooltip("C3k (Ishaan 2026-12-24, for after PT-1a). predict_both: a car's time to reach someone counts their own walking too. follow_on: a car coming up behind the same way, heard (hear_* by its speed) or already made way for within follow_m, makes them keep to one side at follow_tt_s; they stay aside until it has passed or stopped. slow_only_passing: beside a car they slow (slow_beside) only while it passes, closing faster than pass_m_s within pass_near_m of its front.")]
+        public bool predict_both = true, follow_on = true, slow_only_passing = true; public float follow_m = 12f, follow_tt_s = 2.5f, pass_m_s = 0.5f, pass_near_m = 6f;
         [Tooltip("A stop to look about on a shared lane cars use is made at the band's edge only, at least this far from the road's middle line (a car's half width 0.9, a body 0.3 and clear_m 0.6), stepping over at edge_step_m_s while walking on (C3j).")] public float edge_pause_m = 1.8f, edge_step_m_s = 0.6f;
         [Tooltip("Spots claimed to stand clear (C3g): two claims are never nearer than claim_gap_m (two bodies and a little room); a claim lasts claim_s past the walker's last look at the car, and goes at once when it calms or leaves.")] public float claim_gap_m = 0.7f, claim_s = 1f;
         public string status = "";
@@ -386,7 +390,7 @@ public sealed partial class KesarPeople
             if (now < w.carLookUntil) w.lookUntil = Mathf.Max(w.lookUntil, now + 0.1f);
             switch (w.carMove)
             {
-                case CarMove.Aside: w.avoidSide = w.carTarget - w.keep * w.dir; if (!w.carInside) w.slow = Mathf.Min(w.slow, r.slow_beside); break;   // to just clear of the path (Move keeps it inside the band); slows only once out of it
+                case CarMove.Aside: w.avoidSide = w.carTarget - w.keep * w.dir; if (!w.carInside && (w.carPassing || !r.slow_only_passing)) w.slow = Mathf.Min(w.slow, r.slow_beside); break;   // to just clear of the path (Move keeps it inside the band); slows only once out of it, and only for a car passing it (C3k (c): it walked at a quarter pace beside a car that was only following)
                 case CarMove.Wait: w.slow = 0f; break;
                 case CarMove.Hurry: case CarMove.Back: w.pause = 0f; if (w.slow >= 1f) w.slow = r.hurry; break;   // someone standing in the path walks out of it
             }
@@ -414,16 +418,27 @@ public sealed partial class KesarPeople
             bool horn = now < w.carHornUntil && (v.car != null ? v.car == w.carOf : (v.position - w.carHornAt).sqrMagnitude < 9f);   // the car that honked (a test's car has no DrivableCar: by where it stood)
             if (Mathf.Abs(v.speed) < r.min_m_s && !horn) continue;   // parked or standing: no danger unless it honks
             float reach = v.halfWidth + body + r.clear_m + hold + (horn ? r.horn_side_m : 0f), tt = KesarVehicles.TimeToReach(v, w.local, out float lat), own = lat;
+            var fw = v.speed < -0.2f ? -v.forward : v.forward; fw.y = 0f; fw.Normalize(); float front = Vector3.Dot(off, fw) - v.halfLength;
+            float mine = Vector3.Dot(travel, fw) * w.speed * (w.backing ? -1f : 1f), closing = Mathf.Abs(v.speed) - mine;   // its own pace along the car's way
+            if (r.predict_both && front > 0f && !float.IsInfinity(tt)) tt = closing > 0.05f ? front / closing : float.PositiveInfinity;   // C3k (a): from both movements (walking away from a car takes it longer, towards it sooner)
+            bool follows = false;
+            if (r.follow_on && !w.deaf && front >= 0f && Mathf.Abs(v.speed) >= r.min_m_s && Mathf.Abs(lat) < reach && (Vector3.Dot(travel, fw) > 0.5f || w.speed < 0.1f))
+            {   // C3k (b): a car coming up behind them the same way, its engine heard (closer for a slow one), or one they already make way for
+                // still within follow_m: they keep to one side while it follows, at follow_tt_s (inside danger_s, outside guard_s: no start)
+                float hearR = Mathf.Lerp(r.hear_slow_m, r.hear_m, Mathf.Clamp01(Mathf.Abs(v.speed) / Mathf.Max(0.1f, r.hear_full_m_s)));
+                if (front <= hearR || w.carMove != CarMove.None && front <= r.follow_m) { follows = true; tt = Mathf.Min(tt, r.follow_tt_s); }
+            }
             if (horn && Mathf.Abs(lat) < reach) tt = Mathf.Min(tt, 0.5f);   // a car behind them honking means them, standing or creeping (C3h: only a standing one did, so a car
             // creeping at 0.6 m/s 4.5 m behind, 7.5 s away, was no danger and 24 horns moved nobody: job 20261224-075828 drive bazaar-n 15 fps)
             float left = w.dir > 0 ? link.length - w.t : w.t;
             foreach (float a in r.ahead_m)
             {   // the next steps along its way: a walker just outside the path is clear, the steps ahead may not be
-                if (a > left + 1f) break; var q = w.local + travel * a; float t2 = KesarVehicles.TimeToReach(v, q, out float l2);
+                if (a > left + 1f || r.predict_both && Mathf.Abs(Vector3.Dot(travel, fw)) > 0.7f) break;   // along the car's way its own time (above) says it; the steps ahead are for crossing it
+                var q = w.local + travel * a; float t2 = KesarVehicles.TimeToReach(v, q, out float l2);
                 if (Mathf.Abs(l2) < reach && (Mathf.Abs(lat) >= reach || t2 < tt)) { tt = Mathf.Min(tt, t2); lat = l2; }
             }
             if (Mathf.Abs(lat) >= reach || tt > r.danger_s * w.carCaution) continue;
-            if (tt < best) { best = tt; ownLat = own; reachOf = reach - hold; pick = i; gapOf = dist - v.halfLength; pickStill = Mathf.Abs(v.speed) < r.min_m_s; }
+            if (tt < best) { best = tt; ownLat = own; reachOf = reach - hold; pick = i; gapOf = dist - v.halfLength; pickStill = Mathf.Abs(v.speed) < r.min_m_s; w.carFollowed = follows; w.carPassing = closing > r.pass_m_s && front < r.pass_near_m; }
         }
         if (pick < 0)
         {   // nothing coming: calm again after a moment

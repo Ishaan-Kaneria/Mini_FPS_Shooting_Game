@@ -372,6 +372,41 @@ namespace FPSKit.EditorTools
                 _cars.Clear();
             }
 
+            // ---- KV-24 (C3k, Ishaan 2026-12-24): a car following someone along the shared lane, as in the bazaar drives (200-320 s, mostly
+            // behind walkers): at 0.6 m/s behind someone stopped there, at 1.3 m/s behind someone walking at 0.9 m/s. From when its engine is
+            // heard they are out of its way within the heard reaction plus the step; they stay aside while it follows (no going back into its
+            // path), do not slow beside a car that is only following, and the car gets past.
+            foreach (bool stopped in new[] { true, false })
+            {
+                string id = stopped ? "KV-24a" : "KV-24b"; float carV = stopped ? 0.6f : 1.3f, t0 = laneL.length * 0.15f; var at = g.Point(lane, t0, 0f); yield return Away(at); kp.Clear(); _cars.Clear(); kp.Reseed(8400u + (stopped ? 1u : 2u));
+                var x = kp.PlaceAt(at, Quaternion.LookRotation(ld).eulerAngles.y, KesarPeople.PlaceMode.WalkingAlong); if (x == null) { Check(id, "a walker placed in the lane", false, "PlaceAt gave null"); continue; }
+                if (stopped) x.pause = 60f; else x.walkSpeed = 0.9f; for (int i = 0; i < 5; i++) yield return null;
+                _cars.Add(Car(x.local - ld * (3.5f + 2.3f), ld, carV));   // its front 3.5 m behind them (outside close_m)
+                float hearR = Mathf.Lerp(r.hear_slow_m, r.hear_m, Mathf.Clamp01(carV / Mathf.Max(0.1f, r.hear_full_m_s)));
+                float t1 = Time.time, heardAt = -1f, clearAt = -1f, passedAt = -1f, maxStep = 0f, walked = 0f, walkTime = 0f; int inside = 0, backIn = 0; var was = x.local; bool carStopped = false;
+                while (Time.time - t1 < 40f && passedAt < 0f)
+                {
+                    float el = Time.time - t1, dt = Time.deltaTime; var c = _cars[0];
+                    KesarVehicles.TimeToReach(c, x.local, out float lat0); var d0 = x.local - c.position; d0.y = 0f; float front0 = Vector3.Dot(d0, c.forward) - c.halfLength;
+                    bool block = Mathf.Abs(lat0) < inBody && front0 > 0f && front0 < 1.5f; carStopped |= block;   // a driver stops 1.5 m short of someone in its way
+                    float v = block ? 0f : carV; c.position += c.forward * v * dt; c.speed = v; c.velocity = c.forward * v; _cars[0] = c;
+                    yield return null; el = Time.time - t1;
+                    var st = x.local - was; st.y = 0f; maxStep = Mathf.Max(maxStep, st.magnitude); was = x.local;
+                    c = _cars[0]; KesarVehicles.TimeToReach(c, x.local, out float lat); var d = x.local - c.position; d.y = 0f; float along = Vector3.Dot(d, c.forward), front = along - c.halfLength;
+                    if (heardAt < 0f && d.magnitude <= hearR) heardAt = el;
+                    if (clearAt < 0f && Mathf.Abs(lat) >= inBody) clearAt = el;
+                    if (clearAt >= 0f && Mathf.Abs(lat) < inBody && front > -2f * c.halfLength) backIn++;   // back in its way while it is still behind or beside
+                    if (Mathf.Abs(along) <= c.halfLength + body && Mathf.Abs(lat) < c.halfWidth + body) inside++;
+                    if (!stopped && clearAt >= 0f && front > 0f) { walked += Vector3.Dot(st, ld); walkTime += Time.deltaTime; }   // its pace while the car only follows (closing 0.4 m/s, under pass_m_s)
+                    if (along < -c.halfLength - body) passedAt = el;
+                }
+                float bound = r.react_heard_s[1] + inBody / r.aside_m_s + 0.5f, pace = walkTime > 0f ? walked / walkTime : -1f;
+                bool ok = heardAt >= 0f && clearAt >= 0f && clearAt - heardAt <= bound && backIn == 0 && inside == 0 && maxStep < 0.3f && passedAt >= 0f && (stopped || pace >= 0.7f * x.walkSpeed);
+                Check(id, $"A car following {(stopped ? "someone stopped in the shared lane at 0.6 m/s" : "someone walking (0.9 m/s) in the shared lane at 1.3 m/s")}: out of its way within the heard reaction plus the step ({bound:0.00} s) of its engine being heard, aside while it follows, {(stopped ? "" : "no slowing beside a car only following, ")}the car gets past",
+                      ok, $"heard at {heardAt:0.00} s ({hearR:0.0} m), clear at {(clearAt < 0f ? "never" : clearAt.ToString("0.00") + " s")}, back in its way {backIn} frames, inside the car {inside} frames, biggest step {maxStep:0.000} m, car stopped for them {(carStopped ? "yes" : "no")}, passed at {(passedAt < 0f ? "never" : passedAt.ToString("0.0") + " s")}{(stopped ? "" : $", pace while followed {pace:0.00} m/s of {x.walkSpeed:0.00}")}, move {x.carMove}, cause {x.carCause}");
+                _cars.Clear();
+            }
+
             // ---- the placing hook: several citizens at once, each mode (cars ignored here, so they keep their pose)
             {
                 KesarPeople.CarsOn = false; _cars.Clear(); var a = g.Point(lane, laneL.length * 0.3f, 0f); yield return Away(a); kp.Clear();

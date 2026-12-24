@@ -458,3 +458,25 @@ that makes them keep to one side while it follows, no slowing beside a car that 
 a car follows (calm only once it has passed or stopped).
 
 Studio: VerifyKesarWalkers (KP-08L/M/H), VerifyKesarCars (KV-00..23 + KV-ERR), VerifyKesarContact, VerifyKesarArrival; then drive bazaar-n.
+
+## C3k: walkers and a car following them (Ishaan 2026-12-24, DECISIONS: after PT-1a, before release; branch lane/b-population-next)
+
+The four improvements from the C3j observations, each a switch in people.cars (all on; off gives C3j exactly):
+- **(a) predict_both**: the time a car takes to reach someone counts their own walking along its way (closing speed = the car's pace
+  minus theirs along it). Walking away from a car takes it longer, towards it sooner. Along the car's way the steps-ahead points (for
+  crossings) are no longer used, they double-counted the walker's own motion. A crossing walker is judged as before.
+- **(b) follow_on**: a car coming up behind them the same way (or behind someone standing), its engine heard (hear_slow_m to hear_m by
+  its speed; never the deaf), counts at follow_tt_s (2.5 s: inside danger_s at any caution, outside guard_s, so a natural delay, no
+  start): they step to just clear and keep to that side while it follows, within follow_m (12 m) once they make way for it.
+- **(c) slow_only_passing**: beside a car they slow to slow_beside only while it passes them (closing faster than pass_m_s 0.5 within
+  pass_near_m 6 m of its front); beside a car only following they walk on at their pace.
+- **(d)** they stay aside until the car has passed or stopped: the following car stays their danger while behind or beside (reach plus
+  the 0.5 m hold), and only a car that has passed, stopped, or dropped past follow_m lets them calm (calm_s) and drift back.
+New checks KV-24a (car at 0.6 m/s behind someone stopped in the shared lane) and KV-24b (car at 1.3 m/s behind someone walking at
+0.9 m/s): from the engine being heard, out of its way (car body plus theirs) within react_heard_s max + the step at aside_m_s + 0.5 s;
+never back in its way while it is behind or beside; never inside it; no jump; the car gets past (within 40 s); in b their pace while
+followed at least 0.7 of their own. Expected effect on the bazaar drives: walkers ahead keep to one side, so the AI driver follows less.
+Risk to watch: KV-02..06 (a car from behind now noticed further off, at follow_tt_s) and KV-17.
+
+Ready for Studio: VerifyKesarCars (KV-00..24b + KV-ERR), VerifyKesarContact, VerifyKesarWalkers, VerifyKesarArrival; then the bazaar
+drives for the time behind walkers.

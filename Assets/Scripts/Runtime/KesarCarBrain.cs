@@ -49,6 +49,8 @@ public sealed class KesarCarBrain
     public int BackOffs { get; private set; }
     /// <summary>The nearest any person came to the car's body while it moved, m.</summary>
     public float NearestPerson { get; private set; } = float.PositiveInfinity;
+    /// <summary>The clearance with 0.6 m at both bumpers in either direction (the stricter reading), and who it was.</summary>
+    public float NearestPersonAllRound { get; private set; } = float.PositiveInfinity; public string NearestWhatAllRound { get; private set; } = "";
     public string Why { get; private set; } = "";
     /// <summary>The longest single hold at one place, seconds (a legitimate wait or the start of a deadlock).</summary>
     public float LongestHold { get; private set; }
@@ -185,6 +187,10 @@ public sealed class KesarCarBrain
             // the leading bumper in the direction of travel gets the 0.6 m margin (the front going forwards, the rear going backwards);
             // the trailing bumper none: someone behind a car going forwards is not driven into (161007 along: 0.3 m behind the rear,
             // the car pulling away at 4.7 m/s)
+            // the same with 0.6 m at both bumpers whatever the direction, reported beside it until Ishaan decides the trailing margin
+            // (keeper 2026-12-25: neither measure may hide a result)
+            if (Mathf.Abs(v) > 0.5f && ahead < 0.6f && ahead > -2f * halfL - 0.6f)
+            { float b0 = Mathf.Max(0f, Mathf.Abs(lat) - halfW - 0.3f); if (b0 < NearestPersonAllRound) { NearestPersonAllRound = b0; NearestWhatAllRound = $"{c.transform.root.name}, car {v:0.0} m/s, {(ahead > 0f ? $"{ahead:0.0} m ahead of the front bumper" : ahead < -2f * halfL ? $"{-2f * halfL - ahead:0.0} m behind the rear bumper" : "beside the body")}"; } }
             if (Mathf.Abs(v) > 0.5f && ahead < (v > 0f ? 0.6f : 0f) && ahead > -2f * halfL - (v > 0f ? 0f : 0.6f))
             {
                 float body = Mathf.Max(0f, Mathf.Abs(lat) - halfW - 0.3f);

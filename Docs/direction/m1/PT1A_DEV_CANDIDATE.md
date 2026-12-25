@@ -1,5 +1,39 @@
 # PT-1a development candidate (not the validated build)
 
+## Current candidate: de835cc4 (2026-12-25, the crash fix)
+
+**Build:** `Build/Kesar/Linux-dev-de835cc4`. Launch with
+`cd ~/Mini_FPS_Shooting_Game/Build/Kesar/Linux-dev-de835cc4 && ./Play_Kesar.sh`. The car, its controls and the route are
+as below.
+
+**Fix:** the right-hand-drive car no longer breaks apart in a crash. Dents are worked out in world space, capped at 25 cm,
+and the interior is never dented.
+
+**Studio crash tests (job 20261225-060017), the real mirrored car into a solid wall:**
+
+| Case | Deepest dent |
+|---|---|
+| front 50 km/h | 2.2 cm |
+| rear 25 km/h | 0.5 cm |
+| side slide 30 km/h | 4.4 cm |
+| corner | 2.1 cm |
+| three times at one point | 5.6 cm |
+| dropped on its roof | 1.5 cm |
+| front then rear | 4.0 cm |
+
+- In every case every part stayed on the car, the passenger cell was untouched, and the result held after a coordinate
+  shift.
+- 6 of 7 passed. **Side failed only on driving on:** the car moved 0.1 m after the slide, probably left tilted (the tilt is
+  now measured).
+
+**Limitations:**
+- a car tipped onto its side has no reset yet;
+- dents are small and only on the closest detail level;
+- the advanced damage (Mira pilot) is separate and not in this build.
+
+## Earlier candidate: a002b79a
+
+
 **Build:** `Build/Kesar/Linux-dev-a002b79a` on the laptop: a release build of commit a002b79a, made by Studio job 20261225-035920.
 **Status:** Studio-tested, not fully validated. Development candidate for Ishaan's own play; the validated PT-1a follows.
 

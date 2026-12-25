@@ -143,7 +143,10 @@ public sealed class KesarCarBrain
             if (held > passAfter && personStill && _offsetGoal == 0f && TryPass(p, d, right)) { Passes++; Now = State.Passing; }
             else if (held > backOffAfter && _backFrom < 0f && BackClear()) { _backFrom = Time.time; _backStart = _car.transform.position; BackOffs++; Now = State.Reversing; }
             if (held > blockedAfter) { Blocked = true; Now = State.Blocked; }
-            return new Vector2(steer, Mathf.Abs(v) > 0.2f ? -1f : 0f);
+            // brake against the way it rolls: -1 while rolling backwards is reverse power in DrivableCar (move.y < 0 under 0.8 m/s is
+            // throttle), so a car settling back after a back-off reversed on, re-stopped in turns and once backed 0.6 m from someone
+            // behind (job 20261224-161007: deadlock 8 stops, wall and bazaar-n 30 at -0.5 m/s)
+            return new Vector2(steer, Mathf.Abs(v) > 0.2f ? -Mathf.Sign(v) : 0f);
         }
         if (_offsetGoal != 0f && PassedBlocker(p, d)) _offsetGoal = 0f;
         Now = _offsetGoal != 0f ? State.Passing : hazard < 30f ? State.Following : State.Driving;
@@ -180,15 +183,16 @@ public sealed class KesarCarBrain
             // (someone in front of the bumper counts only while the car goes forwards: backing away from a person who walks up to its
             // bonnet is not driving into them; job 20261224-100756 bazaar-n 30, car -0.5 m/s, walker 0.3 m in front)
             // the leading bumper in the direction of travel gets the 0.6 m margin (the front going forwards, the rear going backwards);
-            // the trailing one 0.3 m, as before
-            if (Mathf.Abs(v) > 0.5f && ahead < (v > 0f ? 0.6f : 0f) && ahead > -2f * halfL - (v > 0f ? 0.3f : 0.6f))
+            // the trailing bumper none: someone behind a car going forwards is not driven into (161007 along: 0.3 m behind the rear,
+            // the car pulling away at 4.7 m/s)
+            if (Mathf.Abs(v) > 0.5f && ahead < (v > 0f ? 0.6f : 0f) && ahead > -2f * halfL - (v > 0f ? 0f : 0.6f))
             {
                 float body = Mathf.Max(0f, Mathf.Abs(lat) - halfW - 0.3f);
                 if (body < NearestPerson) { NearestPerson = body; NearestWhat = $"{c.transform.root.name} at {WorldStreamer.ToTrue(cp).x:0},{WorldStreamer.ToTrue(cp).z:0}, car {v:0.0} m/s, {(ahead > 0f ? $"{ahead:0.0} m ahead of the bumper" : ahead < -2f * halfL ? $"{-2f * halfL - ahead:0.0} m behind the rear bumper" : "beside the body")}, {Mathf.Abs(lat):0.0} m from the centre line, them moving {vel.magnitude:0.0} m/s"; }
             }
-            // beside the body: the gap now, less what they close in the next 0.6 s walking towards its side (a walker stepping into a
+            // beside the body: the gap now, less what they close in the next 1.0 s walking towards its side (0.6 s let a walker reach the front corner of a car at 1 m/s: 161007 bazaar-s 60) (a walker stepping into a
             // car still rolling at walking pace: job 20261224-040542, wall and bazaar-s 15, 0.00 m)
-            float closing = Mathf.Max(0f, -Mathf.Sign(lat) * Vector3.Dot(vel, side)), gapNow = Mathf.Abs(lat) - halfW - 0.3f, gapSoon = gapNow - closing * 0.6f;
+            float closing = Mathf.Max(0f, -Mathf.Sign(lat) * Vector3.Dot(vel, side)), gapNow = Mathf.Abs(lat) - halfW - 0.3f, gapSoon = gapNow - closing * 1.0f;
             if (ahead < 2f && ahead > -2f * halfL - 0.3f && gapSoon < 0.5f) { _closeBeside = true; _besideGap = Mathf.Min(_besideGap, gapSoon); }
             if (ahead < -0.5f) continue;
             float vAlong = Vector3.Dot(vel, fwd), vLat = Vector3.Dot(vel, side);

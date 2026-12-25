@@ -512,7 +512,7 @@ public sealed class KesarSaveStage : MonoBehaviour
         }
         KesarVehicles.Honked -= onHorn; car.aiDriver = null; if (other) { other.aiDriver = null; Destroy(other.gameObject); }
         foreach (var c in placed) if (c) ReleasePerson?.Invoke(c);
-        bool noContact = brain.NearestPerson > 0.15f && (otherBrain == null || otherBrain.NearestPerson > 0.15f) && (other == null || carsNearest > 0.3f);
+        bool noContact = brain.NearestPerson > 0.15f && brain.ContactsStruck == 0 && (otherBrain == null || (otherBrain.NearestPerson > 0.15f && otherBrain.ContactsStruck == 0)) && (other == null || carsNearest > 0.3f);   // + Ishaan 2026-12-25: no one struck at any speed, all round
         bool got = brain.Arrived && (otherBrain == null || otherBrain.Arrived);
         bool ok = name switch
         {
@@ -524,6 +524,7 @@ public sealed class KesarSaveStage : MonoBehaviour
         string limits = brain.LimitsKnown ? "WORLD-010 limits" : "WORLD-010's limits MISSING from the data (crawl)";
         Check(id, $"{name}: nobody driven into, stops short, through or a safe wait", ok,
             $"{(got ? "through" : brain.Blocked ? "BLOCKED (" + brain.Why + ")" : "not through (" + brain.Now + ", " + brain.Why + ")")}; nearest person while moving {(float.IsInfinity(brain.NearestPerson) ? "none near" : brain.NearestPerson.ToString("0.00") + " m (" + brain.NearestWhat + ")")}, all round (0.6 m at both bumpers) {(float.IsInfinity(brain.NearestPersonAllRound) ? "none near" : brain.NearestPersonAllRound.ToString("0.00") + " m (" + brain.NearestWhatAllRound + ")")}; " +
+            $"contacts: struck by the car {brain.ContactsStruck}{(brain.FirstStruck.Length > 0 ? " (first: " + brain.FirstStruck + ")" : "")}, walked into it {brain.ContactsApproached}, deepest {brain.DeepestContact:0.00} m; " +
             $"safe stops {brain.Stops} ({brain.StoppedSeconds:0} s), horns {brain.Honks}{(hornAt > 0f ? $" (first {hornAt - caseT0:0} s into the case, the car waits {brain.hornAfter:0} s before one)" : "")}, passed round {brain.Passes}, backed off {brain.BackOffs}; " +
             $"people placed {placed.Count} of {people.Count}{(hornWant > 0 ? $", the person moved {moveAfterHorn:0.0} m after the horn" : "")}{(other ? $", cars nearest {carsNearest:0.0} m, oncoming {(otherBrain.Arrived ? "through" : otherBrain.Now.ToString())}" : "")}{(name == "reverse" ? $", reverse waited for the person behind {reverseWaited}" : "")}; {limits}; {Time.realtimeSinceStartup - started:0} s");
     }
@@ -737,6 +738,10 @@ public sealed class KesarSaveStage : MonoBehaviour
             $"longest standstill {longestStill:0} s, metres per minute {(minutes.Count == 0 ? "n/a" : string.Join("/", minutes.Select(m => m.ToString("0"))))} (then {driven - minutes.Sum():0} m), short of the end {(driveEnd > 0f ? 0f : (pts[pts.Count - 1] - Pos()).magnitude):0} m (straight line)");
         // NPC-010/012: the car gave way; never drove into anyone (the nearest anyone came to its body while it moved)
         Check("KS-DRIVE-PEOPLE", id + ": nobody was driven into", brain.NearestPerson > 0.15f, $"nearest person to the body while moving {(float.IsInfinity(brain.NearestPerson) ? "none near" : brain.NearestPerson.ToString("0.00") + " m (" + brain.NearestWhat + ")")}");
+        // Ishaan 2026-12-25 (option 3 safeguards): actual contact all round the car at every speed, standing still included; someone walking
+        // into a car is told apart from the car striking them, and both are reported
+        Check("KS-DRIVE-CONTACT", id + ": the car struck nobody at any speed (all round, the turn's swing included)", brain.ContactsStruck == 0,
+            $"struck {brain.ContactsStruck}{(brain.FirstStruck.Length > 0 ? " (first: " + brain.FirstStruck + ")" : "")}, people who walked into it {brain.ContactsApproached}, deepest touch {brain.DeepestContact:0.00} m");
         Check("KS-DRIVE-MARGIN", id + ": every tile entered was asked for at least 2x its load time ahead", margin, $"lowest {(st.CarTileEntries == 0 ? "none entered" : st.MinLoadMargin.ToString("0.0") + "x at " + st.MinMarginTile)}; {st.CarTileEntries} tile entries so far; slowest load {st.LoadSecondsMax:0.00} s");
     }
 

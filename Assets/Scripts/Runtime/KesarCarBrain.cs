@@ -49,6 +49,15 @@ public sealed class KesarCarBrain
     public int BackOffs { get; private set; }
     /// <summary>The nearest any person came to the car's body while it moved, m.</summary>
     public float NearestPerson { get; private set; } = float.PositiveInfinity;
+    /// <summary>Ishaan 2026-12-25 (option 3 safeguards): actual contact with anyone around the WHOLE car at every speed, standing still
+    /// included. A contact is a person's body (0.3 m half width) touching or inside the car's footprint. It is <b>struck</b> when the car's own
+    /// motion at that point (speed and turn: the rear swinging out counts) carries it into them at least as fast as they move towards it;
+    /// otherwise they <b>walked into</b> it (or it stood still). Counted once per touch, not per frame.</summary>
+    public int ContactsStruck { get; private set; }
+    public int ContactsApproached { get; private set; }
+    public float DeepestContact { get; private set; }
+    public string FirstStruck { get; private set; } = "";
+    readonly HashSet<Collider> _touching = new HashSet<Collider>();
     /// <summary>The clearance with 0.6 m at both bumpers in either direction (the stricter reading), and who it was.</summary>
     public float NearestPersonAllRound { get; private set; } = float.PositiveInfinity; public string NearestWhatAllRound { get; private set; } = "";
     public string Why { get; private set; } = "";
@@ -165,6 +174,43 @@ public sealed class KesarCarBrain
     /// infinity when the way is clear. <paramref name="followPace"/>: that one's own speed along the car's way (0 for a crossing or
     /// someone standing), so the car can follow a walker at their pace.
     /// </summary>
+    /// <summary>The whole-car contact measure (every speed, all round); measurement only, the driving does not read it.</summary>
+    void Contacts(List<Collider> people, Vector3 fwd, Vector3 side, float halfW, float halfL)
+    {
+        var centre = KesarVehicles.CentreOf(_car); var rb = _car.Body; float near2 = (halfL + 2.5f) * (halfL + 2.5f), now = Time.time;
+        for (int i = 0; i < people.Count; i++)
+        {
+            var c = people[i]; if (c == null) continue;
+            var cp = c.bounds.center; var o = cp - centre; o.y = 0f;
+            bool inside = false; float depth = 0f;
+            if (c.enabled && o.sqrMagnitude < near2)
+            {
+                float along = Vector3.Dot(o, fwd), lat = Vector3.Dot(o, side);
+                float dl = halfL + 0.3f - Mathf.Abs(along), dw = halfW + 0.3f - Mathf.Abs(lat);
+                if (dl > 0f && dw > 0f)
+                {
+                    inside = true; depth = Mathf.Min(dl, dw);
+                    if (!_touching.Contains(c))
+                    {
+                        // the outward face nearest them, the car's own velocity there and theirs, towards each other along it
+                        Vector3 n = dl < dw ? fwd * Mathf.Sign(along) : side * Mathf.Sign(lat);
+                        Vector3 pv = rb ? rb.GetPointVelocity(cp) : fwd * _car.ForwardSpeed; pv.y = 0f;
+                        Vector3 their = _track.TryGetValue(c, out var tr) ? tr.v : Vector3.zero; their.y = 0f;
+                        float carIn = Vector3.Dot(pv, n), theyIn = -Vector3.Dot(their, n);
+                        if (carIn > 0.05f && carIn >= theyIn)
+                        {
+                            ContactsStruck++;
+                            if (FirstStruck.Length == 0) FirstStruck = $"{c.transform.root.name} at {WorldStreamer.ToTrue(cp).x:0},{WorldStreamer.ToTrue(cp).z:0}, car {_car.ForwardSpeed:0.0} m/s, its body there moving {carIn:0.00} m/s into them, them {theyIn:0.00} m/s towards it, {(dl < dw ? (along > 0f ? "at the front" : "at the rear") : "at the side")}, {depth:0.00} m in";
+                        }
+                        else ContactsApproached++;
+                        _touching.Add(c);
+                    }
+                }
+            }
+            if (inside) DeepestContact = Mathf.Max(DeepestContact, depth); else _touching.Remove(c);
+        }
+    }
+
     float Hazard(float v, out float followPace, out bool still, out string what)
     {
         followPace = 0f; still = false; what = ""; _closeBeside = false; _besideGap = float.PositiveInfinity;
@@ -172,6 +218,7 @@ public sealed class KesarCarBrain
         Vector3 fwd = t.forward; fwd.y = 0f; fwd.Normalize(); var side = Vector3.Cross(Vector3.up, fwd);
         float look = Mathf.Max(14f, v * v / (2f * decel) + stopGap + 8f), best = float.PositiveInfinity, now = Time.time;
         var people = People(); var reachFrom = t.position + fwd * (look * 0.5f); float reach2 = (look * 0.5f + 3f) * (look * 0.5f + 3f);
+        Contacts(people, fwd, side, halfW, halfL);
         for (int i = 0; i < people.Count; i++)
         {
             var c = people[i]; if (c == null || !c.enabled || (c.bounds.center - reachFrom).sqrMagnitude > reach2) continue;

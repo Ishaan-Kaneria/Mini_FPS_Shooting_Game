@@ -49,15 +49,40 @@ public sealed class KesarCarBrain
     public int BackOffs { get; private set; }
     /// <summary>The nearest any person came to the car's body while it moved, m.</summary>
     public float NearestPerson { get; private set; } = float.PositiveInfinity;
-    /// <summary>Ishaan 2026-12-25 (option 3 safeguards): actual contact with anyone around the WHOLE car at every speed, standing still
-    /// included. A contact is a person's body (0.3 m half width) touching or inside the car's footprint. It is <b>struck</b> when the car's own
-    /// motion at that point (speed and turn: the rear swinging out counts) carries it into them at least as fast as they move towards it;
-    /// otherwise they <b>walked into</b> it (or it stood still). Counted once per touch, not per frame.</summary>
+    /// <summary>Ishaan 2026-12-25 (option 3 safeguards, and Codex's review of a002b79a): actual contact with anyone around the WHOLE car
+    /// at every speed, standing still included. A touch is a person's body (0.3 m half width) touching or inside the car's footprint. Each
+    /// touch is followed for as long as it lasts, frame by frame: how far the car's own motion at that point (speed and turn: the rear
+    /// swinging out counts, however slow, below 0.05 m/s too) pushed into them, and how far they moved into it. Once the car has pushed
+    /// 1 cm into someone during a touch it is a strike, counted then, also when the touch began with a car standing still or with a faster
+    /// walker coming in (then it is <b>mutual closing</b>, a strike too). A touch that ends without a strike is <b>walked into</b> (they moved
+    /// 1 cm or more into it) or <b>resting</b> (neither did). Counted once per touch.</summary>
     public int ContactsStruck { get; private set; }
+    public int ContactsMutual { get; private set; }
     public int ContactsApproached { get; private set; }
+    public int ContactsResting { get; private set; }
     public float DeepestContact { get; private set; }
+    /// <summary>The most the car's own motion pushed into anyone in one touch, metres (0 when it never pushed).</summary>
+    public float MostCarPush { get; private set; }
     public string FirstStruck { get; private set; } = "";
-    readonly HashSet<Collider> _touching = new HashSet<Collider>();
+    public string ContactLine => $"struck {ContactsStruck} (mutual closing {ContactsMutual}){(FirstStruck.Length > 0 ? " (first: " + FirstStruck + ")" : "")}, walked into it {ContactsApproached}, resting {ContactsResting}, deepest {DeepestContact:0.00} m, most pushed by the car {MostCarPush * 100f:0.0} cm";
+    /// <summary>One touch, followed until it ends. <see cref="Step"/> is the whole classification, so a check can feed it exact motion.</summary>
+    public class Touch
+    {
+        public Vector3 at; public float carPush, theyPush, t; public bool struck;
+        public const float Push = 0.01f;   // 1 cm of the car's own motion into someone during a touch is a strike
+        /// <summary>Adds one frame: the car's speed into them at that point (m/s, any sign) for dt, and how far they moved into it (m).
+        /// True the frame it becomes a strike.</summary>
+        public bool Step(float carInSpeed, float theyIn, float dt)
+        {
+            carPush += Mathf.Max(0f, carInSpeed) * Mathf.Max(0f, dt); theyPush += Mathf.Max(0f, theyIn);
+            if (struck || carPush < Push) return false;
+            return struck = true;
+        }
+        public bool Mutual => theyPush >= Push;
+        public string Kind => struck ? (Mutual ? "mutual closing" : "car into them") : theyPush >= Push ? "walked into the car" : "resting";
+    }
+    readonly Dictionary<Collider, Touch> _touching = new Dictionary<Collider, Touch>();
+    readonly List<Collider> _touchGone = new List<Collider>();
     /// <summary>The clearance with 0.6 m at both bumpers in either direction (the stricter reading), and who it was.</summary>
     public float NearestPersonAllRound { get; private set; } = float.PositiveInfinity; public string NearestWhatAllRound { get; private set; } = "";
     public string Why { get; private set; } = "";
@@ -174,7 +199,8 @@ public sealed class KesarCarBrain
     /// infinity when the way is clear. <paramref name="followPace"/>: that one's own speed along the car's way (0 for a crossing or
     /// someone standing), so the car can follow a walker at their pace.
     /// </summary>
-    /// <summary>The whole-car contact measure (every speed, all round); measurement only, the driving does not read it.</summary>
+    /// <summary>The whole-car contact measure (every speed, all round, each touch followed until it ends); measurement only, the driving
+    /// does not read it.</summary>
     void Contacts(List<Collider> people, Vector3 fwd, Vector3 side, float halfW, float halfL)
     {
         var centre = KesarVehicles.CentreOf(_car); var rb = _car.Body; float near2 = (halfL + 2.5f) * (halfL + 2.5f), now = Time.time;
@@ -182,34 +208,39 @@ public sealed class KesarCarBrain
         {
             var c = people[i]; if (c == null) continue;
             var cp = c.bounds.center; var o = cp - centre; o.y = 0f;
-            bool inside = false; float depth = 0f;
+            bool inside = false;
             if (c.enabled && o.sqrMagnitude < near2)
             {
                 float along = Vector3.Dot(o, fwd), lat = Vector3.Dot(o, side);
                 float dl = halfL + 0.3f - Mathf.Abs(along), dw = halfW + 0.3f - Mathf.Abs(lat);
                 if (dl > 0f && dw > 0f)
                 {
-                    inside = true; depth = Mathf.Min(dl, dw);
-                    if (!_touching.Contains(c))
+                    inside = true; float depth = Mathf.Min(dl, dw); DeepestContact = Mathf.Max(DeepestContact, depth);
+                    Vector3 n = dl < dw ? fwd * Mathf.Sign(along) : side * Mathf.Sign(lat);   // the outward face nearest them
+                    if (!_touching.TryGetValue(c, out var tc)) _touching[c] = tc = new Touch { at = cp, t = now };
+                    else
                     {
-                        // the outward face nearest them, the car's own velocity there and theirs, towards each other along it
-                        Vector3 n = dl < dw ? fwd * Mathf.Sign(along) : side * Mathf.Sign(lat);
+                        float dt = Mathf.Max(0f, now - tc.t);
                         Vector3 pv = rb ? rb.GetPointVelocity(cp) : fwd * _car.ForwardSpeed; pv.y = 0f;
-                        Vector3 their = _track.TryGetValue(c, out var tr) ? tr.v : Vector3.zero; their.y = 0f;
-                        float carIn = Vector3.Dot(pv, n), theyIn = -Vector3.Dot(their, n);
-                        if (carIn > 0.05f && carIn >= theyIn)
+                        Vector3 moved = cp - tc.at; moved.y = 0f;
+                        bool now_struck = tc.Step(Vector3.Dot(pv, n), -Vector3.Dot(moved, n), dt);   // the car's own motion into them, however slow
+                        tc.at = cp; tc.t = now; MostCarPush = Mathf.Max(MostCarPush, tc.carPush);
+                        if (now_struck)
                         {
-                            ContactsStruck++;
-                            if (FirstStruck.Length == 0) FirstStruck = $"{c.transform.root.name} at {WorldStreamer.ToTrue(cp).x:0},{WorldStreamer.ToTrue(cp).z:0}, car {_car.ForwardSpeed:0.0} m/s, its body there moving {carIn:0.00} m/s into them, them {theyIn:0.00} m/s towards it, {(dl < dw ? (along > 0f ? "at the front" : "at the rear") : "at the side")}, {depth:0.00} m in";
+                            ContactsStruck++; bool mutual = tc.Mutual; if (mutual) ContactsMutual++;
+                            if (FirstStruck.Length == 0) FirstStruck = $"{c.transform.root.name} at {WorldStreamer.ToTrue(cp).x:0},{WorldStreamer.ToTrue(cp).z:0}, car {_car.ForwardSpeed:0.00} m/s, {(dl < dw ? (along > 0f ? "at the front" : "at the rear") : "at the side")}, the car pushed {tc.carPush * 100f:0.0} cm into them{(mutual ? $", they came {tc.theyPush * 100f:0.0} cm (mutual closing)" : "")}, {depth:0.00} m in";
                         }
-                        else ContactsApproached++;
-                        _touching.Add(c);
                     }
                 }
             }
-            if (inside) DeepestContact = Mathf.Max(DeepestContact, depth); else _touching.Remove(c);
+            if (!inside && _touching.TryGetValue(c, out var gone)) { End(gone); _touching.Remove(c); }
         }
+        // anyone no longer listed (released, streamed out) ends their touch too
+        _touchGone.Clear(); foreach (var kv in _touching) if (kv.Key == null || now - kv.Value.t > 0.5f) _touchGone.Add(kv.Key);
+        foreach (var k in _touchGone) { End(_touching[k]); _touching.Remove(k); }
     }
+
+    void End(Touch tc) { if (tc.struck) return; if (tc.theyPush >= Touch.Push) ContactsApproached++; else ContactsResting++; }
 
     float Hazard(float v, out float followPace, out bool still, out string what)
     {

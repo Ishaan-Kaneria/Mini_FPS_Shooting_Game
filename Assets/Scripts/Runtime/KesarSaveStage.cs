@@ -681,13 +681,16 @@ public sealed class KesarSaveStage : MonoBehaviour
             return Vector2.zero;
         };
         float started = Time.realtimeSinceStartup, lastTrail = -99f; var trail = new List<string>();
+        // frame pacing while driving (Ishaan 2026-12-25: frame rates run side by side only once their pacing is shown to match)
+        int frames = 0, frameLate = 0; float frameSum = 0f, frameWorst = 0f;
         // 300 s is the drive's own limit (approved for the crowded bazaar while it progresses); the stop and the reverse after an arrival
         // get their own 20 s (job 20261224-100756: bazaar-n 30 arrived at 297 s and was cut off while reversing)
         while (stage != "end" && !brain.Blocked && (stage == "drive" ? Time.realtimeSinceStartup - started < 300f : Time.realtimeSinceStartup - driveEnd < 20f))
         {
             float v0 = Speed(), y0 = car.transform.eulerAngles.y;
             if (extra == "shift" && !shifted && (Pos() - pts[0]).magnitude > total * 0.5f) { st.ShiftOrigin(car.transform.position); shifted = true; yield return new WaitForFixedUpdate(); speedJump = Mathf.Abs(Speed() - v0); yawJump = Mathf.Abs(Mathf.DeltaAngle(car.transform.eulerAngles.y, y0)); }
-            yield return null;
+            float fr0 = Time.realtimeSinceStartup; yield return null;
+            if (stage == "drive") { float ft = Time.realtimeSinceStartup - fr0; frames++; frameSum += ft; frameWorst = Mathf.Max(frameWorst, ft); if (ft > 1.5f / fps) frameLate++; }
             maxSpeed = Mathf.Max(maxSpeed, Speed());
             if (stage == "drive")
             {   // distance along the way, and the least made in any 60 s (a crawl that still moves is progress; a deadlock is not)
@@ -734,6 +737,7 @@ public sealed class KesarSaveStage : MonoBehaviour
         Say($"INFO KS-DRIVE-STATS {id}: route {total:0} m, completed {(driveEnd > 0f ? "yes" : "NO")} in {driveSecs:0} s, average {driven / Mathf.Max(1f, driveSecs) * 3.6f:0.0} km/h, max {maxSpeed * 3.6f:0.0} km/h, " +
             $"stationary {brain.StoppedSeconds:0} s, longest hold {brain.LongestHold:0} s ({(brain.Blocked ? "DEADLOCK" : brain.LongestHold > 0f ? "a wait that ended" : "none")}), least progress in any 60 s {(float.IsInfinity(worstMinute) ? "n/a (under 60 s)" : worstMinute.ToString("0") + " m")}, " +
             $"nearest person while moving {(float.IsInfinity(brain.NearestPerson) ? "none near" : brain.NearestPerson.ToString("0.00") + " m")} (all round {(float.IsInfinity(brain.NearestPersonAllRound) ? "none near" : brain.NearestPersonAllRound.ToString("0.00") + " m")}), horns {brain.Honks}, passes {brain.Passes}, back-offs {brain.BackOffs}, " +
+            $"frames {frames}, achieved {(frameSum > 0f ? frames / frameSum : 0f):0.0} fps of {fps}, worst frame {frameWorst * 1000f:0} ms, late frames (over 1.5x) {frameLate}, " +
             $"tile holds {st.CarHolds - holds0}, lowest load margin {(st.CarTileEntries == 0 ? "none entered" : st.MinLoadMargin.ToString("0.0") + "x")}, knocks {knocks}, fell {fell}, " +
             $"longest standstill {longestStill:0} s, metres per minute {(minutes.Count == 0 ? "n/a" : string.Join("/", minutes.Select(m => m.ToString("0"))))} (then {driven - minutes.Sum():0} m), short of the end {(driveEnd > 0f ? 0f : (pts[pts.Count - 1] - Pos()).magnitude):0} m (straight line)");
         // NPC-010/012: the car gave way; never drove into anyone (the nearest anyone came to its body while it moved)

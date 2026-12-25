@@ -5,7 +5,7 @@
 # the project it lies in. Results: Build/Kesar/save-test/out/results.txt, copied to Build/Kesar/kesar-save-game.txt
 set -uo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/../../.." || exit 1
-PARTS="${1:-all}"; B="${2:-Build/Kesar/Linux}"; W="$PWD/Build/Kesar/save-test"; SPOTS=Build/Kesar/save-spots.json
+PARTS="${1:-all}"; B="${2:-Build/Kesar/Linux}"; W="$PWD/Build/Kesar/${KS_WORK:-save-test}"; SPOTS=Build/Kesar/save-spots.json   # KS_WORK: a work folder of its own (save-test-60...), so runs side by side share nothing
 [ "$PARTS" = all ] && PARTS="places doors auto kills row damage safe home stutter rebuild-before"
 [ -x "$B/Kesar.x86_64" ] && [ -f "$SPOTS" ] || { echo "[Kesar] FAIL save: no player at $B or no $SPOTS"; exit 1; }
 # a home with a main game in it, as his laptop has: it must come out byte-identical, and the launcher finds its own folder by itself

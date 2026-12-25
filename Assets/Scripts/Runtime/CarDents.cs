@@ -36,6 +36,7 @@ public class CarDents : MonoBehaviour
         // Into the car: from the point towards its middle, leaning along the blow.
         Vector3 into = ((transform.position + Vector3.up * 0.7f - point).normalized + blow.normalized * 0.5f).normalized;
         if (!IsFinite(point) || !IsFinite(into)) return;
+        LastPoint = point; Dents++;
         foreach (var mf in _bodies)
         {
             if (mf == null || mf.sharedMesh == null) continue;
@@ -103,6 +104,21 @@ public class CarDents : MonoBehaviour
         }
         return most;
     }
+
+    /// <summary>For the crash checks: the most any dented vertex moved (world metres) among those whose original place lies between
+    /// <paramref name="from"/> and <paramref name="to"/> metres of a world point: near the blow, or far from it on the other panels.</summary>
+    public float MostDisplacedAround(Vector3 point, float from, float to)
+    {
+        float most = 0f, f2 = from * from, t2 = to * to;
+        foreach (var kv in _own)
+        {
+            if (kv.Key == null) continue; var m = kv.Key.transform.localToWorldMatrix; var o = _orig[kv.Key]; var v = kv.Value;
+            for (int i = 0; i < v.Length; i++) { var w0 = m.MultiplyPoint3x4(o[i]); float d2 = (w0 - point).sqrMagnitude; if (d2 < f2 || d2 > t2) continue; most = Mathf.Max(most, (m.MultiplyPoint3x4(v[i]) - w0).magnitude); }
+        }
+        return most;
+    }
+    /// <summary>The last dent's point (world, at the time of the blow) and how many dents this car has taken.</summary>
+    [System.NonSerialized] public Vector3 LastPoint; [System.NonSerialized] public int Dents;
 
     /// <summary>The names of this car's meshes that carry a dent (the crash checks: the passenger cell must never be among them).</summary>
     public IEnumerable<string> DentedNames() { foreach (var mf in _own.Keys) if (mf != null) yield return mf.name; }

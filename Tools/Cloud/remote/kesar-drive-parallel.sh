@@ -13,7 +13,7 @@ for f in $RATES; do
   PID[$f]=$!; echo "[par] drive$f started, pid ${PID[$f]}"
 done
 # the whole machine while they run: load, free memory, our players' CPU (every 15 s)
-( while :; do echo "$(date +%T) load $(cut -d' ' -f1-3 /proc/loadavg) mem_avail_mb $(( $(grep MemAvailable /proc/meminfo | awk '{print $2}') / 1024 )) players: $(ps -C Kesar.x86_64 -o args=,%cpu=,rss= | awk '{w="?"; if (match($0, /save-test-[0-9]+/)) w=substr($0, RSTART, RLENGTH); printf "[%s cpu %s%% rss %d MB] ", w, $(NF-1), $NF/1024}')"; sleep 15; done ) > "$P/$TAG-par-machine.txt" 2>&1 &
+( while :; do echo "$(date +%T) load $(cut -d' ' -f1-3 /proc/loadavg) mem_avail_mb $(( $(grep MemAvailable /proc/meminfo | awk '{print $2}') / 1024 )) players: $(ps -eo args=,%cpu=,rss= | grep "[K]esar.x86_64" | awk '{w="?"; if (match($0, /save-test-[0-9]+/)) w=substr($0, RSTART, RLENGTH); printf "[%s cpu %s%% rss %d MB] ", w, $(NF-1), $NF/1024}')"; sleep 15; done ) > "$P/$TAG-par-machine.txt" 2>&1 &
 MON=$!
 rc=0
 for f in $RATES; do

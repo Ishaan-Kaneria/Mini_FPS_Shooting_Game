@@ -464,6 +464,8 @@ public sealed class KesarSaveStage : MonoBehaviour
         var wall = GameObject.CreatePrimitive(PrimitiveType.Cube); wall.name = "Crash test wall"; wall.transform.localScale = new Vector3(8f, 3f, 1f);
         var wallBody = wall.AddComponent<Rigidbody>(); wallBody.isKinematic = true;
         int hits = kind == "repeat" ? 3 : kind == "multi" ? 2 : 1; float worst = 0f; bool finite = true, cellDented = false, partsOn = true, drives = true; string detail = "";
+        // Codex's gaps (Ishaan 2026-12-25): a crash check must also show the crash happened and dented where it hit
+        bool happened = true, dentedThere = true, farKept = true, wantDent = kind != "roll";
         for (int h = 0; h < hits; h++)
         {
             bool rear = kind == "rear" || (kind == "multi" && h == 1), sideways = kind == "side", roll = kind == "roll";
@@ -477,8 +479,15 @@ public sealed class KesarSaveStage : MonoBehaviour
             if (roll) car.transform.SetPositionAndRotation(start + travel * 6f + Vector3.up * 2.5f, carRot * Quaternion.Euler(0f, 0f, 180f));
             else car.transform.SetPositionAndRotation(start, carRot);
             Physics.SyncTransforms(); rb.isKinematic = false; rb.linearVelocity = roll ? Vector3.zero : travel * speed; rb.angularVelocity = Vector3.zero;
+            int knocks0 = car.Knocks, dents0 = dents ? dents.Dents : 0;
             float t0 = Time.time; while (Time.time - t0 < 3f) { if (!roll && Time.time - t0 < 0.6f) rb.linearVelocity = travel * speed + Vector3.up * rb.linearVelocity.y; yield return new WaitForFixedUpdate(); }
             yield return Wait(1f);
+            bool hit = car.Knocks > knocks0, dentNew = dents && dents.Dents > dents0;
+            float near = dentNew ? dents.MostDisplacedAround(dents.LastPoint, 0f, 1.5f) : 0f, far = dentNew && h == 0 ? dents.MostDisplacedAround(dents.LastPoint, 2.5f, 99f) : 0f;
+            if (!roll && (!hit || car.LastKnockSpeed < speed * 0.5f)) happened = false;        // into the wall at about the speed sent
+            if (wantDent && (!dentNew || near < 0.005f)) dentedThere = false;                   // a real dent, within 1.5 m of the blow
+            if (far > 0.002f) farKept = false;                                                  // panels 2.5 m and more away untouched
+            detail += $"hit {h + 1}: {(hit ? $"wall met at {car.LastKnockSpeed:0.0} m/s (sent {speed:0.0})" : "NO KNOCK")}, dent {(dentNew ? $"{near * 100f:0.0} cm within 1.5 m of the blow, {far * 1000f:0.0} mm beyond 2.5 m" : "NONE")}; ";
         }
         float CheckState(string when)
         {
@@ -496,12 +505,25 @@ public sealed class KesarSaveStage : MonoBehaviour
         // the same after an origin shift (streaming), then it still drives: 2 s of throttle moves it
         st.ShiftOrigin(car.transform.position); yield return new WaitForFixedUpdate(); yield return null;
         worst = Mathf.Max(worst, CheckState("after an origin shift"));
-        if (Vector3.Dot(car.transform.up, Vector3.up) < 0.3f) { rb.isKinematic = true; car.transform.rotation = Quaternion.LookRotation(Vector3.ProjectOnPlane(car.transform.forward, Vector3.up).normalized, Vector3.up); car.transform.position += Vector3.up * 1f; Physics.SyncTransforms(); rb.isKinematic = false; yield return Wait(1.5f); }
+        float upright = Vector3.Dot(car.transform.up, Vector3.up); detail += $"upright {upright:0.00}; ";
+        if (upright < 0.8f) { rb.isKinematic = true; car.transform.rotation = Quaternion.LookRotation(Vector3.ProjectOnPlane(car.transform.forward, Vector3.up).normalized, Vector3.up); car.transform.position += Vector3.up * 1f; Physics.SyncTransforms(); rb.isKinematic = false; yield return Wait(1.5f); }
         var from = car.transform.position; car.aiDriver = () => new Vector2(0f, 1f); yield return Wait(2f); car.aiDriver = null;
         float went = (car.transform.position - from).magnitude; drives = went > 1f;
+        // in, the view switched both ways, out: the damaged car is still a car to use
+        bool used = false; car.Body.linearVelocity = Vector3.zero; yield return Wait(1f);
+        car.Enter(); float tIn = Time.time; while (!car.Seated && Time.time - tIn < 8f) yield return null;
+        if (car.Seated)
+        {
+            car.SetChaseView(true); yield return Wait(1f); bool chased = car.ChaseView; car.SetChaseView(false); yield return Wait(0.5f); bool seat = !car.ChaseView;
+            CheckState("seated, after the view switch");
+            car.Leave(); float tOut = Time.time; while (DrivableCar.Driving == car && Time.time - tOut < 10f) yield return null;
+            used = chased && seat && DrivableCar.Driving != car;
+            detail += $"in, chase view {chased}, seat view {seat}, out {DrivableCar.Driving != car}; ";
+        }
+        else detail += "could NOT get in; ";
         float cap = dents ? dents.maxTotal : 0f;
-        Check(id, $"{kind}: the mirrored car keeps its shape (no dent past {cap * 100f:0} cm, finite, passenger cell untouched, every part on the car, also after an origin shift) and drives on",
-              worst <= cap + 0.01f && finite && !cellDented && partsOn && drives,
+        Check(id, $"{kind}: a real crash into the wall dents the mirrored car where it hit and nowhere else (no dent past {cap * 100f:0} cm, finite, passenger cell untouched, every part on the car, also after an origin shift); it drives on, takes a driver, switches view and lets them out",
+              worst <= cap + 0.01f && finite && !cellDented && partsOn && drives && happened && dentedThere && farKept && used,
               $"mirrored {(look && look.mirrored)}, {detail}finite {finite}, cell dented {cellDented}, drove {went:0.0} m in 2 s");
     }
 

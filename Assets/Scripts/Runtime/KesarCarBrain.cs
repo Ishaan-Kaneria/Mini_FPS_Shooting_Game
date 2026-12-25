@@ -54,7 +54,7 @@ public sealed class KesarCarBrain
     /// at every speed, standing still included. A touch is a person's body (0.3 m half width) touching or inside the car's footprint. Each
     /// touch is followed for as long as it lasts, frame by frame: how far the car's own motion at that point (speed and turn: the rear
     /// swinging out counts, however slow, below 0.05 m/s too) pushed into them, and how far they moved into it. Once the car has pushed
-    /// 1 cm into someone during a touch it is a strike, counted then, also when the touch began with a car standing still or with a faster
+    /// 1.5 cm into someone during a touch it is a strike, counted then, also when the touch began with a car standing still or with a faster
     /// walker coming in (then it is <b>mutual closing</b>, a strike too). A touch that ends without a strike is <b>walked into</b> (they moved
     /// 1 cm or more into it) or <b>resting</b> (neither did). Counted once per touch.</summary>
     public int ContactsStruck { get; private set; }
@@ -70,7 +70,9 @@ public sealed class KesarCarBrain
     public class Touch
     {
         public Vector3 at; public float carPush, theyPush, t, carNet, carSmooth; public bool struck;
-        public const float Push = 0.01f;   // 1 cm of the car's own motion into someone during a touch is a strike
+        // 1.5 cm of the car's own net motion into someone during a touch is a strike. It was 1 cm: a parked car rocking +-1 cm on its
+        // springs sits about 1 cm in from where a touch began (the swing's middle), so 1 cm called rocking a strike (KCS-05)
+        public const float Push = 0.015f;
         /// <summary>Adds one frame: the car's speed into them at that point (m/s, any sign) for dt, and how far they moved into it (m).
         /// True the frame it becomes a strike.</summary>
         public bool Step(float carInSpeed, float theyIn, float dt)

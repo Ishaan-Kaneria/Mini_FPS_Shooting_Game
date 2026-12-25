@@ -1080,11 +1080,15 @@ public class DrivableCar : MonoBehaviour
     /// <summary>Knocks against anything but the ground (relative speed at least 2.5 m/s, the contact not underneath), counted for every
     /// car, driven or not: the drive proof reports them. The last one says what it was.</summary>
     [System.NonSerialized] public int Knocks; [System.NonSerialized] public string LastKnock = "";
+    /// <summary>The last knock's speed (m/s) and point, for the crash checks (a crash that never happened must not pass as one survived).</summary>
+    [System.NonSerialized] public float LastKnockSpeed; [System.NonSerialized] public Vector3 LastKnockPoint;
+    /// <summary>The chase or seat view, for the checks (the C key's own switch; <see cref="ChaseView"/> reads it).</summary>
+    public void SetChaseView(bool chase) { if (_phase == Phase.Seated && chase != _chase) SetView(chase); }
 
     void OnCollisionEnter(Collision c)
     {
         float hard = c.relativeVelocity.magnitude;
-        if (hard >= 2.5f && c.contactCount > 0 && Vector3.Dot(c.GetContact(0).normal, Vector3.up) < 0.6f) { Knocks++; LastKnock = $"{c.collider.transform.root.name}/{c.collider.name} at {hard:0.0} m/s"; }
+        if (hard >= 2.5f && c.contactCount > 0 && Vector3.Dot(c.GetContact(0).normal, Vector3.up) < 0.6f) { Knocks++; LastKnock = $"{c.collider.transform.root.name}/{c.collider.name} at {hard:0.0} m/s"; LastKnockSpeed = hard; LastKnockPoint = c.GetContact(0).point; }
         if (Driving != this) return;
         if (hard < 2.5f) return;
         if (_audio != null) _audio.Once(hard > 8f ? "CarCrash_1" : "CarCrash_0", Mathf.Clamp01(hard / 14f), !_chase);

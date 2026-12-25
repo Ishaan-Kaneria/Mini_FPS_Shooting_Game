@@ -477,6 +477,13 @@ public sealed class KesarSaveStage : MonoBehaviour
         Check("KS-PARKED", "the parked starter car stays in its bay, active, drawn and on loaded ground (start, far and back, home, shift, every quality), and the jump lands beside it", ok, detail);
     }
 
+    /// <summary>How many of the car's stops were for one of the people the case placed (their names are in the stop's description).</summary>
+    static int StopsFor(KesarCarBrain brain, List<KesarCitizen> placed)
+    {
+        int n = 0; foreach (var why in brain.StopFor) foreach (var c in placed) if (c && why.Contains(c.transform.root.name + " ")) { n++; break; }
+        return n;
+    }
+
     IEnumerator Crash(string kind)
     {
         string id = "KS-CRASH-" + kind; var car = FindAnyObjectByType<DrivableCar>(); var st = WorldStreamer.Instance;
@@ -634,7 +641,10 @@ public sealed class KesarSaveStage : MonoBehaviour
         bool got = brain.Arrived && (otherBrain == null || otherBrain.Arrived);
         bool ok = name switch
         {
-            "deadlock" => noContact && brain.BackOffs <= 3 && (got || brain.Stops <= 6),          // a person who never moves: a safe wait, no dance, through when they go
+            // a person who never moves: a safe wait, no dance, through when they go. All stops count (6 at most); the report splits them into
+            // stops for the people the case placed and for the town's own walkers (2026-12-25: up to 3 of 7 were for passers-by). Counting
+            // only the placed people's stops is a change to the pass rule and waits on Ishaan
+            "deadlock" => noContact && brain.BackOffs <= 3 && (got || brain.Stops <= 6),
             "reverse" => noContact && got && (reverseWaited || !brain.BackClear()),
             "horn" => noContact && got && brain.Honks > 0,   // stepped aside before any horn was needed: the horn response is not tested, so not a pass
             _ => noContact && got && !brain.Blocked,
@@ -643,7 +653,7 @@ public sealed class KesarSaveStage : MonoBehaviour
         Check(id, $"{name}: nobody driven into, stops short, through or a safe wait", ok,
             $"{(got ? "through" : brain.Blocked ? "BLOCKED (" + brain.Why + ")" : "not through (" + brain.Now + ", " + brain.Why + ")")}; nearest person while moving {(float.IsInfinity(brain.NearestPerson) ? "none near" : brain.NearestPerson.ToString("0.00") + " m (" + brain.NearestWhat + ")")}, all round (0.6 m at both bumpers) {(float.IsInfinity(brain.NearestPersonAllRound) ? "none near" : brain.NearestPersonAllRound.ToString("0.00") + " m (" + brain.NearestWhatAllRound + ")")}; " +
             $"contacts: {brain.ContactLine}; " +
-            $"safe stops {brain.Stops} ({brain.StoppedSeconds:0} s), horns {brain.Honks}{(hornAt > 0f ? $" (first {hornAt - caseT0:0} s into the case, the car waits {brain.hornAfter:0} s before one)" : "")}, passed round {brain.Passes}, backed off {brain.BackOffs}; " +
+            $"safe stops {brain.Stops} ({brain.StoppedSeconds:0} s; for the people placed {StopsFor(brain, placed)}, for other walkers {brain.Stops - StopsFor(brain, placed)}), horns {brain.Honks}{(hornAt > 0f ? $" (first {hornAt - caseT0:0} s into the case, the car waits {brain.hornAfter:0} s before one)" : "")}, passed round {brain.Passes}, backed off {brain.BackOffs}; " +
             $"people placed {placed.Count} of {people.Count}{(hornWant > 0 ? $", the person moved {moveAfterHorn:0.0} m after the horn" : "")}{(other ? $", cars nearest {carsNearest:0.0} m, oncoming {(otherBrain.Arrived ? "through" : otherBrain.Now.ToString())}" : "")}{(name == "reverse" ? $", reverse waited for the person behind {reverseWaited}" : "")}; {limits}; {Time.realtimeSinceStartup - started:0} s");
     }
 

@@ -44,6 +44,9 @@ public sealed class KesarCarBrain
     public bool Blocked { get; private set; }
     // what happened, for the proof
     public int Stops { get; private set; }
+    /// <summary>What each stop was for (the hazard's description when it began), in order: the checks tell a stop for the people a case
+    /// placed from a stop for the town's own walkers crossing.</summary>
+    [System.NonSerialized] public readonly System.Collections.Generic.List<string> StopFor = new System.Collections.Generic.List<string>();
     public float StoppedSeconds { get; private set; }
     public int Honks { get; private set; }
     public int Passes { get; private set; }
@@ -125,6 +128,7 @@ public sealed class KesarCarBrain
         }
         return _people;
     }
+    bool _justBacked; float _waitBehind = -1f;   // a back-off just ended; the gap ahead when it did (-1: not waiting after one)
     bool _wasStopped, _closeBeside, _closePass; float _besideGap = float.PositiveInfinity;
 
     public KesarCarBrain(DrivableCar car, List<Vector2> route) { _car = car; _pts = route; }
@@ -174,10 +178,15 @@ public sealed class KesarCarBrain
         // (whatever their pace: a standing person shuffling read as walking on and the car crept again; job 20261224-141932 deadlock 9 stops)
         if (_offsetGoal == 0f && ((followPace < 0.2f && hazard < stopGap + 1f) || (_wasStopped && hazard < stopGap + 2.5f))) want = 0f;
         if (_offsetGoal != 0f) want = Mathf.Min(want, passSpeed);
+        // after a back-off, wait there for the blocker to go: driving straight back up to the same standing people made a new stop each
+        // time (2026-12-25 laptop A/B: deadlock 7-8 stops whatever the close-pass speed, 2-3 back-offs each). It waits until the one ahead is
+        // 2.5 m further off than when it stopped backing (they walked on) or nobody is ahead; then it drives as usual.
+        if (_justBacked) { _justBacked = false; _waitBehind = hazard; }
+        if (_waitBehind > 0f) { if (hazard > _waitBehind + 2.5f || float.IsInfinity(hazard)) _waitBehind = -1f; else want = 0f; }
 
         // ---- stopped behind someone: wait, honk after a while, edge round, back off; never through
         bool stopped = Mathf.Abs(v) < 0.4f && want < 0.5f;
-        if (stopped && !_wasStopped) { Stops++; if (_heldSince < 0f || (_car.transform.position - _heldAt).sqrMagnitude > 9f) { _heldSince = Time.time; _heldAt = _car.transform.position; _hornsThisHold = 0; } }
+        if (stopped && !_wasStopped) { Stops++; if (StopFor.Count < 200) StopFor.Add(what); if (_heldSince < 0f || (_car.transform.position - _heldAt).sqrMagnitude > 9f) { _heldSince = Time.time; _heldAt = _car.transform.position; _hornsThisHold = 0; } }
         if (!stopped && Mathf.Abs(v) > 1.5f && (_car.transform.position - _heldAt).sqrMagnitude > 9f) _heldSince = -1f;
         _wasStopped = stopped;
         if (stopped)
@@ -186,7 +195,7 @@ public sealed class KesarCarBrain
             Now = State.Stopped;
             if (held > hornAfter && _hornsThisHold < 3 && Time.time - _lastHorn > hornEvery && what.StartsWith("person")) { KesarVehicles.Honk(_car); Honks++; _hornsThisHold++; _lastHorn = Time.time; Now = State.Honking; }
             if (held > passAfter && personStill && _offsetGoal == 0f && TryPass(p, d, right)) { Passes++; Now = State.Passing; }
-            else if (held > backOffAfter && _backFrom < 0f && BackClear()) { _backFrom = Time.time; _backStart = _car.transform.position; BackOffs++; Now = State.Reversing; }
+            else if (held > backOffAfter && _backFrom < 0f && _waitBehind < 0f && BackClear()) { _backFrom = Time.time; _backStart = _car.transform.position; BackOffs++; Now = State.Reversing; }
             if (held > blockedAfter) { Blocked = true; Now = State.Blocked; }
             // brake against the way it rolls: -1 while rolling backwards is reverse power in DrivableCar (move.y < 0 under 0.8 m/s is
             // throttle), so a car settling back after a back-off reversed on, re-stopped in turns and once backed 0.6 m from someone
@@ -389,7 +398,7 @@ public sealed class KesarCarBrain
     Vector2 BackOff(float v)
     {
         float moved = Vector3.Distance(_car.transform.position, _backStart);
-        if (moved > backOffMetres || Time.time - _backFrom > 6f || !BackClear()) { _backFrom = -1f; _heldSince = Time.time - passAfter; Now = State.Stopped; return new Vector2(0f, v < -0.2f ? 1f : 0f); }
+        if (moved > backOffMetres || Time.time - _backFrom > 6f || !BackClear()) { _backFrom = -1f; _justBacked = true; _heldSince = Time.time - passAfter; Now = State.Stopped; return new Vector2(0f, v < -0.2f ? 1f : 0f); }
         return new Vector2(0f, v < -1.2f ? 0f : -0.5f);
     }
 }

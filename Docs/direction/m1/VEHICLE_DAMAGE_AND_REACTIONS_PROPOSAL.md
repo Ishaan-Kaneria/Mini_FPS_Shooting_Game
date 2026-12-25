@@ -171,7 +171,7 @@ when struck.
    - blood and wounds configurable (the existing BloodFX with a settings switch).
 4. **Witnesses:** nearby citizens who see it (`CanSee`) react with fear, and police reporting follows the approved
    witness rules (NPC-008, NPC-009, LAW). One selected witness reports, and their identity stays private.
-5. **Rule check (keeper, Docs/rules/PT1B_RULE_CHECK.md, 0866cbd5):**
+5. **Rule check (keeper, Docs/rules/PT1B_RULE_CHECK.md, 138d0340):**
    - No amendment is needed for injury (NPC-009), car danger reads (NPC-011), stagger and falls (NPC-008) or witnesses
      (LAW-001..009). All are approved first-playable rules.
    - "Citizens have no Health" is only the M1 implementation, not a rule.

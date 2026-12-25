@@ -76,6 +76,12 @@ if has along5; then fresh
   for i in 2 3 4 5; do play "found Whole;car along"; done
 fi
 
+# Part "deadlock5": the deadlock case five times (it failed twice on 2026-12-25: a back-off with a walker beside the body).
+if has deadlock5; then fresh
+  play "found None;wait 2;car deadlock"
+  for i in 2 3 4 5; do play "found Whole;car deadlock"; done
+fi
+
 if has cars; then fresh
   play "found None;wait 2;car still"
   for c in several crossing along away wall narrow two-cars junction horn reverse deadlock; do play "found Whole;car $c"; done

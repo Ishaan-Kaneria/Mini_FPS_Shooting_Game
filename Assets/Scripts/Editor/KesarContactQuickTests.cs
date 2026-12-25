@@ -43,6 +43,12 @@ namespace FPSKit.EditorTools
         public static void Tests(QuickTestKit.Case report)
         {
             Smoothing(report);
+            // KCV: backing off checks the sides too (option 3's lateral clearance; the 2026-12-25 deadlock failures)
+            float hw = 0.9f, hl = 2.3f;
+            report("KCV-01", "a walker 7 cm beside the body (1.4 m from the centre line) stops a back-off", KesarCarBrain.BesideForReverse(new Vector3(1.4f, 0f, 0.5f), hw, hl), "beside");
+            report("KCV-02", "a walker 0.95 m clear of the flank (2.15 m out) does not", !KesarCarBrain.BesideForReverse(new Vector3(2.15f, 0f, 0f), hw, hl), "clear");
+            report("KCV-03", "someone level with the front bumper corner, 0.5 m out, stops it", KesarCarBrain.BesideForReverse(new Vector3(-1.4f, 0f, 2.5f), hw, hl), "beside");
+            report("KCV-04", "someone 3 m ahead of the bumper is not alongside (the box behind and the forward check cover the ends)", !KesarCarBrain.BesideForReverse(new Vector3(0f, 0f, 5.3f), hw, hl), "ahead");
             float dt = 1f / 60f;
             void Case(string id, string what, Func<KesarCarBrain.Touch, bool> run, string want)
             {

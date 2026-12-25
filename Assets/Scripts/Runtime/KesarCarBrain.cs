@@ -358,10 +358,17 @@ public sealed class KesarCarBrain
         var centre = KesarVehicles.CentreOf(_car); float back = size.y + backOffMetres + 1f, wide = size.x + 0.5f;
         bool Behind(Vector3 at, float r) { var l = t.InverseTransformDirection(at - centre); return l.z < -size.y + r && l.z > -back - r && Mathf.Abs(l.x) < wide + r && Mathf.Abs(l.y) < 2.5f; }
         var people = People();
-        for (int i = 0; i < people.Count; i++) { var c = people[i]; if (c != null && c.enabled && Behind(c.bounds.center, 0.3f)) return false; }
+        for (int i = 0; i < people.Count; i++) { var c = people[i]; if (c != null && c.enabled && (Behind(c.bounds.center, 0.3f) || BesideForReverse(t.InverseTransformDirection(c.bounds.center - centre), size.x, size.y))) return false; }
         for (int i = 0; i < KesarVehicles.Count; i++) { var o = KesarVehicles.Get(i); if (o.car != _car && Behind(o.position, o.halfLength)) return false; }
         return true;
     }
+
+    /// <summary>Clearance option 3 (Ishaan 2026-12-25) keeps the sides: a car backs off only with nobody alongside its body within
+    /// <see cref="ReverseSideClear"/> of its flank (centre of the person, in the car's frame). A walker 7 cm beside a car backing
+    /// at 0.5 m/s failed KS-CAR-deadlock twice (2026-12-25): the box behind the car never looked along its sides.</summary>
+    public const float ReverseSideClear = 0.9f;
+    public static bool BesideForReverse(Vector3 local, float halfW, float halfL)
+        => Mathf.Abs(local.z) <= halfL + 0.3f && Mathf.Abs(local.x) < halfW + ReverseSideClear && Mathf.Abs(local.y) < 2.5f;
 
     Vector2 BackOff(float v)
     {

@@ -640,3 +640,19 @@ window).
     (1.39 GB, 1,835 entries listed back, SHA-256 in the `.sha256` file). These large binaries are not pushed: the LFS quota is exhausted.
   - No LFS problem arose, because nothing pushed needed LFS.
 - **Active feature:** PT-1a (the starter car): the missing car, the reversing failures, the deadlock, crash damage.
+
+**2026-12-25 — Workspace cleanup**
+
+- Keep one active checkout for PT-1a. Resume later work from its branch when its turn arrives. Inspect the diff first. Create an extra checkout only when isolation is needed and retire it after preserving its changes and checking ignored files.
+- Removed ten idle checkouts. All 21 branch tips were preserved. The local inventory and incremental Git bundle are in `Build/backups/worktrees-20261225/`. Restoring the bundle requires the existing repository history and LFS objects.
+- Keep the active preview, its base player, the LocalPlay prototype, required regression fixtures, results and review GIFs. Retire obsolete raw captures after review. Run `Tools/storage-check.sh` for a read-only inventory before cleanup.
+- The two December 22 archives in `~/Backups/kesar-local-2026-12-22/` and `~/Backups/kesar-transfer-2026-12-22/` now share one hard-linked payload. Treat that payload as immutable. Write new backups into fresh paths.
+- **PT-1a on the laptop (same session, after the charger went in):**
+  - Laptop route built: `Tools/local-preview.sh` (code-only preview in about 14 s, with a saved-field layout guard) and
+    `Tools/local-check.sh` (headless checks, 2 E-core threads, 1 s heat watchdog).
+  - Missing car: KS-PARKED passes on the preview at every step (start, continue, far and back, home, every quality, jump 2.1 m).
+    The car is never moved or removed by the game; the origin-shift step did not really shift (untested). His view is still the open question.
+  - Crash: 7 of 7 pass on the preview after the nearest-body-point dent fix (370889a6). Real hits at 6.7-13.8 m/s, dents 5.3-13.8 cm
+    near the blow, 0 mm beyond 2.5 m, the 25 cm cap held over three hits, and the car takes a driver, switches view and lets them out.
+  - Deadlock A/B **stopped for heat**: five readings of 97-101 C with only two E-core threads (the watchdog froze and killed the runs).
+    No valid result. The HP fans read 0 RPM and their mode is automatic (`pwm1_enable=2`). No heavy local check runs until he decides.

@@ -140,6 +140,11 @@ one job at a time). The full line-item list is in section 8.
 | | **All** | | **651-1,020** | **113-160** | |
 | | **Minimum public demo** (no club, no lit windows) | | **604-935** | **108-153** | |
 
+**M2 addition (Ishaan 2026-12-24, given to lane A): dashboard restoration and main-menu integration.** An audit of the existing
+futuristic UI and dashboard (EXISTING_SYSTEMS.md classes: reuse, adapt, replace, obsolete only with his approval), then a main menu,
+dashboard and HUD design shown to him for approval, then integration into the Kesar build. Part of M2 (it sits with HUD typography and
+the map); it moves to its own milestone if he prefers. Hours to be estimated after the audit. No Studio time before PT-1a.
+
 Art, besides coding, is about 26-48 h: the officer outfit, the police livery and the ragdoll set-up. The club building is part of
 its coding line.
 

@@ -43,12 +43,17 @@ namespace FPSKit.EditorTools
         public static void Tests(QuickTestKit.Case report)
         {
             Smoothing(report);
-            // KCV: backing off checks the sides too (option 3's lateral clearance; the 2026-12-25 deadlock failures)
-            float hw = 0.9f, hl = 2.3f;
-            report("KCV-01", "a walker 7 cm beside the body (1.4 m from the centre line) stops a back-off", KesarCarBrain.BesideForReverse(new Vector3(1.4f, 0f, 0.5f), hw, hl), "beside");
-            report("KCV-02", "a walker 0.95 m clear of the flank (2.15 m out) does not", !KesarCarBrain.BesideForReverse(new Vector3(2.15f, 0f, 0f), hw, hl), "clear");
-            report("KCV-03", "someone level with the front bumper corner, 0.5 m out, stops it", KesarCarBrain.BesideForReverse(new Vector3(-1.4f, 0f, 2.5f), hw, hl), "beside");
-            report("KCV-04", "someone 3 m ahead of the bumper is not alongside (the box behind and the forward check cover the ends)", !KesarCarBrain.BesideForReverse(new Vector3(0f, 0f, 5.3f), hw, hl), "ahead");
+            // KCV: the swept reversing path (the 2026-12-25 reversing failures; the flank rule that blocked the deadlock case is gone)
+            float hw = 0.9f, hl = 2.3f, dc = 3.5f;
+            bool Clear(Vector3 at, Vector3 vel, float back) => KesarCarBrain.ReverseSweepClear(at, vel, hw, hl, back, dc);
+            report("KCV-01", "bazaar-s 30 fps: someone crossing behind at 1.3 m/s from 1.5 m to the side, 1.2 m behind the bumper, car backing at 3.1 m/s: not clear", !Clear(new Vector3(1.5f, 0f, -hl - 1.2f), new Vector3(-1.3f, 0f, 0f), 3.1f), "stops");
+            report("KCV-02", "someone standing 1.4 m from the centre line beside the body (0.5 m off the flank), car backing at 1.2 m/s: clear (the flank rule's failure)", Clear(new Vector3(1.4f, 0f, 0.5f), Vector3.zero, 1.2f), "backs off");
+            report("KCV-03", "wall case: someone standing inside the car's width beside the body (0.6 m from the centre line): not clear", !Clear(new Vector3(0.6f, 0f, 0f), Vector3.zero, 0.7f), "stops");
+            report("KCV-04", "someone 1.0 m off the flank walking into the side at 1.2 m/s: not clear", !Clear(new Vector3(hw + 1.0f, 0f, 0f), new Vector3(-1.2f, 0f, 0f), 1.2f), "stops");
+            report("KCV-05", "someone 1.0 m off the flank walking along the car at 1.4 m/s: clear", Clear(new Vector3(hw + 1.0f, 0f, 0f), new Vector3(0f, 0f, 1.4f), 1.2f), "backs off");
+            report("KCV-06", "someone standing 6 m behind the bumper, car backing at 1.2 m/s (stops in 0.7 m): clear", Clear(new Vector3(0f, 0f, -hl - 6f), Vector3.zero, 1.2f), "backs off");
+            report("KCV-07", "the same person 3 m behind with the car at 3.1 m/s (stops in 2.6 m, plus 0.6 m): not clear", !Clear(new Vector3(0f, 0f, -hl - 3f), Vector3.zero, 3.1f), "stops");
+            report("KCV-08", "someone walking away behind the car faster than it reverses (1.6 m/s, 1.0 m behind, car 1.2 m/s): not clear now (inside the 0.6 m plus stopping path)", !Clear(new Vector3(0f, 0f, -hl - 1.0f), new Vector3(0f, 0f, -1.6f), 1.2f), "stops");
             float dt = 1f / 60f;
             void Case(string id, string what, Func<KesarCarBrain.Touch, bool> run, string want)
             {

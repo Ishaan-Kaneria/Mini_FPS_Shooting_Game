@@ -45,7 +45,7 @@ public sealed class KesarSaveStage : MonoBehaviour
         {
             var w = step.Trim().Split(' '); if (w[0] == "") continue; IEnumerator e = w[0] switch
             {
-                "check" => CheckRef(w[1]), "go" => Go(w[1]), "doors" => UseDoors(int.Parse(w[1])), "shift" => Shift(), "far" => Far(), "bad" => Bad(), "stutter" => Stutter(int.Parse(w[1])), "killat" => KillAt(string.Join(" ", w.Skip(1))), "whole" => WholeCheck(), "home" => Home(), "wait" => Wait(float.Parse(w[1], CultureInfo.InvariantCulture)), "pause" => PauseThenDie(), "door-die" => DoorThenDie(), "minute-die" => MinuteThenDie(), "at-home" => AtHome(), "job-at" => JobAt(w[1]), "job-use" => JobUse(), "job-is" => JobIs(w[1] == "-" ? "" : w[1], int.Parse(w[2]), long.Parse(w[3])), "job-not" => JobNot(), "job-wall" => JobWall(), "job-door" => JobDoor(), "job-hammer" => JobHammer(int.Parse(w[1])), "job-pay-again" => JobPayAgain(), "chai-poor" => ChaiPoor(), "job-confirm" => Confirmed(long.Parse(w[1])), "no-confirm" => NoConfirm(), "job-hint" => JobHint(w[1], string.Join(" ", w.Skip(2))), "credits" => Credits(long.Parse(w[1])), "job-end" => Ending(long.Parse(w[1])), "after-end" => AfterEnd(), "fp15-save" => Fp15Save(), "job-fresh" => Fresh(), "job-ready" => Ready(), "pay-kill" => PayKill(string.Join(" ", w.Skip(1))), "money" => Money(), "once" => Once(), "audio" => AudioAt(w[1], w[2]), "audio-door" => AudioDoor(), "keys" => Keys(), "clock-rate" => ClockRate(float.Parse(w[1], CultureInfo.InvariantCulture)), "clock-keep" => ClockKeep(), "clock-resumed" => ClockResumed(), "clock-is" => ClockIs(w[1]), "drive" => Drive(w[1], int.Parse(w[2]), w.Length > 3 ? w[3] : ""), "drive-out" => DriveOut(), "car" => CarCase(w[1]), "crash" => Crash(w[1]), "rhd" => RightHandDrive(), "bench" => Bench(w[1], w[2], float.Parse(w[3], CultureInfo.InvariantCulture)), "sky-pause" => SkyPause(), _ => null
+                "check" => CheckRef(w[1]), "go" => Go(w[1]), "doors" => UseDoors(int.Parse(w[1])), "shift" => Shift(), "far" => Far(), "bad" => Bad(), "stutter" => Stutter(int.Parse(w[1])), "killat" => KillAt(string.Join(" ", w.Skip(1))), "whole" => WholeCheck(), "home" => Home(), "wait" => Wait(float.Parse(w[1], CultureInfo.InvariantCulture)), "pause" => PauseThenDie(), "door-die" => DoorThenDie(), "minute-die" => MinuteThenDie(), "at-home" => AtHome(), "job-at" => JobAt(w[1]), "job-use" => JobUse(), "job-is" => JobIs(w[1] == "-" ? "" : w[1], int.Parse(w[2]), long.Parse(w[3])), "job-not" => JobNot(), "job-wall" => JobWall(), "job-door" => JobDoor(), "job-hammer" => JobHammer(int.Parse(w[1])), "job-pay-again" => JobPayAgain(), "chai-poor" => ChaiPoor(), "job-confirm" => Confirmed(long.Parse(w[1])), "no-confirm" => NoConfirm(), "job-hint" => JobHint(w[1], string.Join(" ", w.Skip(2))), "credits" => Credits(long.Parse(w[1])), "job-end" => Ending(long.Parse(w[1])), "after-end" => AfterEnd(), "fp15-save" => Fp15Save(), "job-fresh" => Fresh(), "job-ready" => Ready(), "pay-kill" => PayKill(string.Join(" ", w.Skip(1))), "money" => Money(), "once" => Once(), "audio" => AudioAt(w[1], w[2]), "audio-door" => AudioDoor(), "keys" => Keys(), "clock-rate" => ClockRate(float.Parse(w[1], CultureInfo.InvariantCulture)), "clock-keep" => ClockKeep(), "clock-resumed" => ClockResumed(), "clock-is" => ClockIs(w[1]), "drive" => Drive(w[1], int.Parse(w[2]), w.Length > 3 ? w[3] : ""), "drive-out" => DriveOut(), "car" => CarCase(w[1]), "crash" => Crash(w[1]), "parked" => Parked(), "rhd" => RightHandDrive(), "bench" => Bench(w[1], w[2], float.Parse(w[3], CultureInfo.InvariantCulture)), "sky-pause" => SkyPause(), _ => null
             };
             if (w[0] == "mark") Mark(string.Join(" ", w.Skip(1))); else if (w[0] == "found") Check("KS-FOUND", step, _s.Found.ToString() == w[1], $"found {_s.Found}; the player is told: \"{_s.Message}\"; {_kb.UsedDoors().Count} doors");
             else if (e != null) while (e.MoveNext()) yield return e.Current; else Check("KS-STEP", "a known step", false, step);
@@ -448,6 +448,35 @@ public sealed class KesarSaveStage : MonoBehaviour
     /// nothing of the passenger cell dented, every part of the model still on the car (its renderers inside the car's colliders, 0.5 m
     /// allowed), the same after an origin shift, and the car still drives away.
     /// </summary>
+    /// <summary>"There is no car" (Ishaan 2026-12-25): the starter car stays in its bay, active, drawn, on loaded ground, through a start,
+    /// far away and back (its tile unloaded and reloaded), back home, an origin shift and every quality level; and the locator's jump
+    /// (F6, -kesarDevTools) puts the player beside it without moving it. Each state goes to the results as KS-PARKED-STATE.</summary>
+    IEnumerator Parked()
+    {
+        yield return Wait(3f);
+        DrivableCar car = null; foreach (var c in FindObjectsByType<DrivableCar>(FindObjectsSortMode.None)) if (c.name.Contains("VEH-STARTER")) car = c;
+        if (!car) { Check("KS-PARKED", "the starter car is in the town", false, "no car named VEH-STARTER"); yield break; }
+        var bay = WorldStreamer.ToTrue(car.transform.position); bool ok = true; string detail = $"bay {bay.ToString("F2")}; ";
+        void Look(string when, bool mustUse)
+        {
+            var d = KesarCarLocator.Describe(car, _m.transform.position, Camera.main, out bool usable); float moved = (WorldStreamer.ToTrue(car.transform.position) - bay).magnitude;
+            if (moved > 0.1f || (mustUse && !usable)) ok = false;
+            detail += $"{when}: {(usable ? "usable" : "NOT usable")}, {(moved <= 0.1f ? "in its bay" : $"MOVED {moved:0.00} m")}; "; Say($"INFO KS-PARKED-STATE {when}: {d}");
+        }
+        Look("start", true);
+        var kw = _s.GetComponent<KesarWorld>(); var far = kw.places.OrderByDescending(p => (p.at - bay).sqrMagnitude).First();
+        var e = _s.Place(far.at, far.yaw, false); while (e.MoveNext()) yield return e.Current; yield return Wait(4f); Look($"far away at {far.name}", false);
+        e = _s.Place(kw.places[0].at, kw.places[0].yaw, false); while (e.MoveNext()) yield return e.Current; yield return Wait(4f); Look("back home", true);
+        WorldStreamer.Instance.ShiftOrigin(_m.transform.position); yield return Wait(1f); Look("after an origin shift", true);
+        int q0 = QualitySettings.GetQualityLevel();
+        for (int q = 0; q < QualitySettings.names.Length; q++) { QualitySettings.SetQualityLevel(q, true); yield return Wait(0.5f); Look($"quality {QualitySettings.names[q]}", true); }
+        QualitySettings.SetQualityLevel(q0, true); yield return null;
+        var loc = FindAnyObjectByType<KesarCarLocator>();
+        if (loc) { loc.Jump(); yield return null; while (KesarSave.Placing) yield return null; yield return Wait(1f); float m = Vector3.Distance(_m.transform.position, car.transform.position); if (m > 5f) ok = false; detail += $"jump: {m:0.0} m from the car; "; Look("after the jump", true); }
+        else detail += "no locator (run without -kesarDevTools); ";
+        Check("KS-PARKED", "the parked starter car stays in its bay, active, drawn and on loaded ground (start, far and back, home, shift, every quality), and the jump lands beside it", ok, detail);
+    }
+
     IEnumerator Crash(string kind)
     {
         string id = "KS-CRASH-" + kind; var car = FindAnyObjectByType<DrivableCar>(); var st = WorldStreamer.Instance;
@@ -473,7 +502,9 @@ public sealed class KesarSaveStage : MonoBehaviour
             Vector3 travel = sideways ? side : fwd;                          // the way the car moves
             Quaternion carRot = Quaternion.LookRotation(rear ? -fwd : fwd, Vector3.up);   // reversing: the car faces away from the wall
             Vector3 start = new Vector3(at.x, gy + 0.5f, at.z);
-            Vector3 wallAt = start + travel * 14f + Vector3.up * 1.0f;
+            // sideways the wall is 1.2 m off the flank: the velocity is held only 0.6 s, and a car pushed sideways 14 m tripped on its tyres and
+            // rolled before it got there (656afc50: NO KNOCK, the 11.9 cm dent was from the ground), so the "side" case never met the wall
+            Vector3 wallAt = start + travel * (sideways ? KesarVehicles.SizeOf(car).x + 1.2f + 0.5f : 14f) + Vector3.up * 1.0f;
             wall.transform.SetPositionAndRotation(wallAt, Quaternion.LookRotation(travel, Vector3.up) * (kind == "corner" ? Quaternion.Euler(0f, 45f, 0f) : Quaternion.identity));
             rb.isKinematic = true;
             if (roll) car.transform.SetPositionAndRotation(start + travel * 6f + Vector3.up * 2.5f, carRot * Quaternion.Euler(0f, 0f, 180f));

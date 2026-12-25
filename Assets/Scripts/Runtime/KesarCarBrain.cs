@@ -358,17 +358,33 @@ public sealed class KesarCarBrain
         var centre = KesarVehicles.CentreOf(_car); float back = size.y + backOffMetres + 1f, wide = size.x + 0.5f;
         bool Behind(Vector3 at, float r) { var l = t.InverseTransformDirection(at - centre); return l.z < -size.y + r && l.z > -back - r && Mathf.Abs(l.x) < wide + r && Mathf.Abs(l.y) < 2.5f; }
         var people = People();
-        for (int i = 0; i < people.Count; i++) { var c = people[i]; if (c != null && c.enabled && (Behind(c.bounds.center, 0.3f) || BesideForReverse(t.InverseTransformDirection(c.bounds.center - centre), size.x, size.y))) return false; }
+        for (int i = 0; i < people.Count; i++) { var c = people[i]; if (c != null && c.enabled && (Behind(c.bounds.center, 0.3f) || !ReverseSweepClear(t.InverseTransformDirection(c.bounds.center - centre), t.InverseTransformDirection(_track.TryGetValue(c, out var tr) ? tr.v : Vector3.zero), size.x, size.y, Mathf.Max(1.2f, -Vector3.Dot(_car.Velocity, t.forward)), decel))) return false; }
         for (int i = 0; i < KesarVehicles.Count; i++) { var o = KesarVehicles.Get(i); if (o.car != _car && Behind(o.position, o.halfLength)) return false; }
         return true;
     }
 
-    /// <summary>Clearance option 3 (Ishaan 2026-12-25) keeps the sides: a car backs off only with nobody alongside its body within
-    /// <see cref="ReverseSideClear"/> of its flank (centre of the person, in the car's frame). A walker 7 cm beside a car backing
-    /// at 0.5 m/s failed KS-CAR-deadlock twice (2026-12-25): the box behind the car never looked along its sides.</summary>
-    public const float ReverseSideClear = 0.9f;
-    public static bool BesideForReverse(Vector3 local, float halfW, float halfL)
-        => Mathf.Abs(local.z) <= halfL + 0.3f && Mathf.Abs(local.x) < halfW + ReverseSideClear && Mathf.Abs(local.y) < 2.5f;
+    /// <summary>The swept reversing path (Ishaan 2026-12-25: "checks the actual swept reversing path and available escape space"; clearance
+    /// option 3). In the car's frame (centre at 0, +z forwards), a person at <paramref name="local"/> moving at <paramref name="vel"/> is
+    /// projected over the time the car needs to stop from <paramref name="backSpeed"/> (plus a reaction). The way is not clear if at any
+    /// moment they would be in the path behind the rear bumper (its stopping distance plus option 3's 0.6 m, the body's width plus 0.3 m
+    /// each side), or within 0.3 m of either flank. A person standing well to the side never stops a back-off (the 2026-12-25 flank rule of
+    /// 0.9 m did, and the deadlock case then never got through); someone crossing behind, or walking into the side, does. Lane B's walkers
+    /// still give way by themselves; this is the car's own share.</summary>
+    public static bool ReverseSweepClear(Vector3 local, Vector3 vel, float halfW, float halfL, float backSpeed, float decel)
+    {
+        if (Mathf.Abs(local.y) > 2.5f) return true;
+        float s = Mathf.Max(0f, backSpeed), stop = s * s / (2f * Mathf.Max(0.5f, decel)) + s * ReverseReact, T = s / Mathf.Max(0.5f, decel) + ReverseReact + 0.3f;
+        float rearFar = -halfL - 0.6f - stop, rearNear = -halfL + 0.3f, wide = halfW + 0.3f;
+        for (float u = 0f; u <= T + 1e-4f; u += 0.1f)
+        {
+            float x = local.x + vel.x * u, z = local.z + vel.z * u;
+            if (z <= rearNear && z >= rearFar && Mathf.Abs(x) < wide) return false;      // in the path behind
+            if (Mathf.Abs(z) <= halfL && Mathf.Abs(x) < wide) return false;             // at the side, within 0.3 m of the body
+        }
+        return true;
+    }
+    /// <summary>Seconds between seeing someone and the brakes working, while reversing.</summary>
+    public const float ReverseReact = 0.4f;
 
     Vector2 BackOff(float v)
     {

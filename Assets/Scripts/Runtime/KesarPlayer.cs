@@ -40,6 +40,7 @@ public sealed class KesarPlayer : MonoBehaviour, KesarInteract.ISource
         // Kesar's action profile (M0): G grab, F throw, R put back, only here; the main game keeps G bomb, F item, and its keys are never changed
         c.bomb = c.useItem = c.reload = KeyCode.None; c.grab = KeyCode.G; c.throwKey = KeyCode.F; c.putBack = KeyCode.R; c.horn = KeyCode.H;
         c.sprintDrivesForward = true; c.sprintByDoubleTap = false; _motor.controls = c;
+        if (KesarCarLocator.Enabled && !GetComponent<KesarCarLocator>()) gameObject.AddComponent<KesarCarLocator>();   // temporary (2026-12-25): -kesarDevTools
         _motor.keyboardYawSpeed = 110f; _motor.keyboardPitchSpeed = 70f;
     }
 

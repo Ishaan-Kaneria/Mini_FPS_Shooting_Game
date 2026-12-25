@@ -76,6 +76,14 @@ if has along5; then fresh
   for i in 2 3 4 5; do play "found Whole;car along"; done
 fi
 
+# Part "parked": the starter car is still there after a fresh start and a continue (Ishaan 2026-12-25, "there is no car"), with the locator on.
+if has parked; then fresh
+  EXTRA_WAS=("${EXTRA[@]}"); EXTRA+=(-kesarDevTools)
+  play "found None;wait 2;parked"
+  play "found Whole;parked"
+  EXTRA=("${EXTRA_WAS[@]}")
+fi
+
 # Part "deadlock5": the deadlock case five times (it failed twice on 2026-12-25: a back-off with a walker beside the body).
 if has deadlock5; then fresh
   play "found None;wait 2;car deadlock"

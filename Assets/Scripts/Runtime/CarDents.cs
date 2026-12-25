@@ -37,11 +37,15 @@ public class CarDents : MonoBehaviour
         Vector3 into = ((transform.position + Vector3.up * 0.7f - point).normalized + blow.normalized * 0.5f).normalized;
         if (!IsFinite(point) || !IsFinite(into)) return;
         LastPoint = point; Dents++;
+        // The blow lands on the collision box, which stands off the visible panels; a panel with few vertices (the Saloon's sides) had
+        // none near the point, so a 30 km/h side crash moved it 3 mm (2026-12-25, KS-CRASH-side). The dent is measured from the nearest
+        // point of the visible body instead, at most NearCap away; the 25 cm cap and the passenger cell rule are unchanged.
+        float near = NearestBody(point, radius + NearCap);
         foreach (var mf in _bodies)
         {
             if (mf == null || mf.sharedMesh == null) continue;
             var r = mf.GetComponent<Renderer>();
-            if (r == null || !r.bounds.Intersects(new Bounds(point, Vector3.one * radius * 2f))) continue;
+            if (r == null || !r.bounds.Intersects(new Bounds(point, Vector3.one * (radius + near) * 2f))) continue;
             if (!_own.TryGetValue(mf, out var verts))
             {
                 if (!mf.sharedMesh.isReadable) continue;
@@ -55,7 +59,7 @@ public class CarDents : MonoBehaviour
                 _own[mf] = verts; _orig[mf] = (Vector3[])verts.Clone();
             }
             var t = mf.transform;
-            if (Push(verts, _orig[mf], t.localToWorldMatrix, t.worldToLocalMatrix, point, into, radius, depth, maxTotal) == 0) continue;
+            if (Push(verts, _orig[mf], t.localToWorldMatrix, t.worldToLocalMatrix, point, into, radius, depth, maxTotal, near) == 0) continue;
             var mesh = mf.sharedMesh;
             mesh.vertices = verts;
             mesh.RecalculateNormals();
@@ -71,17 +75,35 @@ public class CarDents : MonoBehaviour
     /// pushed there in metres, held within <paramref name="maxTotal"/> of where it was made, and brought back through the inverse matrix,
     /// so mirroring, rotation and uneven scale all come out right. Returns how many vertices moved. Pure: a Level 1 test calls it.
     /// </summary>
+    /// <summary>Furthest the visible body may lie from the point of a blow and still take its full depth, metres.</summary>
+    public const float NearCap = 0.5f;
+
+    /// <summary>The distance from a point to the nearest vertex of the body meshes within reach (capped at <see cref="NearCap"/>).</summary>
+    float NearestBody(Vector3 point, float reach)
+    {
+        float best = NearCap * NearCap;
+        foreach (var mf in _bodies)
+        {
+            if (mf == null || mf.sharedMesh == null) continue; var r = mf.GetComponent<Renderer>();
+            if (r == null || !r.bounds.Intersects(new Bounds(point, Vector3.one * reach * 2f)) || !mf.sharedMesh.isReadable) continue;
+            var v = _own.TryGetValue(mf, out var mine) ? mine : mf.sharedMesh.vertices; var m = mf.transform.localToWorldMatrix;
+            for (int i = 0; i < v.Length; i++) { float d2 = (m.MultiplyPoint3x4(v[i]) - point).sqrMagnitude; if (d2 < best) best = d2; }
+        }
+        return NearestOf(best);
+    }
+    public static float NearestOf(float bestSqr) => Mathf.Min(NearCap, Mathf.Sqrt(Mathf.Max(0f, bestSqr)));
+
     public static int Push(Vector3[] verts, Vector3[] orig, Matrix4x4 localToWorld, Matrix4x4 worldToLocal, Vector3 point, Vector3 into,
-                           float radius, float depth, float maxTotal)
+                           float radius, float depth, float maxTotal, float near = 0f)
     {
         if (verts == null || orig == null || verts.Length != orig.Length || radius <= 0f || depth <= 0f) return 0;
         int moved = 0; float r2 = radius * radius;
         for (int i = 0; i < verts.Length; i++)
         {
             Vector3 w = localToWorld.MultiplyPoint3x4(verts[i]);
-            float d2 = (w - point).sqrMagnitude;
-            if (d2 >= r2) continue;
-            float k = 1f - Mathf.Sqrt(d2) / radius;
+            float d2 = (w - point).sqrMagnitude; float dd = Mathf.Max(0f, Mathf.Sqrt(d2) - Mathf.Max(0f, near));
+            if (dd >= radius) continue;
+            float k = 1f - dd / radius;
             Vector3 w0 = localToWorld.MultiplyPoint3x4(orig[i]);
             Vector3 off = w + into * (depth * k * k) - w0;
             if (off.sqrMagnitude > maxTotal * maxTotal) off = off.normalized * maxTotal;   // the body never goes further than this, crash after crash

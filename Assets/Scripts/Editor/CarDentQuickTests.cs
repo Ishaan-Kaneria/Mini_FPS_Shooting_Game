@@ -91,6 +91,19 @@ namespace FPSKit.EditorTools
                 var m = Measure(orig, v, l2w);
                 report("DENT-07", "an invalid impact point", m.finite && n == 0 && m.most == 0f, $"moved {n}, finite {m.finite}");
             }
+            {   // a coarse side panel (the Saloon's): its nearest vertex 0.35 m from where the blow meets the collision box (KS-CRASH-side, 2026-12-25)
+                var l2w = Matrix4x4.identity; var w2l = Matrix4x4.identity;
+                var panel = new[] { new Vector3(0.35f, 0f, 0f), new Vector3(0.35f, 0f, 0.9f), new Vector3(0.35f, 0f, -0.9f), new Vector3(0.35f, 2.6f, 0f) };
+                float r = 0.455f, dep = 0.07f;   // 8.2 m/s: the dent's own radius and depth
+                var a = (Vector3[])panel.Clone(); CarDents.Push(a, panel, l2w, w2l, Vector3.zero, Vector3.right, r, dep, cap);
+                float before = Measure(panel, a, l2w).most;
+                var b = (Vector3[])panel.Clone(); CarDents.Push(b, panel, l2w, w2l, Vector3.zero, Vector3.right, r, dep, cap, CarDents.NearestOf(0.35f * 0.35f));
+                var mb = Measure(panel, b, l2w); float far = (b[3] - panel[3]).magnitude;
+                report("DENT-09", "a coarse panel 0.35 m from the blow takes the full depth when measured from the nearest body point (was a few mm)", before < 0.005f && Mathf.Abs(mb.most - dep) < 1e-4f && far == 0f && mb.most <= cap,
+                    $"from the box point {before * 100f:0.00} cm, from the nearest body point {mb.most * 100f:0.00} cm (depth {dep * 100f:0} cm); 2.6 m away moved {far * 1000f:0.0} mm");
+                var c = (Vector3[])panel.Clone(); CarDents.Push(c, panel, l2w, w2l, Vector3.zero, Vector3.right, r, dep, cap, CarDents.NearestOf(9f));
+                report("DENT-10", "the nearest body point counts only up to 0.5 m away (a blow 3 m off the body dents nothing near it)", CarDents.NearestOf(9f) == CarDents.NearCap, $"near {CarDents.NearestOf(9f):0.00} m");
+            }
             {   // the old formula, for the record: what it did to the mirrored car (the defect this group exists for)
                 float oldR = radius / Mathf.Max(0.01f, -1f), oldD = depth / Mathf.Max(0.01f, -1f);
                 report("DENT-08", "the old scale division on a mirrored car (documents the defect)", oldR > 60f && oldD > 15f, $"old radius {oldR:0} m, old depth {oldD:0} m: the whole body thrown");

@@ -31,6 +31,7 @@ public sealed class KesarCarBrain
     [Tooltip("Passing someone who stays put: the clear width kept from them, m, at walking pace.")] public float passClear = 1.2f;
     [Tooltip("Passing speed, m/s.")] public float passSpeed = 2.2f;
     [Tooltip("Speed past someone within half a metre of the body, m/s (a narrow lane, a wall).")] public float besideSpeed = 1.2f;
+    [Tooltip("Speed past someone walking within about a metre of the car's side path, m/s: a driver slows to pass close to a person on the road edge, so a step towards the car meets a car it can stop.")] public float closePassSpeed = 3f;
     [Tooltip("Seconds stopped behind someone before the first horn.")] public float hornAfter = 3f;
     [Tooltip("Seconds between horns while still held up; at most three.")] public float hornEvery = 5f;
     [Tooltip("Seconds stopped behind someone who does not move before it tries to edge round.")] public float passAfter = 6f;
@@ -117,7 +118,7 @@ public sealed class KesarCarBrain
         }
         return _people;
     }
-    bool _wasStopped, _closeBeside; float _besideGap = float.PositiveInfinity;
+    bool _wasStopped, _closeBeside, _closePass; float _besideGap = float.PositiveInfinity;
 
     public KesarCarBrain(DrivableCar car, List<Vector2> route) { _car = car; _pts = route; }
 
@@ -156,6 +157,7 @@ public sealed class KesarCarBrain
 
         // ---- people and cars ahead: the speed that stops short of the first one in the way
         float hazard = Hazard(v, out float followPace, out bool personStill, out string what);
+        if (_closePass) want = Mathf.Min(want, closePassSpeed);   // slowing in time for someone close to its side path
         if (_closeBeside) want = Mathf.Min(want, _besideGap < 0.35f ? 0f : besideSpeed);   // someone close beside the body: a walking pace past them, a stop when they are (or are about to be) at its side
         if (!float.IsInfinity(hazard)) want = Mathf.Min(want, Mathf.Max(0f, Mathf.Min(Mathf.Sqrt(2f * decel * Mathf.Max(0f, hazard - stopGap)), followPace + Mathf.Max(0f, hazard - stopGap) * 0.5f)));
         // close behind someone who is not walking on ahead: hold still rather than creep and brake in turns (with the creep band each
@@ -244,7 +246,7 @@ public sealed class KesarCarBrain
 
     float Hazard(float v, out float followPace, out bool still, out string what)
     {
-        followPace = 0f; still = false; what = ""; _closeBeside = false; _besideGap = float.PositiveInfinity;
+        followPace = 0f; still = false; what = ""; _closeBeside = false; _closePass = false; _besideGap = float.PositiveInfinity;
         var t = _car.transform; var size = KesarVehicles.SizeOf(_car); float halfW = size.x, halfL = size.y;
         Vector3 fwd = t.forward; fwd.y = 0f; fwd.Normalize(); var side = Vector3.Cross(Vector3.up, fwd);
         float look = Mathf.Max(14f, v * v / (2f * decel) + stopGap + 8f), best = float.PositiveInfinity, now = Time.time;
@@ -277,7 +279,12 @@ public sealed class KesarCarBrain
             // beside the body: the gap now, less what they close in the next 1.0 s walking towards its side (0.6 s let a walker reach the front corner of a car at 1 m/s: 161007 bazaar-s 60) (a walker stepping into a
             // car still rolling at walking pace: job 20261224-040542, wall and bazaar-s 15, 0.00 m)
             float closing = Mathf.Max(0f, -Mathf.Sign(lat) * Vector3.Dot(vel, side)), gapNow = Mathf.Abs(lat) - halfW - 0.3f, gapSoon = gapNow - closing * 1.0f;
+            // seen from its stopping distance, not 2 m: at 4.4 m/s a walker 0.4 m from the side path was reached before the car slowed
+            // (job 20261225-035920, along: 0.11 m beside the body, them 2.6 m/s); within about a metre, a slower pass
+            float sideAhead = Mathf.Max(2f, v * v / (2f * decel) + v * 0.5f + 1f);
+            // (the stop and the full brake keep their 2 m: further ahead it is a slower approach, never a brake for someone not there yet)
             if (ahead < 2f && ahead > -2f * halfL - 0.3f && gapSoon < 0.5f) { _closeBeside = true; _besideGap = Mathf.Min(_besideGap, gapSoon); }
+            if (ahead < sideAhead && ahead > -2f * halfL - 0.3f && gapSoon < 1.1f) _closePass = true;
             if (ahead < -0.5f) continue;
             float vAlong = Vector3.Dot(vel, fwd), vLat = Vector3.Dot(vel, side);
             float arrive = ahead / Mathf.Max(1f, v);                                   // when the car's front would be there

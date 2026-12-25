@@ -1,0 +1,12 @@
+# Kesar local preview
+
+Run `Build/Kesar/Linux-LocalPlay/Play_Local.sh` on Linux. This preview keeps its own profile in ~/.local/share/KesarLocalPlay. Use the launcher so saves and settings are isolated.
+
+* F6 on foot moves you beside the original starter car. F5 toggles its marker. Look along Vav Road for civilian traffic. Up to four other cars use selected stretches of Vav, Pol, Station, Ghat and Mill. These are background drivers with simple seated figures and no theft or persistent parking. There is no full junction controller. Normal driving safety validation is still outstanding.
+* F7 on foot moves you to the Pol Court free throw spot, SLT-001624. The power scale indicates the target with a mint underline. Aim horizontally at the basket. Hold F and release, or use the wheel or minus/equals for one-percent adjustments and click to shoot. Both the white dotted arc and side view use the live ball integrator. G recovers the ball between throws. F7 resets aim and power. Scores last one session.
+* Last Signal is a separate 3D survival challenge at the vacant SLT-000012 site on Vav Road. Use F8 on foot, or E at the arcade cabinet by SLT-001631. The city pauses while the yard camera is active. WASD moves. Mouse aims and left click fires. Arrow keys aim, Space assists with aim and fire. The dot points to the closest threat. One touch ends the run. R restarts. F8 or Esc returns to the city. No rewards are written. The game uses a separate arena layer, so walking to the plot in normal play still shows the original plot.
+* Tools/LocalPlay/soldier.py reads the MiniFPS Human_Soldier.fbx and its local materials, and builds two resolutions and twelve procedural poses. It also packages the existing MiniFPS rifle recording. Use this as a private local preview only pending the project's release asset checks.
+
+The geometry is temporary. Original site fences and signs may remain. No frozen scene edits. This is a single-player local Mono preview using a copy of Linux-dev-de835cc4 with a recompiled gameplay assembly. It does not run Unity editor asset import, network code generation or a release build. Keep that base build when rebuilding.
+
+Run Tools/LocalPlay/test.sh for pure scoring and wave checks, Tools/LocalPlay/build.sh to refresh the preview, then Tools/LocalPlay/smoke.sh on native Ubuntu for the brief graphics-free player check. Smoke profiles are temporary and the log path is printed. Leave visual testing and performance checks for mains power.

@@ -1,6 +1,6 @@
 {
  "generatedBy": "Tools/rules-params.py",
- "catalogHash": "78880acd8dbfc151",
+ "catalogHash": "393e87928c37604f",
  "rules": [
   {
    "id": "ARCH-001",
@@ -200,7 +200,7 @@
   },
   {
    "id": "FEAR-003",
-   "revision": 3,
+   "revision": 4,
    "parameters": []
   },
   {
@@ -217,6 +217,32 @@
    "id": "FEAR-006",
    "revision": 2,
    "parameters": []
+  },
+  {
+   "id": "FEAR-007",
+   "revision": 2,
+   "parameters": [
+    {
+     "name": "reaction_s",
+     "value": "TBD",
+     "kind": "tbd"
+    },
+    {
+     "name": "recovery_s",
+     "value": "TBD",
+     "kind": "tbd"
+    },
+    {
+     "name": "thresholds",
+     "value": "TBD",
+     "kind": "tbd"
+    },
+    {
+     "name": "weights",
+     "value": "TBD",
+     "kind": "tbd"
+    }
+   ]
   },
   {
    "id": "HEALTH-001",
@@ -633,6 +659,11 @@
      "kind": "text"
     }
    ]
+  },
+  {
+   "id": "NPC-014",
+   "revision": 2,
+   "parameters": []
   },
   {
    "id": "POLICE-001",

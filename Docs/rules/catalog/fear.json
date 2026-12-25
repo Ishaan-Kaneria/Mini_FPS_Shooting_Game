@@ -50,11 +50,11 @@
   {
     "id": "FEAR-003",
     "title": "Fear-based reactions",
-    "revision": 3,
+    "revision": 4,
     "approval": "approved",
     "implementation": "none",
     "testing": "none",
-    "milestone": "later",
+    "milestone": "first-playable",
     "owner": "reputation",
     "depends_on": [
       "FEAR-002"
@@ -69,7 +69,8 @@
     "changes": [
       "r1 2026-12-12 from Rulebook v1.0 §8",
       "r2 2026-12-12 Question on who feels fear",
-      "r3 2026-12-12 Ishaan: police, villains and other players do not run like NPCs"
+      "r3 2026-12-12 Ishaan: police, villains and other players do not run like NPCs",
+      "r4 2026-12-25 Ishaan 2026-12-25 (to lane A): moved forward to first-playable for PT-1b; meaning unchanged"
     ]
   },
   {
@@ -137,6 +138,37 @@
     "changes": [
       "r1 2026-12-12 from Suggested 2026-12-12 (foundation session)",
       "r2 2026-12-12 approved: Ishaan approved all suggestions, 2026-12-12"
+    ]
+  },
+  {
+    "id": "FEAR-007",
+    "title": "First-playable fear",
+    "revision": 2,
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "first-playable",
+    "owner": "reputation",
+    "depends_on": [
+      "FEAR-002",
+      "FEAR-003",
+      "NPC-011"
+    ],
+    "source": "Ishaan 2026-12-25 (to lane A): FEAR-002 first-playable subset with four triggers approved",
+    "when": "A citizen notices danger during first-playable (PT-1b).",
+    "rule": "The first-playable subset of FEAR-002: fear rises only from four triggers: gunfire seen or heard; a dangerously approaching vehicle (NPC-011's danger read; a harmless parked or slow, distant car frightens no one); seeing someone struck or injured; finding a defeated or dead person. Reactions follow FEAR-003: look towards the danger, flinch, step aside, stumble, panic, run to safety, and recover gradually; they vary between citizens (FEAR-005). Weights, thresholds, reaction times and recovery durations are data. Fear and crime reporting are independent: fear never files a report and reporting follows only the LAW and POLICE rules; finding a body never identifies the offender. Reputation-based fear (FEAR-001, FEAR-004, FEAR-006) stays later.",
+    "parameters": {
+      "weights": "TBD",
+      "thresholds": "TBD",
+      "reaction_s": "TBD",
+      "recovery_s": "TBD"
+    },
+    "example": "A car swerves toward a pavement: the nearest walker flinches and steps aside, one further away only looks; after the car has gone both calm down over some seconds. A parked car beside them frightens neither.",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-25 Ishaan 2026-12-25 (to lane A): FEAR-002 first-playable subset with four triggers approved",
+      "r2 2026-12-25 approved: Ishaan 2026-12-25 (to lane A): approved"
     ]
   }
 ]

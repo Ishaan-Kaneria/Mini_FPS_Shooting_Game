@@ -343,5 +343,30 @@
       "r3 2026-12-24 Ishaan confirmed directly to the keeper 2026-12-24; busier-near-you approved; current permanent limits kept until the rendered laptop benchmark; 16/32/48/64 stay experimental",
       "r4 2026-12-24 approved: Ishaan confirmed directly to the keeper 2026-12-24"
     ]
+  },
+  {
+    "id": "NPC-014",
+    "title": "Injured citizens keep their identity for the session",
+    "revision": 2,
+    "approval": "approved",
+    "implementation": "none",
+    "testing": "none",
+    "milestone": "first-playable",
+    "owner": "identity",
+    "depends_on": [
+      "NPC-009",
+      "NPC-006"
+    ],
+    "source": "Ishaan 2026-12-25 (to lane A): PT-1b citizen health and injury integration approved",
+    "when": "A citizen is injured, defeated or killed during first-playable.",
+    "rule": "An injured, defeated or dead citizen keeps its identity, appearance and body for the whole session: it never vanishes or is visibly replaced. Full persistence across saves follows NPC-006 later. PT-1b injury scope: minor impacts and recovery, directional stagger, falling and getting up, physics reactions to big hits, injury or death by severity (NPC-009), configurable blood, nearby reactions (FEAR-007) and witness reporting under the approved LAW rules. Owners: pedestrian behaviour lane B, health, damage, injury and combat lane G, vehicle side coordinated by lane A.",
+    "parameters": {},
+    "example": "A walker struck by a car falls, gets up limping, and is the same person with the same clothes when the player walks back past a minute later.",
+    "questions": [],
+    "evidence": [],
+    "changes": [
+      "r1 2026-12-25 Ishaan 2026-12-25 (to lane A): PT-1b citizen health and injury integration approved",
+      "r2 2026-12-25 approved: Ishaan 2026-12-25 (to lane A): approved"
+    ]
   }
 ]

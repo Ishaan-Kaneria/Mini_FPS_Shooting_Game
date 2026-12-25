@@ -177,6 +177,12 @@ when struck.
    - "Citizens have no Health" is only the M1 implementation, not a rule.
    - **Flinch and panic wait:** FEAR-002 and FEAR-003 are milestone "later". The keeper has proposed to Ishaan bringing
      FEAR-003 forward, plus a FEAR-002 subset (gunfire, a dangerous car, a strike seen, a body seen; weights as data).
+   - **Approved by Ishaan 2026-12-25, recorded by the keeper in 487942a4:**
+     - FEAR-003 is first-playable;
+     - FEAR-007 "First-playable fear" (four triggers; weights, thresholds, reaction_s and recovery_s are data in
+       RuleParameters.json);
+     - NPC-014 "Injured citizens keep their identity for the session".
+     The hold on flinch and panic is lifted. Owner code and tests cite FEAR-007 and NPC-014.
    - Injury and danger reads can proceed. The people files belong to the population lane, per the keeper.
 
 **Estimate:** about 30-40 hours:

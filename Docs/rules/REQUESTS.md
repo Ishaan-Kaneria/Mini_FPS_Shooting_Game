@@ -6,6 +6,19 @@ The keeper moves handled entries to the bottom with the outcome.
 
 ## Open
 
+- 2026-12-25, lane A (Kesar open world arena prototype), **CLAUDE.md and project instructions (not a catalogue rule)**: Ishaan's
+  instruction typed to lane A, together with his approval of `Docs/MASTER_ROADMAP.md`:
+  - "All development and testing happens locally on my laptop. No Studio. Update the project instructions through the
+    appropriate keeper process. Maintain thermal safeguards and run one heavy job at a time."
+  - "Use the fast local compilation and preview approach for suitable gameplay changes. Permanent Unity integration remains mandatory."
+  - `Docs/MASTER_ROADMAP.md` is the single authoritative tracker; `STATUS.md` is a short pointer to it (done by lane A); no new
+    roadmap or numbering system; one main feature at a time.
+  - The change: the `CLAUDE.md` intro and the "Docs map" lines for `Docs/CLOUD_DEVELOPMENT.md` ("heavy headless Unity work runs on the
+    Lightning Studio") and `STATUS.md` ("read first"), plus `ROADMAP_V2.md` section 9, need rewording: laptop-only with the heat
+    guard, and MASTER_ROADMAP.md as the first read. The keeper session was not running when this was written.
+  - Also for the keeper (audit findings): the catalogue's implementation and testing fields say 0 built, yet NPC-010, WORLD-010,
+    TIME-001/004, ITEM-005 and NPC-011..013 are in code and checks; the old ROADMAP M0-M8 and ROADMAP_V2 M0-M9 reuse the same ids.
+
 - 2026-12-23, demo jobs session (design only, `Docs/OBJECT_INTERACTION_AND_STORAGE.md` section 10): five questions for
   object interaction and storage after the demo. Nothing is built on them; each waits for Ishaan.
   1. **WORLD-007**: which storage is the owner's "spare storage" when a design drops a storage part that holds items?

@@ -1,7 +1,16 @@
 # Master roadmap: the single development tracker (audit draft, 2026-12-25)
 
-**Status of this file:** audit draft written by lane A on Ishaan's instruction (2026-12-25), **awaiting his approval**. Nothing in
-the code was changed by this audit. Once he approves it, this file is the one tracker; the others below become references.
+**Status of this file: APPROVED by Ishaan 2026-12-25 as the single authoritative development tracker.** `STATUS.md` is a short
+pointer to it; `ROADMAP.md`, `ROADMAP_V2.md`, the milestone reports and the lane dashboards are references. No other roadmap or
+numbering system is introduced. It is updated at the end of every working session (section 7).
+
+**Working rules (his, 2026-12-25):**
+- One main feature is actively implemented at a time; background research is allowed. No new features outside the active milestone.
+- All development and testing happens locally on his laptop with the thermal safeguards, one heavy job at a time. **No Studio.**
+- The fast local compile and preview route is used for suitable gameplay changes; permanent Unity integration stays mandatory.
+- Every feature has explicit acceptance criteria (the **Accept** line: "agreed" means set by him or an approved rule, "proposed"
+  means it still needs his OK).
+- Nothing is deleted. No completion percentages. No money spent.
 
 **What was read:**
 - `STATUS.md`, `ROADMAP.md`, `direction/ROADMAP_V2.md`, `DECISIONS.md`;
@@ -91,6 +100,7 @@ commit. Hours are estimates (ROADMAP_V2 section 8 unless said), never measuremen
 ### 3.1 World generation and terrain (old-M4, G1-G4)
 
 **World map plan (old-M4).** Data layers, the Kesar master plan, 1,454 frozen ids.
+- **Accept:** agreed: layers, plan, browser map and frozen ids checked (M4 checks).
 - **Status:** Approved and frozen 2026-12-13 (tag `m4-approved`, 7cc1c6cf).
 - **Works:** the layers, the plan and the browser map.
 - **Missing:** nothing for Kesar.
@@ -98,12 +108,14 @@ commit. Hours are estimates (ROADMAP_V2 section 8 unless said), never measuremen
 - **Dependencies:** none. **Remaining:** none. **Files:** `WorldPlan/`.
 
 **Generation framework (G1).** Grid, seeds, scheduler, validate-then-publish.
+- **Accept:** agreed: G1.0-G1.4 checks pass on generated tiles (graphics part waived by his option 2).
 - **Status:** Approved as functionally complete (his option 2, 2026-12-13).
 - **Works:** seeds match Python, 25 tiles, crash recovery.
 - **Missing:** graphical and streaming performance were never verified (the walk was CPU-only).
 - **Tests:** tests 1-10 passed on the Studio. **Files:** `FPSKitWorldGen.cs`, a62da81a.
 
 **Terrain, river and ghats (G2).**
+- **Accept:** agreed: G2 checks (seams, slope, ids, recovery); graphical benchmark still owed.
 - **Status:** CPU side Approved 2026-12-13. Mesh chunks (B) were chosen for development on 2026-12-14; final after an Android test
   that was dropped.
 - **Works:** 26/26 checks; seams 0 mm; slope at most 22.9 degrees.
@@ -111,61 +123,73 @@ commit. Hours are estimates (ROADMAP_V2 section 8 unless said), never measuremen
 - **Tests:** passed on the Studio; laptop A/B benchmark 60 fps (2026-12-14). **Files:** `FPSKitWorldGenG2.cs`.
 
 **Streets, footways, crossings and lane graph (G3a).**
+- **Accept:** agreed: G3a checks, plus the 4 graphics checks.
 - **Status:** Approved 2026-12-13 (b882cb52).
 - **Works:** 36/36 checks; driving side from rule data.
 - **Missing:** 4 graphics checks pending.
 - **Tests:** passed on the Studio.
 
 **Building placements (G3b).** 1,042 slots, 800 copies of 21 models, 217 placeholders.
+- **Accept:** agreed: G3b checks with corrections; every slot a model or placeholder.
 - **Status:** Integrated (the permanent scene); corrections approved 2026-12-14.
 - **Missing:** Closed shop model (shown as "coming soon").
 - **Bugs:** the roof-tank height allowance is a pending rule request.
 - **Tests:** G3b 23/0.
 
 **Vegetation, props, collision, navmesh, packaging (G4).**
+- **Accept:** agreed: G4 10 checks; proposed: his look at it in a played build.
 - **Status:** Tested (10/10, `G4_REPORT.md`).
 - **Missing:** never played on a phone (the D pilot APK was not installed).
 - **Approval:** not recorded beyond the report.
 
 **Permanent Kesar scene (FP1.2 + FP1.3).** Nine tiles, streaming, floating origin.
+- **Accept:** agreed: FP1 plan; proposed: town views within the triangle budget per tier.
 - **Status:** Approved as the current prototype (FP1 handover 2026-12-16; played through FP1.4/1.5/jobs/M0).
 - **Works:** walking the town, doors, streaming, origin shifts, saves.
 - **Bugs:** some textures mismatch (accepted 2026-12-18); triangles 9-16 % over budget in town views (his choice pending).
 - **Remaining:** that triangle budget decision. **Files:** `FPSKitKesarMain.cs` ed8a27f2, `WorldStreamer.cs` 25e1f3fc.
 
 **Kesar expansion to 12 tiles.**
+- **Accept:** not set (deferred).
 - **Status:** none built; proposed (`KESAR_EXPANSION.md`).
 - **Approval:** not approved; deferred after the demo (ROADMAP_V2 section 6).
 
 ### 3.2 Buildings and interiors
 
 **22 Kesar building designs (Building 1 standard, KesarSet_v2).**
+- **Accept:** agreed: Building 1 standard (skill kesar-building-standard), reviewed one by one.
 - **Status:** Approved: Building 1 on 2026-12-16, the street of 22 on 2026-12-16, v2 roofs and geometry on 2026-12-18.
 - **Works:** in the permanent scene, with roofs open and stairs reaching them.
 - **Remaining:** the triangle budget above.
 - **Files:** `BuildingApproval/KesarSet_v2/` (untracked, 1.4 GB, not git-ignored).
 
 **Building optimisation, the D Shop-House pilot (old-M1.25 / FP1).**
+- **Accept:** agreed: pilot budgets met; then his test (phone condition needs a new ruling).
 - **Status:** Tested (`D_PILOT_REPORT.md`, 14 D variants at 37-39 draws).
 - **Missing:** the other seven types wait for his phone test, which was dropped on 2026-12-15, so the condition needs a new ruling.
 
 **Kesar Crime-Data Station.**
+- **Accept:** agreed and met (frozen).
 - **Status:** Approved and frozen (2026-12-10).
 - **Missing:** the gameplay behind it (records, arrests) is deferred after the demo.
 
 **Bungalow, family home and fit-outs.**
+- **Accept:** agreed and met (frozen).
 - **Status:** Approved items frozen (handoff 2026-12-10).
 
 **Interiors as walk-through rooms (inspection walkthrough v5f).**
+- **Accept:** agreed: every door, cupboard and fridge opens and is reachable by the normal aim (195 of 195).
 - **Status:** Written, uncommitted since 2026-12-10, not played.
 - **Bugs:** cupboards, fridges and toilets reached by the aim in only 57 of 195.
 - **Approval:** his run was postponed. This is stalled work.
 
 **Fridges and almirahs as real storage (his rule 2026-12-11).**
+- **Accept:** agreed: every fridge and almirah stores per copy, saved by placement id.
 - **Status:** Written in the Kirana prototype; not in Kesar.
 - **Dependencies:** E1 objects and storage. **Remaining:** M5 home storage, 8-12 h.
 
 **Streetlights (WORLD-011).**
+- **Accept:** agreed: the nine decisions (WORLD-011): permanent LMP ids, colour by place, placed and lit at night; his PT-2 look.
 - **Status:** Written: a generator in branch `lane/c-streetlights` (64af391d), plus a provisional ledger (B4, shared). Not tested,
   not placed.
 - **Approval:** nine decisions provisionally approved 2026-12-24.
@@ -174,6 +198,7 @@ commit. Hours are estimates (ROADMAP_V2 section 8 unless said), never measuremen
 ### 3.3 People (NPCs)
 
 **Street population.**
+- **Accept:** agreed: 8/16/24 by tier, bazaar minimums, out-of-view arrival and recycling, solid people (FP1.4b); KC-15 fixed before release.
 - **Status:** Approved as the current prototype with known problems (FP1.4 and FP1.4b stage 1, 2026-12-21). Integrated.
 - **Works:** 8/16/24 people by tier, out-of-view arrival and recycling, solid bodies, bumps and staggers (NPC-008).
 - **Missing:** stage 2 and animation polish (deferred).
@@ -185,32 +210,38 @@ commit. Hours are estimates (ROADMAP_V2 section 8 unless said), never measuremen
 - **Files:** `KesarPeople.cs` f4d4435c, lane B.
 
 **People and cars (NPC-011), C3b-C3j.**
+- **Accept:** agreed: NPC-011 (give way, never walk into a moving car's path); KP and KV checks pass at all tiers.
 - **Status:** Compiled on shared. C3j Tested inside lane A's car rounds; lane B's own walker check last failed (KP-08L Low, job
   20261224-100756). C3k (74ab9b63) and C3l (4b0bf38f) are Written on the branch only.
 - **Approval:** NPC-011 approved as a rule; the behaviour isn't approved.
 
 **Density by place and profiles (NPC-013, C3, C3l).**
+- **Accept:** agreed: NPC-013; M3 benchmark 16-64 measured, a count adopted only by him.
 - **Status:** Compiled; the default 8/16/24 is unchanged, and no experimental count is adopted.
 - **Remaining:** M3 benchmark of 16-64 people and cost levels, 26-40 h.
 
 **Pedestrian fear and reactions (FEAR-003, FEAR-007, approved 2026-12-25).**
+- **Accept:** agreed: FEAR-003 and FEAR-007 (four triggers; numbers as data; varied reactions; parked cars never frighten; fear separate from reporting).
 - **Status:** Written: gunfire fear in `KesarPeople` (FEAR-003); lane G's `KesarCombatFear` on its branch. The four FEAR-007
   triggers and varied reactions are not built.
 - **Dependencies:** citizen health (lane G), car danger read (lane B).
 - **Remaining:** part of PT-1b; 30-40 h for injury and reactions together (estimate, lane A proposal).
 
 **Indoor citizens, homes and anchors (lane H).**
+- **Accept:** agreed: LIFE-008 r3; anchors measured and passed on the geometry before use.
 - **Status:** Written and compiled on `lane/h-indoor` (b471624c): 164 anchor seeds, schedules for 12 activities and 8 residents.
 - **Missing:** not measured on the geometry, not wired. **Tests:** none run.
 - **Dependencies:** LIFE-008 r3 recipients. **Remaining:** M7, 57-88 h.
 
 **Characters and clothing (police officers, wardrobe data).**
+- **Accept:** agreed: officer fabric folds on LOD0; shared clothing data layout.
 - **Status:** Written: approval copies in `CharacterApproval/` (untracked). Officer fabric folds approved for LOD0.
 - **Missing:** not in the game. **Remaining:** part of PT-1b and M6; art 26-48 h.
 
 ### 3.4 Vehicles and traffic
 
 **Drivable starter car (ITEM-005, right-hand drive, left-hand traffic).**
+- **Accept:** agreed (his 7 points, 2026-12-23/24): steering, throttle, brakes, horn work; no falling through roads; safe exits; the car visible at its bay; crash keeps the car whole; his PT-1a drive.
 - **Status:** Playable in development candidates (`Linux-dev-a002b79a`, `Linux-dev-de835cc4`). **Not approved:** PT-1a is
   withheld until he drives and crashes the corrected car.
 - **Works:** E in and out, steering, throttle, brakes, horn (H), seat and chase views (C).
@@ -223,10 +254,12 @@ commit. Hours are estimates (ROADMAP_V2 section 8 unless said), never measuremen
 - **Files:** `DrivableCar.cs` 2f92f2af, `CarDents.cs` 2f92f2af.
 
 **Car streaming safety (no fall-through, predictive loading).**
+- **Accept:** agreed: no fall-through, no loading-ground failures, at 15, 30 and 60 fps on every route.
 - **Status:** Tested: drives at 60/30/15 fps report "tile holds 0, fell False" (rounds of 2026-12-24/25).
 - **Approval:** part of PT-1a, not approved yet. **Files:** `WorldStreamer.cs` 25e1f3fc.
 
 **AI driver (NPC-010, KesarCarBrain): gives way, waits, honks, backs off; clearance option 3.**
+- **Accept:** agreed: never through people; option 3 clearance with its safeguards; no permanent deadlock; every route at 15/30/60 fps (bazaar overruns documented, still FAIL lines).
 - **Status:** Compiled; Tested only partly. It is used only by the Studio checks: no AI car drives in his build.
 - **Last results (job 20261225-062129):**
   - deadlock case 1 of 5;
@@ -236,23 +269,28 @@ commit. Hours are estimates (ROADMAP_V2 section 8 unless said), never measuremen
 - **Files:** `KesarCarBrain.cs` 395c24dd.
 
 **Road classes and AI speed limits (WORLD-010).**
+- **Accept:** agreed: WORLD-010 limits read from data, AI only.
 - **Status:** Compiled. The rule was approved 2026-12-24; it is checked only through the drive rounds.
 - **Files:** `KesarRoads.cs` 90d40076.
 
 **Crash damage (immediate fix).**
+- **Accept:** agreed (2026-12-25): world-space dents, cumulative cap, passenger cell intact, real crash proven, dent near the blow only, enter/exit/camera after damage; his crash test.
 - **Status:** Tested (de835cc4, Level 1 DENT-01..08, Studio crash 6/7).
 - **Missing:** distance LODs are not dented.
 - **Approval:** waits for his crash test.
 
 **Advanced vehicle damage (Mira pilot).**
+- **Accept:** agreed direction (2026-12-25); criteria to be written with the pilot plan, including measured cost.
 - **Status:** none built. The direction and a single-car pilot were approved 2026-12-25.
 - **Remaining:** 60-80 h (estimate, lane A proposal), after PT-1a and PT-1b.
 
 **Car locator and jump (temporary).**
+- **Accept:** agreed (2026-12-25): tag with metres, off-screen arrow, toggle key, safe jump without moving the car or saving.
 - **Status:** Written in two places (lane A 395c24dd; Codex `Tools/LocalPlay`). The Codex one is playable in `Linux-LocalPlay`,
   which is untracked.
 
 **Civilian traffic (v2 M4).**
+- **Accept:** agreed: NPC-010..013, spawn never in view, no traffic in the bazaars; PT-4.
 - **Status:** Written: lane F's data, rules and KT-01..18 on `lane/f-traffic` (485ad5a9), compiled, not run, not wired. Codex's
   LocalPlay background cars exist separately.
 - **Missing:** the traffic director, driver wrapper, parked-car director and seated drivers.
@@ -260,109 +298,134 @@ commit. Hours are estimates (ROADMAP_V2 section 8 unless said), never measuremen
 - **Remaining:** M4, 57-83 h with theft.
 
 **Vehicle persistence (ITEM-006).**
+- **Accept:** agreed: ITEM-006 r3 (permanent instance ids in Save v2).
 - **Status:** none built. Approved, to be built after his PT-1a review.
 
 **Police vehicles (Mira, Rivan).**
+- **Accept:** agreed: production optimisation and originality checks before use.
 - **Status:** Approval models only (`VehicleApproval/`, untracked). Mira with Livery A was chosen (conditional) on 2026-12-24.
 - **Remaining:** M6.
 
 ### 3.5 Combat, injury and police
 
 **Old arena combat (weapons, enemies, wounds, gore, melee, body, ragdolls).**
+- **Accept:** agreed and met in the old game.
 - **Status:** Integrated in the old arena game (verified there over 2026-10 and 11).
 - **Missing:** not in Kesar.
 - **Bugs:** pre-existing failures in MeleeRules, Blends and Town (`STATUS.md`, not investigated).
 - **Files:** `Health.cs`, `EnemyAI.cs`, `RagdollController.cs` and others.
 
 **Kesar combat foundations (lane G): hit event and router, rules data, reactions, player defeat and respawn.**
+- **Accept:** agreed: NPC-009 and lane G's brief; KC-01..25 pass; PT-1b.
 - **Status:** Written and compiled on `lane/g-combat` (ddd081eb). The 25 checks KC-01..25 are written, not run. Not wired.
 - **Dependencies:** PT-1b. **Remaining:** M1 action core, 30-45 h (with melee, one gun and reactions).
 
 **Citizen injury from cars (NPC-009, NPC-014).**
+- **Accept:** agreed (2026-12-25): minor impacts and recovery, directional stagger, falls and getting up, physics on big hits, injury or death by severity, configurable blood, identities kept (NPC-014), no visible replacement.
 - **Status:** none built in Kesar: citizens have no Health. Approved for PT-1b on 2026-12-25.
 - **Dependencies:** lane G.
 
 **Police on foot, stars 1-2 (PT-1b); police cars and pursuit to 5 stars (M6); witnesses (LAW).**
+- **Accept:** agreed: LAW and POLICE rules; PT-1b for stars 1-2, PT-6 for pursuit.
 - **Status:** none built in Kesar. The old desert has a wanted level and police (2026-11-11).
 - **Remaining:** PT-1b 25-40 h; M6 40-60 h.
 
 ### 3.6 Economy, storage, shops and deliveries
 
 **Demo credits (ECON-004) and the three deliveries (LIFE-008).**
+- **Accept:** agreed and met (jobs build).
 - **Status:** Approved as played (jobs build 2026-12-23). Integrated.
 - **Works:** 3 jobs through one E resolver, credits saved with the place.
 - **Missing:** LIFE-008 r3 named recipients (approved 2026-12-24, not built).
 - **Files:** `KesarJobs.cs`, `KesarCredits.cs`.
 
 **Multi-currency money service (ECON-005..008, lane E2).**
+- **Accept:** agreed: ECON-005..008; core checks pass; isolated from Wallet and credits until M5.
 - **Status:** Written and compiled on `lane/e2-economy` (ed1b6b25). 65 core checks are written; none reported run.
 - **Missing:** not wired; currency names are placeholders. **Remaining:** M5, 27-41 h.
 
 **Physical objects: grab, carry, throw, put back, storage (lane E1).**
+- **Accept:** agreed: his E1 validation list (KO-39..44) and the one-location table.
 - **Status:** Written and compiled on `lane/e1-objects` (c3374b7e). Checks KO-01..44 are written, not run.
 - **Remaining:** M5 hand, item ids and home storage, 28-44 h.
 
 **Kirana self-checkout shop (Kirana v3).**
+- **Accept:** agreed: Kirana v3 (skill kesar-shop-interactions); three checkout modes in the city.
 - **Status:** Approved as the shop reference (2026-12-09), in its own prototype scene, not in Kesar. 68/68 tests.
 - **Remaining:** adaptation for the permanent city (decided 2026-12-24); not estimated separately.
 
 **Mehta Sweets end to end.**
+- **Accept:** agreed: S1-S7 (ROADMAP_V2).
 - **Status:** none built. **Remaining:** M5, 38-60 h.
 
 **Parcels and deliveries with recipients.**
+- **Accept:** agreed: LIFE-008 r3 (named recipient at the hand-over, never an empty doorway).
 - **Status:** none built beyond the demo jobs. **Remaining:** M5, 42-68 h.
 
 **Main game coins, store and loadout.**
+- **Accept:** agreed and met in the old game.
 - **Status:** Integrated in the old arena game. It stays apart from Kesar by rule.
 
 ### 3.7 UI, maps and input
 
 **Old arena menus, dashboard, HUD, touch controls.**
+- **Accept:** agreed and met in the old game.
 - **Status:** Integrated and live in the old arena game (WebGL).
 
 **Kesar pixel UI and dashboard (Kirana prototype).**
+- **Accept:** agreed look (2026-12-11).
 - **Status:** Approved look (2026-12-11), in the prototype only.
 
 **Kesar main menu, dashboard and HUD (UI U1-U7).**
+- **Accept:** agreed (2026-12-25): his approved direction and lists; HUD hides unavailable indicators; tests for navigation, overlap, save/load, resolutions, input leaks.
 - **Status:** design only: the audit, mock-ups and plan (`direction/ui/UI_AUDIT_2026-12-25.md`). The direction and U1-U7 were
   approved 2026-12-25. No code.
 - **Remaining:** M2; not yet estimated in hours.
 
 **Minimap, city map and routes (lane D).**
+- **Accept:** agreed: his lane D list (park-then-walk, delivery entrances, icons, plot states); KM checks pass; his look.
 - **Status:** Written and compiled on `lane/d-map` (9ece0967). Checks KM-01..24 are written, not run. Not wired: it needs lane A's
   two patches.
 - **Remaining:** M2, 29-47 h.
 
 **Kesar controls (G/F/R, horn H, carry), and the in-game toast and save line.**
+- **Accept:** agreed and met (PT-0).
 - **Status:** Integrated (M0, approved at PT-0).
 
 ### 3.8 Audio, atmosphere and time
 
 **Sound path and 37 demo sounds with sliders (M0).**
+- **Accept:** agreed: the sound checklist all heard in a played build (some items open).
 - **Status:** Approved at PT-0 (2026-12-23). Unresolved PT-0 audio checks stay open.
 - **Files:** `KesarAudio.cs`.
 
 **World clock (TIME-001 r3, TIME-003, TIME-004).**
+- **Accept:** agreed and met (PT-0).
 - **Status:** Integrated; approved at PT-0. **Files:** `KesarClock.cs`.
 
 **Haze, sky by hour, sun and moon, dust, tier haze, night levels (B1-B4).**
+- **Accept:** agreed: visible in a player on a GPU, judged by him from player screenshots (PT-2).
 - **Status:** Integrated. Tested headless (VerifyKesarSky 49 checks, "never the look on a GPU").
 - **Approval:** not approved. His PT-0 feedback: dust and fog practically invisible, sky unchanged, no visible sun. The look waits
   for PT-2.
 
 **Weather calendar, dawn and dusk blends, ground dust (C1); skybox and sun or moon disc (C2).**
+- **Accept:** agreed: lane C brief; judged at PT-2.
 - **Status:** C1 Written on the branch (97bb97a3). C2 work in progress, not compiled (c4a37d5c).
 
 **Post-processing in players.**
+- **Accept:** agreed: effects run in the release player with no stripped-shader warnings.
 - **Status:** fixed in M0 (the strip setting is off project-wide). Bloom and depth-of-field "stripped" warnings remain a release item.
 
 ### 3.9 Activities
 
 **Basketball (v2 M8, solo).**
+- **Accept:** agreed: solo basketball in the minimum demo (M8); details to be written when M8 starts.
 - **Status:** a Codex local prototype only (`Tools/LocalPlay`, F7 free throw at SLT-001624, untracked). Not in any branch.
 - **Remaining:** M8 framework plus basketball, 31-51 h.
 
 **Gaming club and its game; zombie survival.**
+- **Accept:** his preference (2026-12-25): the 3D survival; criteria to be written when M8 starts.
 - **Status:**
   - Plot B (SLT-001631) provisionally approved for the club;
   - Codex's 3D "Last Signal" survival is a local prototype only (F8, untracked);
@@ -372,18 +435,22 @@ commit. Hours are estimates (ROADMAP_V2 section 8 unless said), never measuremen
 ### 3.10 Saving
 
 **Kesar save (FP1.5): place, doors, credits, job progress; backups; continue; start from home.**
+- **Accept:** agreed and met (FP1.5 limits).
 - **Status:** Approved as delivered (2026-12-22). Integrated. **Files:** `KesarSave.cs` d618aa43.
 
 **Save v2 (by placement id, ledger).**
+- **Accept:** agreed: VerifySaveV2 on isolated data; the reader switch needs his approval.
 - **Status:** Tested (VerifySaveV2 17/17). v2 is written as a mirror; v1 stays the reader.
 - **Remaining:** switching the reader to v2 needs his approval.
 
 **Main game save, wallet, migration.**
+- **Accept:** agreed and met in the old game.
 - **Status:** Integrated (old arena game). Never raise `SaveMigration.Version`.
 
 ### 3.11 Multiplayer
 
 **Co-op foundation (old-M1.5): host authority, 2-8 players, loopback, purchase race, reconnect.**
+- **Accept:** agreed: the seven M1.5 checks; Kesar co-op deferred.
 - **Status:** Tested (57/57 clean; 63/63 and 64/64 under loss). Merged into shared.
 - **Missing:** only on the loopback. No Kesar co-op play; the network traffic audit has not run.
 - **Approval:** a merge approval was pending per the memory notes; the code is on shared.
@@ -392,42 +459,51 @@ commit. Hours are estimates (ROADMAP_V2 section 8 unless said), never measuremen
 ### 3.12 Optimisation and platforms
 
 **Asset optimisation (old-M1.25).**
+- **Accept:** agreed: the pilot plan with before/after visuals and numbers.
 - **Status:** the audit is done; the pilot plan has waited for his go-ahead since 2026-12-07.
 
 **Quality tiers, people levels of detail, distance versions of buildings.**
+- **Accept:** agreed: per-tier budgets in WorldSettings.
 - **Status:** Integrated (FP1, FP1.4).
 - **Bugs:** the High tier's worst-case triangles, and the town-view budget above.
 
 **Linux builds.**
+- **Accept:** agreed: launches from Play_Kesar.sh, saves in ~/.local/share/KesarGame.
 - **Status:** Playable (`Build/Kesar/Linux-*`, through `Play_Kesar.sh`).
 
 **Windows build.**
+- **Accept:** agreed: M9 clean-machine run.
 - **Status:** prepared only (31-December plan), not delivered. **Remaining:** M9.
 
 **WebGL (old arena game on Netlify).**
+- **Accept:** agreed and met.
 - **Status:** Integrated and live since 2026-11-17 (old game only).
 
 **Android.**
+- **Accept:** deferred.
 - **Status:** APKs Tested by build checks, never run on a phone. Phone testing was dropped on 2026-12-15; Android is deferred after
   the demo.
 
 **Release tasks (licence re-audit, menus, settings, clean machines).**
+- **Accept:** agreed: M9 list (ROADMAP_V2 section 21).
 - **Status:** none built. **Remaining:** M9, 25-35 h.
 
 ### 3.13 Development tooling
 
 **Studio runner, Level 1 standalone tests, quick compile.**
+- **Accept:** agreed: Level 1 tests standalone, PASS/FAIL, timing, exit codes.
 - **Status:** working. 33 standalone tests pass; `Tools/quick-tests.sh`.
 - **His instruction 2026-12-25:** no more Studio.
 
 **Codex local preview (`Tools/LocalPlay`): recompiles the gameplay code into a copy of a player, with no Unity.**
+- **Accept:** proposed: reproducible from git; used for code-only previews; never a substitute for permanent Unity integration.
 - **Status:** working locally, untracked.
 - **Missing:** it can't change scenes or assets.
 - **Approval:** his decision is needed on whether it becomes the laptop's official route for code-only changes.
 
 ## 4. Honest summary
 
-**Complete** (acceptance met, integrated, tested, approved):
+**Complete** (acceptance met, integrated, tested, approved, no outstanding bugs):
 - the world map plan (old-M4);
 - G1;
 - G2's CPU side;
@@ -440,7 +516,7 @@ commit. Hours are estimates (ROADMAP_V2 section 8 unless said), never measuremen
 - M0: sound path, clock, Kesar keys;
 - the old arena game's systems, in the old game.
 
-**Approved with known problems (not complete):**
+**Approved with outstanding bugs (approved by him, not complete):**
 - the permanent Kesar scene (triangles over budget);
 - street population (KC-15, KW-03, cost at 24 people).
 
@@ -521,13 +597,16 @@ and is then integrated, tested and shown to him.
    - He drives and crashes the car; PT-1a is approved or fixed.
 2. **PT-1b** (one feature: action and reactions). Integrate lane G's combat and health, then citizen injury from cars (NPC-009,
    NPC-014), fear (FEAR-003, FEAR-007), police on foot, defeat and respawn.
-3. **KC-15 narrow-lane block** (the only named release blocker in existing work), with lane B's C3k and C3l.
-4. **M2 look and way-finding:** lane C's C1 and C2, streetlights, lane D's map, then the UI U1-U7. Then PT-2.
-5. **M4 traffic:** choose between lane F's and Codex's traffic first (one survives). Then parked cars and theft.
+3. **M2 look and way-finding:** lane C's C1 and C2, streetlights, lane D's map, then the UI U1-U7. Then PT-2.
+4. **M3 population (restored after M2, his ruling 2026-12-25):** density by place and hour, behaviour (lane B's C3k and C3l, NPC-011),
+   the 16-64 benchmark, cost levels and optimisation, and the **KC-15 narrow-lane block** (the only named release blocker). Then PT-3.
+5. **M4 traffic:** lane F's system and Codex's prototype are both kept (his ruling 2026-12-25); which becomes the base is decided when M4
+   starts. Then parked cars and theft.
 6. **M5:** E1 objects, then E2 money, then the Kirana adaptation and Mehta Sweets, then deliveries with recipients.
 7. **M6 police and combat:** police cars (Mira), pursuit.
 8. **M7 homes:** lane H's anchors.
-9. **M8 activities:** basketball (decide whether Codex's prototype is the base); the club optional.
+9. **M8 activities:** basketball and the 3D zombie survival (his preferred form, 2026-12-25), starting from Codex's kept prototypes;
+   the club optional.
 10. **M9 release:** Windows, licences, clean machines.
 
 Background research allowed meanwhile: the Mira damage pilot design and the Blender specification (no Blender run without his
@@ -541,12 +620,23 @@ window).
 
 ## 6. Decisions waiting for him
 
-1. Approve this file as the one tracker, and the order in section 5.
-2. Push the 88 unpushed shared-branch commits (none pushed since 2026-12-23).
-3. Laptop-only work:
-   - how heavy Unity steps (scene rebuilds, player builds, crash and drive checks) run locally under the heat guard, given the 100 °C
-     readings;
-   - whether Codex's `Tools/LocalPlay` recompile route is adopted for code-only changes.
-4. Traffic: lane F's or Codex's. Basketball and survival: whether Codex's prototypes are the base for M8.
-5. The D pilot's condition for the other seven building types, now that phone tests are dropped.
-6. Old branches and the 144 pre-existing uncommitted files (groups A-E): keep, archive or remove.
+1. Traffic base (lane F or Codex), decided when M4 starts.
+2. The D pilot's condition for the other seven building types, now that phone tests are dropped.
+3. Old branches and the 144 pre-existing uncommitted files (groups A-E): keep or archive (nothing is deleted).
+4. The `CLAUDE.md` change to laptop-only work: requested through the keeper process (`rules/REQUESTS.md`, 2026-12-25); the keeper
+   session was not running.
+
+## 7. Session log (updated at the end of every working session)
+
+**2026-12-25, lane A (the master tracker approved):**
+- He approved this file with additions: M3 restored after M2, ids kept, back up everything, keep the Codex prototypes (3D survival
+  preferred), laptop only, fast local preview, acceptance criteria, `STATUS.md` as a pointer, then PT-1a and a Linux build.
+- **Backup (no deletion, no LFS, no money):**
+  - the shared branch was 89 commits ahead with 0 LFS objects and no binaries; pushed, now 0 ahead;
+  - eleven lane branches pushed for the first time (each checked: 0 LFS objects, no binaries);
+  - Codex's `Tools/LocalPlay` source committed to branch `backup/codex-localplay-20261225` (c600d044) and pushed, the working tree untouched;
+  - every untracked file (1,592, 1.26 GB of BuildingApproval, PatelWalk, Art/Library, blood atlases, Docs/demo audio and others)
+    and the built preview `Build/Kesar/Linux-LocalPlay` archived locally in `Build/backups/outstanding-20261225/outstanding.tar.zst`
+    (1.39 GB, 1,835 entries listed back, SHA-256 in the `.sha256` file). These large binaries are not pushed: the LFS quota is exhausted.
+  - No LFS problem arose, because nothing pushed needed LFS.
+- **Active feature:** PT-1a (the starter car): the missing car, the reversing failures, the deadlock, crash damage.

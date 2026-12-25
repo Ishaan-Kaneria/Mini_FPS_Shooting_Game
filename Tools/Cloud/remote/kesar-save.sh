@@ -63,6 +63,19 @@ fi
 # M1's controllable car: right-hand drive (mirrored model, eye and way out on the right), camera, engine, steering, brakes, exit
 if has rhd; then fresh; play "found None;wait 2;rhd"; fi
 
+# Part "crash" (Ishaan's play-test 2026-12-25: a wall crash threw the mirrored car's body and interior off its chassis): the starter car
+# into a solid test wall front, rear, side, at a corner, three times at one point, on its roof, front then rear; each its own process.
+if has crash; then fresh
+  play "found None;wait 2;crash front"
+  for k in rear side corner repeat roll multi; do play "found Whole;crash $k"; done
+fi
+
+# Part "along5": the one open car case five times over (targeted repetition before a full regression, his workflow 2026-12-25).
+if has along5; then fresh
+  play "found None;wait 2;car along"
+  for i in 2 3 4 5; do play "found Whole;car along"; done
+fi
+
 if has cars; then fresh
   play "found None;wait 2;car still"
   for c in several crossing along away wall narrow two-cars junction horn reverse deadlock; do play "found Whole;car $c"; done

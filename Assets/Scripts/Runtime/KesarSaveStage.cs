@@ -45,7 +45,7 @@ public sealed class KesarSaveStage : MonoBehaviour
         {
             var w = step.Trim().Split(' '); if (w[0] == "") continue; IEnumerator e = w[0] switch
             {
-                "check" => CheckRef(w[1]), "go" => Go(w[1]), "doors" => UseDoors(int.Parse(w[1])), "shift" => Shift(), "far" => Far(), "bad" => Bad(), "stutter" => Stutter(int.Parse(w[1])), "killat" => KillAt(string.Join(" ", w.Skip(1))), "whole" => WholeCheck(), "home" => Home(), "wait" => Wait(float.Parse(w[1], CultureInfo.InvariantCulture)), "pause" => PauseThenDie(), "door-die" => DoorThenDie(), "minute-die" => MinuteThenDie(), "at-home" => AtHome(), "job-at" => JobAt(w[1]), "job-use" => JobUse(), "job-is" => JobIs(w[1] == "-" ? "" : w[1], int.Parse(w[2]), long.Parse(w[3])), "job-not" => JobNot(), "job-wall" => JobWall(), "job-door" => JobDoor(), "job-hammer" => JobHammer(int.Parse(w[1])), "job-pay-again" => JobPayAgain(), "chai-poor" => ChaiPoor(), "job-confirm" => Confirmed(long.Parse(w[1])), "no-confirm" => NoConfirm(), "job-hint" => JobHint(w[1], string.Join(" ", w.Skip(2))), "credits" => Credits(long.Parse(w[1])), "job-end" => Ending(long.Parse(w[1])), "after-end" => AfterEnd(), "fp15-save" => Fp15Save(), "job-fresh" => Fresh(), "job-ready" => Ready(), "pay-kill" => PayKill(string.Join(" ", w.Skip(1))), "money" => Money(), "once" => Once(), "audio" => AudioAt(w[1], w[2]), "audio-door" => AudioDoor(), "keys" => Keys(), "clock-rate" => ClockRate(float.Parse(w[1], CultureInfo.InvariantCulture)), "clock-keep" => ClockKeep(), "clock-resumed" => ClockResumed(), "clock-is" => ClockIs(w[1]), "drive" => Drive(w[1], int.Parse(w[2]), w.Length > 3 ? w[3] : ""), "drive-out" => DriveOut(), "car" => CarCase(w[1]), "rhd" => RightHandDrive(), "bench" => Bench(w[1], w[2], float.Parse(w[3], CultureInfo.InvariantCulture)), "sky-pause" => SkyPause(), _ => null
+                "check" => CheckRef(w[1]), "go" => Go(w[1]), "doors" => UseDoors(int.Parse(w[1])), "shift" => Shift(), "far" => Far(), "bad" => Bad(), "stutter" => Stutter(int.Parse(w[1])), "killat" => KillAt(string.Join(" ", w.Skip(1))), "whole" => WholeCheck(), "home" => Home(), "wait" => Wait(float.Parse(w[1], CultureInfo.InvariantCulture)), "pause" => PauseThenDie(), "door-die" => DoorThenDie(), "minute-die" => MinuteThenDie(), "at-home" => AtHome(), "job-at" => JobAt(w[1]), "job-use" => JobUse(), "job-is" => JobIs(w[1] == "-" ? "" : w[1], int.Parse(w[2]), long.Parse(w[3])), "job-not" => JobNot(), "job-wall" => JobWall(), "job-door" => JobDoor(), "job-hammer" => JobHammer(int.Parse(w[1])), "job-pay-again" => JobPayAgain(), "chai-poor" => ChaiPoor(), "job-confirm" => Confirmed(long.Parse(w[1])), "no-confirm" => NoConfirm(), "job-hint" => JobHint(w[1], string.Join(" ", w.Skip(2))), "credits" => Credits(long.Parse(w[1])), "job-end" => Ending(long.Parse(w[1])), "after-end" => AfterEnd(), "fp15-save" => Fp15Save(), "job-fresh" => Fresh(), "job-ready" => Ready(), "pay-kill" => PayKill(string.Join(" ", w.Skip(1))), "money" => Money(), "once" => Once(), "audio" => AudioAt(w[1], w[2]), "audio-door" => AudioDoor(), "keys" => Keys(), "clock-rate" => ClockRate(float.Parse(w[1], CultureInfo.InvariantCulture)), "clock-keep" => ClockKeep(), "clock-resumed" => ClockResumed(), "clock-is" => ClockIs(w[1]), "drive" => Drive(w[1], int.Parse(w[2]), w.Length > 3 ? w[3] : ""), "drive-out" => DriveOut(), "car" => CarCase(w[1]), "crash" => Crash(w[1]), "rhd" => RightHandDrive(), "bench" => Bench(w[1], w[2], float.Parse(w[3], CultureInfo.InvariantCulture)), "sky-pause" => SkyPause(), _ => null
             };
             if (w[0] == "mark") Mark(string.Join(" ", w.Skip(1))); else if (w[0] == "found") Check("KS-FOUND", step, _s.Found.ToString() == w[1], $"found {_s.Found}; the player is told: \"{_s.Message}\"; {_kb.UsedDoors().Count} doors");
             else if (e != null) while (e.MoveNext()) yield return e.Current; else Check("KS-STEP", "a known step", false, step);
@@ -440,6 +440,71 @@ public sealed class KesarSaveStage : MonoBehaviour
     /// nobody is driven into, every stop is short of the person, and the car gets through or, where there is honestly no way, waits safely
     /// without a deadlock dance; a blocked route is reported as blocked, not as passed.
     /// </summary>
+    /// <summary>
+    /// The crash checks (Ishaan's play-test 2026-12-25: after a wall crash the right-hand-drive car's body and interior lay metres off its
+    /// chassis). The starter car itself, mirrored as he drives it, is put on Station Road and sent into a solid test wall: "front" (50 km/h),
+    /// "rear" (reversing at 25 km/h), "side" (sliding sideways at 30 km/h), "corner" (the wall at 45 degrees), "repeat" (three times at the
+    /// same point), "roll" (dropped on its roof), "multi" (front then rear). After each: no dented vertex past the cap, every number finite,
+    /// nothing of the passenger cell dented, every part of the model still on the car (its renderers inside the car's colliders, 0.5 m
+    /// allowed), the same after an origin shift, and the car still drives away.
+    /// </summary>
+    IEnumerator Crash(string kind)
+    {
+        string id = "KS-CRASH-" + kind; var car = FindAnyObjectByType<DrivableCar>(); var st = WorldStreamer.Instance;
+        if (!car || !st) { Check(id, kind, false, "no car or streamer"); yield break; }
+        if (car.Seated) { car.Leave(); yield return Wait(3f); }
+        var look = car.GetComponent<CarLook>(); var dents = car.GetComponent<CarDents>();
+        var pts = Stretch("station", false, -4520, -4300, out var d, out var left);
+        Vector3 T(Vector2 q) => new Vector3(q.x, 0f, q.y); float Yaw(Vector2 v) => Mathf.Atan2(v.x, v.y) * Mathf.Rad2Deg;
+        var pe = _s.Place(T(pts[0] - left * 8f) + Vector3.up * 200f, Yaw(d), false); while (pe.MoveNext()) yield return pe.Current; yield return Wait(1.5f);
+        var rb = car.Body; var at = WorldStreamer.ToLocal(T(pts[0])); float gy = GroundBelow(at + Vector3.up * 400f, rb, 800f);
+        if (float.IsNegativeInfinity(gy)) { Check(id, kind, false, "no ground at the start"); yield break; }
+        Vector3 fwd = new Vector3(d.x, 0f, d.y), side = new Vector3(left.x, 0f, left.y);
+        // a solid test wall, 8 x 3 x 1 m, 14 m along the road (on its own object, not part of the town)
+        var wall = GameObject.CreatePrimitive(PrimitiveType.Cube); wall.name = "Crash test wall"; wall.transform.localScale = new Vector3(8f, 3f, 1f);
+        var wallBody = wall.AddComponent<Rigidbody>(); wallBody.isKinematic = true;
+        int hits = kind == "repeat" ? 3 : kind == "multi" ? 2 : 1; float worst = 0f; bool finite = true, cellDented = false, partsOn = true, drives = true; string detail = "";
+        for (int h = 0; h < hits; h++)
+        {
+            bool rear = kind == "rear" || (kind == "multi" && h == 1), sideways = kind == "side", roll = kind == "roll";
+            float speed = rear ? 25f / 3.6f : sideways ? 30f / 3.6f : 50f / 3.6f;
+            Vector3 travel = sideways ? side : fwd;                          // the way the car moves
+            Quaternion carRot = Quaternion.LookRotation(rear ? -fwd : fwd, Vector3.up);   // reversing: the car faces away from the wall
+            Vector3 start = new Vector3(at.x, gy + 0.5f, at.z);
+            Vector3 wallAt = start + travel * 14f + Vector3.up * 1.0f;
+            wall.transform.SetPositionAndRotation(wallAt, Quaternion.LookRotation(travel, Vector3.up) * (kind == "corner" ? Quaternion.Euler(0f, 45f, 0f) : Quaternion.identity));
+            rb.isKinematic = true;
+            if (roll) car.transform.SetPositionAndRotation(start + travel * 6f + Vector3.up * 2.5f, carRot * Quaternion.Euler(0f, 0f, 180f));
+            else car.transform.SetPositionAndRotation(start, carRot);
+            Physics.SyncTransforms(); rb.isKinematic = false; rb.linearVelocity = roll ? Vector3.zero : travel * speed; rb.angularVelocity = Vector3.zero;
+            float t0 = Time.time; while (Time.time - t0 < 3f) { if (!roll && Time.time - t0 < 0.6f) rb.linearVelocity = travel * speed + Vector3.up * rb.linearVelocity.y; yield return new WaitForFixedUpdate(); }
+            yield return Wait(1f);
+        }
+        float CheckState(string when)
+        {
+            bool fin = true; int meshes = 0; float most = dents ? dents.MostDisplaced(out fin, out meshes) : 0f; if (!fin) finite = false;
+            foreach (var n in dents ? dents.DentedNames() : Enumerable.Empty<string>()) { var l = n.ToLowerInvariant(); if (l.Contains("interior") || l.Contains("seat") || l.Contains("steer") || l.Contains("glass")) cellDented = true; }
+            var box = new Bounds(car.transform.position, Vector3.zero); foreach (var c in car.GetComponentsInChildren<Collider>()) if (!c.isTrigger) box.Encapsulate(c.bounds);
+            box.Expand(1.0f);   // 0.5 m each way
+            string off = "";
+            if (look && look.model) foreach (var r in look.model.GetComponentsInChildren<Renderer>()) if (r.enabled && !box.Contains(r.bounds.center)) { partsOn = false; off += $" {r.name} {(r.bounds.center - box.ClosestPoint(r.bounds.center)).magnitude:0.0} m off;"; }
+            detail += $"{when}: most dented {most * 100f:0.0} cm, dented meshes {(dents ? string.Join("/", dents.DentedNames()) : "none")}{(off.Length > 0 ? ", OFF THE CAR:" + off : "")}; ";
+            return most;
+        }
+        worst = CheckState("after the crash");
+        UnityEngine.Object.Destroy(wall);
+        // the same after an origin shift (streaming), then it still drives: 2 s of throttle moves it
+        st.ShiftOrigin(car.transform.position); yield return new WaitForFixedUpdate(); yield return null;
+        worst = Mathf.Max(worst, CheckState("after an origin shift"));
+        if (Vector3.Dot(car.transform.up, Vector3.up) < 0.3f) { rb.isKinematic = true; car.transform.rotation = Quaternion.LookRotation(Vector3.ProjectOnPlane(car.transform.forward, Vector3.up).normalized, Vector3.up); car.transform.position += Vector3.up * 1f; Physics.SyncTransforms(); rb.isKinematic = false; yield return Wait(1.5f); }
+        var from = car.transform.position; car.aiDriver = () => new Vector2(0f, 1f); yield return Wait(2f); car.aiDriver = null;
+        float went = (car.transform.position - from).magnitude; drives = went > 1f;
+        float cap = dents ? dents.maxTotal : 0f;
+        Check(id, $"{kind}: the mirrored car keeps its shape (no dent past {cap * 100f:0} cm, finite, passenger cell untouched, every part on the car, also after an origin shift) and drives on",
+              worst <= cap + 0.01f && finite && !cellDented && partsOn && drives,
+              $"mirrored {(look && look.mirrored)}, {detail}finite {finite}, cell dented {cellDented}, drove {went:0.0} m in 2 s");
+    }
+
     IEnumerator CarCase(string name)
     {
         string id = "KS-CAR-" + name; var car = FindAnyObjectByType<DrivableCar>(); var st = WorldStreamer.Instance;

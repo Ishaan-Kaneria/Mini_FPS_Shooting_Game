@@ -13,8 +13,11 @@ public class CarDents : MonoBehaviour
     [Min(0f)] public float from = 4f;
     [Tooltip("Deepest a dent goes, metres.")]
     [Min(0f)] public float maxDepth = 0.16f;
+    [Tooltip("Furthest any point of the body may ever be pushed from where it was made, metres, however many crashes add up.")]
+    [Min(0f)] public float maxTotal = 0.25f;
 
     readonly Dictionary<MeshFilter, Vector3[]> _own = new Dictionary<MeshFilter, Vector3[]>();
+    readonly Dictionary<MeshFilter, Vector3[]> _orig = new Dictionary<MeshFilter, Vector3[]>();
     MeshFilter[] _bodies;
 
     void OnCollisionEnter(Collision c)
@@ -32,6 +35,7 @@ public class CarDents : MonoBehaviour
         float radius = Mathf.Clamp(0.25f + speed * 0.025f, 0.25f, 0.7f);
         // Into the car: from the point towards its middle, leaning along the blow.
         Vector3 into = ((transform.position + Vector3.up * 0.7f - point).normalized + blow.normalized * 0.5f).normalized;
+        if (!IsFinite(point) || !IsFinite(into)) return;
         foreach (var mf in _bodies)
         {
             if (mf == null || mf.sharedMesh == null) continue;
@@ -41,39 +45,75 @@ public class CarDents : MonoBehaviour
             {
                 if (!mf.sharedMesh.isReadable) continue;
                 var whole = mf.sharedMesh;
-                var copy = Instantiate(whole);
+                var copy = Instantiate(whole);      // this car's own copy: the shared mesh of every other car of its kind is never touched
                 copy.name = whole.name + " (dented)";
                 mf.sharedMesh = copy;
                 // A collider that drew the same mesh follows it. (This compared the collider's mesh with the copy, which it never is.)
                 if (mf.TryGetComponent<MeshCollider>(out var mc) && mc.sharedMesh == whole) mc.sharedMesh = copy;
                 verts = copy.vertices;
-                _own[mf] = verts;
+                _own[mf] = verts; _orig[mf] = (Vector3[])verts.Clone();
             }
             var t = mf.transform;
-            Vector3 p = t.InverseTransformPoint(point), dir = t.InverseTransformDirection(into);
-            float r2 = radius / Mathf.Max(0.01f, t.lossyScale.x);
-            float d = depth / Mathf.Max(0.01f, t.lossyScale.x);
-            bool moved = false;
-            for (int i = 0; i < verts.Length; i++)
-            {
-                float dist = (verts[i] - p).magnitude;
-                if (dist >= r2) continue;
-                float k = 1f - dist / r2;
-                verts[i] += dir * d * k * k;
-                moved = true;
-            }
-            if (!moved) continue;
+            if (Push(verts, _orig[mf], t.localToWorldMatrix, t.worldToLocalMatrix, point, into, radius, depth, maxTotal) == 0) continue;
             var mesh = mf.sharedMesh;
             mesh.vertices = verts;
             mesh.RecalculateNormals();
             mesh.RecalculateBounds();
+            if (mf.TryGetComponent<MeshCollider>(out var col) && col.sharedMesh == mesh) { col.sharedMesh = null; col.sharedMesh = mesh; }   // the collider re-reads the dent
         }
     }
+
+    /// <summary>
+    /// The dent itself, all in world space (Ishaan's play-test 2026-12-25: a crash threw the body and interior metres off the chassis).
+    /// The right-hand-drive mirror gives the model a negative x scale, and the old code divided the dent's radius and depth by
+    /// Max(0.01, lossyScale.x) = 0.01: a 0.7 m dent became 70 m wide and 16 m deep. Here each vertex is taken to the world, measured and
+    /// pushed there in metres, held within <paramref name="maxTotal"/> of where it was made, and brought back through the inverse matrix,
+    /// so mirroring, rotation and uneven scale all come out right. Returns how many vertices moved. Pure: a Level 1 test calls it.
+    /// </summary>
+    public static int Push(Vector3[] verts, Vector3[] orig, Matrix4x4 localToWorld, Matrix4x4 worldToLocal, Vector3 point, Vector3 into,
+                           float radius, float depth, float maxTotal)
+    {
+        if (verts == null || orig == null || verts.Length != orig.Length || radius <= 0f || depth <= 0f) return 0;
+        int moved = 0; float r2 = radius * radius;
+        for (int i = 0; i < verts.Length; i++)
+        {
+            Vector3 w = localToWorld.MultiplyPoint3x4(verts[i]);
+            float d2 = (w - point).sqrMagnitude;
+            if (d2 >= r2) continue;
+            float k = 1f - Mathf.Sqrt(d2) / radius;
+            Vector3 w0 = localToWorld.MultiplyPoint3x4(orig[i]);
+            Vector3 off = w + into * (depth * k * k) - w0;
+            if (off.sqrMagnitude > maxTotal * maxTotal) off = off.normalized * maxTotal;   // the body never goes further than this, crash after crash
+            Vector3 v = worldToLocal.MultiplyPoint3x4(w0 + off);
+            if (!IsFinite(v)) continue;
+            verts[i] = v; moved++;
+        }
+        return moved;
+    }
+
+    /// <summary>For the crash checks: the most any dented vertex now sits from where it was made, metres, in the world; false when any
+    /// vertex is not a finite number. <paramref name="meshes"/>: how many of this car's meshes have their own dented copy.</summary>
+    public float MostDisplaced(out bool finite, out int meshes)
+    {
+        float most = 0f; finite = true; meshes = 0;
+        foreach (var kv in _own)
+        {
+            if (kv.Key == null) continue; meshes++; var m = kv.Key.transform.localToWorldMatrix; var o = _orig[kv.Key]; var v = kv.Value;
+            for (int i = 0; i < v.Length; i++) { if (!IsFinite(v[i])) { finite = false; continue; } most = Mathf.Max(most, (m.MultiplyPoint3x4(v[i]) - m.MultiplyPoint3x4(o[i])).magnitude); }
+        }
+        return most;
+    }
+
+    /// <summary>The names of this car's meshes that carry a dent (the crash checks: the passenger cell must never be among them).</summary>
+    public IEnumerable<string> DentedNames() { foreach (var mf in _own.Keys) if (mf != null) yield return mf.name; }
+
+    static bool IsFinite(Vector3 v) => !(float.IsNaN(v.x) || float.IsNaN(v.y) || float.IsNaN(v.z) || float.IsInfinity(v.x) || float.IsInfinity(v.y) || float.IsInfinity(v.z));
 
     /// <summary>The dented copies go with the car: each crashed car that was put away left its meshes behind until the level ended.</summary>
     void OnDestroy()
     {
         foreach (var mf in _own.Keys) if (mf != null && mf.sharedMesh != null) Destroy(mf.sharedMesh);
+        _own.Clear(); _orig.Clear();
     }
 
     /// <summary>The body's meshes: every readable mesh of the car but its wheels and the first level of detail only.</summary>
@@ -91,6 +131,9 @@ public class CarDents : MonoBehaviour
         {
             string n = mf.name.ToLowerInvariant();
             if (n.Contains("wheel") || n.Contains("tyre") || n.Contains("tire")) continue;
+            // the passenger cell stays as it is: the interior, seats and wheel are inside the body and are never pushed (they were thrown
+            // with the body in the play-test); glass breaks rather than dents
+            if (n.Contains("interior") || n.Contains("seat") || n.Contains("steer") || n.Contains("dash") || n.Contains("glass")) continue;
             var r = mf.GetComponent<Renderer>();
             // Not the person at the wheel (the car itself may carry a Health of its own: it is still its body).
             if (r == null || far.Contains(r) || r.GetComponentInParent<VehicleDriver>() != null) continue;

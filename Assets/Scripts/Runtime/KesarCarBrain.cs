@@ -69,13 +69,18 @@ public sealed class KesarCarBrain
     /// <summary>One touch, followed until it ends. <see cref="Step"/> is the whole classification, so a check can feed it exact motion.</summary>
     public class Touch
     {
-        public Vector3 at; public float carPush, theyPush, t; public bool struck;
+        public Vector3 at; public float carPush, theyPush, t, carNet, carSmooth; public bool struck;
         public const float Push = 0.01f;   // 1 cm of the car's own motion into someone during a touch is a strike
         /// <summary>Adds one frame: the car's speed into them at that point (m/s, any sign) for dt, and how far they moved into it (m).
         /// True the frame it becomes a strike.</summary>
         public bool Step(float carInSpeed, float theyIn, float dt)
         {
-            carPush += Mathf.Max(0f, carInSpeed) * Mathf.Max(0f, dt); theyPush += Mathf.Max(0f, theyIn);
+            // the car's NET travel into them, so a parked car rocking on its springs (in and out by turns) adds nothing: summing only the
+            // inward halves made 1 cm of "push" out of a car standing at 0.00 m/s while a walker came 34 cm into its side (job
+            // 20261225-053640, reverse and deadlock); a car that really creeps or swings in still adds up, however slowly
+            // (the speed smoothed over half a second first: a 1.5 Hz rock of +-5 mm averages out, a steady creep of 0.01 m/s does not)
+            carSmooth = Mathf.Lerp(carSmooth, carInSpeed, Mathf.Clamp01(Mathf.Max(0f, dt) / 0.5f));
+            carNet += carSmooth * Mathf.Max(0f, dt); carPush = Mathf.Max(carPush, carNet); theyPush += Mathf.Max(0f, theyIn);
             if (struck || carPush < Push) return false;
             return struck = true;
         }

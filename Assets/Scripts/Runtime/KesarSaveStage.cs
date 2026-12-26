@@ -45,7 +45,7 @@ public sealed class KesarSaveStage : MonoBehaviour
         {
             var w = step.Trim().Split(' '); if (w[0] == "") continue; IEnumerator e = w[0] switch
             {
-                "check" => CheckRef(w[1]), "go" => Go(w[1]), "doors" => UseDoors(int.Parse(w[1])), "shift" => Shift(), "far" => Far(), "bad" => Bad(), "stutter" => Stutter(int.Parse(w[1])), "killat" => KillAt(string.Join(" ", w.Skip(1))), "whole" => WholeCheck(), "home" => Home(), "wait" => Wait(float.Parse(w[1], CultureInfo.InvariantCulture)), "pause" => PauseThenDie(), "door-die" => DoorThenDie(), "minute-die" => MinuteThenDie(), "at-home" => AtHome(), "job-at" => JobAt(w[1]), "job-use" => JobUse(), "job-is" => JobIs(w[1] == "-" ? "" : w[1], int.Parse(w[2]), long.Parse(w[3])), "job-not" => JobNot(), "job-wall" => JobWall(), "job-door" => JobDoor(), "job-hammer" => JobHammer(int.Parse(w[1])), "job-pay-again" => JobPayAgain(), "chai-poor" => ChaiPoor(), "job-confirm" => Confirmed(long.Parse(w[1])), "no-confirm" => NoConfirm(), "job-hint" => JobHint(w[1], string.Join(" ", w.Skip(2))), "credits" => Credits(long.Parse(w[1])), "job-end" => Ending(long.Parse(w[1])), "after-end" => AfterEnd(), "fp15-save" => Fp15Save(), "job-fresh" => Fresh(), "job-ready" => Ready(), "pay-kill" => PayKill(string.Join(" ", w.Skip(1))), "money" => Money(), "once" => Once(), "audio" => AudioAt(w[1], w[2]), "audio-door" => AudioDoor(), "keys" => Keys(), "clock-rate" => ClockRate(float.Parse(w[1], CultureInfo.InvariantCulture)), "clock-keep" => ClockKeep(), "clock-resumed" => ClockResumed(), "clock-is" => ClockIs(w[1]), "drive" => Drive(w[1], int.Parse(w[2]), w.Length > 3 ? w[3] : ""), "drive-out" => DriveOut(), "car" => CarCase(w[1]), "crash" => Crash(w[1]), "parked" => Parked(), "carbase" => CarBase(int.Parse(w[1])), "carground" => CarGround(), "impact" => Impacts(w[1]), "rhd" => RightHandDrive(), "bench" => Bench(w[1], w[2], float.Parse(w[3], CultureInfo.InvariantCulture)), "sky-pause" => SkyPause(), _ => null
+                "check" => CheckRef(w[1]), "go" => Go(w[1]), "doors" => UseDoors(int.Parse(w[1])), "shift" => Shift(), "far" => Far(), "bad" => Bad(), "stutter" => Stutter(int.Parse(w[1])), "killat" => KillAt(string.Join(" ", w.Skip(1))), "whole" => WholeCheck(), "home" => Home(), "wait" => Wait(float.Parse(w[1], CultureInfo.InvariantCulture)), "pause" => PauseThenDie(), "door-die" => DoorThenDie(), "minute-die" => MinuteThenDie(), "at-home" => AtHome(), "job-at" => JobAt(w[1]), "job-use" => JobUse(), "job-is" => JobIs(w[1] == "-" ? "" : w[1], int.Parse(w[2]), long.Parse(w[3])), "job-not" => JobNot(), "job-wall" => JobWall(), "job-door" => JobDoor(), "job-hammer" => JobHammer(int.Parse(w[1])), "job-pay-again" => JobPayAgain(), "chai-poor" => ChaiPoor(), "job-confirm" => Confirmed(long.Parse(w[1])), "no-confirm" => NoConfirm(), "job-hint" => JobHint(w[1], string.Join(" ", w.Skip(2))), "credits" => Credits(long.Parse(w[1])), "job-end" => Ending(long.Parse(w[1])), "after-end" => AfterEnd(), "fp15-save" => Fp15Save(), "job-fresh" => Fresh(), "job-ready" => Ready(), "pay-kill" => PayKill(string.Join(" ", w.Skip(1))), "money" => Money(), "once" => Once(), "audio" => AudioAt(w[1], w[2]), "audio-door" => AudioDoor(), "keys" => Keys(), "clock-rate" => ClockRate(float.Parse(w[1], CultureInfo.InvariantCulture)), "clock-keep" => ClockKeep(), "clock-resumed" => ClockResumed(), "clock-is" => ClockIs(w[1]), "drive" => Drive(w[1], int.Parse(w[2]), w.Length > 3 ? w[3] : ""), "drive-out" => DriveOut(), "car" => CarCase(w[1]), "crash" => Crash(w[1]), "parked" => Parked(), "carbase" => CarBase(int.Parse(w[1])), "carground" => CarGround(), "impact" => Impacts(w[1], w.Length > 2 ? int.Parse(w[2]) : 0), "rhd" => RightHandDrive(), "bench" => Bench(w[1], w[2], float.Parse(w[3], CultureInfo.InvariantCulture)), "sky-pause" => SkyPause(), _ => null
             };
             if (w[0] == "mark") Mark(string.Join(" ", w.Skip(1))); else if (w[0] == "found") Check("KS-FOUND", step, _s.Found.ToString() == w[1], $"found {_s.Found}; the player is told: \"{_s.Message}\"; {_kb.UsedDoors().Count} doors");
             else if (e != null) while (e.MoveNext()) yield return e.Current; else Check("KS-STEP", "a known step", false, step);
@@ -789,9 +789,15 @@ public sealed class KesarSaveStage : MonoBehaviour
     }
 
     /// <summary>How many of the car's stops were for one of the people the case placed (their names are in the stop's description).</summary>
+    /// <summary>Stops for the people the case placed, by identity: the stop's object belongs to one of them (Ishaan 2026-12-26, no name parsing).</summary>
     static int StopsFor(KesarCarBrain brain, List<KesarCitizen> placed)
     {
-        int n = 0; foreach (var why in brain.StopFor) foreach (var c in placed) if (c && why.Contains(c.transform.root.name + " ")) { n++; break; }
+        int n = 0;
+        foreach (var who in brain.StopForWho)
+        {
+            var cit = who is Component comp && comp ? comp.GetComponentInParent<KesarCitizen>() : null;
+            if (cit != null && placed.Contains(cit)) n++;
+        }
         return n;
     }
 
@@ -804,9 +810,17 @@ public sealed class KesarSaveStage : MonoBehaviour
     /// alight or blacken it, and leave it on its wheels (righted if it went over) with throttle and steering still working. Across the
     /// speeds the damage must grow (a glance dents less than the square blow at the same speed: the head results are kept for that).
     /// </summary>
-    IEnumerator Impacts(string kind)
+    IEnumerator Impacts(string kind, int fps = 0)
     {
-        string id = "KS-IMPACT-" + kind; var car = FindAnyObjectByType<DrivableCar>(); var st = WorldStreamer.Instance;
+        // at a set frame rate (15/30 fps, the phone's and a slow PC's): the physics step stays fixed, only the frames between change
+        int was = Application.targetFrameRate, vs = QualitySettings.vSyncCount; if (fps > 0) { QualitySettings.vSyncCount = 0; Application.targetFrameRate = fps; }
+        try { var e = ImpactsAt(kind, fps); while (e.MoveNext()) yield return e.Current; }
+        finally { if (fps > 0) { Application.targetFrameRate = was; QualitySettings.vSyncCount = vs; } }
+    }
+
+    IEnumerator ImpactsAt(string kind, int fps)
+    {
+        string id = "KS-IMPACT-" + kind + (fps > 0 ? $" {fps} fps" : ""); var car = FindAnyObjectByType<DrivableCar>(); var st = WorldStreamer.Instance;
         foreach (var c in FindObjectsByType<DrivableCar>(FindObjectsSortMode.None)) if (c.name.Contains("VEH-STARTER")) car = c;
         if (!car || !st) { Check(id, kind, false, "no car or streamer"); yield break; }
         if (car.Seated) { car.Leave(); yield return Wait(3f); }
@@ -1102,12 +1116,24 @@ public sealed class KesarSaveStage : MonoBehaviour
         foreach (var c in placed) if (c) ReleasePerson?.Invoke(c);
         bool noContact = brain.NearestPerson > 0.15f && brain.ContactsStruck == 0 && (otherBrain == null || (otherBrain.NearestPerson > 0.15f && otherBrain.ContactsStruck == 0)) && (other == null || carsNearest > 0.3f);   // + Ishaan 2026-12-25: no one struck at any speed, all round
         bool got = brain.Arrived && (otherBrain == null || otherBrain.Arrived);
+        int placedStops = StopsFor(brain, placed), otherStops = brain.Stops - placedStops;
+        // the outcome, kept apart (Ishaan 2026-12-26): a safe wait is never counted as completed
+        bool stoppedAtEnd = brain.Now == KesarCarBrain.State.Stopped || brain.Now == KesarCarBrain.State.Honking || brain.Now == KesarCarBrain.State.Blocked;
+        var lastWho = brain.StopForWho.Count > 0 ? brain.StopForWho[brain.StopForWho.Count - 1] : null;
+        bool waitingForPlaced = lastWho is Component lw && lw && lw.GetComponentInParent<KesarCitizen>() is KesarCitizen lc && placed.Contains(lc);
+        string outcome = !noContact ? "SAFETY FAILURE"
+            : got ? (brain.LongestHold > brain.blockedAfter ? "route completed, after a temporary blockage" : "route completed")
+            : brain.Blocked && stoppedAtEnd && !waitingForPlaced ? "PERMANENT DEADLOCK (held for something other than the person placed)"
+            : stoppedAtEnd && waitingForPlaced ? (brain.Blocked ? "legitimate safe waiting (for the person placed, past the blocked time)" : "legitimate safe waiting (for the person placed)")
+            : !stoppedAtEnd ? $"not through, still moving at the time limit ({brain.Now}, {brain.Why})"
+            : "temporary blockage (stopped at the end for something other than the person placed, not yet the blocked time)";
         bool ok = name switch
         {
             // a person who never moves: a safe wait, no dance, through when they go. All stops count (6 at most); the report splits them into
             // stops for the people the case placed and for the town's own walkers (2026-12-25: up to 3 of 7 were for passers-by). Counting
             // only the placed people's stops is a change to the pass rule and waits on Ishaan
-            "deadlock" => noContact && brain.BackOffs <= 3 && (got || brain.Stops <= 6),
+            // the six-stop limit counts only stops for the people the case placed (approved by Ishaan 2026-12-26); others are reported apart
+            "deadlock" => noContact && brain.BackOffs <= 3 && (got || placedStops <= 6),
             "reverse" => noContact && got && (reverseWaited || !brain.BackClear()),
             "horn" => noContact && got && brain.Honks > 0,   // stepped aside before any horn was needed: the horn response is not tested, so not a pass
             _ => noContact && got && !brain.Blocked,
@@ -1116,7 +1142,7 @@ public sealed class KesarSaveStage : MonoBehaviour
         Check(id, $"{name}: nobody driven into, stops short, through or a safe wait", ok,
             $"{(got ? "through" : brain.Blocked ? "BLOCKED (" + brain.Why + ")" : "not through (" + brain.Now + ", " + brain.Why + ")")}; nearest person while moving {(float.IsInfinity(brain.NearestPerson) ? "none near" : brain.NearestPerson.ToString("0.00") + " m (" + brain.NearestWhat + ")")}, all round (0.6 m at both bumpers) {(float.IsInfinity(brain.NearestPersonAllRound) ? "none near" : brain.NearestPersonAllRound.ToString("0.00") + " m (" + brain.NearestWhatAllRound + ")")}; " +
             $"contacts: {brain.ContactLine}; " +
-            $"safe stops {brain.Stops} ({brain.StoppedSeconds:0} s; for the people placed {StopsFor(brain, placed)}, for other walkers {brain.Stops - StopsFor(brain, placed)}), horns {brain.Honks}{(hornAt > 0f ? $" (first {hornAt - caseT0:0} s into the case, the car waits {brain.hornAfter:0} s before one)" : "")}, passed round {brain.Passes}, backed off {brain.BackOffs}; " +
+            $"outcome: {outcome}; safe stops {brain.Stops} ({brain.StoppedSeconds:0} s; for the people placed {placedStops} (the limit is 6), for others {otherStops}, by identity), horns {brain.Honks}{(hornAt > 0f ? $" (first {hornAt - caseT0:0} s into the case, the car waits {brain.hornAfter:0} s before one)" : "")}, passed round {brain.Passes}, backed off {brain.BackOffs}; " +
             $"people placed {placed.Count} of {people.Count}{(hornWant > 0 ? $", the person moved {moveAfterHorn:0.0} m after the horn" : "")}{(other ? $", cars nearest {carsNearest:0.0} m, oncoming {(otherBrain.Arrived ? "through" : otherBrain.Now.ToString())}" : "")}{(name == "reverse" ? $", reverse waited for the person behind {reverseWaited}" : "")}; {limits}; {Time.realtimeSinceStartup - started:0} s");
     }
 

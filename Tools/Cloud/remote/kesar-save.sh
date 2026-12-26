@@ -99,6 +99,12 @@ if has impacts; then fresh; PLAY_TIMEOUT_WAS=${PLAY_TIMEOUT:-240}; PLAY_TIMEOUT=
   play "found Whole;impact rear;impact wheel;impact car"     # the first process saved: this one continues it
   PLAY_TIMEOUT=$PLAY_TIMEOUT_WAS
 fi
+# Part "impacts-fps": every kind again at 30 and at 15 frames a second.
+if has impacts-fps; then fresh; PLAY_TIMEOUT_WAS=${PLAY_TIMEOUT:-240}; PLAY_TIMEOUT=1500
+  play "found None;wait 2;impact head 30;impact offset 30;impact glance 30;impact side 30;impact rear 30;impact wheel 30;impact car 30"
+  play "found Whole;impact head 15;impact offset 15;impact glance 15;impact side 15;impact rear 15;impact wheel 15;impact car 15"
+  PLAY_TIMEOUT=$PLAY_TIMEOUT_WAS
+fi
 # Part "impacts-head": one kind, for a quick look at where a blow lands.
 if has impacts-head; then fresh; PLAY_TIMEOUT_WAS=${PLAY_TIMEOUT:-240}; PLAY_TIMEOUT=600
   play "found None;wait 2;impact head;impact offset"

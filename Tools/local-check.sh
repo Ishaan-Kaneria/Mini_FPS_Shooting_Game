@@ -26,4 +26,7 @@ mkdir -p "Build/Kesar/$WORK"; H="Build/Kesar/$WORK/heat.log"; : > "$H"; PAT="$(r
   done ) &
 KS_WORK="$WORK" PLAY_TIMEOUT="${PLAY_TIMEOUT:-300}" taskset -c "$CPUS" nice -n 10 bash Tools/Cloud/remote/kesar-save.sh "$PARTS" "$P" 2>&1 | grep '\[Kesar\] \(PASS\|FAIL\) save'
 wait
+# the exact build the results came from (Ishaan 2026-12-26): the player's PREVIEW.txt (commit, sources and dll sha256, data files)
+R="Build/Kesar/$WORK/out/results.txt"
+if [ -f "$R" ]; then { echo "BUILD player $(realpath "$P")"; [ -f "$P/PREVIEW.txt" ] && sed 's/^/BUILD /' "$P/PREVIEW.txt" || echo "BUILD no PREVIEW.txt (a Unity build: see its own build log)"; } >> "$R"; fi
 echo "local-check: peak $(awk '{print $2}' "$H" | sort -n | tail -1) C, frozen $(grep -c FROZEN "$H") times, killed $(grep -c KILLED "$H"); results Build/Kesar/$WORK/out/results.txt"

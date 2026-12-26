@@ -47,6 +47,10 @@ public sealed class KesarCarBrain
     /// <summary>What each stop was for (the hazard's description when it began), in order: the checks tell a stop for the people a case
     /// placed from a stop for the town's own walkers crossing.</summary>
     [System.NonSerialized] public readonly System.Collections.Generic.List<string> StopFor = new System.Collections.Generic.List<string>();
+    /// <summary>What each stop was for, as the object itself (a person's collider, a car), beside StopFor's description: the checks
+    /// attribute stops by identity, never by parsing names (Ishaan 2026-12-26). Null for a stop with nothing ahead (the route's end).</summary>
+    [System.NonSerialized] public readonly System.Collections.Generic.List<Object> StopForWho = new System.Collections.Generic.List<Object>();
+    Object _hazardWho;
     public float StoppedSeconds { get; private set; }
     public int Honks { get; private set; }
     public int Passes { get; private set; }
@@ -186,7 +190,7 @@ public sealed class KesarCarBrain
 
         // ---- stopped behind someone: wait, honk after a while, edge round, back off; never through
         bool stopped = Mathf.Abs(v) < 0.4f && want < 0.5f;
-        if (stopped && !_wasStopped) { Stops++; if (StopFor.Count < 200) StopFor.Add(what); if (_heldSince < 0f || (_car.transform.position - _heldAt).sqrMagnitude > 9f) { _heldSince = Time.time; _heldAt = _car.transform.position; _hornsThisHold = 0; } }
+        if (stopped && !_wasStopped) { Stops++; if (StopFor.Count < 200) { StopFor.Add(what); StopForWho.Add(_hazardWho); } if (_heldSince < 0f || (_car.transform.position - _heldAt).sqrMagnitude > 9f) { _heldSince = Time.time; _heldAt = _car.transform.position; _hornsThisHold = 0; } }
         if (!stopped && Mathf.Abs(v) > 1.5f && (_car.transform.position - _heldAt).sqrMagnitude > 9f) _heldSince = -1f;
         _wasStopped = stopped;
         if (stopped)
@@ -262,7 +266,7 @@ public sealed class KesarCarBrain
 
     float Hazard(float v, out float followPace, out bool still, out string what)
     {
-        followPace = 0f; still = false; what = ""; _closeBeside = false; _closePass = false; _besideGap = float.PositiveInfinity;
+        followPace = 0f; still = false; what = ""; _hazardWho = null; _closeBeside = false; _closePass = false; _besideGap = float.PositiveInfinity;
         var t = _car.transform; var size = KesarVehicles.SizeOf(_car); float halfW = size.x, halfL = size.y;
         Vector3 fwd = t.forward; fwd.y = 0f; fwd.Normalize(); var side = Vector3.Cross(Vector3.up, fwd);
         float look = Mathf.Max(14f, v * v / (2f * decel) + stopGap + 8f), best = float.PositiveInfinity, now = Time.time;
@@ -316,7 +320,7 @@ public sealed class KesarCarBrain
             // someone crossing who will be in the way, or is now; someone walking out of the way is let go once clear at arrival
             if (!(inNow || inThen)) continue;
             if (!backstop && inNow && !inThen && Mathf.Abs(vLat) > 0.4f && arrive > 1.5f) continue;     // stepping aside in time
-            if (ahead < best) { best = ahead; followPace = inNow && vAlong > 0.2f && Mathf.Abs(vLat) < 0.5f ? vAlong : 0f; still = vel.magnitude < 0.3f; what = $"person {c.transform.root.name} {ahead:0.0} m ahead"; }
+            if (ahead < best) { best = ahead; followPace = inNow && vAlong > 0.2f && Mathf.Abs(vLat) < 0.5f ? vAlong : 0f; still = vel.magnitude < 0.3f; _hazardWho = c; what = $"person {c.transform.root.name} {ahead:0.0} m ahead"; }
         }
         for (int i = 0; i < KesarVehicles.Count; i++)
         {
@@ -327,7 +331,7 @@ public sealed class KesarCarBrain
             float corridor = halfW + o.halfWidth + 0.4f;
             float rem = _offsetGoal != 0f ? _offsetGoal - _shiftNow : 0f;
             if (Mathf.Abs(lat - rem) > corridor && Mathf.Abs(latThen - rem) > corridor && !(ahead < 1.5f && Mathf.Abs(lat) < corridor)) continue;
-            if (ahead < best) { best = ahead; float va = Vector3.Dot(o.velocity, fwd); followPace = va > 0.3f ? va : 0f; still = false; what = $"car {o.car.name} {ahead:0.0} m ahead"; }
+            if (ahead < best) { best = ahead; float va = Vector3.Dot(o.velocity, fwd); followPace = va > 0.3f ? va : 0f; still = false; _hazardWho = o.car; what = $"car {o.car.name} {ahead:0.0} m ahead"; }
         }
         return best;
     }

@@ -23,7 +23,10 @@ note() { echo "$1" >> "$R"; echo "[KesarSave] $1"; }
 # one process: play "steps" [quit|die]
 play() {
   N=$((N + 1)); local want="${2:-quit}" t0 code; t0=$(date +%s); HOME="$MAIN" timeout "${PLAY_TIMEOUT:-240}" bash "$B/Play_Kesar.sh" -batchmode -nographics -kesarSaveTest "$OUT" "$1" "${EXTRA[@]}" > /dev/null 2>&1; code=$?
-  if { [ "$want" = quit ] && [ $code -ne 0 ]; } || { [ "$want" = die ] && [ $code -ne 137 ]; }; then note "FAIL KS-RUN process $N ended with $code, expected $want ($1)"; tail -20 "$KG/player.log"; fi
+  if { [ "$want" = quit ] && [ $code -ne 0 ]; } || { [ "$want" = die ] && [ $code -ne 137 ]; }; then note "FAIL KS-RUN process $N ended with $code, expected $want ($1)"; tail -20 "$KG/player.log"
+  # a player stopped from outside (the laptop's heat guard) quits cleanly with 0: a process must also have finished its steps
+  # (2026-12-27: two impact processes killed at 104 C left no result and no failure)
+  elif [ "$want" = quit ] && ! grep -qxF "END $1" "$R"; then note "FAIL KS-RUN process $N quit before finishing its steps (stopped from outside?) ($1)"; fi
   cp "$KG/player.log" "$OUT/last.log" 2>/dev/null; cp "$KG/player.log" "$OUT/process-$N.log" 2>/dev/null; echo "process $N: $1 -> $code, $(( $(date +%s) - t0 )) s"
 }
 nosave() { [ -d "$KG/save" ] && rm -rf "${KG:?}/save"; return 0; }

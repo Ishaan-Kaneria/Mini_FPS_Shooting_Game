@@ -81,6 +81,12 @@ fi
 if has carbase; then fresh
   play "found None;wait 2;carbase 60;carbase 30;carbase 15"
 fi
+# Part "carground": the parked car comes to rest on its wheels (bay, flat, kerb, tile edge, slope, uneven, in and out, origin shift),
+# then the bay after a continue.
+if has carground; then fresh
+  play "found None;wait 2;carground"
+  play "found Whole;carground"
+fi
 # Part "parked": the starter car is still there after a fresh start and a continue (Ishaan 2026-12-25, "there is no car"), with the locator on.
 if has parked; then fresh
   EXTRA_WAS=("${EXTRA[@]}"); EXTRA+=(-kesarDevTools)

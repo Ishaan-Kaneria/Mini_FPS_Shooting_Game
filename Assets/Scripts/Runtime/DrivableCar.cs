@@ -587,6 +587,7 @@ public class DrivableCar : MonoBehaviour
     {
         var p = GameObject.FindWithTag("Player");
         if (p == null) return;
+        Settled = true; _settleFrom = -1f;        // driven, physics holds it on its wheels; it parks itself again when left
         _player = p.transform;
         _cc = p.GetComponent<CharacterController>();
         _motor = p.GetComponent<PlayerMotor>();
@@ -761,11 +762,12 @@ public class DrivableCar : MonoBehaviour
         if (ai && _rb.isKinematic) _rb.isKinematic = false;
         if (Driving != this && !ai)
         {
+            if (SettleParked()) return;     // a parked car coming to rest on its own wheels (2026-12-26)
             // Left while it was being put back on its wheels, it hung half-turned in the air until someone got in again: nothing ran
             // here for a car with nobody in it. It is finished off, and a car left on its side is righted as a driven one is.
             if (_rightingT >= 0f || !_rb.isKinematic) StayOnWheels(Time.fixedDeltaTime);
             // Parked again only once it has stopped on its wheels: standing still for a moment in the air (dropped from the righting) is not parked.
-            if (_rightingT < 0f && !_rb.isKinematic && _rb.linearVelocity.sqrMagnitude < 0.05f && _phase == Phase.Out && OnItsWheels()) _rb.isKinematic = true;
+            if (_rightingT < 0f && !_rb.isKinematic && _rb.linearVelocity.sqrMagnitude < 0.05f && _phase == Phase.Out && OnItsWheels()) { _rb.isKinematic = true; Settled = true; }
             return;
         }
         float dt = Time.fixedDeltaTime;
@@ -923,6 +925,84 @@ public class DrivableCar : MonoBehaviour
         }
         _displaySteer = steerSign * _steer;
         _scrub = Mathf.Max(_scrub, _drift * Mathf.Clamp01(planar / 12f));
+    }
+
+    // ---- coming to rest when parked (Ishaan's play-test 2026-12-25, the car floating over the road) ------------------------------------
+    // A parked car is kinematic, so it never settled: the Kesar builder put the starter car at the terrain height + 0.4 m and it hung there,
+    // every tyre 35-37 cm off the road (KS-CARBASE 2026-12-26), until someone drove it. Now a parked car that has not come to rest waits
+    // until the road under all four wheels is loaded (so it can never drop through a tile that is not there yet), is put on it (the plane
+    // through the four road points, each wheel at its spring's rest), and then lets physics settle it on its springs for a moment before
+    // it is parked again. Nothing is lowered by hand: where it rests is where its own suspension holds it over the road.
+    /// <summary>Whether the parked car has come to rest on its wheels (false until the road under it is loaded and it has settled).</summary>
+    public bool Settled { get; private set; }
+    /// <summary>How the last settle went, for the logs and checks.</summary>
+    public string SettleReport { get; private set; } = "";
+    float _settleFrom = -1f, _nextGroundLook;
+    readonly RaycastHit[] _settleHits = new RaycastHit[12];
+
+    /// <summary>Puts the car down parked at a place (local coordinates): kinematic, not yet settled; it settles once the road is there.</summary>
+    public void PlaceParked(Vector3 local, Quaternion rotation)
+    {
+        if (Driving == this) return;
+        _rb.isKinematic = true; transform.SetPositionAndRotation(local, rotation); Physics.SyncTransforms();
+        Settled = false; _settleFrom = -1f; _nextGroundLook = 0f;
+    }
+
+    /// <summary>True while the car is settling (the parked branch does nothing else then).</summary>
+    bool SettleParked()
+    {
+        if (Settled || Wrecked || _rightingT >= 0f) return false;
+        if (_settleFrom >= 0f)
+        {
+            float t = Time.time - _settleFrom; int on = 0; foreach (var w in Wheels) if (w != null && w.isGrounded) on++;
+            bool still = _rb.linearVelocity.sqrMagnitude < 0.0025f && _rb.angularVelocity.sqrMagnitude < 0.0025f;
+            if ((t > 0.6f && still && on == 4) || t > 3f)
+            {
+                _rb.linearVelocity = Vector3.zero; _rb.angularVelocity = Vector3.zero; _rb.isKinematic = true; Settled = true; _settleFrom = -1f;
+                SettleReport += $"; settled in {t:0.00} s, {on} wheels on the ground{(on < 4 ? " (timed out)" : "")}";
+            }
+            return true;
+        }
+        if (!_rb.isKinematic || Time.time < _nextGroundLook) return false;
+        _nextGroundLook = Time.time + 0.5f;
+        // the road under each wheel, from the loaded colliders (not the terrain height): a wheel with nothing under it waits for its tile
+        var pts = new Vector3[4]; float lift = 0f; int n = 0; var cols = Wheels;
+        for (int i = 0; i < 4; i++)
+        {
+            var w = cols[i]; if (w == null) return false;
+            Vector3 anchor = w.transform.TransformPoint(w.center); float r = w.radius * Mathf.Abs(w.transform.lossyScale.y);
+            if (!RoadBelow(anchor + Vector3.up * 1.2f, 4f, out var road)) { SettleReport = $"waiting for the road under the {(i < 2 ? "front" : "rear")} {(i % 2 == 0 ? "left" : "right")} wheel"; return false; }
+            pts[i] = road; float rest = road.y + r + w.suspensionDistance * (1f - w.suspensionSpring.targetPosition);
+            lift += rest - anchor.y; n++;
+        }
+        // the plane of the four road points: the car's up is its normal, its heading kept
+        Vector3 up = Vector3.Cross(pts[3] - pts[0], pts[2] - pts[1]).normalized; if (Vector3.Dot(up, Vector3.up) < 0f) up = -up;
+        if (Vector3.Dot(up, Vector3.up) < 0.85f) up = Vector3.up;     // steeper than about 32 degrees: not a road, stay level and let physics have it
+        var fwd = Vector3.ProjectOnPlane(transform.forward, up).normalized;
+        float before = transform.position.y;
+        transform.SetPositionAndRotation(transform.position + Vector3.up * (lift / n), Quaternion.LookRotation(fwd, up)); Physics.SyncTransforms();
+        // a second pass after the tilt, so each anchor meets its own point
+        lift = 0f; for (int i = 0; i < 4; i++) { var w = cols[i]; Vector3 anchor = w.transform.TransformPoint(w.center); float r = w.radius * Mathf.Abs(w.transform.lossyScale.y); lift += pts[i].y + r + w.suspensionDistance * (1f - w.suspensionSpring.targetPosition) - anchor.y; }
+        transform.position += Vector3.up * (lift / 4f); Physics.SyncTransforms();
+        SettleReport = $"placed on the road {transform.position.y - before:+0.00;-0.00} m, tilt {Vector3.Angle(up, Vector3.up):0.0} deg";
+        _rb.isKinematic = false; _rb.linearVelocity = Vector3.zero; _rb.angularVelocity = Vector3.zero; _settleFrom = Time.time;
+        SetTorque(0f, brakeTorque, brakeTorque);      // parked: the brakes on while it settles
+        return true;
+    }
+
+    /// <summary>The highest solid, non-person, non-car surface under a point within a reach.</summary>
+    bool RoadBelow(Vector3 from, float reach, out Vector3 point)
+    {
+        point = default; float best = float.NegativeInfinity;
+        int n = Physics.RaycastNonAlloc(from, Vector3.down, _settleHits, reach, ~0, QueryTriggerInteraction.Ignore);
+        int vehicle = LayerMask.NameToLayer("Vehicle"), player = LayerMask.NameToLayer("Player"), enemy = LayerMask.NameToLayer("Enemy"), civ = LayerMask.NameToLayer("Civilian");
+        for (int i = 0; i < n; i++)
+        {
+            var c = _settleHits[i].collider; int l = c.gameObject.layer;
+            if (c.attachedRigidbody == _rb || l == vehicle || l == player || l == enemy || l == civ) continue;
+            if (_settleHits[i].point.y > best) { best = _settleHits[i].point.y; point = _settleHits[i].point; }
+        }
+        return n > 0 && !float.IsNegativeInfinity(best);
     }
 
     bool OnItsWheels()

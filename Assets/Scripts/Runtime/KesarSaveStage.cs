@@ -45,7 +45,7 @@ public sealed class KesarSaveStage : MonoBehaviour
         {
             var w = step.Trim().Split(' '); if (w[0] == "") continue; IEnumerator e = w[0] switch
             {
-                "check" => CheckRef(w[1]), "go" => Go(w[1]), "doors" => UseDoors(int.Parse(w[1])), "shift" => Shift(), "far" => Far(), "bad" => Bad(), "stutter" => Stutter(int.Parse(w[1])), "killat" => KillAt(string.Join(" ", w.Skip(1))), "whole" => WholeCheck(), "home" => Home(), "wait" => Wait(float.Parse(w[1], CultureInfo.InvariantCulture)), "pause" => PauseThenDie(), "door-die" => DoorThenDie(), "minute-die" => MinuteThenDie(), "at-home" => AtHome(), "job-at" => JobAt(w[1]), "job-use" => JobUse(), "job-is" => JobIs(w[1] == "-" ? "" : w[1], int.Parse(w[2]), long.Parse(w[3])), "job-not" => JobNot(), "job-wall" => JobWall(), "job-door" => JobDoor(), "job-hammer" => JobHammer(int.Parse(w[1])), "job-pay-again" => JobPayAgain(), "chai-poor" => ChaiPoor(), "job-confirm" => Confirmed(long.Parse(w[1])), "no-confirm" => NoConfirm(), "job-hint" => JobHint(w[1], string.Join(" ", w.Skip(2))), "credits" => Credits(long.Parse(w[1])), "job-end" => Ending(long.Parse(w[1])), "after-end" => AfterEnd(), "fp15-save" => Fp15Save(), "job-fresh" => Fresh(), "job-ready" => Ready(), "pay-kill" => PayKill(string.Join(" ", w.Skip(1))), "money" => Money(), "once" => Once(), "audio" => AudioAt(w[1], w[2]), "audio-door" => AudioDoor(), "keys" => Keys(), "clock-rate" => ClockRate(float.Parse(w[1], CultureInfo.InvariantCulture)), "clock-keep" => ClockKeep(), "clock-resumed" => ClockResumed(), "clock-is" => ClockIs(w[1]), "drive" => Drive(w[1], int.Parse(w[2]), w.Length > 3 ? w[3] : ""), "drive-out" => DriveOut(), "car" => CarCase(w[1]), "crash" => Crash(w[1]), "parked" => Parked(), "carbase" => CarBase(int.Parse(w[1])), "rhd" => RightHandDrive(), "bench" => Bench(w[1], w[2], float.Parse(w[3], CultureInfo.InvariantCulture)), "sky-pause" => SkyPause(), _ => null
+                "check" => CheckRef(w[1]), "go" => Go(w[1]), "doors" => UseDoors(int.Parse(w[1])), "shift" => Shift(), "far" => Far(), "bad" => Bad(), "stutter" => Stutter(int.Parse(w[1])), "killat" => KillAt(string.Join(" ", w.Skip(1))), "whole" => WholeCheck(), "home" => Home(), "wait" => Wait(float.Parse(w[1], CultureInfo.InvariantCulture)), "pause" => PauseThenDie(), "door-die" => DoorThenDie(), "minute-die" => MinuteThenDie(), "at-home" => AtHome(), "job-at" => JobAt(w[1]), "job-use" => JobUse(), "job-is" => JobIs(w[1] == "-" ? "" : w[1], int.Parse(w[2]), long.Parse(w[3])), "job-not" => JobNot(), "job-wall" => JobWall(), "job-door" => JobDoor(), "job-hammer" => JobHammer(int.Parse(w[1])), "job-pay-again" => JobPayAgain(), "chai-poor" => ChaiPoor(), "job-confirm" => Confirmed(long.Parse(w[1])), "no-confirm" => NoConfirm(), "job-hint" => JobHint(w[1], string.Join(" ", w.Skip(2))), "credits" => Credits(long.Parse(w[1])), "job-end" => Ending(long.Parse(w[1])), "after-end" => AfterEnd(), "fp15-save" => Fp15Save(), "job-fresh" => Fresh(), "job-ready" => Ready(), "pay-kill" => PayKill(string.Join(" ", w.Skip(1))), "money" => Money(), "once" => Once(), "audio" => AudioAt(w[1], w[2]), "audio-door" => AudioDoor(), "keys" => Keys(), "clock-rate" => ClockRate(float.Parse(w[1], CultureInfo.InvariantCulture)), "clock-keep" => ClockKeep(), "clock-resumed" => ClockResumed(), "clock-is" => ClockIs(w[1]), "drive" => Drive(w[1], int.Parse(w[2]), w.Length > 3 ? w[3] : ""), "drive-out" => DriveOut(), "car" => CarCase(w[1]), "crash" => Crash(w[1]), "parked" => Parked(), "carbase" => CarBase(int.Parse(w[1])), "carground" => CarGround(), "rhd" => RightHandDrive(), "bench" => Bench(w[1], w[2], float.Parse(w[3], CultureInfo.InvariantCulture)), "sky-pause" => SkyPause(), _ => null
             };
             if (w[0] == "mark") Mark(string.Join(" ", w.Skip(1))); else if (w[0] == "found") Check("KS-FOUND", step, _s.Found.ToString() == w[1], $"found {_s.Found}; the player is told: \"{_s.Message}\"; {_kb.UsedDoors().Count} doors");
             else if (e != null) while (e.MoveNext()) yield return e.Current; else Check("KS-STEP", "a known step", false, step);
@@ -477,6 +477,92 @@ public sealed class KesarSaveStage : MonoBehaviour
         Check("KS-PARKED", "the parked starter car stays in its bay, active, drawn and on loaded ground (start, far and back, home, shift, every quality), and the jump lands beside it", ok, detail);
     }
 
+    /// <summary>Each visible tyre's gap to the road under it (cm), whether its collider touches, and the worst gap.</summary>
+    (string text, float worst, int on) TyreGaps(DrivableCar car)
+    {
+        var sb = new System.Text.StringBuilder(); float worst = 0f; int on = 0; string[] wn = { "FL", "FR", "RL", "RR" }; var rb = car.Body;
+        for (int i = 0; i < 4; i++)
+        {
+            var v = i < car.wheelVisuals.Length ? car.wheelVisuals[i] : null; var r = v ? v.GetComponentInChildren<Renderer>() : null;
+            if (!r) { sb.Append($"{wn[i]} no wheel; "); worst = float.NaN; continue; }
+            // the tyre's surface along the road's normal: its centre's height over the road plane under it, less its own radius (the
+            // lowest corner of its box was 2.8 cm too low on a wheel rolled 16 degrees half on a kerb, 2026-12-26)
+            Vector3 mid = r.bounds.center; var lb = r.localBounds.extents; var sc = v.lossyScale; sc = new Vector3(Mathf.Abs(sc.x), Mathf.Abs(sc.y), Mathf.Abs(sc.z));
+            var ex = new[] { lb.x * sc.x, lb.y * sc.y, lb.z * sc.z }; System.Array.Sort(ex); float radius = ex[2];      // the two large extents are the radius, the small one half the width
+            float gap = float.NaN;
+            int hn = Physics.RaycastNonAlloc(mid + Vector3.up * 0.2f, Vector3.down, _down, 6f, ~0, QueryTriggerInteraction.Ignore); float hy = float.NegativeInfinity; RaycastHit hit = default;
+            for (int k = 0; k < hn; k++) if (_down[k].collider.attachedRigidbody != rb && _down[k].point.y > hy && _down[k].point.y < mid.y) { hy = _down[k].point.y; hit = _down[k]; }
+            if (!float.IsNegativeInfinity(hy)) gap = Vector3.Dot(mid - hit.point, hit.normal) - radius;
+            if (float.IsNaN(gap) || Mathf.Abs(gap) > Mathf.Abs(worst)) worst = gap;
+            var w = i == 0 ? car.frontLeft : i == 1 ? car.frontRight : i == 2 ? car.rearLeft : car.rearRight; bool touch = w && w.GetGroundHit(out _); if (touch) on++;
+            sb.Append($"{wn[i]} {gap * 100f:+0.0;-0.0} cm{(touch ? "" : " (collider off)")}; ");
+        }
+        return (sb.ToString(), worst, on);
+    }
+
+    /// <summary>
+    /// KS-CARGROUND (Ishaan 2026-12-26, "Verify all four wheels"): the parked car put down high (as the Kesar builder does, 0.4 m up) at the
+    /// bay, on a flat road, half on the kerb, across a tile edge, on the steepest and the most uneven stretch found on the streets, must come
+    /// to rest with every visible tyre within 3 cm of the road under it and every wheel collider touching; then the same after getting in
+    /// and out, and after an origin shift. The car is put back in its bay (and settled) at the end. Not saved yet: ITEM-006 comes later.
+    /// </summary>
+    IEnumerator CarGround()
+    {
+        DrivableCar car = null; foreach (var c in FindObjectsByType<DrivableCar>(FindObjectsSortMode.None)) if (!car || c.name.Contains("VEH-STARTER")) car = c;
+        if (!car) { Check("KS-CARGROUND", "parked car on the road", false, "no car"); yield break; }
+        if (car.Seated) { car.Leave(); yield return Wait(3f); }
+        var rb = car.Body; bool ok = true; var log = new System.Text.StringBuilder();
+        Vector3 T(Vector2 q) => new Vector3(q.x, 0f, q.y);
+        IEnumerator Rest(string what, float limit = 12f)
+        {
+            float t0 = Time.realtimeSinceStartup; while (!car.Settled && Time.realtimeSinceStartup - t0 < limit) yield return null; yield return Wait(0.3f);
+            var g = TyreGaps(car); bool good = car.Settled && g.on == 4 && !float.IsNaN(g.worst) && Mathf.Abs(g.worst) <= 0.03f; if (!good) ok = false;
+            var up = car.transform.up; float under = GroundBelow(car.transform.position + Vector3.up * 0.5f, rb, 6f);
+            log.Append($"{what}: {(good ? "ok" : "FAIL")}, {g.text}worst {g.worst * 100f:+0.0;-0.0} cm, {(car.Settled ? "settled" : "NOT settled")} ({car.SettleReport}), tilt {Vector3.Angle(up, Vector3.up):0.0} deg. ");
+        }
+        // the bay, as the game started
+        var bayLocal = car.transform.position; var bayRot = car.transform.rotation; var bayTrue = WorldStreamer.ToTrue(bayLocal);
+        yield return Rest("at the bay after the start");
+        bayLocal = car.transform.position; bayRot = car.transform.rotation; bayTrue = WorldStreamer.ToTrue(bayLocal);
+        // the steepest and the most uneven 8 m along two streets
+        Vector2 Steep(string street, bool uneven, out float yaw, out float grade)
+        {
+            var st = Streets[street]; Vector2 d = (st.b - st.a).normalized; float len = (st.b - st.a).magnitude; var ys = new List<float>(); var ps = new List<Vector2>();
+            for (float t = 30f; t < len - 30f; t += 8f) { var q = st.a + d * t + new Vector2(-d.y, d.x) * (st.w / 4f); var l = WorldStreamer.ToLocal(T(q)); ys.Add(GroundBelow(l + Vector3.up * 400f, rb, 800f)); ps.Add(q); }
+            int best = 1; float most = -1f;
+            for (int i = 1; i < ys.Count - 1; i++) { float v = uneven ? Mathf.Abs((ys[i + 1] - ys[i]) - (ys[i] - ys[i - 1])) : Mathf.Abs(ys[i + 1] - ys[i - 1]) / 16f; if (!float.IsInfinity(v) && !float.IsNaN(v) && v > most) { most = v; best = i; } }
+            yaw = Mathf.Atan2(d.x, d.y) * Mathf.Rad2Deg; grade = most; return ps[best];
+        }
+        var spots = new List<(string name, Vector2 at, float yaw)>
+        {
+            ("flat, Station Road", new Vector2(-4500f, 1098f + 5f), 90f),
+            ("half on the kerb, Station Road", new Vector2(-4470f, 1098f + 9.9f), 90f),
+            ("across the tile edge x -4352, Station Road", new Vector2(-4352f, 1098f + 5f), 90f),
+        };
+        var sp = Steep("pol", false, out float py, out float pg); spots.Add(($"steepest 16 m of Pol Road ({pg * 100f:0.0}% grade)", sp, py));
+        var su = Steep("ghat", true, out float uy, out float ug); spots.Add(($"most uneven 8 m of Ghat Road ({ug * 100f:0} cm change of rise)", su, uy));
+        foreach (var s in spots)
+        {
+            var e = _s.Place(T(s.at + new Vector2(Mathf.Cos(s.yaw * Mathf.Deg2Rad), -Mathf.Sin(s.yaw * Mathf.Deg2Rad)) * -4f) + Vector3.up * 200f, s.yaw, false); while (e.MoveNext()) yield return e.Current; yield return Wait(1f);
+            var l = WorldStreamer.ToLocal(T(s.at)); float gy = GroundBelow(l + Vector3.up * 400f, rb, 800f);
+            if (float.IsNegativeInfinity(gy)) { ok = false; log.Append($"{s.name}: no ground. "); continue; }
+            car.PlaceParked(new Vector3(l.x, gy + 0.4f + 0.3f, l.z), Quaternion.Euler(0f, s.yaw, 0f)); yield return null;
+            yield return Rest(s.name);
+        }
+        // in and out, then an origin shift, where it stands now
+        car.Enter(); float t1 = Time.realtimeSinceStartup; while (!car.Seated && Time.realtimeSinceStartup - t1 < 6f) yield return null;
+        if (car.Seated) { yield return Wait(2f); car.Leave(); t1 = Time.realtimeSinceStartup; while (!rb.isKinematic && Time.realtimeSinceStartup - t1 < 10f) yield return null; yield return Rest("after getting in and out"); }
+        else { ok = false; log.Append("could not get in. "); }
+        var before = WorldStreamer.ToTrue(car.transform.position); WorldStreamer.Instance.ShiftOrigin(_m.transform.position); yield return Wait(1f);
+        float drift = (WorldStreamer.ToTrue(car.transform.position) - before).magnitude; if (drift > 0.02f) ok = false;
+        yield return Rest($"after an origin shift (moved {drift * 100f:0.0} cm in true coordinates)");
+        // back to its bay
+        var eb = _s.Place(bayTrue + Vector3.up * 200f + car.transform.right * 3f, bayRot.eulerAngles.y, false); while (eb.MoveNext()) yield return eb.Current; yield return Wait(1f);
+        car.PlaceParked(WorldStreamer.ToLocal(bayTrue) + Vector3.up * 0.4f, bayRot); yield return null; yield return Rest("back in the bay");
+        log.Append("save and load: the car is not saved yet (ITEM-006, after his driving review)");
+        Check("KS-CARGROUND", "the parked car comes to rest on its own wheels on the road: every tyre within 3 cm, every wheel touching (bay, flat, kerb, tile edge, slope, uneven, in and out, origin shift)", ok, log.ToString());
+    }
+
     /// <summary>
     /// The vehicle baseline (PT-1a foundation, Ishaan 2026-12-26: "Establish baseline measurements first"). Measures, does not judge:
     /// the gap between each visible tyre and the road under it (parked as built, driven and settled, parked again after leaving), then on
@@ -554,6 +640,9 @@ public sealed class KesarSaveStage : MonoBehaviour
             if (!car.Seated) yield break; yield return Wait(2f); ok = true;
         }
         float frames = 0f, frameTime = 0f;
+        float Pitch() => -Mathf.Asin(Mathf.Clamp(car.transform.forward.y, -1f, 1f)) * Mathf.Rad2Deg;      // nose down positive
+        float Roll() => Mathf.Asin(Mathf.Clamp(car.transform.right.y, -1f, 1f)) * Mathf.Rad2Deg;
+        float Slip() { var vel = rb.linearVelocity; vel.y = 0f; var f = car.transform.forward; f.y = 0f; return vel.magnitude > 1f ? Vector3.Angle(f, vel) : 0f; }
 
         // 1. flat out to 100 km/h (or the end of the straight), then the full brake
         yield return StartAt(0f);
@@ -567,10 +656,15 @@ public sealed class KesarSaveStage : MonoBehaviour
                 if (t50 < 0f && kmh >= 50f) t50 = Time.time - t0; if (kmh >= 100f) { t100 = Time.time - t0; break; }
                 frames++; frameTime += Time.unscaledDeltaTime; yield return null;
             }
-            float brakeFrom = Speed() * 3.6f, run = (Pos() - from).magnitude; Vector2 b0 = Pos(); float tb = Time.time;
-            while (Speed() > 0.2f && Time.time - tb < 15f) { cmd = new Vector2(Lane(), -1f); yield return null; }
+            float brakeFrom = Speed() * 3.6f, run = (Pos() - from).magnitude; Vector2 b0 = Pos(); float tb = Time.time, dive = 0f, pitch0 = Pitch();
+            // the lane change at speed first: 0.35 of the lock for 0.5 s and back, then the brake (high-speed stability)
+            float tl = Time.time, laneSlip = 0f; Vector2 lane0 = Pos();
+            while (Time.time - tl < 2.5f) { float u = Time.time - tl; cmd = new Vector2(u < 0.5f ? 0.35f : u < 1.0f ? -0.35f : Lane() * 0.5f, 0.6f); laneSlip = Mathf.Max(laneSlip, Slip()); yield return null; }
+            log.Append($"lane change at {brakeFrom:0} km/h (35% lock 0.5 s each way): slip up to {laneSlip:0.0} deg; ");
+            brakeFrom = Speed() * 3.6f; b0 = Pos(); tb = Time.time; pitch0 = Pitch();
+            while (Speed() > 0.2f && Time.time - tb < 15f) { cmd = new Vector2(Lane(), -1f); dive = Mathf.Max(dive, Mathf.DeltaAngle(pitch0, Pitch())); yield return null; }
             log.Append($"0-50 km/h {(t50 < 0 ? "not reached" : t50.ToString("0.0") + " s")}, 0-100 km/h {(t100 < 0 ? $"not reached (top {top:0} km/h)" : t100.ToString("0.0") + " s")} over {run:0} m; gears: {string.Join(", ", shiftAt)}; ");
-            log.Append($"braking from {brakeFrom:0} km/h: {(Pos() - b0).magnitude:0.0} m in {Time.time - tb:0.0} s. ");
+            log.Append($"braking from {brakeFrom:0} km/h: {(Pos() - b0).magnitude:0.0} m in {Time.time - tb:0.0} s, nose down {dive:0.0} deg. ");
         }
         else { log.Append("acceleration run: could not start. "); measured = false; }
 
@@ -597,6 +691,16 @@ public sealed class KesarSaveStage : MonoBehaviour
             }
             float omega = Mathf.Abs(yawSum) * Mathf.Deg2Rad / Mathf.Max(0.01f, n), v = vSum / Mathf.Max(0.01f, n);
             log.Append($"turning circle at {v * 3.6f:0} km/h, full lock: radius {v / Mathf.Max(0.001f, omega):0.0} m (diameter {2f * v / Mathf.Max(0.001f, omega):0.0} m){(car.Knocks > k0 ? ", touched something" : "")}. ");
+        }
+
+        // 3b. body roll: 40 km/h, then a quarter of the lock to the right for 2.5 s
+        yield return StartAt(0f);
+        if (ok)
+        {
+            float t0 = Time.time; while (Speed() * 3.6f < 40f && Time.time - t0 < 15f) { cmd = new Vector2(Lane(), 1f); yield return null; }
+            float tr = Time.time, roll = 0f, r0 = Roll(), slip = 0f, v0 = Speed() * 3.6f;
+            while (Time.time - tr < 2.5f) { cmd = new Vector2(0.25f, Mathf.Clamp((v0 / 3.6f - Speed()) * 0.5f, 0f, 1f)); roll = Mathf.Max(roll, Mathf.Abs(Mathf.DeltaAngle(r0, Roll()))); slip = Mathf.Max(slip, Slip()); yield return null; }
+            log.Append($"steady turn at {v0:0} km/h, quarter lock: body roll {roll:0.0} deg, slip {slip:0.0} deg. ");
         }
 
         // 4. reverse from a standstill, 4 s
@@ -630,6 +734,27 @@ public sealed class KesarSaveStage : MonoBehaviour
             if (held) UnityEngine.InputSystem.InputSystem.QueueStateEvent(kb, new UnityEngine.InputSystem.LowLevel.KeyboardState());
             yield return null; if (added) UnityEngine.InputSystem.InputSystem.RemoveDevice(kb);
             log.Append($"handbrake at {v0:0} km/h: Space read as the handbrake {(heldSeen ? "yes" : "NO")}, drift amount {maxDrift:0.00}, slip angle up to {maxSlip:0} deg, turned {Mathf.Abs(yaw):0} deg, grip back (slip under 5 deg) {(recover < 0 ? "not within 4 s" : recover.ToString("0.0") + " s after letting go")}, {Speed() * 3.6f:0} km/h at the end{(car.Knocks > k0 ? ", hit something" : "")}. ");
+        }
+
+        // 6. a held drift: 50 km/h, Space with right lock for 0.6 s, then counter-steer (left, half lock) and part throttle for 2.5 s
+        yield return StartAt(0f);
+        if (ok)
+        {
+            var kb = UnityEngine.InputSystem.Keyboard.current; bool added = false;
+            if (kb == null) { kb = UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Keyboard>(); added = true; }
+            float t0 = Time.time; while (Speed() * 3.6f < 50f && Time.time - t0 < 20f) { cmd = new Vector2(Lane(), 1f); yield return null; }
+            float v0 = Speed() * 3.6f, th = Time.time; var slips = new List<float>(); bool held = false; int k0 = car.Knocks; float maxSlip = 0f;
+            while (Time.time - th < 3.1f)
+            {
+                float u = Time.time - th; bool press = u < 0.6f;
+                if (press != held) { UnityEngine.InputSystem.InputSystem.QueueStateEvent(kb, press ? new UnityEngine.InputSystem.LowLevel.KeyboardState(UnityEngine.InputSystem.Key.Space) : new UnityEngine.InputSystem.LowLevel.KeyboardState()); held = press; }
+                cmd = press ? new Vector2(1f, 0.3f) : new Vector2(-0.5f, 0.5f); yield return null;
+                float sl = Slip(); maxSlip = Mathf.Max(maxSlip, sl); if (u > 1.0f) slips.Add(sl);
+            }
+            if (held) UnityEngine.InputSystem.InputSystem.QueueStateEvent(kb, new UnityEngine.InputSystem.LowLevel.KeyboardState());
+            yield return null; if (added) UnityEngine.InputSystem.InputSystem.RemoveDevice(kb);
+            float avg = slips.Count > 0 ? slips.Average() : 0f, lo = slips.Count > 0 ? slips.Min() : 0f, hi = slips.Count > 0 ? slips.Max() : 0f;
+            log.Append($"held drift from {v0:0} km/h (0.6 s handbrake, then counter-steer and part throttle): slip up to {maxSlip:0} deg, from 0.4 s after the handbrake {lo:0}-{hi:0} deg (mean {avg:0}), {Speed() * 3.6f:0} km/h at the end{(car.Knocks > k0 ? ", hit something" : "")}. ");
         }
 
         DrivableCar.Autopilot = null; cmd = Vector2.zero; if (car.Seated) car.Leave();

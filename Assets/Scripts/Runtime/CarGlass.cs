@@ -134,6 +134,28 @@ public class CarGlass : MonoBehaviour
         }
     }
 
+    /// <summary>The broken glass by window name, for the vehicle's saved condition (ITEM-006): panes gone, and cracked panes with their hits.</summary>
+    public void Broken(List<string> gone, List<SaveV2.KV> cracked)
+    {
+        if (windows == null) return;
+        foreach (var w in windows) { if (w == null) continue; if (w.gone) gone.Add(w.name); else if (w.hits > 0) cracked.Add(new SaveV2.KV { key = w.name, value = w.hits }); }
+    }
+
+    /// <summary>Puts saved broken glass back, silently (no falling glass, no sound, no noise): panes gone, cracked panes cracked at
+    /// their middle. Names this car does not have are skipped and returned.</summary>
+    public int RestoreBroken(List<string> gone, List<SaveV2.KV> cracked)
+    {
+        Setup(); if (windows == null) return (gone?.Count ?? 0) + (cracked?.Count ?? 0); int missing = 0;
+        if (gone != null) foreach (var n in gone) { var w = System.Array.Find(windows, x => x != null && x.name == n); if (w == null) { missing++; continue; } Burst(w, Vector3.down, true); }
+        if (cracked != null) foreach (var c in cracked)
+        {
+            var w = System.Array.Find(windows, x => x != null && x.name == c.key); if (w == null || w.gone) { if (w == null) missing++; continue; }
+            Prepare(w); if (w.points == null || w.points.Length == 0) continue; var mid = Vector3.zero; foreach (var p in w.points) mid += p; mid /= w.points.Length;
+            w.hits = Mathf.Max(1, Mathf.RoundToInt(c.value)); CrackHere(w, w.frame.TransformPoint(mid), w.hits, true);
+        }
+        return missing;
+    }
+
     /// <summary>A crash stars the screen at the point nearest the blow; a hard one takes the side glass too.</summary>
     public void Crash(Vector3 at, float speed)
     {
@@ -236,17 +258,18 @@ public class CarGlass : MonoBehaviour
         CrackHere(w, at, add);
     }
 
-    void CrackHere(Window w, Vector3 at, float strength)
+    void CrackHere(Window w, Vector3 at, float strength, bool quiet = false)
     {
         Prepare(w);
         if (w.surface == null) return;
         w.cracks ??= GlassFX.NewCracks(w.frame);
         GlassFracture.Crack(w.surface, w.cracks, w.frame.InverseTransformPoint(at), strength);
+        if (quiet) return;
         GlassFX.Play(WorldSounds.GlassCrack(), at, 0.9f);
         NoiseSystem.Emit(at, 20f, NoiseKind.Violence, gameObject);
     }
 
-    void Burst(Window w, Vector3 dir)
+    void Burst(Window w, Vector3 dir, bool quiet = false)
     {
         if (w.gone || w.filter == null) return;
         w.gone = true;
@@ -255,10 +278,13 @@ public class CarGlass : MonoBehaviour
         GlassFX.Drop(w.cracks); w.cracks = null;
         var toWorld = w.frame.localToWorldMatrix;
         var sample = new GlassSurfaceSample(w.points, w.tris, 0, w.tris.Length, toWorld);
-        GlassFX.CubesFrom(sample, dir);
-        Vector3 mid = sample.Point();
-        GlassFX.Play(WorldSounds.GlassCubes(), mid, 1f);
-        NoiseSystem.Emit(mid, 40f, NoiseKind.Violence, null);
+        if (!quiet)
+        {
+            GlassFX.CubesFrom(sample, dir);
+            Vector3 mid = sample.Point();
+            GlassFX.Play(WorldSounds.GlassCubes(), mid, 1f);
+            NoiseSystem.Emit(mid, 40f, NoiseKind.Violence, null);
+        }
 
         var mesh = filter.sharedMesh;
         if (w.count <= 0 || mesh == null || !mesh.isReadable)

@@ -13,13 +13,13 @@ using UnityEngine;
 /// editor Kesar always starts at home, and a tour never saves.
 /// </summary>
 [DefaultExecutionOrder(40)]
-public sealed class KesarSave : MonoBehaviour
+public sealed partial class KesarSave : MonoBehaviour
 {
     public const string WorldId = "W-kesar", District = "kesar";
 
     /// <summary>A used door as it was left: the placement, the part of its design's contract, the storage region of the placement.</summary>
     public struct DoorState { public string slot, part, region; public bool open; }
-    struct Snap { public bool stands; public double x, y, z, day, dayMinutes; public float yaw; public List<DoorState> doors; public string jobs; public int change; }
+    struct Snap { public bool stands; public double x, y, z, day, dayMinutes; public float yaw; public List<DoorState> doors; public string jobs, vehicles; public int change; }
 
     public static KesarSave Instance { get; private set; }
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() => Instance = null;
@@ -82,6 +82,7 @@ public sealed class KesarSave : MonoBehaviour
         // the first use of this code costs the most: here it is behind the cover, not in a street
         Take(true); Task.Run(() => { }).Wait();
         if (me.hasPosition) StartCoroutine(Place(new Vector3((float)me.x, (float)me.y, (float)me.z), me.yaw, true)); else if (Message.Length > 0) StartCoroutine(Tell(Message));
+        OpenVehicles(o);
     }
 
     void OnDestroy() { if (Instance == this) Instance = null; }
@@ -126,6 +127,7 @@ public sealed class KesarSave : MonoBehaviour
             if (W.Error != null) Failed(W.Error); else { Saves++; _error = null; if (_flight > SavedChange) SavedChange = _flight; }
             if (_again) { _again = false; Save(); }
         }
+        if (_toastLater != null && _player) { _player.Toast(_toastLater, 8f); _toastLater = null; }
         if (_placing) return;
         // where they last stood on something: a save in the middle of a jump or a fall keeps that
         if (_motor.IsGrounded && !(WorldStreamer.Instance && WorldStreamer.Instance.Holding)) Stand();
@@ -157,6 +159,7 @@ public sealed class KesarSave : MonoBehaviour
         if (kb && (all || kb.DoorsChanged != _doorsSaved)) { s.doors = kb.UsedDoors(); _doorsSaved = all ? _doorsSaved : kb.DoorsChanged; }
         // the jobs and the credits (one section): copied when they changed, and every few seconds for the time played
         if (all || MoneyChanged != _moneySaved || Math.Abs(Jobs.playedSeconds - _playedSaved) >= 5.0) { s.jobs = JsonUtility.ToJson(Jobs); s.change = MoneyChanged; if (!all) { _moneySaved = MoneyChanged; _playedSaved = Jobs.playedSeconds; } }
+        TakeVehicles(ref s, all);
         return s;
     }
 
@@ -165,7 +168,7 @@ public sealed class KesarSave : MonoBehaviour
     {
         _nextTimed = Time.unscaledTime + WorldSettings.KesarSave.every_s; _doorDue = -1f; if (!May) return; if (_writing) { _again = true; return; }
         int gc = GC.CollectionCount(0); _clock.Restart(); var s = Take(false); double took = _clock.Elapsed.TotalMilliseconds;
-        bool same = Saves > 0 && s.doors == null && s.jobs == null && _error == null && s.stands == _last.stands && Math.Abs(s.x - _last.x) + Math.Abs(s.y - _last.y) + Math.Abs(s.z - _last.z) < 0.01 && Mathf.Abs(Mathf.DeltaAngle(s.yaw, _last.yaw)) < 0.25f && Math.Abs(s.day - _last.day) < 1.0 / 1440;   // a game minute passed: the clock is a change too
+        bool same = Saves > 0 && s.doors == null && s.jobs == null && s.vehicles == null && _error == null && s.stands == _last.stands && Math.Abs(s.x - _last.x) + Math.Abs(s.y - _last.y) + Math.Abs(s.z - _last.z) < 0.01 && Mathf.Abs(Mathf.DeltaAngle(s.yaw, _last.yaw)) < 0.25f && Math.Abs(s.day - _last.day) < 1.0 / 1440;   // a game minute passed: the clock is a change too
         if (!(timed && same)) { _last = s; _authority = NetSession.IsAuthority; _flight = s.jobs != null ? s.change : -1; W.Run(() => Write(s)); _writing = true; LastMainMs = (float)_clock.Elapsed.TotalMilliseconds; WorstMainMs = Mathf.Max(WorstMainMs, LastMainMs); LastMainParts = $"copy {took:0.000} ms, start {LastMainMs - took:0.000} ms{(GC.CollectionCount(0) != gc ? ", garbage collected" : "")}"; }
     }
 
@@ -193,6 +196,7 @@ public sealed class KesarSave : MonoBehaviour
             foreach (var d in s.doors) if (at.TryGetValue(d.slot + "/" + d.part, out var was)) was.open = d.open; else _world.RegionFor(d.region).doors.Add(new SaveV2.Door { slot = d.slot, part = d.part, open = d.open });
         }
         if (s.jobs != null) _world.jobs = JsonUtility.FromJson<SaveV2.Jobs>(s.jobs);
+        WriteVehicles(s);
         if (s.day >= 0) { _world.meta.gameDay = s.day; _world.meta.clockSet = true; _world.meta.dayMinutes = s.dayMinutes; _world.meta.lastSeenUtc = DateTime.UtcNow.ToString("o"); }   // TIME-001, TIME-004
         SaveV2.WriteSafe(_root, _world, _authority); _writeMs = (float)w.Elapsed.TotalMilliseconds;
     }
@@ -204,6 +208,7 @@ public sealed class KesarSave : MonoBehaviour
         try { string kept = SaveV2.SetAside(_root, WorldId, Backups); Debug.Log("[Kesar] started from home; the old save is in " + kept); }
         catch (Exception e) { Debug.LogError("[Kesar] the old save could not be set aside: " + e); _player.Toast("The old save could not be kept, so nothing was changed.", 8f); return false; }
         _world = NewWorld(); Found = SaveV2.Found.None; Message = ""; _stands = false; _last = default; _doorsSaved = -1; TakeMoney(); if (KesarBuildings.Instance) KesarBuildings.Instance.TakeDoors(null);
+        NewGameVehicles();
         var home = _kesar.places[0]; StartCoroutine(Place(home.at, home.yaw, false)); return true;
     }
 

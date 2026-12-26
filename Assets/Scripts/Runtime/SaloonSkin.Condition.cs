@@ -117,6 +117,43 @@ public sealed partial class SaloonSkin
             lastImpact=Time.time;break;
         }
     }
+    // ---- the saved condition (ITEM-006, approved 2026-12-27): scratches replayed, dirt and tyre wear kept by name
+    /// <summary>The skin has its meshes and paint (the car's saved marks wait for this).</summary>
+    public bool Ready=>ready;
+    /// <summary>The scratch map for the save, exactly, deflated as base64 ("" when unscratched).</summary>
+    public string SavePaint(){
+        if(!ready)return "";
+        if(paintSavedAt==scratches)return paintSaved;     // packed again only after a new scratch (not on every minute's save)
+        paintSavedAt=scratches;
+        if(scratches==0&&Array.IndexOf(cuts,(byte)1)<0&&Array.IndexOf(cuts,(byte)2)<0)return paintSaved="";
+        using var o=new System.IO.MemoryStream(); using(var z=new System.IO.Compression.DeflateStream(o,System.IO.Compression.CompressionLevel.Fastest,true))z.Write(cuts,0,cuts.Length);
+        return paintSaved=Convert.ToBase64String(o.ToArray());
+    }
+    int scratches,paintSavedAt=-1; string paintSaved="";
+    /// <summary>Puts a saved scratch map back; false (and the paint left as it is) if it cannot be read.</summary>
+    public bool RestorePaint(string data){
+        if(!ready)return false; if(string.IsNullOrEmpty(data))return true;
+        try{
+            using var i=new System.IO.MemoryStream(Convert.FromBase64String(data)); using var z=new System.IO.Compression.DeflateStream(i,System.IO.Compression.CompressionMode.Decompress);
+            var into=new byte[cuts.Length]; int n=0,r; while(n<into.Length&&(r=z.Read(into,n,into.Length-n))>0)n+=r;
+            if(n!=cuts.Length||z.ReadByte()>=0)return false; foreach(var b in into)if(b>2)return false;
+            Array.Copy(into,cuts,cuts.Length); scratches++; Recoat(); return true;
+        }catch(Exception){return false;}
+    }
+    /// <summary>Dirt and tyre wear by name (Dirt, TyreFL, TyreFR, TyreRL, TyreRR).</summary>
+    public void Wear(System.Collections.Generic.List<SaveV2.KV> into){
+        if(!ready)return; into.Add(new SaveV2.KV{key="Dirt",value=dust});
+        string[] names={"TyreFL","TyreFR","TyreRL","TyreRR"}; var ws=new[]{car.frontLeft,car.frontRight,car.rearLeft,car.rearRight};
+        for(int i=0;i<4;i++){var t=tyres.Find(x=>x.wheel==ws[i]);if(t!=null)into.Add(new SaveV2.KV{key=names[i],value=t.wear});}
+    }
+    public void RestoreWear(System.Collections.Generic.List<SaveV2.KV> from){
+        if(!ready||from==null)return; string[] names={"TyreFL","TyreFR","TyreRL","TyreRR"}; var ws=new[]{car.frontLeft,car.frontRight,car.rearLeft,car.rearRight};
+        foreach(var kv in from){
+            if(kv.key=="Dirt"){dust=Mathf.Clamp01(kv.value);continue;}
+            int i=Array.IndexOf(names,kv.key); if(i<0)continue; var t=tyres.Find(x=>x.wheel==ws[i]); if(t!=null)t.Set(kv.value);
+        }
+        Recoat();
+    }
     // Use the actual deformed near mesh. A projected scratch stays inside its own UV island.
     int Scratch(Vector3 world,Vector3 motion){
         float best=float.MaxValue;
@@ -157,7 +194,7 @@ public sealed partial class SaloonSkin
                 cuts[yy*1024+xx]=1;cuts[(yy-1)*1024+xx]=2;
             }
         }
-        Recoat();return row;
+        scratches++; Recoat();return row;
     }
     void SelfTest(){
         int a=Scratch(transform.TransformPoint(.91f,.65f,0),Vector3.forward*12);

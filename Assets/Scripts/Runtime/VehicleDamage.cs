@@ -283,13 +283,63 @@ public class VehicleDamage : MonoBehaviour
     /// Broken glass stays broken (CarGlass has no repair yet).</summary>
     public void Repair()
     {
-        State = new VehicleDamageState(); if (_dents != null) _dents.Restore();
+        State = new VehicleDamageState(); if (_dents != null) _dents.Restore(); _carried = null;
         if (_lightsDone != 0 && TryGetComponent<CarLook>(out var look) && look.model != null)
             foreach (var f in look.model.GetComponentsInChildren<MeshFilter>(true))
                 if (f.sharedMesh != null && _lampOriginal.TryGetValue(f, out var o)) { f.sharedMesh.vertices = o; f.sharedMesh.RecalculateBounds(); }
         _lightsDone = 0; if (_wreck != null && _smoke > 0f) _wreck.EngineSmoke(0f); _smoke = -1f;
     }
     readonly Dictionary<MeshFilter, Vector3[]> _lampOriginal = new Dictionary<MeshFilter, Vector3[]>();
+
+    // ---------------------------------------------------------------- the saved condition (ITEM-006, approved 2026-12-27)
+
+    List<SaveV2.KV> _carried;
+
+    /// <summary>The condition as the save keeps it: parts by name (only those above 0, and any the save had that this car does not
+    /// know, carried forward), the dents (CarDents' field), the paint's scratches, the broken glass, dirt and tyre wear.</summary>
+    public SaveV2.VehicleCondition Capture(string model)
+    {
+        var c = new SaveV2.VehicleCondition { model = model ?? "" };
+        var names = Enum.GetNames(typeof(Part));
+        for (int i = 0; i < State.parts.Length; i++) if (State.parts[i] > 0f) c.parts.Add(new SaveV2.KV { key = names[i], value = State.parts[i] });
+        if (_carried != null) c.parts.AddRange(_carried);
+        if (_dents != null) c.dents = _dents.SaveDents();
+        if (_glass != null) _glass.Broken(c.glassGone, c.glassCracked);
+        if (TryGetComponent<SaloonSkin>(out var skin)) { skin.Wear(c.wear); c.paint = skin.SavePaint(); }
+        return c;
+    }
+
+    /// <summary>
+    /// Puts a saved condition back on a whole car (once, after loading): the parts set exactly (never added to, so loading again never
+    /// makes it worse), and, when the condition was measured on this same model, its dents, scratches and glass rebuilt from the blows
+    /// without physics and without recording them again; lamps and smoke follow the parts. Returns what could not be put back.
+    /// </summary>
+    public string Restore(SaveV2.VehicleCondition c, string model)
+    {
+        if (c == null) return "";
+        var notes = new List<string>();
+        State = new VehicleDamageState(); _carried = null;
+        foreach (var kv in c.parts)
+        {
+            if (Enum.TryParse<Part>(kv.key, out var p) && float.IsFinite(kv.value)) State.parts[(int)p] = Mathf.Clamp01(kv.value);
+            else (_carried ??= new List<SaveV2.KV>()).Add(kv);     // a part this car does not have: kept for the save, not lost
+        }
+        bool same = string.IsNullOrEmpty(c.model) || c.model == model;
+        if (_dents != null) _dents.Prepare();                    // the dent field is built here, behind the loading cover
+        if (same)
+        {
+            if (_dents != null) try { _dents.LoadDents(c.dents); } catch (Exception e) { notes.Add("the dents could not be read (" + e.GetType().Name + "): the body is left whole"); }
+            if (TryGetComponent<SaloonSkin>(out var skin)) { if (!skin.RestorePaint(c.paint)) notes.Add("the scratches could not be read"); skin.RestoreWear(c.wear); }
+            if (_glass != null) { int missing = _glass.RestoreBroken(c.glassGone, c.glassCracked); if (missing > 0) notes.Add($"{missing} panes not on this car"); }
+        }
+        else notes.Add($"marks were made on {c.model}, not {model}: parts kept, dents, scratches and glass not");
+        if (_carried != null) notes.Add($"{_carried.Count} parts this car does not have (kept)");
+        _lightsDone = 0; Lights();
+        float engine = State[Part.Engine], radiator = State[Part.Radiator];
+        float smoke = engine > 0.8f || radiator > 0.9f ? 20f : engine > 0.5f || radiator > 0.6f ? 7f : 0f;
+        if (_wreck != null && smoke > 0f) { _wreck.EngineSmoke(smoke); _smoke = smoke; }
+        return string.Join("; ", notes);
+    }
 
     /// <summary>The whole damage, 0 to the number of parts: the sum of every part's damage (the checks compare it between crashes).</summary>
     public float Total { get { float t = 0f; foreach (var d in State.parts) t += d; return t; } }

@@ -1,6 +1,7 @@
 # ITEM-006 rev 4: the vehicle list in Save v2 (proposal, 2026-12-26)
 
-**Status:** for Ishaan's approval. No save code has been changed. When it is approved, `KesarSave` stays the only Kesar save owner,
+**Status:** APPROVED by Ishaan 2026-12-27 (the vehicles section, permanent ids, damage persistence, manifest 1 -> 2, damage only ever
+added to until a repair system exists), with his safeguards in section 7. Earlier: for Ishaan's approval. No save code had been changed. When it is approved, `KesarSave` stays the only Kesar save owner,
 and `SaveMigration.Version` is untouched.
 
 The rule (ITEM-006 rev 4):
@@ -109,3 +110,30 @@ The existing save checks (KS-FOUND, KS-MAIN-GAME, the FP1.5 limits) must still p
 1. Approve the schema, the replayed-blows condition and the manifest 1 -> 2 guard for older builds (or keep manifest 1 and accept
    that an older build drops the car).
 2. Repairs: the condition is only ever added to, until a repair rule exists (REQUESTS 2026-12-26, item 5).
+
+## 7. His safeguards (2026-12-27, part of the approval)
+
+1. **Identity:** ids never reused, after selling, destruction or retirement too; identity, model, ownership, condition and location kept
+   apart; room for garages, theft, insurance, modifications and several owned vehicles.
+2. **Damage:** dents, scratches, broken glass, lights and part damage kept where supported; room for tyre wear, dirt, fuel and
+   mechanical damage; loading again never adds damage; the 32-blow compression tested for visible error; damage data versioned so a
+   replacement model can take the compatible part of it.
+3. **Reliability:** a verified backup before the migration; a damaged vehicles section is first taken from the save before; ownership
+   and the other sections are never reset silently; an actual older build is run against a disposable copy of a new save and must not
+   overwrite it; the manifest change must not touch saves that do not need it.
+4. **Architecture:** the 13 debt items stay in MASTER_ROADMAP and each is resolved before its dependent feature is integrated.
+5. **Validation:** the pending PT-1a checks and the architecture regressions on mains power; combat stays off in play until PT-1b is
+   approved; a Linux build with vehicle persistence for his play-test, then stop before PT-1b.
+
+## 8. Built (2026-12-27): one change from the approved schema, from his compression test
+
+His safeguard 2 asked for the 32-blow limit to be tested for visible error. Measured on the production dent maths (Level 1 test
+`VehicleSaveQuickTests`, limit set before measuring: no vertex more than 2 cm from a car that took every blow):
+- the approved list of at most 32 blows, closest pair merged: 2.2 cm off after 40 blows, 8.2 cm after 64, 20 cm after 200;
+- four merge shapes and longer lists (64, 128, 256 blows kept): still 3.6 to 24.7 cm off after 200-500 blows.
+
+So `condition.blows` became **`condition.dents`** (first tried: a 10 cm lattice in the car's own frame, dented by every blow exactly as the body is,
+saving only the points that moved (half-millimetre steps, deflated, base64). Measured: 0.05 cm off after 32, 40, 200 and 1000 blows;
+5.9 to 13.7 thousand characters; five save-and-load rounds identical). **That 0.05 cm was my test's flaw**: its vertices sat on the lattice's own points. The first in-game KS-VEHSAVE run caught it (the Saloon's deepest dent 13.2 cm came back 12.1 cm), and with the test's vertices moved off the grid the lattice was 2.3 to 8 cm off. So the dents are saved on **the body's own points**: each moved vertex (by its number among the body's distinct vertex positions, with a signature of those positions) and its displacement in half millimetres, deflated. Measured on off-grid vertices: 0.04 cm (the half-millimetre step) after 32 to 1000 blows, 3.2 to 8.1 thousand characters, five rounds identical; another body takes none of it (VEH-09). A replacement model can migrate it later by rebuilding the old body's points from the old model and sampling them (the data carries the model and its version). Scratches are the paint's own scratch map, saved exactly
+(`condition.paint`). Everything else is as approved. The field belongs to the car's frame, not a mesh, so a replacement model could
+take it later; for now a different model keeps the parts and not the marks (dents, scratches, glass).

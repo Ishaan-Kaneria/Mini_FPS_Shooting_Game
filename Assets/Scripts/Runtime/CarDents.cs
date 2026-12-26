@@ -29,13 +29,13 @@ public class CarDents : MonoBehaviour
     }
 
     /// <summary>Pushes the body in at <paramref name="point"/>, along the blow, as deep as <paramref name="speed"/> makes it.</summary>
-    public void Dent(Vector3 point, Vector3 blow, float speed)
+    public void Dent(Vector3 point, Vector3 blow, float speed) => Dent(point, blow, DepthFor(speed, from, maxDepth), RadiusFor(speed));
+
+    /// <summary>A dent of a given depth and radius (a saved blow replayed, ITEM-006): the same as a crash's, without the speed.</summary>
+    public void Dent(Vector3 point, Vector3 blow, float depth, float radius)
     {
         _bodies ??= Bodies();
-        float depth = Mathf.Clamp((speed - from) * 0.012f + 0.02f, 0.02f, maxDepth);
-        float radius = Mathf.Clamp(0.25f + speed * 0.025f, 0.25f, 0.7f);
-        // Into the car: from the point towards its middle, leaning along the blow.
-        Vector3 into = ((transform.position + Vector3.up * 0.7f - point).normalized + blow.normalized * 0.5f).normalized;
+        Vector3 into = Into(transform.position, point, blow);
         if (!IsFinite(point) || !IsFinite(into)) return;
         LastPoint = point; Dents++;
         // The blow lands on the collision box, which stands off the visible panels; a panel with few vertices (the Saloon's sides) had
@@ -47,25 +47,95 @@ public class CarDents : MonoBehaviour
             if (mf == null || mf.sharedMesh == null) continue;
             var r = mf.GetComponent<Renderer>();
             if (r == null || !r.bounds.Intersects(new Bounds(point, Vector3.one * (radius + near) * 2f))) continue;
-            if (!_own.TryGetValue(mf, out var verts))
-            {
-                if (!mf.sharedMesh.isReadable) continue;
-                var whole = mf.sharedMesh;
-                var copy = Instantiate(whole);      // this car's own copy: the shared mesh of every other car of its kind is never touched
-                copy.name = whole.name + " (dented)";
-                mf.sharedMesh = copy;
-                // A collider that drew the same mesh follows it. (This compared the collider's mesh with the copy, which it never is.)
-                if (mf.TryGetComponent<MeshCollider>(out var mc) && mc.sharedMesh == whole) mc.sharedMesh = copy;
-                verts = copy.vertices;
-                _own[mf] = verts; _orig[mf] = (Vector3[])verts.Clone();
-            }
+            var verts = Own(mf); if (verts == null) continue;
             var t = mf.transform;
             if (Push(verts, _orig[mf], t.localToWorldMatrix, t.worldToLocalMatrix, point, into, radius, depth, maxTotal, near) == 0) continue;
-            var mesh = mf.sharedMesh;
-            mesh.vertices = verts;
-            mesh.RecalculateNormals();
-            mesh.RecalculateBounds();
-            if (mf.TryGetComponent<MeshCollider>(out var col) && col.sharedMesh == mesh) { col.sharedMesh = null; col.sharedMesh = mesh; }   // the collider re-reads the dent
+            Show(mf, verts);
+        }
+        Field.Push(transform.localToWorldMatrix, transform.worldToLocalMatrix, point, into, radius, depth, maxTotal, near); _changes++;   // the save's copy (ITEM-006)
+    }
+
+    // this car's own copy of a body mesh, made on its first dent: the shared mesh of every other car of its kind is never touched
+    Vector3[] Own(MeshFilter mf)
+    {
+        if (_own.TryGetValue(mf, out var verts)) return verts;
+        if (!mf.sharedMesh.isReadable) return null;
+        var whole = mf.sharedMesh;
+        var copy = Instantiate(whole);
+        copy.name = whole.name + " (dented)";
+        mf.sharedMesh = copy;
+        // A collider that drew the same mesh follows it. (This compared the collider's mesh with the copy, which it never is.)
+        if (mf.TryGetComponent<MeshCollider>(out var mc) && mc.sharedMesh == whole) mc.sharedMesh = copy;
+        verts = copy.vertices;
+        _own[mf] = verts; _orig[mf] = (Vector3[])verts.Clone();
+        return verts;
+    }
+
+    static void Show(MeshFilter mf, Vector3[] verts)
+    {
+        var mesh = mf.sharedMesh;
+        mesh.vertices = verts;
+        mesh.RecalculateNormals();
+        mesh.RecalculateBounds();
+        if (mf.TryGetComponent<MeshCollider>(out var col) && col.sharedMesh == mesh) { col.sharedMesh = null; col.sharedMesh = mesh; }   // the collider re-reads the dent
+    }
+
+    // ---- the dents as the save keeps them (ITEM-006, approved 2026-12-27): a field in the car's frame, dented with the body ----
+    CarDentField _field;
+    /// <summary>The field round this car's body, built on first use from its body meshes as they were made.</summary>
+    CarDentField Field
+    {
+        get
+        {
+            if (_field != null) return _field;
+            // the body's own vertices (2026-12-27: a 10 cm lattice between them cut 1.2 cm off a 13 cm dent in KS-VEHSAVE), each
+            // vertex keeping its slot from this moment, so loading never depends on where the car stands
+            _bodies ??= Bodies(); var w2c = transform.worldToLocalMatrix; var pts = new List<Vector3>(); var per = new List<(MeshFilter, Vector3[])>();
+            foreach (var mf in _bodies)
+            {
+                if (mf == null || mf.sharedMesh == null || !mf.sharedMesh.isReadable) continue;
+                var m = mf.transform.localToWorldMatrix; var src = _orig.TryGetValue(mf, out var o) ? o : mf.sharedMesh.vertices; var cf = new Vector3[src.Length];
+                for (int i = 0; i < src.Length; i++) { cf[i] = w2c.MultiplyPoint3x4(m.MultiplyPoint3x4(src[i])); pts.Add(cf[i]); }
+                per.Add((mf, cf));
+            }
+            _field = CarDentField.OnPoints(pts); _slots.Clear();
+            foreach (var (mf, cf) in per) { var s = new int[cf.Length]; for (int i = 0; i < cf.Length; i++) s[i] = _field.SlotOf(cf[i]); _slots[mf] = s; }
+            return _field;
+        }
+    }
+
+    /// <summary>The dents for the save: the field's moved points (empty when the car is whole).</summary>
+    public SaveV2.Dents SaveDents()
+    {
+        var f = Field; if (_savedAt != _changes) { _savedAt = _changes; _saved = f.Encode(); }      // packed again only after a new dent
+        return new SaveV2.Dents { cell = f.cell, ox = f.origin.x, oy = f.origin.y, oz = f.origin.z, nx = f.nx, ny = f.ny, nz = f.nz, data = _saved };
+    }
+    int _changes, _savedAt = -1; string _saved = "";
+    readonly Dictionary<MeshFilter, int[]> _slots = new Dictionary<MeshFilter, int[]>();
+
+    /// <summary>Builds the field now (behind the loading cover) rather than at the first crash.</summary>
+    public void Prepare() { _ = Field; }
+
+    /// <summary>Puts saved dents on a whole car: the field taken from the save, each body vertex moved by the field where it was made. Throws
+    /// on damaged data (the caller keeps the car whole and says so). Loading again sets the same dents; it never adds to them.</summary>
+    public void LoadDents(SaveV2.Dents d)
+    {
+        if (d == null || string.IsNullOrEmpty(d.data)) return;
+        var saved = CarDentField.Decode(d.data, new Vector3(d.ox, d.oy, d.oz), d.nx, d.ny, d.nz, d.cell);
+        var f = Field; f.TakeFrom(saved); _changes++;
+        _bodies ??= Bodies(); var c2w = transform.localToWorldMatrix; var w2c = transform.worldToLocalMatrix;
+        foreach (var mf in _bodies)
+        {
+            if (mf == null || mf.sharedMesh == null || !mf.sharedMesh.isReadable || !_slots.TryGetValue(mf, out var slot)) continue;
+            var o = _orig.TryGetValue(mf, out var made) ? made : mf.sharedMesh.vertices; var t = mf.transform; var m = t.localToWorldMatrix; var mi = t.worldToLocalMatrix;
+            Vector3[] verts = null;
+            for (int i = 0; i < o.Length && i < slot.Length; i++)
+            {
+                var w0 = m.MultiplyPoint3x4(o[i]); var disp = f.Offset(slot[i]); if (disp.sqrMagnitude < 1e-12f) { if (verts != null) verts[i] = o[i]; continue; }
+                if (verts == null) { verts = Own(mf); if (verts == null) break; System.Array.Copy(o, verts, o.Length); }   // this car's own copy only for a mesh that is dented
+                verts[i] = mi.MultiplyPoint3x4(w0 + c2w.MultiplyVector(disp));
+            }
+            if (verts != null) Show(mf, verts);
         }
     }
 
@@ -76,6 +146,14 @@ public class CarDents : MonoBehaviour
     /// pushed there in metres, held within <paramref name="maxTotal"/> of where it was made, and brought back through the inverse matrix,
     /// so mirroring, rotation and uneven scale all come out right. Returns how many vertices moved. Pure: a Level 1 test calls it.
     /// </summary>
+    /// <summary>How deep a dent of this speed goes (metres): DepthPerMs a m/s over <paramref name="from"/>, at least MinDepth.</summary>
+    public static float DepthFor(float speed, float from, float maxDepth) => Mathf.Clamp((speed - from) * DepthPerMs + MinDepth, MinDepth, maxDepth);
+    public const float DepthPerMs = 0.012f, MinDepth = 0.02f;
+    /// <summary>How wide a dent of this speed is (metres).</summary>
+    public static float RadiusFor(float speed) => Mathf.Clamp(0.25f + speed * 0.025f, 0.25f, 0.7f);
+    /// <summary>Into the car: from the point towards its middle, leaning along the blow.</summary>
+    public static Vector3 Into(Vector3 carPosition, Vector3 point, Vector3 blow) => ((carPosition + Vector3.up * 0.7f - point).normalized + blow.normalized * 0.5f).normalized;
+
     /// <summary>Furthest the visible body may lie from the point of a blow and still take its full depth, metres.</summary>
     public const float NearCap = 0.5f;
 
@@ -170,6 +248,7 @@ public class CarDents : MonoBehaviour
             System.Array.Copy(o, kv.Value, o.Length); kv.Key.sharedMesh.vertices = kv.Value; kv.Key.sharedMesh.RecalculateNormals(); kv.Key.sharedMesh.RecalculateBounds();
             if (kv.Key.TryGetComponent<MeshCollider>(out var mc) && mc.sharedMesh == kv.Key.sharedMesh) { mc.sharedMesh = null; mc.sharedMesh = kv.Key.sharedMesh; }
         }
+        _field?.Clear(); _changes++;
     }
 
     public IEnumerable<string> DentedNames() { foreach (var mf in _own.Keys) if (mf != null) yield return mf.name; }

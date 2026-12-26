@@ -12,7 +12,7 @@ using UnityEngine;
 /// of the game is a process of its own, so a quit is a real quit and a kill a real kill. What the player had is written to ref.json by one process
 /// and compared by the next. Does nothing in a normal game.
 /// </summary>
-public sealed class KesarSaveStage : MonoBehaviour
+public sealed partial class KesarSaveStage : MonoBehaviour
 {
     [Serializable] public class DoorRef { public string id, part; public bool open; }
     /// <summary>Where the player was and how every door near them and every used one stood.</summary>
@@ -44,11 +44,13 @@ public sealed class KesarSaveStage : MonoBehaviour
     {
         _s = KesarSave.Instance; _kb = KesarBuildings.Instance; _m = FindAnyObjectByType<PlayerMotor>(); /* the motor keeps running (no keys reach it here) so the player settles on the ground as in play */ Application.targetFrameRate = 60;
         while (KesarSave.Placing || Time.timeSinceLevelLoad < 0.5f || WorldStreamer.Instance.Holding) yield return null; for (int f = 0; f < 5; f++) yield return null;
+        // the saved cars are put back after the car's skin loads: a step starts once they are, or it races them (KS-CRASH rear, 2026-12-27)
+        float tv = Time.realtimeSinceStartup; while (_s != null && !_s.VehiclesSettled && Time.realtimeSinceStartup - tv < 40f) yield return null;
         foreach (var step in steps)
         {
             var w = step.Trim().Split(' '); if (w[0] == "") continue; IEnumerator e = w[0] switch
             {
-                "check" => CheckRef(w[1]), "go" => Go(w[1]), "doors" => UseDoors(int.Parse(w[1])), "shift" => Shift(), "far" => Far(), "bad" => Bad(), "stutter" => Stutter(int.Parse(w[1])), "killat" => KillAt(string.Join(" ", w.Skip(1))), "whole" => WholeCheck(), "home" => Home(), "wait" => Wait(float.Parse(w[1], CultureInfo.InvariantCulture)), "pause" => PauseThenDie(), "door-die" => DoorThenDie(), "minute-die" => MinuteThenDie(), "at-home" => AtHome(), "job-at" => JobAt(w[1]), "job-use" => JobUse(), "job-is" => JobIs(w[1] == "-" ? "" : w[1], int.Parse(w[2]), long.Parse(w[3])), "job-not" => JobNot(), "job-wall" => JobWall(), "job-door" => JobDoor(), "job-hammer" => JobHammer(int.Parse(w[1])), "job-pay-again" => JobPayAgain(), "chai-poor" => ChaiPoor(), "job-confirm" => Confirmed(long.Parse(w[1])), "no-confirm" => NoConfirm(), "job-hint" => JobHint(w[1], string.Join(" ", w.Skip(2))), "credits" => Credits(long.Parse(w[1])), "job-end" => Ending(long.Parse(w[1])), "after-end" => AfterEnd(), "fp15-save" => Fp15Save(), "job-fresh" => Fresh(), "job-ready" => Ready(), "pay-kill" => PayKill(string.Join(" ", w.Skip(1))), "money" => Money(), "once" => Once(), "audio" => AudioAt(w[1], w[2]), "audio-door" => AudioDoor(), "keys" => Keys(), "clock-rate" => ClockRate(float.Parse(w[1], CultureInfo.InvariantCulture)), "clock-keep" => ClockKeep(), "clock-resumed" => ClockResumed(), "clock-is" => ClockIs(w[1]), "drive" => Drive(w[1], int.Parse(w[2]), w.Length > 3 ? w[3] : ""), "drive-out" => DriveOut(), "car" => CarCase(w[1]), "crash" => Crash(w[1]), "parked" => Parked(), "carbase" => CarBase(int.Parse(w[1])), "carground" => CarGround(), "entity" => Entities(), "damage" => DamageChecks(), "impact" => Impacts(w[1], w.Length > 2 ? int.Parse(w[2]) : 0), "rhd" => RightHandDrive(), "bench" => Bench(w[1], w[2], float.Parse(w[3], CultureInfo.InvariantCulture)), "sky-pause" => SkyPause(), _ => null
+                "check" => CheckRef(w[1]), "go" => Go(w[1]), "doors" => UseDoors(int.Parse(w[1])), "shift" => Shift(), "far" => Far(), "bad" => Bad(), "stutter" => Stutter(int.Parse(w[1])), "killat" => KillAt(string.Join(" ", w.Skip(1))), "whole" => WholeCheck(), "home" => Home(), "wait" => Wait(float.Parse(w[1], CultureInfo.InvariantCulture)), "pause" => PauseThenDie(), "door-die" => DoorThenDie(), "minute-die" => MinuteThenDie(), "at-home" => AtHome(), "job-at" => JobAt(w[1]), "job-use" => JobUse(), "job-is" => JobIs(w[1] == "-" ? "" : w[1], int.Parse(w[2]), long.Parse(w[3])), "job-not" => JobNot(), "job-wall" => JobWall(), "job-door" => JobDoor(), "job-hammer" => JobHammer(int.Parse(w[1])), "job-pay-again" => JobPayAgain(), "chai-poor" => ChaiPoor(), "job-confirm" => Confirmed(long.Parse(w[1])), "no-confirm" => NoConfirm(), "job-hint" => JobHint(w[1], string.Join(" ", w.Skip(2))), "credits" => Credits(long.Parse(w[1])), "job-end" => Ending(long.Parse(w[1])), "after-end" => AfterEnd(), "fp15-save" => Fp15Save(), "job-fresh" => Fresh(), "job-ready" => Ready(), "pay-kill" => PayKill(string.Join(" ", w.Skip(1))), "money" => Money(), "once" => Once(), "audio" => AudioAt(w[1], w[2]), "audio-door" => AudioDoor(), "keys" => Keys(), "clock-rate" => ClockRate(float.Parse(w[1], CultureInfo.InvariantCulture)), "clock-keep" => ClockKeep(), "clock-resumed" => ClockResumed(), "clock-is" => ClockIs(w[1]), "drive" => Drive(w[1], int.Parse(w[2]), w.Length > 3 ? w[3] : ""), "drive-out" => DriveOut(), "car" => CarCase(w[1]), "crash" => Crash(w[1]), "parked" => Parked(), "carbase" => CarBase(int.Parse(w[1])), "carground" => CarGround(), "entity" => Entities(), "damage" => DamageChecks(), "veh-is" => VehIs(w[1]), "veh-park" => VehPark(), "veh-mark" => VehMark(w[1]), "veh-check" => VehCheck(w[1]), "veh-drive" => VehDrive(w[1]), "veh-drove" => VehDrove(w[1]), "veh-migrated" => VehMigrated(), "veh-note" => VehNote(w[1]), "impact" => Impacts(w[1], w.Length > 2 ? int.Parse(w[2]) : 0), "rhd" => RightHandDrive(), "bench" => Bench(w[1], w[2], float.Parse(w[3], CultureInfo.InvariantCulture)), "sky-pause" => SkyPause(), _ => null
             };
             if (w[0] == "mark") Mark(string.Join(" ", w.Skip(1))); else if (w[0] == "found") Check("KS-FOUND", step, _s.Found.ToString() == w[1], $"found {_s.Found}; the player is told: \"{_s.Message}\"; {_kb.UsedDoors().Count} doors");
             else if (e != null) while (e.MoveNext()) yield return e.Current; else Check("KS-STEP", "a known step", false, step);
@@ -846,7 +848,17 @@ public sealed class KesarSaveStage : MonoBehaviour
             var at = car0Spot(); var placed = PlacePerson(at, 0f, "stand"); yield return null;
             var pe = placed ? KesarEntity.Of(placed) : null;
             Need(pe && pe.Lifetime > most && !pe.Id.IsValid, $"the placed person's lifetime {(pe ? pe.Lifetime : 0)} is new (highest before {most}) and has no permanent id");
-            Need(renewed > 0, $"its body was told to clear its state ({renewed} renewals)");
+            // the hook makes a new body only when nobody is free to take (everyone in view or held, 2026-12-27 at 104 C): a new body has
+            // nothing to clear, so the reuse is then made for certain: the placed body back to the pool, and a person placed again
+            string how = "a reused body";
+            if (renewed == 0 && pe && !watched.Contains(pe))
+            {
+                uint first = pe.Lifetime; pe.Renewed += _ => renewed++; KesarPeople.Instance.ClearPlaced(); yield return null;
+                var again = PlacePerson(at, 0f, "stand"); yield return null; var ae = again ? KesarEntity.Of(again) : null;
+                how = $"the first was a new body (nobody free to take), so it was put back and placed again: {(ae == pe ? "the same body" : "another body")}, lifetime {(ae ? ae.Lifetime : 0)}";
+                Need(ae && ae.Lifetime > first, $"the second placing has a new lifetime ({(ae ? ae.Lifetime : 0)}, the first {first})");
+            }
+            Need(renewed > 0, $"its body was told to clear its state ({renewed} renewals; {how})");
             if (placed) ReleasePerson?.Invoke(placed);
         }
         else Need(false, "no person placing hook");
@@ -1120,9 +1132,14 @@ public sealed class KesarSaveStage : MonoBehaviour
             rb.isKinematic = true;
             if (roll) car.transform.SetPositionAndRotation(start + travel * 6f + Vector3.up * 2.5f, carRot * Quaternion.Euler(0f, 0f, 180f));
             else car.transform.SetPositionAndRotation(start, carRot);
+            // a moving car, its brakes off: since ITEM-006 a continued car is parked first, and a parked car settles with its brakes on
+            // (DrivableCar.SettleParked), which stopped the 25 km/h reversing hit 7 m short of the wall (2026-12-27); before, every later
+            // process began with a car never parked, brakes off: this puts back what the check measured then
+            foreach (var wc in new[] { car.frontLeft, car.frontRight, car.rearLeft, car.rearRight }) if (wc) wc.brakeTorque = 0f;
             Physics.SyncTransforms(); rb.isKinematic = false; rb.linearVelocity = roll ? Vector3.zero : travel * speed; rb.angularVelocity = Vector3.zero;
-            int knocks0 = car.Knocks, dents0 = dents ? dents.Dents : 0;
-            float t0 = Time.time; while (Time.time - t0 < 3f) { if (!roll && Time.time - t0 < 0.6f) rb.linearVelocity = travel * speed + Vector3.up * rb.linearVelocity.y; yield return new WaitForFixedUpdate(); }
+            int knocks0 = car.Knocks, dents0 = dents ? dents.Dents : 0; string startState = $"settled {car.Settled} ({car.SettleReport})"; float went0 = 0f; var p0 = car.transform.position;
+            float t0 = Time.time; while (Time.time - t0 < 3f) { if (!roll && Time.time - t0 < 0.6f) rb.linearVelocity = travel * speed + Vector3.up * rb.linearVelocity.y; yield return new WaitForFixedUpdate(); if (Time.time - t0 < 1.2f) went0 = (car.transform.position - p0).magnitude; }
+            if (!roll) detail += $"[start {startState}, {went0:0.0} m in 1.2 s, kinematic {rb.isKinematic}] ";
             yield return Wait(1f);
             bool hit = car.Knocks > knocks0, dentNew = dents && dents.Dents > dents0;
             float near = dentNew ? dents.MostDisplacedAround(dents.LastPoint, 0f, 1.5f) : 0f, far = dentNew && h == 0 ? dents.MostDisplacedAround(dents.LastPoint, 2.5f, 99f) : 0f;

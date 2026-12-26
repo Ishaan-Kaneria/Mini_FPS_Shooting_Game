@@ -91,6 +91,27 @@ G1-G4, FP1.x, PT-x and the lane letters keep their own names.
      work on the Studio), `ROADMAP_V2.md` section 9, and the laptop limits (a full local editor compile reached 100 °C on 2026-12-25).
    - `CLAUDE.md` is the keeper's to change. Until it is changed, every local Unity run needs his window and the heat guard.
 
+10. **Architecture debt register (2026-12-26, his cleanup order step 5).** Every remaining duplicate and dependency, with
+    who owns the state, what replaces the extra copy and when the extra copy may be removed. Nothing is deleted before its replacement
+    is verified (his rule). Done this round: stable ids and lifetimes, the vehicle record, test hooks out of production (050e11b6);
+    one damage decision (`integrate/g-combat` c96765c1, not merged).
+
+| Debt | Owner of the state | Replacement | Remove the extra at |
+|---|---|---|---|
+| Civilian traffic: lane F `KesarTraffic*` (branch), Codex `Tools/LocalPlay/Traffic.cs` (untracked), desert `TrafficCar`/`TrafficDirector`, lane A's `KesarCarBrain` test drivers | none yet (his ruling: chosen when M4 starts) | the M4 base he picks; the others' useful features listed before removal | M4 start (choice), M4 acceptance (removal). Desert `TrafficCar` stays for the arenas |
+| Car locator and jump: `KesarCarLocator` (F5/F6, on the branch) and LocalPlay F5/F6 | `KesarCarLocator` (reads `KesarVehicle.Starter`) | `KesarCarLocator` | when LocalPlay is retired or folded into git (housekeeping, his approval) |
+| Minigames: LocalPlay free-throw (F7) and "Last Signal" (F8), untracked | none in the game | M8 activities, starting from these prototypes (his ruling) | M8 acceptance |
+| Dashboard: `KesarDashboard`/`KesarUI` depend on `KiranaProtoGame` (the shop prototype scene) | `KiranaProtoGame` (shop prototype) | a Kesar-side owner of the dashboard state, reusing the approved look | M2 UI (U1-U7) |
+| Direct key reads outside `GameInput`: `KesarDashboard` (1), `KiranaProtoController` (2), `KiranaProtoUI` (1), `PatelShopWalk` (1, another session's) | `GameInput`/`ControlSettings` | the same reads through `GameInput` actions | M2 UI; `PatelShopWalk` by its own session |
+| NPC memory (NPC-007): no store yet; recycled walkers now get a new lifetime and clean state (`KesarEntity.Renew`) | `KesarPeople` (pool) | an id-keyed memory only for people who must be remembered (`KesarEntity` ids) | built in M3 with NPC-007; nothing to remove |
+| Health and damage: lane G's router and the desert `Health`. One gate now (`IDamageGate`), `Health` still the only owner of points | `Health` (points), `KesarCombatRules` (the decision) | nothing removed; the gate is null in the arenas | PT-1b merge of `integrate/g-combat` |
+| Car damage to people: `VehicleStrike` (arenas) and lane G's vehicle adapter | `VehicleStrike` finds people; lane G decides in Kesar | `VehicleStrike.LegacyDamage` off in Kesar (prefabs and runtime) | stays: the arenas need it |
+| Test code in the player build: `KesarSaveStage` (now attached only through `KesarTestHooks`, `-kesarSaveTest`) | `KesarTestHooks` | an editor- or define-only test assembly | M9 release (strip from release builds) |
+| `DrivableCar` depends on legacy desert parts (`VehicleStrike`, `CarWreck`, `GlassBreak`, police/wanted hooks) | `DrivableCar` | Kesar-side equivalents only where Kesar needs different behaviour | per feature: M6 police, M4 traffic; none before |
+| Starter car found by name (`KesarVehicle.IsBuiltStarter` reads "VEH-STARTER") | `KesarVehicle` record | the saved vehicle record (ITEM-006 rev 4) | when the vehicles section of Save v2 is approved and built |
+| Three save owners: `KesarSave` (Kesar), `WorldSave` (old world), `SaveV2` (shards) | `KesarSave` for Kesar (his rule) | nothing new; `KesarSave` writes Kesar's sections | old world saves stay for the arenas; reviewed at M9 |
+| Money: `Wallet`, `KesarCredits`, lane E2 `KesarMoney*` | kept apart on purpose until M5 | lane E2's ledger | M5 |
+
 ## 3. The features
 
 Each entry: **status** (evidence), what works, what is missing, bugs, tests, approval, dependencies, remaining work, files and latest
@@ -346,6 +367,11 @@ commit. Hours are estimates (ROADMAP_V2 section 8 unless said), never measuremen
 **Kesar combat foundations (lane G): hit event and router, rules data, reactions, player defeat and respawn.**
 - **Accept:** agreed: NPC-009 and lane G's brief; KC-01..25 pass; PT-1b.
 - **Status:** Written and compiled on `lane/g-combat` (ddd081eb). The 25 checks KC-01..25 are written, not run. Not wired.
+- **Integration (2026-12-26):** merged with the current shared branch on `integrate/g-combat` (8aaf5562, no conflicts) and made the one
+  damage decision (c96765c1): `Health` asks a gate before any change; Kesar bodies' gate decides by `KesarCombatRules` and refuses a
+  repeated attack (source, attack number, target lifetime); guns number each pellet, blasts each blast, melee each blow, cars each
+  contact. Off in play (`KesarCombatRules.active` false) until he approves PT-1b. Quick tests DMG-01..12 pass; in-game KS-DAMAGE
+  and the regressions wait for mains power.
 - **Dependencies:** PT-1b. **Remaining:** M1 action core, 30-45 h (with melee, one gun and reactions).
 
 **Citizen injury from cars (NPC-009, NPC-014).**
@@ -703,3 +729,12 @@ window).
   He confirmed it in the Kesar session the same day (driving and visual damage approved). What "spaghetti thing" refers to is
   still unknown.
   Next: the two missing checks on mains power, then persistence (ITEM-006 rev 4, Save v2 proposal first) after his confirmation.
+- **2026-12-26, architecture cleanup (his order):** step 1 ids and lifetimes (050e11b6) and the ITEM-006 Save v2 proposal
+  (7c57000c, waiting for his approval) committed, not run in game yet. Step 3 lane G integration on `integrate/g-combat`
+  (c96765c1): quick tests 47/47 pass; in-game checks not run (laptop on battery). Step 5 debt register in section 2 item 10.
+  Stopped before PT-1b gameplay.
+- **2026-12-27, ITEM-006 vehicle persistence approved** by Ishaan (vehicles section, permanent ids, damage persistence, manifest
+  1 -> 2, damage only added to until repairs exist), with his safeguards (proposal section 7). He defined "spaghetti code": duplicated
+  logic, tightly coupled systems, several owners of the same data, hardcoded rules, prototype dependencies, and systems that cannot be
+  tested or extended on their own. The 13 debt items stay here, each resolved before its dependent feature. Next: build it, the checks
+  on mains power, a Linux build for his play-test, then stop before PT-1b.

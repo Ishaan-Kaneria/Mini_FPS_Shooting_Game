@@ -673,6 +673,9 @@ public class DrivableCar : MonoBehaviour
         return true;
     }
 
+    /// <summary>Where the player would get out (the save puts a player who quit while driving there).</summary>
+    public bool FindExit(out Vector3 at) => ExitPoint(out at);
+
     /// <summary>Where the player can stand beside the car, in order of preference; false if the car is hemmed in on every side.</summary>
     bool ExitPoint(out Vector3 at)
     {

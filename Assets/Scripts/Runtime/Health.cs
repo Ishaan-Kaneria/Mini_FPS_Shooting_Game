@@ -111,9 +111,10 @@ public struct DamageInfo
     /// <summary>
     /// Which attack this is (one trigger pull's pellet, one swing, one blast, one car's contact with one person), from
     /// <see cref="DamageAttacks.Next"/>; 0 when the source gave none. A gate (<see cref="IDamageGate"/>) uses it with the source and the
-    /// target's lifetime so one attack never hurts the same body twice (Ishaan 2026-12-26).
+    /// target's lifetime so one attack never hurts the same body twice (Ishaan 2026-12-26). Never saved: a number for one hit only, and
+    /// left out of the saved layout so a built player's scenes read as before.
     /// </summary>
-    public uint attack;
+    [NonSerialized] public uint attack;
     public Vector3 point;
     public Vector3 normal;
     public Vector3 direction;

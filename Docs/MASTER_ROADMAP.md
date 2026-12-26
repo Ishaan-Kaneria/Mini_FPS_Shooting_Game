@@ -245,7 +245,11 @@ commit. Hours are estimates (ROADMAP_V2 section 8 unless said), never measuremen
 - **Status:** **NOT APPROVED** (his drive, 2026-12-25: floating car, driving physics, crash damage, persistence). Vehicle
   foundation plan approved 2026-12-26 with amendments. Ishaan approved the **Horizon exterior** and requested continuation
   on 2026-12-26. Proceed to **damage** with the current driving tune, then deadlock, build, persistence (ITEM-006 rev 4,
-  after his review), cleanup, and only then PT-1b. No separate handling verdict or final PT-1a approval was given.
+  after his review), cleanup, and only then PT-1b. **2026-12-26: he played the combined build 612988ce himself and approved the
+  driving and the visual damage experience.** PT-1a is not yet complete: the outstanding automated checks (on mains power),
+  vehicle persistence (ITEM-006) and the architecture cleanup remain. His approved order: architecture foundations, the ITEM-006
+  Save v2 proposal (schema and migration shown to him before any save change), lane G integration on its own branch, regression
+  checks, the debt list here; stop before PT-1b gameplay.
 - **Appearance handoff:** use [Horizon](../Tools/SaloonV2/README.md#horizon-exterior) on the starter Saloon.
   Keep the Saloon physics and identity. The close-up model is preview-only, with permanent Unity integration,
   matching distant meshes and performance checks outstanding.
@@ -696,5 +700,6 @@ window).
 - **2026-12-26, PT-1a damage and deadlock steps (laptop only, this session):** Horizon integrated and the damage authority
   built (03997a25), deadlock attribution and outcomes (612988ce), both pushed. Combined play-test build
   `Linux-pt1a-damage-612988ce`. Codex relayed a positive play-test from Ishaan ("I played, it is good. Go on. (spaghetti thing?_)");
-  **not recorded as his review until he confirms it in the Kesar session**, and what "spaghetti thing" refers to is unknown.
+  He confirmed it in the Kesar session the same day (driving and visual damage approved). What "spaghetti thing" refers to is
+  still unknown.
   Next: the two missing checks on mains power, then persistence (ITEM-006 rev 4, Save v2 proposal first) after his confirmation.

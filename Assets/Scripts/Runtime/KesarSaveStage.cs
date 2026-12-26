@@ -905,10 +905,13 @@ public sealed partial class KesarSaveStage : MonoBehaviour
             rb.isKinematic = true; car.transform.SetPositionAndRotation(new Vector3(start.x, gy + 0.5f, start.z), Quaternion.Euler(0f, Yaw(d), 0f)); Physics.SyncTransforms(); rb.isKinematic = false;
             float hp0 = h.Current; int hurts0 = target.Hurts, blows0 = target.Blows;
             car.aiDriver = () => new Vector2(0f, car.ForwardSpeed < 20f / 3.6f ? 0.7f : 0f);
-            float t0 = Time.time; while (Time.time - t0 < 12f && Vector3.Dot(car.transform.position - person.transform.position, car.transform.forward) < 6f) yield return new WaitForFixedUpdate();
+            float closest = float.MaxValue, top = 0f; var p0 = car.transform.position;
+            float t0 = Time.time; while (Time.time - t0 < 12f && Vector3.Dot(car.transform.position - person.transform.position, car.transform.forward) < 6f)
+            { yield return new WaitForFixedUpdate(); closest = Mathf.Min(closest, Vector3.ProjectOnPlane(car.transform.position - person.transform.position, Vector3.up).magnitude); top = Mathf.Max(top, car.ForwardSpeed); }
             car.aiDriver = () => new Vector2(0f, -1f); yield return Wait(2f); car.aiDriver = null;
             int carHurts = target.Hurts - hurts0;
-            Need(carHurts == 1, $"the car at 20 km/h hurt them {carHurts} time(s) ({hp0:0} -> {h.Current:0} health, {target.Blows - blows0} blows, {target.Repeats} repeats refused)");
+            string layers = string.Join(",", person.GetComponentsInChildren<Collider>(true).Select(c => $"{LayerMask.LayerToName(c.gameObject.layer)}{(c.enabled ? "" : "(off)")}{(c.isTrigger ? "(trigger)" : "")}").Distinct());
+            Need(carHurts == 1, $"the car at 20 km/h hurt them {carHurts} time(s) ({hp0:0} -> {h.Current:0} health, {target.Blows - blows0} blows, {target.Repeats} repeats refused; the car drove {(car.transform.position - p0).magnitude:0.0} m, top {top * 3.6f:0} km/h, closest {closest:0.00} m to them; their colliders {layers}; withheld {vs.Withheld})");
             h.ResetHealth(); target.ResetForReuse(); yield return Wait(0.5f);
 
             // B. steady contact: the same impact every frame for 2 s

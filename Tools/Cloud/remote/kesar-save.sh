@@ -81,6 +81,12 @@ fi
 if has carbase; then fresh
   play "found None;wait 2;carbase 60;carbase 30;carbase 15"
 fi
+if has carbase30; then fresh
+  play "found None;wait 2;carbase 30"
+fi
+if has carbase60; then fresh     # one frame rate, for tuning rounds; the full part before a commit
+  play "found None;wait 2;carbase 60"
+fi
 # Part "carground": the parked car comes to rest on its wheels (bay, flat, kerb, tile edge, slope, uneven, in and out, origin shift),
 # then the bay after a continue.
 if has carground; then fresh

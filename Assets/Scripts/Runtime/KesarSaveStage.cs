@@ -625,13 +625,14 @@ public sealed class KesarSaveStage : MonoBehaviour
         float yaw0 = Mathf.Atan2(d.x, d.y) * Mathf.Rad2Deg; Vector2 cmd = Vector2.zero; float laneSteer = 0f;
         Vector2 Pos() { var q = WorldStreamer.ToTrue(car.transform.position); return new Vector2(q.x, q.z); }
         float Speed() => Vector3.Dot(rb.linearVelocity, car.transform.forward);
-        float Lane() { var p = Pos() - pts[0]; float lat = Vector2.Dot(p, new Vector2(-d.y, d.x)); float yerr = Mathf.DeltaAngle(car.transform.eulerAngles.y, yaw0); return Mathf.Clamp(yerr / 25f + lat * 0.12f, -1f, 1f); }
+        float laneOff = 0f;
+        float Lane() { var p = Pos() - pts[0]; float lat = Vector2.Dot(p, new Vector2(-d.y, d.x)) - laneOff; float yerr = Mathf.DeltaAngle(car.transform.eulerAngles.y, yaw0); return Mathf.Clamp(yerr / 25f + lat * 0.12f, -1f, 1f); }
         DrivableCar.Autopilot = () => cmd;
         int was = Application.targetFrameRate, vs = QualitySettings.vSyncCount; QualitySettings.vSyncCount = 0; Application.targetFrameRate = fps;
         bool ok = true;
-        IEnumerator StartAt(float along)
+        IEnumerator StartAt(float along, float lateral = 0f)
         {
-            ok = false; var at2 = pts[0] + d * along;
+            ok = false; laneOff = lateral; var at2 = pts[0] + d * along + left * lateral;
             if (car.Seated) { cmd = Vector2.zero; car.Leave(); float tl = Time.realtimeSinceStartup; while (car.Seated && Time.realtimeSinceStartup - tl < 6f) yield return null; yield return Wait(1f); }
             var e = _s.Place(T(at2 - left * 3f) + Vector3.up * 200f, yaw0, false); while (e.MoveNext()) yield return e.Current; yield return Wait(1f);
             var local = WorldStreamer.ToLocal(T(at2)); float gy = GroundBelow(local + Vector3.up * 400f, rb, 800f); if (float.IsNegativeInfinity(gy)) yield break;
@@ -755,6 +756,30 @@ public sealed class KesarSaveStage : MonoBehaviour
             yield return null; if (added) UnityEngine.InputSystem.InputSystem.RemoveDevice(kb);
             float avg = slips.Count > 0 ? slips.Average() : 0f, lo = slips.Count > 0 ? slips.Min() : 0f, hi = slips.Count > 0 ? slips.Max() : 0f;
             log.Append($"held drift from {v0:0} km/h (0.6 s handbrake, then counter-steer and part throttle): slip up to {maxSlip:0} deg, from 0.4 s after the handbrake {lo:0}-{hi:0} deg (mean {avg:0}), {Speed() * 3.6f:0} km/h at the end{(car.Knocks > k0 ? ", hit something" : "")}. ");
+        }
+
+        // 7. drift control: 3 m from the left kerb (17 m of road to the right), 45 km/h, Space held 2.4 s: right lock 0.4 s to start the slide,
+        // into it (40% right) 0.8 s, counter-steer (40% left) 0.8 s, straight 0.4 s; then Space and the wheel let go for 1.5 s
+        yield return StartAt(0f, 2f);
+        if (ok)
+        {
+            var kb = UnityEngine.InputSystem.Keyboard.current; bool added = false;
+            if (kb == null) { kb = UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Keyboard>(); added = true; }
+            float t0 = Time.time; while (Speed() * 3.6f < 45f && Time.time - t0 < 20f) { cmd = new Vector2(Lane(), 1f); yield return null; }
+            float v0 = Speed() * 3.6f, th = Time.time, vRel = -1f, back = -1f, knockAt = -1f; bool held = false; int k0 = car.Knocks; string firstKnock = "";
+            var intoS = new List<float>(); var counterS = new List<float>();
+            while (Time.time - th < 3.9f)
+            {
+                float u = Time.time - th; bool press = u < 2.4f;
+                if (press != held) { UnityEngine.InputSystem.InputSystem.QueueStateEvent(kb, press ? new UnityEngine.InputSystem.LowLevel.KeyboardState(UnityEngine.InputSystem.Key.Space) : new UnityEngine.InputSystem.LowLevel.KeyboardState()); held = press; if (!press) vRel = Speed() * 3.6f; }
+                cmd = new Vector2(u < 0.4f ? 1f : u < 1.2f ? 0.4f : u < 2.0f ? -0.4f : 0f, 0f); yield return null;
+                float sl = Slip(); if (knockAt < 0f && car.Knocks > k0) { knockAt = u; firstKnock = $"{car.LastKnock} (slip {sl:0} deg, {Speed() * 3.6f:0} km/h, {Vector2.Dot(Pos() - pts[0], new Vector2(-d.y, d.x)):0.0} m left of the lane line)"; }
+                if (knockAt < 0f) { if (u > 0.9f && u < 1.2f) intoS.Add(sl); if (u > 1.7f && u < 2.0f) counterS.Add(sl); if (!press && back < 0f && sl < 5f) back = u - 2.4f; }
+            }
+            if (held) UnityEngine.InputSystem.InputSystem.QueueStateEvent(kb, new UnityEngine.InputSystem.LowLevel.KeyboardState());
+            yield return null; if (added) UnityEngine.InputSystem.InputSystem.RemoveDevice(kb);
+            string M(List<float> l) => l.Count > 0 ? $"{l.Average():0} deg" : "not reached (hit first)";
+            log.Append($"drift control from {v0:0} km/h, Space held: slide angle steering into it {M(intoS)}, counter-steering {M(counterS)}; {(vRel < 0 ? "hit before letting go" : $"{vRel:0} km/h when let go")}, grip back {(back < 0 ? "not seen" : back.ToString("0.0") + " s after letting go")}{(knockAt >= 0f ? $", first touched {firstKnock} {knockAt:0.0} s in" : ", touched nothing")}. ");
         }
 
         DrivableCar.Autopilot = null; cmd = Vector2.zero; if (car.Seated) car.Leave();

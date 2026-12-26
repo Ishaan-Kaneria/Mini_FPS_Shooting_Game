@@ -61,8 +61,18 @@ public class VehicleDesign : ScriptableObject
     [Header("Steering")]
     public float maxSteer = 36f, cornerGrip = 8.5f, steerIn = 0.26f, steerBack = 0.17f, yawAssist = 7f, slideAssist = 2.4f, steerRatio = 14f, reverseLock = 20f;
 
-    [Header("Aerodynamics")]
+    [Header("Aerodynamics and resistance")]
     [Tooltip("Downforce per metre a second.")] public float downforce = 42f;
+    [Tooltip("Drag area (drag coefficient x frontal area), square metres; 0 = the old speed cut instead of air drag.")] [Min(0f)] public float dragArea = 0f;
+    [Tooltip("Rolling resistance coefficient of the tyres (0.010-0.015 on a road).")] [Min(0f)] public float rollingResistance = 0f;
+    [Tooltip("Share of the top speed over which the engine is cut back near it (with air drag on).")] [Range(0.02f, 0.5f)] public float limiterBand = 0.06f;
+
+    [Tooltip("The grip assist pushes where the tyres meet the road (the body leans in corners); off: at the centre of gravity (no lean).")] public bool assistAtRoad = false;
+
+    [Header("Drift holding (0 = the old drift that ends with the handbrake)")]
+    [Tooltip("1: a drift started with the handbrake goes on after it while the tail is out, held by throttle and steering; 0: it ends with the key.")] [Range(0f, 1f)] public float driftSustain = 0f;
+    [Tooltip("Slide angle the throttle asks for, as a share of driftAngle at full throttle.")] public float driftThrottleAngle = 0.95f;
+    [Tooltip("How much steering into the slide widens it and counter-steering narrows it, as shares of driftAngle.")] public float driftInto = 0.6f, driftCounter = 0.6f;
 
     [Header("Drift (the handbrake)")]
     public float driftFrom = 6f, driftRearGrip = 0.25f, driftFrontGrip = 0.5f, driftAngle = 38f, driftBend = 8f, driftLoss = 3.2f, driftLossOnThrottle = 1.3f;
@@ -132,7 +142,19 @@ public class VehicleDesign : ScriptableObject
     {
         switch (id)
         {
-            case "Saloon": { var d = Capture(car); d.name = d.designId = "Saloon"; return d; }   // the regression car: tuned in the driving step
+            case "Saloon":
+            {   // the regression car, tuned in PT-1a's driving step against KS-CARBASE (2026-12-26). Before: 0-100 15.2 s (a speed cut, not air,
+                // held it back), 100-0 in 26 m (1.5 g: tyres at 1.65 grip), a 7.6 m turning circle, 40 km/h backwards, 0.4 deg of body roll,
+                // and a drift that ended with the key and spun the car to a stop.
+                var d = Capture(car); d.name = d.designId = "Saloon";
+                d.dragArea = 0.68f; d.rollingResistance = 0.013f; d.linearDamping = 0.002f;     // air and tyres instead of the cut: 0.32 x 2.1 m2
+                d.fwdStiffness = 1.0f; d.brakeTorque = 1650f; d.rearBrakeShare = 0.6f;          // a road tyre (about 1.1 grip), about 1 g braking, the fronts just short of locking
+                d.maxSteer = 28f;                                                              // a 10-11 m turning circle
+                d.reverseSpeed = 7f;                                                           // 25 km/h backwards
+                d.comHeight = 0.34f; d.forceAppPoint = 0.05f; d.antiRoll = 300f; d.assistAtRoad = true; d.springFrequency = 1.25f; d.dampingRatio = 0.45f;   // weight that moves: dive, squat, roll (forceAppPoint is measured up from the wheel's foot, so lower rolls more)
+                d.driftSustain = 1f; d.driftThrottleAngle = -0.4f;     // front-driven: the throttle pulls it straight; the handbrake and steering hold a slide
+                return d;
+            }
             default: return null;
         }
     }

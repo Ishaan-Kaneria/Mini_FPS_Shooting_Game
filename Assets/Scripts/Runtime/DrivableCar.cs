@@ -324,6 +324,7 @@ public class DrivableCar : MonoBehaviour
     Vector3 _headLag, _headLagVel, _lastVelocity;
     ParticleSystem _smoke, _dust;
     float _driftSpeed, _frontGripNow = -1f;
+    float _driftTarget;
     float _drift, _overTime, _rightingT = -1f, _displaySteer;
     Quaternion _rightFrom;
     Vector3 _rightAt;
@@ -785,6 +786,13 @@ public class DrivableCar : MonoBehaviour
         float pace = Vector3.ProjectOnPlane(_rb.linearVelocity, transform.up).magnitude;
         // It starts on the speed along the car, and goes on as long as the car is moving at all: sideways is most of a drift.
         bool wantDrift = handbrake && atWheel && (_drift > 0.2f ? pace > 3f : _speed > driftFrom);
+        // a drift that goes on after the key (the design's driftSustain): while the tail is out and the throttle and steering ask for a slide
+        if (!wantDrift && atWheel && design != null && design.driftSustain > 0.5f && _drift > 0.2f && pace > 4f)
+        {
+            float sideNow = Vector3.Dot(_rb.linearVelocity, transform.right), alongNow = Vector3.Dot(_rb.linearVelocity, transform.forward);
+            float slipNow = Mathf.Abs(Mathf.Atan2(sideNow, Mathf.Max(0.1f, Mathf.Abs(alongNow))) * Mathf.Rad2Deg);
+            wantDrift = slipNow > 8f || _driftTarget > 6f;
+        }
         if (wantDrift && _drift <= 0.001f) _driftSpeed = pace;
         _drift = Mathf.MoveTowards(_drift, wantDrift ? 1f : 0f, dt / (wantDrift ? 0.12f : 0.65f));
         SetGrip(Mathf.Lerp(design != null ? design.rearGrip : 1.9f, driftRearGrip, _drift), Mathf.Lerp(design != null ? design.frontGrip : 1.7f, driftFrontGrip, _drift));
@@ -840,7 +848,14 @@ public class DrivableCar : MonoBehaviour
         float curve = design != null ? design.TorqueShare(_rpm) : 0.72f + 0.28f * Mathf.Sin(Mathf.Clamp01((_rpm - 1000f) / 5000f) * Mathf.PI);
         float drive = shifting ? 0f : _throttleNow * peakTorque * curve * (_gear == 0 ? reverseGear : gears[Mathf.Clamp(_gear - 1, 0, gears.Length - 1)]) * finalDrive * 0.9f;
         float limit = reversing ? reverseSpeed : topSpeed;
-        drive *= Mathf.Sqrt(Mathf.Clamp01(1f - planar / Mathf.Max(0.1f, limit)));
+        if (design != null && design.dragArea > 0f)
+        {
+            // air and the tyres hold it back (the design's drag area and rolling resistance); the engine is cut only near the top speed
+            drive *= Mathf.Clamp01((limit - planar) / Mathf.Max(0.1f, limit * design.limiterBand));
+            float resist = 0.5f * 1.225f * design.dragArea * planar * planar + design.rollingResistance * _rb.mass * 9.81f * (planar > 0.3f ? 1f : planar / 0.3f);
+            if (planar > 0.05f) _rb.AddForce(-Vector3.ProjectOnPlane(_rb.linearVelocity, transform.up).normalized * resist);
+        }
+        else drive *= Mathf.Sqrt(Mathf.Clamp01(1f - planar / Mathf.Max(0.1f, limit)));
 
         // ---- steering ------------------------------------------------------------
         float speedSq = Mathf.Max(1f, planar * planar);
@@ -904,6 +919,17 @@ public class DrivableCar : MonoBehaviour
                                 float along = Vector3.Dot(velocity, transform.forward);
                 float slip = pace > 1.5f ? Mathf.Atan2(sideways, Mathf.Max(0.1f, along)) * Mathf.Rad2Deg : 0f;
                 float aim = -move.x * driftAngle;
+                if (design != null && design.driftSustain > 0.5f)
+                {
+                    // The angle asked for: the handbrake swings the tail out; after it the throttle holds the slide, steering into it widens it and
+                    // counter-steering (steering the way the tail went) narrows it, so a slide is held with throttle and counter-steer, and let go of
+                    // it comes back to grip. Before, the steering key alone set the angle, so a counter-steer flipped the slide and spun the car.
+                    float side = Mathf.Abs(slip) > 2f ? Mathf.Sign(slip) : (Mathf.Abs(move.x) > 0.05f ? -Mathf.Sign(move.x) : 0f);
+                    float counter = Mathf.Clamp01(move.x * side), into = Mathf.Clamp01(-move.x * side), gas = Mathf.Clamp01(move.y);
+                    _driftTarget = handbrake ? driftAngle * Mathf.Clamp(0.7f + design.driftInto * into - design.driftCounter * counter, 0.2f, 1.2f)
+                                             : driftAngle * Mathf.Clamp01(design.driftThrottleAngle * gas + design.driftInto * into - design.driftCounter * counter);
+                    aim = side * Mathf.Min(_driftTarget, 60f);
+                }
                 float bend = Mathf.Clamp(sideways * 1.8f, -driftBend, driftBend);
                 _rb.AddForce(-transform.right * bend * _drift, ForceMode.Acceleration);
                 float pathTurn = pace > 1f ? -bend / pace : 0f;
@@ -918,8 +944,11 @@ public class DrivableCar : MonoBehaviour
             if (!(handbrake && _drift < 0.05f && _phase == Phase.Seated))
             {
                 _rb.AddTorque(transform.up * (asked - now) * yawGain, ForceMode.Acceleration);
-                // A slide bled off when gripping.
-                _rb.AddForce(-transform.right * sideways * slideGain, ForceMode.Acceleration);
+                // A slide bled off when gripping. With a design that asks for it, the force acts where the tyres meet the road, under the
+                // centre of gravity, so the body leans into a corner as a car's does (at the centre of gravity it leaned 0.4 deg: KS-CARBASE).
+                if (design != null && design.assistAtRoad)
+                    _rb.AddForceAtPosition(-transform.right * sideways * slideGain * _rb.mass, _rb.worldCenterOfMass - transform.up * (BodyHeight * design.comHeight), ForceMode.Force);
+                else _rb.AddForce(-transform.right * sideways * slideGain, ForceMode.Acceleration);
             }
             // What it loses to the tyres in a slide it does not also lose to the road going straight.
         }

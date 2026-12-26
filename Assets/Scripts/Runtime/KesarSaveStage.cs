@@ -848,7 +848,17 @@ public sealed partial class KesarSaveStage : MonoBehaviour
             var at = car0Spot(); var placed = PlacePerson(at, 0f, "stand"); yield return null;
             var pe = placed ? KesarEntity.Of(placed) : null;
             Need(pe && pe.Lifetime > most && !pe.Id.IsValid, $"the placed person's lifetime {(pe ? pe.Lifetime : 0)} is new (highest before {most}) and has no permanent id");
-            Need(renewed > 0, $"its body was told to clear its state ({renewed} renewals)");
+            // the hook makes a new body only when nobody is free to take (everyone in view or held, 2026-12-27 at 104 C): a new body has
+            // nothing to clear, so the reuse is then made for certain: the placed body back to the pool, and a person placed again
+            string how = "a reused body";
+            if (renewed == 0 && pe && !watched.Contains(pe))
+            {
+                uint first = pe.Lifetime; pe.Renewed += _ => renewed++; KesarPeople.Instance.ClearPlaced(); yield return null;
+                var again = PlacePerson(at, 0f, "stand"); yield return null; var ae = again ? KesarEntity.Of(again) : null;
+                how = $"the first was a new body (nobody free to take), so it was put back and placed again: {(ae == pe ? "the same body" : "another body")}, lifetime {(ae ? ae.Lifetime : 0)}";
+                Need(ae && ae.Lifetime > first, $"the second placing has a new lifetime ({(ae ? ae.Lifetime : 0)}, the first {first})");
+            }
+            Need(renewed > 0, $"its body was told to clear its state ({renewed} renewals; {how})");
             if (placed) ReleasePerson?.Invoke(placed);
         }
         else Need(false, "no person placing hook");

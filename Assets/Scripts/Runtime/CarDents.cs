@@ -88,14 +88,19 @@ public class CarDents : MonoBehaviour
         get
         {
             if (_field != null) return _field;
-            _bodies ??= Bodies(); var w2c = transform.worldToLocalMatrix; var pts = new List<Vector3>();
+            // the body's own vertices (2026-12-27: a 10 cm lattice between them cut 1.2 cm off a 13 cm dent in KS-VEHSAVE), each
+            // vertex keeping its slot from this moment, so loading never depends on where the car stands
+            _bodies ??= Bodies(); var w2c = transform.worldToLocalMatrix; var pts = new List<Vector3>(); var per = new List<(MeshFilter, Vector3[])>();
             foreach (var mf in _bodies)
             {
                 if (mf == null || mf.sharedMesh == null || !mf.sharedMesh.isReadable) continue;
-                var m = mf.transform.localToWorldMatrix; var src = _orig.TryGetValue(mf, out var o) ? o : mf.sharedMesh.vertices;
-                foreach (var v in src) pts.Add(w2c.MultiplyPoint3x4(m.MultiplyPoint3x4(v)));
+                var m = mf.transform.localToWorldMatrix; var src = _orig.TryGetValue(mf, out var o) ? o : mf.sharedMesh.vertices; var cf = new Vector3[src.Length];
+                for (int i = 0; i < src.Length; i++) { cf[i] = w2c.MultiplyPoint3x4(m.MultiplyPoint3x4(src[i])); pts.Add(cf[i]); }
+                per.Add((mf, cf));
             }
-            return _field = CarDentField.Around(pts);
+            _field = CarDentField.OnPoints(pts); _slots.Clear();
+            foreach (var (mf, cf) in per) { var s = new int[cf.Length]; for (int i = 0; i < cf.Length; i++) s[i] = _field.SlotOf(cf[i]); _slots[mf] = s; }
+            return _field;
         }
     }
 
@@ -106,6 +111,7 @@ public class CarDents : MonoBehaviour
         return new SaveV2.Dents { cell = f.cell, ox = f.origin.x, oy = f.origin.y, oz = f.origin.z, nx = f.nx, ny = f.ny, nz = f.nz, data = _saved };
     }
     int _changes, _savedAt = -1; string _saved = "";
+    readonly Dictionary<MeshFilter, int[]> _slots = new Dictionary<MeshFilter, int[]>();
 
     /// <summary>Builds the field now (behind the loading cover) rather than at the first crash.</summary>
     public void Prepare() { _ = Field; }
@@ -120,12 +126,12 @@ public class CarDents : MonoBehaviour
         _bodies ??= Bodies(); var c2w = transform.localToWorldMatrix; var w2c = transform.worldToLocalMatrix;
         foreach (var mf in _bodies)
         {
-            if (mf == null || mf.sharedMesh == null || !mf.sharedMesh.isReadable) continue;
+            if (mf == null || mf.sharedMesh == null || !mf.sharedMesh.isReadable || !_slots.TryGetValue(mf, out var slot)) continue;
             var o = _orig.TryGetValue(mf, out var made) ? made : mf.sharedMesh.vertices; var t = mf.transform; var m = t.localToWorldMatrix; var mi = t.worldToLocalMatrix;
             Vector3[] verts = null;
-            for (int i = 0; i < o.Length; i++)
+            for (int i = 0; i < o.Length && i < slot.Length; i++)
             {
-                var w0 = m.MultiplyPoint3x4(o[i]); var disp = f.Sample(w2c.MultiplyPoint3x4(w0)); if (disp.sqrMagnitude < 1e-12f) { if (verts != null) verts[i] = o[i]; continue; }
+                var w0 = m.MultiplyPoint3x4(o[i]); var disp = f.Offset(slot[i]); if (disp.sqrMagnitude < 1e-12f) { if (verts != null) verts[i] = o[i]; continue; }
                 if (verts == null) { verts = Own(mf); if (verts == null) break; System.Array.Copy(o, verts, o.Length); }   // this car's own copy only for a mesh that is dented
                 verts[i] = mi.MultiplyPoint3x4(w0 + c2w.MultiplyVector(disp));
             }

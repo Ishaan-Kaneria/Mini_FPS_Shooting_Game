@@ -17,12 +17,15 @@ namespace FPSKit.EditorTools
     {
         const float From = 4f, MaxDepth = 0.16f, Cap = 0.25f, Visible = 0.02f;
 
-        // a 4.4 x 1.8 x 1.5 m car's worth of vertices every 0.1 m on its surface box, in its own frame (the car at the origin)
+        // a 4.4 x 1.8 x 1.5 m car's worth of vertices about every 0.07 m on its surface box, in its own frame (the car at the origin), each
+        // moved off any regular grid as a real model's are (2026-12-27: on a 0.1 m grid they sat exactly on the field's lattice points,
+        // so the test read them back exactly and passed while the game's Saloon lost 1.2 cm of a 13 cm dent)
         static Vector3[] Body()
         {
-            var list = new List<Vector3>();
-            for (float x = -0.9f; x <= 0.9001f; x += 0.1f) for (float y = 0f; y <= 1.5001f; y += 0.1f) for (float z = -2.2f; z <= 2.2001f; z += 0.1f)
-                if (Mathf.Abs(x) > 0.85f || y < 0.05f || y > 1.45f || Mathf.Abs(z) > 2.15f) list.Add(new Vector3(x, y, z));
+            var list = new List<Vector3>(); var r = new System.Random(71);
+            float J() => ((float)r.NextDouble() - 0.5f) * 0.05f;
+            for (float x = -0.9f; x <= 0.9001f; x += 0.07f) for (float y = 0f; y <= 1.5001f; y += 0.07f) for (float z = -2.2f; z <= 2.2001f; z += 0.07f)
+                if (Mathf.Abs(x) > 0.85f || y < 0.05f || y > 1.45f || Mathf.Abs(z) > 2.15f) list.Add(new Vector3(x + J(), y + J(), z + J()));
             return list.ToArray();
         }
 
@@ -65,24 +68,30 @@ namespace FPSKit.EditorTools
         {
             foreach (var (id, count, seed) in new[] { ("VEH-01", 32, 5), ("VEH-02", 40, 11), ("VEH-03", 200, 23), ("VEH-04", 1000, 37) })
             {
-                var orig = Body(); var every = (Vector3[])orig.Clone(); var field = CarDentField.Around(orig);
+                var orig = Body(); var every = (Vector3[])orig.Clone(); var field = CarDentField.OnPoints(orig);
                 foreach (var b in Session(count, seed)) Take(every, orig, field, b);
                 string data = field.Encode(); var back = CarDentField.Decode(data, field.origin, field.nx, field.ny, field.nz, field.cell);
-                var mine = CarDentField.Around(orig); mine.TakeFrom(back);                      // a loaded car: its own field, from the saved one
-                var replay = new Vector3[orig.Length]; for (int i = 0; i < orig.Length; i++) replay[i] = orig[i] + mine.Sample(orig[i]);
+                var mine = CarDentField.OnPoints(orig); mine.TakeFrom(back);                      // a loaded car: its own field, from the saved one
+                var replay = new Vector3[orig.Length]; for (int i = 0; i < orig.Length; i++) replay[i] = orig[i] + mine.Offset(mine.SlotOf(orig[i]));
                 var d = Differ(every, replay, orig);
                 report(id, $"{count} blows saved as the dent field and rebuilt: within {Visible * 100f:0} cm of the car that took them all",
                     d.most <= Visible, $"largest difference {d.most * 100f:0.00} cm, mean {d.mean * 100f:0.000} cm over {d.moved} dented vertices, {d.over} over {Visible * 100f:0} cm; saved {data.Length} characters for {back.Points} of {field.Points} points");
             }
             {   // loading again and again never adds damage
-                var orig = Body(); var field = CarDentField.Around(orig);
+                var orig = Body(); var field = CarDentField.OnPoints(orig);
                 foreach (var b in Session(60, 3)) Take(null, orig, field, b);
                 string a = field.Encode(), now = a;
-                for (int k = 0; k < 5; k++) { var f2 = CarDentField.Around(orig); f2.TakeFrom(CarDentField.Decode(now, field.origin, field.nx, field.ny, field.nz, field.cell)); now = f2.Encode(); }
+                for (int k = 0; k < 5; k++) { var f2 = CarDentField.OnPoints(orig); f2.TakeFrom(CarDentField.Decode(now, field.origin, field.nx, field.ny, field.nz, field.cell)); now = f2.Encode(); }
                 report("VEH-05", "saving and loading five times never adds damage", a == now, a == now ? $"identical after 5 loads ({a.Length} characters)" : $"changed: {a.Length} -> {now.Length} characters");
             }
+            {   // another body (a replacement model) never takes the dents point for point: its own points stay whole
+                var orig = Body(); var field = CarDentField.OnPoints(orig); foreach (var b in Session(20, 9)) Take(null, orig, field, b);
+                var other = new Vector3[orig.Length]; for (int i = 0; i < orig.Length; i++) other[i] = orig[i] * 1.03f;
+                var g = CarDentField.OnPoints(other); g.TakeFrom(CarDentField.Decode(field.Encode(), field.origin, field.nx, field.ny, field.nz, field.cell));
+                report("VEH-09", "another model's body takes none of the dents (its own points stay whole)", field.Dented && !g.Dented, $"saved body dented {field.Dented}, other body dented {g.Dented}");
+            }
             {   // a whole car saves nothing; damaged data is refused, never half read
-                var f = CarDentField.Around(Body()); bool refused = false;
+                var f = CarDentField.OnPoints(Body()); bool refused = false;
                 try { CarDentField.Decode("AAAA" + f.Encode() + "!!", f.origin, f.nx, f.ny, f.nz, f.cell); } catch (System.Exception) { refused = true; }
                 report("VEH-06", "a whole car saves nothing; damaged dent data is refused", f.Encode() == "" && refused, $"whole car {f.Encode().Length} characters, damaged data refused {refused}");
             }

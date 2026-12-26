@@ -617,6 +617,7 @@ public class Weapon : MonoBehaviour
             var info = new DamageInfo(amount, hit.point, hit.normal, direction, gameObject)
             {
                 heavy = data.damageClass == WeaponData.DamageClass.Heavy && (data.heavyRange <= 0f || hit.distance <= data.heavyRange),
+                attack = DamageAttacks.Next(),     // one per pellet: each pellet of a shot is its own hit (a body gate never merges them)
             };
 
             var hitbox = hit.collider.GetComponent<Hitbox>();

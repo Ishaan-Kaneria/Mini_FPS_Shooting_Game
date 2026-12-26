@@ -12,7 +12,7 @@ using UnityEngine;
 /// Add with <see cref="Attach"/> so the pool is sized from data and never destroys a pooled body.
 /// </summary>
 [DisallowMultipleComponent]
-public sealed class KesarHitTarget : MonoBehaviour, IWorldHit
+public sealed class KesarHitTarget : MonoBehaviour, IWorldHit, IDamageGate
 {
     [Tooltip("Who this body is: civilian, police or player (FEAR-003: only civilians flee).")]
     public KesarBodyRole role = KesarBodyRole.Civilian;
@@ -62,7 +62,8 @@ public sealed class KesarHitTarget : MonoBehaviour, IWorldHit
     {
         if (_bound) return;
         Health = GetComponent<Health>();
-        if (Health != null) { _onDamaged ??= OnDamaged; Health.Damaged += _onDamaged; }
+        if (Health != null) { _onDamaged ??= OnDamaged; Health.Damaged += _onDamaged; Health.gate = this; }   // the one decision before health changes
+        _entity = KesarEntity.Of(this, true); _onRenewed ??= OnRenewed; _entity.Renewed += _onRenewed;
         KesarCombatFear.Register(this);
         _bound = true;
     }
@@ -71,6 +72,8 @@ public sealed class KesarHitTarget : MonoBehaviour, IWorldHit
     {
         if (!_bound) return;
         if (Health != null && _onDamaged != null) Health.Damaged -= _onDamaged;
+        if (Health != null && ReferenceEquals(Health.gate, this)) Health.gate = null;
+        if (_entity != null && _onRenewed != null) _entity.Renewed -= _onRenewed;
         KesarCombatFear.Unregister(this);
         _bound = false;
     }
@@ -112,6 +115,55 @@ public sealed class KesarHitTarget : MonoBehaviour, IWorldHit
         LastHit = e; LastResult = r;
         if (State.Hit(r.severity, r.from, KesarHits.Now)) Reacted?.Invoke(this);
     }
+
+    // ------------------------------------------------------------------ the damage decision (Ishaan 2026-12-26)
+
+    KesarEntity _entity; Action<KesarEntity> _onRenewed;
+    /// <summary>This body's lifetime (a new one each time a pooled body is someone new).</summary>
+    public uint Lifetime => _entity != null ? _entity.Lifetime : 0;
+
+    // the attacks this body has taken (created on demand: plain classes are never field-initialised, CLAUDE.md)
+    DamageLedger _ledger;
+    DamageLedger Ledger => _ledger ??= new DamageLedger();
+    /// <summary>Repeats of an attack refused (the checks).</summary>
+    public int Repeats => _ledger != null ? _ledger.Repeats : 0;
+
+    void OnRenewed(KesarEntity e) { ResetForReuse(); _ledger?.Clear(); }
+
+    static int SourceKey(GameObject source)
+    {
+        if (source == null) return 0;
+        var e = source.GetComponentInParent<KesarEntity>();
+        return e != null ? (int)(e.Lifetime | 0x40000000u) : source.GetHashCode();
+    }
+
+    /// <summary>
+    /// Every change to this body's health passes here first (<see cref="Health.gate"/>). A blow raised through the router
+    /// (<see cref="KesarHits.Raise"/>) is already decided; anything else that reached the Health directly (a gun's pellet, a blast, a
+    /// desert melee blow, fire, a fall) is decided here by the same rules (<see cref="KesarCombatRules.Decide"/>) before it lands.
+    /// One attack hurts this body once in its lifetime; another attack, or another body, is never refused. Host only.
+    /// </summary>
+    public bool Admit(Health h, ref DamageInfo info)
+    {
+        if (!KesarHits.ForceAuthority && !NetSession.IsAuthority) return false;     // only the host changes health
+        uint attack = KesarHits.Routing ? KesarHits.Current.attack : info.attack;
+        if (attack == 0) attack = 0x80000000u | (uint)Time.frameCount;           // a source with no attack numbers: one per frame
+        info.attack = attack;
+        if (!info.bleed && !Ledger.Take(SourceKey(info.source), attack, Lifetime, Time.time)) return false;   // this attack already hurt this person
+        if (KesarHits.Routing || info.bleed) return true;                          // decided by the router; a wound's own bleeding
+        var e = EventOf(in info);
+        KesarCombatRules.Decide(ref e, role == KesarBodyRole.Player);
+        info.amount = e.damage;
+        return info.amount > 0f;
+    }
+
+    KesarHitEvent EventOf(in DamageInfo info) => new KesarHitEvent
+    {
+        kind = info.fromBlast ? KesarHitKind.Blast : info.fromMelee ? KesarHitKind.MeleeWeapon : KesarHitKind.Bullet,
+        instigator = info.source, target = this, point = info.point,
+        direction = info.direction.sqrMagnitude > 1e-6f ? info.direction.normalized : -info.normal,
+        damage = info.amount, part = info.part, heavy = info.heavy, attack = info.attack,
+    };
 
     /// <summary>A gun's round or a blast reached the Health without the router (Weapon, Explosion): the same event, once.</summary>
     void OnDamaged(Health h, DamageInfo info)

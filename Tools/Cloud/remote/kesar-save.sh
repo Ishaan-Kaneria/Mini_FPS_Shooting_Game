@@ -99,6 +99,10 @@ fi
 if has entity; then fresh
   play "found None;wait 2;entity"
 fi
+# Part "damage": lane G's one damage decision (with the switch on for the check only).
+if has damage; then fresh
+  play "found None;wait 2;damage"
+fi
 # Part "carground": the parked car comes to rest on its wheels (bay, flat, kerb, tile edge, slope, uneven, in and out, origin shift),
 # then the bay after a continue.
 if has carground; then fresh

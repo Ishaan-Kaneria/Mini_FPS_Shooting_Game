@@ -203,6 +203,7 @@ public class Explosion : MonoBehaviour
 
         var damaged = new HashSet<Health>();
         var pushed = new HashSet<Rigidbody>();
+        uint attack = DamageAttacks.Next();     // the whole blast is one attack: each body once, every body in reach
         int count = 0;
 
         foreach (var collider in hits)
@@ -232,6 +233,7 @@ public class Explosion : MonoBehaviour
                     {
                         fromBlast = true,
                         heavy = true,
+                        attack = attack,
                     };
 
                     if (health.ApplyDamage(info) > 0f) count++;

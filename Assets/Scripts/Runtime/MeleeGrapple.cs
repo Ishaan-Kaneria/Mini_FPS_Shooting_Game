@@ -320,7 +320,7 @@ public partial class MeleeStrike
         }
         if (dir.sqrMagnitude < 0.0001f) dir = cam.forward;
 
-        var info = new DamageInfo(amount, point, -dir, dir, gameObject) { fromMelee = true, part = part };
+        var info = new DamageInfo(amount, point, -dir, dir, gameObject) { fromMelee = true, part = part, attack = DamageAttacks.Next() };   // one per blow
         info.amount = target.ApplyDamage(info);
         if (info.amount <= 0f) return false;
         if (weapon != null) weapon.ReportHit(info);

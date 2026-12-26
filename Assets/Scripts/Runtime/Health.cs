@@ -54,6 +54,46 @@ public static class BodyParts
     public static bool IsArm(BodyPart part) { var l = Limb(part); return l == BodyPart.LeftArm || l == BodyPart.RightArm; }
 }
 
+/// <summary>Decides whether and how much a blow hurts, before <see cref="Health"/> changes. False refuses it (nothing happens).</summary>
+public interface IDamageGate { bool Admit(Health health, ref DamageInfo info); }
+
+/// <summary>
+/// The attacks one body has taken, so that one attack hurts it once (Ishaan 2026-12-26): keyed by the source, the attack number and
+/// the body's lifetime (a reused body is someone new). Another attack, another source or another lifetime is always admitted.
+/// Entries are kept <see cref="KeepSeconds"/> (an attack number is unique; the time bounds only the per-frame fallback for sources
+/// that give none). Fixed size, allocates nothing per blow. Plain class: the quick tests drive it directly.
+/// </summary>
+public sealed class DamageLedger
+{
+    public const float KeepSeconds = 2f;
+    struct Entry { public int source; public uint attack, lifetime; public float at; public bool used; }
+    readonly Entry[] _e; int _next;
+    public int Repeats { get; private set; }
+    public DamageLedger(int size = 32) { _e = new Entry[System.Math.Max(4, size)]; }
+
+    /// <summary>True the first time this (source, attack, lifetime) is offered within the keep time; false for a repeat.</summary>
+    public bool Take(int source, uint attack, uint lifetime, float now)
+    {
+        for (int i = 0; i < _e.Length; i++)
+        {
+            ref var x = ref _e[i];
+            if (x.used && x.attack == attack && x.source == source && x.lifetime == lifetime && now - x.at < KeepSeconds) { Repeats++; return false; }
+        }
+        _e[_next] = new Entry { source = source, attack = attack, lifetime = lifetime, at = now, used = true }; _next = (_next + 1) % _e.Length;
+        return true;
+    }
+
+    public void Clear() { System.Array.Clear(_e, 0, _e.Length); _next = 0; }
+}
+
+/// <summary>Attack numbers for <see cref="DamageInfo.attack"/>: unique for the session, never 0.</summary>
+public static class DamageAttacks
+{
+    static uint _next;
+    public static uint Next() { if (++_next == 0) _next = 1; return _next; }
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { _next = 0; }
+}
+
 /// <summary>
 /// Everything a damage event carries. Passed by value so callers can safely
 /// mutate a copy (hitboxes multiply the amount before forwarding it on).
@@ -68,6 +108,12 @@ public static class BodyParts
 public struct DamageInfo
 {
     public float amount;
+    /// <summary>
+    /// Which attack this is (one trigger pull's pellet, one swing, one blast, one car's contact with one person), from
+    /// <see cref="DamageAttacks.Next"/>; 0 when the source gave none. A gate (<see cref="IDamageGate"/>) uses it with the source and the
+    /// target's lifetime so one attack never hurts the same body twice (Ishaan 2026-12-26).
+    /// </summary>
+    public uint attack;
     public Vector3 point;
     public Vector3 normal;
     public Vector3 direction;
@@ -109,6 +155,7 @@ public struct DamageInfo
     public DamageInfo(float amount, Vector3 point, Vector3 normal, Vector3 direction, GameObject source)
     {
         this.amount = amount;
+        this.attack = 0;
         this.point = point;
         this.normal = normal;
         this.direction = direction;
@@ -195,6 +242,9 @@ public class Health : MonoBehaviour
 
     /// <summary>Raised before death is evaluated. Second arg is the post-multiplier hit.</summary>
     public event Action<Health, DamageInfo> Damaged;
+
+    /// <summary>The damage decision for this body, consulted before every change to its health; null for arena bodies.</summary>
+    [NonSerialized] public IDamageGate gate;
     public event Action<Health> Died;
     public event Action<Health> Changed;
 
@@ -246,6 +296,10 @@ public class Health : MonoBehaviour
             return 0f;
         }
         if (IsInvulnerable) return 0f;
+        // The one decision before health changes, where a body has one (Kesar's, KesarHitTarget): it may refuse a repeat of an attack
+        // already taken and sets the amount by its rules. No gate (every arena body): exactly as before.
+        if (gate != null && !gate.Admit(this, ref info)) return 0f;
+        if (info.amount <= 0f) return 0f;
 
         float remaining = info.coreCapped ? Mathf.Clamp(info.coreCap, 0f, info.amount) : info.amount;
         bool hadShield = Shield > 0f;

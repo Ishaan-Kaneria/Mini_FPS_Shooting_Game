@@ -567,7 +567,9 @@ public sealed partial class KesarPeople : MonoBehaviour
     {
         var pool = _pool[i]; foreach (var c in pool) if (!c.gameObject.activeSelf) return c;
         var b = Instantiate(_prefabs[i]).GetComponent<KesarCitizen>(); b.name = "Walker " + Bodies[i] + " " + pool.Count; pool.Add(b); var rb = b.gameObject.AddComponent<Rigidbody>(); rb.isKinematic = true; rb.useGravity = false;   // a moving body, not a moving wall, to the physics
-        foreach (var col in b.GetComponentsInChildren<Collider>(true)) _ours.Add(col); Shadows(b); b.gameObject.SetActive(false); return b;
+        foreach (var col in b.GetComponentsInChildren<Collider>(true)) _ours.Add(col); Shadows(b);
+        if (KesarCombatRules.Current.active) KesarHitTarget.Attach(b.gameObject, KesarBodyRole.Civilian);   // PT-1b: off until approved
+        b.gameObject.SetActive(false); return b;
     }
 
     void Recycle(int i, bool counted = true)

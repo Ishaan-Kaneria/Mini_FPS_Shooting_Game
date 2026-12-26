@@ -46,6 +46,8 @@ public struct KesarHitEvent
     /// <summary>The thrown object's mass, kg.</summary>
     public float mass;
     public float damage;
+    /// <summary>Which attack (<see cref="DamageAttacks.Next"/>): given by the router when the caller has none. One attack hurts a body once.</summary>
+    public uint attack;
     public BodyPart part;
     public bool heavy;
     /// <summary>Filled by the rules: deliberate combat or an injury with an instigator, which the crime owner may record (LAW rules).</summary>
@@ -102,6 +104,7 @@ public static class KesarHits
         var target = e.target != null ? e.target : e.collider != null ? e.collider.GetComponentInParent<KesarHitTarget>() : null;
         if (e.direction.sqrMagnitude < 1e-6f && target != null && e.instigator != null) e.direction = target.transform.position - e.instigator.transform.position;
         if (e.direction.sqrMagnitude > 1e-6f) e.direction.Normalize();
+        if (e.attack == 0) e.attack = DamageAttacks.Next();
 
         if (target == null)
         {
@@ -128,6 +131,7 @@ public static class KesarHits
                 fromBlast = e.kind == KesarHitKind.Blast,
                 heavy = e.heavy,
                 part = e.part,
+                attack = e.attack,
             };
             Routing = true; Current = e;
             try

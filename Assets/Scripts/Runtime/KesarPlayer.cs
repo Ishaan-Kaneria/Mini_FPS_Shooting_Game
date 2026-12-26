@@ -48,6 +48,8 @@ public sealed class KesarPlayer : MonoBehaviour, KesarInteract.ISource
     {
         try { if (File.Exists(File_)) _look = Mathf.Clamp(JsonUtility.FromJson<Kept>(File.ReadAllText(File_)).look, 0.2f, 4f); } catch { _look = 1f; }
         _motor.sensitivity = _baseLook * _look;
+        VehicleStrike.LegacyDamage = false;   // in Kesar a car hurts only through lane G's decision (VehicleStrike.LegacyDamage)
+        if (KesarCombatRules.Current.active) KesarHitTarget.Attach(gameObject, KesarBodyRole.Player);   // PT-1b: off until approved
         KesarVehicle.ClaimStarter();    // the starter car becomes VEH-000001, the player's (2026-12-26); the session's record until ITEM-006 saves it
         if (TryGetComponent<KesarEntity>(out var me) || (me = gameObject.AddComponent<KesarEntity>())) me.Assign(KesarEntity.Player);
         SaloonSkin.Mount(this);     // the Horizon exterior on the starter Saloon, when its files are beside the player (2026-12-26)

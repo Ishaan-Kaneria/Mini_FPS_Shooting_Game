@@ -44,6 +44,8 @@ public sealed partial class KesarSaveStage : MonoBehaviour
     {
         _s = KesarSave.Instance; _kb = KesarBuildings.Instance; _m = FindAnyObjectByType<PlayerMotor>(); /* the motor keeps running (no keys reach it here) so the player settles on the ground as in play */ Application.targetFrameRate = 60;
         while (KesarSave.Placing || Time.timeSinceLevelLoad < 0.5f || WorldStreamer.Instance.Holding) yield return null; for (int f = 0; f < 5; f++) yield return null;
+        // the saved cars are put back after the car's skin loads: a step starts once they are, or it races them (KS-CRASH rear, 2026-12-27)
+        float tv = Time.realtimeSinceStartup; while (_s != null && !_s.VehiclesSettled && Time.realtimeSinceStartup - tv < 40f) yield return null;
         foreach (var step in steps)
         {
             var w = step.Trim().Split(' '); if (w[0] == "") continue; IEnumerator e = w[0] switch

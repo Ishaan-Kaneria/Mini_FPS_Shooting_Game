@@ -23,6 +23,9 @@ public sealed partial class KesarSave
     public string VehiclesNote => _vehNote;
     /// <summary>The vehicles were put back (place and condition): the checks wait for this.</summary>
     public bool VehiclesPlaced { get; private set; }
+    /// <summary>Every saved car is placed and its place checked (nothing will move it now).</summary>
+    public bool VehiclesSettled => VehiclesPlaced && _carsPlacing == 0;
+    int _carsPlacing;
 
     bool _vehBackupNeeded, _vehBackupFailedTold; string _vehSaved; string _vehNote = "";
     // the game's thread's own vehicle list (the writer's thread has the world's, replaced from a copy on each save: never shared)
@@ -79,8 +82,15 @@ public sealed partial class KesarSave
     IEnumerator PlaceVehicle(KesarVehicle v, SaveV2.Vehicle rec)
     {
         var car = v.Car; if (car == null) yield break;
+        _carsPlacing++;
+        try
+        {
         var at = new Vector3((float)rec.x, (float)rec.y, (float)rec.z); bool sane = float.IsFinite(at.x + at.y + at.z + rec.yaw) && Mathf.Abs(at.y) < 3000f && Inside(at);
         var bay = new Vector3((float)v.Recovery.x, (float)v.Recovery.y, (float)v.Recovery.z);
+        // the car is placed after its skin is ready (up to 20 s): a car the player has already got into, or that has been moved from where
+        // the game stood it, is left where it is (2026-12-27: the KS-CRASH rear check had driven it off and the late place pulled it back)
+        var stood = WorldStreamer.ToTrue(car.transform.position);
+        if (car.Seated || new Vector2(stood.x - bay.x, stood.z - bay.z).sqrMagnitude > 1f) { VehiclesPlaced = true; Debug.Log($"[Kesar] vehicles: {rec.id} already {(car.Seated ? "taken by its driver" : "moved")}: left where it is"); yield break; }
         bool atBay = (at - bay).sqrMagnitude < 0.01f;
         if (!sane) { at = bay; rec.yaw = v.Recovery.yaw; atBay = true; Tell2($"{rec.id}: its saved place was not a place; back at its bay"); }
         car.PlaceParked(WorldStreamer.ToLocal(at), Quaternion.Euler(0f, rec.yaw, 0f));
@@ -90,8 +100,12 @@ public sealed partial class KesarSave
         while (!Loaded(at, 8f) || KesarBuildings.Instance && !KesarBuildings.Instance.ReadyAt(WorldStreamer.ToLocal(at))) yield return new WaitForSeconds(0.5f);
         float t0 = Time.time; while (!car.Settled && Time.time - t0 < 6f) yield return null;
         if (atBay || CarPlaceGood(car)) yield break;
+        var now = WorldStreamer.ToTrue(car.transform.position);
+        if (car.Seated || new Vector2(now.x - at.x, now.z - at.z).sqrMagnitude > 1f) yield break;     // taken or moved meanwhile: never pulled back
         car.PlaceParked(WorldStreamer.ToLocal(bay), Quaternion.Euler(0f, v.Recovery.yaw, 0f));
         Tell2("Your car could not stay where it was left, so it is back at its bay.");
+        }
+        finally { _carsPlacing--; }
     }
 
     void Tell2(string line) { Debug.Log("[Kesar] vehicles: " + line); StartCoroutine(Tell(line)); }

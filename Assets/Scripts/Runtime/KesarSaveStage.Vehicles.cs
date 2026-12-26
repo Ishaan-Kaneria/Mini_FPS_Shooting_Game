@@ -40,7 +40,7 @@ public sealed partial class KesarSaveStage
     /// <summary>Waits until the saved vehicles are back on their bodies and the starter car has come to rest.</summary>
     IEnumerator VehReady()
     {
-        float t0 = Time.realtimeSinceStartup; while (!_s.VehiclesPlaced && Time.realtimeSinceStartup - t0 < 30f) yield return null;
+        float t0 = Time.realtimeSinceStartup; while (!_s.VehiclesSettled && Time.realtimeSinceStartup - t0 < 30f) yield return null;
         var v = KesarVehicle.Starter; t0 = Time.realtimeSinceStartup; while (v && !v.Car.Settled && !v.Car.Seated && Time.realtimeSinceStartup - t0 < 30f) yield return null; yield return Wait(0.5f);
     }
 

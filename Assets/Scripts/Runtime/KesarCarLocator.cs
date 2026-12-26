@@ -38,9 +38,9 @@ public sealed class KesarCarLocator : MonoBehaviour
 
     DrivableCar FindCar()
     {
+        var starter = KesarVehicle.ClaimStarter(); if (starter && starter.TryGetComponent<DrivableCar>(out var own)) return own;   // the player's vehicle record
         DrivableCar best = null;
-        foreach (var c in FindObjectsByType<DrivableCar>(FindObjectsSortMode.None))
-            if (c.name.Contains("VEH-STARTER") || best == null) best = c;
+        foreach (var c in FindObjectsByType<DrivableCar>(FindObjectsSortMode.None)) if (best == null) best = c;
         return best;
     }
 

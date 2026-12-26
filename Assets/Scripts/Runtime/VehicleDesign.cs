@@ -176,7 +176,8 @@ public class VehicleDesign : ScriptableObject
         if (car == null) return "";
         string n = car.name;
         if (n.StartsWith("Drivable_")) return n.Substring("Drivable_".Length);
-        if (n.Contains("VEH-STARTER")) return "Saloon";
+        var rec = car.GetComponent<KesarVehicle>(); if (rec != null && rec.Model.Length > 0) return rec.Model;   // the vehicle record's model
+        if (KesarVehicle.IsBuiltStarter(car)) return "Saloon";
         return "";
     }
 }

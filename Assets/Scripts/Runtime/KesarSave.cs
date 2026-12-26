@@ -78,7 +78,7 @@ public sealed class KesarSave : MonoBehaviour
         };
         Debug.Log($"[Kesar] save: {Found}, {(me.hasPosition ? "a place" : "no place")}, {Doors(_world).Count} doors{(o.fromPrevious.Count > 0 ? "; from the save before: " + string.Join(", ", o.fromPrevious) : "")}{(o.lost.Count > 0 ? "; lost: " + string.Join(", ", o.lost) : "")}{(o.keptIn != null ? "; damaged files kept in " + o.keptIn : "")}");
         _nextTimed = Time.unscaledTime + WorldSettings.KesarSave.every_s;
-        if (KesarSaveStage.Asked) gameObject.AddComponent<KesarSaveStage>();
+        KesarTestHooks.RaiseSaveReady(gameObject);     // the automated checks attach here (only with -kesarSaveTest)
         // the first use of this code costs the most: here it is behind the cover, not in a street
         Take(true); Task.Run(() => { }).Wait();
         if (me.hasPosition) StartCoroutine(Place(new Vector3((float)me.x, (float)me.y, (float)me.z), me.yaw, true)); else if (Message.Length > 0) StartCoroutine(Tell(Message));

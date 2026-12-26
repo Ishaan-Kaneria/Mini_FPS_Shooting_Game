@@ -24,8 +24,9 @@ public sealed partial class SaloonSkin : MonoBehaviour
     public static bool Available => File.Exists(FileAt("v2.mesh"));
     public static void Mount(KesarPlayer player) {
         if(!Available)return;
+        var starter=KesarVehicle.ClaimStarter();
         foreach(var car in DrivableCar.All) {
-            if(!car || !car.name.Contains("VEH-STARTER") || car.GetComponent<SaloonSkin>())continue;
+            if(!car || (starter ? car.gameObject!=starter.gameObject : !KesarVehicle.IsBuiltStarter(car)) || car.GetComponent<SaloonSkin>())continue;
             car.gameObject.AddComponent<SaloonSkin>().player=player;
             return;
         }

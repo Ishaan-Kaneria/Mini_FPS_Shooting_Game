@@ -117,7 +117,7 @@ public sealed partial class KesarPeople : MonoBehaviour
         if (Graph == null) { Debug.LogWarning("[Kesar] no walking routes: no walkers"); enabled = false; return; }
         if (Array.Exists(_prefabs, p => !p)) { Debug.LogError("[Kesar] a citizen prefab is missing: no walkers"); enabled = false; return; }
         if (RuleParams.Text("PROTOTYPE-002", "replacement_policy") != "recycle_out_of_view") Debug.LogWarning("[Kesar] PROTOTYPE-002's policy is not recycle_out_of_view; walkers keep to it as the only policy built");
-        Places(); TestHooks();   // lane A's car cases only (KesarSaveStage.Asked)
+        Places(); TestHooks();   // the automated checks only (KesarTestHooks.Asked)
         // a busy street's places, about 3 m apart, on its short pieces too (a bazaar's routes come in 2 m pieces, which _spots leaves out)
         for (int l = 0; l < Graph.links.Length; l++) if (Graph.links[l].bazaar) for (float t = Mathf.Min(1.5f, Graph.links[l].length / 2f); t < Graph.links[l].length; t += 3f) { var p = Graph.Point(l, t, 0f); bool there = false; foreach (var (l2, t2) in _busyAll) if ((Graph.Point(l2, t2, 0f) - p).sqrMagnitude < 6f) { there = true; break; } if (!there) _busyAll.Add((l, t)); }
         if (WorldStreamer.Instance) { WorldStreamer.Instance.TileChanged += (s, loaded) => { _nextNear = 0f; _shopsDirty = true; }; WorldStreamer.Instance.Shifted += by => { foreach (var w in Walkers) w.local -= by; }; }   // the bodies moved with the scene; their places follow
@@ -181,7 +181,7 @@ public sealed partial class KesarPeople : MonoBehaviour
         var names = new[] { "tile not loaded", "no ground", "no way out", "no floor in front", "no room at the door", "no room on the route", "looked at", "crowded" }; for (int k = 0; k < names.Length; k++) if (DoorNo[k] != was[k]) return names[k]; return "?";
     }
 
-    void OnDestroy() { if (Instance == this) { Instance = null; if (KesarSaveStage.Asked) { KesarSaveStage.PlacePerson = null; KesarSaveStage.ReleasePerson = null; } } if (_cover) Destroy(_cover.gameObject); }
+    void OnDestroy() { if (Instance == this) { Instance = null; if (KesarTestHooks.Asked) { KesarTestHooks.PlacePerson = null; KesarTestHooks.ReleasePerson = null; } } if (_cover) Destroy(_cover.gameObject); }
 
     // ------------------------------------------------------------------ the covered fill
 
@@ -544,7 +544,8 @@ public sealed partial class KesarPeople : MonoBehaviour
     void Make(Walker w, bool counted = true)
     {
         uint n = (uint)(_made++); w.seed = Hash(_seedBase ^ (n * 2654435761u)); if (w.seed == 0) w.seed = 1; w.rng = Hash(w.seed ^ 0xA511E9B3u) | 1u;
-        w.bodyIndex = (int)(Hash(w.seed ^ 0x51ED27u) >> 7 & 3); w.body = Body(w.bodyIndex); w.body.Dress(w.seed, P.shirts.Length, P.trousers.Length);
+        w.bodyIndex = (int)(Hash(w.seed ^ 0x51ED27u) >> 7 & 3); w.body = Body(w.bodyIndex); KesarEntity.Of(w.body, true).Renew();   // a new person in a pooled body: a fresh lifetime, nothing of the last wearer kept (2026-12-26)
+        w.body.Dress(w.seed, P.shirts.Length, P.trousers.Length);
         w.walkSpeed = w.Range(P.walk_m_s); w.fleeSpeed = w.Range(P.flee_m_s); w.speed = w.walkSpeed; w.lane = (w.Next() < 0.5f ? -1f : 1f) * w.Next(); w.keep = w.lane * 0.6f;
         w.dir = w.Next() < 0.5f ? 1 : -1; w.heard = NoiseSystem.Latest; w.nextGuard = Time.time + w.Next() * 0.5f;
         w.yaw = Quaternion.LookRotation(Graph.Dir(w.link) * w.dir).eulerAngles.y; Put(w); w.body.gameObject.SetActive(true);
@@ -927,7 +928,7 @@ public sealed partial class KesarPeople : MonoBehaviour
     {
         var p = WorldStreamer.ToLocal(Graph.Point(link, t, side)); float y = p.y; Ground(p.x, p.z, p.y + 1.0f, out y);
         var w = new Walker { owner = this, link = link, t = t, side = side, y = y, local = new Vector3(p.x, y, p.z), grounded = true, hold = hold };
-        Make(w, false); if (body >= 0 && body != w.bodyIndex) { _live.Remove(w.body); w.body.Clear(); w.body.gameObject.SetActive(false); w.bodyIndex = body; w.body = Body(body); _live.Add(w.body); w.body.Dress(w.seed, P.shirts.Length, P.trousers.Length); w.body.gameObject.SetActive(true); }
+        Make(w, false); if (body >= 0 && body != w.bodyIndex) { _live.Remove(w.body); w.body.Clear(); w.body.gameObject.SetActive(false); w.bodyIndex = body; w.body = Body(body); KesarEntity.Of(w.body, true).Renew(); _live.Add(w.body); w.body.Dress(w.seed, P.shirts.Length, P.trousers.Length); w.body.gameObject.SetActive(true); }
         w.dir = dir; w.pause = 0f; w.yaw = Quaternion.LookRotation(Graph.Dir(link) * dir).eulerAngles.y; Put(w); return w;
     }
 
@@ -965,15 +966,15 @@ public sealed partial class KesarPeople : MonoBehaviour
     }
 
     /// <summary>
-    /// Lane A's car cases (KesarSaveStage, in the built game's test runs only: <see cref="KesarSaveStage.Asked"/>) place people through
-    /// KesarSaveStage.PlacePerson / ReleasePerson; set here, never in a player's session. A person is taken from the live population (one out
+    /// The automated checks (the built game's test runs only: <see cref="KesarTestHooks.Asked"/>) place people through
+    /// KesarTestHooks.PlacePerson / ReleasePerson; set here, never in a player's session. A person is taken from the live population (one out
     /// of view, not kept, else one out of view; a new one only when there is nobody to take), so the count stays; once placed it lives as
     /// any other, cars and horns included (NPC-011). Modes: "stand", "walk-along", "cross", "face-away".
     /// </summary>
     void TestHooks()
     {
-        if (!KesarSaveStage.Asked) return;
-        KesarSaveStage.PlacePerson = (at, heading, mode) =>
+        if (!KesarTestHooks.Asked) return;
+        KesarTestHooks.PlacePerson = (at, heading, mode) =>
         {
             PlaceMode pm; switch (mode) { case "stand": pm = PlaceMode.Standing; break; case "walk-along": pm = PlaceMode.WalkingAlong; break; case "cross": pm = PlaceMode.Crossing; break; case "face-away": pm = PlaceMode.FacingAway; break; case "face-away-deaf": pm = PlaceMode.FacingAwayDeaf; break; default: Debug.LogWarning($"[Kesar] PlacePerson: no mode '{mode}'"); return null; }
             int take = -1; float far = -1f;
@@ -981,7 +982,7 @@ public sealed partial class KesarPeople : MonoBehaviour
             if (take >= 0) Recycle(take, false);   // the person goes from where nobody sees them; the count is the same
             var w = PlaceAt(at, heading, pm); return w != null ? w.body : null;
         };
-        KesarSaveStage.ReleasePerson = body => { foreach (var w in Walkers) if (w.body == body) { w.hold = false; w.deaf = false; w.stander = false; if (float.IsInfinity(w.pause)) w.pause = 0f; w.line = null; break; } };   // back to the town's life: free to pause, turn and be recycled
+        KesarTestHooks.ReleasePerson = body => { foreach (var w in Walkers) if (w.body == body) { w.hold = false; w.deaf = false; w.stander = false; if (float.IsInfinity(w.pause)) w.pause = 0f; w.line = null; break; } };   // back to the town's life: free to pause, turn and be recycled
     }
 
     /// <summary>Several test citizens at once (<see cref="PlaceAt"/> each); a point with no route gives null in its place.</summary>

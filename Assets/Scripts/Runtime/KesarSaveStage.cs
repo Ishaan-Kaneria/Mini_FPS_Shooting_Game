@@ -21,7 +21,10 @@ public sealed class KesarSaveStage : MonoBehaviour
     [Serializable] public class Spot { public string name = ""; public Vector3 at; public float yaw; [Tooltip("Open the doors this near first.")] public float open; }
     [Serializable] public class Spots { public Spot[] spots = new Spot[0]; }
 
-    public static bool Asked => Array.IndexOf(Environment.GetCommandLineArgs(), "-kesarSaveTest") >= 0;
+    public static bool Asked => KesarTestHooks.Asked;
+    // the stage attaches itself to the save owner when it is ready; no production class names it (2026-12-26)
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    static void Attach() { if (Asked) KesarTestHooks.SaveReady += owner => { if (owner && !owner.GetComponent<KesarSaveStage>()) owner.AddComponent<KesarSaveStage>(); }; }
 
     string _dir; PlayerMotor _m; KesarSave _s; KesarBuildings _kb; bool _broke;
     void Say(string l) { File.AppendAllText(Path.Combine(_dir, "results.txt"), l + "\n"); Debug.Log("[KesarSave] " + l); }
@@ -45,7 +48,7 @@ public sealed class KesarSaveStage : MonoBehaviour
         {
             var w = step.Trim().Split(' '); if (w[0] == "") continue; IEnumerator e = w[0] switch
             {
-                "check" => CheckRef(w[1]), "go" => Go(w[1]), "doors" => UseDoors(int.Parse(w[1])), "shift" => Shift(), "far" => Far(), "bad" => Bad(), "stutter" => Stutter(int.Parse(w[1])), "killat" => KillAt(string.Join(" ", w.Skip(1))), "whole" => WholeCheck(), "home" => Home(), "wait" => Wait(float.Parse(w[1], CultureInfo.InvariantCulture)), "pause" => PauseThenDie(), "door-die" => DoorThenDie(), "minute-die" => MinuteThenDie(), "at-home" => AtHome(), "job-at" => JobAt(w[1]), "job-use" => JobUse(), "job-is" => JobIs(w[1] == "-" ? "" : w[1], int.Parse(w[2]), long.Parse(w[3])), "job-not" => JobNot(), "job-wall" => JobWall(), "job-door" => JobDoor(), "job-hammer" => JobHammer(int.Parse(w[1])), "job-pay-again" => JobPayAgain(), "chai-poor" => ChaiPoor(), "job-confirm" => Confirmed(long.Parse(w[1])), "no-confirm" => NoConfirm(), "job-hint" => JobHint(w[1], string.Join(" ", w.Skip(2))), "credits" => Credits(long.Parse(w[1])), "job-end" => Ending(long.Parse(w[1])), "after-end" => AfterEnd(), "fp15-save" => Fp15Save(), "job-fresh" => Fresh(), "job-ready" => Ready(), "pay-kill" => PayKill(string.Join(" ", w.Skip(1))), "money" => Money(), "once" => Once(), "audio" => AudioAt(w[1], w[2]), "audio-door" => AudioDoor(), "keys" => Keys(), "clock-rate" => ClockRate(float.Parse(w[1], CultureInfo.InvariantCulture)), "clock-keep" => ClockKeep(), "clock-resumed" => ClockResumed(), "clock-is" => ClockIs(w[1]), "drive" => Drive(w[1], int.Parse(w[2]), w.Length > 3 ? w[3] : ""), "drive-out" => DriveOut(), "car" => CarCase(w[1]), "crash" => Crash(w[1]), "parked" => Parked(), "carbase" => CarBase(int.Parse(w[1])), "carground" => CarGround(), "impact" => Impacts(w[1], w.Length > 2 ? int.Parse(w[2]) : 0), "rhd" => RightHandDrive(), "bench" => Bench(w[1], w[2], float.Parse(w[3], CultureInfo.InvariantCulture)), "sky-pause" => SkyPause(), _ => null
+                "check" => CheckRef(w[1]), "go" => Go(w[1]), "doors" => UseDoors(int.Parse(w[1])), "shift" => Shift(), "far" => Far(), "bad" => Bad(), "stutter" => Stutter(int.Parse(w[1])), "killat" => KillAt(string.Join(" ", w.Skip(1))), "whole" => WholeCheck(), "home" => Home(), "wait" => Wait(float.Parse(w[1], CultureInfo.InvariantCulture)), "pause" => PauseThenDie(), "door-die" => DoorThenDie(), "minute-die" => MinuteThenDie(), "at-home" => AtHome(), "job-at" => JobAt(w[1]), "job-use" => JobUse(), "job-is" => JobIs(w[1] == "-" ? "" : w[1], int.Parse(w[2]), long.Parse(w[3])), "job-not" => JobNot(), "job-wall" => JobWall(), "job-door" => JobDoor(), "job-hammer" => JobHammer(int.Parse(w[1])), "job-pay-again" => JobPayAgain(), "chai-poor" => ChaiPoor(), "job-confirm" => Confirmed(long.Parse(w[1])), "no-confirm" => NoConfirm(), "job-hint" => JobHint(w[1], string.Join(" ", w.Skip(2))), "credits" => Credits(long.Parse(w[1])), "job-end" => Ending(long.Parse(w[1])), "after-end" => AfterEnd(), "fp15-save" => Fp15Save(), "job-fresh" => Fresh(), "job-ready" => Ready(), "pay-kill" => PayKill(string.Join(" ", w.Skip(1))), "money" => Money(), "once" => Once(), "audio" => AudioAt(w[1], w[2]), "audio-door" => AudioDoor(), "keys" => Keys(), "clock-rate" => ClockRate(float.Parse(w[1], CultureInfo.InvariantCulture)), "clock-keep" => ClockKeep(), "clock-resumed" => ClockResumed(), "clock-is" => ClockIs(w[1]), "drive" => Drive(w[1], int.Parse(w[2]), w.Length > 3 ? w[3] : ""), "drive-out" => DriveOut(), "car" => CarCase(w[1]), "crash" => Crash(w[1]), "parked" => Parked(), "carbase" => CarBase(int.Parse(w[1])), "carground" => CarGround(), "entity" => Entities(), "impact" => Impacts(w[1], w.Length > 2 ? int.Parse(w[2]) : 0), "rhd" => RightHandDrive(), "bench" => Bench(w[1], w[2], float.Parse(w[3], CultureInfo.InvariantCulture)), "sky-pause" => SkyPause(), _ => null
             };
             if (w[0] == "mark") Mark(string.Join(" ", w.Skip(1))); else if (w[0] == "found") Check("KS-FOUND", step, _s.Found.ToString() == w[1], $"found {_s.Found}; the player is told: \"{_s.Message}\"; {_kb.UsedDoors().Count} doors");
             else if (e != null) while (e.MoveNext()) yield return e.Current; else Check("KS-STEP", "a known step", false, step);
@@ -431,9 +434,8 @@ public sealed class KesarSaveStage : MonoBehaviour
     /// whatever comes). The person then lives as any other (it reacts to cars and horns in C's own way). Null until C's code sets it:
     /// the car cases then fail plainly, never pass with nobody there. <see cref="ReleasePerson"/> hands it back to the population.
     /// </summary>
-    public static Func<Vector3, float, string, KesarCitizen> PlacePerson;
-    public static Action<KesarCitizen> ReleasePerson;
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetHooks() { PlacePerson = null; ReleasePerson = null; }
+    static Func<Vector3, float, string, KesarCitizen> PlacePerson => KesarTestHooks.PlacePerson;
+    static Action<KesarCitizen> ReleasePerson => KesarTestHooks.ReleasePerson;
 
     /// <summary>
     /// M1 car cases (Ishaan 2026-12-23, NPC-010/011): an AI car (the town's own driver, keeping to the road's limit) meets people. Each passes when
@@ -454,7 +456,7 @@ public sealed class KesarSaveStage : MonoBehaviour
     IEnumerator Parked()
     {
         yield return Wait(3f);
-        DrivableCar car = null; foreach (var c in FindObjectsByType<DrivableCar>(FindObjectsSortMode.None)) if (c.name.Contains("VEH-STARTER")) car = c;
+        DrivableCar car = null; foreach (var c in FindObjectsByType<DrivableCar>(FindObjectsSortMode.None)) if (KesarVehicle.IsBuiltStarter(c)) car = c;
         if (!car) { Check("KS-PARKED", "the starter car is in the town", false, "no car named VEH-STARTER"); yield break; }
         var bay = WorldStreamer.ToTrue(car.transform.position); bool ok = true; string detail = $"bay {bay.ToString("F2")}; ";
         void Look(string when, bool mustUse)
@@ -508,7 +510,7 @@ public sealed class KesarSaveStage : MonoBehaviour
     /// </summary>
     IEnumerator CarGround()
     {
-        DrivableCar car = null; foreach (var c in FindObjectsByType<DrivableCar>(FindObjectsSortMode.None)) if (!car || c.name.Contains("VEH-STARTER")) car = c;
+        DrivableCar car = null; foreach (var c in FindObjectsByType<DrivableCar>(FindObjectsSortMode.None)) if (!car || KesarVehicle.IsBuiltStarter(c)) car = c;
         if (!car) { Check("KS-CARGROUND", "parked car on the road", false, "no car"); yield break; }
         if (car.Seated) { car.Leave(); yield return Wait(3f); }
         var rb = car.Body; bool ok = true; var log = new System.Text.StringBuilder();
@@ -572,7 +574,7 @@ public sealed class KesarSaveStage : MonoBehaviour
     IEnumerator CarBase(int fps)
     {
         string id = $"KS-CARBASE {fps} fps";
-        DrivableCar car = null; foreach (var c in FindObjectsByType<DrivableCar>(FindObjectsSortMode.None)) if (!car || c.name.Contains("VEH-STARTER")) car = c;
+        DrivableCar car = null; foreach (var c in FindObjectsByType<DrivableCar>(FindObjectsSortMode.None)) if (!car || KesarVehicle.IsBuiltStarter(c)) car = c;
         if (!car) { Check("KS-CARBASE", id, false, "no car"); yield break; }
         var rb = car.Body; string[] wn = { "FL", "FR", "RL", "RR" };
         var log = new System.Text.StringBuilder(); bool measured = true;
@@ -810,6 +812,48 @@ public sealed class KesarSaveStage : MonoBehaviour
     /// alight or blacken it, and leave it on its wheels (righted if it went over) with throttle and steering still working. Across the
     /// speeds the damage must grow (a glance dents less than the square blow at the same speed: the head results are kept for that).
     /// </summary>
+    /// <summary>
+    /// KS-ENTITY (Ishaan 2026-12-26, the architecture foundations): the player is PLY-000001; the starter car is VEH-000001 with its
+    /// model, owner and condition kept apart (the condition is the damage authority's own state, not a copy); a copy of the car is not
+    /// that vehicle; a person placed into a pooled body gets a lifetime never used before and the body is told to clear its state
+    /// (NPC-006: nobody gets a permanent id).
+    /// </summary>
+    IEnumerator Entities()
+    {
+        const string id = "KS-ENTITY"; var log = new System.Text.StringBuilder(); bool ok = true;
+        void Need(bool c, string what) { if (!c) ok = false; log.Append(c ? "" : "NOT ").Append(what).Append("; "); }
+        var player = FindAnyObjectByType<KesarPlayer>(); var me = player ? player.GetComponent<KesarEntity>() : null;
+        Need(me && me.Id == KesarEntity.Player, $"the player is {(me ? me.Id.ToString() : "nobody")}");
+        var v = KesarVehicle.ClaimStarter();
+        Need(v && v.Id == KesarVehicle.StarterId, $"the starter is {(v ? v.Id.ToString() : "missing")}");
+        if (v)
+        {
+            var dmg = v.GetComponent<VehicleDamage>();
+            Need(v.Model == "Saloon" && v.Owner == KesarEntity.Player, $"model {v.Model}, owner {v.Owner}");
+            Need(dmg && ReferenceEquals(v.Condition, dmg.State), "its condition is the damage authority's own state");
+            var copy = Instantiate(v.gameObject); copy.name = "Copy (KS-ENTITY)"; yield return null;
+            var cv = copy.GetComponent<KesarVehicle>(); var ce = copy.GetComponent<KesarEntity>();
+            Need(!(cv && cv.Id.IsValid) && !KesarVehicle.IsBuiltStarter(copy.GetComponent<DrivableCar>()) && KesarVehicle.Starter == v, "a copy of the car is not VEH-000001");
+            Need(ce == null || ce.Lifetime != v.Entity.Lifetime, "the copy has its own lifetime");
+            Destroy(copy);
+        }
+        // a person placed into a pooled body (the hook recycles one out of view first): a new lifetime, and the body told to clear
+        if (PlacePerson != null && KesarPeople.Instance)
+        {
+            uint most = 0; foreach (var c in KesarPeople.Live) { var e = KesarEntity.Of(c); if (e) most = Math.Max(most, e.Lifetime); }
+            int renewed = 0; var watched = new List<KesarEntity>();
+            foreach (var c in FindObjectsByType<KesarCitizen>(FindObjectsInactive.Include, FindObjectsSortMode.None)) { var e = KesarEntity.Of(c, true); e.Renewed += _ => renewed++; watched.Add(e); }
+            var at = car0Spot(); var placed = PlacePerson(at, 0f, "stand"); yield return null;
+            var pe = placed ? KesarEntity.Of(placed) : null;
+            Need(pe && pe.Lifetime > most && !pe.Id.IsValid, $"the placed person's lifetime {(pe ? pe.Lifetime : 0)} is new (highest before {most}) and has no permanent id");
+            Need(renewed > 0, $"its body was told to clear its state ({renewed} renewals)");
+            if (placed) ReleasePerson?.Invoke(placed);
+        }
+        else Need(false, "no person placing hook");
+        Check(id, "stable ids: the player, the starter car (identity, model, owner, condition apart), a fresh lifetime for a reused body", ok, log.ToString());
+        Vector3 car0Spot() { var c = KesarVehicle.Starter ? KesarVehicle.Starter.transform.position : player.transform.position; return WorldStreamer.ToTrue(c + Vector3.right * 4f); }
+    }
+
     IEnumerator Impacts(string kind, int fps = 0)
     {
         // at a set frame rate (15/30 fps, the phone's and a slow PC's): the physics step stays fixed, only the frames between change
@@ -821,7 +865,7 @@ public sealed class KesarSaveStage : MonoBehaviour
     IEnumerator ImpactsAt(string kind, int fps)
     {
         string id = "KS-IMPACT-" + kind + (fps > 0 ? $" {fps} fps" : ""); var car = FindAnyObjectByType<DrivableCar>(); var st = WorldStreamer.Instance;
-        foreach (var c in FindObjectsByType<DrivableCar>(FindObjectsSortMode.None)) if (c.name.Contains("VEH-STARTER")) car = c;
+        foreach (var c in FindObjectsByType<DrivableCar>(FindObjectsSortMode.None)) if (KesarVehicle.IsBuiltStarter(c)) car = c;
         if (!car || !st) { Check(id, kind, false, "no car or streamer"); yield break; }
         if (car.Seated) { car.Leave(); yield return Wait(3f); }
         var look = car.GetComponent<CarLook>(); var dents = car.GetComponent<CarDents>(); var dmg = car.GetComponent<VehicleDamage>(); var wreck = car.GetComponent<CarWreck>(); var rb = car.Body;

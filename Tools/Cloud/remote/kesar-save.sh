@@ -95,6 +95,10 @@ fi
 if has deadlock1; then fresh
   play "found None;wait 2;car deadlock"
 fi
+# Part "entity": stable ids and fresh lifetimes (2026-12-26 foundations).
+if has entity; then fresh
+  play "found None;wait 2;entity"
+fi
 # Part "carground": the parked car comes to rest on its wheels (bay, flat, kerb, tile edge, slope, uneven, in and out, origin shift),
 # then the bay after a continue.
 if has carground; then fresh

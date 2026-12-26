@@ -16,6 +16,10 @@ public class DrivableCar : MonoBehaviour
 {
     public enum Driven { Rear, Front, All }
 
+    /// <summary>The design this car was given (<see cref="VehicleDesign"/>): shared, never written. The car's own fields are its copy.
+    /// Not saved yet (a saved design id comes with the Unity build); found by <see cref="VehicleDesign.For"/> on Awake.</summary>
+    [System.NonSerialized] public VehicleDesign design;
+
     [Header("Wheels (written by the builder)")]
     public WheelCollider frontLeft, frontRight, rearLeft, rearRight;
     public Transform[] wheelVisuals = new Transform[4];
@@ -353,7 +357,6 @@ public class DrivableCar : MonoBehaviour
         if (GetComponent<CarDents>() == null) gameObject.AddComponent<CarDents>();
         if (GetComponent<CarWreck>() == null) gameObject.AddComponent<CarWreck>();
         TuneWheels();
-        Weight();
         PeopleDoNotCollide();
         // Finer wheel physics at a crawl: at the default the car shivers when stopped.
         if (frontLeft != null) frontLeft.ConfigureVehicleSubsteps(5f, 12, 15);
@@ -367,39 +370,17 @@ public class DrivableCar : MonoBehaviour
     const float YawInertia = 1.35f, RollInertia = 1.2f;
 
     /// <summary>The car's weight as it is felt (2026-11-09, "heavier, real feel, same as in GTA"): softer lean, more inertia.</summary>
-    void Weight()
-    {
-        antiRoll = AntiRollStiffness;
-        // More inertia (YawInertia, RollInertia) was tried here and taken out the same day: set in Awake, while the car is parked
-        // kinematic, it left reversing dead (0 km/h, the nose not turning: the car test). Not used until that is understood.
-    }
+    // More inertia (YawInertia, RollInertia) was tried in Weight() and taken out the same day: set in Awake, while the car is parked
+    // kinematic, it left reversing dead (0 km/h, the nose not turning: the car test). Not used until that is understood. The anti-roll
+    // stiffness it set (2600) is now the design's (VehicleDesign.antiRoll).
 
     /// <summary>Tyres and springs from the car's weight, so a minibus sits as a minibus does. About 1.5 bounces a second, damped by a third.</summary>
     void TuneWheels()
     {
-        foreach (var w in Wheels)
-        {
-            if (w == null) continue;
-            float corner = mass * 0.25f;
-            const float frequency = 1.55f;
-            var spring = w.suspensionSpring;
-            spring.spring = corner * Mathf.Pow(frequency * 2f * Mathf.PI, 2f);
-            // Half of critical damping and 30 cm of travel (2026-11-09, his "flips, bounces, sticks"): at a third and 20 cm a kerb
-            // (15-20 cm) bottomed the springs out, the hard stop threw the car up and it bounced on, or over.
-            spring.damper = 2f * 0.5f * Mathf.Sqrt(spring.spring * corner);
-            spring.targetPosition = 0.5f;
-            w.suspensionSpring = spring;
-            w.suspensionDistance = 0.3f;
-            w.forceAppPointDistance = 0.14f;
-            w.wheelDampingRate = 0.4f;
-            var f = w.forwardFriction;
-            f.extremumSlip = 0.3f; f.extremumValue = 1.1f; f.asymptoteSlip = 0.9f; f.asymptoteValue = 0.8f; f.stiffness = 1.5f;
-            w.forwardFriction = f;
-            var s = w.sidewaysFriction;
-            s.extremumSlip = 0.22f; s.extremumValue = 1.05f; s.asymptoteSlip = 0.6f; s.asymptoteValue = 0.8f;
-            s.stiffness = w == rearLeft || w == rearRight ? 1.9f : 1.7f;       // the rear holds on: understeer is forgiving, a spin is not
-            w.sidewaysFriction = s;
-        }
+        // The springs, dampers, tyres, weight and the rest come from the car's design (VehicleDesign, 2026-12-26). The numbers that were here
+        // (1.55 bounces a second, half of critical damping, 30 cm of travel: 2026-11-09, his "flips, bounces, sticks") are the design's defaults.
+        if (design == null) design = VehicleDesign.For(this);
+        design.ApplyTo(this);
     }
 
     /// <summary>
@@ -653,6 +634,9 @@ public class DrivableCar : MonoBehaviour
     }
 
     /// <summary>The car's height, from its box (the builder makes the box 90 % of it, top to the roof).</summary>
+    /// <summary>Height of the body, metres (the design puts the centre of gravity at a share of it).</summary>
+    public float BodyHeight => CarHeight;
+
     float CarHeight
     {
         get
@@ -801,7 +785,7 @@ public class DrivableCar : MonoBehaviour
         bool wantDrift = handbrake && atWheel && (_drift > 0.2f ? pace > 3f : _speed > driftFrom);
         if (wantDrift && _drift <= 0.001f) _driftSpeed = pace;
         _drift = Mathf.MoveTowards(_drift, wantDrift ? 1f : 0f, dt / (wantDrift ? 0.12f : 0.65f));
-        SetGrip(Mathf.Lerp(1.9f, driftRearGrip, _drift), Mathf.Lerp(1.7f, driftFrontGrip, _drift));
+        SetGrip(Mathf.Lerp(design != null ? design.rearGrip : 1.9f, driftRearGrip, _drift), Mathf.Lerp(design != null ? design.frontGrip : 1.7f, driftFrontGrip, _drift));
 
         // ---- pedals -----------------------------------------------------------
         float throttle = 0f, brake = 0f;
@@ -851,7 +835,7 @@ public class DrivableCar : MonoBehaviour
             if (_audio != null && _gear != 0 && _gear != 1) _audio.Once("CarShift", 0.32f, true);
         }
         bool shifting = Time.time < _shiftUntil;
-        float curve = 0.72f + 0.28f * Mathf.Sin(Mathf.Clamp01((_rpm - 1000f) / 5000f) * Mathf.PI);
+        float curve = design != null ? design.TorqueShare(_rpm) : 0.72f + 0.28f * Mathf.Sin(Mathf.Clamp01((_rpm - 1000f) / 5000f) * Mathf.PI);
         float drive = shifting ? 0f : _throttleNow * peakTorque * curve * (_gear == 0 ? reverseGear : gears[Mathf.Clamp(_gear - 1, 0, gears.Length - 1)]) * finalDrive * 0.9f;
         float limit = reversing ? reverseSpeed : topSpeed;
         drive *= Mathf.Sqrt(Mathf.Clamp01(1f - planar / Mathf.Max(0.1f, limit)));

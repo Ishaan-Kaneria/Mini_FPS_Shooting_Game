@@ -490,6 +490,24 @@ public sealed class KesarSaveStage : MonoBehaviour
         if (!car) { Check("KS-CARBASE", id, false, "no car"); yield break; }
         var rb = car.Body; string[] wn = { "FL", "FR", "RL", "RR" };
         var log = new System.Text.StringBuilder(); bool measured = true;
+        if (fps == 60)
+        {   // KS-VDESIGN: the car drives from a design it shares, and its own changes never reach the design (Ishaan 2026-12-26: "Changing one
+            // vehicle's damage or configuration must never accidentally modify another vehicle's state"). A second copy of the design is
+            // applied to a stand-in car body made for the test, changed, and the starter car and the design are checked untouched.
+            var des = car.design; bool okD = des != null; string dd = des == null ? "no design on the car" : $"design \"{des.designId}\" ({des.name}), mass {des.mass:0} kg, peak torque {des.peakTorque:0} N m, {des.gears.Length} gears; ";
+            if (okD)
+            {
+                float g0 = des.gears[0], carG0 = car.gears[0], m0 = car.mass;
+                car.gears[0] = g0 * 2f; bool sharedArray = des.gears[0] != g0; car.gears[0] = carG0;
+                var stand = new GameObject("Design test car (KS-VDESIGN)"); stand.SetActive(false); var srb = stand.AddComponent<Rigidbody>(); var other = stand.AddComponent<DrivableCar>();
+                des.ApplyTo(other); other.mass = 9999f; other.gears[1] = 99f; other.peakTorque = 1f;
+                bool leaked = des.mass != m0 || des.gears[1] == 99f || des.peakTorque == 1f || car.mass != m0 || car.gears[1] == 99f;
+                Destroy(stand);
+                okD = !sharedArray && !leaked && car.mass == m0;
+                dd += $"the car's gear array {(sharedArray ? "IS the design's" : "is its own copy")}; a second car changed (mass, gears, torque): {(leaked ? "LEAKED into the design or the starter car" : "design and starter car untouched")}";
+            }
+            Check("KS-VDESIGN", "the car drives from a shared design and its own changes never reach the design or another car", okD, dd);
+        }
         string Gaps()
         {
             var sb = new System.Text.StringBuilder(); float worst = 0f;

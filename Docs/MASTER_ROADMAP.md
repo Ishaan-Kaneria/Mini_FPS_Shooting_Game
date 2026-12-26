@@ -243,18 +243,35 @@ commit. Hours are estimates (ROADMAP_V2 section 8 unless said), never measuremen
 **Drivable starter car (ITEM-005, right-hand drive, left-hand traffic).**
 - **Accept:** agreed (his 7 points, 2026-12-23/24): steering, throttle, brakes, horn work; no falling through roads; safe exits; the car visible at its bay; crash keeps the car whole; his PT-1a drive.
 - **Status:** **NOT APPROVED** (his drive, 2026-12-25: floating car, driving physics, crash damage, persistence). Vehicle
-  foundation plan approved 2026-12-26 with amendments. Order: baseline, configuration, ground, driving, then **his intermediate
-  driving play-test (now)**, then damage, deadlock, build, persistence (ITEM-006 rev 4, after his review), cleanup, and only then PT-1b.
+  foundation plan approved 2026-12-26 with amendments. Ishaan approved the **Horizon exterior** and requested continuation
+  on 2026-12-26. Proceed to **damage** with the current driving tune, then deadlock, build, persistence (ITEM-006 rev 4,
+  after his review), cleanup, and only then PT-1b. No separate handling verdict or final PT-1a approval was given.
+- **Appearance handoff:** use [Horizon](../Tools/SaloonV2/README.md#horizon-exterior) on the starter Saloon.
+  Keep the Saloon physics and identity. The close-up model is preview-only, with permanent Unity integration,
+  matching distant meshes and performance checks outstanding.
 - **Done in the foundation (laptop previews; a real Unity build is still needed for permanent integration):**
   - Baseline KS-CARBASE (efdee400).
   - Shared VehicleDesign (558daecc); KS-VDESIGN passes.
   - Floating fixed (96cee268): parked cars settle on the loaded road; KS-CARGROUND passes.
   - Driving feel (b40dbebc): Saloon numbers before -> after: 0-100 15.2 -> 9.6 s; 100-0 26 -> about 38 m; turning circle
     7.6 -> 10.5 m; reverse 40 -> 25 km/h; dive 1.7 -> 3.2 deg; roll 0.4 -> 1.5-1.9 deg; the drift can be held and steered.
-- **Play-test build:** `Build/Kesar/Linux-pt1a-drive-b40dbebc/Play_Kesar.sh` (add `-kesarDevTools` for the car locator, F5/F6).
+  - Horizon on the starter (03997a25): Codex's runtime skin copied into the game, mounted when its files are beside the player.
+  - Damage step (03997a25): one damage reader (VehicleDamage) for every collision; part damage for 40 parts; no crash fire,
+    explosion or blackening from ordinary collisions; struck parked cars wake. KS-IMPACT (7 kinds x 5 speeds) passes at 60, 30
+    and 15 fps. Mechanical effects, crash fire and repairs are proposed rules only (`Docs/rules/REQUESTS.md`).
+  - Deadlock step (612988ce): stops counted by identity; only stops for the placed people count towards six (his rule);
+    outcomes reported apart (completed, safe wait, temporary blockage, still moving, deadlock, safety failure).
+  - Mira deformation reference: specification only (`Docs/direction/m1/MIRA_DAMAGE_SPEC.md`).
+- **Play-test build:** `Build/Kesar/Linux-pt1a-damage-612988ce/Play_Kesar.sh -kesarDevTools` (Horizon + driving tune + damage).
+  The earlier `Linux-pt1a-drive-b40dbebc` is kept for comparison.
+- **Final check on 612988ce** (`Build/Kesar/local-final-612988ce/out/`, partial copy kept): KS-IMPACT 7/7, KS-CRASH 7/7,
+  KS-CARBASE 60 and 30, KS-CARGROUND x2, KS-PARKED x2, KS-VDESIGN pass. Deadlock: 4 runs, all legitimate safe waits for the
+  placed person (2-3 placed stops), none completed. **Not yet run:** KS-CARBASE 15 fps (the three rates in one process passed the
+  5-minute process limit) and the fifth deadlock run; both wait for mains power (parts `carbase15 deadlock1`).
 - **Bugs and open items:**
-  - Crash damage: the car is blackened by the burn-out path (crash points count down to fire). Damage work comes after his drive.
-  - Deadlock 4/5. The approved placed-people stop rule is not built yet; it comes in the deadlock step.
+  - Crash damage: done in the damage step above (the burn-out path no longer runs on collisions).
+  - Deadlock: the approved rule is built. The 4 cm near miss was a passer-by jogging into the flank of the car passing at walking
+    pace; the 0.15 m limit is unchanged, and keeping walkers clear of moving cars is lane C's (proposed only).
   - The car is not saved (ITEM-006 comes after his review).
   - Engine and tyre audio and the camera are unchanged this round.
 - **Tests:** KS-CARBASE, KS-VDESIGN, KS-CARGROUND, KS-PARKED, KS-CRASH (7/7), KS-CAR-deadlock (4/5).
@@ -667,3 +684,17 @@ window).
   driving steps done and committed (efdee400, 558daecc, 96cee268, b40dbebc). Play-test build `Linux-pt1a-drive-b40dbebc` ready.
   **Stopped for his driving play-test before damage work.** Heat: the watchdog froze the game briefly in some runs (peak 100-101 C,
   under his "forget the 90 degree" instruction; the pause point is 96 C).
+- **2026-12-26, PT-1a Horizon handoff:** Ishaan approved the new exterior and asked to continue. The local preview
+  `Build/Kesar/Linux-Horizon/Play_Kesar.sh -kesarDevTools` uses a separate profile. Synthetic scratch placement,
+  droplets and tread checks passed and four inspection views were captured. Actual crash response, road contact and
+  post-crash controls in the combined build still need testing. Keep the old drivable build for comparison.
+- **2026-12-26, Horizon on the existing PT-1a damage system:** all seven KS-CRASH cases passed on the isolated Linux
+  preview (front, rear, side, corner, repeat, roll, multi). Three repeated impacts reached the 25 cm cap. Peak CPU 82 °C.
+  Results in `Build/Kesar/HorizonStudio/crash.RfOmYr/results.txt`. Recheck with `bash Tools/SaloonV2/crash-check.sh`.
+  This is a baseline. The new damage model and burn-out changes are still pending. Claude received the handoff but
+  requires direct confirmation in the Kesar session before proceeding.
+- **2026-12-26, PT-1a damage and deadlock steps (laptop only, this session):** Horizon integrated and the damage authority
+  built (03997a25), deadlock attribution and outcomes (612988ce), both pushed. Combined play-test build
+  `Linux-pt1a-damage-612988ce`. Codex relayed a positive play-test from Ishaan ("I played, it is good. Go on. (spaghetti thing?_)");
+  **not recorded as his review until he confirms it in the Kesar session**, and what "spaghetti thing" refers to is unknown.
+  Next: the two missing checks on mains power, then persistence (ITEM-006 rev 4, Save v2 proposal first) after his confirmation.

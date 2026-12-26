@@ -87,6 +87,14 @@ fi
 if has carbase60; then fresh     # one frame rate, for tuning rounds; the full part before a commit
   play "found None;wait 2;carbase 60"
 fi
+# Parts "carbase15" and "deadlock1": one run each, to complete a set cut short (the three rates in one process can pass the per-process time limit).
+if has carbase15; then fresh; PLAY_TIMEOUT_WAS=${PLAY_TIMEOUT:-240}; PLAY_TIMEOUT=900
+  play "found None;wait 2;carbase 15"
+  PLAY_TIMEOUT=$PLAY_TIMEOUT_WAS
+fi
+if has deadlock1; then fresh
+  play "found None;wait 2;car deadlock"
+fi
 # Part "carground": the parked car comes to rest on its wheels (bay, flat, kerb, tile edge, slope, uneven, in and out, origin shift),
 # then the bay after a continue.
 if has carground; then fresh

@@ -242,16 +242,23 @@ commit. Hours are estimates (ROADMAP_V2 section 8 unless said), never measuremen
 
 **Drivable starter car (ITEM-005, right-hand drive, left-hand traffic).**
 - **Accept:** agreed (his 7 points, 2026-12-23/24): steering, throttle, brakes, horn work; no falling through roads; safe exits; the car visible at its bay; crash keeps the car whole; his PT-1a drive.
-- **Status:** Playable in development candidates (`Linux-dev-a002b79a`, `Linux-dev-de835cc4`). **Not approved:** PT-1a is
-  withheld until he drives and crashes the corrected car.
-- **Works:** E in and out, steering, throttle, brakes, horn (H), seat and chase views (C).
-- **Bugs:**
-  - **"There is no car" (his report 2026-12-25), cause unknown.** The car is present in both builds' scenes at its bay (checked by
-    lane A and by Codex), so the problem is at runtime.
-  - The crash deformation bug is fixed in de835cc4. Its crash checks pass 6 of 7: side failed, and that turned out to be a test fault.
-- **Tests:** KS-RHD; crash checks; KS-PARKED written (395c24dd), not run.
-- **Remaining:** the car-visibility cause, then his PT-1a drive.
-- **Files:** `DrivableCar.cs` 2f92f2af, `CarDents.cs` 2f92f2af.
+- **Status:** **NOT APPROVED** (his drive, 2026-12-25: floating car, driving physics, crash damage, persistence). Vehicle
+  foundation plan approved 2026-12-26 with amendments. Order: baseline, configuration, ground, driving, then **his intermediate
+  driving play-test (now)**, then damage, deadlock, build, persistence (ITEM-006 rev 4, after his review), cleanup, and only then PT-1b.
+- **Done in the foundation (laptop previews; a real Unity build is still needed for permanent integration):**
+  - Baseline KS-CARBASE (efdee400).
+  - Shared VehicleDesign (558daecc); KS-VDESIGN passes.
+  - Floating fixed (96cee268): parked cars settle on the loaded road; KS-CARGROUND passes.
+  - Driving feel (b40dbebc): Saloon numbers before -> after: 0-100 15.2 -> 9.6 s; 100-0 26 -> about 38 m; turning circle
+    7.6 -> 10.5 m; reverse 40 -> 25 km/h; dive 1.7 -> 3.2 deg; roll 0.4 -> 1.5-1.9 deg; the drift can be held and steered.
+- **Play-test build:** `Build/Kesar/Linux-pt1a-drive-b40dbebc/Play_Kesar.sh` (add `-kesarDevTools` for the car locator, F5/F6).
+- **Bugs and open items:**
+  - Crash damage: the car is blackened by the burn-out path (crash points count down to fire). Damage work comes after his drive.
+  - Deadlock 4/5. The approved placed-people stop rule is not built yet; it comes in the deadlock step.
+  - The car is not saved (ITEM-006 comes after his review).
+  - Engine and tyre audio and the camera are unchanged this round.
+- **Tests:** KS-CARBASE, KS-VDESIGN, KS-CARGROUND, KS-PARKED, KS-CRASH (7/7), KS-CAR-deadlock (4/5).
+- **Files:** `DrivableCar.cs`, `VehicleDesign.cs`, `KesarSaveStage.cs` (b40dbebc).
 
 **Car streaming safety (no fall-through, predictive loading).**
 - **Accept:** agreed: no fall-through, no loading-ground failures, at 15, 30 and 60 fps on every route.
@@ -656,3 +663,7 @@ window).
     near the blow, 0 mm beyond 2.5 m, the 25 cm cap held over three hits, and the car takes a driver, switches view and lets them out.
   - Deadlock A/B **stopped for heat**: five readings of 97-101 C with only two E-core threads (the watchdog froze and killed the runs).
     No valid result. The HP fans read 0 RPM and their mode is automatic (`pwm1_enable=2`). No heavy local check runs until he decides.
+- **2026-12-26, PT-1a vehicle foundation (laptop only):** his audit plan approved with amendments. Baseline, design, floating and
+  driving steps done and committed (efdee400, 558daecc, 96cee268, b40dbebc). Play-test build `Linux-pt1a-drive-b40dbebc` ready.
+  **Stopped for his driving play-test before damage work.** Heat: the watchdog froze the game briefly in some runs (peak 100-101 C,
+  under his "forget the 90 degree" instruction; the pause point is 96 C).

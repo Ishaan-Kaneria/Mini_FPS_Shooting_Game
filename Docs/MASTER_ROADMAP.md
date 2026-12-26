@@ -108,7 +108,7 @@ G1-G4, FP1.x, PT-x and the lane letters keep their own names.
 | Car damage to people: `VehicleStrike` (arenas) and lane G's vehicle adapter | `VehicleStrike` finds people; lane G decides in Kesar | `VehicleStrike.LegacyDamage` off in Kesar (prefabs and runtime) | stays: the arenas need it |
 | Test code in the player build: `KesarSaveStage` (now attached only through `KesarTestHooks`, `-kesarSaveTest`) | `KesarTestHooks` | an editor- or define-only test assembly | M9 release (strip from release builds) |
 | `DrivableCar` depends on legacy desert parts (`VehicleStrike`, `CarWreck`, `GlassBreak`, police/wanted hooks) | `DrivableCar` | Kesar-side equivalents only where Kesar needs different behaviour | per feature: M6 police, M4 traffic; none before |
-| Starter car found by name (`KesarVehicle.IsBuiltStarter` reads "VEH-STARTER") | `KesarVehicle` record | the saved vehicle record (ITEM-006 rev 4) | when the vehicles section of Save v2 is approved and built |
+| Starter car found by name (`KesarVehicle.IsBuiltStarter` reads "VEH-STARTER"); its record is saved since ITEM-006 (2026-12-27), the body is still found by name | `KesarVehicle` record | the saved vehicle record (ITEM-006 rev 4) | when the vehicles section of Save v2 is approved and built |
 | Three save owners: `KesarSave` (Kesar), `WorldSave` (old world), `SaveV2` (shards) | `KesarSave` for Kesar (his rule) | nothing new; `KesarSave` writes Kesar's sections | old world saves stay for the arenas; reviewed at M9 |
 | Money: `Wallet`, `KesarCredits`, lane E2 `KesarMoney*` | kept apart on purpose until M5 | lane E2's ledger | M5 |
 
@@ -297,9 +297,10 @@ commit. Hours are estimates (ROADMAP_V2 section 8 unless said), never measuremen
   - Crash damage: done in the damage step above (the burn-out path no longer runs on collisions).
   - Deadlock: the approved rule is built. The 4 cm near miss was a passer-by jogging into the flank of the car passing at walking
     pace; the 0.15 m limit is unchanged, and keeping walkers clear of moving cars is lane C's (proposed only).
-  - The car is not saved (ITEM-006 comes after his review).
+  - The car is saved since 2026-12-27 (ITEM-006, below).
   - Engine and tyre audio and the camera are unchanged this round.
-- **Tests:** KS-CARBASE, KS-VDESIGN, KS-CARGROUND, KS-PARKED, KS-CRASH (7/7), KS-CAR-deadlock (4/5).
+- **Tests:** KS-CARBASE (60/30/15 fps), KS-VDESIGN, KS-CARGROUND, KS-PARKED, KS-CRASH (7/7), KS-IMPACT (7/7), KS-CAR-deadlock (5/5
+  and 1/1), all passing on the ITEM-006 game code 169d34dd (2026-12-27).
 - **Files:** `DrivableCar.cs`, `VehicleDesign.cs`, `KesarSaveStage.cs` (b40dbebc).
 
 **Car streaming safety (no fall-through, predictive loading).**
@@ -348,7 +349,16 @@ commit. Hours are estimates (ROADMAP_V2 section 8 unless said), never measuremen
 
 **Vehicle persistence (ITEM-006).**
 - **Accept:** agreed: ITEM-006 r3 (permanent instance ids in Save v2).
-- **Status:** none built. Approved, to be built after his PT-1a review.
+- **Status:** Built and checked, awaiting his play-test (approved 2026-12-27; pushed at 8b8e4542; build
+  `Build/Kesar/Linux-item006-8b8e4542`). Save v2 vehicles section (manifest 2 only for saves with vehicles), ids never reused,
+  identity/model/owner/condition/place apart, verified backup before migrating an older save, a damaged section taken from the save
+  before or the car back at its bay with a message. Damage kept: parts, dents (each moved body vertex, 0.04 cm; the approved 32-blow
+  list measured up to 20 cm off), scratches (exact), glass, lamps, tyre wear, dirt; fuel reserved.
+- **Tests:** quick VEH-01..09; in game KS-VEHSAVE (47 checks: exact after three continues and an origin shift, quit stopped and
+  moving, damaged files, migration from a save of the older build 612988ce, that build opening a copy of a new save and changing
+  nothing) and KS-MAIN-GAME.
+- **Open:** glass has no repair yet (a new game keeps broken panes); quitting while moving puts the car at its recovery bay (the
+  approved rule).
 
 **Police vehicles (Mira, Rivan).**
 - **Accept:** agreed: production optimisation and originality checks before use.
@@ -738,3 +748,11 @@ window).
   logic, tightly coupled systems, several owners of the same data, hardcoded rules, prototype dependencies, and systems that cannot be
   tested or extended on their own. The 13 debt items stay here, each resolved before its dependent feature. Next: build it, the checks
   on mains power, a Linux build for his play-test, then stop before PT-1b.
+- **2026-12-27, ITEM-006 built and checked** (pushed through 8b8e4542). In game: KS-VEHSAVE 47/47 and the migration; crash, impacts and
+  ids; carbase 60/30/15 fps; carground, parked; deadlock 5/5 and 1/1; the save checks 55/55; KS-MAIN-GAME. Faults found and fixed:
+  recycled walkers failed to spawn (an inactive body's id not found); local-preview never registered start-up methods added since the
+  base build; dents lost 1.2 cm on load (the quick test's vertices sat on its lattice: dents now saved per body vertex); a restored car
+  could be pulled back after the player got in. Test-only: the old car checks run with `-kesarWholeCar`; KS-CRASH releases the parked
+  brakes before its push; KS-ENTITY forces a real reuse; a process killed by the heat guard now fails (it quit cleanly, leaving no
+  result). Once seen, not reproduced: one 60 km/h KS-IMPACT-car run hit something behind (passed 3 times since). The laptop reached
+  104 C with its fans reading 0 RPM; two impact processes were killed and rerun. Lane G (integrate/g-combat, not merged) next.

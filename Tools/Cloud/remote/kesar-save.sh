@@ -24,7 +24,7 @@ note() { echo "$1" >> "$R"; echo "[KesarSave] $1"; }
 play() {
   N=$((N + 1)); local want="${2:-quit}" t0 code; t0=$(date +%s); HOME="$MAIN" timeout "${PLAY_TIMEOUT:-240}" bash "$B/Play_Kesar.sh" -batchmode -nographics -kesarSaveTest "$OUT" "$1" "${EXTRA[@]}" > /dev/null 2>&1; code=$?
   if { [ "$want" = quit ] && [ $code -ne 0 ]; } || { [ "$want" = die ] && [ $code -ne 137 ]; }; then note "FAIL KS-RUN process $N ended with $code, expected $want ($1)"; tail -20 "$KG/player.log"; fi
-  cp "$KG/player.log" "$OUT/last.log" 2>/dev/null; echo "process $N: $1 -> $code, $(( $(date +%s) - t0 )) s"
+  cp "$KG/player.log" "$OUT/last.log" 2>/dev/null; cp "$KG/player.log" "$OUT/process-$N.log" 2>/dev/null; echo "process $N: $1 -> $code, $(( $(date +%s) - t0 )) s"
 }
 nosave() { [ -d "$KG/save" ] && rm -rf "${KG:?}/save"; return 0; }
 fresh() { nosave; local f; for f in ref.json first.json pair.json k.txt; do [ -f "$OUT/$f" ] && rm "${OUT:?}/$f"; done; return 0; }

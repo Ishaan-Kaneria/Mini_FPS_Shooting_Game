@@ -1039,9 +1039,14 @@ public sealed partial class KesarSaveStage : MonoBehaviour
             rb.isKinematic = true;
             if (roll) car.transform.SetPositionAndRotation(start + travel * 6f + Vector3.up * 2.5f, carRot * Quaternion.Euler(0f, 0f, 180f));
             else car.transform.SetPositionAndRotation(start, carRot);
+            // a moving car, its brakes off: since ITEM-006 a continued car is parked first, and a parked car settles with its brakes on
+            // (DrivableCar.SettleParked), which stopped the 25 km/h reversing hit 7 m short of the wall (2026-12-27); before, every later
+            // process began with a car never parked, brakes off: this puts back what the check measured then
+            foreach (var wc in new[] { car.frontLeft, car.frontRight, car.rearLeft, car.rearRight }) if (wc) wc.brakeTorque = 0f;
             Physics.SyncTransforms(); rb.isKinematic = false; rb.linearVelocity = roll ? Vector3.zero : travel * speed; rb.angularVelocity = Vector3.zero;
-            int knocks0 = car.Knocks, dents0 = dents ? dents.Dents : 0;
-            float t0 = Time.time; while (Time.time - t0 < 3f) { if (!roll && Time.time - t0 < 0.6f) rb.linearVelocity = travel * speed + Vector3.up * rb.linearVelocity.y; yield return new WaitForFixedUpdate(); }
+            int knocks0 = car.Knocks, dents0 = dents ? dents.Dents : 0; string startState = $"settled {car.Settled} ({car.SettleReport})"; float went0 = 0f; var p0 = car.transform.position;
+            float t0 = Time.time; while (Time.time - t0 < 3f) { if (!roll && Time.time - t0 < 0.6f) rb.linearVelocity = travel * speed + Vector3.up * rb.linearVelocity.y; yield return new WaitForFixedUpdate(); if (Time.time - t0 < 1.2f) went0 = (car.transform.position - p0).magnitude; }
+            if (!roll) detail += $"[start {startState}, {went0:0.0} m in 1.2 s, kinematic {rb.isKinematic}] ";
             yield return Wait(1f);
             bool hit = car.Knocks > knocks0, dentNew = dents && dents.Dents > dents0;
             float near = dentNew ? dents.MostDisplacedAround(dents.LastPoint, 0f, 1.5f) : 0f, far = dentNew && h == 0 ? dents.MostDisplacedAround(dents.LastPoint, 2.5f, 99f) : 0f;

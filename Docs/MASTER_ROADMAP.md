@@ -756,3 +756,10 @@ window).
   brakes before its push; KS-ENTITY forces a real reuse; a process killed by the heat guard now fails (it quit cleanly, leaving no
   result). Once seen, not reproduced: one 60 km/h KS-IMPACT-car run hit something behind (passed 3 times since). The laptop reached
   104 C with its fans reading 0 RPM; two impact processes were killed and rerun. Lane G (integrate/g-combat, not merged) next.
+- **2026-12-27, lane G first in-game run** (integrate/g-combat 568fbded, merged with ITEM-006, not merged into the shared branch): KS-DAMAGE
+  26 of 27 (one decision before health; one impact hurts once; separate impacts and pellets count; contact harmless; a reused body starts
+  whole; arenas unchanged), crash 7/7, impacts 7/7, ids. **Failed:** a car at 20 km/h never hurt the person: the check placed them on the
+  pavement (3.3 m off the car's line), and Kesar people's colliders are on the Default layer while `VehicleStrike` looks only at
+  Civilian/Enemy/Player, so in Kesar a car finds nobody. Combat is off until PT-1b, so nothing changes in play now. His choice for PT-1b:
+  people on the Civilian layer (lane C's people, and how cars and people collide) or the strike asking KesarPeople who is near. Also
+  fixed there: `DamageInfo.attack` NonSerialized (the saved layout of the built player).

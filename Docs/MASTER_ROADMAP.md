@@ -733,3 +733,8 @@ window).
   (7c57000c, waiting for his approval) committed, not run in game yet. Step 3 lane G integration on `integrate/g-combat`
   (c96765c1): quick tests 47/47 pass; in-game checks not run (laptop on battery). Step 5 debt register in section 2 item 10.
   Stopped before PT-1b gameplay.
+- **2026-12-27, ITEM-006 vehicle persistence approved** by Ishaan (vehicles section, permanent ids, damage persistence, manifest
+  1 -> 2, damage only added to until repairs exist), with his safeguards (proposal section 7). He defined "spaghetti code": duplicated
+  logic, tightly coupled systems, several owners of the same data, hardcoded rules, prototype dependencies, and systems that cannot be
+  tested or extended on their own. The 13 debt items stay here, each resolved before its dependent feature. Next: build it, the checks
+  on mains power, a Linux build for his play-test, then stop before PT-1b.

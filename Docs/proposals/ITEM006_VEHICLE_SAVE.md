@@ -124,3 +124,16 @@ The existing save checks (KS-FOUND, KS-MAIN-GAME, the FP1.5 limits) must still p
 4. **Architecture:** the 13 debt items stay in MASTER_ROADMAP and each is resolved before its dependent feature is integrated.
 5. **Validation:** the pending PT-1a checks and the architecture regressions on mains power; combat stays off in play until PT-1b is
    approved; a Linux build with vehicle persistence for his play-test, then stop before PT-1b.
+
+## 8. Built (2026-12-27): one change from the approved schema, from his compression test
+
+His safeguard 2 asked for the 32-blow limit to be tested for visible error. Measured on the production dent maths (Level 1 test
+`VehicleSaveQuickTests`, limit set before measuring: no vertex more than 2 cm from a car that took every blow):
+- the approved list of at most 32 blows, closest pair merged: 2.2 cm off after 40 blows, 8.2 cm after 64, 20 cm after 200;
+- four merge shapes and longer lists (64, 128, 256 blows kept): still 3.6 to 24.7 cm off after 200-500 blows.
+
+So `condition.blows` became **`condition.dents`**: a 10 cm lattice in the car's own frame, dented by every blow exactly as the body is,
+saving only the points that moved (half-millimetre steps, deflated, base64). Measured: 0.05 cm off after 32, 40, 200 and 1000 blows;
+5.9 to 13.7 thousand characters; five save-and-load rounds identical. Scratches are the paint's own scratch map, saved exactly
+(`condition.paint`). Everything else is as approved. The field belongs to the car's frame, not a mesh, so a replacement model could
+take it later; for now a different model keeps the parts and not the marks (dents, scratches, glass).

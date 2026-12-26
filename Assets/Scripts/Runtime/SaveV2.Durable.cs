@@ -156,7 +156,7 @@ public static partial class SaveV2
         // damage that came while playing is kept too, before the manifest that shows it goes
         if (now.exists && !now.Whole || prev.exists && !prev.Whole) Keep(dir, now, prev);
         long seq = Math.Max(Math.Max(now.man?.seq ?? 0, prev.man?.seq ?? 0), Generations(dir).Select(g => g.seq).DefaultIfEmpty(0).Max()) + 1; w.meta.worldId = w.worldId; w.meta.saves = seq;
-        var man = new SafeManifest { worldId = w.worldId, seq = seq, writtenUtc = DateTime.UtcNow.ToString("o") }; var dirs = new HashSet<string>(StringComparer.Ordinal) { dir };
+        var man = new SafeManifest { version = WrittenVersion(w), worldId = w.worldId, seq = seq, writtenUtc = DateTime.UtcNow.ToString("o") }; var dirs = new HashSet<string>(StringComparer.Ordinal) { dir };
         foreach (var (name, json) in Canonical(w))
         {
             // Every section is written again on purpose (M0 review, 2026-12-23): reusing an unchanged file would leave the save and the save before

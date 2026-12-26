@@ -30,7 +30,58 @@ nosave() { [ -d "$KG/save" ] && rm -rf "${KG:?}/save"; return 0; }
 fresh() { nosave; local f; for f in ref.json first.json pair.json k.txt; do [ -f "$OUT/$f" ] && rm "${OUT:?}/$f"; done; return 0; }
 has() { [[ " $PARTS " == *" $1 "* ]]; }
 
-EXTRA=()
+# The older car checks were written for a whole car in every process; since ITEM-006 (2026-12-27) a continue keeps the car's damage, so they
+# run with -kesarWholeCar (test runs only: places are still restored). The vehicle save parts below run without it.
+EXTRA=(-kesarWholeCar)
+OLD="${OLD_BUILD:-Build/Kesar/Linux-pt1a-damage-612988ce}"     # an actual older build (manifest 1, no vehicles section)
+vehfile() { python3 -c 'import json,sys; m=json.load(open(sys.argv[1])); print(next((e["file"] for e in m["sections"] if e["section"]=="vehicles"),""))' "$1" 2>/dev/null; }
+treesum() { (cd "$1" && find . -type f -print0 | sort -z | xargs -0 md5sum | md5sum | cut -c1-32); }
+
+# Part "vehsave": ITEM-006 vehicle persistence (approved by Ishaan 2026-12-27). A new game: the car at its bay, whole; crashed, parked by the
+# shops; continued three times (exactly as left, never worse); an origin shift; quit stopped in the car and quit moving; the newest vehicles
+# file damaged (taken from the save before), then both damaged (back at its bay, told, the rest of the save kept); and an actual older
+# build opening a disposable copy of the new save, which must come out byte-identical.
+if has vehsave; then fresh; EXTRA_WAS=("${EXTRA[@]}"); EXTRA=(); PLAY_TIMEOUT_WAS=${PLAY_TIMEOUT:-240}; PLAY_TIMEOUT=600
+  play "found None;wait 2;veh-is bay-whole;crash front;veh-park;veh-mark shop"
+  play "found Whole;veh-check shop"
+  play "found Whole;veh-check shop;veh-mark shop-2"
+  play "found Whole;veh-check shop-2;shift;veh-mark shifted"
+  play "found Whole;veh-check shifted;veh-drive stop"
+  play "found Whole;veh-drove stop;veh-drive moving"
+  play "found Whole;veh-drove moving;veh-is record;veh-park;veh-mark before-bad;mark before-bad"
+  f="$(vehfile "$SAVE/manifest.json")"; [ -n "$f" ] && note "INFO KS-VEHSAVE-size the vehicles section is $(wc -c < "$SAVE/$f") bytes for one crashed car; manifest $(grep -o '"version": *[0-9]*' "$SAVE/manifest.json" | head -1)"
+  if [ -n "$f" ]; then : > "$SAVE/$f"; play "found Repaired;veh-note taken;veh-check before-bad;check KS-before-bad;veh-mark before-bad-2;mark before-bad-2"
+  else note "FAIL KS-VEHSAVE-damaged no vehicles section in the save"; fi
+  f="$(vehfile "$SAVE/manifest.json")"; p="$(vehfile "$SAVE/manifest.prev.json")"
+  if [ -n "$f" ] && [ -n "$p" ]; then : > "$SAVE/$f"; : > "$SAVE/$p"; play "found Repaired;veh-note lost;veh-is bay-whole;check KS-before-bad-2"
+  else note "FAIL KS-VEHSAVE-lost no vehicles section in the save or the save before"; fi
+  play "found Whole;veh-note none;veh-is bay-whole"
+  # an actual older build against a disposable copy of the new save: read-only, nothing written
+  if [ -x "$OLD/Kesar.x86_64" ]; then
+    DISP="$W/disposable-home"; rm -rf "$DISP"; mkdir -p "$DISP/.local/share/KesarGame"; cp -r "$KG/save" "$DISP/.local/share/KesarGame/save"
+    before="$(treesum "$DISP/.local/share/KesarGame/save")"; N=$((N + 1))
+    HOME="$DISP" timeout 240 bash "$OLD/Play_Kesar.sh" -batchmode -nographics -kesarSaveTest "$OUT" "found Newer;wait 3;go street;doors 2;wait 3" > /dev/null 2>&1; code=$?
+    after="$(treesum "$DISP/.local/share/KesarGame/save")"
+    if [ "$before" = "$after" ] && [ $code -eq 0 ]; then note "PASS KS-VEHSAVE-older-build the older build ($OLD) opened a copy of the new save read-only and wrote nothing (files identical, exit $code)"
+    else note "FAIL KS-VEHSAVE-older-build the older build changed the copy of the new save or failed (exit $code, $before -> $after)"; fi
+  else note "FAIL KS-VEHSAVE-older-build no older build at $OLD"; fi
+  EXTRA=("${EXTRA_WAS[@]}"); PLAY_TIMEOUT=$PLAY_TIMEOUT_WAS
+fi
+# Part "vehmigrate": a save made by an actual older build (no vehicles section) continued by this one: it gains the starter car once,
+# after a backup that is identical to the old save, and the manifest becomes version 2; the rest of the save is as it was.
+if has vehmigrate; then fresh; EXTRA_WAS=("${EXTRA[@]}"); EXTRA=()
+  if [ -x "$OLD/Kesar.x86_64" ]; then
+    B0="$B"; B="$OLD"; play "found None;wait 2;go street;doors 3;mark old"; B="$B0"
+    rm -rf "$W/old-save"; cp -r "$SAVE" "$W/old-save"
+    play "found Whole;check KS-old;veh-migrated;veh-is bay-whole"
+    bk="$(cat "$OUT/veh-backup.txt" 2>/dev/null)"
+    if [ -n "$bk" ] && [ -d "$bk/W-kesar" ] && diff -r "$W/old-save" "$bk/W-kesar" > /dev/null; then note "PASS KS-VEHSAVE-backup the backup made before the migration is identical to the old save ($bk)"
+    else note "FAIL KS-VEHSAVE-backup the backup is missing or differs from the old save ($bk)"; fi
+    v="$(grep -o '"version": *[0-9]*' "$SAVE/manifest.json" | head -1 | grep -o '[0-9]*$')"; if [ "$v" = 2 ]; then note "PASS KS-VEHSAVE-manifest the migrated save is manifest version 2"; else note "FAIL KS-VEHSAVE-manifest version $v"; fi
+    play "found Whole;check KS-old;veh-is bay-whole"
+  else note "FAIL KS-VEHSAVE-migrate no older build at $OLD"; fi
+  EXTRA=("${EXTRA_WAS[@]}")
+fi
 
 # Delivery jobs (LIFE-008, ECON-004), the shipped design (Resources/KesarJobs.json), every press through the player's resolver. Each process is a
 # full quit and continue: before collecting, while carrying, straight after a delivery, after the ending.

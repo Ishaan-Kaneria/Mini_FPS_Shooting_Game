@@ -8,8 +8,8 @@ using UnityEngine;
 /// <item>ownership: the owner's entity id (the player, or none);</item>
 /// <item>condition: <see cref="VehicleDamage.State"/>, owned by the damage authority; read here, never kept twice.</item>
 /// </list>
-/// Temporary background traffic never has one. Saving it is the ITEM-006 Save v2 section, which waits for his approval of the
-/// schema; until then the record lives for the session only.
+/// Temporary background traffic never has one. Saved by <see cref="KesarSave"/> in the Save v2 "vehicles" section (ITEM-006, approved
+/// 2026-12-27), with its place (true metres) and a recovery spot.
 /// </summary>
 [DisallowMultipleComponent]
 public sealed class KesarVehicle : MonoBehaviour
@@ -18,6 +18,11 @@ public sealed class KesarVehicle : MonoBehaviour
     public string Model { get; private set; } = "";
     public EntityId Owner { get; private set; }
     public VehicleDamageState Condition => _damage != null ? _damage.State : null;
+    /// <summary>The damage authority that owns the condition.</summary>
+    public VehicleDamage Damage => _damage != null ? _damage : (_damage = GetComponent<VehicleDamage>());
+    /// <summary>Where an invalid saved place is recovered to (true metres): the starter's bay for the starter car.</summary>
+    public SaveV2.Spot Recovery { get; set; } = new SaveV2.Spot();
+    public DrivableCar Car => GetComponent<DrivableCar>();
 
     KesarEntity _entity; VehicleDamage _damage;
     public KesarEntity Entity => _entity != null ? _entity : (_entity = KesarEntity.Of(this, true));
@@ -48,7 +53,12 @@ public sealed class KesarVehicle : MonoBehaviour
         {
             if (!IsBuiltStarter(car)) continue;
             var v = car.GetComponent<KesarVehicle>(); if (v == null) v = car.gameObject.AddComponent<KesarVehicle>();
-            if (!v.Id.IsValid) v.Register(StarterId, "Saloon", KesarEntity.Player);
+            if (!v.Id.IsValid)
+            {
+                v.Register(StarterId, "Saloon", KesarEntity.Player);
+                var at = WorldStreamer.ToTrue(car.transform.position);     // claimed at the start, where the builder put it: its bay
+                v.Recovery = new SaveV2.Spot { x = at.x, y = at.y, z = at.z, yaw = car.transform.eulerAngles.y, slot = "starter bay" };
+            }
             Starter = v; return v;
         }
         return null;

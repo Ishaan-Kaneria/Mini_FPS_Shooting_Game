@@ -17,7 +17,9 @@ using UnityEngine;
 /// </summary>
 public static partial class SaveV2
 {
-    public const int ManifestVersion = 1;
+    /// <summary>The newest manifest this code reads. It writes 1, or <see cref="VehiclesManifest"/> for a world with vehicles
+    /// (<see cref="WrittenVersion"/>), so saves that do not need it stay readable by older builds.</summary>
+    public const int ManifestVersion = 2;
     public const string Folder = "worlds";
     public const string ManifestFile = "manifest.json";
 
@@ -179,6 +181,7 @@ public static partial class SaveV2
         public Ledger ledger = new Ledger();
         public Story story = new Story();
         public Jobs jobs = new Jobs();
+        public Vehicles vehicles = new Vehicles();
         public Dictionary<string, Region> regions = new Dictionary<string, Region>(StringComparer.Ordinal);
         public Dictionary<string, NpcRegion> npcs = new Dictionary<string, NpcRegion>(StringComparer.Ordinal);
         /// <summary>Opened from a newer manifest: never written by this code.</summary>
@@ -225,6 +228,7 @@ public static partial class SaveV2
             ("story", JsonUtility.ToJson(w.story, true)),
         };
         if (w.jobs.Used) l.Add(("jobs", JsonUtility.ToJson(w.jobs, true)));
+        if (w.vehicles.Used) l.Add(("vehicles", JsonUtility.ToJson(w.vehicles, true)));
         foreach (var c in w.characters.Values.OrderBy(c => c.id, StringComparer.Ordinal)) l.Add(("characters/" + c.id, JsonUtility.ToJson(c, true)));
         foreach (var r in w.regions.Values.Where(r => !r.Empty).OrderBy(r => r.region, StringComparer.Ordinal)) l.Add(("buildings/" + r.region, JsonUtility.ToJson(r, true)));
         foreach (var r in w.npcs.Values.Where(r => r.npcs.Count > 0).OrderBy(r => r.region, StringComparer.Ordinal)) l.Add(("npcs/" + r.region, JsonUtility.ToJson(r, true)));
@@ -251,7 +255,7 @@ public static partial class SaveV2
         if (old != null && old.version > ManifestVersion) throw new InvalidOperationException("SaveV2: newer manifest on disk; refusing to downgrade");
         long seq = (old?.seq ?? 0) + 1;
         w.meta.worldId = w.worldId; w.meta.saves = seq;
-        var man = new Manifest { worldId = w.worldId, seq = seq, writtenUtc = DateTime.UtcNow.ToString("o") };
+        var man = new Manifest { version = WrittenVersion(w), worldId = w.worldId, seq = seq, writtenUtc = DateTime.UtcNow.ToString("o") };
         foreach (var (name, json) in Canonical(w))
         {
             string sha = Sha(json);
@@ -323,7 +327,7 @@ public static partial class SaveV2
     }
 
     /// <summary>Whether a section name has a reader (M0 save guard): a section written with no reader would be dropped on the next load.</summary>
-    public static bool Reads(string section) => section is "meta" or "roster" or "ledger" or "story" or "jobs"
+    public static bool Reads(string section) => section is "meta" or "roster" or "ledger" or "story" or "jobs" or "vehicles"
         || section.StartsWith("characters/", StringComparison.Ordinal) || section.StartsWith("buildings/", StringComparison.Ordinal) || section.StartsWith("npcs/", StringComparison.Ordinal);
 
     static void Apply(World w, string section, string json)
@@ -333,6 +337,7 @@ public static partial class SaveV2
         else if (section == "ledger") w.ledger = Parse<Ledger>(json);
         else if (section == "story") w.story = Parse<Story>(json);
         else if (section == "jobs") w.jobs = Parse<Jobs>(json);
+        else if (section == "vehicles") w.vehicles = Parse<Vehicles>(json);
         else if (section.StartsWith("characters/", StringComparison.Ordinal)) { var c = Parse<Character>(json); w.characters[c.id] = c; }
         else if (section.StartsWith("buildings/", StringComparison.Ordinal)) { var r = Parse<Region>(json); w.regions[r.region] = r; }
         else if (section.StartsWith("npcs/", StringComparison.Ordinal)) { var r = Parse<NpcRegion>(json); w.npcs[r.region] = r; }

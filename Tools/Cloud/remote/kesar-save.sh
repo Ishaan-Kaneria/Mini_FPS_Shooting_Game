@@ -76,6 +76,11 @@ if has along5; then fresh
   for i in 2 3 4 5; do play "found Whole;car along"; done
 fi
 
+# Part "carbase": the vehicle baseline (Ishaan 2026-12-26): tyre gaps parked/driven/after leaving, acceleration, braking, turning, reverse,
+# and the handbrake through a keyboard device, at 60, 30 and 15 fps. Measures; passes when every run could be made.
+if has carbase; then fresh
+  play "found None;wait 2;carbase 60;carbase 30;carbase 15"
+fi
 # Part "parked": the starter car is still there after a fresh start and a continue (Ishaan 2026-12-25, "there is no car"), with the locator on.
 if has parked; then fresh
   EXTRA_WAS=("${EXTRA[@]}"); EXTRA+=(-kesarDevTools)

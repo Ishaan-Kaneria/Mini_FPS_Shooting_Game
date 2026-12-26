@@ -45,7 +45,7 @@ public sealed class KesarSaveStage : MonoBehaviour
         {
             var w = step.Trim().Split(' '); if (w[0] == "") continue; IEnumerator e = w[0] switch
             {
-                "check" => CheckRef(w[1]), "go" => Go(w[1]), "doors" => UseDoors(int.Parse(w[1])), "shift" => Shift(), "far" => Far(), "bad" => Bad(), "stutter" => Stutter(int.Parse(w[1])), "killat" => KillAt(string.Join(" ", w.Skip(1))), "whole" => WholeCheck(), "home" => Home(), "wait" => Wait(float.Parse(w[1], CultureInfo.InvariantCulture)), "pause" => PauseThenDie(), "door-die" => DoorThenDie(), "minute-die" => MinuteThenDie(), "at-home" => AtHome(), "job-at" => JobAt(w[1]), "job-use" => JobUse(), "job-is" => JobIs(w[1] == "-" ? "" : w[1], int.Parse(w[2]), long.Parse(w[3])), "job-not" => JobNot(), "job-wall" => JobWall(), "job-door" => JobDoor(), "job-hammer" => JobHammer(int.Parse(w[1])), "job-pay-again" => JobPayAgain(), "chai-poor" => ChaiPoor(), "job-confirm" => Confirmed(long.Parse(w[1])), "no-confirm" => NoConfirm(), "job-hint" => JobHint(w[1], string.Join(" ", w.Skip(2))), "credits" => Credits(long.Parse(w[1])), "job-end" => Ending(long.Parse(w[1])), "after-end" => AfterEnd(), "fp15-save" => Fp15Save(), "job-fresh" => Fresh(), "job-ready" => Ready(), "pay-kill" => PayKill(string.Join(" ", w.Skip(1))), "money" => Money(), "once" => Once(), "audio" => AudioAt(w[1], w[2]), "audio-door" => AudioDoor(), "keys" => Keys(), "clock-rate" => ClockRate(float.Parse(w[1], CultureInfo.InvariantCulture)), "clock-keep" => ClockKeep(), "clock-resumed" => ClockResumed(), "clock-is" => ClockIs(w[1]), "drive" => Drive(w[1], int.Parse(w[2]), w.Length > 3 ? w[3] : ""), "drive-out" => DriveOut(), "car" => CarCase(w[1]), "crash" => Crash(w[1]), "parked" => Parked(), "rhd" => RightHandDrive(), "bench" => Bench(w[1], w[2], float.Parse(w[3], CultureInfo.InvariantCulture)), "sky-pause" => SkyPause(), _ => null
+                "check" => CheckRef(w[1]), "go" => Go(w[1]), "doors" => UseDoors(int.Parse(w[1])), "shift" => Shift(), "far" => Far(), "bad" => Bad(), "stutter" => Stutter(int.Parse(w[1])), "killat" => KillAt(string.Join(" ", w.Skip(1))), "whole" => WholeCheck(), "home" => Home(), "wait" => Wait(float.Parse(w[1], CultureInfo.InvariantCulture)), "pause" => PauseThenDie(), "door-die" => DoorThenDie(), "minute-die" => MinuteThenDie(), "at-home" => AtHome(), "job-at" => JobAt(w[1]), "job-use" => JobUse(), "job-is" => JobIs(w[1] == "-" ? "" : w[1], int.Parse(w[2]), long.Parse(w[3])), "job-not" => JobNot(), "job-wall" => JobWall(), "job-door" => JobDoor(), "job-hammer" => JobHammer(int.Parse(w[1])), "job-pay-again" => JobPayAgain(), "chai-poor" => ChaiPoor(), "job-confirm" => Confirmed(long.Parse(w[1])), "no-confirm" => NoConfirm(), "job-hint" => JobHint(w[1], string.Join(" ", w.Skip(2))), "credits" => Credits(long.Parse(w[1])), "job-end" => Ending(long.Parse(w[1])), "after-end" => AfterEnd(), "fp15-save" => Fp15Save(), "job-fresh" => Fresh(), "job-ready" => Ready(), "pay-kill" => PayKill(string.Join(" ", w.Skip(1))), "money" => Money(), "once" => Once(), "audio" => AudioAt(w[1], w[2]), "audio-door" => AudioDoor(), "keys" => Keys(), "clock-rate" => ClockRate(float.Parse(w[1], CultureInfo.InvariantCulture)), "clock-keep" => ClockKeep(), "clock-resumed" => ClockResumed(), "clock-is" => ClockIs(w[1]), "drive" => Drive(w[1], int.Parse(w[2]), w.Length > 3 ? w[3] : ""), "drive-out" => DriveOut(), "car" => CarCase(w[1]), "crash" => Crash(w[1]), "parked" => Parked(), "carbase" => CarBase(int.Parse(w[1])), "rhd" => RightHandDrive(), "bench" => Bench(w[1], w[2], float.Parse(w[3], CultureInfo.InvariantCulture)), "sky-pause" => SkyPause(), _ => null
             };
             if (w[0] == "mark") Mark(string.Join(" ", w.Skip(1))); else if (w[0] == "found") Check("KS-FOUND", step, _s.Found.ToString() == w[1], $"found {_s.Found}; the player is told: \"{_s.Message}\"; {_kb.UsedDoors().Count} doors");
             else if (e != null) while (e.MoveNext()) yield return e.Current; else Check("KS-STEP", "a known step", false, step);
@@ -475,6 +475,149 @@ public sealed class KesarSaveStage : MonoBehaviour
         if (loc) { loc.Jump(); yield return null; while (KesarSave.Placing) yield return null; yield return Wait(1f); float m = Vector3.Distance(_m.transform.position, car.transform.position); if (m > 5f) ok = false; detail += $"jump: {m:0.0} m from the car; "; Look("after the jump", true); }
         else detail += "no locator (run without -kesarDevTools); ";
         Check("KS-PARKED", "the parked starter car stays in its bay, active, drawn and on loaded ground (start, far and back, home, shift, every quality), and the jump lands beside it", ok, detail);
+    }
+
+    /// <summary>
+    /// The vehicle baseline (PT-1a foundation, Ishaan 2026-12-26: "Establish baseline measurements first"). Measures, does not judge:
+    /// the gap between each visible tyre and the road under it (parked as built, driven and settled, parked again after leaving), then on
+    /// Station Road (20 m wide, 690 m straight) 0-50 and 0-100 km/h, braking from 100 and from 50, the turning circle at 15 km/h, reverse,
+    /// and a handbrake drift at 50 km/h with Space pressed on a keyboard device, so the real input path is what is tested.
+    /// </summary>
+    IEnumerator CarBase(int fps)
+    {
+        string id = $"KS-CARBASE {fps} fps";
+        DrivableCar car = null; foreach (var c in FindObjectsByType<DrivableCar>(FindObjectsSortMode.None)) if (!car || c.name.Contains("VEH-STARTER")) car = c;
+        if (!car) { Check("KS-CARBASE", id, false, "no car"); yield break; }
+        var rb = car.Body; string[] wn = { "FL", "FR", "RL", "RR" };
+        var log = new System.Text.StringBuilder(); bool measured = true;
+        string Gaps()
+        {
+            var sb = new System.Text.StringBuilder(); float worst = 0f;
+            for (int i = 0; i < 4; i++)
+            {
+                var v = i < car.wheelVisuals.Length ? car.wheelVisuals[i] : null; var r = v ? v.GetComponentInChildren<Renderer>() : null;
+                if (!r) { sb.Append($"{wn[i]} no wheel; "); continue; }
+                float bottom = r.bounds.min.y, road = GroundBelow(new Vector3(r.bounds.center.x, bottom + 0.5f, r.bounds.center.z), rb, 6f);
+                float gap = float.IsNegativeInfinity(road) ? float.NaN : bottom - road; if (Mathf.Abs(gap) > Mathf.Abs(worst)) worst = gap;
+                bool on = false; var w = i == 0 ? car.frontLeft : i == 1 ? car.frontRight : i == 2 ? car.rearLeft : car.rearRight;
+                if (w) on = w.GetGroundHit(out _);
+                sb.Append($"{wn[i]} {gap * 100f:+0.0;-0.0} cm{(w ? (on ? " (collider on ground)" : " (collider off ground)") : "")}; ");
+            }
+            float under = GroundBelow(car.transform.position + Vector3.up * 0.5f, rb, 6f);
+            return sb.Append($"worst {worst * 100f:+0.0;-0.0} cm, body origin {(car.transform.position.y - under) * 100f:0} cm over the road, {(rb.isKinematic ? "kinematic" : "physics")}").ToString();
+        }
+        if (fps == 60)
+        {   // parked as the scene builder left it, then driven and settled where it stands, then parked again by leaving it
+            log.Append($"parked as built: {Gaps()}. ");
+            var bay = WorldStreamer.ToTrue(car.transform.position); var right = car.transform.right; right.y = 0f;
+            var e0 = _s.Place(bay - right.normalized * 2.6f + Vector3.up * 200f, car.transform.eulerAngles.y, false); while (e0.MoveNext()) yield return e0.Current; yield return Wait(1f);
+            car.Enter(); float t0 = Time.realtimeSinceStartup; while (!car.Seated && Time.realtimeSinceStartup - t0 < 6f) yield return null;
+            if (car.Seated) { yield return Wait(3f); log.Append($"driven, settled in the bay: {Gaps()}. "); car.Leave(); t0 = Time.realtimeSinceStartup; while (!rb.isKinematic && Time.realtimeSinceStartup - t0 < 10f) yield return null; yield return Wait(0.5f); log.Append($"parked again after leaving: {Gaps()}. "); }
+            else { log.Append("could not get in at the bay. "); measured = false; }
+        }
+
+        // ---- the straight: Station Road eastbound, its left lane
+        var pts = Stretch("station", false, -4590, -3940, out var d, out var left); Vector3 T(Vector2 q) => new Vector3(q.x, 0f, q.y);
+        float yaw0 = Mathf.Atan2(d.x, d.y) * Mathf.Rad2Deg; Vector2 cmd = Vector2.zero; float laneSteer = 0f;
+        Vector2 Pos() { var q = WorldStreamer.ToTrue(car.transform.position); return new Vector2(q.x, q.z); }
+        float Speed() => Vector3.Dot(rb.linearVelocity, car.transform.forward);
+        float Lane() { var p = Pos() - pts[0]; float lat = Vector2.Dot(p, new Vector2(-d.y, d.x)); float yerr = Mathf.DeltaAngle(car.transform.eulerAngles.y, yaw0); return Mathf.Clamp(yerr / 25f + lat * 0.12f, -1f, 1f); }
+        DrivableCar.Autopilot = () => cmd;
+        int was = Application.targetFrameRate, vs = QualitySettings.vSyncCount; QualitySettings.vSyncCount = 0; Application.targetFrameRate = fps;
+        bool ok = true;
+        IEnumerator StartAt(float along)
+        {
+            ok = false; var at2 = pts[0] + d * along;
+            if (car.Seated) { cmd = Vector2.zero; car.Leave(); float tl = Time.realtimeSinceStartup; while (car.Seated && Time.realtimeSinceStartup - tl < 6f) yield return null; yield return Wait(1f); }
+            var e = _s.Place(T(at2 - left * 3f) + Vector3.up * 200f, yaw0, false); while (e.MoveNext()) yield return e.Current; yield return Wait(1f);
+            var local = WorldStreamer.ToLocal(T(at2)); float gy = GroundBelow(local + Vector3.up * 400f, rb, 800f); if (float.IsNegativeInfinity(gy)) yield break;
+            rb.isKinematic = true; car.transform.SetPositionAndRotation(new Vector3(local.x, gy + 0.5f, local.z), Quaternion.Euler(0f, yaw0, 0f)); Physics.SyncTransforms();
+            car.Enter(); float t1 = Time.realtimeSinceStartup; while (!car.Seated && Time.realtimeSinceStartup - t1 < 6f) yield return null;
+            if (!car.Seated) yield break; yield return Wait(2f); ok = true;
+        }
+        float frames = 0f, frameTime = 0f;
+
+        // 1. flat out to 100 km/h (or the end of the straight), then the full brake
+        yield return StartAt(0f);
+        if (ok)
+        {
+            float t0 = Time.time, t50 = -1f, t100 = -1f, top = 0f; int shifts = 0, g = car.Gear; Vector2 from = Pos(); var shiftAt = new List<string>();
+            while (Time.time - t0 < 45f && (Pos() - pts[0]).magnitude < 540f)
+            {
+                cmd = new Vector2(Lane(), 1f); float kmh = Speed() * 3.6f; top = Mathf.Max(top, kmh);
+                if (car.Gear != g) { shifts++; if (shiftAt.Count < 8) shiftAt.Add($"{g}->{car.Gear} at {kmh:0} km/h {car.Rpm:0} rpm"); g = car.Gear; }
+                if (t50 < 0f && kmh >= 50f) t50 = Time.time - t0; if (kmh >= 100f) { t100 = Time.time - t0; break; }
+                frames++; frameTime += Time.unscaledDeltaTime; yield return null;
+            }
+            float brakeFrom = Speed() * 3.6f, run = (Pos() - from).magnitude; Vector2 b0 = Pos(); float tb = Time.time;
+            while (Speed() > 0.2f && Time.time - tb < 15f) { cmd = new Vector2(Lane(), -1f); yield return null; }
+            log.Append($"0-50 km/h {(t50 < 0 ? "not reached" : t50.ToString("0.0") + " s")}, 0-100 km/h {(t100 < 0 ? $"not reached (top {top:0} km/h)" : t100.ToString("0.0") + " s")} over {run:0} m; gears: {string.Join(", ", shiftAt)}; ");
+            log.Append($"braking from {brakeFrom:0} km/h: {(Pos() - b0).magnitude:0.0} m in {Time.time - tb:0.0} s. ");
+        }
+        else { log.Append("acceleration run: could not start. "); measured = false; }
+
+        // 2. braking from 50
+        yield return StartAt(0f);
+        if (ok)
+        {
+            float t0 = Time.time; while (Speed() * 3.6f < 50f && Time.time - t0 < 20f) { cmd = new Vector2(Lane(), 1f); yield return null; }
+            float brakeFrom = Speed() * 3.6f; Vector2 b0 = Pos(); float tb = Time.time;
+            while (Speed() > 0.2f && Time.time - tb < 10f) { cmd = new Vector2(Lane(), -1f); yield return null; }
+            log.Append($"braking from {brakeFrom:0} km/h: {(Pos() - b0).magnitude:0.0} m in {Time.time - tb:0.0} s. ");
+        }
+
+        // 3. turning circle at 15 km/h, full lock to the right (15 m of road that side)
+        yield return StartAt(0f);
+        if (ok)
+        {
+            float t0 = Time.time; while (Speed() * 3.6f < 15f && Time.time - t0 < 10f) { cmd = new Vector2(Lane(), 0.6f); yield return null; }
+            float ts = Time.time, yawSum = 0f, vSum = 0f, n = 0f, lastYaw = car.transform.eulerAngles.y; int k0 = car.Knocks;
+            while (Time.time - ts < 5f)
+            {
+                cmd = new Vector2(1f, Mathf.Clamp((4.17f - Speed()) * 0.6f, -1f, 1f)); yield return null;
+                float y = car.transform.eulerAngles.y; if (Time.time - ts > 2f) { yawSum += Mathf.DeltaAngle(lastYaw, y); vSum += Speed() * Time.deltaTime; n += Time.deltaTime; } lastYaw = y;
+            }
+            float omega = Mathf.Abs(yawSum) * Mathf.Deg2Rad / Mathf.Max(0.01f, n), v = vSum / Mathf.Max(0.01f, n);
+            log.Append($"turning circle at {v * 3.6f:0} km/h, full lock: radius {v / Mathf.Max(0.001f, omega):0.0} m (diameter {2f * v / Mathf.Max(0.001f, omega):0.0} m){(car.Knocks > k0 ? ", touched something" : "")}. ");
+        }
+
+        // 4. reverse from a standstill, 4 s
+        yield return StartAt(60f);
+        if (ok)
+        {
+            Vector2 r0 = Pos(); float t0 = Time.time, most = 0f;
+            while (Time.time - t0 < 4f) { cmd = new Vector2(0f, -1f); most = Mathf.Min(most, Speed()); yield return null; }
+            cmd = Vector2.zero; log.Append($"reverse, 4 s from standstill: {(Pos() - r0).magnitude:0.0} m, fastest {-most * 3.6f:0} km/h. ");
+        }
+
+        // 5. the handbrake: 50 km/h, right lock and Space for 1.2 s, then both let go (no counter-steer) for 4 s
+        yield return StartAt(0f);
+        if (ok)
+        {
+            var kb = UnityEngine.InputSystem.Keyboard.current; bool added = false;
+            if (kb == null) { kb = UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Keyboard>(); added = true; }
+            float t0 = Time.time; while (Speed() * 3.6f < 50f && Time.time - t0 < 20f) { cmd = new Vector2(Lane(), 1f); yield return null; }
+            float v0 = Speed() * 3.6f, y0 = car.transform.eulerAngles.y, th = Time.time, maxSlip = 0f, maxDrift = 0f, yaw = 0f, lastY = y0, recover = -1f; bool held = false, heldSeen = false; int k0 = car.Knocks;
+            while (Time.time - th < 5.2f)
+            {
+                bool press = Time.time - th < 1.2f;
+                if (press != held) { UnityEngine.InputSystem.InputSystem.QueueStateEvent(kb, press ? new UnityEngine.InputSystem.LowLevel.KeyboardState(UnityEngine.InputSystem.Key.Space) : new UnityEngine.InputSystem.LowLevel.KeyboardState()); held = press; }
+                cmd = new Vector2(press ? 1f : 0f, press ? 0f : 0.3f); yield return null;
+                if (press && GameInput.Held(GameAction.Jump)) heldSeen = true;
+                var vel = rb.linearVelocity; vel.y = 0f; var f = car.transform.forward; f.y = 0f;
+                float slip = vel.magnitude > 1f ? Vector3.Angle(f, vel) : 0f; maxSlip = Mathf.Max(maxSlip, slip); maxDrift = Mathf.Max(maxDrift, car.Drift);
+                float y = car.transform.eulerAngles.y; yaw += Mathf.DeltaAngle(lastY, y); lastY = y;
+                if (!press && recover < 0f && slip < 5f) recover = Time.time - th - 1.2f;
+            }
+            if (held) UnityEngine.InputSystem.InputSystem.QueueStateEvent(kb, new UnityEngine.InputSystem.LowLevel.KeyboardState());
+            yield return null; if (added) UnityEngine.InputSystem.InputSystem.RemoveDevice(kb);
+            log.Append($"handbrake at {v0:0} km/h: Space read as the handbrake {(heldSeen ? "yes" : "NO")}, drift amount {maxDrift:0.00}, slip angle up to {maxSlip:0} deg, turned {Mathf.Abs(yaw):0} deg, grip back (slip under 5 deg) {(recover < 0 ? "not within 4 s" : recover.ToString("0.0") + " s after letting go")}, {Speed() * 3.6f:0} km/h at the end{(car.Knocks > k0 ? ", hit something" : "")}. ");
+        }
+
+        DrivableCar.Autopilot = null; cmd = Vector2.zero; if (car.Seated) car.Leave();
+        Application.targetFrameRate = was; QualitySettings.vSyncCount = vs;
+        log.Append($"frame rate during the acceleration run {(frames > 0 ? frames / frameTime : 0f):0.0} fps");
+        Check("KS-CARBASE", id, measured, log.ToString());
     }
 
     /// <summary>How many of the car's stops were for one of the people the case placed (their names are in the stop's description).</summary>

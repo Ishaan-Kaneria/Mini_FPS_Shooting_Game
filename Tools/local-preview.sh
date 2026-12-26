@@ -40,5 +40,5 @@ bad=$(diff "$w/base.txt" "$w/new.txt" | grep '^[<>]' | cut -c3- | awk -F'[.:]' '
 if [ -n "$bad" ]; then echo "local-preview: REFUSED, the saved fields of these classes differ from the base player (needs a real Unity build):"; echo "$bad"; diff "$w/base.txt" "$w/new.txt" | head -20; exit 1; fi
 echo "local-preview: saved-field layout matches the base player ($(wc -l < "$w/base.txt") fields; new classes: $(diff "$w/base.txt" "$w/new.txt" | grep -c '^>' || true) fields)"
 mkdir "$w/player"; cp -a "$base"/. "$w/player/"; cp "$w/Assembly-CSharp.dll" "$w/player/$m/Assembly-CSharp.dll"
-{ echo "base $base"; echo "commit $(git rev-parse HEAD)"; echo "dirty $(git status --short -- Assets | grep -c '\.cs$' || true) .cs files"; date -u +"built %Y-%m-%dT%H:%MZ"; } > "$w/player/PREVIEW.txt"
+{ echo "base $base"; echo "commit $(git rev-parse HEAD)"; echo "dirty $(git status --short -- Assets | grep -c '\.cs$' || true) .cs files"; echo "sources sha256 $(cat "${files[@]}" | sha256sum | cut -c1-16) (${#files[@]} files, compiled order)"; echo "dll sha256 $(sha256sum "$w/Assembly-CSharp.dll" | cut -c1-16)"; date -u +"built %Y-%m-%dT%H:%MZ"; } > "$w/player/PREVIEW.txt"
 mv "$w/player" "$dest"; echo "local-preview: $dest (run $dest/Play_Kesar.sh)"

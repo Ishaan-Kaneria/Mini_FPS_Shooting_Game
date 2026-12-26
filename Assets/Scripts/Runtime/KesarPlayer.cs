@@ -48,6 +48,7 @@ public sealed class KesarPlayer : MonoBehaviour, KesarInteract.ISource
     {
         try { if (File.Exists(File_)) _look = Mathf.Clamp(JsonUtility.FromJson<Kept>(File.ReadAllText(File_)).look, 0.2f, 4f); } catch { _look = 1f; }
         _motor.sensitivity = _baseLook * _look;
+        SaloonSkin.Mount(this);     // the Horizon exterior on the starter Saloon, when its files are beside the player (2026-12-26)
         BuildScreen(); Toast("W A S D walk    Shift run    E use    Esc pause    F1 help", 8f);
     }
 

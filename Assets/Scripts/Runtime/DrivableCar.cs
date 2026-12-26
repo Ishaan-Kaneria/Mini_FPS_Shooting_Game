@@ -357,6 +357,7 @@ public class DrivableCar : MonoBehaviour
         if (GetComponent<CarGlass>() == null) gameObject.AddComponent<CarGlass>();
         if (GetComponent<CarDents>() == null) gameObject.AddComponent<CarDents>();
         if (GetComponent<CarWreck>() == null) gameObject.AddComponent<CarWreck>();
+        if (GetComponent<VehicleDamage>() == null) gameObject.AddComponent<VehicleDamage>();     // the one reader of collisions (2026-12-26)
         TuneWheels();
         PeopleDoNotCollide();
         // Finer wheel physics at a crawl: at the default the car shivers when stopped.
@@ -768,7 +769,7 @@ public class DrivableCar : MonoBehaviour
             // here for a car with nobody in it. It is finished off, and a car left on its side is righted as a driven one is.
             if (_rightingT >= 0f || !_rb.isKinematic) StayOnWheels(Time.fixedDeltaTime);
             // Parked again only once it has stopped on its wheels: standing still for a moment in the air (dropped from the righting) is not parked.
-            if (_rightingT < 0f && !_rb.isKinematic && _rb.linearVelocity.sqrMagnitude < 0.05f && _phase == Phase.Out && OnItsWheels()) { _rb.isKinematic = true; Settled = true; }
+            if (_rightingT < 0f && !_rb.isKinematic && Time.time > _wokenUntil && _rb.linearVelocity.sqrMagnitude < 0.05f && _phase == Phase.Out && OnItsWheels()) { _rb.isKinematic = true; Settled = true; }
             return;
         }
         float dt = Time.fixedDeltaTime;
@@ -1120,6 +1121,8 @@ public class DrivableCar : MonoBehaviour
         // A traffic car about to be hit becomes a physics car the step before: hit as it rode its route, it was a wall (TrafficCar.Crash).
         if (_rb.SweepTest(v / speed, out var ahead, speed * Time.fixedDeltaTime * 3f + 0.3f, QueryTriggerInteraction.Ignore)
             && ahead.collider.GetComponentInParent<TrafficCar>() is TrafficCar traffic) traffic.Crash();
+        // a parked car about to be hit wakes the same way (2026-12-26, KS-IMPACT): kinematic, it took the blow like a wall and never moved
+        if (ahead.collider != null && ahead.collider.attachedRigidbody != _rb && ahead.collider.GetComponentInParent<DrivableCar>() is DrivableCar parked) parked.Wake();
         Vector3 at = _rb.position + transform.up * 0.6f + v / speed * (CarLength * 0.5f + speed * 0.12f);
         int n = Physics.OverlapSphereNonAlloc(at, 1.6f, Ahead, ~0, QueryTriggerInteraction.Ignore);
         for (int i = 0; i < n; i++)
@@ -1128,6 +1131,14 @@ public class DrivableCar : MonoBehaviour
             if (prop != null) prop.StruckBy(Vector3.Dot(v, (prop.transform.position - _rb.position).normalized));
         }
     }
+
+    /// <summary>A parked car about to be struck becomes a physics car (brakes still on) and parks again once it has stopped.</summary>
+    public void Wake()
+    {
+        if (Driving == this || aiDriver != null || !_rb.isKinematic || !Settled) return;
+        _rb.isKinematic = false; _wokenUntil = Time.time + 1f;
+    }
+    [System.NonSerialized] float _wokenUntil = -1f;
 
     float CarLength => _look != null && _look.wheelbase > 0.5f ? _look.wheelbase + 1.6f : 4.4f;
 
@@ -1186,7 +1197,7 @@ public class DrivableCar : MonoBehaviour
         if (hard < 2.5f) return;
         if (_audio != null) _audio.Once(hard > 8f ? "CarCrash_1" : "CarCrash_0", Mathf.Clamp01(hard / 14f), !_chase);
         if (_motor != null) _motor.AddShake(Mathf.Clamp01(hard / 18f));
-        if (hard > 11f && TryGetComponent<CarGlass>(out var glass) && c.contactCount > 0) glass.Crash(c.GetContact(0).point, hard);
+        if (hard > 11f && !TryGetComponent<VehicleDamage>(out _) && TryGetComponent<CarGlass>(out var glass) && c.contactCount > 0) glass.Crash(c.GetContact(0).point, hard);   // with the damage authority the glass is its
     }
 
     void LateUpdate()

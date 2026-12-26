@@ -40,5 +40,8 @@ bad=$(diff "$w/base.txt" "$w/new.txt" | grep '^[<>]' | cut -c3- | awk -F'[.:]' '
 if [ -n "$bad" ]; then echo "local-preview: REFUSED, the saved fields of these classes differ from the base player (needs a real Unity build):"; echo "$bad"; diff "$w/base.txt" "$w/new.txt" | head -20; exit 1; fi
 echo "local-preview: saved-field layout matches the base player ($(wc -l < "$w/base.txt") fields; new classes: $(diff "$w/base.txt" "$w/new.txt" | grep -c '^>' || true) fields)"
 mkdir "$w/player"; cp -a "$base"/. "$w/player/"; cp "$w/Assembly-CSharp.dll" "$w/player/$m/Assembly-CSharp.dll"
+# data files the game reads from beside the player (PREVIEW_DATA, space separated), e.g. the Horizon exterior's v2.mesh and textures
+for f in ${PREVIEW_DATA:-}; do cp "$f" "$w/player/"; echo "local-preview: data $(basename "$f") $(sha256sum "$f" | cut -c1-16)" | tee -a "$w/data.txt"; done
 { echo "base $base"; echo "commit $(git rev-parse HEAD)"; echo "dirty $(git status --short -- Assets | grep -c '\.cs$' || true) .cs files"; echo "sources sha256 $(cat "${files[@]}" | sha256sum | cut -c1-16) (${#files[@]} files, compiled order)"; echo "dll sha256 $(sha256sum "$w/Assembly-CSharp.dll" | cut -c1-16)"; date -u +"built %Y-%m-%dT%H:%MZ"; } > "$w/player/PREVIEW.txt"
+[ -f "$w/data.txt" ] && sed 's/^local-preview: //' "$w/data.txt" >> "$w/player/PREVIEW.txt"
 mv "$w/player" "$dest"; echo "local-preview: $dest (run $dest/Play_Kesar.sh)"

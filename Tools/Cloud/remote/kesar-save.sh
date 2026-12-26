@@ -93,6 +93,22 @@ if has carground; then fresh
   play "found None;wait 2;carground"
   play "found Whole;carground"
 fi
+# Part "impacts": the damage authority, every kind of blow at 5/20/40/60/100 km/h (Ishaan 2026-12-26).
+if has impacts; then fresh; PLAY_TIMEOUT_WAS=${PLAY_TIMEOUT:-240}; PLAY_TIMEOUT=900
+  play "found None;wait 2;impact head;impact offset;impact glance;impact side"
+  play "found Whole;impact rear;impact wheel;impact car"     # the first process saved: this one continues it
+  PLAY_TIMEOUT=$PLAY_TIMEOUT_WAS
+fi
+# Part "impacts-head": one kind, for a quick look at where a blow lands.
+if has impacts-head; then fresh; PLAY_TIMEOUT_WAS=${PLAY_TIMEOUT:-240}; PLAY_TIMEOUT=600
+  play "found None;wait 2;impact head;impact offset"
+  PLAY_TIMEOUT=$PLAY_TIMEOUT_WAS
+fi
+# Part "impacts-redo": only the kinds that need a second look, with head for the glance comparison.
+if has impacts-redo; then fresh; PLAY_TIMEOUT_WAS=${PLAY_TIMEOUT:-240}; PLAY_TIMEOUT=900
+  play "found None;wait 2;impact head;impact offset;impact glance;impact side"
+  PLAY_TIMEOUT=$PLAY_TIMEOUT_WAS
+fi
 # Part "parked": the starter car is still there after a fresh start and a continue (Ishaan 2026-12-25, "there is no car"), with the locator on.
 if has parked; then fresh
   EXTRA_WAS=("${EXTRA[@]}"); EXTRA+=(-kesarDevTools)

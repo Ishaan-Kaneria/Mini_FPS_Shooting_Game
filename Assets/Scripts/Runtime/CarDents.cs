@@ -22,6 +22,7 @@ public class CarDents : MonoBehaviour
 
     void OnCollisionEnter(Collision c)
     {
+        if (TryGetComponent<VehicleDamage>(out _)) return;     // the damage authority dents this car (2026-12-26): one reading of each collision
         float hard = c.relativeVelocity.magnitude;
         if (hard < from || c.contactCount == 0) return;
         Dent(c.GetContact(0).point, c.relativeVelocity, hard);
@@ -129,6 +130,23 @@ public class CarDents : MonoBehaviour
 
     /// <summary>For the crash checks: the most any dented vertex moved (world metres) among those whose original place lies between
     /// <paramref name="from"/> and <paramref name="to"/> metres of a world point: near the blow, or far from it on the other panels.</summary>
+    /// <summary>The most any vertex has moved among those at least <paramref name="from"/> metres from every one of the points (world).</summary>
+    public float MostDisplacedAway(IList<Vector3> points, float from)
+    {
+        float most = 0f, f2 = from * from;
+        foreach (var kv in _own)
+        {
+            if (kv.Key == null) continue; var m = kv.Key.transform.localToWorldMatrix; var o = _orig[kv.Key]; var v = kv.Value;
+            for (int i = 0; i < v.Length; i++)
+            {
+                var w0 = m.MultiplyPoint3x4(o[i]); bool away = true;
+                for (int k = 0; k < points.Count && away; k++) if ((w0 - points[k]).sqrMagnitude < f2) away = false;
+                if (away) most = Mathf.Max(most, (m.MultiplyPoint3x4(v[i]) - w0).magnitude);
+            }
+        }
+        return most;
+    }
+
     public float MostDisplacedAround(Vector3 point, float from, float to)
     {
         float most = 0f, f2 = from * from, t2 = to * to;
@@ -143,6 +161,17 @@ public class CarDents : MonoBehaviour
     [System.NonSerialized] public Vector3 LastPoint; [System.NonSerialized] public int Dents;
 
     /// <summary>The names of this car's meshes that carry a dent (the crash checks: the passenger cell must never be among them).</summary>
+    /// <summary>Every dent taken out: the panels back as they were made (a repair, and the checks between crashes). Keeps this car's own mesh copies.</summary>
+    public void Restore()
+    {
+        foreach (var kv in _own)
+        {
+            if (kv.Key == null || kv.Key.sharedMesh == null || !_orig.TryGetValue(kv.Key, out var o)) continue;
+            System.Array.Copy(o, kv.Value, o.Length); kv.Key.sharedMesh.vertices = kv.Value; kv.Key.sharedMesh.RecalculateNormals(); kv.Key.sharedMesh.RecalculateBounds();
+            if (kv.Key.TryGetComponent<MeshCollider>(out var mc) && mc.sharedMesh == kv.Key.sharedMesh) { mc.sharedMesh = null; mc.sharedMesh = kv.Key.sharedMesh; }
+        }
+    }
+
     public IEnumerable<string> DentedNames() { foreach (var mf in _own.Keys) if (mf != null) yield return mf.name; }
 
     static bool IsFinite(Vector3 v) => !(float.IsNaN(v.x) || float.IsNaN(v.y) || float.IsNaN(v.z) || float.IsInfinity(v.x) || float.IsInfinity(v.y) || float.IsInfinity(v.z));

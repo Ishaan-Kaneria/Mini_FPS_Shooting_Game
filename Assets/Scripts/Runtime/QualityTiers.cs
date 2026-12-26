@@ -181,6 +181,7 @@ public static class QualityTiers
     /// </summary>
     public static void ApplyPost(Camera baseCamera)
     {
+        if (UnityEngine.SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null) return;     // headless checks (-nographics): no post stack to set
         var data = baseCamera != null ? baseCamera.GetUniversalAdditionalCameraData() : null;
         if (data == null || data.renderType != CameraRenderType.Base) return;
         bool post = Current != GameSettings.Quality.Low && !GameSettings.BatterySaver;

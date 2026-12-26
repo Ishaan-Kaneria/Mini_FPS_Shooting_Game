@@ -42,6 +42,23 @@ The keeper moves handled entries to the bottom with the outcome.
      the clock (a second demo exception), or stay as it is? Changing it is one line in `KesarClock.Update`.
   2. **new, the first morning**: a new world starts at 08:00 on day 1 (`KesarClock.startHour`, a placeholder tunable). Is
      there a rule hour for it? An old save made before the clock existed also starts at 08:00 (it never had a time).
+- 2026-12-26, Kesar car session (PT-1a damage step, `VehicleDamage.cs`). Ishaan asked that mechanical consequences and fire
+  "require proposed game rules before implementation". The damage authority records part damage (0 to 1 for each part) and
+  does none of these yet. Proposed, all `proposed`, for the keeper to add and Ishaan to decide:
+  1. **new: damaged engine and radiator.** A radiator past a threshold makes the engine overheat over minutes of driving; an
+     engine past a threshold gives less power, and a wrecked engine stops the car. Parameters: `radiator_overheat_from`,
+     `engine_power_loss_from`, `engine_dead_at`.
+  2. **new: wheels, tyres and suspension.** A damaged wheel or suspension pulls the steering to its side; a punctured tyre
+     grips less and slows the car; a wrecked wheel or suspension stops that corner. Parameters: `steer_pull_from`,
+     `puncture_from`, `puncture_grip`.
+  3. **new: a car that will not go.** A severe frontal crash (crumple zone and engine past thresholds) immobilises the car
+     until it is repaired or towed. Parameter: `immobilise_from`.
+  4. **new: when a car catches fire.** Today (since 2026-12-26) an ordinary collision never sets a car alight; fire comes only
+     from blasts and gunfire (CarWreck). Is there a crash condition for fire (for example a fuel-tank hit above a speed), and
+     what follows (burn time, explosion or not, the car blackened only where it burned)?
+  5. **new: repairs.** Who repairs a car, what it costs (ECONOMY), and whether partial repairs exist. `VehicleDamage.Repair()`
+     exists for the checks only.
+  - Related: ITEM-005, ITEM-006 (the damage record is saved with the vehicle record), POLICE (a damaged car as evidence later).
 
 ## Handled
 

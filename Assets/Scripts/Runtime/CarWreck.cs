@@ -92,6 +92,9 @@ public class CarWreck : MonoBehaviour, IWorldHit
 
     void OnCollisionEnter(Collision c)
     {
+        // With the damage authority (VehicleDamage, 2026-12-26) an ordinary collision takes nothing here: crash points counting down to fire,
+        // an explosion and a blackened car were what his crash left (his play-test 2026-12-25). Fire stays with blasts and gunfire.
+        if (TryGetComponent<VehicleDamage>(out _)) return;
         float hard = c.relativeVelocity.magnitude;
         if (hard > crashFrom) Hurt((hard - crashFrom) * perCrashSpeed, DrivableCar.Driving != null ? GameObject.FindWithTag("Player") : null);
     }
@@ -105,6 +108,9 @@ public class CarWreck : MonoBehaviour, IWorldHit
         if (_left <= strength * smokeFrom) Smoke(Burning ? 34f : 9f);
         if (_left <= 0f && !Burning) Ignite();
     }
+
+    /// <summary>Smoke from under the bonnet for a damaged engine or radiator (VehicleDamage), with no fire and no damage taken.</summary>
+    public void EngineSmoke(float rate) { if (!Burnt) Smoke(Burning ? 34f : rate); }
 
     Vector3 Middle => transform.TransformPoint(new Vector3(0f, 0.7f, 0f));
 

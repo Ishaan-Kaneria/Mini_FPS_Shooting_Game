@@ -45,7 +45,7 @@ public sealed class KesarSaveStage : MonoBehaviour
         {
             var w = step.Trim().Split(' '); if (w[0] == "") continue; IEnumerator e = w[0] switch
             {
-                "check" => CheckRef(w[1]), "go" => Go(w[1]), "doors" => UseDoors(int.Parse(w[1])), "shift" => Shift(), "far" => Far(), "bad" => Bad(), "stutter" => Stutter(int.Parse(w[1])), "killat" => KillAt(string.Join(" ", w.Skip(1))), "whole" => WholeCheck(), "home" => Home(), "wait" => Wait(float.Parse(w[1], CultureInfo.InvariantCulture)), "pause" => PauseThenDie(), "door-die" => DoorThenDie(), "minute-die" => MinuteThenDie(), "at-home" => AtHome(), "job-at" => JobAt(w[1]), "job-use" => JobUse(), "job-is" => JobIs(w[1] == "-" ? "" : w[1], int.Parse(w[2]), long.Parse(w[3])), "job-not" => JobNot(), "job-wall" => JobWall(), "job-door" => JobDoor(), "job-hammer" => JobHammer(int.Parse(w[1])), "job-pay-again" => JobPayAgain(), "chai-poor" => ChaiPoor(), "job-confirm" => Confirmed(long.Parse(w[1])), "no-confirm" => NoConfirm(), "job-hint" => JobHint(w[1], string.Join(" ", w.Skip(2))), "credits" => Credits(long.Parse(w[1])), "job-end" => Ending(long.Parse(w[1])), "after-end" => AfterEnd(), "fp15-save" => Fp15Save(), "job-fresh" => Fresh(), "job-ready" => Ready(), "pay-kill" => PayKill(string.Join(" ", w.Skip(1))), "money" => Money(), "once" => Once(), "audio" => AudioAt(w[1], w[2]), "audio-door" => AudioDoor(), "keys" => Keys(), "clock-rate" => ClockRate(float.Parse(w[1], CultureInfo.InvariantCulture)), "clock-keep" => ClockKeep(), "clock-resumed" => ClockResumed(), "clock-is" => ClockIs(w[1]), "drive" => Drive(w[1], int.Parse(w[2]), w.Length > 3 ? w[3] : ""), "drive-out" => DriveOut(), "car" => CarCase(w[1]), "crash" => Crash(w[1]), "parked" => Parked(), "carbase" => CarBase(int.Parse(w[1])), "carground" => CarGround(), "rhd" => RightHandDrive(), "bench" => Bench(w[1], w[2], float.Parse(w[3], CultureInfo.InvariantCulture)), "sky-pause" => SkyPause(), _ => null
+                "check" => CheckRef(w[1]), "go" => Go(w[1]), "doors" => UseDoors(int.Parse(w[1])), "shift" => Shift(), "far" => Far(), "bad" => Bad(), "stutter" => Stutter(int.Parse(w[1])), "killat" => KillAt(string.Join(" ", w.Skip(1))), "whole" => WholeCheck(), "home" => Home(), "wait" => Wait(float.Parse(w[1], CultureInfo.InvariantCulture)), "pause" => PauseThenDie(), "door-die" => DoorThenDie(), "minute-die" => MinuteThenDie(), "at-home" => AtHome(), "job-at" => JobAt(w[1]), "job-use" => JobUse(), "job-is" => JobIs(w[1] == "-" ? "" : w[1], int.Parse(w[2]), long.Parse(w[3])), "job-not" => JobNot(), "job-wall" => JobWall(), "job-door" => JobDoor(), "job-hammer" => JobHammer(int.Parse(w[1])), "job-pay-again" => JobPayAgain(), "chai-poor" => ChaiPoor(), "job-confirm" => Confirmed(long.Parse(w[1])), "no-confirm" => NoConfirm(), "job-hint" => JobHint(w[1], string.Join(" ", w.Skip(2))), "credits" => Credits(long.Parse(w[1])), "job-end" => Ending(long.Parse(w[1])), "after-end" => AfterEnd(), "fp15-save" => Fp15Save(), "job-fresh" => Fresh(), "job-ready" => Ready(), "pay-kill" => PayKill(string.Join(" ", w.Skip(1))), "money" => Money(), "once" => Once(), "audio" => AudioAt(w[1], w[2]), "audio-door" => AudioDoor(), "keys" => Keys(), "clock-rate" => ClockRate(float.Parse(w[1], CultureInfo.InvariantCulture)), "clock-keep" => ClockKeep(), "clock-resumed" => ClockResumed(), "clock-is" => ClockIs(w[1]), "drive" => Drive(w[1], int.Parse(w[2]), w.Length > 3 ? w[3] : ""), "drive-out" => DriveOut(), "car" => CarCase(w[1]), "crash" => Crash(w[1]), "parked" => Parked(), "carbase" => CarBase(int.Parse(w[1])), "carground" => CarGround(), "impact" => Impacts(w[1]), "rhd" => RightHandDrive(), "bench" => Bench(w[1], w[2], float.Parse(w[3], CultureInfo.InvariantCulture)), "sky-pause" => SkyPause(), _ => null
             };
             if (w[0] == "mark") Mark(string.Join(" ", w.Skip(1))); else if (w[0] == "found") Check("KS-FOUND", step, _s.Found.ToString() == w[1], $"found {_s.Found}; the player is told: \"{_s.Message}\"; {_kb.UsedDoors().Count} doors");
             else if (e != null) while (e.MoveNext()) yield return e.Current; else Check("KS-STEP", "a known step", false, step);
@@ -794,6 +794,158 @@ public sealed class KesarSaveStage : MonoBehaviour
         int n = 0; foreach (var why in brain.StopFor) foreach (var c in placed) if (c && why.Contains(c.transform.root.name + " ")) { n++; break; }
         return n;
     }
+
+    /// <summary>
+    /// KS-IMPACT (Ishaan 2026-12-26, the damage step): one kind of blow at 5, 20, 40, 60 and 100 km/h on Station Road, the car repaired
+    /// between speeds. Kinds: head (square into a wall), offset (40% of the nose overlapping the wall), glance (a wall 15 degrees off the way
+    /// it goes), side (a wall 1.2 m off the flank, driven into sideways), rear (reversing into the wall), wheel (a 0.3 m post in line with the
+    /// front left wheel), car (into the flank of a parked copy of itself). Each blow must be read once by the damage authority, dent no
+    /// panel 2.5 m or more from the blow by over 2 mm, stay finite, leave the cabin parts undented and every part on the car, never set it
+    /// alight or blacken it, and leave it on its wheels (righted if it went over) with throttle and steering still working. Across the
+    /// speeds the damage must grow (a glance dents less than the square blow at the same speed: the head results are kept for that).
+    /// </summary>
+    IEnumerator Impacts(string kind)
+    {
+        string id = "KS-IMPACT-" + kind; var car = FindAnyObjectByType<DrivableCar>(); var st = WorldStreamer.Instance;
+        foreach (var c in FindObjectsByType<DrivableCar>(FindObjectsSortMode.None)) if (c.name.Contains("VEH-STARTER")) car = c;
+        if (!car || !st) { Check(id, kind, false, "no car or streamer"); yield break; }
+        if (car.Seated) { car.Leave(); yield return Wait(3f); }
+        var look = car.GetComponent<CarLook>(); var dents = car.GetComponent<CarDents>(); var dmg = car.GetComponent<VehicleDamage>(); var wreck = car.GetComponent<CarWreck>(); var rb = car.Body;
+        if (!dmg) { Check(id, kind, false, "no damage authority on the car"); yield break; }
+        var pts = Stretch("station", false, -4560, -4300, out var d, out var left);
+        Vector3 T(Vector2 q) => new Vector3(q.x, 0f, q.y); float Yaw(Vector2 v) => Mathf.Atan2(v.x, v.y) * Mathf.Rad2Deg;
+        var pe = _s.Place(T(pts[0] - left * 8f) + Vector3.up * 200f, Yaw(d), false); while (pe.MoveNext()) yield return pe.Current; yield return Wait(1.5f);
+        var at = WorldStreamer.ToLocal(T(pts[0])); float gy = GroundBelow(at + Vector3.up * 400f, rb, 800f);
+        if (float.IsNegativeInfinity(gy)) { Check(id, kind, false, "no ground at the start"); yield break; }
+        Vector3 fwd = new Vector3(d.x, 0f, d.y), side = new Vector3(left.x, 0f, left.y);
+        float halfW = KesarVehicles.SizeOf(car).x, halfL = KesarVehicles.SizeOf(car).y;
+        bool ok = true; var log = new System.Text.StringBuilder(); float lastTotal = -1f, lastDent = -1f;
+        Vector3 Own(Vector3 w) => Quaternion.Inverse(car.transform.rotation) * (w - car.transform.position);    // in the car's frame (rotation only)
+        if (kind == "head")
+        {   // what the car is made of for collisions: where the blow lands depends on it
+            var cols = new System.Text.StringBuilder();
+            foreach (var c in car.GetComponentsInChildren<Collider>()) if (!c.isTrigger && !(c is WheelCollider) && c.enabled) { var b = c.bounds; var m = Own(b.center); cols.Append($"{c.name} ({c.GetType().Name}) at x {m.x:0.00} z {m.z:0.00} y {m.y:0.00}, {b.size.x:0.00}x{b.size.z:0.00}x{b.size.y:0.00}; "); }
+            log.Append($"colliders: {cols}");
+        }
+        GameObject other = null;
+        var speeds = new List<float> { 5f, 20f, 40f, 60f, 100f }; int retries = 0;
+        for (int si = 0; si < speeds.Count; si++)
+        {
+            float kmh = speeds[si];
+            dmg.Repair(); if (other) Destroy(other);
+            float speed = kmh / 3.6f; bool rear = kind == "rear", sideways = kind == "side";
+            Vector3 travel = sideways ? side : fwd; Quaternion carRot = Quaternion.LookRotation(rear ? -fwd : fwd, Vector3.up);
+            Vector3 start = new Vector3(at.x, gy + 0.6f, at.z);
+            // what it hits
+            GameObject target; float gap = sideways ? halfW + 1.2f + halfL : 14f;
+            DrivableCar mover = car;                                 // the car that is driven into the blow: this one, or for "side" the one that rams it
+            if (sideways)
+            {   // a T-bone: a copy of the car (no skin) driven square into the parked car's left flank
+                other = Instantiate(car.gameObject); other.name = "Ramming car (KS-IMPACT)"; foreach (var skin in other.GetComponents<SaloonSkin>()) Destroy(skin);
+                target = other; mover = other.GetComponent<DrivableCar>();
+                var orb = other.GetComponent<Rigidbody>(); orb.isKinematic = true;
+                other.transform.SetPositionAndRotation(start + side * gap, Quaternion.LookRotation(-side, Vector3.up)); Physics.SyncTransforms();
+                car.PlaceParked(start, carRot); float tp = Time.realtimeSinceStartup; while (!car.Settled && Time.realtimeSinceStartup - tp < 8f) yield return null;
+                travel = -side; orb.isKinematic = false;
+            }
+            else if (kind == "car")
+            {
+                other = Instantiate(car.gameObject); other.name = "Struck car (KS-IMPACT)"; foreach (var skin in other.GetComponents<SaloonSkin>()) Destroy(skin);
+                target = other; var ocar = other.GetComponent<DrivableCar>();
+                ocar.PlaceParked(start + travel * (gap + halfW) + Vector3.up * 0.1f, Quaternion.LookRotation(side, Vector3.up));
+                float tw = Time.realtimeSinceStartup; while (!ocar.Settled && Time.realtimeSinceStartup - tw < 6f) yield return null;
+            }
+            else
+            {
+                target = GameObject.CreatePrimitive(kind == "wheel" ? PrimitiveType.Cylinder : PrimitiveType.Cube); target.name = "Impact test " + kind;
+                target.AddComponent<Rigidbody>().isKinematic = true;
+                if (kind == "wheel")
+                {   // a post in line with the front left wheel (left of the car's own frame), 0.3 m across and 1 m high
+                    var wl = car.frontLeft ? Quaternion.Inverse(car.transform.rotation) * (car.frontLeft.transform.position - car.transform.position) : new Vector3(-halfW + 0.2f, 0f, 0f);
+                    target.transform.localScale = new Vector3(0.3f, 0.5f, 0.3f);
+                    target.transform.position = start + travel * gap + carRot * new Vector3(wl.x, 0f, 0f) + Vector3.up * 0.0f;
+                }
+                else
+                {
+                    // the side blow is a car-sized barrier driven into the parked car's flank (a T-bone): a car shoved sideways on its own tyres
+                    // trips over them, and that was what the first run measured. The glance wall is 30 m long, so its end never meets the nose.
+                    target.transform.localScale = sideways ? new Vector3(4.4f, 1.3f, 1.5f) : new Vector3(kind == "glance" ? 30f : 8f, 3f, 1f);
+                    Vector3 pos = start + travel * gap + Vector3.up * (sideways ? 0.75f : 1.0f); var rot = Quaternion.LookRotation(travel, Vector3.up);
+                    if (kind == "glance") rot *= Quaternion.Euler(0f, 75f, 0f);                                   // the face 15 degrees off the way the car goes
+                    if (kind == "offset") pos += carRot * Vector3.right * (4f + halfW * 2f * 0.5f - halfW * 2f * 0.4f);   // overlapping 40% of the nose (right side)
+                    target.transform.SetPositionAndRotation(pos, rot);
+                }
+            }
+            if (!sideways) { rb.isKinematic = true; car.transform.SetPositionAndRotation(start, carRot); Physics.SyncTransforms(); rb.isKinematic = false; }
+            // a driver at the wheel who lifts off: no throttle, no brake (unseated, a car ran with its parking brake on, skidded at the first
+            // touch and parked itself the moment it slowed, which is what made the first two runs' offset and glance results noise)
+            var mrb = mover.Body; mover.aiDriver = () => Vector2.zero; mrb.isKinematic = false; mrb.linearVelocity = travel * speed; mrb.angularVelocity = Vector3.zero;
+            int blows0 = dmg.Blows, scrapes0 = dmg.Scrapes, knocks0 = car.Knocks;
+            // every collision in the window: the hardest is the one reported, every blow's point (in the car's frame) bounds "local"
+            VehicleDamage.Impact worstHit = default; bool any = false; Vector3 worstLocal = Vector3.zero; var blowLocal = new List<Vector3>();
+            bool touched = false;
+            System.Action<VehicleDamage.Impact> onHit = h => { if (target && h.struckCollider && h.struckCollider.transform.IsChildOf(target.transform)) touched = true; if (!h.scrape) blowLocal.Add(car.transform.InverseTransformPoint(h.point)); if (!any || h.severity > worstHit.severity) { worstHit = h; any = true; worstLocal = Own(h.point); } };
+            dmg.Impacted += onHit;
+            // the speed is held only until the car first touches anything (a glance only scrapes: held on, it shoved the car into the wall)
+            float t0 = Time.time; float hold = Mathf.Max(0.6f, (gap + 1f) / Mathf.Max(1f, speed));
+            float touchedAt = -1f;
+            while (Time.time - t0 < hold + 2.5f)
+            {
+                if (touched && touchedAt < 0f) touchedAt = Time.time;
+                if (Time.time - t0 < hold && !touched) mrb.linearVelocity = travel * speed + Vector3.up * mrb.linearVelocity.y;   // until it meets the test object itself
+                yield return new WaitForFixedUpdate();
+            }
+            yield return Wait(0.5f);
+            dmg.Impacted -= onHit; mover.aiDriver = null;
+            if (any && hit_is_person(worstHit) && retries < 3)
+            {
+                retries++; log.Append($"{kmh:0} km/h: a passer-by ({worstHit.struck}) walked into the test, run again; ");
+                if (target) Destroy(target); if (other) Destroy(other); rb.linearVelocity = Vector3.zero; rb.angularVelocity = Vector3.zero;
+                if (!sideways) car.PlaceParked(start, carRot); float tr = Time.realtimeSinceStartup; while (!car.Settled && Time.realtimeSinceStartup - tr < 8f) yield return null;
+                yield return Wait(3f); si--; continue;
+            }
+            bool blow = dmg.Blows > blows0; var hit = worstHit;
+            var blowWorld = new List<Vector3>(); foreach (var q in blowLocal) blowWorld.Add(car.transform.TransformPoint(q));
+            bool fin = true; float most = dents ? dents.MostDisplaced(out fin, out _) : 0f;
+            float far = dents && blowWorld.Count > 0 ? dents.MostDisplacedAway(blowWorld, 2.5f) : most;
+            bool cell = false; foreach (var n in dents ? dents.DentedNames() : Enumerable.Empty<string>()) { var l = n.ToLowerInvariant(); if (l.Contains("interior") || l.Contains("seat") || l.Contains("steer") || l.Contains("glass")) cell = true; }
+            var box = new Bounds(car.transform.position, Vector3.zero); foreach (var c in car.GetComponentsInChildren<Collider>()) if (!c.isTrigger) box.Encapsulate(c.bounds); box.Expand(1f);
+            bool partsOn = true; if (look && look.model) foreach (var r in look.model.GetComponentsInChildren<Renderer>()) if (r.enabled && !box.Contains(r.bounds.center)) partsOn = false;
+            bool fire = wreck && (wreck.Burning || wreck.Burnt);
+            float total = dmg.Total; string state = dmg.Describe();      // read now, before the drive afterwards can add anything
+            string struckState = other && other.TryGetComponent<VehicleDamage>(out var od) ? $", the struck car: {od.Describe()}" : "";
+            if (target) Destroy(target); if (other) Destroy(other);
+            // back on its wheels, settled, then backing away with the wheel turned (the road it came along is clear)
+            float up = Vector3.Dot(car.transform.up, Vector3.up); rb.linearVelocity = Vector3.zero; rb.angularVelocity = Vector3.zero;
+            if (up < 0.8f) car.PlaceParked(car.transform.position + Vector3.up * 1f, Quaternion.LookRotation(Vector3.ProjectOnPlane(car.transform.forward, Vector3.up).normalized, Vector3.up));
+            else car.PlaceParked(car.transform.position, car.transform.rotation);
+            float ts = Time.realtimeSinceStartup; while (!car.Settled && Time.realtimeSinceStartup - ts < 8f) yield return null; yield return Wait(0.3f);
+            var g = TyreGaps(car); bool onRoad = car.Settled && g.on == 4 && Mathf.Abs(g.worst) <= 0.03f;
+            float yaw0 = car.transform.eulerAngles.y; var p0 = car.transform.position;
+            var holding = new HashSet<string>(); System.Action<VehicleDamage.Impact> onHold = h => holding.Add(h.struck);
+            dmg.Impacted += onHold;
+            car.aiDriver = () => new Vector2(0.6f, -0.8f); yield return Wait(2.5f); car.aiDriver = null;
+            dmg.Impacted -= onHold;
+            string backing = $"kinematic {rb.isKinematic}, speed {rb.linearVelocity.magnitude:0.0} m/s{(holding.Count > 0 ? ", touching " + string.Join("/", holding) : "")}";
+            float moved = (car.transform.position - p0).magnitude, turned = Mathf.Abs(Mathf.DeltaAngle(yaw0, car.transform.eulerAngles.y)); bool drives = moved > 2f && turned > 5f;
+            rb.linearVelocity = Vector3.zero;
+            bool grows = kmh <= 5f || (total >= lastTotal - 0.001f && most >= lastDent - 0.002f);
+            bool expectBlow = kmh >= 20f && kind != "glance";
+            bool good = (blow || !expectBlow) && far <= 0.002f && fin && !cell && partsOn && !fire && onRoad && drives && grows && (kmh > 5f || most < 0.01f);
+            if (kind == "glance" && kmh >= 40f && _headDent.TryGetValue(kmh, out float hd) && most >= hd) good = false;   // a glance dents less than the square blow
+            // an offset blow (40% of the nose, on its right) stays on the struck side: the right lamp takes more than the left, the left fender none
+            if (kind == "offset" && kmh >= 20f && (dmg.State[VehicleDamage.Part.HeadlightR] <= dmg.State[VehicleDamage.Part.HeadlightL] || dmg.State[VehicleDamage.Part.FenderFL] > 0.001f)) good = false;
+            if (kind == "head") _headDent[kmh] = most;
+            if (!good) ok = false; lastTotal = total; lastDent = most;
+            var hq = worstLocal;
+            log.Append($"{kmh:0} km/h: {(good ? "ok" : "FAIL")}, {(any ? $"hardest {(hit.scrape ? "scrape" : "blow")} {hit.severity:0.0} m/s at the {hit.zone} [car frame x {hq.x:0.00} z {hq.z:0.00} y {hq.y:0.00}, {hit.spread:0.00} m across] (closing {hit.closing:0.0}, sliding {hit.sliding:0.0}, {hit.struck} x{hit.struckFactor:0.00})" : "touched nothing")}, {(blow ? "" : "no blow, ")}dent {most * 100f:0.0} cm, 2.5 m from every blow {far * 1000f:0.0} mm, {state}; damage total {total:0.00}{(fire ? ", ON FIRE" : "")}{(partsOn ? "" : ", PART OFF THE CAR")}{(cell ? ", CABIN DENTED" : "")}, upright {up:0.00}, wheels {(onRoad ? "on the road" : "NOT on the road: " + g.text)}, then backed {moved:0.0} m turning {turned:0} deg{(drives ? "" : " (" + backing + ")")}{struckState}. ");
+        }
+        if (other) Destroy(other);
+        dmg.Repair();
+        Check(id, $"{kind} impacts at 5-100 km/h: read once, local, finite, growing with speed, no fire, no part off, cabin undented, on its wheels and drivable after", ok, log.ToString());
+    }
+    static bool hit_is_person(VehicleDamage.Impact h) => h.struckCollider && h.struckCollider.GetComponentInParent<KesarCitizen>() != null;
+    readonly Dictionary<float, float> _headDent = new Dictionary<float, float>();     // the head blow's dent by speed, for the glance
 
     IEnumerator Crash(string kind)
     {

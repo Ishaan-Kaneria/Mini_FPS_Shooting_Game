@@ -76,5 +76,5 @@ public sealed class KesarVehicle : MonoBehaviour
     public static readonly EntityId StarterId = EntityId.Make("VEH", 1);
 
     /// <summary>The persistent vehicle record of a car, or null for a car that has none (traffic, a test copy).</summary>
-    public static KesarVehicle Of(Component c) => c != null ? c.GetComponentInParent<KesarVehicle>() : null;
+    public static KesarVehicle Of(Component c) => c != null ? c.GetComponentInParent<KesarVehicle>(true) : null;
 }

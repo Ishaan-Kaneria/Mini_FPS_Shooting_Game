@@ -64,7 +64,7 @@ public sealed class KesarEntity : MonoBehaviour
     public static KesarEntity Of(Component c, bool add = false)
     {
         if (c == null) return null;
-        var e = c.GetComponentInParent<KesarEntity>();
+        var e = c.GetComponentInParent<KesarEntity>(true);     // a pooled body is made inactive: it is found all the same
         if (e == null && add) e = c.gameObject.AddComponent<KesarEntity>();
         return e;
     }

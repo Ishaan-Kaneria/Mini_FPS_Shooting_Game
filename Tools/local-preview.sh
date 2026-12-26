@@ -40,6 +40,24 @@ bad=$(diff "$w/base.txt" "$w/new.txt" | grep '^[<>]' | cut -c3- | awk -F'[.:]' '
 if [ -n "$bad" ]; then echo "local-preview: REFUSED, the saved fields of these classes differ from the base player (needs a real Unity build):"; echo "$bad"; diff "$w/base.txt" "$w/new.txt" | head -20; exit 1; fi
 echo "local-preview: saved-field layout matches the base player ($(wc -l < "$w/base.txt") fields; new classes: $(diff "$w/base.txt" "$w/new.txt" | grep -c '^>' || true) fields)"
 mkdir "$w/player"; cp -a "$base"/. "$w/player/"; cp "$w/Assembly-CSharp.dll" "$w/player/$m/Assembly-CSharp.dll"
+# The start-up methods: a player calls only those listed in RuntimeInitializeOnLoads.json (written by Unity at build time), so the game's own
+# entries are rewritten from the new code (2026-12-27: a method added since the base build never ran, and the test stage never attached).
+taskset -c 8 "$ed/NetCoreRuntime/dotnet" "$ed"/DotNetSdk/sdk/*/Roslyn/bincore/csc.dll -nologo -nostdlib -out:"$w/Inits.exe" -r:"$lib/mscorlib.dll" -r:"$lib/System.Core.dll" -r:"$lib/System.dll" Tools/LocalPreview/Inits.cs > /dev/null
+MONO_PATH="$w/managed" taskset -c 8 "$ed/MonoBleedingEdge/bin/mono" "$w/Inits.exe" "$w/managed/Assembly-CSharp.dll" > "$w/inits.txt"
+python3 - "$w/player/${m%/Managed}/RuntimeInitializeOnLoads.json" "$w/inits.txt" <<'PY' || { echo "local-preview: REFUSED, the start-up methods could not be listed"; exit 1; }
+import json, sys
+path, found = sys.argv[1], sys.argv[2]
+d = json.load(open(path)); old = d["root"]
+new = [dict(assemblyName="Assembly-CSharp", nameSpace=n, className=c, methodName=me, loadTypes=int(l), isUnityClass=False)
+       for n, c, me, l in (x.strip().split("|") for x in open(found) if x.strip())]
+key = lambda e: (e["nameSpace"], e["className"], e["methodName"])
+mine = lambda e: e["assemblyName"] == "Assembly-CSharp" and e["nameSpace"] != "__GEN"     # __GEN: Netcode's generated code, kept as built
+was = {key(e) for e in old if mine(e)}; now = {key(e) for e in new}
+if not new: sys.exit("no start-up methods found")
+d["root"] = [e for e in old if not mine(e)] + new
+json.dump(d, open(path, "w"), separators=(",", ":"))
+print(f"local-preview: start-up methods {len(now)} (added {len(now - was)}: {', '.join(sorted('.'.join(k[1:]) for k in now - was)) or '-'}; removed {len(was - now)}: {', '.join(sorted('.'.join(k[1:]) for k in was - now)) or '-'})")
+PY
 # data files the game reads from beside the player (PREVIEW_DATA, space separated), e.g. the Horizon exterior's v2.mesh and textures
 for f in ${PREVIEW_DATA:-}; do cp "$f" "$w/player/"; echo "local-preview: data $(basename "$f") $(sha256sum "$f" | cut -c1-16)" | tee -a "$w/data.txt"; done
 { echo "base $base"; echo "commit $(git rev-parse HEAD)"; echo "dirty $(git status --short -- Assets | grep -c '\.cs$' || true) .cs files"; echo "sources sha256 $(cat "${files[@]}" | sha256sum | cut -c1-16) (${#files[@]} files, compiled order)"; echo "dll sha256 $(sha256sum "$w/Assembly-CSharp.dll" | cut -c1-16)"; date -u +"built %Y-%m-%dT%H:%MZ"; } > "$w/player/PREVIEW.txt"

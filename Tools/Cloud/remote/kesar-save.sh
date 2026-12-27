@@ -157,6 +157,11 @@ fi
 if has combat; then fresh
   play "found None;wait 2;damage"
 fi
+# Part "body": the player's own body (PT-1b Build A): a new game picks one of the four and keeps it; views and walking; the same after a quit.
+if has body; then fresh
+  play "found None;wait 2;body new"
+  play "found Whole;body again"
+fi
 # Part "carground": the parked car comes to rest on its wheels (bay, flat, kerb, tile edge, slope, uneven, in and out, origin shift),
 # then the bay after a continue.
 if has carground; then fresh

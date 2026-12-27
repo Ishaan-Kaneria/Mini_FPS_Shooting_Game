@@ -163,6 +163,14 @@ public sealed partial class KesarSave : MonoBehaviour
         return s;
     }
 
+    /// <summary>The local player's look, on their own character record (PT-1b: "body:MaleA;seed:1234"; clothing will add its own keys).
+    /// Empty until a body is chosen; a new game (<see cref="StartFromHome"/>) starts a new record, and so a new body.</summary>
+    public string Appearance
+    {
+        get => _world != null ? Me(_world).appearance ?? "" : "";
+        set { if (_world == null || Me(_world).appearance == (value ?? "")) return; Me(_world).appearance = value ?? ""; Save(); }
+    }
+
     /// <summary>Saves without a frame waiting for the disk. timed: the minute's save, left out when nothing has changed.</summary>
     public void Save(bool timed = false)
     {

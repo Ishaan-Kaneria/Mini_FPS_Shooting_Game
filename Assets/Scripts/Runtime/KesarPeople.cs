@@ -35,7 +35,11 @@ public sealed partial class KesarPeople : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     static void ResetStatics() { Instance = null; CountOverride = -1; ShadowLevelsOverride = -1; AuthorityOverride = null; SeedBaseOverride = null; DensityOverride = null; HourSource = null; _density = null; _counts = null; CountConfigOverride = null; _configName = null; _configWant = null; _configCount = -2; _arg = null; _argRead = false; }
 
-    static readonly string[] Bodies = { "MaleA", "MaleB", "FemaleA", "FemaleB" };
+    /// <summary>The four approved bodies (Resources/KesarPeople), the player's included (PT-1b).</summary>
+    public static readonly string[] Bodies = { "MaleA", "MaleB", "FemaleA", "FemaleB" };
+    /// <summary>How many shirt and trouser colours people are dressed from (the player's body too).</summary>
+    public int ShirtKinds => P.shirts.Length;
+    public int TrouserKinds => P.trousers.Length;
     public enum Origin : byte { Street, Corner, Door, Haze, Fill }
 
     /// <summary>One passer-by: who it is for now (a seed, a route, a mood), wearing a body (its look). Never saved.</summary>

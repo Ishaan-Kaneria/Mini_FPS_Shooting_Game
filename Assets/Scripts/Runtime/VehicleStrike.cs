@@ -67,6 +67,9 @@ public class VehicleStrike : MonoBehaviour
         Vector3 flat = Vector3.ProjectOnPlane(velocity, Vector3.up);
         float speed = flat.magnitude;
         RestoreCollisions();
+        var nowPos = transform.position; var nowRot = transform.rotation;
+        if (!_hadPose) { _prevPos = nowPos; _prevRot = nowRot; _hadPose = true; }
+        var fromPos = _prevPos; var fromRot = _prevRot; _prevPos = nowPos; _prevRot = nowRot;
         if (speed < minSpeed || _mask == 0) return;
         Vector3 travel = flat / speed;
         float along = Vector3.Dot(travel, transform.forward), across = Vector3.Dot(travel, transform.right);
@@ -86,6 +89,37 @@ public class VehicleStrike : MonoBehaviour
         Strike(centre, half, speed, travel, flat, 1f);
         // Then the rest of it, as it goes by: someone already struck by the leading face is not struck again.
         Strike(transform.TransformPoint(new Vector3(0f, 0.8f, 0f)), new Vector3(halfWidth + 0.08f, 0.7f, halfLength), speed, travel, flat, sideShare);
+        // Kesar's people (Ishaan 2026-12-27): found through KesarPeople's live registry, a spatial filter and a swept check of the car's
+        // body from its last pose to this one (CarSweep), not through collision layers (theirs are left as they are), so a fast car never
+        // passes through someone between two steps. Their blow goes through the one damage decision as below.
+        if (KesarPeople.Instance) StrikeKesarPeople(fromPos, fromRot, nowPos, nowRot, speed, travel);
+    }
+
+    Vector3 _prevPos; Quaternion _prevRot; bool _hadPose;
+    /// <summary>Kesar people this car met (the checks).</summary>
+    [System.NonSerialized] public int KesarMet;
+
+    void StrikeKesarPeople(Vector3 fromPos, Quaternion fromRot, Vector3 toPos, Quaternion toRot, float speed, Vector3 travel)
+    {
+        var centre = new Vector3(0f, 0.8f, 0f); var half = new Vector3(halfWidth + 0.05f, 0.7f, halfLength + 0.1f);
+        float reach = CarSweep.Reach(half, centre, Vector3.Distance(fromPos, toPos), 0.3f), reach2 = reach * reach;
+        var live = KesarPeople.Live;
+        for (int i = 0; i < live.Count; i++)
+        {
+            var person = live[i]; if (person == null) continue;
+            var feet = person.transform.position; if ((feet - toPos).sqrMagnitude > reach2) continue;            // the spatial filter
+            if (!person.TryGetComponent<Health>(out var health) || health.IsDead) continue;                     // no body to hurt (combat off)
+            if (!health.TryGetComponent<KesarHitTarget>(out var kesarBody)) continue;
+            if (Recent.TryGetValue(health, out float until) && Time.time < until) continue;                      // one contact, one impact
+            if (CarSweep.Meets(fromPos, fromRot, toPos, toRot, centre, half, feet, 0.3f, 1.8f, out var at) < 0f) continue;
+            if (Recent.Count > 24) Prune();
+            Recent[health] = Time.time + 1.5f; uint attack = DamageAttacks.Next(); Attacks[health] = attack; KesarMet++;
+            var c = person.GetComponentInChildren<Collider>();
+            var ke = new KesarHitEvent { kind = KesarHitKind.Vehicle, instigator = Driver != null ? Driver : gameObject, collider = c, target = kesarBody,
+                                         point = at, direction = travel, speed = speed, attack = attack };
+            KesarHits.Raise(ref ke);
+            if (c != null) PassThrough(health);
+        }
     }
 
     /// <summary>

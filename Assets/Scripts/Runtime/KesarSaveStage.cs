@@ -901,9 +901,13 @@ public sealed partial class KesarSaveStage : MonoBehaviour
             Need(vs != null && !VehicleStrike.LegacyDamage, $"the car's VehicleStrike {(vs ? "is there" : "MISSING")} and the arenas' car damage is {(VehicleStrike.LegacyDamage ? "STILL ON" : "off")} in Kesar");
 
             // A. a real car through them at 20 km/h (people and cars pass through each other: the car does not stop)
-            var rb = car.Body; var start = WorldStreamer.ToLocal(T(pts[0])); float gy = GroundBelow(start + Vector3.up * 400f, rb, 800f);
+            // the car on the person's own line, 12 m behind them (the placing hook stands people on the pavement, from their walk graph:
+            // the first run, 2026-12-27, started the car on the road's line and it passed them 3.3 m away)
+            var rb = car.Body; var fwd3 = new Vector3(d.x, 0f, d.y); var start = person.transform.position - fwd3 * 12f; float gy = GroundBelow(start + Vector3.up * 400f, rb, 800f);
+            if (float.IsNegativeInfinity(gy)) gy = person.transform.position.y;
             rb.isKinematic = true; car.transform.SetPositionAndRotation(new Vector3(start.x, gy + 0.5f, start.z), Quaternion.Euler(0f, Yaw(d), 0f)); Physics.SyncTransforms(); rb.isKinematic = false;
-            float hp0 = h.Current; int hurts0 = target.Hurts, blows0 = target.Blows;
+            foreach (var wc in new[] { car.frontLeft, car.frontRight, car.rearLeft, car.rearRight }) if (wc) wc.brakeTorque = 0f;   // a parked car's brakes (see KS-CRASH)
+            float hp0 = h.Current; int hurts0 = target.Hurts, blows0 = target.Blows, met0 = vs.KesarMet;
             car.aiDriver = () => new Vector2(0f, car.ForwardSpeed < 20f / 3.6f ? 0.7f : 0f);
             float closest = float.MaxValue, top = 0f; var p0 = car.transform.position;
             float t0 = Time.time; while (Time.time - t0 < 12f && Vector3.Dot(car.transform.position - person.transform.position, car.transform.forward) < 6f)
@@ -911,7 +915,7 @@ public sealed partial class KesarSaveStage : MonoBehaviour
             car.aiDriver = () => new Vector2(0f, -1f); yield return Wait(2f); car.aiDriver = null;
             int carHurts = target.Hurts - hurts0;
             string layers = string.Join(",", person.GetComponentsInChildren<Collider>(true).Select(c => $"{LayerMask.LayerToName(c.gameObject.layer)}{(c.enabled ? "" : "(off)")}{(c.isTrigger ? "(trigger)" : "")}").Distinct());
-            Need(carHurts == 1, $"the car at 20 km/h hurt them {carHurts} time(s) ({hp0:0} -> {h.Current:0} health, {target.Blows - blows0} blows, {target.Repeats} repeats refused; the car drove {(car.transform.position - p0).magnitude:0.0} m, top {top * 3.6f:0} km/h, closest {closest:0.00} m to them; their colliders {layers}; withheld {vs.Withheld})");
+            Need(carHurts == 1, $"the car at 20 km/h hurt them {carHurts} time(s) ({hp0:0} -> {h.Current:0} health, {target.Blows - blows0} blows, {target.Repeats} repeats refused; the car drove {(car.transform.position - p0).magnitude:0.0} m, top {top * 3.6f:0} km/h, closest {closest:0.00} m to them; their colliders {layers}; withheld {vs.Withheld}, met through the registry {vs.KesarMet - met0})");
             h.ResetHealth(); target.ResetForReuse(); yield return Wait(0.5f);
 
             // B. steady contact: the same impact every frame for 2 s

@@ -59,6 +59,8 @@ public class PlayerMotor : MonoBehaviour
 
     /// <summary>Keeps walking forward with no key held (tap-to-latch, for a touchpad: a held key stops the pointer).</summary>
     [System.NonSerialized] public bool AutoForward;
+    /// <summary>Sprint as if the key were held (Kesar's visual checks of the player's body, PT-1b; never set in play).</summary>
+    [System.NonSerialized] public bool AutoSprint;
 
     [Header("Gamepad Look")]
     [Tooltip("Degrees per second the right stick turns you at full push, before the " +
@@ -608,6 +610,9 @@ public class PlayerMotor : MonoBehaviour
         if (_cc != null) _cc.enabled = true;
     }
 
+    /// <summary>The view's pitch in degrees, down positive (the visual checks of the player's body, PT-1b).</summary>
+    public void SetPitch(float degrees) { _pitch = Mathf.Clamp(degrees, -pitchClamp, pitchClamp); }
+
     /// <summary>Out of a car: the view faces the way the car does.</summary>
     public void FaceAfterSeat(float yaw)
     {
@@ -813,7 +818,7 @@ public class PlayerMotor : MonoBehaviour
         bool moving = moveInput.sqrMagnitude > 0.01f || SprintDrivesForward;
         bool allowed = moving || !controls.sprintNeedsMovement;
 
-        if (MobileInput.Sprint) return allowed;
+        if (MobileInput.Sprint || AutoSprint) return allowed;
 
         // Left stick click latches a sprint until the stick comes back to centre, which
         // is what every pad shooter does. Holding a stick down while steering with it is

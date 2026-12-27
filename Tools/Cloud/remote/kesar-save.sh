@@ -21,8 +21,9 @@ sums() { (cd "$MAIN" && find . -path ./.local/share/KesarGame -prune -o -type f 
 MAIN0="$(sums)"; N=0
 note() { echo "$1" >> "$R"; echo "[KesarSave] $1"; }
 # one process: play "steps" [quit|die]
+VIEW=(-batchmode -nographics)   # headless; part "bodyview" renders
 play() {
-  N=$((N + 1)); local want="${2:-quit}" t0 code; t0=$(date +%s); HOME="$MAIN" timeout "${PLAY_TIMEOUT:-240}" bash "$B/Play_Kesar.sh" -batchmode -nographics -kesarSaveTest "$OUT" "$1" "${EXTRA[@]}" > /dev/null 2>&1; code=$?
+  N=$((N + 1)); local want="${2:-quit}" t0 code; t0=$(date +%s); HOME="$MAIN" timeout "${PLAY_TIMEOUT:-240}" bash "$B/Play_Kesar.sh" "${VIEW[@]}" -kesarSaveTest "$OUT" "$1" "${EXTRA[@]}" > /dev/null 2>&1; code=$?
   if { [ "$want" = quit ] && [ $code -ne 0 ]; } || { [ "$want" = die ] && [ $code -ne 137 ]; }; then note "FAIL KS-RUN process $N ended with $code, expected $want ($1)"; tail -20 "$KG/player.log"
   # a player stopped from outside (the laptop's heat guard) quits cleanly with 0: a process must also have finished its steps
   # (2026-12-27: two impact processes killed at 104 C left no result and no failure)
@@ -156,6 +157,11 @@ fi
 # Part "combat": lane G's one damage decision (with the switch on for the check only). Not "damage": that is the damaged-save part below.
 if has combat; then fresh
   play "found None;wait 2;damage"
+fi
+# Part "bodyview": what the camera sees of the player's body, each of the four, rendered (with graphics: pictures in out/shots).
+if has bodyview; then VIEW=(-screen-fullscreen 0 -screen-width 1280 -screen-height 720); fresh
+  f=None; for b in MaleA MaleB FemaleA FemaleB; do play "found $f;wait 3;bodyview $b"; f=Whole; done
+  VIEW=(-batchmode -nographics)
 fi
 # Part "body": the player's own body (PT-1b Build A): a new game picks one of the four and keeps it; views and walking; the same after a quit.
 if has body; then fresh

@@ -33,9 +33,9 @@ public static class KesarCombatRules
     {
         public HealthDoc health = new HealthDoc(); public DamageDoc damage = new DamageDoc(); public ReactionDoc reaction = new ReactionDoc();
         public FearDoc fear = new FearDoc(); public DefeatDoc defeat = new DefeatDoc(); public ClipsDoc clips = new ClipsDoc();
-        /// <summary>Kesar's people and player can be hurt (PT-1b's injuries). Off until Ishaan approves PT-1b gameplay (2026-12-26): the
-        /// bodies are wired but carry no Health in play. The checks turn it on for themselves through <see cref="Override"/>.</summary>
-        public bool active;
+        /// <summary>Kesar's people and player can be hurt (PT-1b's injuries). On since Ishaan approved PT-1b (2026-12-27: "Approve integrating
+        /// lane G after correcting KS-DAMAGE"); the checks can still set it for themselves through <see cref="Override"/>.</summary>
+        public bool active = true;
         [NonSerialized] public string from = "defaults";
     }
 

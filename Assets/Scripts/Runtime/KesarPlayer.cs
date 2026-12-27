@@ -1,15 +1,12 @@
+using System;
 using System.Collections.Generic;
-using System.IO;
-using TMPro;
 using UnityEngine;
-using UnityEngine.EventSystems;
-using UnityEngine.InputSystem.UI;
-using UnityEngine.UI;
 
 /// <summary>
 /// What the player can do in Kesar for now, beside walking (<see cref="PlayerMotor"/>): open and close doors, pause, quit. Works with
 /// a touchpad alone: the pointer looks, Shift by itself runs forward, a double tap on W keeps walking, and the arrow keys look
-/// too. No weapons, people or money yet. Look speed is kept in the Kesar save folder, not in the game's settings.
+/// too. It draws nothing: the screens, the prompt and the messages belong to the interface (<see cref="KesarScreens"/>), which listens to
+/// <see cref="Started"/>, <see cref="Toasted"/> and <see cref="PromptText"/>, and holds the player still with <see cref="Hold"/> while a screen is open.
 /// </summary>
 [RequireComponent(typeof(PlayerMotor))]
 [DefaultExecutionOrder(20)]
@@ -19,15 +16,27 @@ public sealed class KesarPlayer : MonoBehaviour, KesarInteract.ISource
     [Tooltip("Arm's length for a door, metres from the eye.")] public float doorReach = 2.2f;
     [Tooltip("For a wide gate or a shutter.")] public float gateReach = 2.8f;
 
-    [System.Serializable] class Kept { public float look = 1f; }
+    /// <summary>The look-speed file of the builds before 2026-12-27; KesarSettings reads it once and keeps its own.</summary>
+    [Serializable] internal class Kept { public float look = 1f; }
 
-    PlayerMotor _motor; float _look = 1f, _baseLook, _lastForward = -9f; bool _paused;
-    Canvas _canvas; TextMeshProUGUI _saved, _time; RectTransform _menu, _ask, _promptPlate, _dot; TextMeshProUGUI _prompt, _toast; float _toastUntil;
+    PlayerMotor _motor; float _baseLook, _lastForward = -9f; bool _paused, _inputWas = true;
     readonly RaycastHit[] _hits = new RaycastHit[24];
-    static string File_ => Path.Combine(KesarWorld.SaveFolder, "kesar_settings.json");
 
+    /// <summary>The player is in the world (after its own start): the interface attaches here.</summary>
+    public static event Action<KesarPlayer> Started;
+    /// <summary>A line to say to the player, and for how many seconds.</summary>
+    public event Action<string, float> Toasted;
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { Started = null; }
+
+    public PlayerMotor Motor => _motor;
     public bool Paused => _paused;
+    /// <summary>A screen of the interface is over the world: no key reaches the player.</summary>
+    public bool Held { get; private set; }
     public string PromptText { get; private set; } = "";
+    /// <summary>The player's look speed (1 = as tuned). KesarSettings keeps it.</summary>
+    public float LookSpeed { get => _baseLook > 0f ? _motor.sensitivity / _baseLook : 1f; set => _motor.sensitivity = _baseLook * Mathf.Clamp(value, 0.2f, 4f); }
+    /// <summary>Two taps on forward keep walking (the touchpad rule); the player can turn it off.</summary>
+    public bool TapToWalkOn { get; set; } = true;
 
     void Awake()
     {
@@ -46,37 +55,30 @@ public sealed class KesarPlayer : MonoBehaviour, KesarInteract.ISource
 
     void Start()
     {
-        try { if (File.Exists(File_)) _look = Mathf.Clamp(JsonUtility.FromJson<Kept>(File.ReadAllText(File_)).look, 0.2f, 4f); } catch { _look = 1f; }
-        _motor.sensitivity = _baseLook * _look;
         KesarVehicle.ClaimStarter();    // the starter car becomes VEH-000001, the player's (2026-12-26); the session's record until ITEM-006 saves it
         if (TryGetComponent<KesarEntity>(out var me) || (me = gameObject.AddComponent<KesarEntity>())) me.Assign(KesarEntity.Player);
         SaloonSkin.Mount(this);     // the Horizon exterior on the starter Saloon, when its files are beside the player (2026-12-26)
-        BuildScreen(); Toast("W A S D walk    Shift run    E use    Esc pause    F1 help", 8f);
+        Started?.Invoke(this);
     }
 
     void OnDestroy() { Time.timeScale = 1f; PlayerMotor.InputEnabled = true; DrivableCar.ExternalInteract = false; }
 
     void Update()
     {
-        if (GameInput.KeyPressed(KeyCode.Escape) || GameInput.PadPressed(GameAction.Pause)) { if (_ask && _ask.gameObject.activeSelf) Ask(false); else Pause(!_paused); }
-        if (_paused && _saved && KesarSave.Instance) _saved.text = KesarSave.Instance.Writing ? "Saving" : KesarSave.Instance.Status;
-        if (_paused && _time && KesarClock.Instance) _time.text = $"{KesarClock.Instance.Line}    a day is {KesarClock.Instance.DayMinutes:0} min";
-        if (_toast) _toast.gameObject.SetActive(Time.unscaledTime < _toastUntil && !_paused);
-        if (_paused) { PromptText = ""; _promptPlate.gameObject.SetActive(false); return; }
+        if (Held || _paused) { PromptText = ""; return; }
         // NPC-012 (proposed): the player's horn, H in a car; people ahead hear it through KesarVehicles.Honked (NPC-011)
         if (DrivableCar.Driving != null && DrivableCar.Driving.Seated && GameInput.Pressed(GameAction.Horn, _motor ? _motor.controls : null)) KesarVehicles.Honk(DrivableCar.Driving);
 
-        if (GameInput.KeyPressed(KeyCode.W)) { bool twice = Time.unscaledTime - _lastForward < 0.35f; _lastForward = Time.unscaledTime; _motor.AutoForward = twice && !_motor.AutoForward; }
-        if (GameInput.KeyPressed(KeyCode.S)) _motor.AutoForward = false;
+        var keys = _motor.controls;
+        if (TapToWalkOn && ControlSettings.Pressed(keys.altForward)) { bool twice = Time.unscaledTime - _lastForward < 0.35f; _lastForward = Time.unscaledTime; _motor.AutoForward = twice && !_motor.AutoForward; }
+        if (ControlSettings.Pressed(keys.altBack)) _motor.AutoForward = false;
 
-        if (KesarSave.Placing) { PromptText = ""; _promptPlate.gameObject.SetActive(false); return; }
-        PromptText = "";
+        PromptText = ""; if (KesarSave.Placing) return;
         var jobs = KesarJobs.Instance;
-        if (jobs && jobs.EndingShown) { _promptPlate.gameObject.SetActive(false); return; }
+        if (jobs && jobs.EndingShown) return;
         // one resolver for every use (doors, deliveries, the chai, the ending): it shows the best one and one press does that one
-        var r = Interact; r.Resolve(); var key = InputPrompts.For(GameAction.Interact); PromptText = r.PromptLine(string.IsNullOrEmpty(key) ? "E" : key);
+        var r = Interact; r.Resolve(); var key = InputPrompts.For(GameAction.Interact, keys); PromptText = r.PromptLine(string.IsNullOrEmpty(key) ? "E" : key);
         if (GameInput.Pressed(GameAction.Interact)) r.Press();
-        if (_promptPlate) { _promptPlate.gameObject.SetActive(PromptText.Length > 0); if (PromptText.Length > 0) _prompt.text = PromptText; }
     }
 
     KesarInteract _interact;
@@ -114,19 +116,25 @@ public sealed class KesarPlayer : MonoBehaviour, KesarInteract.ISource
         return best <= (wide ? gateReach : doorReach) ? d : null;
     }
 
+    /// <summary>The Esc pause: stops the world clock (TIME-005) and saves.</summary>
     public void Pause(bool on)
     {
         _paused = on; if (KesarClock.Instance) KesarClock.Instance.Paused = on;   // TIME-005
-        PlayerMotor.InputEnabled = !on; Time.timeScale = on ? 0f : 1f; _motor.AutoForward = false;
-        _motor.SetCursorLocked(!on); if (_menu) _menu.gameObject.SetActive(on); if (_ask) _ask.gameObject.SetActive(false); if (on && KesarSave.Instance) KesarSave.Instance.Save();
-        if (!on && KesarAudio.Instance) KesarAudio.Instance.Keep();
-        if (!on) try { File.WriteAllText(File_, JsonUtility.ToJson(new Kept { look = _look })); } catch (IOException e) { Debug.LogWarning("[Kesar] look speed not kept: " + e.Message); }
+        Hold(on); if (on && KesarSave.Instance) KesarSave.Instance.Save();
     }
 
-    /// <summary>The question before starting again from home; the pause menu waits behind it.</summary>
-    void Ask(bool on) { _ask.gameObject.SetActive(on); _menu.gameObject.SetActive(!on); }
-
-    void FromHome() { Pause(false); if (KesarSave.Instance.StartFromHome()) Toast("You are at home again. Your old save is kept in the backups folder.", 8f); }
+    /// <summary>Holds the player while a screen is open: no input, a free pointer, and with one player in the world nothing moves. The world
+    /// clock is not touched here: only the Esc pause stops it (TIME-005).</summary>
+    public void Hold(bool on)
+    {
+        if (on != Held)
+        {
+            Held = on; _motor.AutoForward = false;
+            // the seat turns the walker's input off itself: it goes back to what it was, not to on
+            if (on) { _inputWas = PlayerMotor.InputEnabled; PlayerMotor.InputEnabled = false; } else PlayerMotor.InputEnabled = _inputWas || DrivableCar.Driving == null;
+        }
+        Time.timeScale = on && NetSession.PlayerCount <= 1 ? 0f : 1f; _motor.SetCursorLocked(!on);
+    }
 
     public void Quit()
     {
@@ -138,82 +146,9 @@ public sealed class KesarPlayer : MonoBehaviour, KesarInteract.ISource
 #endif
     }
 
-    /// <summary>The last line shown (tests).</summary>
+    /// <summary>The last line said (tests).</summary>
     public string LastToast { get; private set; } = "";
-    public void Toast(string s, float seconds = 2.5f) { LastToast = s; if (!_toast) return; _toast.text = s; _toastUntil = Time.unscaledTime + seconds; }
-    public bool ScreenShown { get => _canvas && _canvas.enabled; set { if (_canvas) _canvas.enabled = value; } }
-
-    void BuildScreen()
-    {
-        if (!FindAnyObjectByType<EventSystem>()) new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule)).transform.SetParent(transform.parent, false);
-        var go = new GameObject("Kesar screen", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
-        _canvas = go.GetComponent<Canvas>(); _canvas.renderMode = RenderMode.ScreenSpaceOverlay; _canvas.sortingOrder = 40;
-        var sc = go.GetComponent<CanvasScaler>(); sc.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; sc.referenceResolution = new Vector2(1920, 1080); sc.matchWidthOrHeight = 0.5f;
-        var root = (RectTransform)go.transform;
-
-        var dot = UIKit.Panel(root, "Dot", UIKit.PanelTone.Raised); _dot = dot.rectTransform; dot.color = new Color(1, 1, 1, 0.75f);
-        UIKit.Anchor(_dot, 0.5f, 0.5f, 0.5f, 0.5f); _dot.sizeDelta = new Vector2(6, 6);
-
-        var pp = UIKit.Panel(root, "Prompt", UIKit.PanelTone.Hud); _promptPlate = pp.rectTransform;
-        UIKit.Anchor(_promptPlate, 0.5f, 0.42f, 0.5f, 0.42f); pp.color = new Color(0.06f, 0.06f, 0.07f, 0.82f);
-        UIKit.Row(pp, 0f, new RectOffset(18, 18, 8, 8), TextAnchor.MiddleCenter);
-        var fit = pp.gameObject.AddComponent<ContentSizeFitter>(); fit.horizontalFit = fit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-        _prompt = UIKit.Text(_promptPlate, "Text", "", UIKit.TextRole.Body, null, true); _prompt.color = Color.white; _prompt.textWrappingMode = TextWrappingModes.NoWrap;
-        _promptPlate.gameObject.SetActive(false);
-
-        _toast = UIKit.Text(root, "Toast", "", UIKit.TextRole.Body, null, true);
-        UIKit.Anchor(_toast.rectTransform, 0.5f, 0.12f, 0.5f, 0.12f); _toast.alignment = TextAlignmentOptions.Center; _toast.rectTransform.sizeDelta = new Vector2(1500, 40);
-
-        var m = UIKit.Panel(root, "Pause", UIKit.PanelTone.Panel); _menu = m.rectTransform;
-        UIKit.Anchor(_menu, 0.5f, 0.5f, 0.5f, 0.5f); _menu.sizeDelta = new Vector2(560, (KesarSave.Instance ? 500 : 400) + (KesarAudio.Instance ? 390 : 0) + (KesarClock.Instance ? 170 : 0));
-        var col = UIKit.Column(m, 18f, new RectOffset(40, 40, 34, 34)); col.childControlHeight = true; col.childForceExpandHeight = false;
-        UIKit.Text(_menu, "Title", "Paused", UIKit.TextRole.Heading);
-        UIKit.Button(_menu, "Resume", "Back to Kesar", FlatButton.Variant.Primary).onClick.AddListener(() => Pause(false));
-        var clock = KesarClock.Instance;
-        if (clock)
-        {
-            // the world clock (TIME-001): the time, and the host's day length from the rule's presets
-            _time = UIKit.Text(_menu, "Time", clock.Line, UIKit.TextRole.Caption);
-            if (NetSession.IsAuthority)
-            {
-                var b = UIKit.Button(_menu, "DayLength", "Day length"); var label = b.GetComponentInChildren<TextMeshProUGUI>();
-                void Show() { if (label) label.text = $"Day length: {clock.DayMinutes:0} min"; }
-                // the weather (lane B, experimental): "By the hour" or one of the presets
-                var wb = UIKit.Button(_menu, "Weather", "Weather"); var wl = wb.GetComponentInChildren<TextMeshProUGUI>();
-                if (wl) wl.text = "Weather: " + KesarWeather.DisplayName(KesarWeather.Selected);
-                wb.onClick.AddListener(() => { var n = KesarWeather.Cycle(); if (wl) wl.text = "Weather: " + n; });
-                Show(); b.onClick.AddListener(() => { var p = KesarClock.Presets; int i = System.Array.FindIndex(p, x => System.Math.Abs(x - clock.DayMinutes) < 0.01); clock.SetDayMinutes(p[(i + 1) % p.Length]); Show(); });
-            }
-        }
-        UIKit.Text(_menu, "LookLabel", "Look speed", UIKit.TextRole.Caption);
-        var row = UIKit.Rect(_menu, "Look"); UIKit.Size(row, height: 44f);
-        var slider = UIKit.Slider(row, "LookSpeed", 0.2f, 4f, out var value); slider.value = _look; value.text = _look.ToString("0.0");
-        slider.onValueChanged.AddListener(v => { _look = v; _motor.sensitivity = _baseLook * v; value.text = v.ToString("0.0"); });
-        var au = KesarAudio.Instance;
-        if (au)
-        {
-            // the player's sound levels (M0): kept in the Kesar save folder when the menu closes
-            void Level(string label, System.Func<float> get, System.Action<float> set)
-            {
-                UIKit.Text(_menu, label + "Label", label, UIKit.TextRole.Caption); var r = UIKit.Rect(_menu, label); UIKit.Size(r, height: 36f);
-                var sl = UIKit.Slider(r, label + "Level", 0f, 1f, out var shown); sl.value = get(); shown.text = Mathf.RoundToInt(get() * 100) + "%";
-                sl.onValueChanged.AddListener(v => { set(v); au.Set(au.L); shown.text = Mathf.RoundToInt(v * 100) + "%"; });
-            }
-            Level("Sound", () => au.L.master, v => au.L.master = v); Level("Effects", () => au.L.effects, v => au.L.effects = v);
-            Level("Ambience", () => au.L.ambience, v => au.L.ambience = v); Level("Music", () => au.L.music, v => au.L.music = v);
-            UIKit.Button(_menu, "TestSound", "Test sound").onClick.AddListener(() => au.Cue("pay_coins"));
-        }
-        if (KesarSave.Instance) UIKit.Button(_menu, "Home", "Start from home").onClick.AddListener(() => Ask(true));
-        UIKit.Button(_menu, "Quit", KesarSave.Instance ? "Save and quit" : "Quit").onClick.AddListener(Quit);
-        if (KesarSave.Instance) _saved = UIKit.Text(_menu, "Saved", "", UIKit.TextRole.Caption);
-        _menu.gameObject.SetActive(false);
-
-        var q = UIKit.Panel(root, "Start from home", UIKit.PanelTone.Panel); _ask = q.rectTransform; UIKit.Anchor(_ask, 0.5f, 0.5f, 0.5f, 0.5f); _ask.sizeDelta = new Vector2(620, 330);
-        var qc = UIKit.Column(q, 18f, new RectOffset(40, 40, 34, 34)); qc.childControlHeight = true; qc.childForceExpandHeight = false;
-        UIKit.Text(_ask, "Title", "Start again from home?", UIKit.TextRole.Heading);
-        var why = UIKit.Text(_ask, "Why", "You go back to the family home, and every door is as it was at the beginning. Your save as it is now is kept as a backup.", UIKit.TextRole.Body); why.textWrappingMode = TextWrappingModes.Normal;
-        UIKit.Button(_ask, "Keep", "Keep playing", FlatButton.Variant.Primary).onClick.AddListener(() => Ask(false));
-        UIKit.Button(_ask, "Yes", "Start from home").onClick.AddListener(FromHome);
-        _ask.gameObject.SetActive(false);
-    }
+    public void Toast(string s, float seconds = 2.5f) { LastToast = s; Toasted?.Invoke(s, seconds); }
+    /// <summary>Whether the interface is drawn (the review pictures hide it).</summary>
+    public bool ScreenShown { get => KesarScreens.Shown; set => KesarScreens.Shown = value; }
 }

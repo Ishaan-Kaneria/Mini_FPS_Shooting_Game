@@ -442,9 +442,11 @@ commit. Hours are estimates (ROADMAP_V2 section 8 unless said), never measuremen
 
 **Kesar main menu, dashboard and HUD (UI U1-U7).**
 - **Accept:** agreed (2026-12-25): his approved direction and lists; HUD hides unavailable indicators; tests for navigation, overlap, save/load, resolutions, input leaks.
-- **Status:** design only: the audit, mock-ups and plan (`direction/ui/UI_AUDIT_2026-12-25.md`). The direction and U1-U7 were
-  approved 2026-12-25. No code.
-- **Remaining:** M2; not yet estimated in hours.
+- **Status (2026-12-27, `lane/ui-permanent`):** U1-U3 written and compiled as the one Kesar interface: opening, two-column menu, Free Roam (Continue,
+  New Game, Load Game), loading, HUD, prompts, messages, pause, settings, How to Play (23 chapters), achievements, statistics, about, and the
+  dashboard's 23 pages through a registry (pages without a system say so). Checked by `KesarScreensTest` (`Tools/ui-check.sh`) and quick tests
+  "interface". Owner classes: `KesarScreens`, `KesarGameFlow`, `KesarSettings`, `KesarHud`, `KesarDash`, `KesarUI`. Not yet played by him.
+- **Remaining:** U4 on: map with lane D, then each page as its system arrives; a light `KesarMenu` start scene in the next Unity build.
 
 **Minimap, city map and routes (lane D).**
 - **Accept:** agreed: his lane D list (park-then-walk, delivery entrances, icons, plot states); KM checks pass; his look.

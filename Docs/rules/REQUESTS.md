@@ -6,6 +6,22 @@ The keeper moves handled entries to the bottom with the outcome.
 
 ## Open
 
+- 2026-12-27, lane A (Kesar open world arena prototype), **PROTOTYPE-004 / PROTOTYPE-005 and PT-1b**: Ishaan approved PT-1a and
+  ITEM-006 and started PT-1b with traffic, physical objects, working shops and basic police brought forward (`Docs/DECISIONS.md`
+  2026-12-27, `Docs/MASTER_ROADMAP.md` section 5, Builds A-D). This goes beyond the PROTOTYPE-004 first-playable list; his words
+  stand, so it is being built. For the keeper: the list, and what he set that day, to add as he decides:
+  1. **new: the player's body** is one of the four civilian models, chosen at random when a new game starts and kept with the
+     save; first and third person.
+  2. **new: civilian traffic counts** by quality tier (moving / parked): Low 6 / 10, Medium 12 / 20, High 24 / 36. These are
+     benchmark targets, adjusted after measuring on his laptop. Traffic density goes by hour and place; the bazaar and
+     pedestrian-only limits are kept.
+  3. **new: vehicle hits on people** are found through KesarPeople's live registry (spatial filter, swept check). One impact
+     damages once (with NPC-008 sprint contact and NPC-009 vehicle and weapon injuries).
+  4. **new: the criminal record is kept apart from temporary wanted stars.** Police see and report only within WORLD-009 (no
+     omniscient police); reinforcements never appear in the player's view.
+  5. **new: controls for objects**: G grab or carry, F throw, R return or place, E use.
+  6. The driving-side request below: he named left-hand traffic for Kesar.
+
 - 2026-12-25, lane A (Kesar open world arena prototype), **CLAUDE.md and project instructions (not a catalogue rule)**: Ishaan's
   instruction typed to lane A, together with his approval of `Docs/MASTER_ROADMAP.md`:
   - "All development and testing happens locally on my laptop. No Studio. Update the project instructions through the

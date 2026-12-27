@@ -50,7 +50,7 @@ public sealed partial class KesarSaveStage : MonoBehaviour
         {
             var w = step.Trim().Split(' '); if (w[0] == "") continue; IEnumerator e = w[0] switch
             {
-                "check" => CheckRef(w[1]), "go" => Go(w[1]), "doors" => UseDoors(int.Parse(w[1])), "shift" => Shift(), "far" => Far(), "bad" => Bad(), "stutter" => Stutter(int.Parse(w[1])), "killat" => KillAt(string.Join(" ", w.Skip(1))), "whole" => WholeCheck(), "home" => Home(), "wait" => Wait(float.Parse(w[1], CultureInfo.InvariantCulture)), "pause" => PauseThenDie(), "door-die" => DoorThenDie(), "minute-die" => MinuteThenDie(), "at-home" => AtHome(), "job-at" => JobAt(w[1]), "job-use" => JobUse(), "job-is" => JobIs(w[1] == "-" ? "" : w[1], int.Parse(w[2]), long.Parse(w[3])), "job-not" => JobNot(), "job-wall" => JobWall(), "job-door" => JobDoor(), "job-hammer" => JobHammer(int.Parse(w[1])), "job-pay-again" => JobPayAgain(), "chai-poor" => ChaiPoor(), "job-confirm" => Confirmed(long.Parse(w[1])), "no-confirm" => NoConfirm(), "job-hint" => JobHint(w[1], string.Join(" ", w.Skip(2))), "credits" => Credits(long.Parse(w[1])), "job-end" => Ending(long.Parse(w[1])), "after-end" => AfterEnd(), "fp15-save" => Fp15Save(), "job-fresh" => Fresh(), "job-ready" => Ready(), "pay-kill" => PayKill(string.Join(" ", w.Skip(1))), "money" => Money(), "once" => Once(), "audio" => AudioAt(w[1], w[2]), "audio-door" => AudioDoor(), "keys" => Keys(), "clock-rate" => ClockRate(float.Parse(w[1], CultureInfo.InvariantCulture)), "clock-keep" => ClockKeep(), "clock-resumed" => ClockResumed(), "clock-is" => ClockIs(w[1]), "drive" => Drive(w[1], int.Parse(w[2]), w.Length > 3 ? w[3] : ""), "drive-out" => DriveOut(), "car" => CarCase(w[1]), "crash" => Crash(w[1]), "parked" => Parked(), "carbase" => CarBase(int.Parse(w[1])), "carground" => CarGround(), "entity" => Entities(), "veh-is" => VehIs(w[1]), "veh-park" => VehPark(), "veh-mark" => VehMark(w[1]), "veh-check" => VehCheck(w[1]), "veh-drive" => VehDrive(w[1]), "veh-drove" => VehDrove(w[1]), "veh-migrated" => VehMigrated(), "veh-note" => VehNote(w[1]), "impact" => Impacts(w[1], w.Length > 2 ? int.Parse(w[2]) : 0), "rhd" => RightHandDrive(), "bench" => Bench(w[1], w[2], float.Parse(w[3], CultureInfo.InvariantCulture)), "sky-pause" => SkyPause(), _ => null
+                "check" => CheckRef(w[1]), "go" => Go(w[1]), "doors" => UseDoors(int.Parse(w[1])), "shift" => Shift(), "far" => Far(), "bad" => Bad(), "stutter" => Stutter(int.Parse(w[1])), "killat" => KillAt(string.Join(" ", w.Skip(1))), "whole" => WholeCheck(), "home" => Home(), "wait" => Wait(float.Parse(w[1], CultureInfo.InvariantCulture)), "pause" => PauseThenDie(), "door-die" => DoorThenDie(), "minute-die" => MinuteThenDie(), "at-home" => AtHome(), "job-at" => JobAt(w[1]), "job-use" => JobUse(), "job-is" => JobIs(w[1] == "-" ? "" : w[1], int.Parse(w[2]), long.Parse(w[3])), "job-not" => JobNot(), "job-wall" => JobWall(), "job-door" => JobDoor(), "job-hammer" => JobHammer(int.Parse(w[1])), "job-pay-again" => JobPayAgain(), "chai-poor" => ChaiPoor(), "job-confirm" => Confirmed(long.Parse(w[1])), "no-confirm" => NoConfirm(), "job-hint" => JobHint(w[1], string.Join(" ", w.Skip(2))), "credits" => Credits(long.Parse(w[1])), "job-end" => Ending(long.Parse(w[1])), "after-end" => AfterEnd(), "fp15-save" => Fp15Save(), "job-fresh" => Fresh(), "job-ready" => Ready(), "pay-kill" => PayKill(string.Join(" ", w.Skip(1))), "money" => Money(), "once" => Once(), "audio" => AudioAt(w[1], w[2]), "audio-door" => AudioDoor(), "keys" => Keys(), "clock-rate" => ClockRate(float.Parse(w[1], CultureInfo.InvariantCulture)), "clock-keep" => ClockKeep(), "clock-resumed" => ClockResumed(), "clock-is" => ClockIs(w[1]), "drive" => Drive(w[1], int.Parse(w[2]), w.Length > 3 ? w[3] : ""), "drive-out" => DriveOut(), "car" => CarCase(w[1]), "crash" => Crash(w[1]), "parked" => Parked(), "carbase" => CarBase(int.Parse(w[1])), "carground" => CarGround(), "entity" => Entities(), "damage" => DamageChecks(), "body" => BodyCheck(w[1]), "veh-is" => VehIs(w[1]), "veh-park" => VehPark(), "veh-mark" => VehMark(w[1]), "veh-check" => VehCheck(w[1]), "veh-drive" => VehDrive(w[1]), "veh-drove" => VehDrove(w[1]), "veh-migrated" => VehMigrated(), "veh-note" => VehNote(w[1]), "impact" => Impacts(w[1], w.Length > 2 ? int.Parse(w[2]) : 0), "rhd" => RightHandDrive(), "bench" => Bench(w[1], w[2], float.Parse(w[3], CultureInfo.InvariantCulture)), "sky-pause" => SkyPause(), _ => null
             };
             if (w[0] == "mark") Mark(string.Join(" ", w.Skip(1))); else if (w[0] == "found") Check("KS-FOUND", step, _s.Found.ToString() == w[1], $"found {_s.Found}; the player is told: \"{_s.Message}\"; {_kb.UsedDoors().Count} doors");
             else if (e != null) while (e.MoveNext()) yield return e.Current; else Check("KS-STEP", "a known step", false, step);
@@ -870,6 +870,106 @@ public sealed partial class KesarSaveStage : MonoBehaviour
         else Need(false, "no person placing hook");
         Check(id, "stable ids: the player, the starter car (identity, model, owner, condition apart), a fresh lifetime for a reused body", ok, log.ToString());
         Vector3 car0Spot() { var c = KesarVehicle.Starter ? KesarVehicle.Starter.transform.position : player.transform.position; return WorldStreamer.ToTrue(c + Vector3.right * 4f); }
+    }
+
+    /// <summary>
+    /// KS-DAMAGE (Ishaan 2026-12-26, lane G integration): with the combat switch on for this check only (KesarCombatRules.active, off in
+    /// play until PT-1b), a person placed standing on Station Road. A real car driven through them at 20 km/h hurts them exactly once;
+    /// the same impact offered every frame for 2 s (steady contact) hurts once; separate impacts each hurt; each pellet of a shot hurts;
+    /// a gun hit straight into Health passes the same decision; the player walking into them does nothing; a renewed body (a recycled
+    /// walker) is whole with nothing remembered; and a body with no gate (an arena's) takes a repeated attack as before.
+    /// </summary>
+    IEnumerator DamageChecks()
+    {
+        const string id = "KS-DAMAGE"; var log = new System.Text.StringBuilder(); bool ok = true;
+        void Need(bool c, string what) { if (!c) ok = false; log.Append(c ? "" : "NOT ").Append(what).Append("; "); }
+        var was = KesarCombatRules.Override; KesarCombatRules.Override = new KesarCombatRules.Doc { active = true };
+        KesarHitTarget target = null; Health h = null; KesarCitizen person = null;
+        try
+        {
+            var v = KesarVehicle.ClaimStarter(); var car = v ? v.GetComponent<DrivableCar>() : null; var st = WorldStreamer.Instance;
+            if (!car || !st || PlacePerson == null) { Need(false, "no car, streamer or person placing"); yield break; }
+            if (car.Seated) { car.Leave(); yield return Wait(3f); }
+            var pts = Stretch("station", false, -4560, -4300, out var d, out var left);
+            Vector3 T(Vector2 q) => new Vector3(q.x, 0f, q.y); float Yaw(Vector2 dv) => Mathf.Atan2(dv.x, dv.y) * Mathf.Rad2Deg;
+            var pe = _s.Place(T(pts[0] - left * 8f) + Vector3.up * 200f, Yaw(d), false); while (pe.MoveNext()) yield return pe.Current; yield return Wait(1.5f);
+            // facing away and deaf: someone who never sees or hears the car (one facing it steps aside, NPC-011, as the run of 2026-12-27 showed)
+            person = PlacePerson(T(pts[0] + d * 30f), Yaw(d), "face-away-deaf"); yield return Wait(1f);
+            if (!person) { Need(false, "nobody placed"); yield break; }
+            target = KesarHitTarget.Attach(person.gameObject, KesarBodyRole.Civilian); h = target.Health;
+            Need(h != null && ReferenceEquals(h.gate, target), "the person's Health has the damage decision as its gate");
+            var vs = car.GetComponent<VehicleStrike>();
+            Need(vs != null && !VehicleStrike.LegacyDamage, $"the car's VehicleStrike {(vs ? "is there" : "MISSING")} and the arenas' car damage is {(VehicleStrike.LegacyDamage ? "STILL ON" : "off")} in Kesar");
+
+            // A. a real car through them at 20 km/h (people and cars pass through each other: the car does not stop)
+            // the car on the person's own line, 12 m behind them (the placing hook stands people on the pavement, from their walk graph:
+            // the first run, 2026-12-27, started the car on the road's line and it passed them 3.3 m away)
+            var rb = car.Body; var fwd3 = new Vector3(d.x, 0f, d.y); var start = person.transform.position - fwd3 * 12f; float gy = GroundBelow(start + Vector3.up * 400f, rb, 800f);
+            if (float.IsNegativeInfinity(gy)) gy = person.transform.position.y;
+            rb.isKinematic = true; car.transform.SetPositionAndRotation(new Vector3(start.x, gy + 0.5f, start.z), Quaternion.Euler(0f, Yaw(d), 0f)); Physics.SyncTransforms(); rb.isKinematic = false;
+            foreach (var wc in new[] { car.frontLeft, car.frontRight, car.rearLeft, car.rearRight }) if (wc) wc.brakeTorque = 0f;   // a parked car's brakes (see KS-CRASH)
+            float hp0 = h.Current; int hurts0 = target.Hurts, blows0 = target.Blows, met0 = vs.KesarMet;
+            car.aiDriver = () => new Vector2(0f, car.ForwardSpeed < 20f / 3.6f ? 0.7f : 0f);
+            float closest = float.MaxValue, top = 0f; var p0 = car.transform.position;
+            float t0 = Time.time; while (Time.time - t0 < 12f && Vector3.Dot(car.transform.position - person.transform.position, car.transform.forward) < 6f)
+            { yield return new WaitForFixedUpdate(); closest = Mathf.Min(closest, Vector3.ProjectOnPlane(car.transform.position - person.transform.position, Vector3.up).magnitude); top = Mathf.Max(top, car.ForwardSpeed); }
+            car.aiDriver = () => new Vector2(0f, -1f); yield return Wait(2f); car.aiDriver = null;
+            int carHurts = target.Hurts - hurts0;
+            string layers = string.Join(",", person.GetComponentsInChildren<Collider>(true).Select(c => $"{LayerMask.LayerToName(c.gameObject.layer)}{(c.enabled ? "" : "(off)")}{(c.isTrigger ? "(trigger)" : "")}").Distinct());
+            Need(carHurts == 1, $"the car at 20 km/h hurt them {carHurts} time(s) ({hp0:0} -> {h.Current:0} health, {target.Blows - blows0} blows, {target.Repeats} repeats refused; the car drove {(car.transform.position - p0).magnitude:0.0} m, top {top * 3.6f:0} km/h, closest {closest:0.00} m to them; their colliders {layers}; withheld {vs.Withheld}, met through the registry {vs.KesarMet - met0})");
+            // the body under the blow (PT-1b Build A): knocked down limp, thrown along the car's way, then up again and walking from where it lay
+            var bp = person.GetComponent<KesarBodyPhysics>(); var hipsT = person.GetComponentsInChildren<Transform>(true).FirstOrDefault(x => x.name.EndsWith("Hips"));
+            if (bp != null)
+            {
+                float tw = Time.time; while (Time.time - tw < 10f && (bp.Limp || target.Phase != KesarReactionPhase.Standing)) yield return null;
+                var walkerBack = person.GetComponent<KesarCitizen>(); bool animOn = walkerBack != null && walkerBack.animator != null && walkerBack.animator.enabled;
+                Need(bp.Falls >= 1 && bp.Standings >= 1 && !bp.Limp && animOn, $"the car's blow knocked them down {bp.Falls} time(s) and they stood again {bp.Standings} time(s) ({target.State.Falls} falls, {target.State.GetUps} get-ups in the timeline; now {target.Phase}, animator {(animOn ? "on" : "OFF")}, hips at {(hipsT ? (hipsT.position - person.transform.position).magnitude : -1f):0.00} m from the root)");
+            }
+            else Need(false, "no body physics on the person (KesarBodyPhysics not attached with the hit target)");
+            h.ResetHealth(); target.ResetForReuse(); yield return Wait(0.5f);
+
+            // B. steady contact: the same impact every frame for 2 s
+            int hb = target.Hurts; var ev = new KesarHitEvent { kind = KesarHitKind.Vehicle, instigator = car.gameObject, target = target, point = person.transform.position, direction = car.transform.forward, speed = 4f, attack = DamageAttacks.Next() };
+            t0 = Time.time; while (Time.time - t0 < 2f) { var e = ev; KesarHits.Raise(ref e); yield return null; }
+            Need(target.Hurts - hb == 1, $"one impact held for 2 s hurt {target.Hurts - hb} time(s)");
+            // C. separate impacts
+            hb = target.Hurts; for (int i = 0; i < 3; i++) { var e = ev; e.attack = DamageAttacks.Next(); KesarHits.Raise(ref e); yield return Wait(0.3f); }
+            Need(target.Hurts - hb == 3, $"3 separate impacts hurt {target.Hurts - hb} time(s)");
+            h.ResetHealth(); target.ResetForReuse();
+            // D. a gun's hits straight into Health (the desert path): each pellet once, a repeated pellet refused, the same decision
+            float before = h.Current; var info = new DamageInfo(10f, person.transform.position, Vector3.back, Vector3.forward, car.gameObject);
+            int dealt = 0; for (int i = 0; i < 4; i++) { var p2 = info; p2.attack = DamageAttacks.Next(); if (h.ApplyDamage(p2) > 0f) dealt++; }
+            var rep = info; rep.attack = DamageAttacks.Next(); h.ApplyDamage(rep); bool repeated = h.ApplyDamage(rep) > 0f;
+            Need(dealt == 4 && !repeated && Mathf.Abs(before - h.Current - 50f) < 0.01f, $"4 pellets {dealt} hurt, the repeated pellet {(repeated ? "HURT AGAIN" : "refused")}, {before - h.Current:0} health taken (50 sent)");
+            h.ResetHealth(); target.ResetForReuse(); yield return Wait(0.3f);
+            // E. the player walks into them for 2 s: ordinary contact, no damage
+            var cc = _m ? _m.GetComponent<CharacterController>() : null; hb = target.Hurts; int bb = target.Blows; float hpw = h.Current;
+            if (cc)
+            {
+                var near = person.transform.position - person.transform.forward * 3f; _m.transform.position = near + Vector3.up * 0.1f; Physics.SyncTransforms();
+                t0 = Time.time; while (Time.time - t0 < 2f) { var to = person.transform.position - _m.transform.position; to.y = 0f; cc.Move(to.normalized * 1.4f * Time.deltaTime + Vector3.down * 0.05f); yield return null; }
+                Need(target.Hurts == hb && target.Blows == bb && Mathf.Approximately(h.Current, hpw), $"walking into them: {target.Hurts - hb} hurts, {target.Blows - bb} blows, health {hpw:0} -> {h.Current:0}");
+            }
+            else Need(false, "no player controller to walk");
+            // F. a recycled body: hurt, then renewed as a pooled body is for its next person
+            var hit = ev; hit.attack = DamageAttacks.Next(); hit.speed = 6f; KesarHits.Raise(ref hit); float hurtHp = h.Current; uint life0 = target.Lifetime;
+            KesarEntity.Of(person).Renew(); yield return null;
+            Need(h.Current >= h.maxHealth - 0.01f && target.Hurts == 0 && target.Phase == KesarReactionPhase.Standing && target.Lifetime != life0, $"renewed: health {hurtHp:0} -> {h.Current:0}, hurts {target.Hurts}, {target.Phase}, lifetime {life0} -> {target.Lifetime}");
+            var again = hit; bool sameAttackHurtsNewPerson = KesarHits.Raise(ref again).harmful;
+            Need(sameAttackHurtsNewPerson, "the old attack number means nothing to the new person (a new lifetime)");
+            // G. an arena body (no gate): a repeated attack still lands, as it always has
+            var arena = new GameObject("Arena body (KS-DAMAGE)"); var ah = arena.AddComponent<Health>(); yield return null;
+            var ai = new DamageInfo(5f, arena.transform.position, Vector3.up, Vector3.down, null) { attack = 42 }; ah.ApplyDamage(ai); ah.ApplyDamage(ai);
+            Need(Mathf.Abs(ah.maxHealth - ah.Current - 10f) < 0.01f && ah.gate == null, $"an arena body took the repeated attack twice ({ah.maxHealth - ah.Current:0} of 10), no gate");
+            Destroy(arena);
+        }
+        finally
+        {
+            KesarCombatRules.Override = was;
+            if (target) Destroy(target); if (h) Destroy(h);
+            if (person) ReleasePerson?.Invoke(person);
+            Check(id, "one decision before health changes; one impact hurts once; separate impacts and pellets count; contact harmless; a reused body starts whole; arenas unchanged", ok, log.ToString());
+        }
     }
 
     IEnumerator Impacts(string kind, int fps = 0)

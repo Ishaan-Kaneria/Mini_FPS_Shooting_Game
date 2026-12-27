@@ -39,6 +39,7 @@ public sealed class KesarPlayer : MonoBehaviour, KesarInteract.ISource
         c.lookLeft = KeyCode.LeftArrow; c.lookRight = KeyCode.RightArrow; c.lookUp = KeyCode.UpArrow; c.lookDown = KeyCode.DownArrow;
         // Kesar's action profile (M0): G grab, F throw, R put back, only here; the main game keeps G bomb, F item, and its keys are never changed
         c.bomb = c.useItem = c.reload = KeyCode.None; c.grab = KeyCode.G; c.throwKey = KeyCode.F; c.putBack = KeyCode.R; c.horn = KeyCode.H;
+        c.altCrouch = KeyCode.None;   // C is the view key on foot as in a car (PT-1b); Left Ctrl still crouches
         c.sprintDrivesForward = true; c.sprintByDoubleTap = false; _motor.controls = c;
         if (KesarCarLocator.Enabled && !GetComponent<KesarCarLocator>()) gameObject.AddComponent<KesarCarLocator>();   // temporary (2026-12-25): -kesarDevTools
         _motor.keyboardYawSpeed = 110f; _motor.keyboardPitchSpeed = 70f;
@@ -48,6 +49,9 @@ public sealed class KesarPlayer : MonoBehaviour, KesarInteract.ISource
     {
         try { if (File.Exists(File_)) _look = Mathf.Clamp(JsonUtility.FromJson<Kept>(File.ReadAllText(File_)).look, 0.2f, 4f); } catch { _look = 1f; }
         _motor.sensitivity = _baseLook * _look;
+        VehicleStrike.LegacyDamage = false;   // in Kesar a car hurts only through lane G's decision (VehicleStrike.LegacyDamage)
+        if (KesarCombatRules.Current.active) KesarHitTarget.Attach(gameObject, KesarBodyRole.Player);   // PT-1b: off until approved
+        if (!GetComponent<PlayerBody>() && !GetComponent<KesarPlayerBody>()) gameObject.AddComponent<KesarPlayerBody>();   // PT-1b: the player's own body
         KesarVehicle.ClaimStarter();    // the starter car becomes VEH-000001, the player's (2026-12-26); the session's record until ITEM-006 saves it
         if (TryGetComponent<KesarEntity>(out var me) || (me = gameObject.AddComponent<KesarEntity>())) me.Assign(KesarEntity.Player);
         SaloonSkin.Mount(this);     // the Horizon exterior on the starter Saloon, when its files are beside the player (2026-12-26)

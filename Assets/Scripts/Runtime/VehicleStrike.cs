@@ -39,6 +39,9 @@ public class VehicleStrike : MonoBehaviour
     Collider[] _hits;
     Dictionary<Health, float> _recent;
     Dictionary<Health, float> Recent => _recent ??= new Dictionary<Health, float>();
+    // one attack number per contact with one person (the 1.5 s the person is remembered): steady contact is one impact, never repeated
+    Dictionary<Health, uint> _attacks;
+    Dictionary<Health, uint> Attacks => _attacks ??= new Dictionary<Health, uint>();
     List<(Collider body, Collider own, float until)> _passing;
     List<(Collider body, Collider own, float until)> Passing => _passing ??= new List<(Collider, Collider, float)>();
 
@@ -64,6 +67,9 @@ public class VehicleStrike : MonoBehaviour
         Vector3 flat = Vector3.ProjectOnPlane(velocity, Vector3.up);
         float speed = flat.magnitude;
         RestoreCollisions();
+        var nowPos = transform.position; var nowRot = transform.rotation;
+        if (!_hadPose) { _prevPos = nowPos; _prevRot = nowRot; _hadPose = true; }
+        var fromPos = _prevPos; var fromRot = _prevRot; _prevPos = nowPos; _prevRot = nowRot;
         if (speed < minSpeed || _mask == 0) return;
         Vector3 travel = flat / speed;
         float along = Vector3.Dot(travel, transform.forward), across = Vector3.Dot(travel, transform.right);
@@ -83,7 +89,49 @@ public class VehicleStrike : MonoBehaviour
         Strike(centre, half, speed, travel, flat, 1f);
         // Then the rest of it, as it goes by: someone already struck by the leading face is not struck again.
         Strike(transform.TransformPoint(new Vector3(0f, 0.8f, 0f)), new Vector3(halfWidth + 0.08f, 0.7f, halfLength), speed, travel, flat, sideShare);
+        // Kesar's people (Ishaan 2026-12-27): found through KesarPeople's live registry, a spatial filter and a swept check of the car's
+        // body from its last pose to this one (CarSweep), not through collision layers (theirs are left as they are), so a fast car never
+        // passes through someone between two steps. Their blow goes through the one damage decision as below.
+        if (KesarPeople.Instance) StrikeKesarPeople(fromPos, fromRot, nowPos, nowRot, speed, travel);
     }
+
+    Vector3 _prevPos; Quaternion _prevRot; bool _hadPose;
+    /// <summary>Kesar people this car met (the checks).</summary>
+    [System.NonSerialized] public int KesarMet;
+
+    void StrikeKesarPeople(Vector3 fromPos, Quaternion fromRot, Vector3 toPos, Quaternion toRot, float speed, Vector3 travel)
+    {
+        var centre = new Vector3(0f, 0.8f, 0f); var half = new Vector3(halfWidth + 0.05f, 0.7f, halfLength + 0.1f);
+        float reach = CarSweep.Reach(half, centre, Vector3.Distance(fromPos, toPos), 0.3f), reach2 = reach * reach;
+        var live = KesarPeople.Live;
+        for (int i = 0; i < live.Count; i++)
+        {
+            var person = live[i]; if (person == null) continue;
+            var feet = person.transform.position; if ((feet - toPos).sqrMagnitude > reach2) continue;            // the spatial filter
+            if (!person.TryGetComponent<Health>(out var health) || health.IsDead) continue;                     // no body to hurt (combat off)
+            if (!health.TryGetComponent<KesarHitTarget>(out var kesarBody)) continue;
+            if (Recent.TryGetValue(health, out float until) && Time.time < until) continue;                      // one contact, one impact
+            if (CarSweep.Meets(fromPos, fromRot, toPos, toRot, centre, half, feet, 0.3f, 1.8f, out var at) < 0f) continue;
+            if (Recent.Count > 24) Prune();
+            Recent[health] = Time.time + 1.5f; uint attack = DamageAttacks.Next(); Attacks[health] = attack; KesarMet++;
+            var c = person.GetComponentInChildren<Collider>();
+            var ke = new KesarHitEvent { kind = KesarHitKind.Vehicle, instigator = Driver != null ? Driver : gameObject, collider = c, target = kesarBody,
+                                         point = at, direction = travel, speed = speed, attack = attack };
+            KesarHits.Raise(ref ke);
+            if (c != null) PassThrough(health);
+        }
+    }
+
+    /// <summary>
+    /// The arenas' car damage (below). Kesar turns it off for every car however the component was made, a builder's prefab or
+    /// DrivableCar adding one at runtime (Ishaan 2026-12-26): there a car hurts a person only through lane G's one damage decision,
+    /// and only while that is switched on (KesarCombatRules.active). Finding people, passing through them and the collision
+    /// restore are unchanged. True again on every play (the arenas).
+    /// </summary>
+    public static bool LegacyDamage = true;
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetLegacyDamage() { LegacyDamage = true; }
+    /// <summary>People this car found but did not hurt because the legacy damage is off (the checks).</summary>
+    [System.NonSerialized] public int Withheld;
 
     void Strike(Vector3 centre, Vector3 half, float speed, Vector3 travel, Vector3 flatCar, float share)
     {
@@ -101,6 +149,17 @@ public class VehicleStrike : MonoBehaviour
             // Forgotten once their time is up: every person a car ever touched was kept for the life of the car.
             if (Recent.Count > 24) Prune();
             Recent[health] = Time.time + 1.5f;
+            uint attack = DamageAttacks.Next(); Attacks[health] = attack;
+            // A Kesar body (lane G's target) takes a car's blow only through the one damage decision, KesarCombatRules (Ishaan 2026-12-26):
+            // the legacy damage below is for the arenas' bodies. What this component finds and how the car passes people is unchanged.
+            if (health.TryGetComponent<KesarHitTarget>(out var kesarBody))
+            {
+                var ke = new KesarHitEvent { kind = KesarHitKind.Vehicle, instigator = Driver != null ? Driver : gameObject, collider = c, target = kesarBody,
+                                             point = c.ClosestPoint(centre), direction = travel, speed = speed, attack = attack };
+                KesarHits.Raise(ref ke);
+                continue;
+            }
+            if (!LegacyDamage) { Withheld++; continue; }
 
             float over = speed - minSpeed * 0.6f;
             float damage = share * damageAt10 * (over * over) / (10f * 10f);
@@ -111,6 +170,7 @@ public class VehicleStrike : MonoBehaviour
             {
                 heavy = true,
                 fromMelee = true,
+                attack = attack,
             };
             // The body goes with the car (his choice 2026-11-09: real physics, by speed): taken along at a little over the car's own speed and
             // lifted with it -- slow, knocked off their feet and up again hurt; at town speed thrown; fast, thrown far and dead. The side of a
@@ -174,7 +234,7 @@ public class VehicleStrike : MonoBehaviour
     {
         Stale.Clear();
         foreach (var kv in Recent) if (kv.Key == null || Time.time >= kv.Value) Stale.Add(kv.Key);
-        foreach (var h in Stale) Recent.Remove(h);
+        foreach (var h in Stale) { Recent.Remove(h); _attacks?.Remove(h); }
         Stale.Clear();
     }
 

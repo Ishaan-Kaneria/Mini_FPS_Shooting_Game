@@ -570,6 +570,7 @@ public partial class MeleeStrike : MonoBehaviour
         {
             fromMelee = true,
             part = part,
+            attack = DamageAttacks.Next(),     // one per swing
         };
 
         info.amount = target.ApplyDamage(info);

@@ -1,0 +1,66 @@
+{
+    "note": "Lane G combat foundations (Ishaan 2026-12-24 brief). Every number the Kesar combat code uses. NPC-008 contact is lane B's (KesarPeopleContact), not here. NPC-009: combat, thrown objects and vehicles injure. Defeat cost is undecided by Ishaan: 0 until he sets it.",
+    "health": {
+        "player_max": 100,
+        "civilian_max": 100,
+        "police_max": 140,
+        "player_regenerates": true,
+        "player_regen_delay_s": 6,
+        "player_regen_per_s": 8
+    },
+    "damage": {
+        "punch": 18,
+        "kick": 26,
+        "melee_weapon": 40,
+        "melee_reach_m": 1.6,
+        "melee_radius_m": 0.25,
+        "thrown_threshold_n_s": 12,
+        "thrown_damage_per_n_s": 1.2,
+        "vehicle_min_speed_m_s": 2.5,
+        "vehicle_damage_at_10_m_s": 220,
+        "vehicle_player_share": 0.4,
+        "vehicle_impulse_per_m_s": 45,
+        "fall_min_speed_m_s": 7,
+        "fall_damage_per_m_s": 9,
+        "violence_noise_m": 30
+    },
+    "reaction": {
+        "flinch_n_s": 8,
+        "stagger_n_s": 45,
+        "fall_n_s": 120,
+        "stagger_damage_share": 0.3,
+        "fall_damage_share": 0.6,
+        "flinch_s": 0.35,
+        "stagger_s": 0.9,
+        "down_s": 2.2,
+        "get_up_s": 1.6,
+        "recover_s": 1.0,
+        "player_can_fall": false
+    },
+    "fear": {
+        "radius_m": 18,
+        "victim_strength": 1.0,
+        "edge_strength": 0.3
+    },
+    "defeat": {
+        "respawn_delay_s": 4,
+        "cost_credits": 0
+    },
+    "clips": {
+        "flinch_front": "Assets/Animations/Mixamo/Hits/Hit_Stomach.fbx",
+        "flinch_back": "Assets/Animations/Mixamo/Hits/Hit_Rifle.fbx",
+        "flinch_side": "Assets/Animations/Mixamo/Hits/Hit_Side_Big.fbx",
+        "stagger_front": "Assets/Animations/Mixamo/Injured/Injured_Stumble_Idle.fbx",
+        "stagger_back": "Assets/Animations/Mixamo/Injured/Stumble_Jog.fbx",
+        "stagger_side": "Assets/Animations/Mixamo/Hits/Hit_Side_Big.fbx",
+        "fall_front": "Assets/Animations/Mixamo/Injured/Fall_Backwards.fbx",
+        "fall_back": "Assets/Animations/Mixamo/Injured/Stumble_Trip.fbx",
+        "fall_side": "Assets/Animations/Mixamo/Hits/Hit_Shoulder_Fall.fbx",
+        "get_up_back": "Assets/Animations/Mixamo/GetUp/GetUp_Back.fbx",
+        "get_up_stomach": "Assets/Animations/Mixamo/GetUp/GetUp_Stomach.fbx",
+        "defeat_front": "Assets/Animations/Mixamo/Deaths/Death_Back.fbx",
+        "defeat_back": "Assets/Animations/Mixamo/Deaths/Death_FallForward.fbx",
+        "defeat_side": "Assets/Animations/Mixamo/Deaths/Death_Right.fbx",
+        "cower": "Assets/Animations/Mixamo/Life/Life_Cower.fbx"
+    }
+}

@@ -95,7 +95,16 @@ public sealed class KesarGameFlow : MonoBehaviour
     static void Boot()
     {
         bool menu = SceneManager.GetActiveScene().name == MenuScene; var world = FindAnyObjectByType<KesarWorld>(); if (!menu && !world) return;    // another scene of the project
-        var f = Create(); if (!menu && Straight) return;
+        var f = Create();
+        if (!menu && Straight)
+        {
+            // A direct launch still streams the same city. Keep input and the test
+            // harness independent of the menu, but protect renderer registration.
+            Batching(false);
+            f.At = Step.Streets;
+            f._whenQuiet = f.StartCoroutine(f.BatchingWhenQuiet(true));
+            return;
+        }
         if (world)
         {
             Batching(false);
@@ -105,13 +114,18 @@ public sealed class KesarGameFlow : MonoBehaviour
         KesarSettings.ApplyWindow(); KesarSettings.ApplyFrame(); f.Menu(true); KesarScreensTest.Attach(f.gameObject);
     }
 
-    void Menu(bool opening)
+    void EnsureMenuEye()
     {
         if (!_menuEye)
         {
             var go = new GameObject("Menu eye"); go.transform.SetParent(transform, false); _menuEye = go.AddComponent<Camera>(); _menuEye.cullingMask = 0; _menuEye.clearFlags = CameraClearFlags.SolidColor; _menuEye.allowHDR = false; _menuEye.depth = 100; go.AddComponent<AudioListener>();
             var d = _menuEye.GetUniversalAdditionalCameraData(); d.renderPostProcessing = false; d.renderShadows = false;
         }
+    }
+
+    void Menu(bool opening)
+    {
+        EnsureMenuEye();
         _menuEye.backgroundColor = KesarUI.Ink; _menuEye.gameObject.SetActive(true); _menuEye.GetComponent<AudioListener>().enabled = true; At = Step.None; AudioListener.volume = Mathf.Clamp01(KesarSettings.Levels.master);
         KesarScreens.Instance.Open(new KesarMenuScreen()); if (opening && !Has("-kesarNoSplash")) KesarScreens.Instance.Open(new KesarSplash());
     }
@@ -141,7 +155,20 @@ public sealed class KesarGameFlow : MonoBehaviour
     Coroutine _whenQuiet; const int QuietFrames = 10;
 
     /// <summary>The batching on again once no piece of the city has been on its way for a few frames (the next one is asked for a frame after the last).</summary>
-    IEnumerator BatchingWhenQuiet() { for (int quiet = 0; quiet < QuietFrames; quiet = Arriving ? 0 : quiet + 1) yield return null; Batching(true); _whenQuiet = null; }
+    IEnumerator BatchingWhenQuiet(bool direct = false)
+    {
+        // Wait for Start and initial placement as well as gaps between tile requests.
+        int quiet = 0;
+        while (quiet < QuietFrames)
+        {
+            yield return null;
+            bool placing = KesarSave.Placing || (WorldStreamer.Instance && WorldStreamer.Instance.Holding);
+            quiet = Arriving || placing || (direct && !KesarScreens.Instance.Player) ? 0 : quiet + 1;
+        }
+        if (!Has("-kesarNoDrawer")) Batching(true);
+        if (direct) At = Step.Ready;
+        _whenQuiet = null;
+    }
 
     /// <summary>A change that makes the renderer again (the graphics preset), made safely while the city may be coming in.</summary>
     public static void WithoutBatching(Action change)
@@ -207,6 +234,7 @@ public sealed class KesarGameFlow : MonoBehaviour
         var ui = KesarScreens.Instance; ui.Busy = true; KesarSettings.Save();
         if (KesarSave.Instance && !KesarSave.Instance.SaveNow() && !anyway) { ui.Busy = false; refused?.Invoke(); yield break; }
         ui.CloseAll(); ui.Open(new KesarLoadingScreen { leaving = true }); if (_whenQuiet != null) { StopCoroutine(_whenQuiet); _whenQuiet = null; } Batching(false); yield return null; if (ui.Player) ui.Player.Hold(true); ui.ForgetWorld(); KesarSettings.ForgetLevels();
+        EnsureMenuEye(); // Direct starts have never opened the menu.
         var menu = SceneManager.CreateScene(MenuScene + " " + Time.frameCount); SceneManager.SetActiveScene(menu); _menuEye.gameObject.SetActive(true); _menuEye.GetComponent<AudioListener>().enabled = true;
         // the world, and any tile that was still on its way in
         for (int round = 0; round < 600; round++)

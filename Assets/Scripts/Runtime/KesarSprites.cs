@@ -7,7 +7,7 @@ using UnityEngine;
 /// asset. One character per pixel; '.' is clear. Item sprites are chosen by a product id's kind (<see cref="ForItem"/>).
 /// The cache is cleared on play-mode entry (domain reload is off).
 /// </summary>
-public static class KesarSprites
+public static partial class KesarSprites
 {
     static Dictionary<string, Sprite> _cache;
 
@@ -106,9 +106,9 @@ public static class KesarSprites
     public static Sprite Get(string id)
     {
         if (_cache == null) _cache = new Dictionary<string, Sprite>();
-        if (string.IsNullOrEmpty(id) || !Maps.ContainsKey(id)) id = "box";
+        if (string.IsNullOrEmpty(id) || !Maps.ContainsKey(id) && !Icons.ContainsKey(id)) id = "box";
         if (_cache.TryGetValue(id, out var s) && s) return s;
-        var map = Maps[id];
+        var map = Maps.TryGetValue(id, out var m0) ? m0 : Icons[id];
         var tex = new Texture2D(16, 16, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp, name = "Kesar_" + id };
         var px = new Color32[256];
         for (int y = 0; y < 16; y++)

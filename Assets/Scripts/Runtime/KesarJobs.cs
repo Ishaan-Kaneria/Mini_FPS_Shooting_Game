@@ -2,9 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 
 /// <summary>
 /// LIFE-008, delivery jobs: the one owner of job progress in the Kesar demo. The jobs are data (Resources/KesarJobs.json, or -kesarJobs for a test),
@@ -36,12 +34,18 @@ public sealed class KesarJobs : MonoBehaviour, KesarInteract.ISource
     public const float HintEvery = 20f;
 
     public static KesarJobs Instance { get; private set; }
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { Instance = null; }
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { Instance = null; _shipped = null; }
 
     public Design D { get; private set; }
     public string Source { get; private set; } = "";
     public Job Current => D?.jobs.FirstOrDefault(j => j.id == J.current);
-    public bool EndingShown => _end && _end.gameObject.activeSelf;
+    public bool EndingShown { get; private set; }
+    /// <summary>Raised when the shown job, its stage or the money changed.</summary>
+    public event Action Updated;
+    /// <summary>A confirmed payment line, once its write is on the disk.</summary>
+    public event Action<string> Confirmed;
+    /// <summary>The first day's closing screen should open (true) or was closed (false).</summary>
+    public event Action<bool> EndingChanged;
     public SaveV2.Jobs State => J;
     /// <summary>The last confirmation shown (tests: never shown again on continue).</summary>
     public string LastConfirmation { get; private set; } = "";
@@ -64,6 +68,14 @@ public sealed class KesarJobs : MonoBehaviour, KesarInteract.ISource
         d.interaction ??= new Rules(); d.jobs = d.jobs.OrderBy(j => j.order).ToArray(); return d;
     }
 
+    static Design _shipped;
+    /// <summary>The work a save is at, in words for a menu ("" when there is none).</summary>
+    public static string Title(SaveV2.Jobs j)
+    {
+        if (j == null) return ""; if (j.stage == ToHome) return "Go home to Ba"; if (string.IsNullOrEmpty(j.current)) return "";
+        _shipped ??= Load(out _); return _shipped?.jobs.FirstOrDefault(x => x.id == j.current)?.title ?? "";
+    }
+
     void Awake()
     {
         D = Load(out var from); Source = from; if (D == null) { enabled = false; return; }
@@ -72,9 +84,9 @@ public sealed class KesarJobs : MonoBehaviour, KesarInteract.ISource
 
     void OnDestroy() { KesarCredits.Changed -= Show; if (_player) _player.Interact.Remove(this); if (Instance == this) Instance = null; }
 
-    void Start() { if (D == null) return; Build(); if (_player) _player.Interact.Add(this); Show(); }
+    void Start() { if (D == null) return; KesarCredits.Changed += Show; if (_player) _player.Interact.Add(this); Show(); }
 
-    IEnumerable<Job> Shipped() => D.jobs.Where(j => j.essential || D.optional_jobs);
+    public IEnumerable<Job> Shipped() => D.jobs.Where(j => j.essential || D.optional_jobs);
     public bool EssentialsDone => D.jobs.Where(j => j.essential).All(j => J.done.Contains(j.id));
     /// <summary>The credits the deliveries paid (the ending's "earned"), from the payments themselves.</summary>
     public long Earned => J.money.transactions.Where(t => t.id.StartsWith("pay:")).Sum(t => t.amount);
@@ -90,11 +102,8 @@ public sealed class KesarJobs : MonoBehaviour, KesarInteract.ISource
         if (!KesarSave.Placing && J.current == "" && J.stage == "" && J.done.Count == 0 && !J.finished && J.money.transactions.Count(t => t.id.StartsWith("pay:")) == 0) Begin();
         bool playing = !KesarSave.Placing && !(_player && _player.Paused) && !EndingShown;
         if (playing) J.playedSeconds += Time.unscaledDeltaTime;
-        if (EndingShown && (GameInput.KeyPressed(KeyCode.Return) || GameInput.Pressed(GameAction.Interact))) CloseEnding();
         // a payment is confirmed once its write is on the disk
         if (_confirmDue && (!KesarSave.Instance || KesarSave.Instance.SavedChange >= _confirm.change)) { _confirmDue = false; Confirm(_confirm.text); }
-        if (_confirmPlate) _confirmPlate.gameObject.SetActive(Time.unscaledTime < _confirmUntil && playing);
-        Marker(playing ? Target() : null);
     }
 
     // ---------------------------------------------------------------- candidates for the resolver
@@ -135,7 +144,7 @@ public sealed class KesarJobs : MonoBehaviour, KesarInteract.ISource
     }
 
     bool Near(Point p, float within = 2.5f) => p?.at != null && Vector3.Distance(transform.position, Local(p)) <= within;
-    static Vector3 Local(Point p) => WorldStreamer.ToLocal(new Vector3((float)p.at[0], (float)p.at[1], (float)p.at[2]));
+    public static Vector3 Local(Point p) => WorldStreamer.ToLocal(new Vector3((float)p.at[0], (float)p.at[1], (float)p.at[2]));
 
     /// <summary>Why a point cannot be used from here ("" when it can): too far, another floor, facing away, or something in the way.</summary>
     public string Why(Point p) => Why(p, out _, out _, out _);
@@ -278,80 +287,25 @@ public sealed class KesarJobs : MonoBehaviour, KesarInteract.ISource
         return top;
     }
 
-    // ---------------------------------------------------------------- the screen (Kesar pixel UI): job card, marker, confirmation, demo complete
-
-    TextMeshProUGUI _title, _body, _parcel, _credits, _metres, _arrow, _confirmText, _endBody; RectTransform _card, _marker, _confirmPlate, _end; float _confirmUntil;
-
-    void Build()
-    {
-        var root = KesarUI.Canvas(transform, "Kesar jobs", 41);
-
-        var c = KesarUI.Box(root, "Job card"); _card = c.rectTransform; c.color = new Color(KesarUI.Panel.r, KesarUI.Panel.g, KesarUI.Panel.b, 0.9f);
-        _card.anchorMin = _card.anchorMax = _card.pivot = new Vector2(0f, 1f); _card.anchoredPosition = new Vector2(28f, -28f); _card.sizeDelta = new Vector2(500f, 0f);
-        var col = UIKit.Column(c, 4f, new RectOffset(18, 18, 12, 14)); col.childControlHeight = true; col.childForceExpandHeight = false;
-        var fit = c.gameObject.AddComponent<ContentSizeFitter>(); fit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-        _title = KesarUI.Text(_card, "Title", "", KesarUI.Role.Head, KesarUI.Mint);
-        _body = KesarUI.Text(_card, "Objective", "", KesarUI.Role.Body);
-        _parcel = KesarUI.Text(_card, "Parcel", "", KesarUI.Role.Small, KesarUI.Ivory);
-        _credits = KesarUI.Text(_card, "Credits", "", KesarUI.Role.Small);
-
-        var m = KesarUI.Box(root, "Marker", KesarUI.Ink, KesarUI.Mint); _marker = m.rectTransform; m.borderPixels = 3f;
-        _marker.anchorMin = _marker.anchorMax = _marker.pivot = new Vector2(0.5f, 0.5f); _marker.sizeDelta = new Vector2(20f, 20f); _marker.localRotation = Quaternion.Euler(0, 0, 45f);
-        _metres = KesarUI.Text(root, "Metres", "", KesarUI.Role.Small, KesarUI.Ivory); _metres.alignment = TextAlignmentOptions.Center; _metres.rectTransform.sizeDelta = new Vector2(160f, 28f);
-        _arrow = KesarUI.Text(root, "Arrow", "", KesarUI.Role.Head, KesarUI.Mint); _arrow.alignment = TextAlignmentOptions.Center; _arrow.rectTransform.sizeDelta = new Vector2(40f, 40f);
-
-        var cp = KesarUI.Box(root, "Paid", KesarUI.Panel, KesarUI.Mint); _confirmPlate = cp.rectTransform; UIKit.Anchor(_confirmPlate, 0.5f, 0.2f, 0.5f, 0.2f);
-        UIKit.Row(cp, 0f, new RectOffset(20, 20, 10, 10), TextAnchor.MiddleCenter); var cf = cp.gameObject.AddComponent<ContentSizeFitter>(); cf.horizontalFit = cf.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-        _confirmText = KesarUI.Text(_confirmPlate, "Text", "", KesarUI.Role.Body); _confirmText.textWrappingMode = TextWrappingModes.NoWrap; _confirmPlate.gameObject.SetActive(false);
-
-        var e = KesarUI.Box(root, "Demo complete"); _end = e.rectTransform; UIKit.Anchor(_end, 0.5f, 0.5f, 0.5f, 0.5f); _end.sizeDelta = new Vector2(820f, 600f);
-        var ec = UIKit.Column(e, 14f, new RectOffset(44, 44, 36, 36)); ec.childControlHeight = true; ec.childForceExpandHeight = false;
-        var words = (D.ending?.screen_title ?? "Demo complete").Split(' '); KesarUI.Heading(_end, words[0], string.Join(" ", words.Skip(1)));
-        _endBody = KesarUI.Text(_end, "Body", "", KesarUI.Role.Body);
-        KesarUI.Button(_end, "Walk", "Keep walking", KesarUI.KeyOf(GameAction.Interact), CloseEnding, true);
-        KesarUI.Button(_end, "Quit", "Quit", "", () => { CloseEnding(); if (_player) _player.Quit(); });
-        _end.gameObject.SetActive(false);
-        KesarCredits.Changed += Show;
-    }
+    // ---------------------------------------------------------------- what the interface shows (it draws; this only says)
 
     /// <summary>A sound cue (KesarAudio), if there is sound.</summary>
     static void Snd(string name) { var a = KesarAudio.Instance; if (a) a.Cue(name); }
 
-    void Confirm(string line) { LastConfirmation = line; Confirmations++; if (line.StartsWith("Delivered  +")) Snd("pay_coins"); if (!_confirmText) return; _confirmText.text = line; _confirmUntil = Time.unscaledTime + 5f; }
+    void Confirm(string line) { LastConfirmation = line; Confirmations++; if (line.StartsWith("Delivered  +")) Snd("pay_coins"); Confirmed?.Invoke(line); }
 
-    void OpenEnding()
+    void OpenEnding() { EndingShown = true; EndingChanged?.Invoke(true); }
+    public void CloseEnding() { if (!EndingShown) return; EndingShown = false; EndingChanged?.Invoke(false); }
+
+    void Show() => Updated?.Invoke();
+
+    /// <summary>The objective in words: its title and its one line. Empty titles: nothing to do, so nothing is shown.</summary>
+    public void Objective(out string title, out string line)
     {
-        if (!_end) return; var t = TimeSpan.FromSeconds(J.playedSeconds);
-        _endBody.text = $"{D.ending.screen_body}\n\nDeliveries done: {J.done.Count}\nCredits earned: {Earned}\nBalance: {KesarCredits.Balance} credits\nCutting chai: {Bought}\nTime played: {(int)t.TotalHours}:{t.Minutes:00}:{t.Seconds:00}";
-        _end.gameObject.SetActive(true); PlayerMotor.InputEnabled = false; if (_player) _player.GetComponent<PlayerMotor>().SetCursorLocked(false);
-    }
-
-    public void CloseEnding() { if (!_end || !_end.gameObject.activeSelf) return; _end.gameObject.SetActive(false); PlayerMotor.InputEnabled = true; if (_player) _player.GetComponent<PlayerMotor>().SetCursorLocked(true); }
-
-    void Show()
-    {
-        if (!_card) return; var j = Current;
-        if (J.stage == ToHome) { _title.text = "Go home to Ba"; _body.text = "Your first working day is done." + (j != null ? $" More work if you like: {j.title} at {j.pickup.name}." : ""); }
-        else if (j == null) { _title.text = J.finished ? "Free time" : ""; _body.text = J.finished ? "All deliveries done. Walk around Kesar as long as you like." : ""; }
-        else if (J.stage == Carrying) { _title.text = j.title; _body.text = $"Deliver to {j.dropoff.name}. {j.hint}"; }
-        else { _title.text = J.done.Count == 0 ? $"Go to {j.pickup.name}" : j.title; _body.text = $"Collect at {j.pickup.name}, {j.pickup.street}."; }
-        bool holding = J.parcel != "" && J.stage == Carrying;
-        _parcel.gameObject.SetActive(holding); if (holding) _parcel.text = $"Parcel: {j?.texts.collect_prompt.Replace("Take ", "")}  ->  {j?.dropoff.name}";
-        _credits.text = $"Credits {KesarCredits.Balance}    Deliveries {J.done.Count} of {Shipped().Count()}";
-    }
-
-    void Marker(Point p)
-    {
-        if (!_marker) return; bool on = p?.at != null && _eye;
-        _marker.gameObject.SetActive(on); _metres.gameObject.SetActive(on); _arrow.gameObject.SetActive(false); if (!on) return;
-        var at = Local(p) + Vector3.up * 1.2f; var s = _eye.WorldToScreenPoint(at); bool behind = s.z < 0f; if (behind) { s.x = Screen.width - s.x; s.y = Screen.height - s.y; }
-        float pad = 48f; var v = new Vector2(s.x, s.y); bool edge = behind || v.x < pad || v.x > Screen.width - pad || v.y < pad || v.y > Screen.height - pad;
-        var c = new Vector2(Screen.width, Screen.height) * 0.5f; var d = v - c; if (behind && d.sqrMagnitude < 1f) d = Vector2.down;
-        // kept on screen: a target behind or to the side sits at the edge, on its own side, with an arrow that way
-        if (edge) { float k = Mathf.Min((c.x - pad) / Mathf.Max(1e-3f, Mathf.Abs(d.x)), (c.y - pad) / Mathf.Max(1e-3f, Mathf.Abs(d.y))); v = c + d * k; }
-        var canvas = (RectTransform)_marker.parent; RectTransformUtility.ScreenPointToLocalPointInRectangle(canvas, v, null, out var local);
-        _marker.anchoredPosition = local; _metres.rectTransform.anchoredPosition = local + new Vector2(0f, -30f);
-        _metres.text = $"{Mathf.RoundToInt(WalkingMetres)} m";
-        if (edge) { _arrow.gameObject.SetActive(true); _arrow.text = Mathf.Abs(d.x) > Mathf.Abs(d.y) ? (d.x > 0 ? ">" : "<") : (d.y > 0 ? "^" : "v"); _arrow.rectTransform.anchoredPosition = local + new Vector2(0f, 28f); }
+        var j = Current; title = line = "";
+        if (J.stage == ToHome) { title = "Go home to Ba"; line = "Your first working day is done."; }
+        else if (j == null) return;
+        else if (J.stage == Carrying) { title = j.title; line = $"Deliver to {j.dropoff.name}. {j.hint}"; }
+        else { title = j.title; line = $"Collect at {j.pickup.name}, {j.pickup.street}."; }
     }
 }

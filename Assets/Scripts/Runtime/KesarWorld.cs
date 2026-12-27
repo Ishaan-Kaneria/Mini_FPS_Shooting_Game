@@ -63,15 +63,13 @@ public sealed class KesarWorld : MonoBehaviour
         if (_player && KesarSave.Wanted) gameObject.AddComponent<KesarSave>();   // continues where the player left off (FP1.5)
         if (_player && KesarJobs.Load(out _) != null) _player.gameObject.AddComponent<KesarJobs>();   // the delivery jobs, only when a design is shipped (LIFE-008)
         if (Application.isEditor || Application.isMobilePlatform) return;
-        // his laptop (integrated graphics): a 30 fps cap and a window; nothing is written to the settings
-        var k = WorldSettings.Kesar;
+        // his laptop (integrated graphics): a 30 fps cap and a 1600 x 900 window unless the player chose otherwise (KesarSettings owns both)
         // the first start of the player is on Medium (his choice for an integrated GPU, 2026-12-15); later his own choice stays. Never in the editor: the settings there are the project's
         if (!Application.isEditor && PlayerPrefs.GetInt("Kesar.FirstStart", 0) == 0) { PlayerPrefs.SetInt("Kesar.FirstStart", 1); GameSettings.QualityTier = (int)GameSettings.Quality.Medium; PlayerPrefs.Save(); }
         Debug.developerConsoleEnabled = false;   // a development build only for its counters: no console over the picture
-        QualitySettings.vSyncCount = 0; Application.targetFrameRate = k.pc_fps;
-        var args = Environment.GetCommandLineArgs();
-        if (Array.IndexOf(args, "-screen-width") < 0 && Array.IndexOf(args, "-batchmode") < 0) Screen.SetResolution(k.pc_width, k.pc_height, FullScreenMode.Windowed);
+        KesarSettings.Load(); KesarSettings.ApplyFrame();
         if (UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline is UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset urp) { urp.shadowDistance = Mathf.Max(urp.shadowDistance, 60f); }
+        KesarSettings.ApplyGraphics();
     }
 
     /// <summary>Stands the player at a named place; the ground under it loads first.</summary>

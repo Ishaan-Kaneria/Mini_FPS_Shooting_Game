@@ -17,24 +17,32 @@ using UnityEngine.UI;
 /// whole control is the tappable action (<see cref="Touch"/>). Fonts are made at run time from the TTFs in
 /// Resources/KesarUI/Fonts (never saved as assets); statics are cleared on play-mode entry.
 /// </summary>
-public static class KesarUI
+public static partial class KesarUI
 {
     // ------------------------------------------------------------------ palette (the spec; tuned to the reference image)
-    public static readonly Color Ink = new Color32(11, 18, 40, 255);          // screen backdrop
-    public static readonly Color Panel = new Color32(14, 22, 48, 255);        // panel fill
-    public static readonly Color Line = new Color32(122, 134, 178, 255);      // pixel borders and rules
-    public static readonly Color Ivory = new Color32(243, 235, 216, 255);     // text
-    public static readonly Color Muted = new Color32(160, 168, 196, 255);     // secondary text
-    public static readonly Color Mint = new Color32(62, 230, 160, 255);       // selection, heading accent
-    public static readonly Color Amber = new Color32(242, 179, 61, 255);      // an outstanding amount (with a label)
-    public static readonly Color Alarm = new Color32(236, 104, 88, 255);      // a refusal or an offence (with a label)
-    public static readonly Color Glitch = new Color32(170, 120, 255, 255);    // the scramble's second colour
+    // Properties, not fields: the player's high-contrast option changes the quiet ones (accessibility, 2026-12-27); the approved values stay the default.
+    public static bool HighContrast;
+    public static Color Ink => HighContrast ? new Color32(0, 0, 0, 255) : new Color32(11, 18, 40, 255);              // screen backdrop
+    public static Color Panel => HighContrast ? new Color32(4, 8, 20, 255) : new Color32(14, 22, 48, 255);           // panel fill
+    public static Color Raised => HighContrast ? new Color32(18, 30, 62, 255) : new Color32(23, 35, 70, 255);        // a control or a card on a panel
+    public static Color Line => HighContrast ? new Color32(214, 222, 255, 255) : new Color32(122, 134, 178, 255);    // pixel borders and rules
+    public static Color Quiet => HighContrast ? new Color32(170, 180, 220, 255) : new Color32(58, 70, 112, 255);     // inner borders, a bar's empty part
+    public static Color Ivory => HighContrast ? new Color32(255, 255, 255, 255) : new Color32(243, 235, 216, 255);   // text
+    public static Color Muted => HighContrast ? new Color32(222, 228, 246, 255) : new Color32(160, 168, 196, 255);   // secondary text
+    public static Color Mint => new Color32(62, 230, 160, 255);       // selection, heading accent
+    public static Color Amber => new Color32(242, 179, 61, 255);      // an outstanding amount (with a label)
+    public static Color Alarm => new Color32(236, 104, 88, 255);      // a refusal or an offence (with a label)
+    public static Color Glitch => new Color32(170, 120, 255, 255);    // the scramble's second colour
     public const float Border = 3f;
 
     static TMP_FontAsset _head, _body;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    static void ResetStatics() { _head = null; _body = null; }
+    static void ResetStatics() { _head = null; _body = null; _grid = null; _fade = null; HighContrast = false; TextScale = 1f; PlainFont = false; UiScale = 1f; Scramble = true; }
+
+    /// <summary>The player's accessibility choices (KesarSettings owns and sets them): text size, the plain body font, the whole interface's size, heading scramble.</summary>
+    public static float TextScale = 1f, UiScale = 1f;
+    public static bool PlainFont, Scramble = true;
 
     /// <summary>True when the player is on touch: controls become tappable buttons instead of key chips.</summary>
     public static bool Touch => MobileInput.Active || Application.isMobilePlatform;
@@ -80,8 +88,8 @@ public static class KesarUI
         go.transform.SetParent(parent, false);
         var t = go.GetComponent<TextMeshProUGUI>();
         bool head = role == Role.Title || role == Role.Head;
-        t.font = head ? HeadFont : BodyFont;
-        t.fontSize = role switch { Role.Title => 46, Role.Head => 28, Role.Small => 21, _ => 26 };
+        t.font = head ? HeadFont : PlainFont && TMP_Settings.defaultFontAsset ? TMP_Settings.defaultFontAsset : BodyFont;
+        t.fontSize = role switch { Role.Title => 46, Role.Head => 28, Role.Small => 21, _ => 26 } * (head ? 1f : TextScale);
         t.color = color ?? (role == Role.Small ? Muted : Ivory);
         t.text = text;
         t.raycastTarget = false;
@@ -148,7 +156,7 @@ public static class KesarUI
     /// <summary>A key chip, "[E]" in a small pixel box (PC), from the player's own bindings.</summary>
     public static string KeyOf(GameAction a)
     {
-        string k = InputPrompts.For(a);
+        var p = KesarScreens.Instance ? KesarScreens.Instance.Player : null; string k = InputPrompts.For(a, p ? p.Motor.controls : null);   // the player's own keys, not the shipped ones
         return string.IsNullOrEmpty(k) ? "" : k;
     }
 
@@ -169,7 +177,7 @@ public static class KesarUI
     /// is left out and the whole button is the tap target. Selected or hovered, the border turns mint.</summary>
     public static Button Button(Transform parent, string name, string caption, string key, Action onClick, bool primary = false)
     {
-        var face = Box(parent, name, primary ? new Color32(20, 40, 52, 255) : (Color)Panel, Line);
+        var face = Box(parent, name, primary ? new Color32(20, 52, 60, 255) : Raised, Line);
         face.raycastTarget = true;
         var b = face.gameObject.AddComponent<Button>();
         b.targetGraphic = face;
@@ -218,21 +226,29 @@ public static class KesarUI
         var c = cgo.GetComponent<Canvas>();
         c.renderMode = RenderMode.ScreenSpaceOverlay; c.sortingOrder = order; c.pixelPerfect = false;
         var sc = cgo.GetComponent<CanvasScaler>();
-        sc.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; sc.referenceResolution = new Vector2(1920, 1080); sc.matchWidthOrHeight = 0.5f;
+        sc.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; sc.referenceResolution = new Vector2(1920, 1080) / Mathf.Clamp(UiScale, 0.7f, 1.4f); sc.matchWidthOrHeight = 0.5f;
         return (RectTransform)cgo.transform;
     }
 }
 
 /// <summary>Mint outline while a control is selected or under the pointer (the reference's selected square).</summary>
-public class KesarSelect : MonoBehaviour, ISelectHandler, IDeselectHandler, IPointerEnterHandler, IPointerExitHandler
+public class KesarSelect : MonoBehaviour, ISelectHandler, IDeselectHandler, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler, ISubmitHandler
 {
+    /// <summary>A navigation line: no border until it is chosen.</summary>
+    [NonSerialized] public bool quiet;
+    /// <summary>Raised when the control becomes the chosen one (a list shows its details).</summary>
+    [NonSerialized] public Action chosen;
     FlatRect _r; bool _sel, _hover;
     FlatRect R => _r ? _r : (_r = GetComponent<FlatRect>());
-    void Apply() { if (R) { R.borderColor = _sel || _hover ? KesarUI.Mint : KesarUI.Line; R.borderPixels = _sel || _hover ? 5f : KesarUI.Border; } }
-    public void OnSelect(BaseEventData e) { _sel = true; Apply(); }
+    bool Can { get { var s = GetComponent<Selectable>(); return !s || s.IsInteractable(); } }
+    void Apply() { if (!R) return; bool on = (_sel || _hover) && Can; R.borderColor = on ? KesarUI.Mint : quiet ? Color.clear : KesarUI.Line; R.borderPixels = on ? 4f : KesarUI.Border; }
+    public void OnSelect(BaseEventData e) { _sel = true; Apply(); KesarScreens.Sfx(UISfx.Sound.Hover); chosen?.Invoke(); }
     public void OnDeselect(BaseEventData e) { _sel = false; Apply(); }
-    public void OnPointerEnter(PointerEventData e) { _hover = true; Apply(); }
+    public void OnPointerEnter(PointerEventData e) { _hover = true; Apply(); if (Can) KesarScreens.Sfx(UISfx.Sound.Hover); }
     public void OnPointerExit(PointerEventData e) { _hover = false; Apply(); }
+    public void OnPointerClick(PointerEventData e) { if (Can) KesarScreens.Sfx(UISfx.Sound.Click); }
+    public void OnSubmit(BaseEventData e) { if (Can) KesarScreens.Sfx(UISfx.Sound.Click); }
+    void OnDisable() { _sel = _hover = false; Apply(); }
 }
 
 /// <summary>
@@ -250,7 +266,7 @@ public class KesarGlitch : MonoBehaviour
     TextMeshProUGUI _t;
     const string Glyphs = "#%&$@!?/=+*01ABXZ";
     public string Final => (_first + " " + _second).Trim();
-    public bool Running => Time.unscaledTime - _start < seconds;
+    public bool Running => KesarUI.Scramble && Time.unscaledTime - _start < seconds;
 
     public void Set(string first, string second)
     {
@@ -270,7 +286,7 @@ public class KesarGlitch : MonoBehaviour
         _idx = new int[n];
         for (int k = 0; k < n; k++) { int j = UnityEngine.Random.Range(0, letters.Count); _idx[k] = letters[j]; letters.RemoveAt(j); }
         _start = Time.unscaledTime; _next = 0f;
-        Render(true);
+        Render(KesarUI.Scramble);
     }
 
     void Update()

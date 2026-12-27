@@ -32,6 +32,8 @@ public sealed class KesarReviewTools : MonoBehaviour
     {
         // off in a release (non-development) build whatever the setting says: the public demo has no jumps, stats panel or picture keys (licence audit)
         if (!WorldSettings.Kesar.review_tools || !Debug.isDebugBuild) { Destroy(this); return; }
+        // and off in ordinary play: the jumps, the stats panel and their keys only with -kesarDevTools or an unattended run (interface brief 2026-12-27, 30L)
+        var a = Environment.GetCommandLineArgs(); if (Array.IndexOf(a, "-kesarDevTools") < 0 && Array.IndexOf(a, "-kesarTour") < 0 && !KesarTestHooks.Asked) { Destroy(this); return; }
         _draws = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Draw Calls Count"); _kinds = System.Array.ConvertAll(new[] { "SRP Batcher Draw Calls Count", "Standard Draw Calls Count", "Standard Instanced Draw Calls Count" }, n => ProfilerRecorder.StartNew(ProfilerCategory.Render, n)); _tris = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Triangles Count");
         _setPass = ProfilerRecorder.StartNew(ProfilerCategory.Render, "SetPass Calls Count"); _mem = ProfilerRecorder.StartNew(ProfilerCategory.Memory, "System Used Memory");
     }

@@ -168,7 +168,10 @@ public sealed partial class KesarSave : MonoBehaviour
     public string Appearance
     {
         get => _world != null ? Me(_world).appearance ?? "" : "";
-        set { if (_world == null || Me(_world).appearance == (value ?? "")) return; Me(_world).appearance = value ?? ""; Save(); }
+        // kept with the next save, not written at once: a new game wrote a save in its first second only for this, before the game's own
+        // first save (KS-KILLED "the very first save" found one already there; the persistence session, 2026-12-27). A game closed before
+        // its first save is a new game again anyway, body included.
+        set { if (_world == null || Me(_world).appearance == (value ?? "")) return; Me(_world).appearance = value ?? ""; }
     }
 
     /// <summary>Saves without a frame waiting for the disk. timed: the minute's save, left out when nothing has changed.</summary>

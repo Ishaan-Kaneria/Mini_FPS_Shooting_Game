@@ -893,7 +893,8 @@ public sealed partial class KesarSaveStage : MonoBehaviour
             var pts = Stretch("station", false, -4560, -4300, out var d, out var left);
             Vector3 T(Vector2 q) => new Vector3(q.x, 0f, q.y); float Yaw(Vector2 dv) => Mathf.Atan2(dv.x, dv.y) * Mathf.Rad2Deg;
             var pe = _s.Place(T(pts[0] - left * 8f) + Vector3.up * 200f, Yaw(d), false); while (pe.MoveNext()) yield return pe.Current; yield return Wait(1.5f);
-            person = PlacePerson(T(pts[0] + d * 30f), Yaw(d) + 180f, "stand"); yield return Wait(1f);
+            // facing away and deaf: someone who never sees or hears the car (one facing it steps aside, NPC-011, as the run of 2026-12-27 showed)
+            person = PlacePerson(T(pts[0] + d * 30f), Yaw(d), "face-away-deaf"); yield return Wait(1f);
             if (!person) { Need(false, "nobody placed"); yield break; }
             target = KesarHitTarget.Attach(person.gameObject, KesarBodyRole.Civilian); h = target.Health;
             Need(h != null && ReferenceEquals(h.gate, target), "the person's Health has the damage decision as its gate");
@@ -916,6 +917,15 @@ public sealed partial class KesarSaveStage : MonoBehaviour
             int carHurts = target.Hurts - hurts0;
             string layers = string.Join(",", person.GetComponentsInChildren<Collider>(true).Select(c => $"{LayerMask.LayerToName(c.gameObject.layer)}{(c.enabled ? "" : "(off)")}{(c.isTrigger ? "(trigger)" : "")}").Distinct());
             Need(carHurts == 1, $"the car at 20 km/h hurt them {carHurts} time(s) ({hp0:0} -> {h.Current:0} health, {target.Blows - blows0} blows, {target.Repeats} repeats refused; the car drove {(car.transform.position - p0).magnitude:0.0} m, top {top * 3.6f:0} km/h, closest {closest:0.00} m to them; their colliders {layers}; withheld {vs.Withheld}, met through the registry {vs.KesarMet - met0})");
+            // the body under the blow (PT-1b Build A): knocked down limp, thrown along the car's way, then up again and walking from where it lay
+            var bp = person.GetComponent<KesarBodyPhysics>(); var hipsT = person.GetComponentsInChildren<Transform>(true).FirstOrDefault(x => x.name.EndsWith("Hips"));
+            if (bp != null)
+            {
+                float tw = Time.time; while (Time.time - tw < 10f && (bp.Limp || target.Phase != KesarReactionPhase.Standing)) yield return null;
+                var walkerBack = person.GetComponent<KesarCitizen>(); bool animOn = walkerBack != null && walkerBack.animator != null && walkerBack.animator.enabled;
+                Need(bp.Falls >= 1 && bp.Standings >= 1 && !bp.Limp && animOn, $"the car's blow knocked them down {bp.Falls} time(s) and they stood again {bp.Standings} time(s) ({target.State.Falls} falls, {target.State.GetUps} get-ups in the timeline; now {target.Phase}, animator {(animOn ? "on" : "OFF")}, hips at {(hipsT ? (hipsT.position - person.transform.position).magnitude : -1f):0.00} m from the root)");
+            }
+            else Need(false, "no body physics on the person (KesarBodyPhysics not attached with the hit target)");
             h.ResetHealth(); target.ResetForReuse(); yield return Wait(0.5f);
 
             // B. steady contact: the same impact every frame for 2 s

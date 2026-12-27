@@ -51,6 +51,8 @@ public sealed class KesarHitTarget : MonoBehaviour, IWorldHit, IDamageGate
         h.SetMaxHealth(KesarCombatRules.MaxHealthFor(role), true);
         var t = body.GetComponent<KesarHitTarget>(); if (t == null) t = body.AddComponent<KesarHitTarget>();
         t.role = role; t.Bind();
+        // a Kesar person's body falls, lies and gets up under the reaction timeline (PT-1b Build A)
+        if (role == KesarBodyRole.Civilian && body.TryGetComponent<KesarCitizen>(out var citizen)) KesarBodyPhysics.For(citizen, t);
         return t;
     }
 

@@ -45,6 +45,8 @@ public sealed partial class KesarPeople : MonoBehaviour
         public int link, dir = 1; public float t, side, keep, lane, speed, walkSpeed, fleeSpeed, pause, fear, fleeUntil, y, yaw, nextGuard; public Vector3 fleeFrom, local; public bool grounded, onNavmesh = true;
         /// <summary>Placed for a picture or a check: walks straight on, never pauses, turns or is recycled.</summary>
         public bool hold;
+        /// <summary>Down after a blow (limp, or getting up): its body is the ragdoll's (KesarBodyPhysics), not walked.</summary>
+        public bool down;
         /// <summary>How it came: a street out of view, round a corner, out of a door, out of the haze at the far end, or the covered fill.</summary>
         public Origin origin;
         /// <summary>Stepping out of a doorway to its route (the route point is link, t, side).</summary>
@@ -583,6 +585,7 @@ public sealed partial class KesarPeople : MonoBehaviour
 
     void Move(Walker w, float dt)
     {
+        if (w.down) { w.shove = Vector3.zero; w.speed = 0f; return; }   // a body on the ground is the ragdoll's (PT-1b), even a pinned one
         var g = Graph; var p = P; if (w.pinned) { w.shove = Vector3.zero; Put(w); return; }
         // FEAR-003: gunfire this walker sees
         _listening = w; w.heard = NoiseSystem.Listen(w.local + Vector3.up * 1.6f, 1000f, w.heard, _onNoise); _listening = null;
@@ -924,6 +927,34 @@ public sealed partial class KesarPeople : MonoBehaviour
     /// <summary>A shot struck this walker: an impact only (nobody is harmable in FP1.4); it runs, having seen where it came from.</summary>
     public void Struck(KesarCitizen body, Vector3 from) { foreach (var w in Walkers) if (w.body == body) Frighten(w, from); }
 
+    Walker Of(KesarCitizen body) { foreach (var w in Walkers) if (w.body == body) return w; return null; }
+
+    /// <summary>A blow's stagger (PT-1b, lane G's reaction): pushed along <paramref name="dir"/> for <paramref name="seconds"/> and swayed,
+    /// through the same stagger an ordinary bump uses (NPC-008), so a person is never moved two ways.</summary>
+    public void Stagger(KesarCitizen body, Vector3 dir, float metresPerSecond, float seconds, float swayDeg)
+    {
+        var w = Of(body); if (w == null || w.down) return; dir.y = 0f; if (dir.sqrMagnitude < 1e-6f) return; dir.Normalize();
+        w.shove = dir * metresPerSecond; w.staggerUntil = Time.time + seconds; w.speed = 0f; body.Sway(dir, swayDeg);
+    }
+
+    /// <summary>A body going down (limp) or standing again. Standing: the walker rejoins its walk graph at the nearest point to where the body
+    /// is (<paramref name="at"/>, local), and the offset from there to the body is returned so the body can walk the last of it rather than
+    /// jump (KesarBodyPhysics blends it away). A body nobody walks (not one of ours) returns zero.</summary>
+    public Vector3 Down(KesarCitizen body, bool down, Vector3 at)
+    {
+        var w = Of(body); if (w == null) return Vector3.zero; w.down = down; if (down) { w.shove = Vector3.zero; return Vector3.zero; }
+        var g = Graph; int best = -1; float bestD = 15f, bestT = 0f; var p = at; p.y = 0f;
+        for (int l = 0; l < g.links.Length; l++)
+        {
+            var a = g.nodes[g.links[l].a]; var b = g.nodes[g.links[l].b]; a.y = b.y = 0f; var ab = b - a; float u = ab.sqrMagnitude > 1e-6f ? Mathf.Clamp01(Vector3.Dot(p - a, ab) / ab.sqrMagnitude) : 0f;
+            float d = (a + ab * u - p).magnitude; if (d < bestD) { bestD = d; best = l; bestT = u * g.links[l].length; }
+        }
+        if (best < 0) return Vector3.zero;
+        var dir = g.Dir(best); var perp = new Vector3(-dir.z, 0, dir.x); var on = g.Point(best, bestT, 0f); var off = WorldStreamer.ToTrue(at) - on; off.y = 0f;
+        g.Band(best, bestT, out float lo, out float hi); w.link = best; w.t = bestT; w.side = hi >= lo ? Mathf.Clamp(Vector3.Dot(off, perp), lo, hi) : (lo + hi) / 2f;
+        var was = w.body.transform.position; Move(w, 0f); return was - w.body.transform.position;
+    }
+
     /// <summary>A walker placed where a picture or a check wants it (it then walks by the same rules, held: straight on, never recycled).
     /// Not used in play.</summary>
     public Walker Place(int body, int link, float t, int dir, float side, bool hold = true)
@@ -1010,7 +1041,7 @@ public sealed partial class KesarPeople : MonoBehaviour
     readonly List<Walker> _order = new List<Walker>(32);
     /// <summary>The body where the walker stands: lifted by its sole height (the clips hold the feet a little under the root), turned its way;
     /// its IK reads the walking point from walkY.</summary>
-    void Put(Walker w) { w.body.walkY = w.local.y; w.body.transform.SetPositionAndRotation(w.local + Vector3.up * w.body.soleLift, Quaternion.Euler(0, w.yaw, 0)); }
+    void Put(Walker w) { if (w.down) return; w.body.walkY = w.local.y; w.body.transform.SetPositionAndRotation(w.local + Vector3.up * w.body.soleLift, Quaternion.Euler(0, w.yaw, 0)); }
 
     void Detail()
     {

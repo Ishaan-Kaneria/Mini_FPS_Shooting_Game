@@ -104,7 +104,7 @@ public sealed class KesarPlayer : MonoBehaviour, KesarInteract.ISource
             visible = true, inReach = true, priority = KesarInteract.DoorPriority, reason = door.locked ? "locked" : "", showWhenUnavailable = true, act = () => Use(door) });
     }
 
-    public void Use(InspectionDoor door) { door.Toggle(); var au = KesarAudio.Instance; if (au) au.Door(door, door.IsOpen); if (KesarBuildings.Instance) KesarBuildings.Instance.Remember(door); if (KesarSave.Instance) KesarSave.Instance.DoorUsed(); }
+    public void Use(InspectionDoor door) { var pb = GetComponent<KesarPlayerBody>(); if (pb && pb.Arms) pb.Arms.Hold("door", 0.5f); door.Toggle(); var au = KesarAudio.Instance; if (au) au.Door(door, door.IsOpen); if (KesarBuildings.Instance) KesarBuildings.Instance.Remember(door); if (KesarSave.Instance) KesarSave.Instance.DoorUsed(); }
 
     /// <summary>The door, gate, shutter or cupboard in view and in reach; the first solid thing in the way blocks it.</summary>
     public InspectionDoor Aimed()

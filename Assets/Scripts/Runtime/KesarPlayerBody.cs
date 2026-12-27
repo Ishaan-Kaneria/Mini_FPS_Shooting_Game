@@ -31,6 +31,12 @@ public sealed class KesarPlayerBody : MonoBehaviour
     public float eyeAhead = 0.08f;
     [Tooltip("Metres more the body slides back when looking straight down, so the eye is over the chest, not in it.")]
     public float lookDownBack = 0.22f;
+    [Tooltip("Metres behind the eye the shoulders may be at most (so the arms can reach into the view).")]
+    public float shoulderBack = 0.16f;
+    [Tooltip("Share of the walk and run clips' forward lean taken out of the spine in first person (0 none, 1 upright).")]
+    [Range(0f, 1f)] public float unlean = 0.85f;
+    [Tooltip("Metres behind the eye the neck stays at least.")]
+    public float neckClear = 0.10f;
     [Tooltip("Degrees the body may turn under the camera towards a sideways step (legs walk the way they go).")]
     public float firstPersonTurn = 40f;
     [Header("Third person")]
@@ -48,7 +54,7 @@ public sealed class KesarPlayerBody : MonoBehaviour
     public float thirdPersonTurn = 70f;
 
     PlayerMotor _motor; CharacterController _cc; Transform _cam; Camera _camera;
-    KesarCitizen _body, _shadow; Transform _head; Transform[] _bones, _shadowBones; Renderer[] _aboveNeck; Renderer[] _drawn, _shadowDrawn;
+    KesarCitizen _body, _shadow; Transform _head, _neck, _lShoulder, _rShoulder, _spine, _hips; Transform[] _bones, _shadowBones; Renderer[] _aboveNeck; Renderer[] _drawn, _shadowDrawn;
     bool _third, _hidden, _headShown = true, _measured; int _posed; float _k, _yaw, _yawVel, _eyeOffsetWas = -1f; Vector3 _eyeLocal;
     string _name; uint _seed;
 
@@ -68,6 +74,11 @@ public sealed class KesarPlayerBody : MonoBehaviour
     /// <summary>What the third-person camera's wall cast last met, and where the switch is (0 first person, 1 third): the checks.</summary>
     public string LastCast { get; private set; } = "";
     public float Blend => _k;
+    /// <summary>The checks only: the shadow copy switched off (to measure what it costs), and the time its pose copy took.</summary>
+    [System.NonSerialized] public bool ShadowCopyOff;
+    [System.NonSerialized] public long CopyTicks; [System.NonSerialized] public int CopyFrames;
+    /// <summary>Bones the shadow copy follows each frame, and the triangles it draws into the shadows.</summary>
+    public int CopyBones => _shadowBones != null ? _shadowBones.Length : 0;
     /// <summary>Times the view was switched (the checks).</summary>
     public int Switches { get; private set; }
 
@@ -78,9 +89,20 @@ public sealed class KesarPlayerBody : MonoBehaviour
         return "";
     }
 
-    void Start() { _motor = GetComponent<PlayerMotor>(); _cc = GetComponent<CharacterController>(); }
+    KesarFirstPersonArms _arms;
+    /// <summary>The first-person arms (the body's own arms posed for the eye; actions call <see cref="KesarFirstPersonArms.Hold"/>).</summary>
+    public KesarFirstPersonArms Arms => _arms;
 
-    void OnDestroy() { if (_motor && _eyeOffsetWas >= 0f) _motor.eyeOffsetFromTop = _eyeOffsetWas; }
+    void Start()
+    {
+        _motor = GetComponent<PlayerMotor>(); _cc = GetComponent<CharacterController>();
+        _arms = GetComponent<KesarFirstPersonArms>(); if (!_arms) _arms = gameObject.AddComponent<KesarFirstPersonArms>();
+        if (_motor) _motor.Landed += OnLanded;
+    }
+
+    void OnLanded(float speed) { if (_arms) _arms.Landed(speed); }
+
+    void OnDestroy() { if (_motor) { _motor.Landed -= OnLanded; if (_eyeOffsetWas >= 0f) _motor.eyeOffsetFromTop = _eyeOffsetWas; } }
 
     bool Make()
     {
@@ -105,10 +127,16 @@ public sealed class KesarPlayerBody : MonoBehaviour
         _body = Make(prefab, "Player body " + name, false); _shadow = Make(prefab, "Player shadow " + name, true);
         _bones = _body.GetComponentsInChildren<Transform>(true); _shadowBones = _shadow.GetComponentsInChildren<Transform>(true);
         _head = _body.animator ? _body.animator.GetBoneTransform(HumanBodyBones.Head) : null;
+        _neck = _body.animator ? _body.animator.GetBoneTransform(HumanBodyBones.Neck) : null;
+        _spine = _body.animator ? _body.animator.GetBoneTransform(HumanBodyBones.Spine) : null;
+        _hips = _body.animator ? _body.animator.GetBoneTransform(HumanBodyBones.Hips) : null;
+        _lShoulder = _body.animator ? _body.animator.GetBoneTransform(HumanBodyBones.LeftUpperArm) : null;
+        _rShoulder = _body.animator ? _body.animator.GetBoneTransform(HumanBodyBones.RightUpperArm) : null;
         _drawn = _body.levels.Length > 0 ? _body.levels[0].renderers : new Renderer[0];
         _shadowDrawn = _shadow.levels.Length > 0 ? _shadow.levels[0].renderers : new Renderer[0];
         if (_motor && _motor.cameraHolder) { _camera = _motor.cameraHolder.GetComponentInChildren<Camera>(); _cam = _camera ? _camera.transform : null; }
         _aboveNeck = new Renderer[0]; _headShown = true;
+        if (_arms) _arms.Bind(_body.animator);
         return true;
     }
 
@@ -192,6 +220,15 @@ public sealed class KesarPlayerBody : MonoBehaviour
         root.localPosition = new Vector3(0f, feet + _body.soleLift, 0f);
         if (!_measured) { if (++_posed < 3) return; Measure(); }   // after the animator has posed it for a few frames
 
+        // first person: the run clip's forward lean taken mostly out of the spine (from the clip the head is ~0.3 m ahead of the shoulders,
+        // so no arm could reach into the view); third person and the shadow keep the clip's own lean
+        if (_spine && _hips && _neck && fp > 0f)
+        {
+            var right = root.right; var up = Vector3.ProjectOnPlane(_neck.position - _hips.position, right);
+            float lean = Vector3.SignedAngle(Vector3.up, up, right);
+            _spine.rotation = Quaternion.AngleAxis(-lean * unlean * fp, right) * _spine.rotation;
+        }
+
         // first person: the body placed from its animated head so its eyes are just behind the camera, and back as the view goes down
         if (_head && _cam && fp > 0f && _motor && _motor.cameraHolder)
         {
@@ -201,6 +238,14 @@ public sealed class KesarPlayerBody : MonoBehaviour
             var target = holder.position - flat * (eyeAhead + lookDownBack * down);
             var shift = target - eye; shift.y = 0f;
             root.position += shift * fp;
+            // a run leans the head well ahead of the shoulders: the shoulders are kept within an arm's reach of the view (the first arms
+            // run, 2026-12-27: 0.42 m behind the eye, so no hand could come into sight), never bringing the neck nearer the eye than neckClear
+            if (_lShoulder && _rShoulder && _neck)
+            {
+                float sz = Vector3.Dot((_lShoulder.position + _rShoulder.position) * 0.5f - holder.position, flat), nz = Vector3.Dot(_neck.position - holder.position, flat);
+                float forward = Mathf.Min(Mathf.Max(0f, -shoulderBack - sz), Mathf.Max(0f, -neckClear - nz));
+                root.position += flat * forward * fp;
+            }
         }
 
         // the third-person camera, over the shoulder and pulled in by walls
@@ -222,14 +267,23 @@ public sealed class KesarPlayerBody : MonoBehaviour
         if (_head) _head.localScale = show ? Vector3.one : Vector3.one * 1e-3f;
 
         // the shadow: the whole person, in the body's pose (only needed while the body's own head is out of the view)
-        bool shadowNeeded = !show;
+        bool shadowNeeded = !show && !ShadowCopyOff;
         foreach (var r in _shadowDrawn) if (r) r.enabled = shadowNeeded;
         foreach (var r in _drawn) if (r) r.shadowCastingMode = shadowNeeded ? ShadowCastingMode.Off : ShadowCastingMode.On;
         if (shadowNeeded)
         {
             var sr = _shadow.transform; sr.localPosition = root.localPosition; sr.localRotation = root.localRotation;
+            long t0 = System.Diagnostics.Stopwatch.GetTimestamp();
             int n = Mathf.Min(_bones.Length, _shadowBones.Length);
             for (int i = 1; i < n; i++) _shadowBones[i].SetLocalPositionAndRotation(_bones[i].localPosition, _bones[i].localRotation);
+            CopyTicks += System.Diagnostics.Stopwatch.GetTimestamp() - t0; CopyFrames++;
+        }
+
+        // the arms for the eye, after the shadow has the walk (the shadow keeps natural arms)
+        if (_arms && _motor && _motor.cameraHolder)
+        {
+            float pitchDown = Mathf.Asin(Mathf.Clamp(Vector3.Dot(_motor.cameraHolder.forward, Vector3.down), -1f, 1f)) * Mathf.Rad2Deg;
+            _arms.Pose(_cam, pitchDown, legs, _motor.IsGrounded, _motor.IsSprinting, fp, Time.deltaTime);
         }
     }
 }

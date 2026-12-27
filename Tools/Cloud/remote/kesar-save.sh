@@ -163,6 +163,21 @@ if has bodyview; then VIEW=(-screen-fullscreen 0 -screen-width 1280 -screen-heig
   f=None; for b in MaleA MaleB FemaleA FemaleB; do play "found $f;wait 3;bodyview $b"; f=Whole; done
   VIEW=(-batchmode -nographics)
 fi
+# Part "arms": the first-person arms of each body, recorded (out/shots/video_<body>), with graphics. Part "bodyplaces": doorway, stairs,
+# car for each body. Part "shadowcost": the shadow-only copy's cost.
+if has arms; then VIEW=(-screen-fullscreen 0 -screen-width 1280 -screen-height 720); fresh
+  f=None; for b in MaleA MaleB FemaleA FemaleB; do play "found $f;wait 3;arms $b"; f=Whole; done
+  VIEW=(-batchmode -nographics)
+fi
+if has armsone; then VIEW=(-screen-fullscreen 0 -screen-width 1280 -screen-height 720); fresh; play "found None;wait 3;arms MaleA;shadowcost"; VIEW=(-batchmode -nographics); fi
+if has bodyplaces; then VIEW=(-screen-fullscreen 0 -screen-width 1280 -screen-height 720); fresh
+  f=None; for b in MaleA MaleB FemaleA FemaleB; do play "found $f;wait 3;bodyplaces $b"; f=Whole; done
+  VIEW=(-batchmode -nographics)
+fi
+if has shadowcost; then VIEW=(-screen-fullscreen 0 -screen-width 1280 -screen-height 720); fresh
+  play "found None;wait 3;shadowcost"
+  VIEW=(-batchmode -nographics)
+fi
 # Part "body": the player's own body (PT-1b Build A): a new game picks one of the four and keeps it; views and walking; the same after a quit.
 if has body; then fresh
   play "found None;wait 2;body new"

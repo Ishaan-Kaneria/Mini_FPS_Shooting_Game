@@ -610,6 +610,9 @@ public class PlayerMotor : MonoBehaviour
         if (_cc != null) _cc.enabled = true;
     }
 
+    /// <summary>A jump as if the key were pressed now (the visual checks of the player's body, PT-1b; never in play).</summary>
+    public void QueueJump() { _lastJumpPressedTime = Time.time; }
+
     /// <summary>The view's pitch in degrees, down positive (the visual checks of the player's body, PT-1b).</summary>
     public void SetPitch(float degrees) { _pitch = Mathf.Clamp(degrees, -pitchClamp, pitchClamp); }
 

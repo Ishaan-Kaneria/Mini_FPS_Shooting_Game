@@ -108,7 +108,7 @@ G1-G4, FP1.x, PT-x and the lane letters keep their own names.
 | Car damage to people: `VehicleStrike` (arenas) and lane G's vehicle adapter | `VehicleStrike` finds people; lane G decides in Kesar | `VehicleStrike.LegacyDamage` off in Kesar (prefabs and runtime) | stays: the arenas need it |
 | Test code in the player build: `KesarSaveStage` (now attached only through `KesarTestHooks`, `-kesarSaveTest`) | `KesarTestHooks` | an editor- or define-only test assembly | M9 release (strip from release builds) |
 | `DrivableCar` depends on legacy desert parts (`VehicleStrike`, `CarWreck`, `GlassBreak`, police/wanted hooks) | `DrivableCar` | Kesar-side equivalents only where Kesar needs different behaviour | per feature: M6 police, M4 traffic; none before |
-| Starter car found by name (`KesarVehicle.IsBuiltStarter` reads "VEH-STARTER") | `KesarVehicle` record | the saved vehicle record (ITEM-006 rev 4) | when the vehicles section of Save v2 is approved and built |
+| Starter car found by name (`KesarVehicle.IsBuiltStarter` reads "VEH-STARTER"); its record is saved since ITEM-006 (2026-12-27), the body is still found by name | `KesarVehicle` record | the saved vehicle record (ITEM-006 rev 4) | when the vehicles section of Save v2 is approved and built |
 | Three save owners: `KesarSave` (Kesar), `WorldSave` (old world), `SaveV2` (shards) | `KesarSave` for Kesar (his rule) | nothing new; `KesarSave` writes Kesar's sections | old world saves stay for the arenas; reviewed at M9 |
 | Money: `Wallet`, `KesarCredits`, lane E2 `KesarMoney*` | kept apart on purpose until M5 | lane E2's ledger | M5 |
 
@@ -297,9 +297,10 @@ commit. Hours are estimates (ROADMAP_V2 section 8 unless said), never measuremen
   - Crash damage: done in the damage step above (the burn-out path no longer runs on collisions).
   - Deadlock: the approved rule is built. The 4 cm near miss was a passer-by jogging into the flank of the car passing at walking
     pace; the 0.15 m limit is unchanged, and keeping walkers clear of moving cars is lane C's (proposed only).
-  - The car is not saved (ITEM-006 comes after his review).
+  - The car is saved since 2026-12-27 (ITEM-006, below).
   - Engine and tyre audio and the camera are unchanged this round.
-- **Tests:** KS-CARBASE, KS-VDESIGN, KS-CARGROUND, KS-PARKED, KS-CRASH (7/7), KS-CAR-deadlock (4/5).
+- **Tests:** KS-CARBASE (60/30/15 fps), KS-VDESIGN, KS-CARGROUND, KS-PARKED, KS-CRASH (7/7), KS-IMPACT (7/7), KS-CAR-deadlock (5/5
+  and 1/1), all passing on the ITEM-006 game code 169d34dd (2026-12-27).
 - **Files:** `DrivableCar.cs`, `VehicleDesign.cs`, `KesarSaveStage.cs` (b40dbebc).
 
 **Car streaming safety (no fall-through, predictive loading).**
@@ -348,7 +349,16 @@ commit. Hours are estimates (ROADMAP_V2 section 8 unless said), never measuremen
 
 **Vehicle persistence (ITEM-006).**
 - **Accept:** agreed: ITEM-006 r3 (permanent instance ids in Save v2).
-- **Status:** none built. Approved, to be built after his PT-1a review.
+- **Status:** Built and checked, awaiting his play-test (approved 2026-12-27; pushed at 8b8e4542; build
+  `Build/Kesar/Linux-item006-8b8e4542`). Save v2 vehicles section (manifest 2 only for saves with vehicles), ids never reused,
+  identity/model/owner/condition/place apart, verified backup before migrating an older save, a damaged section taken from the save
+  before or the car back at its bay with a message. Damage kept: parts, dents (each moved body vertex, 0.04 cm; the approved 32-blow
+  list measured up to 20 cm off), scratches (exact), glass, lamps, tyre wear, dirt; fuel reserved.
+- **Tests:** quick VEH-01..09; in game KS-VEHSAVE (47 checks: exact after three continues and an origin shift, quit stopped and
+  moving, damaged files, migration from a save of the older build 612988ce, that build opening a copy of a new save and changing
+  nothing) and KS-MAIN-GAME.
+- **Open:** glass has no repair yet (a new game keeps broken panes); quitting while moving puts the car at its recovery bay (the
+  approved rule).
 
 **Police vehicles (Mira, Rivan).**
 - **Accept:** agreed: production optimisation and originality checks before use.
@@ -639,29 +649,87 @@ commit. Hours are estimates (ROADMAP_V2 section 8 unless said), never measuremen
 The roadmap's total for the minimum demo was 604-935 coding hours. M0 and much of PT-1a's share are behind us; the lane branches
 hold first drafts of M2, M4, M5 and M7 work that is untested.
 
-## 5. Recommended development order (one main feature at a time)
+## 5. Recommended development order (his PT-1b priority, 2026-12-27)
 
-Finish what is closest to done before opening anything new. Lanes stop as active work: each branch waits, frozen, until its turn,
-and is then integrated, tested and shown to him.
+PT-1a and ITEM-006 are **approved** (2026-12-27). He brought traffic, physical objects, working shops and basic police forward into
+PT-1b. It is delivered as four playable Linux builds, one after another, each handed over as soon as it is checked; he plays each
+while the next is built. His brief is summarised in `Docs/DECISIONS.md` (2026-12-27).
 
-1. **Shared-branch safety, then PT-1a.**
-   - Push the 88 commits after his OK.
-   - Find the runtime cause of the missing car.
-   - Finish the reversing fix.
-   - He drives and crashes the car; PT-1a is approved or fixed.
-2. **PT-1b** (one feature: action and reactions). Integrate lane G's combat and health, then citizen injury from cars (NPC-009,
-   NPC-014), fear (FEAR-003, FEAR-007), police on foot, defeat and respawn.
-3. **M2 look and way-finding:** lane C's C1 and C2, streetlights, lane D's map, then the UI U1-U7. Then PT-2.
-4. **M3 population (restored after M2, his ruling 2026-12-25):** density by place and hour, behaviour (lane B's C3k and C3l, NPC-011),
-   the 16-64 benchmark, cost levels and optimisation, and the **KC-15 narrow-lane block** (the only named release blocker). Then PT-3.
-5. **M4 traffic:** lane F's system and Codex's prototype are both kept (his ruling 2026-12-25); which becomes the base is decided when M4
-   starts. Then parked cars and theft.
-6. **M5:** E1 objects, then E2 money, then the Kirana adaptation and Mehta Sweets, then deliveries with recipients.
-7. **M6 police and combat:** police cars (Mira), pursuit.
-8. **M7 homes:** lane H's anchors.
-9. **M8 activities:** basketball and the 3D zombie survival (his preferred form, 2026-12-25), starting from Codex's kept prototypes;
-   the club optional.
-10. **M9 release:** Windows, licences, clean machines.
+Ownership by area (one owner each, nothing duplicated):
+- A: player character and animation;
+- B: combat, injuries and reactions;
+- C: police and crime;
+- D: civilian traffic;
+- E: objects, storage and checkout.
+
+One heavy Unity or Blender job at a time; quick tests before in-game runs.
+
+1. **Build A: the visible player, weapons, NPC injuries, ragdolls and vehicle impacts.**
+   - **Player:**
+     - one of the four civilian bodies, chosen at random on a new game and saved;
+     - first and third person;
+     - animations for walking, running, jumping, aiming, shooting, carrying, getting into cars and seated driving;
+     - hands and body in first person, without clipping;
+     - ready for clothes.
+   - **Lane G** integrated after KS-DAMAGE is corrected:
+     - a car finds people through KesarPeople's live registry, with a spatial filter and a swept check (his choice);
+     - collision layers unchanged;
+     - one impact hurts exactly once.
+   - **People:**
+     - directional reactions, stagger and loss of balance;
+     - ragdolls with joint limits;
+     - outcomes by speed, direction and body part;
+     - recovery from survivable injuries;
+     - health, pain, injury, unconsciousness and death;
+     - blood and decals from approved assets, persistent injuries;
+     - witnesses' fear and flight;
+     - reactions to a dangerous car before it hits.
+     - Walking contact is harmless; sprinting follows NPC-008, and vehicle and weapon injuries follow NPC-009.
+     - Pedestrian collision and the AI driving safety checks are never weakened.
+   - **Weapons and the player's health:**
+     - the Mini FPS handgun, an automatic weapon if reusable, and fists;
+     - aiming, recoil, ammunition and reloading;
+     - health, injury, defeat and respawn;
+     - sounds.
+     - Arena behaviour is unchanged.
+2. **Build B: police and wanted stars.**
+   - The approved Kesar uniforms and Mira livery A.
+   - Patrols; witnesses report under the law rules.
+   - Stars grow with recorded crimes.
+   - Pursuit on foot and by car; officers leave their cars.
+   - An escalating response; police can defeat the player when justified.
+   - Reinforcements never appear in view.
+   - Police lose sight, search and disengage (WORLD-009, no omniscient police).
+   - The criminal record is kept apart from the stars.
+3. **Build C: civilian traffic, parked cars and theft.**
+   - One permanent traffic system from lane F, reusing DrivableCar, the AI driver, the road network and the traffic rules.
+   - Benchmark targets (moving / parked): Low 6 / 10, Medium 12 / 20, High 24 / 36, adjusted after measuring on his laptop.
+   - Seated drivers, left-hand traffic, junction priority and queues.
+   - Safe overtaking of stopped cars; horns, braking, reversing and avoiding people.
+   - Colours and models.
+   - Theft with driver reactions and witness reports.
+   - Density by hour and place; the bazaar and pedestrian-only limits are kept.
+   - Nothing is seen to appear, vanish or double.
+4. **Build D: objects, storage and checkout.**
+   - Lane E1 integrated (G grab or carry, F throw, R return or place, E use).
+   - Weight, directional impacts and breakables; people hurt by objects and reacting.
+   - Persistent object identity and ownership, storage, and theft.
+   - Shops from the Kirana prototype through shared services: Patel Kirana, then Mehta Sweets and the Pharmacy.
+     - Fridge doors open before their goods can be taken; no reaching through walls, glass or closed containers.
+     - Prices, basket and payment; paid and unpaid ownership.
+     - Shopkeeper reactions; theft and witnesses.
+     - No duplicated purchases or objects; ready for the future currency.
+
+**Architecture throughout:**
+- One damage authority, one health system, one traffic system, one interaction system, one crime-reporting system and one Kesar save
+  owner.
+- Stable ids and data-driven settings.
+- No duplicate prototypes or needless global managers.
+- Existing branches inspected before anything is written.
+- The 13 debt items stay tracked (section 2 item 10).
+- Reports keep written, compiled, tested, integrated and playable apart.
+
+After PT-1b: M2 look and way-finding, M3 population, M7 homes, M8 activities, M9 release, in that order.
 
 Background research allowed meanwhile: the Mira damage pilot design and the Blender specification (no Blender run without his
 window).
@@ -738,3 +806,25 @@ window).
   logic, tightly coupled systems, several owners of the same data, hardcoded rules, prototype dependencies, and systems that cannot be
   tested or extended on their own. The 13 debt items stay here, each resolved before its dependent feature. Next: build it, the checks
   on mains power, a Linux build for his play-test, then stop before PT-1b.
+- **2026-12-27, ITEM-006 built and checked** (pushed through 8b8e4542). In game: KS-VEHSAVE 47/47 and the migration; crash, impacts and
+  ids; carbase 60/30/15 fps; carground, parked; deadlock 5/5 and 1/1; the save checks 55/55; KS-MAIN-GAME. Faults found and fixed:
+  recycled walkers failed to spawn (an inactive body's id not found); local-preview never registered start-up methods added since the
+  base build; dents lost 1.2 cm on load (the quick test's vertices sat on its lattice: dents now saved per body vertex); a restored car
+  could be pulled back after the player got in. Test-only: the old car checks run with `-kesarWholeCar`; KS-CRASH releases the parked
+  brakes before its push; KS-ENTITY forces a real reuse; a process killed by the heat guard now fails (it quit cleanly, leaving no
+  result). Once seen, not reproduced: one 60 km/h KS-IMPACT-car run hit something behind (passed 3 times since). The laptop reached
+  104 C with its fans reading 0 RPM; two impact processes were killed and rerun. Lane G (integrate/g-combat, not merged) next.
+- **2026-12-27, lane G first in-game run** (integrate/g-combat 568fbded, merged with ITEM-006, not merged into the shared branch): KS-DAMAGE
+  26 of 27 (one decision before health; one impact hurts once; separate impacts and pellets count; contact harmless; a reused body starts
+  whole; arenas unchanged), crash 7/7, impacts 7/7, ids. **Failed:** a car at 20 km/h never hurt the person: the check placed them on the
+  pavement (3.3 m off the car's line), and Kesar people's colliders are on the Default layer while `VehicleStrike` looks only at
+  Civilian/Enemy/Player, so in Kesar a car finds nobody. Combat is off until PT-1b, so nothing changes in play now. His choice for PT-1b:
+  people on the Civilian layer (lane C's people, and how cars and people collide) or the strike asking KesarPeople who is near. Also
+  fixed there: `DamageInfo.attack` NonSerialized (the saved layout of the built player).
+- **2026-12-27, PT-1a and ITEM-006 approved; PT-1b started with his expanded priority** (section 5, Builds A-D).
+  - **The 104 C event, investigated before any sustained heavy run:** the guard had frozen the game, yet the laptop sat at 90-97 C
+    and then reached 104 C. The cooling had failed, not the load.
+  - **After his restart:** it rests near 70 C and cools under load.
+  - **The fan reading:** `hp-wmi` reports 0 RPM always on this HP 15-fd1xxx, so it is not evidence either way.
+  - **The guard:** it now stops the whole run on a kill or a cooling fault (`Tools/test-heat-guard.sh` 3/3).
+  - Build A started.

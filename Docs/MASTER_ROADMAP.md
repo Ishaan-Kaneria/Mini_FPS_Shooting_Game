@@ -828,3 +828,15 @@ window).
   - **The fan reading:** `hp-wmi` reports 0 RPM always on this HP 15-fd1xxx, so it is not evidence either way.
   - **The guard:** it now stops the whole run on a kill or a cooling fault (`Tools/test-heat-guard.sh` 3/3).
   - Build A started.
+- **2026-12-27 later, Build A progress (lane A):**
+  - **Lane G merged** (7e1ed9d6) with the KS-DAMAGE correction: cars find Kesar people through `KesarPeople.Live`, a spatial filter
+    and a swept check (`CarSweep`, quick tests SWEEP-01..07); collision layers unchanged; one contact, one impact.
+  - **People fall and get up** (`KesarBodyPhysics`): limp ragdoll on the model's bones with joint limits, thrown by the car, up again
+    where they lie. Combat is on for play since his PT-1b approval.
+  - **Player body:** one of four, random at a new game, saved; first and third person. His review found hair, the skull and the shirt in
+    the camera; fixed (1b48d3b3), approved provisionally. KS-BODYVIEW renders all four bodies with geometric checks (4/4).
+  - **Checks:** with combat on, 90 of 91 passed.
+  - **OPEN, not fixed: intermittent driving-safety failure.** KS-CAR-deadlock failed once in 15 cases (run aon1): a passer-by walked into
+    the front of a car creeping at 0.12 m/s and was pushed 60.6 cm. Two reruns of the part passed (5/5 each). Same class as the earlier
+    near miss: nothing keeps walkers clear of moving cars (lane C's, proposed only). Not shown to be caused or cured by combat; the
+    test is unchanged. It stays open until it is actually fixed.

@@ -112,6 +112,7 @@ public sealed partial class KesarSaveStage
         var ct = cam.transform; int layer = ~(1 << player.gameObject.layer);
         var an = pb.Body.animator; var chest = an.GetBoneTransform(HumanBodyBones.UpperChest) ?? an.GetBoneTransform(HumanBodyBones.Chest); var neck = an.GetBoneTransform(HumanBodyBones.Neck);
         float ChestGap() { var ab = neck.position - chest.position; float u = Mathf.Clamp01(Vector3.Dot(ct.position - chest.position, ab) / Mathf.Max(1e-6f, ab.sqrMagnitude)); return (chest.position + ab * u - ct.position).magnitude; }
+        float lastRose = 0f;
         IEnumerator Walk(string place, float seconds, float pitch)
         {
             pb.SetView(false); motor.SetPitch(pitch); motor.AutoForward = true; float t0 = Time.time, gap = 9f; int inWall = 0, head = 0, n = 0; var from = player.transform.position; int shot = 0;
@@ -122,12 +123,18 @@ public sealed partial class KesarSaveStage
                 if (Time.time - t0 > shot * seconds / 3f) { yield return new WaitForEndOfFrame(); ScreenCapture.CaptureScreenshot(Path.Combine(_dir, "shots", $"{body}_{place}_{shot++}.png")); }
             }
             motor.AutoForward = false; yield return Wait(0.4f);
-            float moved = Vector3.Distance(from, player.transform.position), rose = player.transform.position.y - from.y;
+            float moved = Vector3.Distance(from, player.transform.position), rose = player.transform.position.y - from.y; lastRose = rose;
             Need(gap >= 0.14f && inWall == 0 && head == 0, $"{place}: walked {moved:0.0} m (rose {rose:+0.0;-0.0} m), the camera at least {gap:0.00} m from the chest, inside a wall in {inWall} of {n} frames, the head drawn in {head}");
         }
         yield return Go("doorway"); yield return Walk("doorway", 2.5f, 10f);
         yield return Go("stairs"); yield return Walk("stairs", 4f, 20f);
         yield return Go("stairs"); yield return Walk("stairs_looking_down", 3f, 60f);
+        // up the stairs (Ishaan 2026-12-27: the missing upstairs walk): from the "stairs" spot turned round, the flight climbs towards "upstairs"
+        var st = Find("stairs");
+        { var e = _s.Place(st.at, st.yaw + 180f, false); while (e.MoveNext()) yield return e.Current; yield return Wait(1f); }
+        yield return Walk("upstairs", 4f, 15f); Need(lastRose >= 0.6f, $"upstairs: climbed {lastRose:+0.0;-0.0} m (at least +0.6 m)");
+        { var e = _s.Place(st.at, st.yaw + 180f, false); while (e.MoveNext()) yield return e.Current; yield return Wait(1f); }
+        yield return Walk("upstairs_looking_down", 3f, 60f);
         // the car: hidden while seated, whole again after (the head out of the eye's view, the shadow back, the camera clear of the chest)
         var v = KesarVehicle.ClaimStarter(); var car = v ? v.GetComponent<DrivableCar>() : null;
         if (car)

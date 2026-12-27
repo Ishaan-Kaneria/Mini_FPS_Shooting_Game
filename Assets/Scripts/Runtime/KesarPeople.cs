@@ -931,6 +931,8 @@ public sealed partial class KesarPeople : MonoBehaviour
     /// <summary>A shot struck this walker: an impact only (nobody is harmable in FP1.4); it runs, having seen where it came from.</summary>
     public void Struck(KesarCitizen body, Vector3 from) { foreach (var w in Walkers) if (w.body == body) Frighten(w, from); }
 
+    /// <summary>The walker moving this body, or null (diagnostics: KesarCarBrain's contact record).</summary>
+    public Walker WalkerOf(KesarCitizen body) => Of(body);
     Walker Of(KesarCitizen body) { foreach (var w in Walkers) if (w.body == body) return w; return null; }
 
     /// <summary>A blow's stagger (PT-1b, lane G's reaction): pushed along <paramref name="dir"/> for <paramref name="seconds"/> and swayed,

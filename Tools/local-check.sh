@@ -25,7 +25,9 @@ mkdir -p "Build/Kesar/$WORK"; H="Build/Kesar/$WORK/heat.log"; : > "$H"; PAT="$(r
 stop_run() { echo "$(date +%T) STOPPED THE RUN: $1" >> "$H"; mkdir -p "Build/Kesar/$WORK/out"; echo "FAIL KS-HEAT $1; the run was stopped (later processes not run)" >> "Build/Kesar/$WORK/out/results.txt"
   pkill -f "kesar-save.sh $PARTS"; pkill -CONT -f "$PAT"; pkill -f "$PAT"; }
 FREEZE_MAX="${LOCAL_FREEZE_MAX:-60}"
-( frozen=0; since=0; while sleep 1; do t=$(temp); echo "$(date +%T) $t $frozen" >> "$H"
+# above 78 C the three busiest processes go beside the reading (top's second sample: now, not since start), so a spike names its cause
+# (2026-12-27: one-second spikes from about 80 to 97-101 C with the game on two efficiency cores; the cause was not recorded then)
+( frozen=0; since=0; while sleep 1; do t=$(temp); echo "$(date +%T) $t $frozen$([ "$t" -ge 78 ] && top -b -n2 -d0.2 | awk '/^ *PID/{n++;next} n==2&&k++<3{printf "  %s %s%%", $12, $9}')" >> "$H"
     if [ "$t" -ge "$KILL" ]; then pkill -CONT -f "$PAT"; pkill -f "$PAT"; echo "$(date +%T) KILLED at $t C" >> "$H"; stop_run "killed at $t C (limit $KILL C)"; break
     elif [ "$t" -ge "$HOT" ] && [ $frozen = 0 ]; then pkill -STOP -f "$PAT" && frozen=1 && since=$(date +%s) && echo "$(date +%T) FROZEN at $t C" >> "$H"
     elif [ "$t" -le "$COOL" ] && [ $frozen = 1 ]; then pkill -CONT -f "$PAT"; frozen=0; echo "$(date +%T) RESUMED at $t C" >> "$H"

@@ -140,8 +140,8 @@ public sealed class KesarScreensTest : MonoBehaviour
     {
         var ck = KesarClock.Instance;
         // ---- the dashboard
-        yield return Press(Key.Tab); Check("UI-DASH", Top == nameof(KesarDash), Top); double g0 = ck.GameDay; yield return Wait(0.6f); Check("TIME-003 UI-DASH-CLOCK", ck.GameDay > g0, "the clock goes on behind the dashboard"); var dash = U.Find<KesarDash>();
-        foreach (var s in KesarDash.Sections) { dash.Show(s.id); yield return null; yield return null; yield return Shot("dash-" + s.id); } Check("UI-DASH-ALL", KesarDash.Sections.Count == 23, KesarDash.Sections.Count + " pages"); dash.Show("overview"); yield return Press(Key.Tab); Check("UI-DASH-CLOSE", U.Stack.Count == 0 && PlayerMotor.InputEnabled, "Tab closes it and gives the keys back");
+        yield return Press(Key.Tab); Check("UI-DASH", Top == nameof(KesarDash), Top); double g0 = ck.GameDay; yield return Wait(0.6f); Check("TIME-005 UI-DASH-CLOCK", Math.Abs(ck.GameDay - g0) < 1e-9 && ck.Paused, "the dashboard stops the clock in single player (Ishaan 2026-12-27)"); var dash = U.Find<KesarDash>();
+        foreach (var s in KesarDash.Sections) { dash.Show(s.id); yield return null; yield return null; yield return Shot("dash-" + s.id); } Check("UI-DASH-ALL", KesarDash.Sections.Count == 23, KesarDash.Sections.Count + " pages"); dash.Show("overview"); yield return Press(Key.Tab); Check("UI-DASH-CLOSE", U.Stack.Count == 0 && PlayerMotor.InputEnabled, "Tab closes it and gives the keys back"); double g1 = ck.GameDay; yield return Wait(0.6f); Check("TIME-005 UI-DASH-RESUME", !ck.Paused && ck.GameDay > g1, "the clock runs again once the dashboard is closed");
     }
 
     IEnumerator CarPart()

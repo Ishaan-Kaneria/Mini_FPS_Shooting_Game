@@ -36,7 +36,7 @@ public sealed class KesarPlayerBody : MonoBehaviour
     [Tooltip("Share of the walk and run clips' forward lean taken out of the spine in first person (0 none, 1 upright).")]
     [Range(0f, 1f)] public float unlean = 0.85f;
     [Tooltip("Metres behind the eye the neck stays at least.")]
-    public float neckClear = 0.10f;
+    public float neckClear = 0.06f;
     [Tooltip("Degrees the body may turn under the camera towards a sideways step (legs walk the way they go).")]
     public float firstPersonTurn = 40f;
     [Header("Third person")]

@@ -30,7 +30,7 @@ public sealed class KesarFirstPersonArms : MonoBehaviour
 {
     [Header("Hands in view (metres in the camera's frame)")]
     [Tooltip("Idle: low beside the hips, mostly out of view.")] public Vector3 idle = new Vector3(0.24f, -0.55f, 0.16f);
-    [Tooltip("Walking: the hand at the front of its swing (the lower corner of the view).")] public Vector3 walkFront = new Vector3(0.24f, -0.25f, 0.26f);
+    [Tooltip("Walking: the hand at the front of its swing (the lower corner of the view).")] public Vector3 walkFront = new Vector3(0.23f, -0.21f, 0.30f);
     [Tooltip("Walking: the hand at the back of its swing.")] public Vector3 walkBack = new Vector3(0.24f, -0.55f, 0.00f);
     [Tooltip("Running: the front of the swing.")] public Vector3 runFront = new Vector3(0.20f, -0.18f, 0.28f);
     [Tooltip("Running: the back of the swing.")] public Vector3 runBack = new Vector3(0.24f, -0.48f, -0.04f);

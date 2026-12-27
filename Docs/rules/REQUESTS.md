@@ -76,6 +76,14 @@ The keeper moves handled entries to the bottom with the outcome.
      exists for the checks only.
   - Related: ITEM-005, ITEM-006 (the damage record is saved with the vehicle record), POLICE (a damaged car as evidence later).
 
+- 2026-12-27, Kesar open world arena prototype (lane A): **TIME-005 revision: the dashboard stops the clock too.**
+  - Ishaan's words, 2026-12-27: "Pause the world clock while the personal dashboard is open in single player. Resume it when
+    closed. Preserve multiplayer host authority."
+  - Today TIME-005 names only the Esc pause. Built already: `KesarDash.StopsClock` (the clock stops through the same path as
+    the Esc pause; in multiplayer `KesarClock.StoppedByPause` and `NetSession.IsAuthority` keep the host's clock deciding).
+  - Test changed with it: `KesarScreensTest` UI-DASH-CLOCK now expects the clock stopped, plus UI-DASH-RESUME.
+  - Asked: the keeper adds "and the personal dashboard" to TIME-005's rule text (r3) with his words as the source.
+
 ## Handled
 
 - 2026-12-23, keeper: the M0 session's two clock questions answered by Ishaan after PT-0: **TIME-005** (new game at 08:00 on day 1; the Esc pause stops the clock in single player; closing stops it; host decides in multiplayer).

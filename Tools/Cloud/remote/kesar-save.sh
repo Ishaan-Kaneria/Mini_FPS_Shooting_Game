@@ -169,7 +169,14 @@ if has arms; then VIEW=(-screen-fullscreen 0 -screen-width 1280 -screen-height 7
   f=None; for b in MaleA MaleB FemaleA FemaleB; do play "found $f;wait 3;arms $b"; f=Whole; done
   VIEW=(-batchmode -nographics)
 fi
-if has armsone; then VIEW=(-screen-fullscreen 0 -screen-width 1280 -screen-height 720); fresh; play "found None;wait 3;arms MaleA;shadowcost"; VIEW=(-batchmode -nographics); fi
+if has armsone; then VIEW=(-screen-fullscreen 0 -screen-width 1280 -screen-height 720); fresh; play "found None;wait 3;arms ${ARMS_BODY:-MaleA};bodyview ${ARMS_BODY:-MaleA};bodyplaces ${ARMS_BODY:-MaleA}"; VIEW=(-batchmode -nographics); fi
+# Part "launches": the start-up crash guard (GPU Resident Drawer made again while the city streams in, KesarGameFlow) with graphics, by
+# direct entry: LAUNCHES fresh starts (a new game each, the whole city streaming in), each waits until it stands and quits; a crash is
+# KS-RUN (139). The route through the main menu is Tools/ui-check.sh part "menu" (Tools/launch-repeat.sh runs both).
+if has launches; then VIEW=(-screen-fullscreen 0 -screen-width 1280 -screen-height 720)
+  for i in $(seq "${LAUNCHES:-10}"); do fresh; play "found None;wait 6"; done
+  VIEW=(-batchmode -nographics)
+fi
 if has bodyplaces; then VIEW=(-screen-fullscreen 0 -screen-width 1280 -screen-height 720); fresh
   f=None; for b in MaleA MaleB FemaleA FemaleB; do play "found $f;wait 3;bodyplaces $b"; f=Whole; done
   VIEW=(-batchmode -nographics)

@@ -28,6 +28,9 @@ public sealed class KesarDash : KesarScreen
     public static IReadOnlyList<KesarDashSection> Sections => _sections;
 
     string _at; RectTransform _body, _side, _nav; TextMeshProUGUI _clock; long _minute = -1; bool _again; readonly Dictionary<string, Button> _rows = new Dictionary<string, Button>();
+    /// <summary>TIME-005 (Ishaan 2026-12-27): the personal dashboard stops the world clock in single player like the Esc pause, and the
+    /// clock runs again when it closes; in multiplayer the host's clock decides (KesarClock.StoppedByPause, NetSession.IsAuthority).</summary>
+    public override bool StopsClock => true;
     public KesarDash(string page = null) { _at = page ?? _last; if (_sections.All(s => s.id != _at)) _at = "overview"; }
     public string At => _at;
 

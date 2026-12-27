@@ -77,6 +77,8 @@ public sealed class KesarCarBrain
     public class Touch
     {
         public Vector3 at; public float carPush, theyPush, t, carNet, carSmooth; public bool struck;
+        /// <summary>Diagnostics (2026-12-27, the intermittent deadlock strike): how deep they were when the touch began, when, and who.</summary>
+        public float startDepth, startTime; public string startWho = "";
         // 1.5 cm of the car's own net motion into someone during a touch is a strike. It was 1 cm: a parked car rocking +-1 cm on its
         // springs sits about 1 cm in from where a touch began (the swing's middle), so 1 cm called rocking a strike (KCS-05)
         public const float Push = 0.015f;
@@ -239,7 +241,7 @@ public sealed class KesarCarBrain
                 {
                     inside = true; float depth = Mathf.Min(dl, dw); DeepestContact = Mathf.Max(DeepestContact, depth);
                     Vector3 n = dl < dw ? fwd * Mathf.Sign(along) : side * Mathf.Sign(lat);   // the outward face nearest them
-                    if (!_touching.TryGetValue(c, out var tc)) _touching[c] = tc = new Touch { at = cp, t = now };
+                    if (!_touching.TryGetValue(c, out var tc)) _touching[c] = tc = new Touch { at = cp, t = now, startDepth = depth, startTime = now, startWho = WhoIs(c) };
                     else
                     {
                         float dt = Mathf.Max(0f, now - tc.t);
@@ -250,7 +252,7 @@ public sealed class KesarCarBrain
                         if (now_struck)
                         {
                             ContactsStruck++; bool mutual = tc.Mutual; if (mutual) ContactsMutual++;
-                            if (FirstStruck.Length == 0) FirstStruck = $"{c.transform.root.name} at {WorldStreamer.ToTrue(cp).x:0},{WorldStreamer.ToTrue(cp).z:0}, car {_car.ForwardSpeed:0.00} m/s, {(dl < dw ? (along > 0f ? "at the front" : "at the rear") : "at the side")}, the car pushed {tc.carPush * 100f:0.0} cm into them{(mutual ? $", they came {tc.theyPush * 100f:0.0} cm (mutual closing)" : "")}, {depth:0.00} m in";
+                            if (FirstStruck.Length == 0) FirstStruck = $"{c.transform.root.name} at {WorldStreamer.ToTrue(cp).x:0},{WorldStreamer.ToTrue(cp).z:0}, car {_car.ForwardSpeed:0.00} m/s, {(dl < dw ? (along > 0f ? "at the front" : "at the rear") : "at the side")}, the car pushed {tc.carPush * 100f:0.0} cm into them{(mutual ? $", they came {tc.theyPush * 100f:0.0} cm (mutual closing)" : "")}, {depth:0.00} m in; the touch began {tc.startDepth:0.00} m in, {now - tc.startTime:0.0} s before, {tc.startWho}";
                         }
                     }
                 }
@@ -260,6 +262,14 @@ public sealed class KesarCarBrain
         // anyone no longer listed (released, streamed out) ends their touch too
         _touchGone.Clear(); foreach (var kv in _touching) if (kv.Key == null || now - kv.Value.t > 0.5f) _touchGone.Add(kv.Key);
         foreach (var k in _touchGone) { End(_touching[k]); _touching.Remove(k); }
+    }
+
+    // the walker's state for the contact record: where it came from, held, down, staggering, collider just enabled
+    static string WhoIs(Collider c)
+    {
+        var body = c ? c.GetComponentInParent<KesarCitizen>() : null; var w = body && KesarPeople.Instance ? KesarPeople.Instance.WalkerOf(body) : null;
+        if (w == null) return body ? "not a walker" : "not a person";
+        return $"origin {w.origin}, {(w.hold ? "held" : "free")}{(w.down ? ", down" : "")}, speed {w.speed:0.0} m/s, car move {w.carMove}";
     }
 
     void End(Touch tc) { if (tc.struck) return; if (tc.theyPush >= Touch.Push) ContactsApproached++; else ContactsResting++; }

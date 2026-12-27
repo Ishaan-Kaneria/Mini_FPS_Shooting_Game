@@ -842,3 +842,19 @@ window).
     the front of a car creeping at 0.12 m/s and was pushed 60.6 cm. Two reruns of the part passed (5/5 each). Same class as the earlier
     near miss: nothing keeps walkers clear of moving cars (lane C's, proposed only). Not shown to be caused or cured by combat; the
     test is unchanged. It stays open until it is actually fixed.
+- **2026-12-27 evening, combined candidate (lane A):**
+  - **Approved and integrated:** first-person arms (cdfdbc61) and the permanent UI (1d977783), merged by Codex on
+    integrate/arms-ui-cdfdbc61 (6ab70b53, fe6df63d, start-up guard for direct launches); inspected, then fast-forwarded onto the shared
+    branch. Player: `Build/Kesar/Linux-combined` (a dll preview on Linux-dev-de835cc4).
+  - **The dashboard stops the world clock in single player** (his decision 1); multiplayer keeps the host's clock. TIME-005 revision asked
+    of the keeper (REQUESTS.md); the UI test now expects it (UI-DASH-CLOCK, UI-DASH-RESUME pass).
+  - **Upstairs walk added** to KS-BODYPLACES: all four bodies climb 0.9 m with the camera clear of walls and chest.
+  - **Start-up crash guard:** 10 direct and 10 main-menu graphical launches, no crash (Tools/launch-repeat.sh).
+  - **Checks on the combined build:** headless regression 161/161; interface 117/117; body, arms and places 40/41 (FemaleB's walking hands
+    never reached the view; the walking swing raised, rerun pending).
+  - **Heat (his item 6):** the 101 C peaks were one-second bursts; local-check now logs the busiest processes above 78 C. The first logged
+    stop (99 C, 14:45) was another session's 14,000-file worktree copy (git-lfs and the desktop indexer); a freeze at 87 C was a dotnet
+    compile. The game itself stayed below 81 C on two efficiency cores. Runs use the script's default limits (85 / 70 / 95 C) again.
+  - **Driving-safety failure, still OPEN.** The failing record shows the touch was already 1.06 m deep when counted, with the person not
+    moving into the car (mutual 0): someone ended up inside the car's outline, then the car's slow creep counted as pushing. Diagnostics
+    added (where the touch began, how deep, the walker's origin and state); the cause is not yet shown and nothing is fixed.

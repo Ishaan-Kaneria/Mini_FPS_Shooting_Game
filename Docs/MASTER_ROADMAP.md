@@ -850,8 +850,10 @@ window).
     of the keeper (REQUESTS.md); the UI test now expects it (UI-DASH-CLOCK, UI-DASH-RESUME pass).
   - **Upstairs walk added** to KS-BODYPLACES: all four bodies climb 0.9 m with the camera clear of walls and chest.
   - **Start-up crash guard:** 10 direct and 10 main-menu graphical launches, no crash (Tools/launch-repeat.sh).
-  - **Checks on the combined build:** headless regression 161/161; interface 117/117; body, arms and places 40/41 (FemaleB's walking hands
-    never reached the view; the walking swing raised, rerun pending).
+  - **Checks on the combined build:** headless regression 161/161; interface 117/117; body, arms and places 40/41, then 4/4 bodies after a
+    fix (the women's shoulders sat 0.28 m behind the eye; the neck clearance 0.10 -> 0.06 m); but the women's walking hands reach the
+    view in only 2% of frames (the men 32%): weak, to improve. Deadlock part 23 of 23 cases passed today (one batch stopped for heat by
+    another session's file copy, rerun).
   - **Heat (his item 6):** the 101 C peaks were one-second bursts; local-check now logs the busiest processes above 78 C. The first logged
     stop (99 C, 14:45) was another session's 14,000-file worktree copy (git-lfs and the desktop indexer); a freeze at 87 C was a dotnet
     compile. The game itself stayed below 81 C on two efficiency cores. Runs use the script's default limits (85 / 70 / 95 C) again.

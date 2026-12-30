@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="60" viewBox="0 0 900 60" font-family="Arial, sans-serif" font-size="22" font-weight="bold" letter-spacing="3" text-anchor="middle">
+  <title>Unity 6, C#, URP, in development</title>
+  <rect width="900" height="60" rx="5" fill="#0b1228"/>
+  <path stroke="#3a4670" d="M205 15v30M330 15v30M480 15v30"/>
+  <g fill="#f3ebd8">
+    <text x="106" y="38">UNITY 6</text>
+    <text x="267" y="38">C#</text>
+    <text x="405" y="38">URP</text>
+  </g>
+  <path fill="#3ee6a0" d="M550 22l8 8-8 8-8-8Z"/>
+  <text x="712" y="38" fill="#3ee6a0">IN DEVELOPMENT</text>
+</svg>

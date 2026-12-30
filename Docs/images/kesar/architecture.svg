@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="352" viewBox="0 0 1140 352" font-family="Arial, sans-serif" text-anchor="middle">
+  <title>From map data to a saved game</title>
+  <desc>FPSKit reads the WorldPlan export and building designs to generate a main Unity scene and nine tiles. WorldStreamer loads nearby tiles. KesarSave takes a snapshot of gameplay state and Save v2 writes it on a background thread.</desc>
+  <rect width="1140" height="352" fill="#102e31"/>
+  <g font-size="17" font-weight="bold" letter-spacing="3" fill="#ffc17b">
+    <text x="275" y="48">IN THE EDITOR</text>
+    <text x="844" y="48">AT RUNTIME</text>
+  </g>
+  <path d="M570 28V324" stroke="#51716f" stroke-dasharray="4 6" stroke-width="2"/>
+  <path d="M38 42H151 M395 42H518 M620 42H725 M965 42H1102" stroke="#51716f" stroke-width="2"/>
+  <g fill="#1e4749">
+    <rect x="36" y="82" width="222" height="122" rx="7"/>
+    <rect x="310" y="82" width="222" height="122" rx="7"/>
+    <rect x="608" y="82" width="222" height="122" rx="7"/>
+    <rect x="882" y="82" width="222" height="122" rx="7"/>
+  </g>
+  <g fill="#fff1d7" font-weight="bold" font-size="25">
+    <text x="147" y="126">WorldPlan</text>
+    <text x="421" y="126">FPSKit</text>
+    <text x="719" y="126">WorldStreamer</text>
+    <text x="993" y="126">Gameplay</text>
+  </g>
+  <g fill="#c5e1db" font-size="20">
+    <text x="147" y="160">Streets, plots</text><text x="147" y="184">and stable IDs</text>
+    <text x="421" y="160">Builds main scene</text><text x="421" y="184">and nine tiles</text>
+    <text x="719" y="160">Loads tiles near</text><text x="719" y="184">the player</text>
+    <text x="993" y="160">People, jobs,</text><text x="993" y="184">doors and cars</text>
+  </g>
+  <path d="M258 143H297 M532 143H595 M830 143H869 M993 204V238" stroke="#ffc17b" stroke-width="3"/>
+  <path d="M305 143l-13-8v16Z M603 143l-13-8v16Z M877 143l-13-8v16Z M993 246l-8-13h16Z" fill="#ffc17b"/>
+  <rect x="608" y="252" width="496" height="66" rx="7" fill="#ffd193"/>
+  <g fill="#102e31" font-size="21">
+    <text x="856" y="293"><tspan font-weight="bold">KesarSave</tspan> snapshot → Save v2 on disk</text>
+  </g>
+  <g transform="translate(64 283)" stroke="#ffbf78" fill="none" stroke-width="2.5" stroke-linejoin="round">
+    <path d="M-20-10l20-10 20 10L0 0Z M-20 0L0 10 20 0 M-20 10L0 20 20 10"/>
+  </g>
+  <text x="105" y="278" text-anchor="start" font-size="20" fill="#fff1d7">Each tile spans 256 × 256 metres.</text>
+  <text x="105" y="305" text-anchor="start" font-size="20" fill="#c5e1db">Nine tiles form the first neighbourhood.</text>
+</svg>

@@ -2,7 +2,7 @@
 
 > The full guide from September 2026: how levels, the store, bombs and enemies work, how to extend the game with new
 > arenas, enemies and levels, headless builds, touch controls and Android. Some counts are older than the game
-> (it now has seven arenas of 32 levels); the short version is the [README](../README.md).
+> (it now has seven arenas of 32 levels). See the [arena game guide](ARENA_GAME.md) for a shorter introduction.
 
 [![Play now](https://img.shields.io/badge/%E2%96%B6%20Play%20now-minifpsshootinggame.netlify.app-00C7B7?logo=netlify&logoColor=white)](https://minifpsshootinggame.netlify.app)
 [![Deploy WebGL to Netlify](https://github.com/Ishaan-Kaneria/Mini_FPS_Shooting_Game/actions/workflows/deploy-web.yml/badge.svg)](https://github.com/Ishaan-Kaneria/Mini_FPS_Shooting_Game/actions/workflows/deploy-web.yml)

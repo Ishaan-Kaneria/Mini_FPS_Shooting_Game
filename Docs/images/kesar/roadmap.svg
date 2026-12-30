@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="196" viewBox="0 0 1140 196" text-anchor="middle" font-family="Arial, sans-serif">
+  <title>Development timeline for the next playable builds</title>
+  <desc>PT-1a starter car and damage approved. PT-1b build A player body and combat in development. Planned builds B, C and D cover police, traffic, then shops and storage.</desc>
+  <rect width="1140" height="196" fill="#f8ead1"/>
+  <g fill="#153b3a" font-weight="bold" font-size="21">
+    <text x="114" y="42">PT-1a</text>
+    <text x="342" y="42">PT-1b · A</text>
+    <text x="570" y="42">PT-1b · B</text>
+    <text x="798" y="42">PT-1b · C</text>
+    <text x="1026" y="42">PT-1b · D</text>
+  </g>
+  <path stroke="#998a70" stroke-width="3" stroke-dasharray="6 6" d="M342 78H1026"/>
+  <path stroke="#194d49" stroke-width="4" d="M114 78H342"/>
+  <circle cx="114" cy="78" r="16" fill="#194d49"/>
+  <path stroke="#fff7e8" stroke-width="3" fill="none" d="M106 78l6 6 10-12"/>
+  <circle cx="342" cy="78" r="16" fill="#f8ead1" stroke="#b54d1c" stroke-width="3"/>
+  <circle cx="342" cy="78" r="9" fill="#b54d1c"/>
+  <g stroke="#766c58" fill="#f8ead1" stroke-width="3">
+    <circle cx="570" cy="78" r="10"/>
+    <circle cx="798" cy="78" r="10"/>
+    <circle cx="1026" cy="78" r="10"/>
+  </g>
+  <g font-size="22" font-weight="bold" fill="#153b3a">
+    <text x="114" y="131">Starter car</text>
+    <text x="342" y="131">Body &amp; combat</text>
+    <text x="570" y="131">Police pursuit</text>
+    <text x="798" y="131">Traffic &amp; theft</text>
+    <text x="1026" y="131">Shops &amp; storage</text>
+  </g>
+  <g font-size="17" letter-spacing="1.5" font-weight="bold" fill="#665e50">
+    <text x="114" y="166" fill="#194d49">APPROVED</text>
+    <text x="342" y="166" fill="#a33d14">IN DEVELOPMENT</text>
+    <text x="570" y="166">PLANNED</text>
+    <text x="798" y="166">PLANNED</text>
+    <text x="1026" y="166">PLANNED</text>
+  </g>
+</svg>

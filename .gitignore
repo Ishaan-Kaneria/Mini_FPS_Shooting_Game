@@ -213,3 +213,14 @@ __pycache__/
 /Assets/Shaders/ShaderPack.txt*
 /Assets/Shaders/TerrainTex(Delete)*
 /Assets/Shaders/Lava/LavaRiver.prefab*
+
+# Phase 2b streaming prototype: regenerable (FPSKitBatch.BuildDesertStreamPatch), large, never committed
+/Assets/FPSKit_Generated/Stream/
+/Assets/FPSKit_Generated/Stream.meta
+
+# Cloud build machine: the SSH destination stays on this laptop (Docs/CLOUD_DEVELOPMENT.md)
+Tools/Cloud/cloud.local.conf
+
+# M1.5 net test scenes: regenerable (FPSKitBatch.BuildNetTest), passed to its build directly, never committed
+/Assets/FPSKit_Generated/NetTest/
+/Assets/FPSKit_Generated/NetTest.meta

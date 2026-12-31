@@ -539,8 +539,11 @@ Signing** so a lost or leaked upload key can be reset instead of ending the app.
 
 What the build sets for you: IL2CPP, ARMv7 + ARM64, `minSdk` 26, an explicit `targetSdk`
 (not "Automatic", which can pick up a preview SDK and make the app unpublishable),
-landscape orientation, and **no INTERNET permission** — the game has no network code, so
-it should not ask for the network.
+landscape orientation. The app **does request INTERNET** (since 2026-12-07): single player runs as a
+network host on the phone's own loopback address, and Android needs the permission for any socket,
+even one that never leaves the phone; online co-op needs it too. Offline play still never leaves the
+device (see `MULTIPLAYER.md` "Network and privacy"), and the Data Safety form is answered from a
+measured traffic audit, not assumed.
 
 Still yours to do in the Play Console: a privacy policy URL, the content rating
 questionnaire (answer the violence questions honestly), store listing art, and the Data

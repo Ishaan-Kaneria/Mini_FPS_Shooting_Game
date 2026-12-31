@@ -55,6 +55,7 @@ namespace FPSKit.EditorTools
 
         /// <summary>Build a sideloadable APK instead of the AAB Play wants.</summary>
         private const string ApkArg = "-fpskitApk";
+        private const string DistrictsArg = "-fpskitDistricts";
 
         /// <summary>Prefixes for the throwaway scene copies that carry the touch layer.</summary>
         private const string WebStagingTag = "_WebGLStaging_";
@@ -564,6 +565,52 @@ namespace FPSKit.EditorTools
         /// </summary>
         public static void VerifyObjectives() => FPSKitObjectiveTest.VerifyObjectives();
 
+        /// <summary>The open world in a district: no clock, solo host up, population capped, death respawns at a cost, leaving banks and saves.</summary>
+        public static void VerifyWorldFlow() => FPSKitWorldFlowTest.VerifyWorldFlow();
+
+        /// <summary>CONTINUE through a full quit: session A (deaths around an autosave, then quit), in its own process.</summary>
+        public static void VerifyContinueA() => FPSKitContinueTest.SessionA();
+
+        /// <summary>CONTINUE through a full quit: session B (relaunch, CONTINUE from the menu), in a new process after A.</summary>
+        public static void VerifyContinueB() => FPSKitContinueTest.SessionB();
+
+        /// <summary>Puts back his save and wallet if a continue test was cut short.</summary>
+        public static void RestoreContinueBackup() { FPSKitContinueTest.Restore(); EditorApplication.Exit(0); }
+
+        /// <summary>Phase 2b prototype: cuts a 2 x 2 patch of 256 m tiles from the saved desert into Assets/FPSKit_Generated/Stream (-fpskitPatch "x,z").</summary>
+        public static void BuildDesertStreamPatch()
+        {
+            var patch = new Vector2(-256f, -256f);
+            string arg = ReadArg("-fpskitPatch");
+            if (!string.IsNullOrEmpty(arg))
+            {
+                var parts = arg.Split(',');
+                patch = new Vector2(float.Parse(parts[0], System.Globalization.CultureInfo.InvariantCulture), float.Parse(parts[1], System.Globalization.CultureInfo.InvariantCulture));
+            }
+            try { FPSKitStreamSlice.Build(patch); EditorApplication.Exit(0); }
+            catch (System.Exception e) { Debug.LogError($"[FPSKitBatch] FAILED: {e}"); EditorApplication.Exit(1); }
+        }
+
+        /// <summary>Walks the streamed patch: every edge and the corner both ways, save/reload, a return trip after an origin shift.</summary>
+        public static void VerifyDesertStream() => FPSKitStreamTest.VerifyStream();
+        public static void VerifyDesertStreamIntegrated() => FPSKitStreamTest.VerifyStreamIntegrated();
+
+        /// <summary>Build Settings registration of the git-ignored stream patch and the pre-build scene check (FPSKitSceneRegistry).</summary>
+        public static void VerifySceneRegistry() => Run(FPSKitSceneRegistry.Verify);
+
+        /// <summary>M1.5: the small headless Linux player that Tools/net-test.sh runs as hosts and clients (FPSKitNetTest).</summary>
+        public static void BuildNetTest() => Run(FPSKitNetTest.Build);
+
+        /// <summary>The same walk on the whole desert, for the memory and frame-time comparison.</summary>
+        public static void MeasureDesertBaseline() => FPSKitStreamTest.MeasureBaseline();
+
+        /// <summary>M1.25: read-only project-wide asset cost audit (Build/AssetCost/summary.md + CSVs). Changes nothing.</summary>
+        public static void AuditAssetCost()
+        {
+            try { FPSKitAssetCostAudit.Run(); EditorApplication.Exit(0); }
+            catch (System.Exception e) { Debug.LogException(e); EditorApplication.Exit(1); }
+        }
+
         /// <summary>
         /// Opens every built arena and asks who fights in it: its own roster rather than
         /// every archetype in the project, its own zone's enemy in it, and no two arenas
@@ -1045,8 +1092,21 @@ namespace FPSKit.EditorTools
         {
             var scenes = new List<string> { menuScene };
 
+            // -fpskitDistricts "Industrial Warehouse,Night Rooftop": only these (the first playable phone build, 2026-12-07,
+            // packs one small district, never the whole world). Absent: every district, as before. Unknown names fail.
+            var only = new List<string>();
+            foreach (string part in (ReadArg(DistrictsArg) ?? "").Split(','))
+            {
+                string n = part.Trim();
+                if (n.Length == 0) continue;
+                if (Array.IndexOf(FPSKitThemes.Names, n) < 0)
+                    throw new Exception($"{DistrictsArg}: no district named \"{n}\" (known: {string.Join(", ", FPSKitThemes.Names)})");
+                only.Add(n);
+            }
+
             foreach (string themeName in FPSKitThemes.Names)
             {
+                if (only.Count > 0 && !only.Contains(themeName)) continue;
                 string bare = themeName.Replace(" ", "");
                 string source = $"Assets/FPSKit_Generated/Scenes/{bare}.unity";
 
@@ -1091,6 +1151,7 @@ namespace FPSKit.EditorTools
         ///   ... -fpskitApk                     sideloadable APK instead of an AAB
         ///   ... -fpskitAppId com.you.game      overrides the application id
         ///   ... -fpskitVersion 1.1.0 -fpskitVersionCode 4
+        ///   ... -fpskitDistricts "Industrial Warehouse"   only these districts (default: all)
         ///
         /// Ships the dashboard and every arena through <see cref="StageTouchScenes"/>,
         /// which is not optional on a phone: without it the game has no controls at all.
@@ -1179,10 +1240,9 @@ namespace FPSKit.EditorTools
             // the sensible choice.
             PlayerSettings.Android.targetSdkVersion = (AndroidSdkVersions)TargetSdk;
 
-            // The game has no network code of any kind, so it must not ask for the
-            // network. Unity adds INTERNET by default; a permission in the manifest is
-            // something a player is shown and something the Data Safety form has to
-            // answer for, and "we do not use it" is not an answer.
+            // Not forced on: the app's INTERNET permission comes from its networking itself (single player is a loopback
+            // host, co-op later), accepted 2026-12-07 (Docs/MULTIPLAYER.md "Network and privacy"). Offline play never
+            // leaves the device; Tools/Cloud/remote/verify-apk.sh fails on any permission beyond the allowed list.
             PlayerSettings.Android.forceInternetPermission = false;
             PlayerSettings.Android.forceSDCardPermission = false;
 
@@ -1207,7 +1267,7 @@ namespace FPSKit.EditorTools
             Debug.Log($"[FPSKitBatch] Android: id \"{id}\", version " +
                       $"{PlayerSettings.bundleVersion} (code {PlayerSettings.Android.bundleVersionCode}), " +
                       $"minSdk {MinSdk}, targetSdk {TargetSdk}, IL2CPP, ARMv7+ARM64, " +
-                      $"{(apk ? "APK" : "AAB")}, no INTERNET permission");
+                      $"{(apk ? "APK" : "AAB")}, permissions checked after the build by verify-apk.sh");
         }
 
         /// <summary>Android 8.0. Below this the 64-bit and IL2CPP story stops being worth it.</summary>

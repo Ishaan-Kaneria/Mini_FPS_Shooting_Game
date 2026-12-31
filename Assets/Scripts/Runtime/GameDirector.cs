@@ -398,6 +398,8 @@ public class GameDirector : MonoBehaviour
     /// <summary>A level left mid-fight counts once: leaving does not set IsGameOver, so two quits in a frame banked its coins twice.</summary>
     void RecordAbandoned()
     {
+        // The open world is not a level: leaving it is not an attempt, and its coins are banked by WorldDirector.
+        if (WorldSession.Active) return;
         if (IsGameOver || GameSession.EditingHud || _abandonRecorded) return;
         _abandonRecorded = true;
         GameSession.RecordResult(AbandonedResult());
@@ -414,6 +416,19 @@ public class GameDirector : MonoBehaviour
 
         CoinsEarned += amount;
         CoinsChanged?.Invoke(this, CoinsEarned);
+    }
+
+    /// <summary>
+    /// The open world's banking: hands over the coins carried and zeroes the count, so they are banked once.
+    /// Only <see cref="WorldSession.BankCarried"/> calls it; a level never does (it banks in RecordResult).
+    /// </summary>
+    public int TakeCarriedCoins()
+    {
+        int carried = CoinsEarned;
+        if (carried <= 0) return 0;
+        CoinsEarned = 0;
+        CoinsChanged?.Invoke(this, CoinsEarned);
+        return carried;
     }
 
     /// <summary>
@@ -508,6 +523,9 @@ public class GameDirector : MonoBehaviour
         // double-counting a scored one, which has already banked its result by now.
         RecordAbandoned();
         GameSession.EndHudEditing();
+
+        // The world banks what was carried, saves where the player stood and stops hosting before the menu loads.
+        if (WorldSession.Active) WorldDirector.LeaveWorld();
 
         Time.timeScale = 1f;
         IsPaused = false;
@@ -605,6 +623,14 @@ public class GameDirector : MonoBehaviour
     /// </summary>
     public void RestartRun()
     {
+        // The world has nothing to restart: the pause menu's restart takes the player back to the district's way in,
+        // banking what they carry with no loss (it is not a death).
+        if (WorldSession.Active && WorldDirector.Instance != null)
+        {
+            SetPaused(false);
+            WorldDirector.Instance.ReturnToStart();
+            return;
+        }
         RecordAbandoned();
         Restart();
     }

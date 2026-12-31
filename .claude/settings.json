@@ -6,5 +6,19 @@
       "Bash(Tools/unity-batch.sh)",
       "Bash(Tools/unity-batch.sh *)"
     ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/Tools/hooks/guard-git-discard.py\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
   }
 }
